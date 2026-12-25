@@ -20,6 +20,7 @@ import '../parts/tabs.dart';
 import '../parts/text_field.dart';
 import 'colors.dart';
 import 'effects.dart';
+import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
@@ -909,7 +910,7 @@ class AuroraTheme extends StatelessWidget {
 
   /// The theme above [context], or null.
   static AuroraThemeData? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_AuroraScope>()?.theme.data;
+      context.dependOnInheritedWidgetOfExactType<_AuroraScope>()?.data;
 
   /// [glyph] as the theme in [context] draws it.
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
@@ -917,9 +918,14 @@ class AuroraTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Someone who asks the system for more contrast gets stronger tones.
+    final data = MediaQuery.maybeHighContrastOf(context) ?? false
+        ? auroraStrong(this.data)
+        : this.data;
     final colors = data.colors;
     final themed = _AuroraScope(
       theme: this,
+      data: data,
       child: IconTheme(
         data: IconThemeData(
           color: colors.ink,
@@ -953,14 +959,21 @@ class AuroraTheme extends StatelessWidget {
 
 class _AuroraScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
-  const _AuroraScope({required this.theme, required super.child});
+  const _AuroraScope({
+    required this.theme,
+    required this.data,
+    required super.child,
+  });
 
   final AuroraTheme theme;
+
+  // The theme's own, or its stronger form.
+  final AuroraThemeData data;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
       AuroraTheme(data: theme.data, child: child);
 
   @override
-  bool updateShouldNotify(_AuroraScope old) => theme.data != old.theme.data;
+  bool updateShouldNotify(_AuroraScope old) => data != old.data;
 }
