@@ -30,6 +30,7 @@ BacklitFace backlitMarkFace(
     lamps: part.isError ? BacklitLamps.danger : null,
     // What is wrong has a red line round it: light would read as on.
     edge: part.isError ? c.danger : null,
+    rim: c.rim,
   );
 }
 
@@ -490,7 +491,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
         mouseCursor: WidgetStateMouseCursor.resolveWith(
           (_) =>
               BacklitPart.cursor(layers, enabled: widget.enabled) ??
-              MouseCursor.defer,
+              (widget.enabled ? SystemMouseCursors.click : MouseCursor.defer),
         ),
         toggleable: false,
         focusNode: _node,
@@ -601,6 +602,7 @@ class BacklitSwitch extends StatelessWidget {
             : c.open,
         radius: 15,
         gap: 7,
+        rim: c.rim,
         level: value ? 1 : 0,
       ),
       child: SizedBox(

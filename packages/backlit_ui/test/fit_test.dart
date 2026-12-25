@@ -699,6 +699,125 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a round picture grows with the text, up to half again', (
+    tester,
+  ) async {
+    Future<Size> at(double scale, Widget part) async {
+      await tester.pumpWidget(
+        BacklitApp(
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: Center(child: part),
+            ),
+          ),
+        ),
+      );
+      return tester.getSize(find.byWidget(part));
+    }
+
+    const one = BacklitAvatar(initials: 'MR', size: 40);
+    expect(await at(1, one), const Size(40, 40));
+    expect(await at(1.25, one), const Size(50, 50));
+    expect(await at(2, one), const Size(60, 60));
+    const two = BacklitAvatarGroup(size: 40, overlap: 10, children: [one, one]);
+    expect(await at(1, two), const Size(70, 40));
+    expect(await at(2, two), const Size(105, 60));
+    // In a narrow place it is smaller and still round.
+    await at(2, const SizedBox(width: 30, child: one));
+    expect(tester.getSize(find.byWidget(one)), const Size(30, 30));
+  });
+
+  testWidgets('rows of large text stand further apart', (tester) async {
+    Future<double> above(double scale) async {
+      await tester.pumpWidget(
+        BacklitApp(
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: const Center(
+                child: SizedBox(
+                  width: 300,
+                  child: BacklitListTile(
+                    title: Text('A name that goes on over more than one line'),
+                    subtitle: Text('And words under it that do the same too'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      return tester.getTopLeft(find.textContaining('A name')).dy -
+          tester.getTopLeft(find.byType(BacklitListTile)).dy;
+    }
+
+    expect(await above(1), 7);
+    expect(await above(2), 14);
+  });
+
+  testWidgets('the icon of an empty frame stands in its middle, however small '
+      'the frame', (tester) async {
+    for (final frame in const [Size(48, 36), Size(200, 120)]) {
+      await tester.pumpWidget(
+        BacklitApp(
+          home: Center(
+            child: SizedBox.fromSize(
+              size: frame,
+              child: BacklitMedia(aspectRatio: frame.aspectRatio),
+            ),
+          ),
+        ),
+      );
+      final icon = tester.getRect(find.byType(BacklitIcon));
+      final all = tester.getRect(find.byType(BacklitMedia));
+      expect(icon.center, offsetMoreOrLessEquals(all.center));
+      expect(icon.width, closeTo(icon.height, 0.01));
+      expect(all.deflate(4).contains(icon.topLeft), isTrue);
+    }
+  });
+
+  testWidgets('the sidebar gives the longest name its line in large text', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      BacklitApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(2)),
+            child: BacklitScaffold(
+              destinations: const [
+                BacklitDestination(
+                  icon: BacklitIcon(BacklitIcons.home),
+                  label: 'Hoy',
+                ),
+                BacklitDestination(
+                  icon: BacklitIcon(BacklitIcons.folder),
+                  label: 'Proyectos',
+                ),
+              ],
+              selectedIndex: 0,
+              onDestinationSelected: (_) {},
+              body: const SizedBox.expand(),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.text('Proyectos')).height,
+      tester.getSize(find.text('Hoy')).height,
+    );
+  });
+
   testWidgets('segments keep their names on one line where there is room', (
     tester,
   ) async {
@@ -710,7 +829,7 @@ void main() {
             child: BacklitSegmentedButton<int>(
               expanded: true,
               segments: const [
-                BacklitSegment(value: 0, label: '跟随系统设置'),
+                BacklitSegment(value: 0, label: 'Automatically'),
                 BacklitSegment(value: 1, label: '100%'),
                 BacklitSegment(value: 2, label: '150%'),
                 BacklitSegment(value: 3, label: '200%'),
@@ -723,7 +842,7 @@ void main() {
       ),
     );
     final one = tester.getSize(find.text('100%'));
-    final long = tester.getSize(find.text('跟随系统设置'));
+    final long = tester.getSize(find.text('Automatically'));
     expect(long.height, lessThan(one.height * 1.8));
     expect(long.width, greaterThan(340 / 4));
     expect(tester.takeException(), isNull);

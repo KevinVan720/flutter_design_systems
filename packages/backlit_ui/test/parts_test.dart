@@ -383,6 +383,31 @@ void main() {
     }
   });
 
+  // The web swaps the input under the keyboard for a new one where the field
+  // moves to another node, and what was typed is gone.
+  for (final (name, field) in [
+    ('a name to hear', const BacklitSearchField(semanticLabel: 'Tasks')),
+    ('a name to see', const BacklitSearchField(labelText: 'Tasks')),
+    ('a hint alone', const BacklitSearchField(hintText: 'Search tasks')),
+  ]) {
+    testWidgets('a search field with $name stays the same for a screen reader '
+        'as its button comes and goes', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _show(tester, field);
+      final entry = find.byType(EditableText);
+      final empty = tester.getSemantics(entry);
+      expect(empty.flagsCollection.isTextField, isTrue);
+      await tester.enterText(entry, 'note');
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Clear'), findsOneWidget);
+      final typed = tester.getSemantics(entry);
+      expect(typed.id, empty.id);
+      expect(typed.flagsCollection.isTextField, isTrue);
+      expect(typed.value, 'note');
+      semantics.dispose();
+    });
+  }
+
   testWidgets('a slider answers the arrow keys', (tester) async {
     var value = 0.5;
     await _show(

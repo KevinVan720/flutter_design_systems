@@ -77,7 +77,8 @@ class BacklitField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words, [gap] under its name. Not exported.
+/// [child] with a field's words, [gap] under its name. With [showsLabel] off
+/// the name is only heard. Not exported.
 Widget backlitField({
   String? labelText,
   String? helperText,
@@ -87,6 +88,7 @@ Widget backlitField({
   FocusNode? focusNode,
   bool? mergeSemantics,
   double gap = 8,
+  bool showsLabel = true,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -97,7 +99,8 @@ Widget backlitField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) => _frame(BacklitTheme.of(context), parts, gap),
+  builder: (context, parts) =>
+      _frame(BacklitTheme.of(context), parts, gap, showsLabel),
   child: child,
 );
 
@@ -105,9 +108,10 @@ Widget _frame(
   BacklitThemeData theme,
   RawInputDecoratorDetails parts,
   double gap,
+  bool showsLabel,
 ) {
   final c = theme.colors;
-  final label = parts.label;
+  final label = showsLabel ? parts.label : null;
   final error = parts.errorText;
   final helper = parts.helperText;
   final quiet = theme.textTheme.secondary.copyWith(

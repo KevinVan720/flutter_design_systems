@@ -196,7 +196,9 @@ class BacklitScaffold extends StatelessWidget {
       destinations.map((d) => d.label),
       part.text(part.theme.textTheme.label, part.colors.ink),
     );
-    return (names + 104).clamp(240, 340);
+    final icon = MediaQuery.textScalerOf(context)
+        .scale(IconTheme.of(context).size ?? 18);
+    return (names + icon + 86).clamp(240, 360);
   }
 
   // How far over a phone's bar the page begins to go out.

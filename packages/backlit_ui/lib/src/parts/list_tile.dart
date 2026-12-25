@@ -83,6 +83,8 @@ class BacklitListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, BacklitTheme.of(context).listTileStyle];
+    // Rows of large text stand further apart.
+    final above = MediaQuery.textScalerOf(context).scale(7);
     if (onTap == null && onLongPress == null) {
       return MergeSemantics(
         child: _row(
@@ -90,6 +92,7 @@ class BacklitListTile extends StatelessWidget {
             if (selected) WidgetState.selected,
             if (!enabled) WidgetState.disabled,
           }),
+          above,
         ),
       );
     }
@@ -104,12 +107,13 @@ class BacklitListTile extends StatelessWidget {
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: BacklitPart.cursor(layers, enabled: enabled),
-      builder: (context, states, _) =>
-          BacklitPressable(child: _row(BacklitPart(context, layers, states))),
+      builder: (context, states, _) => BacklitPressable(
+        child: _row(BacklitPart(context, layers, states), above),
+      ),
     );
   }
 
-  Widget _row(BacklitPart part) {
+  Widget _row(BacklitPart part, double above) {
     final c = part.colors;
     final type = part.theme.textTheme;
     final quiet = part.isDisabled ? c.inkOff : c.inkMuted;
@@ -131,7 +135,7 @@ class BacklitListTile extends StatelessWidget {
         ),
         child: Padding(
           padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+            EdgeInsets.symmetric(horizontal: 14, vertical: above),
           ),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(c.inkMuted), size: 20),

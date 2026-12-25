@@ -325,6 +325,7 @@ class BacklitPageDots extends StatelessWidget {
           fill: part.isOver && !open ? c.raisedOver : c.open,
           radius: 5,
           touch: 0,
+          rim: c.rim,
           level: open ? 1 : 0,
         ),
       ),

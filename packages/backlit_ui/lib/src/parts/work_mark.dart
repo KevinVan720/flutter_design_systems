@@ -69,6 +69,7 @@ class BacklitWorkMark extends StatelessWidget {
         fill: c.open,
         radius: side / 2,
         touch: 0,
+        rim: c.rim,
       ),
       RawWorkState.needsYou => BacklitFace(
         fill: c.ink,

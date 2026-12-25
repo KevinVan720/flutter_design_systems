@@ -222,7 +222,12 @@ class BacklitTimeline extends StatelessWidget {
         null,
       ),
       BacklitTimelineStatus.upcoming => (
-        BacklitFace.opening(fill: c.open, radius: size / 2, touch: 0),
+        BacklitFace.opening(
+          fill: c.open,
+          radius: size / 2,
+          touch: 0,
+          rim: c.rim,
+        ),
         null,
       ),
       BacklitTimelineStatus.error => (

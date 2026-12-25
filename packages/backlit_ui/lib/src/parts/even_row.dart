@@ -188,7 +188,8 @@ class _RenderEvenRow extends RenderBox
       final room = _expand && most.isFinite
           ? most - gaps
           : math.min(wanted, most - gaps);
-      final onOneLine = natural.reduce((a, b) => a + b) <= room;
+      // A hair of room, for what adding and taking away leaves over.
+      final onOneLine = natural.reduce((a, b) => a + b) <= room + 0.01;
       widths = _shared(room, onOneLine ? natural : _minima(items));
     } else {
       final sum = natural.reduce((a, b) => a + b);
