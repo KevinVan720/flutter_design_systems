@@ -160,26 +160,36 @@ class _EditorState extends State<_Editor> {
 
   Widget _writeComment() => CommentField(
     onSend: (text) => c.comment(widget.id, text),
-    builder: (_, text, send) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 8,
-      children: [
-        Expanded(
-          child: BacklitTextField(
-            controller: text,
-            hintText: w.writeComment,
-            semanticLabel: w.writeComment,
-            minLines: 1,
-            maxLines: 4,
-          ),
-        ),
-        BacklitButton.primary(
-          style: _besideField(context),
-          onPressed: send,
-          child: Text(w.send),
-        ),
-      ],
-    ),
+    builder: (_, text, send) {
+      final field = BacklitTextField(
+        controller: text,
+        hintText: w.writeComment,
+        semanticLabel: w.writeComment,
+        minLines: 1,
+        maxLines: 4,
+      );
+      final button = BacklitButton.primary(
+        style: _besideField(context),
+        onPressed: send,
+        child: Text(w.send),
+      );
+      // Large text gives the button a line of its own on a phone.
+      return widget.studio.phone && widget.studio.large
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              spacing: 12,
+              children: [field, button],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: 12,
+              children: [
+                Expanded(child: field),
+                button,
+              ],
+            );
+    },
   );
 
   Widget _comments(BacklitThemeData theme) {

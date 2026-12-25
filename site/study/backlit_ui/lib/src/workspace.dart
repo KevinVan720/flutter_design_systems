@@ -668,7 +668,7 @@ class _PageHead extends StatelessWidget {
             child: Text(title, style: BacklitTheme.of(context).textTheme.title),
           ),
         ),
-        ?end,
+        if (end case final end?) ...[const SizedBox(width: 12), end],
       ],
     ),
   );
