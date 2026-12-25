@@ -1,3 +1,8 @@
+## 5.4.4
+
+- `ClaySidebar` always leaves a phone at least 56 of the page beside it, to press on. In larger text it grew to 360,
+  as wide as many phones.
+
 ## 5.4.3
 
 - `ClayListTile.trailingText` is whole where it stands under the title, at large text on a phone, and starts where the
