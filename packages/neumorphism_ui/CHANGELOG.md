@@ -18,6 +18,8 @@
   always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
 - In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's and
   a slider's marks sank into the wall.
+- The last name under a chart moves in from the chart's side where it has no room there. It broke onto a second line while
+  the others stood on one.
 
 ## 5.5.1
 

@@ -15,7 +15,10 @@ void main() {
 
   test('without one the marks are the accent', () {
     expect(given.accentMark, given.accent);
-    expect(NeumorphicThemeData.light().colors.accentMark, NeumorphicThemeData.light().colors.accent);
+    expect(
+      NeumorphicThemeData.light().colors.accentMark,
+      NeumorphicThemeData.light().colors.accent,
+    );
   });
 
   test('it is a colour of the palette like the others', () {
