@@ -521,7 +521,7 @@ class CarbonStepProgress extends StatelessWidget {
   /// Reads only `foreground`, `iconColor`, `iconSize` and `textStyle`.
   final CarbonStyle? style;
 
-  // Carbon's step: 128 across, its name at most 88.
+  // Carbon's step: 128 across, its name at most 88 (8 and 5.5 rem).
   static const double _step = 128;
   static const double _name = 88;
 
@@ -546,7 +546,7 @@ class CarbonStepProgress extends StatelessWidget {
               !vertical &&
               (spaceEqually ||
                   (box.maxWidth.isFinite &&
-                      steps.length * _step > box.maxWidth));
+                      steps.length * carbonRem(context, _step) > box.maxWidth));
           Widget step(int i) {
             final layered = RawStyleOf(layers, {
               if (i == currentStep) WidgetState.selected,
@@ -626,8 +626,8 @@ class CarbonStepProgress extends StatelessWidget {
                           ),
                           Flexible(
                             child: ConstrainedBox(
-                              constraints: const BoxConstraints(
-                                maxWidth: _verticalName,
+                              constraints: BoxConstraints(
+                                maxWidth: carbonRem(context, _verticalName),
                               ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,7 +664,9 @@ class CarbonStepProgress extends StatelessWidget {
             );
             if (!shared) {
               label = ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _name),
+                constraints: BoxConstraints(
+                  maxWidth: carbonRem(context, _name),
+                ),
                 child: label,
               );
             }
@@ -731,7 +733,10 @@ class CarbonStepProgress extends StatelessWidget {
               for (var i = 0; i < steps.length; i++)
                 shared
                     ? Expanded(child: step(i))
-                    : SizedBox(width: _step, child: step(i)),
+                    : SizedBox(
+                        width: carbonRem(context, _step),
+                        child: step(i),
+                      ),
             ],
           );
         },
@@ -776,7 +781,8 @@ class _StepName extends StatelessWidget {
       )..layout();
       final cut =
           painter.width >
-          math.min(box.maxWidth, CarbonStepProgress._name) + 0.5;
+          math.min(box.maxWidth, carbonRem(context, CarbonStepProgress._name)) +
+              0.5;
       painter.dispose();
       return cut ? CarbonTooltip(message: name, child: child) : child;
     },
@@ -1110,7 +1116,7 @@ class CarbonMenuBar extends StatelessWidget {
           constraints: carbonConstraints(
             panel,
             minWidth: carbonMenuMinWidth,
-            maxWidth: carbonMenuMaxWidth,
+            maxWidth: carbonRem(context, carbonMenuMaxWidth),
           ),
           child: IntrinsicWidth(
             child: CarbonPanel(

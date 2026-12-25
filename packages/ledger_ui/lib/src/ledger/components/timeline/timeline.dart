@@ -97,6 +97,10 @@ class LedgerTimeline extends StatelessWidget {
     final mark = so.sized(BoxConstraints.tight(const Size.square(_mark)));
     final words = LedgerLocalizations.of(context);
     final hasMarks = entries.any((e) => e.mark != null);
+    // A mark of the app's own grows with the text, and its room with it.
+    final grown = MediaQuery.textScalerOf(context).scale(_markRoom) / _markRoom;
+    final middle = (_markTop + _mark / 2) * grown;
+    final markRoom = _markRoom * grown;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -111,7 +115,7 @@ class LedgerTimeline extends StatelessWidget {
                 children: [
                   SizedBox(
                     width: hasMarks
-                        ? math.max(mark.minWidth, _markRoom)
+                        ? math.max(mark.minWidth, markRoom)
                         : mark.minWidth,
                     child: Stack(
                       alignment: Alignment.topCenter,
@@ -122,8 +126,10 @@ class LedgerTimeline extends StatelessWidget {
                           Positioned(
                             top: e.mark == null
                                 ? _markTop + mark.minHeight
-                                : _markTop + _mark / 2 + _markRoom / 2 + 2,
-                            bottom: entries[i + 1].mark == null ? 0 : 3,
+                                : middle + markRoom / 2 + 2,
+                            bottom: entries[i + 1].mark == null
+                                ? 0
+                                : markRoom / 2 - middle + 2,
                             child: SizedBox(
                               width: e.state == LedgerTimelineState.done
                                   ? 2
@@ -140,7 +146,7 @@ class LedgerTimeline extends StatelessWidget {
                             top: 0,
                             left: 0,
                             right: 0,
-                            height: 2 * _markTop + _mark,
+                            height: 2 * middle,
                             child: OverflowBox(
                               maxWidth: double.infinity,
                               maxHeight: double.infinity,

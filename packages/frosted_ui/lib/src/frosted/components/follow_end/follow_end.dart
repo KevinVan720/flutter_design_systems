@@ -17,6 +17,9 @@ import '../icon-button/round_button.dart';
 /// dragging over the text with a mouse. Under Reduce Motion the list stands at
 /// its new end at once.
 ///
+/// In a chat, [keepInView] lets a long answer be read from its start: the list
+/// stands still once the question is at the top.
+///
 /// ```dart
 /// FrostedFollowEnd(controller: scroll, newCount: unread, child:
 /// ListView(controller: scroll, children: messages))
@@ -27,6 +30,7 @@ class FrostedFollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -39,6 +43,11 @@ class FrostedFollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat; the next question's key follows anew. Null: the list
+  /// always follows its end, as a log or a feed does.
+  final GlobalKey? keepInView;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -69,6 +78,7 @@ class FrostedFollowEnd extends StatelessWidget {
     final glide = RawMotion.timed(duration: timing.slow, curve: timing.curve);
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -131,6 +141,13 @@ class FrostedFollowEnd extends StatelessWidget {
         ),
       )
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(

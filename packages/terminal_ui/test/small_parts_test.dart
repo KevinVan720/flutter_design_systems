@@ -47,6 +47,17 @@ void main() {
         onSeek: onSeek,
       ),
       recording: TermSoundBars.recording,
+      timeline: (entries) => TermTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            TermTimelineEntry(title: Text(title), mark: mark),
+        ],
+      ),
+      surfaces: {
+        'pane': (child) => TermPane(child: child),
+        'list row': (child) => TermListTile(title: child),
+      },
+      textField: () => const TermTextField(hintText: 'Name', framed: false),
     ),
     loadFonts: termLoadFonts,
   );

@@ -39,6 +39,19 @@ void main() {
         onSeek: onSeek,
       ),
       recording: Fluent2SoundBars.recording,
+      timeline: (entries) => Fluent2Timeline(
+        entries: [
+          for (final (title, mark) in entries)
+            Fluent2TimelineEntry(title: title, mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => Fluent2Card(children: [child]),
+        'list row': (child) => Fluent2ListItem(title: child),
+        'list group': (child) => Fluent2ListGroup(children: [child]),
+      },
+      textField: () =>
+          Fluent2TextField(semanticLabel: 'Name', onChanged: (_) {}),
     ),
     loadFonts: fluent2LoadFonts,
   );

@@ -34,6 +34,18 @@ void main() {
         onSeek: onSeek,
       ),
       recording: CivicSoundBars.recording,
+      timeline: (entries) => CivicTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            CivicTimelineEntry(title: title, date: 'Monday', mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => CivicCard(child: child),
+        'list group': (child) => CivicListGroup(children: [child]),
+        'list row': (child) => CivicListRow(title: child),
+      },
+      textField: () => const CivicTextField(labelText: 'Name'),
     ),
     loadFonts: civicLoadFonts,
   );

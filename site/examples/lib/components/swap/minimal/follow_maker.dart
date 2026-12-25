@@ -23,7 +23,6 @@ class _FollowMakerState extends State<FollowMaker> {
             onPressed: () => setState(() => following = !following),
             child: MinimalSwap(
               value: following,
-              alignment: Alignment.center,
               builder: (context, following) =>
                   Text(following ? 'Following' : 'Follow'),
             ),

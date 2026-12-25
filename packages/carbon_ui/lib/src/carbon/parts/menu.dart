@@ -18,7 +18,8 @@ import 'words.dart';
 /// its Menu's least (10rem).
 const double carbonMenuMinWidth = 160;
 
-/// The widest a menu stands: Carbon's Menu's most (18rem).
+/// The widest a menu stands at 100 % text: Carbon's Menu's most (18rem,
+/// [carbonRem]).
 const double carbonMenuMaxWidth = 288;
 
 /// The tallest an open list stands in [available]: [menu]'s

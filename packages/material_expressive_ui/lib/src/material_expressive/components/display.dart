@@ -90,6 +90,8 @@ class ExpressiveTimeline extends StatelessWidget {
     final c = t.colors;
     final own = ExpressivePartStyle(t.timelineTheme, style);
     const line = 1.0;
+    // The markers grow with the text they stand beside.
+    final side = MediaQuery.textScalerOf(context).scale(ExpressiveSpacing.s24);
     // A style's padding: the room round the whole timeline.
     final padding = own.padding;
     final Widget list = Column(
@@ -103,17 +105,18 @@ class ExpressiveTimeline extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: <Widget>[
                   SizedBox(
-                    width: ExpressiveSpacing.s24,
+                    width: side,
                     child: Column(
                       children: <Widget>[
                         SizedBox(
-                          height: ExpressiveSpacing.s24,
+                          height: side,
                           child: Center(
                             child: _marker(
                               context,
                               entries[i],
                               current: i == currentStep,
                               own: own,
+                              side: side,
                             ),
                           ),
                         ),
@@ -139,7 +142,7 @@ class ExpressiveTimeline extends StatelessWidget {
                             ? ExpressiveSpacing.s20
                             : 0,
                       ),
-                      child: _text(context, entries[i], own),
+                      child: _text(context, entries[i], own, side),
                     ),
                   ),
                 ],
@@ -156,6 +159,7 @@ class ExpressiveTimeline extends StatelessWidget {
     ExpressiveTimelineEntry entry, {
     required bool current,
     required ExpressivePartStyle own,
+    required double side,
   }) {
     final t = context.expressiveTheme;
     final c = t.colors;
@@ -182,7 +186,7 @@ class ExpressiveTimeline extends StatelessWidget {
       );
     }
     return SizedBox.square(
-      dimension: ExpressiveSpacing.s24,
+      dimension: side,
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: current ? currentMark : c.secondaryContainer,
@@ -192,7 +196,7 @@ class ExpressiveTimeline extends StatelessWidget {
           child: ExcludeSemantics(
             child: expressivePlainIconChild(
               glyph,
-              size: ExpressiveSpacing.s16,
+              size: side * ExpressiveSpacing.s16 / ExpressiveSpacing.s24,
               color: current ? c.onPrimary : c.onSecondaryContainer,
             ),
           ),
@@ -205,6 +209,7 @@ class ExpressiveTimeline extends StatelessWidget {
     BuildContext context,
     ExpressiveTimelineEntry entry,
     ExpressivePartStyle own,
+    double side,
   ) {
     final t = context.expressiveTheme;
     final c = t.colors;
@@ -215,7 +220,7 @@ class ExpressiveTimeline extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: ExpressiveSpacing.s24),
+          constraints: BoxConstraints(minHeight: side),
           child: SizedBox(
             width: double.infinity,
             child: OverflowBar(

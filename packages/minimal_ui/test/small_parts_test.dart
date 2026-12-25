@@ -25,6 +25,16 @@ void main() {
         child: child,
       ),
       workMark: (state, size) => MinimalStatusIcon.work(state, size: size),
+      timeline: (entries) => MinimalTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            MinimalActivity(
+              at: DateTime(2026, 8, 28, 7, 12),
+              text: title,
+              mark: mark,
+            ),
+        ],
+      ),
       codeBlock: (lines, label) =>
           MinimalCodeBlock.lines(lines, label: label, lineNumbers: true),
       soundBars: (levels, position, duration, onSeek) => MinimalSoundBars(
@@ -34,6 +44,12 @@ void main() {
         onSeek: onSeek,
       ),
       recording: MinimalSoundBars.recording,
+      surfaces: {
+        'card': (child) => MinimalCard(child: child),
+        'section': (child) => MinimalSection(title: 'Names', child: child),
+        'list row': (child) => MinimalListTile(title: child),
+      },
+      textField: () => const MinimalTextField(labelText: 'Name'),
     ),
     loadFonts: minimalLoadFonts,
   );

@@ -1898,7 +1898,7 @@ class CarbonFileUpload extends StatelessWidget {
                   constraints: carbonConstraints(
                     layered,
                     minHeight: 96,
-                    maxWidth: 320,
+                    maxWidth: carbonRem(context, 320),
                   ),
                   child: SizedBox(
                     width: double.infinity,
@@ -1954,7 +1954,7 @@ class CarbonFileUpload extends StatelessWidget {
                 // 16 in, a 24 key 12 from its end.
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    maxWidth: 320,
+                    maxWidth: carbonRem(context, 320),
                     minHeight: theme.fieldHeight,
                   ),
                   child: ColoredBox(

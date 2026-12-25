@@ -4,10 +4,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
+import '../../parts/focus_frame.dart';
 import '../../parts/link_face.dart';
 import '../../parts/link_target.dart';
 import '../../parts/option.dart';
-import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 
@@ -177,37 +177,11 @@ class CivicCard extends StatelessWidget {
       ),
     );
     if (!link || head != null) return face;
-    // No title to lay on the plate: the focus rings the card, an ink edge
-    // inside and the yellow ring outside it.
-    return CivicSpringValue(
-      value: states.contains(WidgetState.focused) ? 1 : 0,
-      role: CivicMotionRole.focus,
-      effects: true,
+    // No title to lay on the plate.
+    return CivicFocusFrame(
+      shown: states.contains(WidgetState.focused),
+      shape: shape,
       child: face,
-      builder: (context, focus, face) => DecoratedBox(
-        position: DecorationPosition.foreground,
-        decoration: ShapeDecoration(
-          shape: shape.copyWith(
-            side: BorderSide(
-              color: t.focus.withValues(alpha: focus.clamp(0.0, 1.0)),
-              width: CivicMetrics.focusRing,
-              strokeAlign: BorderSide.strokeAlignOutside,
-            ),
-          ),
-        ),
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: ShapeDecoration(
-            shape: shape.copyWith(
-              side: BorderSide(
-                color: t.onFocus.withValues(alpha: focus.clamp(0.0, 1.0)),
-                width: CivicMetrics.edge,
-              ),
-            ),
-          ),
-          child: face,
-        ),
-      ),
     );
   }
 

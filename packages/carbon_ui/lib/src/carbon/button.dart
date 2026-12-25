@@ -353,8 +353,6 @@ class CarbonButton extends StatelessWidget {
           );
     final words = DefaultTextStyle(
       style: label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
       textAlign: TextAlign.start,
       child: child,
     );
@@ -373,7 +371,7 @@ class CarbonButton extends StatelessWidget {
       constraints: carbonConstraints(
         layered,
         minHeight: height,
-        maxWidth: expand ? double.infinity : 320,
+        maxWidth: expand ? double.infinity : carbonRem(context, 320),
       ),
       child: carbonLayers(
         layered,
