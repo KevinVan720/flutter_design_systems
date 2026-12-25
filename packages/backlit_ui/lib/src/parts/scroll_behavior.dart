@@ -2,7 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// How the scroll views of a [BacklitApp] scroll: with a thin grey bar on a
+/// How the scroll views of a [BacklitApp] scroll: with a thin quiet bar on a
 /// desktop, which shows while the page moves, and with Android's stretch at
 /// its ends.
 ///

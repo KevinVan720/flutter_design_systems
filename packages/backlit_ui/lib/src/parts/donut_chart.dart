@@ -18,9 +18,9 @@ typedef BacklitPieSlice = RawPieSlice;
 
 /// The parts of a whole, as a ring.
 ///
-/// The slices are greys, the first the strongest, and stand apart by a gap.
-/// The light is in the slice that is picked, or in [highlighted], and its
-/// name and share stand in the middle.
+/// The slices are full of light, the first the brightest, and stand apart by a
+/// gap. While one is picked, or one is [highlighted], the others step back,
+/// and its name and share stand in the middle.
 ///
 /// ```dart
 /// BacklitDonutChart(

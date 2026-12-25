@@ -203,7 +203,7 @@ class BacklitGauge extends StatelessWidget {
   }
 }
 
-/// The colour of a value in [zone]: grey while all is well. Not exported.
+/// The colour of a value in [zone]: a quiet one while all is well. Not exported.
 Color backlitZoneInk(BacklitPart part, RawMeterZone zone) => switch (zone) {
   RawMeterZone.optimum => part.look.backgroundColor ?? part.colors.value,
   RawMeterZone.suboptimal => part.colors.warning,

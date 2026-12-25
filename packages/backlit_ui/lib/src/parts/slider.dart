@@ -289,7 +289,7 @@ Widget backlitKnob(BuildContext context, BacklitPart part) {
         if (held && !part.isDisabled) WidgetState.pressed,
       },
       face: BacklitFace(
-        // It stands over its groove: off, it is greyer, never half there.
+        // It stands over its groove: off, it is duller, never half there.
         fill: part.isDisabled
             ? Color.lerp(c.knob, c.wall, 0.4)!
             : part.look.iconColor ?? part.eclipse,

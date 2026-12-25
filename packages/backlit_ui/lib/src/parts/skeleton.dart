@@ -12,7 +12,8 @@ import 'common.dart';
 
 /// The place of something still loading, in the shape it will have.
 ///
-/// A slow wave of grey goes through all of them on a page together. Build the
+/// They are openings in the wall, and a slow faint light goes through all of
+/// them on a page together. Build the
 /// page's own layout from them and give one [semanticLabel] to say that it
 /// loads.
 ///
@@ -66,8 +67,8 @@ class BacklitSkeleton extends StatefulWidget {
   /// What a screen reader says for it; null, nothing.
   final String? semanticLabel;
 
-  /// Its look over [BacklitThemeData.skeletonStyle]: its grey
-  /// ([BacklitStyle.backgroundColor]) and its corners.
+  /// Its look over [BacklitThemeData.skeletonStyle]: its
+  /// colour ([BacklitStyle.backgroundColor]) and its corners.
   final BacklitStyle? style;
 
   final _Kind _kind;

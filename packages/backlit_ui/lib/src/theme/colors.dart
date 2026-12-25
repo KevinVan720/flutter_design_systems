@@ -304,7 +304,7 @@ class BacklitColors with Diagnosticable {
 ///
 /// {@category Theme}
 enum BacklitTone {
-  /// Nothing more: the greys and the ink.
+  /// Nothing more: the walls and the ink.
   neutral,
 
   /// It went well.

@@ -19,11 +19,11 @@ import 'common.dart';
 /// {@category Charts}
 typedef BacklitHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as greys from faint to strong: which hours
-/// are busy, which days were missed.
+/// Amounts in rows and columns, as openings from dark to full of light: which
+/// hours are busy, which days were missed.
 ///
-/// A cell without a value is an empty outline. The light is in the cell that
-/// is picked, or in [highlighted].
+/// A cell without a value is an empty outline. The cell that is picked, or
+/// the one in [highlighted], has a line round it.
 ///
 /// ```dart
 /// BacklitHeatmap(
@@ -74,10 +74,10 @@ class BacklitHeatmap extends StatelessWidget {
   /// shows.
   final String semanticLabel;
 
-  /// The value of the faintest grey; null, the least of the values.
+  /// The value of the darkest cell; null, the least of the values.
   final double? min;
 
-  /// The value of the strongest grey; null, the greatest of the values.
+  /// The value of the brightest cell; null, the greatest of the values.
   final double? max;
 
   /// How high a row is. The columns share the width.

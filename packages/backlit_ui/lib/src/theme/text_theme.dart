@@ -7,11 +7,11 @@ import 'colors.dart';
 /// The package that bundles Hanken Grotesk.
 const String backlitFontPackage = 'backlit_ui';
 
-/// Hanken Grotesk' family name.
+/// The family name of Hanken Grotesk.
 const String backlitFontFamily = 'Hanken Grotesk';
 
-/// Loads Hanken Grotesk, the typeface Backlit bundles, into a widget
-/// test.
+/// Loads the typefaces Backlit bundles, Hanken Grotesk and Overpass Mono for
+/// code, into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts.
 /// `flutter_test` doesn't, and draws text in its test font until a test loads
@@ -25,6 +25,9 @@ const String backlitFontFamily = 'Hanken Grotesk';
 Future<void> backlitLoadFonts() => rawLoadFonts({
   'packages/$backlitFontPackage/$backlitFontFamily': [
     'packages/$backlitFontPackage/assets/fonts/HankenGrotesk.ttf',
+  ],
+  'packages/$backlitFontPackage/Overpass Mono': [
+    'packages/$backlitFontPackage/assets/fonts/OverpassMono.ttf',
   ],
 });
 

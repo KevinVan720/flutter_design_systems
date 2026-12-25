@@ -66,7 +66,7 @@ class BacklitTable extends StatelessWidget {
   /// The rows, from the top, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every second row has a grey ground, in place of the hairlines.
+  /// Whether every second row has a panel behind it, in place of the lines.
   final bool striped;
 
   /// What a screen reader calls it.

@@ -10,7 +10,7 @@ import 'common.dart';
 import 'select.dart';
 
 /// The menus of a desktop app in a row: File, Edit, View. The one that is open
-/// is lit from below.
+/// has a lamp behind it.
 ///
 /// Each entry holds its own menu in `RawMenuEntry.children`; a menu can open
 /// another. The arrow keys go from one to the next.

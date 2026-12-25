@@ -12,7 +12,8 @@ import 'common.dart';
 import 'row_face.dart';
 
 /// Rows the reader puts in order: by the handle, by a long press on a row, or
-/// with Alt and the arrow keys. The row that is held is lit from below.
+/// with Alt and the arrow keys. The row that is held comes off
+/// the wall, with a lamp behind it.
 ///
 /// ```dart
 /// BacklitReorderableList<Stop>(

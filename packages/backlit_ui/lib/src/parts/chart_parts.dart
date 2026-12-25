@@ -12,8 +12,8 @@ import 'scroll_area.dart';
 
 // What the charts share. Not exported.
 
-/// The grey of series [index] of [count]: the first stands out most and the
-/// last is nearest to the page. A series alone has the grey of a column.
+/// What series [index] of [count] is drawn with: the upper lamp's colour, then
+/// the lower one's, each further series darker. Not exported.
 List<Color> backlitSeries(
   BacklitPart part,
   int index,
@@ -303,12 +303,12 @@ class BacklitChartLegend extends StatelessWidget {
   );
 }
 
-/// The mark of a column, a slice or a cell: a small square in its grey.
+/// The mark of a column, a slice or a cell: a small square in its colour.
 class BacklitSwatch extends StatelessWidget {
   /// A square of [color].
   const BacklitSwatch(this.color, {super.key});
 
-  /// Its grey.
+  /// Its colour.
   final Color color;
 
   @override

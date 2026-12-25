@@ -152,8 +152,9 @@ abstract class _SeriesChart extends StatelessWidget {
 
 /// Values over a run of time or categories, as lines.
 ///
-/// The lines are grey and told apart by their shade and their strokes. The
-/// light stands under the point that is picked, or under [highlighted].
+/// The first line has the upper lamp's colour, the next the lower one's, and
+/// each has strokes of its own. The point that is picked has a lamp behind it,
+/// or the one in [highlighted].
 ///
 /// ```dart
 /// BacklitLineChart(
@@ -220,7 +221,7 @@ class BacklitLineChart extends _SeriesChart {
   bool get _fromZero => yIncludesZero;
 }
 
-/// Values over a run of time or categories, as lines with a soft grey under
+/// Values over a run of time or categories, as lines with their light under
 /// them down to 0: how much there was, not only how it moved.
 ///
 /// ```dart
@@ -283,8 +284,8 @@ class BacklitAreaChart extends _SeriesChart {
 
 /// Amounts of a few categories, as columns, or as rows when [horizontal].
 ///
-/// The columns are grey; the light is in the one that is picked, or in
-/// [highlighted].
+/// The columns are openings full of light up to their amount. While one is
+/// picked, or one is [highlighted], the others step back.
 ///
 /// ```dart
 /// BacklitBarChart(
@@ -341,8 +342,8 @@ class BacklitBarChart extends _SeriesChart {
 
 /// Points by two numbers: how one goes with the other.
 ///
-/// Each series has its own mark; the light is in the point that is picked,
-/// or in [highlighted].
+/// Each series has its own mark; the point that is picked has a lamp behind
+/// it, or the one in [highlighted].
 ///
 /// ```dart
 /// BacklitScatterChart(
@@ -1071,7 +1072,7 @@ class _PlotPainter extends CustomPainter {
         textAlign: TextAlign.end,
       )..layout(maxWidth: maxWidth);
 
-  // The scale of the values: a hairline and a figure at every step.
+  // The scale of the values: a thin line and a figure at every step.
   void _values(Canvas canvas) {
     final plot = details.plotArea;
     final ticks = details.yTicks;

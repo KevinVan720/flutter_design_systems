@@ -44,8 +44,8 @@ class BacklitListGroup extends StatelessWidget {
   /// A note under the panel.
   final Widget? footer;
 
-  /// Whether a hairline stands between two rows. Rows that are pressed show a
-  /// face of their own and need none.
+  /// Whether a thin line stands between two rows. Rows that are pressed show a
+  /// panel of their own and need none.
   final bool divided;
 
   /// Its look over [BacklitThemeData.listGroupStyle]: the panel, the corner and the padding round the rows.
@@ -104,7 +104,7 @@ class BacklitListGroup extends StatelessWidget {
   }
 }
 
-/// The panel rows stand on: a card's grey, with less room round it. Not
+/// The panel rows stand on: a card's, with less room round it. Not
 /// exported.
 class BacklitPanel extends StatelessWidget {
   /// [part]'s panel under [children].
@@ -132,7 +132,7 @@ class BacklitPanel extends StatelessWidget {
   );
 }
 
-/// The hairline between two rows of a panel, clear of the faces they show.
+/// The thin line between two rows of a panel, clear of the panels they show.
 /// Not exported.
 class BacklitPanelRule extends StatelessWidget {
   /// A line as long as the rows' words.

@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Tools in a row on one grey piece: buttons, toggles, a select. The arrow
+/// Tools in a row on one panel: buttons, toggles, a select. The arrow
 /// keys go through them, and Tab leaves the row.
 ///
 /// Where the row has no room for all, it scrolls; with an [overflowBuilder]

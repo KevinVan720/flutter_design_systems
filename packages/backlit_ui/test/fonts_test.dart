@@ -88,4 +88,27 @@ void main() {
     final words = tester.widget<EditableText>(find.byType(EditableText));
     expect(words.style.fontFamily, 'Inter');
   });
+
+  testWidgets('code stands in a face with one width', (tester) async {
+    await tester.runAsync(backlitLoadFonts);
+    double widthOf(String text) {
+      final painter = TextPainter(
+        text: TextSpan(
+          text: text,
+          style: const TextStyle(
+            fontFamily: 'packages/backlit_ui/Overpass Mono',
+            fontSize: 14,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      addTearDown(painter.dispose);
+      return painter.width;
+    }
+
+    await _show(tester, const BacklitCodeBlock(code: 'iiii'));
+    expect(_drawn(tester, 'iiii').family, 'packages/backlit_ui/Overpass Mono');
+    expect(widthOf('iiii'), widthOf('WWWW'));
+    expect(widthOf('→│─┐'), widthOf('WWWW'));
+  });
 }

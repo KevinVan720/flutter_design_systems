@@ -13,8 +13,8 @@ import 'kit.dart';
 import 'swap.dart';
 
 /// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([BacklitCodeBlock.lines]). It stands on a sunk piece, its name and a copy
-/// button over a hairline.
+/// ([BacklitCodeBlock.lines]). It stands in an opening, its name and a copy
+/// button over a thin line.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
 /// takes away stands on a faint band behind a `+` or a `−`, and a screen
@@ -114,8 +114,8 @@ class BacklitCodeBlock extends StatelessWidget {
       copiedLabel: copiedWord,
       textStyle: part.text(
         const TextStyle(
-          fontFamily: 'monospace',
-          fontFamilyFallback: ['Menlo', 'Consolas', 'Roboto Mono'],
+          fontFamily: 'packages/backlit_ui/Overpass Mono',
+          fontFamilyFallback: ['Menlo', 'Consolas', 'Roboto Mono', 'monospace'],
           fontSize: 13,
           height: 20 / 13,
           letterSpacing: 0,
@@ -128,7 +128,7 @@ class BacklitCodeBlock extends StatelessWidget {
       signColor: (change) => _toneOf(c, change),
       builder: (context, details, child) => part.surface(
         face,
-        // Inside the hairline, so that a tinted line ends at it.
+        // Inside the edge, so that a tinted line ends at it.
         child: Padding(
           padding: const EdgeInsets.all(1),
           child: ClipRRect(

@@ -9,8 +9,8 @@ import 'common.dart';
 
 /// Words that lead somewhere, underlined: in a line of text or alone.
 ///
-/// Under a pointer the line lights up. Without light it takes the words' own
-/// colour.
+/// Under a pointer light runs along the line. Without light the line takes the
+/// words' own colour.
 ///
 /// ```dart
 /// BacklitLink(onPressed: openTerms, child: const Text('Terms'))

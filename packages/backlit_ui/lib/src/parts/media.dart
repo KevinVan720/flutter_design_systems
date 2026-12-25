@@ -46,8 +46,8 @@ class BacklitMedia extends StatelessWidget {
   /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [BacklitThemeData.mediaStyle]: the frame's grey, the corner, the icon in an empty frame and
-  /// the words under it.
+  /// Its look over [BacklitThemeData.mediaStyle]: the frame's
+  /// colour and corner, the icon in an empty frame and the words under it.
   final BacklitStyle? style;
 
   @override

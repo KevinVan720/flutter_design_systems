@@ -44,7 +44,7 @@ class BacklitBadge extends StatelessWidget {
   /// What it says about the count.
   final BacklitTone tone;
 
-  /// Whether it is lit from below: something new, or going on now. One in a
+  /// Whether it is full of light: something new, or going on now. One in a
   /// place.
   final bool active;
 

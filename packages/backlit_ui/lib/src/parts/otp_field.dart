@@ -12,7 +12,7 @@ import 'field.dart';
 import 'text_field.dart' show backlitWellFace;
 
 /// A field for a code that was sent: one box a character, the one being typed
-/// lit from below.
+/// full of light at its rim.
 ///
 /// The keyboard's code from a message fills it at once, and so does a paste.
 ///

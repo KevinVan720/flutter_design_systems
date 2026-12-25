@@ -10,8 +10,8 @@ import 'common.dart';
 /// A word or two about something: its kind, how it stands. It is not pressed;
 /// a choice is an `BacklitChip`.
 ///
-/// A tag is grey, and says what it means in words. [active] it is lit from
-/// below, for what goes on now; a [tone] colours its words.
+/// A tag says what it means in words. [active] it has a lamp behind it, for
+/// what goes on now; a [tone] colours its words.
 ///
 /// ```dart
 /// const BacklitTag(label: Text('Draft'))

@@ -19,7 +19,8 @@ typedef BacklitSplitAction = RawSplitAction;
 /// A button with an arrow beside it: the button does the usual thing, the
 /// arrow opens the others.
 ///
-/// [BacklitSplitButton.primary] is the page's main action, lit from below.
+/// [BacklitSplitButton.primary] is the page's main action, with a lamp behind
+/// it.
 ///
 /// ```dart
 /// BacklitSplitButton(
@@ -33,7 +34,7 @@ typedef BacklitSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class BacklitSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A quiet one.
   const BacklitSplitButton({
     super.key,
     required this.label,
@@ -45,7 +46,7 @@ class BacklitSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, lit from below.
+  /// The main action, with a lamp behind it.
   const BacklitSplitButton.primary({
     super.key,
     required this.label,

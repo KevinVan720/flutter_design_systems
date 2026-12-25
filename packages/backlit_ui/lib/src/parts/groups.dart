@@ -11,7 +11,7 @@ import 'lamp_row.dart';
 import 'segmented.dart';
 
 // The opening a group's panels lie in.
-Widget _tray(
+Widget _opening(
   BacklitPart part, {
   required List<Widget> children,
   required bool expanded,
@@ -117,7 +117,7 @@ class BacklitButtonGroupItem {
   final Widget? icon;
 }
 
-/// Buttons that belong together, in one grey tray: cut, copy and paste.
+/// Buttons that belong together, in one opening: cut, copy and paste.
 ///
 /// Each acts at once. For a choice that stays take a [BacklitSegmentedButton]
 /// or a [BacklitToggleGroup]. Where a row has no room for a whole word, the
@@ -169,7 +169,7 @@ class BacklitButtonGroup extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      child: _tray(
+      child: _opening(
         BacklitPart(context, layers, const {}),
         expanded: expanded,
         children: [
@@ -216,10 +216,10 @@ class BacklitButtonGroup extends StatelessWidget {
   }
 }
 
-/// Choices that can each be on or off, in one grey tray: bold, italic and
-/// underline. What is on is lit from below.
+/// Choices that can each be on or off, in one opening: bold, italic and
+/// underline. What is on has a lamp behind it.
 ///
-/// Without light, what is on has a brighter face. For one choice of several
+/// Without light, what is on has a brighter panel. For one choice of several
 /// take a [BacklitSegmentedButton], whose light glides from one to the next.
 ///
 /// ```dart
@@ -297,7 +297,7 @@ class BacklitToggleGroup<T> extends StatelessWidget {
         layers,
         enabled: onSelectionChanged != null,
       ),
-      layoutBuilder: (context, items) => _tray(
+      layoutBuilder: (context, items) => _opening(
         BacklitPart(context, layers, const {}),
         expanded: expanded,
         children: items,
@@ -337,8 +337,8 @@ class BacklitToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// The face of a choice that lies in a tray: nothing at rest, a grey one under
-/// a pointer, lit from below while it is on.
+/// The face of a choice that lies in an opening: nothing at rest, a panel
+/// under a pointer, with a lamp behind it while it is on.
 BacklitFace backlitToggleFace(
   BacklitPart part, {
   required bool on,

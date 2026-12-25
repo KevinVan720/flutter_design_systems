@@ -44,8 +44,8 @@ class BacklitTourStep {
   final bool targetInteractive;
 }
 
-/// A walk through a page: the page grows dim but for one part, which is lit
-/// from its lower edge, and a card beside it says what it is for, with Skip,
+/// A walk through a page: the page grows dim but for one part, which has a
+/// lamp behind it, and a card beside it says what it is for, with Skip,
 /// Back and Next.
 ///
 /// Without light the part has a white line round it.

@@ -40,8 +40,8 @@ class BacklitDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them; the chosen day is
-/// lit from below.
+/// A month of days to choose one from, or a span of them; the chosen day has a
+/// lamp behind it.
 ///
 /// Arrow keys go through the days, Page Up and Page Down through the months.
 ///

@@ -81,9 +81,9 @@ panel of your own that lit pieces stand on, use a `BacklitSurface` with `isWall`
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.10.1.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
 
 ## Licence
 
-BSD 3-Clause. The typeface (SIL Open Font License 1.1) carries its own licence; see
+BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

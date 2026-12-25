@@ -13,7 +13,7 @@ import 'common.dart';
 import 'lit_ink.dart';
 
 /// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([BacklitSoundBars.recording]). The bars are grey, and ink as far
+/// recorded ([BacklitSoundBars.recording]). The bars are quiet, and ink as far
 /// as they are heard. The light stands in the bars that are heard now, moves
 /// on with them, and goes out when the sound stops; while recording it stands
 /// in the newest ones.

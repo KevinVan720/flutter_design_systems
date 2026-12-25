@@ -14,8 +14,8 @@ import 'row_face.dart';
 /// {@category Containers}
 typedef BacklitTreeController<T extends Object> = RawTreeController<T>;
 
-/// Rows inside rows: folders, chapters, the parts of a plan. The one chosen is
-/// lit from below.
+/// Rows inside rows: folders, chapters, the parts of a plan. The one chosen
+/// has a lamp behind it.
 ///
 /// The arrow keys go through the rows, and open and close them; a letter goes
 /// to the next row that begins with it.

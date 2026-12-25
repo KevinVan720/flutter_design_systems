@@ -24,8 +24,8 @@ typedef BacklitDataTableController<R> = RawDataTableController<R>;
 
 /// A table that sorts by its headings and whose rows can be chosen.
 ///
-/// The rows are grey, chosen ones a step brighter; the light is only in their
-/// boxes. Where the columns have no room, the table goes sideways.
+/// Rows that are chosen stand a step out of the wall; the light is only in
+/// their boxes. Where the columns have no room, the table goes sideways.
 ///
 /// ```dart
 /// BacklitDataTable<Item>(

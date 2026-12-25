@@ -8,7 +8,7 @@ import 'common.dart';
 import 'disclosure.dart';
 import 'list_group.dart';
 
-/// Rows that open, on one panel, with a hairline between them.
+/// Rows that open, on one panel, with a thin line between them.
 ///
 /// Its children are [BacklitDisclosure]s, each with a [BacklitDisclosure.value]
 /// of its own. The arrow keys, Home and End go from one to the next.

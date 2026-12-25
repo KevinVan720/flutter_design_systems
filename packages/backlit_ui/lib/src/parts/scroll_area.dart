@@ -2,12 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place that scrolls, with a thin grey bar on its end that can be dragged.
+/// A place that scrolls, with a thin quiet bar on its end that can be dragged.
 ///
 /// The keyboard reaches it: the arrows, Page Up and Page Down, Home and End
 /// scroll it.
@@ -51,7 +50,7 @@ class BacklitScrollArea extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// Its look over [BacklitThemeData.scrollAreaStyle]: the bar's grey, and the
+  /// Its look over [BacklitThemeData.scrollAreaStyle]: the bar's colour, and the
   /// corner of the line round the area while the keyboard is on it.
   final BacklitStyle? style;
 

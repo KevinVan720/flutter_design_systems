@@ -14,7 +14,7 @@ enum BacklitTimelineStatus {
   /// It is over: a tick.
   done,
 
-  /// It goes on now: lit from below.
+  /// It goes on now: its mark is full of light.
   current,
 
   /// It is still to come: an empty ring.

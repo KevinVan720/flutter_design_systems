@@ -22,7 +22,7 @@ typedef BacklitSwipeAction = RawSwipeAction;
 typedef BacklitSwipeActionsController = RawSwipeActionsController;
 
 /// A row that slides aside from the actions behind it. The one a long swipe
-/// is about to run is lit from below.
+/// is about to run has a lamp behind it.
 ///
 /// A screen reader and the keyboard reach the actions from the row's own menu
 /// of actions, without a swipe.
