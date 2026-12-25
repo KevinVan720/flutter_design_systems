@@ -565,13 +565,17 @@ class Fluent2Sheet extends StatelessWidget {
           builder: (sheetContext, details) => themes.wrap(
             fluent2Fade(
               details.animation,
-              Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: Fluent2ChromeMetrics.dialogWidth,
-                    maxHeight: most,
+              RawAboveKeyboard(
+                child: Builder(
+                  builder: (sheetContext) => Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: Fluent2ChromeMetrics.dialogWidth,
+                        maxHeight: most,
+                      ),
+                      child: shell(sheetContext),
+                    ),
                   ),
-                  child: shell(sheetContext),
                 ),
               ),
             ),
@@ -649,12 +653,16 @@ class Fluent2Sheet extends StatelessWidget {
         barrierColor: t.overlay,
         builder: (sheetContext, details) => fluent2Fade(
           details.animation,
-          Center(
-            child: SizedBox(
-              width: Fluent2ChromeMetrics.dialogWidth,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: most),
-                child: card(sheetContext, _SheetPlace.dialog),
+          RawAboveKeyboard(
+            child: Builder(
+              builder: (sheetContext) => Center(
+                child: SizedBox(
+                  width: Fluent2ChromeMetrics.dialogWidth,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: most),
+                    child: card(sheetContext, _SheetPlace.dialog),
+                  ),
+                ),
               ),
             ),
           ),
