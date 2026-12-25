@@ -168,7 +168,10 @@ void main() => testSmallParts(
             style: TextStyle(
               color: dark ? const Color(0xFFFFFFFF) : const Color(0xFF000000),
             ),
-            child: Overlay.wrap(child: child),
+            // The page has the focus, as a route's has.
+            child: Overlay.wrap(
+              child: FocusScope(autofocus: true, child: child),
+            ),
           ),
         ),
       );
@@ -198,27 +201,9 @@ void main() => testSmallParts(
       done: done,
       painter: const _Words(),
     ),
-    followEnd: (controller, newCount, child) => RawFollowEnd(
-      controller: controller,
-      builder: (context, details, child) {
-        final words = RawWidgetsLocalizations.of(context);
-        return Column(
-          children: [
-            Expanded(child: child),
-            if (!details.isFollowing)
-              RawButton(
-                onPressed: details.toEnd,
-                builder: (context, states, _) => Text(
-                  newCount == 0
-                      ? words.followEndLabel
-                      : words.newCountLabel(newCount),
-                ),
-              ),
-          ],
-        );
-      },
-      child: child,
-    ),
+    followEnd: _followed,
+    followEndAt: (controller, alignment, child) =>
+        _followed(controller, 0, child, alignment: alignment),
     surfaces: {
       'plain box': (child) =>
           Padding(padding: const EdgeInsets.all(8), child: child),
@@ -245,7 +230,13 @@ void main() => testSmallParts(
               builder: (context, states, _) =>
                   Text(RawWidgetsLocalizations.of(context).copyButtonLabel),
             ),
-            child,
+            DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: details.isFocused ? Border.all(width: 2) : null,
+              ),
+              child: child,
+            ),
           ],
         ),
       ),
@@ -259,4 +250,41 @@ void main() => testSmallParts(
     ),
     recording: (level) => RawSoundBars.recording(level: level, builder: _bars),
   ),
+);
+
+Widget _followed(
+  ScrollController controller,
+  int newCount,
+  Widget child, {
+  AlignmentGeometry alignment = Alignment.bottomCenter,
+}) => RawFollowEnd(
+  controller: controller,
+  alignment: alignment,
+  builder: (context, details, child) {
+    final words = RawWidgetsLocalizations.of(context);
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        child,
+        if (!details.isFollowing)
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Align(
+                alignment: details.alignment,
+                child: RawButton(
+                  onPressed: details.toEnd,
+                  builder: (context, states, _) => Text(
+                    newCount == 0
+                        ? words.followEndLabel
+                        : words.newCountLabel(newCount),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  },
+  child: child,
 );

@@ -20,11 +20,19 @@ import 'motion.dart';
 @immutable
 class RawFollowEndDetails {
   /// A followed list's details; the part makes them.
-  const RawFollowEndDetails({required this.isFollowing, required this.toEnd});
+  const RawFollowEndDetails({
+    required this.isFollowing,
+    required this.alignment,
+    required this.toEnd,
+  });
 
   /// Whether the list stays at its end as rows come in. Once it is false the
   /// way back shows.
   final bool isFollowing;
+
+  /// Where the way back stands over the list: [RawFollowEnd.alignment], in the
+  /// reader's direction.
+  final Alignment alignment;
 
   /// Goes back to the end and follows again.
   final VoidCallback toEnd;
@@ -95,6 +103,7 @@ class RawFollowEnd extends StatefulWidget {
     required this.builder,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 300),
     this.onFollowingChanged,
   });
@@ -109,6 +118,11 @@ class RawFollowEnd extends StatefulWidget {
   /// question of a chat, not a log's or a feed's row. Null: the list always
   /// follows its end.
   final GlobalKey? keepInView;
+
+  /// Where the way back stands over the list, for [builder] to put it there
+  /// ([RawFollowEndDetails.alignment]). At [AlignmentDirectional.bottomEnd] it
+  /// leaves the middle free, for rows with buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How new content is brought into view, on a spring
   /// ([RawMotionPolicy.springOf]); [RawMotion.none] goes there at once.
@@ -134,6 +148,13 @@ class RawFollowEnd extends StatefulWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
@@ -398,7 +419,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
   @override
   Widget build(BuildContext context) => widget.builder(
     context,
-    RawFollowEndDetails(isFollowing: _following, toEnd: _toEnd),
+    RawFollowEndDetails(
+      isFollowing: _following,
+      alignment: widget.alignment.resolve(Directionality.maybeOf(context)),
+      toEnd: _toEnd,
+    ),
     Listener(
       onPointerDown: _onDown,
       onPointerMove: _onMove,
