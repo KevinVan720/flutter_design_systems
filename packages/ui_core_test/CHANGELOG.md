@@ -16,6 +16,12 @@
 - `DesignFocusInViewCheck`: whether Tab, and Shift and Tab, bring the control they go to into view on a page that has
   been scrolled away from the focus, through the design system's own parts too, and leave the page where it is when the
   control was in sight: `Tab to a button "Row 3" leaves it out of view (0 of its 40 px show)`.
+- `DesignFontFamilyCheck`: whether an app's own font families reach the text of a screen as the app names them. A
+  `TextStyle` made with `package:` keeps that package when another style is laid over it, and puts it before the new
+  style's family and fallbacks, so under a design system whose text styles are made so an app's `Inter` becomes
+  `packages/my_design/Inter` and the text is drawn in another font: `the text "Oat loaf" is set in
+  packages/my_design/Inter, not in Inter`. `families` names the ones the screen's own styles give; one that no text is
+  set in is a problem too.
 
 ### Changed
 

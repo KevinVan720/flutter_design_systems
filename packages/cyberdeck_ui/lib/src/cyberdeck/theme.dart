@@ -631,16 +631,14 @@ class CyberdeckTextTheme with Diagnosticable {
   }) {
     final type = typeface ?? saira;
     final own = type == saira;
-    // An app's face goes by its registered name, so Cyberdeck's Arabic face
-    // can follow it from Cyberdeck's own package.
-    final fam = own ? cyberdeckFontFamily : type.fontFamily;
-    final pkg = own ? cyberdeckFontPackage : null;
-    final fallback = own
-        ? const [cyberdeckArabicFontFamily]
-        : [
-            ...type.fallback,
-            cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
-          ];
+    // Every face goes by its registered name and no style by a `package:`: a
+    // style keeps its package under another (TextStyle.merge), which would put
+    // it before an app's own family.
+    final fam = type.fontFamily;
+    final fallback = [
+      if (!own) ...type.fallback,
+      cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
+    ];
     TextStyle face(
       double size,
       double height, {
@@ -652,7 +650,6 @@ class CyberdeckTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: fam,
-      package: pkg,
       fontFamilyFallback: fallback,
       fontSize: size,
       height: height / size,
@@ -703,8 +700,9 @@ class CyberdeckTextTheme with Diagnosticable {
       ),
       mono: TextStyle(
         inherit: false,
-        fontFamily: own ? cyberdeckMonoFontFamily : fam,
-        package: pkg,
+        fontFamily: own
+            ? cyberdeckRegisteredFamily(cyberdeckMonoFontFamily)
+            : fam,
         fontFamilyFallback: fallback,
         fontSize: 13.5,
         height: 19 / 13.5,

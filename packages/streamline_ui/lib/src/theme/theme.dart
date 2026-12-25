@@ -37,6 +37,19 @@ class StreamlineTextTheme with Diagnosticable {
     String? fontFamily,
     String? fontPackage,
   }) {
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    const names = TextStyle(
+      fontFamily: streamlineFontFamily,
+      package: streamlineFontPackage,
+      fontFamilyFallback: streamlineFontFamilyFallback,
+    );
+    final family = fontFamily == null
+        ? names.fontFamily
+        : fontPackage == null
+        ? fontFamily
+        : 'packages/$fontPackage/$fontFamily';
     TextStyle jost(
       double size,
       FontWeight weight,
@@ -44,20 +57,8 @@ class StreamlineTextTheme with Diagnosticable {
       double? height,
       double? tracking,
     }) => TextStyle(
-      fontFamily: fontFamily == null
-          ? streamlineFontFamily
-          : fontPackage == null
-          ? fontFamily
-          : 'packages/$fontPackage/$fontFamily',
-      // Named in full beside a face of the app's, which is in no package or
-      // in another one.
-      fontFamilyFallback: fontFamily == null
-          ? streamlineFontFamilyFallback
-          : [
-              for (final face in streamlineFontFamilyFallback)
-                'packages/$streamlineFontPackage/$face',
-            ],
-      package: fontFamily == null ? streamlineFontPackage : null,
+      fontFamily: family,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       fontWeight: weight,
       height: height,

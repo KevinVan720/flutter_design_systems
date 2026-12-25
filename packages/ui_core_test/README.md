@@ -111,6 +111,9 @@ What a control says and does, from the semantics tree, layout boxes and hit test
   letter, and no node it had goes or changes role (on the web the entry's node is the browser's input, and a new one
   loses what was typed meanwhile). A test reads the fields, types, then checks them.
 - `DesignTooltipNodeCheck`: each tooltip is on the node of the control it tips, so a screen reader reads them as one.
+- `DesignFontFamilyCheck`: an app's own font families (`families`) reach the text on a screen, typed text included, as
+  the app names them. A text style made with `package:` keeps it under another style, so an app's `Inter` becomes
+  `packages/my_design/Inter`, which no one registers, and the text is drawn in another font without a word.
 - `DesignControlNodesCheck`: each control keeps a node of its own: two controls that come to one node (a row's
   trailing "more" button merged into the row's node) are named, as a tap through the semantics tree reaches one of
   them. A checkbox, radio or switch merged into its row is one control with the row, as Flutter's `CheckboxListTile` is.
@@ -199,7 +202,7 @@ once, with that reason, and a screen repainted since its last frame stops a chec
 
 ## What each check takes
 
-Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Nineteen of them are
+Every check takes an optional `label`, which heads its messages (`'Settings: 2 problem(s)'`). Twenty of them are
 `DesignCheck`s, which `tester.runDesignCheck` runs on the whole app or, given `at:`, one part of it; each also has a
 `check` method that takes an element and the tester's `pump` or `runAsync` as functions, so it can run outside a test
 too. The other four take inputs a screen doesn't hold. Each check's documentation has its optional arguments
@@ -213,6 +216,7 @@ too. The other four take inputs a screen doesn't hold. Each check's documentatio
 | `DesignTextFieldNameCheck` | `await tester.runDesignCheck(check)` |
 | `DesignFieldNodesCheck` | `final before = check.read(screen);`, then type, pump and `check(before, screen)` |
 | `DesignTooltipNodeCheck` | `await tester.runDesignCheck(check)` |
+| `DesignFontFamilyCheck` | `await tester.runDesignCheck(check)`; made with `families`, the ones the screen's own text styles name |
 | `DesignControlNodesCheck` | `await tester.runDesignCheck(check)` |
 | `DesignNavigationCheck` | `check(screen, destinations: ['Home', 'Search'])`, with a page pushed in the body |
 | `DesignListSideCheck` | `await tester.runDesignCheck(check)`, with the list open |

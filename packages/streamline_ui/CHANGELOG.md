@@ -36,6 +36,10 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- An app's own font keeps its name inside Streamline. A `Text` that named one of the app's families (`fontFamily:
+  'Inter'`) was set in `packages/streamline_ui/Inter`, which no one registers, and was drawn in another font; its
+  `fontFamilyFallback` was lost the same way. Streamline's text styles now name their registered families and carry no
+  `package`, which a style laid over them kept.
 
 ## 5.1.2
 

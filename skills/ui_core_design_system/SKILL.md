@@ -450,6 +450,7 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignControlNodesCheck` | Two controls on one semantics node (a row merged with its switch), so a screen reader's tap reaches one of them |
 | `DesignNavigationCheck` | A shell's destination (a rail's, a sidebar's) that leaves the semantics tree or takes no tap while a page is pushed |
 | `DesignTooltipNodeCheck` | A tooltip read apart from the control it names |
+| `DesignFontFamilyCheck` | An app's own font family put behind the design system's package by a text style made with `package:`; give it the families the screen names |
 | `DesignListSideCheck` | An open list above its field while below holds it; a whole picker on a side that cuts it |
 | `DesignOverlayCheck` | A popover, list, menu, tooltip or dialog running off the screen |
 | `DesignDialogActionsCheck` | A dialog's or sheet's actions out of their row or stack ([contract.md](references/contract.md), "Dialogs and sheets"); it reads the first control on screen with each action's words, so test a dialog over a screen whose keys don't share them |

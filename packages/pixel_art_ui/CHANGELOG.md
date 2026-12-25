@@ -41,6 +41,9 @@
   keeps it.
 - Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber. A
   `PixelColors.selection` of your own is used as you give it.
+- An app's own font keeps its name under `PixelTextTheme.plain(…, package: …)`: a `Text` or a part's `textStyle` that
+  named another family (`fontFamily: 'Inter'`) was looked for in the plain typeface's package, where it isn't, and was
+  drawn in another font. The plain styles now name their registered family and carry no `package`.
 
 ## 5.2.1
 

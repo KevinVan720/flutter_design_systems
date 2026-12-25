@@ -42,6 +42,10 @@ class PolariscopeTextTheme with Diagnosticable {
   }) {
     final family = fontFamily ?? polariscopeFontFamily;
     final package = fontFamily == null ? polariscopeFontPackage : fontPackage;
+    // The family as Flutter registers it, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final registered = package == null ? family : 'packages/$package/$family';
     TextStyle face(
       double size,
       double line,
@@ -50,8 +54,7 @@ class PolariscopeTextTheme with Diagnosticable {
       Color? color,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      package: package,
+      fontFamily: registered,
       fontSize: size,
       height: line / size,
       fontWeight: weight,

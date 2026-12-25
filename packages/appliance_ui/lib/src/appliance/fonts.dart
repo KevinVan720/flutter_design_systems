@@ -6,7 +6,7 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Appliance's typeface, or null when the app does.
-/// Every Appliance text style passes it as `TextStyle.package`.
+/// Every Appliance text style names its family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? applianceFontPackage = 'appliance_ui';
 

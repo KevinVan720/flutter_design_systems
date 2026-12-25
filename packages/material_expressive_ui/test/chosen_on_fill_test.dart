@@ -43,7 +43,8 @@ void main() {
     Finder ring(Type type) => find.descendant(
       of: find.byType(type),
       matching: find.byWidgetPredicate(
-        (w) => w is CustomPaint && '${w.painter.runtimeType}' == '_RadioPainter',
+        (w) =>
+            w is CustomPaint && '${w.painter.runtimeType}' == '_RadioPainter',
       ),
     );
     for (final (theme, inRow) in [
@@ -60,7 +61,9 @@ void main() {
       await _pump(tester, theme, row);
       expect(
         ring(ExpressiveRadioRow),
-        paints..circle()..circle(color: inRow, style: PaintingStyle.stroke),
+        paints
+          ..circle()
+          ..circle(color: inRow, style: PaintingStyle.stroke),
       );
       await _pump(tester, theme, alone);
       expect(
@@ -76,7 +79,9 @@ void main() {
     tester,
   ) async {
     Color? colorOf(Finder at) => tester
-        .widget<RichText>(find.descendant(of: at, matching: find.byType(RichText)))
+        .widget<RichText>(
+          find.descendant(of: at, matching: find.byType(RichText)),
+        )
         .text
         .style!
         .color;

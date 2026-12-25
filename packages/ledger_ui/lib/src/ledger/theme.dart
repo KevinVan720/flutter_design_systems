@@ -1665,9 +1665,8 @@ final class LedgerThemeData with Diagnosticable {
     final size = slot.size;
     final set = _faceOf(slot.face, faces);
     return TextStyle(
-      fontFamily: set.family,
-      package: set.package,
-      fontFamilyFallback: set.fallback,
+      fontFamily: set.fontFamily,
+      fontFamilyFallback: set.fontFamilyFallback,
       fontStyle: slot.face == _Face.italic ? FontStyle.italic : null,
       fontSize: size,
       fontWeight: FontWeight(slot.weight),
@@ -1678,12 +1677,12 @@ final class LedgerThemeData with Diagnosticable {
     );
   }
 
-  // The family, package and fallbacks a [slot] face is set in from [faces]:
-  // Ledger's own as it bundles them, an app's as its RawTypeface gives them.
-  static ({String? family, String? package, List<String>? fallback}) _faceOf(
-    _Face slot,
-    LedgerTypeface faces,
-  ) {
+  // The family and fallbacks a [slot] face is set in from [faces], Ledger's
+  // own or an app's RawTypeface: a style of those two alone. Read them, not the
+  // style: their names are as Flutter registers them, and a style that took its
+  // `package:` would keep it under another (TextStyle.merge) and put it before
+  // an app's own family.
+  static TextStyle _faceOf(_Face slot, LedgerTypeface faces) {
     final (given, own) = switch (slot) {
       _Face.sans => (faces.sans, LedgerTypeface.interTight),
       _Face.serif ||
@@ -1691,22 +1690,22 @@ final class LedgerThemeData with Diagnosticable {
       _Face.mono => (faces.mono, LedgerTypeface.plexMono),
     };
     if (given == own) {
-      return (
-        family: own.family,
+      return TextStyle(
+        fontFamily: own.family,
         package: ledgerFontPackage,
         // Instrument Serif has no ±, arrows, fractions, ≈ ≤ ≥ or ₹ ₩ ₽: Inter
         // Tight, which has them all, sets them in a figure or a title, not
         // whatever face the platform falls back to (none at all under a
         // test).
-        fallback: slot == _Face.serif || slot == _Face.italic
+        fontFamilyFallback: slot == _Face.serif || slot == _Face.italic
             ? const [fontFamily]
             : null,
       );
     }
-    return (
-      family: given.family,
+    return TextStyle(
+      fontFamily: given.family,
       package: given.package,
-      fallback: given.fallback.isEmpty ? null : given.fallback,
+      fontFamilyFallback: given.fallback.isEmpty ? null : given.fallback,
     );
   }
 
@@ -1738,9 +1737,8 @@ final class LedgerThemeData with Diagnosticable {
       decorationStyle: style.decorationStyle,
       decorationThickness: style.decorationThickness,
       debugLabel: style.debugLabel,
-      fontFamily: set.family,
-      fontFamilyFallback: set.fallback,
-      package: set.package,
+      fontFamily: set.fontFamily,
+      fontFamilyFallback: set.fontFamilyFallback,
       overflow: style.overflow,
     );
   }
@@ -1797,9 +1795,7 @@ final class LedgerThemeData with Diagnosticable {
   /// The app's own typefaces go here too ([typeface]: its text, its heads and
   /// figures, its amounts, each a `RawTypeface` by the family its pubspec
   /// declares); null keeps Ledger's (Inter Tight, Instrument Serif, IBM Plex
-  /// Mono). Name them here rather than with a style's
-  /// `copyWith(fontFamily:)`, which keeps Ledger's package on the name and
-  /// finds no such surface. [marks] sets the book's marks ([LedgerMarks]).
+  /// Mono). [marks] sets the book's marks ([LedgerMarks]).
   ///
   /// ```dart
   /// LedgerThemeData.from(

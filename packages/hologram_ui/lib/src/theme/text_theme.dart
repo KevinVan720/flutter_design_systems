@@ -88,6 +88,14 @@ class HologramTextTheme with Diagnosticable {
   }) {
     final type = typeface ?? sora;
     final own = type == sora;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: type.family,
+      package: type.package,
+      fontFamilyFallback: type.fallback,
+    );
     TextStyle face(
       double size,
       double line, {
@@ -97,9 +105,8 @@ class HologramTextTheme with Diagnosticable {
       List<FontFeature>? features,
     }) => TextStyle(
       inherit: false,
-      fontFamily: own ? hologramFontFamily : type.family,
-      package: own ? hologramFontPackage : type.package,
-      fontFamilyFallback: type.fallback,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: line / size,
       fontWeight: weight,

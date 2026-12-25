@@ -10,6 +10,10 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- An app's own font keeps its name inside Appliance. A `Text`, a part's `textStyle` or a part's theme that named one
+  of the app's families (`fontFamily: 'Inter'`) was set in `packages/appliance_ui/Inter`, which no one registers, and
+  was drawn in another font; its `fontFamilyFallback` was lost the same way. Appliance's text styles now name their
+  registered families and carry no `package`, which a style laid over them kept.
 
 ## 5.5.1
 

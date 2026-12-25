@@ -63,8 +63,10 @@ class PixelTextTheme with Diagnosticable {
   factory PixelTextTheme.plain(String family, {String? package}) {
     TextStyle plain(double size, double line, [FontWeight? weight]) =>
         TextStyle(
-          fontFamily: family,
-          package: package,
+          // Under its registered name and with no `package:`: a style keeps its
+          // package under another (TextStyle.merge), which would put it before
+          // an app's own family.
+          fontFamily: pixelRegisteredFamily(family, package: package),
           fontSize: size,
           fontWeight: weight,
           height: line / size,

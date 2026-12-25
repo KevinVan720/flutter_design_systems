@@ -53,6 +53,7 @@ part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';
 part 'checks/field_words_check.dart';
 part 'checks/focus_in_view_check.dart';
+part 'checks/font_family_check.dart';
 part 'checks/font_manifest.dart';
 part 'checks/keyboard_check.dart';
 part 'checks/list_content_check.dart';

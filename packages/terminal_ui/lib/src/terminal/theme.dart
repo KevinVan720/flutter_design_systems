@@ -444,18 +444,27 @@ class TermThemeData with Diagnosticable {
   /// The base text: the [font], the size and the line of the grid, in
   /// [foreground]. Every style in Terminal is this one, changed only in
   /// weight and colour; [displayStyle] alone doubles it.
-  TextStyle get textStyle => TextStyle(
-    fontFamily: font.family,
-    fontFamilyFallback: font.fallback,
-    package: font.package,
-    fontSize: grid.fontSize,
-    height: grid.heightFactor,
-    leadingDistribution: TextLeadingDistribution.even,
-    letterSpacing: 0,
-    fontWeight: FontWeight.w400,
-    color: foreground,
-    decoration: TextDecoration.none,
-  );
+  TextStyle get textStyle {
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: font.family,
+      package: font.package,
+      fontFamilyFallback: font.fallback,
+    );
+    return TextStyle(
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
+      fontSize: grid.fontSize,
+      height: grid.heightFactor,
+      leadingDistribution: TextLeadingDistribution.even,
+      letterSpacing: 0,
+      fontWeight: FontWeight.w400,
+      color: foreground,
+      decoration: TextDecoration.none,
+    );
+  }
 
   /// Bold text: titles, names, what a row is.
   TextStyle get boldStyle => textStyle.copyWith(fontWeight: FontWeight.w700);

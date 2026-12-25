@@ -107,6 +107,15 @@ class TaskList extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// [DesignFontFamilyCheck]'s example, run by its own test's shapes
+/// (font_family_check_test.dart).
+Future<void> _fontFamilyCheck(WidgetTester tester) async {
+  final report = await tester.runDesignCheck(
+    const DesignFontFamilyCheck(families: ['Inter', 'packages/my_fonts/Lora']),
+  );
+  expect(report, hasNoDesignProblems);
+}
+
 /// [DesignTooltipNodeCheck]'s and [DesignListSideCheck]'s examples, run by
 /// their own tests' shapes (tooltip_node_check_test.dart and
 /// list_side_check_test.dart).
@@ -475,6 +484,7 @@ void main() {
     expect(_screenChecks, isNotNull);
     expect(_radioGroupCheck, isNotNull);
     expect(_radioBefore, isNotNull);
+    expect(_fontFamilyCheck, isNotNull);
     expect(_nodeAndSideChecks, isNotNull);
     expect(_fieldNodesCheck, isNotNull);
     expect(_overlayOverflowChecks, isNotNull);
