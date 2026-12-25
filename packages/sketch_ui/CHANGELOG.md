@@ -3,6 +3,11 @@
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.
   On a phone on its side it showed a week or two, and the rest of the month was out of reach. It opens with the chosen
   day's week in view, or today's.
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge.
+  The command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
 
 ## 5.3.1
 

@@ -3,6 +3,8 @@
 /// sheet (paper sliding up from the foot) and a toast (a note at the foot).
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -71,6 +73,19 @@ class SketchDialog extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final narrow = MediaQuery.widthOf(context) < 600;
+    final room =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.fromLTRB(
+          SketchSpacing.large,
+          SketchSpacing.large,
+          SketchSpacing.large,
+          SketchSpacing.regular + 4,
+        );
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(3, room.top),
+      bottom: math.min(3, room.bottom),
+    );
     const box = Size(400, 240);
     return ConstrainedBox(
       constraints: sketchConstraints(layered, maxWidth: maxWidth),
@@ -103,56 +118,47 @@ class SketchDialog extends StatelessWidget {
               corners: const RawCorners.all(RawCorner.large),
               size: box,
             ),
+            // Words longer than the screen scroll between the title and the
+            // actions, with the app's one bar.
             child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.fromLTRB(
-                    SketchSpacing.large,
-                    SketchSpacing.large,
-                    SketchSpacing.large,
-                    SketchSpacing.regular + 4,
-                  ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null)
-                    Semantics(
-                      header: true,
-                      namesRoute: true,
-                      child: sketchSlotText(
-                        title!,
-                        style: theme.textTheme.title
-                            .merge(layered.textStyle)
-                            .copyWith(color: layered.foregroundColor),
-                      ),
-                    ),
-                  if (content != null) ...[
-                    if (title != null)
-                      const SizedBox(height: SketchSpacing.small),
-                    // Words longer than the screen scroll between the title
-                    // and the actions, with the app's one bar.
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: DefaultTextStyle.merge(
-                          style: theme.textTheme.body.copyWith(
-                            color: c.textMuted,
+              padding: edge,
+              child: RawScrollingBody(
+                minChildHeight: sketchFieldRoom(context),
+                padding: room - edge,
+                top: title == null
+                    ? null
+                    : Padding(
+                        padding: EdgeInsets.only(
+                          bottom: content == null ? 0 : SketchSpacing.small,
+                        ),
+                        child: Semantics(
+                          header: true,
+                          namesRoute: true,
+                          child: sketchSlotText(
+                            title!,
+                            style: theme.textTheme.title
+                                .merge(layered.textStyle)
+                                .copyWith(color: layered.foregroundColor),
                           ),
-                          child: content!,
                         ),
                       ),
-                    ),
-                  ],
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(height: SketchSpacing.large),
-                    RawActionBar(
-                      spacing: SketchSpacing.small,
-                      overflowSpacing: SketchSpacing.small,
-                      expanded: narrow,
-                      children: actions,
-                    ),
-                  ],
-                ],
+                bottom: actions.isEmpty
+                    ? null
+                    : Padding(
+                        padding: const EdgeInsets.only(
+                          top: SketchSpacing.large,
+                        ),
+                        child: RawActionBar(
+                          spacing: SketchSpacing.small,
+                          overflowSpacing: SketchSpacing.small,
+                          expanded: narrow,
+                          children: actions,
+                        ),
+                      ),
+                child: DefaultTextStyle.merge(
+                  style: theme.textTheme.body.copyWith(color: c.textMuted),
+                  child: content ?? const SizedBox.shrink(),
+                ),
               ),
             ),
           ),
@@ -193,7 +199,7 @@ Future<T?> showSketchDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => SketchTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -207,22 +213,6 @@ Future<T?> showSketchDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -364,6 +354,14 @@ class SketchSheet extends StatelessWidget {
     ], const {});
     final media = MediaQuery.of(context);
     final words = RawWidgetsLocalizations.of(context);
+    final pad =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.fromLTRB(
+          SketchSpacing.large,
+          SketchSpacing.small,
+          SketchSpacing.large,
+          SketchSpacing.large,
+        );
     const box = Size(400, 300);
     const corners = RawCorners(
       topStart: RawCorner.large,
@@ -406,84 +404,81 @@ class SketchSheet extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: media.padding.bottom),
                 child: Stack(
                   children: [
-                    Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: SketchSpacing.regular),
-                        Padding(
-                          padding: const EdgeInsetsDirectional.fromSTEB(
-                            SketchSpacing.large,
-                            SketchSpacing.small,
-                            SketchSpacing.regular,
-                            0,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: RawTapTargets.of(context).touch.height,
-                            ),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  child: title == null
-                                      ? const SizedBox()
-                                      : Semantics(
-                                          header: true,
-                                          // A title wraps, as the dialog's
-                                          // does.
-                                          child: sketchSlotText(
-                                            title!,
-                                            maxLines: 3,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: theme.textTheme.title
-                                                .merge(layered.textStyle)
-                                                .copyWith(
-                                                  color:
-                                                      layered.foregroundColor,
-                                                ),
-                                          ),
-                                        ),
-                                ),
-                                if (onClose != null)
-                                  SketchIconButton(
-                                    icon: sketchGlyph(context, RawGlyph.close),
-                                    semanticLabel: words.closeButtonLabel,
-                                    onPressed: onClose,
-                                  ),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            controller: _SheetScroll.of(context),
-                            padding:
-                                layered.padding(Directionality.of(context)) ??
-                                const EdgeInsets.fromLTRB(
-                                  SketchSpacing.large,
-                                  SketchSpacing.small,
-                                  SketchSpacing.large,
-                                  SketchSpacing.large,
-                                ),
-                            child: child,
-                          ),
-                        ),
-                        if (footer.isNotEmpty)
+                    RawScrollingBody(
+                      controller: _SheetScroll.of(context),
+                      minChildHeight: sketchFieldRoom(context) + pad.vertical,
+                      top: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: SketchSpacing.regular),
                           Padding(
-                            padding: const EdgeInsets.fromLTRB(
+                            padding: const EdgeInsetsDirectional.fromSTEB(
                               SketchSpacing.large,
+                              SketchSpacing.small,
+                              SketchSpacing.regular,
                               0,
-                              SketchSpacing.large,
-                              SketchSpacing.large,
                             ),
-                            child: RawActionBar(
-                              spacing: SketchSpacing.small,
-                              overflowSpacing: SketchSpacing.small,
-                              expanded: true,
-                              children: footer,
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: RawTapTargets.of(context)
+                                    .touch
+                                    .height,
+                              ),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: title == null
+                                        ? const SizedBox()
+                                        : Semantics(
+                                            header: true,
+                                            // A title wraps, as the dialog's
+                                            // does.
+                                            child: sketchSlotText(
+                                              title!,
+                                              maxLines: 3,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: theme.textTheme.title
+                                                  .merge(layered.textStyle)
+                                                  .copyWith(
+                                                    color:
+                                                        layered.foregroundColor,
+                                                  ),
+                                            ),
+                                          ),
+                                  ),
+                                  if (onClose != null)
+                                    SketchIconButton(
+                                      icon: sketchGlyph(
+                                        context,
+                                        RawGlyph.close,
+                                      ),
+                                      semanticLabel: words.closeButtonLabel,
+                                      onPressed: onClose,
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
-                      ],
+                        ],
+                      ),
+                      bottom: footer.isEmpty
+                          ? null
+                          : Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                SketchSpacing.large,
+                                0,
+                                SketchSpacing.large,
+                                SketchSpacing.large,
+                              ),
+                              child: RawActionBar(
+                                spacing: SketchSpacing.small,
+                                overflowSpacing: SketchSpacing.small,
+                                expanded: true,
+                                children: footer,
+                              ),
+                            ),
+                      child: Padding(padding: pad, child: child),
                     ),
                     // The grip: a short pencil stroke; after a key, the zigzag
                     // under it.
