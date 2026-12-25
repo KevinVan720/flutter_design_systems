@@ -27,7 +27,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  for (final (code, language) in const [('en', StintLanguage.en), ('ar', StintLanguage.ar), ('de', StintLanguage.de)]) {
+  for (final (code, language) in const [('en', StintLanguage.en), ('ar', StintLanguage.ar), ('es', StintLanguage.es)]) {
     final w = StintWords(language), rtl = language == StintLanguage.ar;
     double startOf(Rect r) => rtl ? r.right : r.left;
     // The box of what is typed in the field called [label], from its first word on.
@@ -111,7 +111,8 @@ void main() {
         await tester.pumpAndSettle();
         final due = tester.getRect(find.byWidgetPredicate((widget) => widget is GlassDatePicker && widget.semanticLabel == w.due));
         expect(startOf(tester.getRect(find.text(w.dateError))), moreOrLessEquals(startOf(due)), reason: at);
-        expect(startOf(tester.getRect(find.text(w.estimateError))), moreOrLessEquals(startOf(tester.getRect(find.byType(GlassStepper)))), reason: at);
+        // On a desktop the estimate's value stands before its stepper, and what is wrong under the value.
+        expect(startOf(tester.getRect(find.text(w.estimateError))), moreOrLessEquals(startOf(tester.getRect(find.ancestor(of: find.byType(GlassStepper), matching: find.byType(Row)).first))), reason: at);
       }, variant: mac);
     }
   }

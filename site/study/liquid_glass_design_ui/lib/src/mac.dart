@@ -10,6 +10,17 @@ bool _mac(BuildContext context) => switch (defaultTargetPlatform) {
   TargetPlatform.android || TargetPlatform.fuchsia || TargetPlatform.iOS => false,
 };
 
+/// A value and its stepper as a Mac lays out a date field and its arrows: the value first, the arrows 4 after it, and in one place
+/// whatever the value, as the value has the room of the widest of [values].
+Widget _macStepped(String value, Iterable<String> values, Widget stepper) => Row(
+  mainAxisSize: MainAxisSize.min,
+  spacing: 4,
+  children: [
+    IndexedStack(alignment: AlignmentDirectional.centerStart, children: [Text(value), for (final v in values) Text(v)]),
+    stepper,
+  ],
+);
+
 abstract final class _Mac {
   // Title 3 emphasised (the page's name in the bar), Title 2, Headline, Body, Subheadline, Large Title.
   static const name = TextStyle(fontSize: 15, height: 20 / 15, fontWeight: FontWeight.w600);
@@ -348,19 +359,21 @@ class _MacRow extends StatelessWidget {
   }
 }
 
-/// The days so far as a line.
+/// The days so far as a line, 26 high across the middle, [from] a figure's end to the far edge; none where that leaves it no room.
 class _MacSpark extends CustomPainter {
-  const _MacSpark(this.values, this.color, this.rtl);
+  const _MacSpark(this.values, this.color, this.rtl, this.from);
   final List<double> values;
   final Color color;
   final bool rtl;
+  final double from;
   @override
   void paint(Canvas canvas, Size size) {
-    if (values.length < 2 || size.width < 36) return;
+    final wide = size.width - from, top = (size.height - 26) / 2 + 1;
+    if (values.length < 2 || wide < 36) return;
     final most = values.reduce(math.max), least = values.reduce(math.min), span = math.max(most - least, .01);
     final path = Path();
     for (final (i, v) in values.indexed) {
-      final x = size.width * i / (values.length - 1), y = 1 + (size.height - 2) * (1 - (v - least) / span);
+      final x = from + wide * i / (values.length - 1), y = top + 24 * (1 - (v - least) / span);
       i == 0 ? path.moveTo(rtl ? size.width - x : x, y) : path.lineTo(rtl ? size.width - x : x, y);
     }
     canvas.drawPath(
@@ -375,7 +388,7 @@ class _MacSpark extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MacSpark old) => old.color != color || old.rtl != rtl || !identical(old.values, values);
+  bool shouldRepaint(_MacSpark old) => old.color != color || old.rtl != rtl || old.from != from || !listEquals(old.values, values);
 }
 
 extension _MacPages on _Desk {
@@ -604,13 +617,26 @@ extension _MacPages on _Desk {
     );
   }
 
+  // How wide [words] are on one line.
+  double _macWide(Text words) {
+    final painter = TextPainter(
+      text: TextSpan(text: words.data, style: DefaultTextStyle.of(context).style.merge(words.style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final wide = painter.width;
+    painter.dispose();
+    return wide;
+  }
+
   Widget _macWeek() {
     final soft = _Mac.second.at(context), week = mondayOf(studyToday), daily = c.dailyMinutes(week);
-    Widget tile(String label, String value, String? spoken, VoidCallback onTap, [Widget? line]) {
+    Widget tile(String label, String value, String? spoken, VoidCallback onTap, [List<double> line = const []]) {
       final figure = Text(
         value,
         style: _Mac.figure.copyWith(fontSize: 22, height: 26 / 22, fontWeight: FontWeight.w600),
       );
+      final wide = _macWide(figure).ceilToDouble();
       return Semantics(
         button: true,
         label: spoken == null ? null : '$label, $value, $spoken',
@@ -626,11 +652,13 @@ extension _MacPages on _Desk {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(label, style: _Mac.small.copyWith(color: soft)),
-                Row(
-                  spacing: 12,
-                  children: [
-                    if (largeText(context)) Flexible(child: figure) else ...[figure, Expanded(child: SizedBox(height: 26, child: line))],
-                  ],
+                // The figure asks for its whole width, and the days as a line take what it leaves.
+                ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: wide),
+                  child: CustomPaint(
+                    painter: line.isEmpty || largeText(context) ? null : _MacSpark(line, _Ink.accent(context), Directionality.of(context) == TextDirection.rtl, wide + 12),
+                    child: figure,
+                  ),
                 ),
               ],
             ),
@@ -640,17 +668,10 @@ extension _MacPages on _Desk {
     }
 
     return _Even(
+      wholeWords: true,
       children: [
         tile(w.openTasks, w.number(c.openTasks.length), null, () => go(Place.tasks)),
-        tile(
-          w.hoursThisWeek,
-          w.duration(c.totalMinutes(week)),
-          c.hoursSpoken,
-          () => go(Place.time),
-          CustomPaint(
-            painter: _MacSpark([for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60], _Ink.accent(context), Directionality.of(context) == TextDirection.rtl),
-          ),
-        ),
+        tile(w.hoursThisWeek, w.duration(c.totalMinutes(week)), c.hoursSpoken, () => go(Place.time), [for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60]),
       ],
     );
   }
@@ -890,8 +911,9 @@ extension _MacPages on _Desk {
     },
     content: (context) => ListenableBuilder(
       listenable: c,
+      // Wide enough for Sort by and its longest name beside each other in every language.
       builder: (context, _) => SizedBox(
-        width: MediaQuery.textScalerOf(context).scale(260),
+        width: MediaQuery.textScalerOf(context).scale(272),
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height - 90),
           child: _macFilterForm(context),
@@ -950,9 +972,22 @@ extension _MacPages on _Desk {
             ),
             const SizedBox(height: 10),
             Row(
+              spacing: 12,
               children: [
-                Expanded(child: Text(w.sort)),
-                GlassMenuPicker<TaskSort>(value: f.sort, options: TaskSort.values, labelOf: w.sortName, semanticLabel: w.sort, onChanged: (v) => c.filter((f) => f.sort = v)),
+                Text(w.sort),
+                // As wide as its longest name, or as the room beside the word.
+                Expanded(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: GlassMenuPicker<TaskSort>(
+                      value: f.sort,
+                      options: TaskSort.values,
+                      labelOf: w.sortName,
+                      semanticLabel: w.sort,
+                      onChanged: (v) => c.filter((f) => f.sort = v),
+                    ),
+                  ),
+                ),
               ],
             ),
             group(w.project, [for (final p in projects) check(w.text(p.name), f.projects.contains(p.id), () => f.projects = flip(f.projects, p.id))]),
@@ -1195,7 +1230,7 @@ extension _MacPages on _Desk {
             ),
           ),
         ),
-        // So wide at most that a Japanese name leaves it room.
+        // So wide at most that a long name leaves it room.
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 196), child: _projectViews()),
       ],
     ),
@@ -1525,6 +1560,7 @@ extension _MacPages on _Desk {
                   key: taskViews,
                   value: c.taskView,
                   onChanged: c.showTask,
+                  tabs: true,
                   children: {TaskView.details: Text(w.details), TaskView.comments: _macCommentsTab(c.thread(d.task.id).length, c.unread(d.task.id))},
                 ),
           trailing: [
@@ -1613,7 +1649,6 @@ extension _MacPages on _Desk {
               onChanged: (v) => d.edit(t.copyWith(project: v)),
             ),
             error: errors['project'],
-            bare: true,
           ),
           set(
             w.assignee,
@@ -1625,7 +1660,6 @@ extension _MacPages on _Desk {
               onChanged: (v) => d.edit(t.copyWith(assignee: v)),
             ),
             error: errors['assignee'],
-            bare: true,
           ),
           set(
             w.due,
@@ -1634,21 +1668,18 @@ extension _MacPages on _Desk {
           ),
           set(
             w.estimate,
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: 10,
-              children: [
-                GlassStepper(
-                  value: t.estimate.toDouble(),
-                  min: 15,
-                  max: 480,
-                  step: 15,
-                  semanticLabel: w.estimate,
-                  semanticFormatterCallback: (v) => w.duration(v.round()),
-                  onChanged: (v) => d.edit(t.copyWith(estimate: v.round())),
-                ),
-                Text(w.duration(t.estimate)),
-              ],
+            _macStepped(
+              w.duration(t.estimate),
+              [for (var m = 15; m <= 480; m += 15) w.duration(m)],
+              GlassStepper(
+                value: t.estimate.toDouble(),
+                min: 15,
+                max: 480,
+                step: 15,
+                semanticLabel: w.estimate,
+                semanticFormatterCallback: (v) => w.duration(v.round()),
+                onChanged: (v) => d.edit(t.copyWith(estimate: v.round())),
+              ),
             ),
             error: errors['estimate'],
           ),
@@ -1788,7 +1819,7 @@ extension _MacPages on _Desk {
       title: w.place(Place.time),
       subtitle: w.weekRange(c.week),
       trailing: [
-        GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
+        GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
         GlassButtonGroup(
           items: [
             GlassBarItem(icon: const Icon(CupertinoIcons.left_chevron), semanticLabel: w.previousWeek, onPressed: () => c.shiftWeek(-1)),
@@ -1861,7 +1892,12 @@ extension _MacPages on _Desk {
                             title: w.text(e.note),
                             beside: c.projectName(e.project),
                             trailing: Text(w.duration(e.end - e.start), softWrap: false, style: _Mac.body.copyWith(color: soft)),
-                            trailingWide: 60,
+                            // "2 h 15 min" and "2 小时 15 分钟" are wider than "2h 15m".
+                            trailingWide: switch (w.language) {
+                              StintLanguage.zh => 92,
+                              StintLanguage.es => 74,
+                              _ => 60,
+                            },
                           ),
                     ],
                   ),
@@ -2041,19 +2077,17 @@ extension _MacPages on _Desk {
             children: [
               set(
                 w.weekTarget,
-                Row(
-                  spacing: 10,
-                  children: [
-                    GlassStepper(
-                      value: s.weekTarget / 60,
-                      min: 5,
-                      max: 60,
-                      semanticLabel: w.weekTarget,
-                      semanticFormatterCallback: (hours) => w.duration((hours * 60).round()),
-                      onChanged: (hours) => s.update(() => s.weekTarget = (hours * 60).round()),
-                    ),
-                    Text(w.duration(s.weekTarget)),
-                  ],
+                _macStepped(
+                  w.duration(s.weekTarget),
+                  [for (var hours = 5; hours <= 60; hours++) w.duration(hours * 60)],
+                  GlassStepper(
+                    value: s.weekTarget / 60,
+                    min: 5,
+                    max: 60,
+                    semanticLabel: w.weekTarget,
+                    semanticFormatterCallback: (hours) => w.duration((hours * 60).round()),
+                    onChanged: (hours) => s.update(() => s.weekTarget = (hours * 60).round()),
+                  ),
                 ),
               ),
             ],

@@ -11,7 +11,7 @@ void main() {
   // What only that page shows, high enough on it to be seen at once; Tasks has columns on a desktop and rows of two lines elsewhere.
   String own(Place place, {required bool desktop}) => switch (place) {
     Place.today => 'Running timer',
-    Place.tasks => desktop ? 'Due date' : 'Field guide · Nov 20',
+    Place.tasks => desktop ? 'Due date' : 'Field guide · Nov\u00a020',
     Place.projects => 'Trail signs',
     Place.time => 'Time entries',
     Place.settings => 'Work week',
@@ -38,7 +38,7 @@ void main() {
       await tester.pumpAndSettle();
       final phone = size.width < 600, places = find.byType(phone ? GlassTabBar : GlassSidebar<Place>);
       for (final place in [...Place.values, ...Place.values.reversed.skip(1)]) {
-        final label = phone && place == Place.projects ? w.projectsShort : w.place(place);
+        final label = w.place(place);
         await tester.tap(find.descendant(of: places, matching: find.text(label)).first);
         await tester.pumpAndSettle();
         for (final other in Place.values) {

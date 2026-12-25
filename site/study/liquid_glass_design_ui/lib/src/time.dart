@@ -37,7 +37,7 @@ extension _Time on _Desk {
             Padding(
               padding: _sides(context).copyWith(bottom: 16),
               child: Center(
-                child: GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
+                child: GlassSegmentedControl<TimeView>(value: c.timeView, onChanged: c.showTime, tabs: true, children: {for (final v in TimeView.values) v: Text(w.timeView(v))}),
               ),
             ),
             _weekSwitch(),
@@ -58,7 +58,9 @@ extension _Time on _Desk {
         GlassButton.round(diameter: 40, semanticLabel: w.previousWeek, onPressed: () => c.shiftWeek(-1), icon: const Icon(CupertinoIcons.left_chevron, size: 18)),
         Expanded(
           child: Text(
-            w.weekRange(c.week),
+            // Between the keys, large text has room for the month once.
+            w.weekRange(c.week, compact: MediaQuery.textScalerOf(context).scale(10) > 15),
+            semanticsLabel: w.weekRange(c.week),
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
           ),
@@ -88,7 +90,7 @@ extension _Time on _Desk {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 10,
           children: [
-            GlassGauge(value: progress.hours, max: progress.scale, label: Text(w.weekTarget), valueLabel: Text(w.ofTarget(total, s.weekTarget)), semanticLabel: w.weekTarget),
+            GlassGauge(value: progress.hours, max: progress.scale, label: Text(w.weekTarget), valueLabel: Text(w.ofTarget(total, s.weekTarget), textAlign: TextAlign.center), semanticLabel: w.weekTarget),
             // Centred, as the gauge's name and value are (SwiftUI's Gauge in a Form).
             Text(
               w.toTarget(total, s.weekTarget),
@@ -112,7 +114,7 @@ extension _Time on _Desk {
           ),
         ),
       ),
-      const SizedBox(height: 30),
+      _cardRoom,
       if (days.isEmpty)
         GlassListSection(children: [GlassListRow(title: Text(w.noEntries))])
       else
@@ -158,14 +160,15 @@ extension _Time on _Desk {
               change: review.change == 0 ? null : w.duration(review.change.abs()),
               trend: review.change == 0 ? null : (review.change > 0 ? RawStatTrend.up : RawStatTrend.down),
               comparison: w.weekBefore,
+              shadow: false,
             ),
-            GlassStat(label: w.averageDay, value: w.duration(review.average), comparison: w.overDays(review.days)),
+            GlassStat(label: w.averageDay, value: w.duration(review.average), comparison: w.overDays(review.days), shadow: false),
           ],
         ),
       ),
-      const SizedBox(height: 30),
-      _Heading(w.hoursWorked),
-      _Card(
+      _cardRoom,
+      _Section(
+        header: w.hoursWorked,
         // Each day a band 32 points high, which grows with its name.
         child: SizedBox(
           height: grid.days.length * (MediaQuery.textScalerOf(context).scale(18) + 14) + MediaQuery.textScalerOf(context).scale(64),
@@ -178,9 +181,8 @@ extension _Time on _Desk {
           ),
         ),
       ),
-      const SizedBox(height: 30),
-      _Heading(w.estimateAndActual),
-      _Card(
+      _Section(
+        header: w.estimateAndActual,
         child: measured.isEmpty
             ? Text(w.noMeasuredTasks)
             : Column(

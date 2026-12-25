@@ -2,7 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
-import 'package:flutter/foundation.dart' show defaultTargetPlatform;
+import 'package:flutter/foundation.dart' show defaultTargetPlatform, listEquals;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -140,11 +140,12 @@ class _AppState extends State<StintLiquidGlassDesign> {
                 ),
                 child: _Sizes(
                   child: ListenableBuilder(
-                    listenable: glassStyle,
+                    listenable: Listenable.merge([glassStyle, glassAmount]),
                     builder: (context, _) => GlassHost(
                       brightness: asked,
                       accent: siteAccent(s.accent),
                       style: glassStyles[glassStyle.value],
+                      tintAmount: glassAmount.value,
                       color: (_mac(context) ? _Mac.ground : _Ink.ground).of(dark),
                       textStyle: const TextStyle(fontFamily: 'Roboto', fontFamilyFallback: ['NotoSansArabic']),
                       child: StintTapTargets(settings: s, child: child!),
@@ -169,13 +170,19 @@ class _Sizes extends StatelessWidget {
   Widget build(BuildContext context) => _mac(context) ? GlassSizes.desktop(child: child) : GlassSizes.touch(child: child);
 }
 
-/// The glass styles by name: Apple's glass, then the package's three.
+/// The glass styles by name, from the loosest to the most rigid.
 const glassStyles = {
+  'Soap bubble': GlassStyle.soapBubble,
   'Default': GlassStyle.standard,
   'Ice': GlassStyle.ice,
-  'Soap bubble': GlassStyle.soapBubble,
-  'Crystal': GlassStyle.crystal,
 };
+
+/// How tinted all glass is, from -1 to 1 as [GlassHost.tintAmount]: the link's `amount`, Apple's Tint Amount slider in per cent (50 its
+/// default), else 0.
+final glassAmount = ValueNotifier<double>(switch (double.tryParse(Uri.base.queryParameters['amount'] ?? '')) {
+  final percent? => percent.clamp(0, 100) / 50 - 1,
+  null => 0,
+});
 
 /// The style in force: the link's `glass` (`?glass=soap`, say: a name of [glassStyles] or the start of one), else the site's preset, else
 /// Default.
@@ -202,22 +209,21 @@ String _letters(String s) => s.toLowerCase().replaceAll(RegExp('[^a-z]'), '');
 
 /// This edition's own words: the glass styles to try.
 extension _GlassStyleWords on StintWords {
-  String _say(String en, String ar, String ja, String de) => switch (language) {
+  String _say(String en, String ar, String zh, String es) => switch (language) {
     StintLanguage.en => en,
     StintLanguage.ar => ar,
-    StintLanguage.ja => ja,
-    StintLanguage.de => de,
+    StintLanguage.zh => zh,
+    StintLanguage.es => es,
   };
 
   /// The setting's name.
-  String get glass => _say('Glass', 'الزجاج', 'ガラス', 'Glas');
+  String get glass => _say('Glass', 'الزجاج', '玻璃', 'Vidrio');
 
   /// A style of [glassStyles] by its name there.
   String glassStyleName(String name) => switch (name) {
-    'Ice' => _say('Ice', 'جليد', '氷', 'Eis'),
-    'Soap bubble' => _say('Soap bubble', 'فقاعة صابون', 'シャボン玉', 'Seifenblase'),
-    'Crystal' => _say('Crystal', 'كريستال', 'クリスタル', 'Kristall'),
-    _ => _say('Default', 'افتراضي', '標準', 'Standard'),
+    'Ice' => _say('Ice', 'جليد', '冰', 'Hielo'),
+    'Soap bubble' => _say('Soap bubble', 'فقاعة صابون', '肥皂泡', 'Burbuja'),
+    _ => _say('Default', 'افتراضي', '默认', 'Estándar'),
   };
 }
 
@@ -347,8 +353,8 @@ class _Desk extends State<_Workspace> {
   // A sheet of choices, and the last one shown, which stays in the sheet as it goes.
   _Choice? choice, shownChoice;
 
-  // What Maya is writing on a task, and the words of the open task's fields.
-  final comment = TextEditingController();
+  // What Maya is writing on each task, and the words of the open task's fields.
+  final comments = <String, TextEditingController>{};
   final fields = <String, TextEditingController>{};
 
   /// A timesheet day's fold, so a day the controller opens (the day of an entry just added) unfolds where it stands.
@@ -386,7 +392,7 @@ class _Desk extends State<_Workspace> {
     }
   }
 
-  // In a browser a font such as the Japanese one comes after the first frame: what a page measured for its words, as the names of a chart's
+  // In a browser a font such as the Chinese one comes after the first frame: what a page measured for its words, as the names of a chart's
   // weeks, is measured again.
   void _fontArrived() => setState(() {});
 
@@ -432,8 +438,7 @@ class _Desk extends State<_Workspace> {
     searchFocus.dispose();
     taskRow.dispose();
     _keys.dispose();
-    comment.dispose();
-    for (final f in fields.values) {
+    for (final f in [...comments.values, ...fields.values]) {
       f.dispose();
     }
     entry?.dispose();
@@ -853,7 +858,7 @@ class _Desk extends State<_Workspace> {
     index: c.place.index,
     onChanged: (i) => go(Place.values[i]),
     // Projects by its short name, which fits the bar's slot in every language.
-    tabs: [for (final p in Place.values) GlassTab(label: p == Place.projects ? w.projectsShort : w.place(p), icon: Icon(_barIcons[p.index]))],
+    tabs: [for (final p in Place.values) GlassTab(label: w.place(p), icon: Icon(_barIcons[p.index]))],
   );
 
   /// Whether Show Sidebar is a key of its own at the start of a page's bar: where the sidebar is hidden and a pushed page has hidden the
@@ -1241,10 +1246,13 @@ class _Field extends StatelessWidget {
 /// Tiles side by side, as wide as each other and as high as the tallest, as a row of iOS's tiles is. (IntrinsicHeight can't measure a
 /// tile whose chart lays itself out by its room.)
 class _Even extends MultiChildRenderObjectWidget {
-  const _Even({required super.children});
+  const _Even({this.wholeWords = false, required super.children});
+
+  /// Whether they go one under another where a word would be broken side by side. Not for a tile with a chart, as above.
+  final bool wholeWords;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderEven(Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderEven(Directionality.of(context), wholeWords);
 
   @override
   void updateRenderObject(BuildContext context, _RenderEven renderObject) => renderObject.way = Directionality.of(context);
@@ -1253,7 +1261,8 @@ class _Even extends MultiChildRenderObjectWidget {
 class _EvenData extends ContainerBoxParentData<RenderBox> {}
 
 class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _EvenData>, RenderBoxContainerDefaultsMixin<RenderBox, _EvenData> {
-  _RenderEven(this._way);
+  _RenderEven(this._way, this._wholeWords);
+  final bool _wholeWords;
 
   static const _gap = 12.0;
 
@@ -1272,6 +1281,9 @@ class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _
   @override
   void performLayout() {
     final width = constraints.maxWidth, each = math.max(0.0, (width - _gap * (childCount - 1)) / childCount);
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      if (_wholeWords && child.getMinIntrinsicWidth(double.infinity) > each) return _stack(width);
+    }
     var high = 0.0;
     for (var child = firstChild; child != null; child = childAfter(child)) {
       child.layout(BoxConstraints.tightFor(width: each), parentUsesSize: true);
@@ -1284,6 +1296,17 @@ class _RenderEven extends RenderBox with ContainerRenderObjectMixin<RenderBox, _
       x += each + _gap;
     }
     size = constraints.constrain(Size(width, high));
+  }
+
+  // One under another, each as high as it is.
+  void _stack(double width) {
+    var y = 0.0;
+    for (var child = firstChild; child != null; child = childAfter(child)) {
+      child.layout(BoxConstraints.tightFor(width: width), parentUsesSize: true);
+      (child.parentData! as _EvenData).offset = Offset(0, y);
+      y += child.size.height + _gap;
+    }
+    size = constraints.constrain(Size(width, math.max(0, y - _gap)));
   }
 
   @override
@@ -1304,17 +1327,21 @@ class _Card extends StatelessWidget {
   );
 }
 
-/// A section's heading over its card, as a list's: grey words at the card's inset.
-class _Heading extends StatelessWidget {
-  const _Heading(this.text);
-  final String text;
+/// The room between a card that isn't a list's and the section after it. A list's section has it under itself.
+const _cardRoom = SizedBox(height: 17.5);
+
+/// A chart or another thing that isn't rows, on a list's card under a list's heading.
+class _Section extends StatelessWidget {
+  const _Section({required this.header, required this.child});
+  final String header;
+  final Widget child;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: _sides(context) + const EdgeInsets.fromLTRB(16, 0, 16, 7),
-    child: Semantics(
-      header: true,
-      child: Text(text, style: TextStyle(fontSize: 13, color: _Ink.secondary.at(context))),
-    ),
+  Widget build(BuildContext context) => GlassListSection(
+    header: Text(header),
+    children: [
+      // Its sides are a row's, so that what it holds starts where its heading does.
+      Padding(padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16), child: child),
+    ],
   );
 }
 

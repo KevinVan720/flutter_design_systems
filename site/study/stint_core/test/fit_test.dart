@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -29,6 +30,47 @@ void main() {
     await tester.pumpWidget(pair(80));
     expect(tester.takeException(), isNull);
     expect(of('second').width, 208);
+  });
+
+  testWidgets('a pair side by side never cuts a label', (tester) async {
+    Widget label(String key, String words) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Text(
+        words,
+        key: ValueKey(key),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 10),
+      ),
+    );
+    RenderParagraph of(String key) =>
+        tester.renderObject(find.byKey(ValueKey(key)));
+    final placed = <bool>{};
+    // The second needs 124: halves from a little under that to a little over.
+    for (var tenth = -12; tenth <= 12; tenth++) {
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 2 * (124 + tenth / 10) + 8,
+              child: StintPair(
+                spacing: 8,
+                first: label('first', 'Stop'),
+                second: label('second', 'Switch now'),
+              ),
+            ),
+          ),
+        ),
+      );
+      final level =
+          tester.getTopLeft(find.byKey(const ValueKey('first'))).dy ==
+          tester.getTopLeft(find.byKey(const ValueKey('second'))).dy;
+      placed.add(level);
+      expect(of('second').didExceedMaxLines, isFalse, reason: '${tenth / 10}');
+    }
+    expect(placed, {true, false});
   });
 
   testWidgets('Columns stand level, and follow one that grows', (tester) async {
@@ -69,5 +111,37 @@ void main() {
     await show(TextDirection.rtl);
     expect(of('first').left, 410);
     expect(of('second').left, 0);
+  });
+
+  testWidgets('A name longer than its part has room for grows less', (
+    tester,
+  ) async {
+    Future<double> scaleOf(double scale, List<String> names) async {
+      late double seen;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: StintFit(
+            names: names,
+            letters: 10,
+            child: Builder(
+              builder: (context) {
+                seen = MediaQuery.textScalerOf(context).scale(1);
+                return const SizedBox();
+              },
+            ),
+          ),
+        ),
+      );
+      return seen;
+    }
+
+    // Ten letters, or five Chinese characters, have room for any size.
+    expect(await scaleOf(2, ['Add entry', '添加记录项']), 2);
+    // A longer one stops where it is as wide as ten letters at twice theirs.
+    expect(await scaleOf(2, ['Add entry', 'Añadir registro']), 20 / 15);
+    expect(await scaleOf(1, ['Añadir registro']), 1);
+    // However long, it never sets smaller than the look's own size.
+    expect(await scaleOf(1, ['Añadir un registro de tiempo']), 1);
   });
 }
