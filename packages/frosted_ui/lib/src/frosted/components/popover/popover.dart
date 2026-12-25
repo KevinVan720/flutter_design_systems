@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/field_room.dart';
 import '../../parts/panel.dart';
 import '../../theme.dart';
 import '../../parts/styled.dart';
@@ -91,9 +92,13 @@ class FrostedPopover extends StatelessWidget {
         width: width,
         presence: info.animation,
         padding: const EdgeInsets.all(FrostedSpacing.s16),
-        child: DefaultTextStyle.merge(
-          style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
-          child: content,
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: frostedFieldRoom(context),
+          child: DefaultTextStyle.merge(
+            style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
+            child: content,
+          ),
         ),
       ),
     );
@@ -199,9 +204,13 @@ class FrostedHoverCard extends StatelessWidget {
         width: width,
         presence: info.animation,
         padding: const EdgeInsets.all(FrostedSpacing.s16),
-        child: DefaultTextStyle.merge(
-          style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
-          child: content,
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: frostedFieldRoom(context),
+          child: DefaultTextStyle.merge(
+            style: t.textTheme.titleMedium.c(t.colorScheme.textPrimary),
+            child: content,
+          ),
         ),
       ),
     );

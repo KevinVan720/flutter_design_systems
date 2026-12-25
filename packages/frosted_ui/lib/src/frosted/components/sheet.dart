@@ -685,13 +685,17 @@ class FrostedSheet extends StatelessWidget {
           barrierColor: scrim,
           semanticLabel: semanticLabel,
           builder: (sheetContext) => themes.wrap(
-            Center(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxWidth: FrostedChromeMetrics.sheetWideWidth,
-                  maxHeight: most,
+            RawAboveKeyboard(
+              child: Builder(
+                builder: (sheetContext) => Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: FrostedChromeMetrics.sheetWideWidth,
+                      maxHeight: most,
+                    ),
+                    child: shell(sheetContext),
+                  ),
                 ),
-                child: shell(sheetContext),
               ),
             ),
           ),
@@ -740,13 +744,17 @@ class FrostedSheet extends StatelessWidget {
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
         barrierColor: scrim,
-        builder: (sheetContext) => Center(
-          child: SizedBox(
-            width: FrostedChromeMetrics.sheetWideWidth,
-            height: drawer ? null : most,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: most),
-              child: card(sheetContext),
+        builder: (sheetContext) => RawAboveKeyboard(
+          child: Builder(
+            builder: (sheetContext) => Center(
+              child: SizedBox(
+                width: FrostedChromeMetrics.sheetWideWidth,
+                height: drawer ? null : most,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: most),
+                  child: card(sheetContext),
+                ),
+              ),
             ),
           ),
         ),

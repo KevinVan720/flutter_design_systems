@@ -9,6 +9,12 @@
 - Turning the phone keeps the month shown.
 - The date and time dialog stands over the on-screen keyboard. It covered the time being typed.
 - The band of a chosen range is one even tone. In a window 320 wide darker lines stood between its days.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. A
+  sheet does so on a phone on its side too. Where the window is too short (a phone on its side with its keyboard up),
+  the title, the content and the buttons of a dialog or a sheet scroll together, with the text being typed in view. The
+  field was squeezed away between them. A popover's content scrolls where the room over the keyboard is short. It ran
+  past the edge. On small phones and phones on their side the command palette's last rows are in reach over the
+  on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
 
 ## 5.5.2
 

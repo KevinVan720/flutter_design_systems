@@ -511,24 +511,29 @@ class FrostedCommand extends StatelessWidget {
           ),
         ),
       ),
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          SizedBox(
-            height: FrostedStrokes.hairline,
-            child: ColoredBox(color: t.colorScheme.border),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(FrostedChromeMetrics.menuInset),
-            child: FrostedNested.inset(
-              context,
-              FrostedChromeMetrics.menuInset,
-              results,
+      layoutBuilder: (context, field, results) => RawScrollingBody(
+        // A row at least; with less, the field scrolls away with the list.
+        minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+        childMayScroll: true,
+        top: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            field,
+            SizedBox(
+              height: FrostedStrokes.hairline,
+              child: ColoredBox(color: t.colorScheme.border),
             ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(FrostedChromeMetrics.menuInset),
+          child: FrostedNested.inset(
+            context,
+            FrostedChromeMetrics.menuInset,
+            results,
           ),
-        ],
+        ),
       ),
       groupBuilder: (context, group) => Padding(
         padding: const EdgeInsets.fromLTRB(

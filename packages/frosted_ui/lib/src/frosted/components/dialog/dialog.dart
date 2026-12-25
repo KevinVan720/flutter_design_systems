@@ -7,6 +7,7 @@ import '../../parts/act_row.dart';
 import '../../parts/cap.dart';
 import '../../parts/dim.dart';
 import '../../parts/face.dart';
+import '../../parts/field_room.dart';
 import '../../parts/field_text.dart';
 import '../../parts/soft_routes.dart';
 import '../../parts/styled.dart';
@@ -127,20 +128,24 @@ class FrostedDialog extends StatelessWidget {
         builder: (dialogContext) => themes.wrap(
           RawRoutePresentationScope(
             presentation: RawRoutePresentation.sheet,
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
-                child: FrostedDialog(
-                  title: Text(title),
-                  message: message == null ? null : Text(message),
-                  content: content,
-                  confirmLabel: confirmLabel == null
-                      ? null
-                      : Text(confirmLabel),
-                  cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
-                  isDestructiveAction: isDestructiveAction,
-                  onConfirm: () => Navigator.of(dialogContext).pop(true),
-                  onCancel: () => Navigator.of(dialogContext).pop(false),
+            child: RawAboveKeyboard(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(
+                    FrostedChromeMetrics.dialogEdge,
+                  ),
+                  child: FrostedDialog(
+                    title: Text(title),
+                    message: message == null ? null : Text(message),
+                    content: content,
+                    confirmLabel: confirmLabel == null
+                        ? null
+                        : Text(confirmLabel),
+                    cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
+                    isDestructiveAction: isDestructiveAction,
+                    onConfirm: () => Navigator.of(dialogContext).pop(true),
+                    onCancel: () => Navigator.of(dialogContext).pop(false),
+                  ),
                 ),
               ),
             ),
@@ -208,9 +213,43 @@ class FrostedDialog extends StatelessWidget {
             padding:
                 s.padding?.resolve(Directionality.of(context)) ??
                 const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
-            child: LayoutBuilder(
-              builder: (context, box) {
-                final body = [
+            child: RawScrollingBody(
+              minChildHeight: frostedFieldRoom(context),
+              top: Semantics(
+                header: true,
+                child: frostedText(
+                  context,
+                  title,
+                  t.textTheme.headlineSmall.merge(s.textStyle),
+                  textAlign: TextAlign.center,
+                  cap: true,
+                ),
+              ),
+              bottom: !(actions?.isEmpty != true)
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(
+                        top: FrostedChromeMetrics.dialogActsGap,
+                      ),
+                      child: switch ((actions, decline)) {
+                        (final acts?, _) => FrostedActBar(acts),
+                        (null, null) => _confirmAct(confirmLabel, expand: true),
+                        (null, final decline?) => FrostedActBar([
+                          FrostedButton.glass(
+                            onPressed: onCancel,
+                            child: decline,
+                          ),
+                          _confirmAct(confirmLabel, expand: false),
+                        ]),
+                      },
+                    ),
+              // The words and the content scroll together under one bar when
+              // they outgrow the screen (long words, large text); the title
+              // and the acts stay.
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   if (message != null)
                     Padding(
                       padding: const EdgeInsets.only(
@@ -230,50 +269,8 @@ class FrostedDialog extends StatelessWidget {
                       padding: const EdgeInsets.only(top: FrostedSpacing.s16),
                       child: content,
                     ),
-                ];
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: frostedText(
-                        context,
-                        title,
-                        t.textTheme.headlineSmall.merge(s.textStyle),
-                        textAlign: TextAlign.center,
-                        cap: true,
-                      ),
-                    ),
-                    // The words and the content scroll together under one bar when
-                    // they outgrow the screen (long words, large text); the title
-                    // and the acts stay.
-                    if (body.isNotEmpty && box.hasBoundedHeight)
-                      Flexible(child: _DialogBody(children: body))
-                    else
-                      ...body,
-                    // No acts (a dialog whose content carries its own keys):
-                    // the slab ends at its content, its edge there as at its
-                    // sides.
-                    if (actions?.isEmpty != true) ...[
-                      const SizedBox(
-                        height: FrostedChromeMetrics.dialogActsGap,
-                      ),
-                      switch ((actions, decline)) {
-                        (final acts?, _) => FrostedActBar(acts),
-                        (null, null) => _confirmAct(confirmLabel, expand: true),
-                        (null, final decline?) => FrostedActBar([
-                          FrostedButton.glass(
-                            onPressed: onCancel,
-                            child: decline,
-                          ),
-                          _confirmAct(confirmLabel, expand: false),
-                        ]),
-                      },
-                    ],
-                  ],
-                );
-              },
+                ],
+              ),
             ),
           ),
         ),
@@ -387,22 +384,4 @@ class _DangerAct extends StatelessWidget implements FrostedSizedAct {
     // does (its pressable lays it out there).
     return act;
   }
-}
-
-// A dialog's words and content, scrolling under the one bar the app's scroll
-// behaviour draws (Frosted's thin bar on a desktop) when they outgrow the
-// screen.
-class _DialogBody extends StatelessWidget {
-  const _DialogBody({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: children,
-    ),
-  );
 }
