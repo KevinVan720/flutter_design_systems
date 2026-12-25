@@ -133,12 +133,12 @@ One immutable `ThemeData`-like class for the design (`copyWith`, `lerp`,
 `==`) and a widget that installs it, with `of` and `maybeOf`, through an
 `InheritedTheme` so dialogs and menus carry it. It holds:
 
-- colours by role, a day set and a night set chosen separately (not
+- colours by role, a light set and a dark set chosen separately (not
   inverted); for a brand or a named palette, `RawPalette` gives the numbers:
   `RawPalette.readableTone(brand, on: [page, panel])` for words that read
   on every ground they are painted on, `RawPalette.accentFill` for a filled
   control's colour and its label's ink, and `RawNeutralTones` for a tinted
-  ground's tones by day and by night;
+  ground's tones in light and dark mode;
 - a type ramp that works with the family the app loads, and that family as
   a `RawTypeface` with its cap height (`RawTypeface.fromAsset` reads it from
   the font), installed under a `RawTypefaceScope` so every `RawCapCenter`
@@ -300,7 +300,7 @@ not built. For each part:
 2. Give it the semantics Flutter's own widget has. A checkbox says
    `checked`, a switch `toggled`, a toggle button `semanticSelected` (still a
    button), a radio is a `RawRadio` in a `RadioGroup`.
-3. Draw every state it has, day and night, in the design's material.
+3. Draw every state it has, light and dark mode, in the design's material.
 4. Reuse what an earlier part decided: a face two parts share (a resting
    panel, a well, a chosen row) is named once, on the face's class or the
    theme, and both use it; a face spelled out in three parts is one the
@@ -399,7 +399,7 @@ TendToaster.of(context).show(
 ### 7. Check every screen, then look at it
 
 A widget test pumps the app as `main` runs it, at each width the app runs
-at, by day and by night, left to right and right to left (a right-to-left
+at, in light and dark mode, left to right and right to left (a right-to-left
 locale such as Arabic), at 1x and 2x text, opens each screen, and runs
 ui_core_test's checks over what shows:
 
@@ -459,8 +459,8 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignRadioGroupCheck` | A radio group that is more than one Tab stop, or whose arrows do not choose, wrap, skip and mirror |
 | `DesignLabelCheck` | A label's ink off its face's middle |
 | `DesignFaceInsetCheck` | A label's ink closer than 4 px to its face's edge |
-| `DesignToneCheck` | Two of a design's tones (a signal and a ready) too close to tell apart in one of its palettes, by day or by night |
-| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, and each checkbox's, radio's and switch's at rest on the background round it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
+| `DesignToneCheck` | Two of a design's tones (a signal and a ready) too close to tell apart in one of its palettes, in light or dark mode |
+| `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, and each checkbox's, radio's and switch's at rest on the background round it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, in light and dark mode |
 | `DesignPageDotsCheck` | A page dot (one not the current page's, most often) under 3:1 against the background it is drawn on; `dots` names the design system's page dots widget |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
@@ -497,7 +497,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   }
 ```
 
-Then look: shoot every screen at full size, day and night, at each width,
+Then look: shoot every screen at full size, light and dark mode, at each width,
 left to right and right to left, at 1x and 2x text, with each list, menu,
 dialog and sheet open, and mid-way through each transition; read every
 picture before calling the screen done. Checks pass parts that look wrong.
@@ -512,7 +512,7 @@ report it to the ui_core maintainers with a test that shows it.
 - [ ] Every screen the app needs is built of the design's parts, and holds
       no paint of its own.
 - [ ] Every interactive part has rest, hover, focus, pressed, disabled and,
-      where it has them, selected, error and busy, day and night; each
+      where it has them, selected, error and busy, light and dark mode; each
       differs from rest; each change animates on the design's motion tokens.
 - [ ] Keyboard: Tab reaches every part in reading order; Enter and Space
       act; arrows move inside radio groups, tabs, menus and lists; Escape

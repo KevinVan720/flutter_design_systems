@@ -25,7 +25,7 @@ Widget tendApp({
   Locale? locale,
 }) => WidgetsApp(
   locale: locale,
-  color: TendColors.day.accent,
+  color: TendColors.light.accent,
   // ui_core's built-in words (Close, Cancel, the scrim's name) in the
   // reader's language, beside Flutter's own.
   localizationsDelegates: const [
@@ -420,11 +420,11 @@ void main() {
     await tester.pumpWidget(
       WidgetsApp(
         navigatorKey: navigator,
-        color: TendColors.day.accent,
+        color: TendColors.light.accent,
         pageRouteBuilder: <T>(settings, builder) =>
             TendPageRoute<T>(settings: settings, builder: builder),
         builder: (context, child) =>
-            TendTheme(data: TendThemeData.day(), child: child!),
+            TendTheme(data: TendThemeData.light(), child: child!),
         home: const Text('Inbox'),
       ),
     );
@@ -833,7 +833,7 @@ void main() {
     );
     await gesture.up();
     await tester.pumpAndSettle();
-    final colors = TendThemeData.day().colors;
+    final colors = TendThemeData.light().colors;
     Color? ink(String label) =>
         tester.widget<Text>(find.text(label)).style?.color;
     expect(ink('Delete'), colors.danger);

@@ -46,7 +46,7 @@ class SweepCondition {
       ? 768
       : 900;
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// Reading direction.
@@ -63,8 +63,8 @@ class SweepCondition {
       '${width.round()} ${brightness.name} ${direction.name} ${textScale}x';
 }
 
-/// Every combination of [widths], day and night, left to right and right to
-/// left, and 1x and 2x text.
+/// Every combination of [widths], light and dark mode, left to right and right
+/// to left, and 1x and 2x text.
 List<SweepCondition> sweepConditions(List<double> widths) => [
   for (final width in widths)
     for (final brightness in Brightness.values)
@@ -153,9 +153,9 @@ Future<List<String>> sweepScreens(
   return found;
 }
 
-/// The conditions [shootScreens] draws each screen in: a phone by day, a
-/// phone by night right to left at twice the text size, and the widest of
-/// the app's widths by day and by night.
+/// The conditions [shootScreens] draws each screen in: a phone in light mode, a
+/// phone in dark mode right to left at twice the text size, and the widest of
+/// the app's widths in light and dark mode.
 List<SweepCondition> shootConditions(List<double> widths) => [
   const SweepCondition(390, Brightness.light, TextDirection.ltr, 1),
   const SweepCondition(390, Brightness.dark, TextDirection.rtl, 2),
@@ -168,8 +168,8 @@ List<SweepCondition> shootConditions(List<double> widths) => [
 double _max(double a, double b) => a > b ? a : b;
 
 /// Draws each of [screens] for a reviewer, into [outDir] as PNG files at
-/// twice their size: whole, in each of [shootConditions]; and on a phone by
-/// day and by night after [tabs] presses of Tab, so the keyboard's focus
+/// twice their size: whole, in each of [shootConditions]; and on a phone in
+/// light and dark mode after [tabs] presses of Tab, so the keyboard's focus
 /// shows on a part. Returns the files written.
 Future<List<String>> shootScreens(
   WidgetTester tester, {
