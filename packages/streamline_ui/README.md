@@ -71,6 +71,9 @@ StreamlineApp(
 )
 ```
 
+`example/lib/presets/streamline_presets.dart` builds four presets from the look's settings, as code to copy: Vivid, Quiet,
+Plain and Brushed (grey satin panels, small corners and one signal colour).
+
 ## One part, one kind, the whole app
 
 Every part takes a `StreamlineStyle`: the catalin it is cast in, its enamel or its dial, its words, corners, padding,
