@@ -128,7 +128,7 @@ class _MinimalCircularProgressIndicatorState
           animation: _turn,
           builder: (context, _) => CustomPaint(
             painter: _RingPainter(
-              // By night the stronger hairline: a ring this thin in the
+              // In dark mode the stronger hairline: a ring this thin in the
               // hairline's grey all but sinks into the dark ground.
               track:
                   so.backgroundColor ??
@@ -326,7 +326,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
         ? const CircleBorder()
         : widget.shape ?? so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
     // The hairline's grey, not the quiet fill: pulsed down to half, the
-    // quiet fill all but vanishes on a white page. By night the stronger
+    // quiet fill all but vanishes on a white page. In dark mode the stronger
     // hairline's, for the same reason on the dark ground.
     final fill =
         so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);

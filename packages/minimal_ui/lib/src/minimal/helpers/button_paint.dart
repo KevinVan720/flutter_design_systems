@@ -42,8 +42,8 @@ enum MinimalButtonScale {
   large,
 }
 
-/// The destructive fill and the text on it. In light mode, the danger tone. By
-/// night the full tone stands off the dark background as hard as the accent
+/// The destructive fill and the text on it. In light mode, the danger tone. In
+/// dark mode the full tone stands off the dark background as hard as the accent
 /// does, so a Discard would shout over the Save beside it: the fill is the
 /// tone at 60% over the background, as shadcn's dark destructive is, and the
 /// words are white.

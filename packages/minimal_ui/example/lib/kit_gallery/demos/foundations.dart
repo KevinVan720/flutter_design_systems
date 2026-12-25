@@ -225,7 +225,7 @@ class _Swatch extends StatelessWidget {
   }
 }
 
-/// The look's palettes, each by day and by night: its swatch as a palette
+/// The look's palettes, each in light and dark mode: its swatch as a palette
 /// choice shows it, its ground, its ink (the "Aa") and its accent (the dot).
 /// The package ships Minimal's own (`MinimalThemeData.standard`) and the
 /// public API an app draws its own with; the docs site has five more.

@@ -173,7 +173,7 @@ class MinimalApp extends StatefulWidget {
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the day theme's accent.
+  /// The app's colour in the task switcher; null is the light theme's accent.
   final Color? color;
 
   /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard]

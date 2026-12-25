@@ -1,5 +1,5 @@
-// The example's ten everyday screens: each is the whole app, opened at that screen, by day or by night and either way
-// round (right to left, the gallery speaks Arabic).
+// The example's ten everyday screens: each is the whole app, opened at that screen, in light or dark mode and either
+// way round (right to left, the gallery speaks Arabic).
 import 'package:flutter/widgets.dart';
 
 import 'gallery.dart';
