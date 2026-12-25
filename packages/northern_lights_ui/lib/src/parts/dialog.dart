@@ -59,49 +59,27 @@ class AuroraDialog extends StatelessWidget {
           reach: 0,
           lift: 34,
         ),
-        child: Padding(
+        child: RawScrollingBody(
           padding: part.padding(const EdgeInsets.all(22)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The words scroll where there is no room for them; the
-              // buttons stay.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: DefaultTextStyle(
-                          style: part.text(type.title, part.ink(c.ink)),
-                          child: title,
-                        ),
-                      ),
-                      if (content case final words?) ...[
-                        const SizedBox(height: 5),
-                        DefaultTextStyle(
-                          style: type.body.copyWith(color: c.inkMuted),
-                          child: words,
-                        ),
-                      ],
-                    ],
+          minChildHeight: auroraFieldRoom(context),
+          childMayScroll: true,
+          top: Semantics(
+            header: true,
+            child: DefaultTextStyle(
+              style: part.text(type.title, part.ink(c.ink)),
+              child: title,
+            ),
+          ),
+          bottom: auroraFoot(actions),
+          child: content == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: DefaultTextStyle(
+                    style: type.body.copyWith(color: c.inkMuted),
+                    child: content!,
                   ),
                 ),
-              ),
-              if (actions.isNotEmpty) ...[
-                const SizedBox(height: 24),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: actions,
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );
@@ -179,11 +157,13 @@ Future<T?> showAuroraDialog<T>({
         data: theme,
         child: _DialogScope(
           animation: details.animation,
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Builder(builder: builder),
+          child: RawAboveKeyboard(
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Builder(builder: builder),
+                ),
               ),
             ),
           ),

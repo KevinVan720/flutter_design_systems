@@ -43,6 +43,8 @@ class AuroraColors with Diagnosticable {
     required this.inkOff,
     required this.onInk,
     required this.danger,
+    required this.success,
+    required this.warning,
     required this.rule,
     required this.scrim,
   });
@@ -71,6 +73,8 @@ class AuroraColors with Diagnosticable {
     inkOff: Color(0xFF606060),
     onInk: Color(0xFF111111),
     danger: Color(0xFFFF9288),
+    success: Color(0xFF86D9A5),
+    warning: Color(0xFFF0C674),
     rule: Color(0x12FFFFFF),
     scrim: Color(0x8C000000),
   );
@@ -99,6 +103,8 @@ class AuroraColors with Diagnosticable {
     inkOff: Color(0xFF9B9B9B),
     onInk: Color(0xFFFFFFFF),
     danger: Color(0xFFB3261A),
+    success: Color(0xFF1C7344),
+    warning: Color(0xFF875800),
     rule: Color(0x14000000),
     scrim: Color(0x47000000),
   );
@@ -172,6 +178,12 @@ class AuroraColors with Diagnosticable {
   /// something.
   final Color danger;
 
+  /// What went well: an icon, a tag or a state in words.
+  final Color success;
+
+  /// What needs a look before it goes wrong.
+  final Color warning;
+
   /// A line between rows.
   final Color rule;
 
@@ -205,6 +217,8 @@ class AuroraColors with Diagnosticable {
     Color? inkOff,
     Color? onInk,
     Color? danger,
+    Color? success,
+    Color? warning,
     Color? rule,
     Color? scrim,
   }) => AuroraColors(
@@ -230,6 +244,8 @@ class AuroraColors with Diagnosticable {
     inkOff: inkOff ?? this.inkOff,
     onInk: onInk ?? this.onInk,
     danger: danger ?? this.danger,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
     rule: rule ?? this.rule,
     scrim: scrim ?? this.scrim,
   );
@@ -256,6 +272,8 @@ class AuroraColors with Diagnosticable {
     inkOff,
     onInk,
     danger,
+    success,
+    warning,
     rule,
     scrim,
   ];
@@ -287,6 +305,8 @@ class AuroraColors with Diagnosticable {
       inkOff: l(a.inkOff, b.inkOff),
       onInk: l(a.onInk, b.onInk),
       danger: l(a.danger, b.danger),
+      success: l(a.success, b.success),
+      warning: l(a.warning, b.warning),
       rule: l(a.rule, b.rule),
       scrim: l(a.scrim, b.scrim),
     );
@@ -311,4 +331,29 @@ class AuroraColors with Diagnosticable {
       ..add(ColorProperty('raised', raised))
       ..add(ColorProperty('ink', ink));
   }
+}
+
+/// What a banner, a badge or a tag says about its words.
+///
+/// {@category Theme}
+enum AuroraTone {
+  /// Nothing more: the greys and the ink.
+  neutral,
+
+  /// It went well.
+  success,
+
+  /// It needs a look.
+  warning,
+
+  /// It is wrong, or destroys something.
+  danger;
+
+  /// Its colour among [colors]; the ink for [neutral].
+  Color of(AuroraColors colors) => switch (this) {
+    neutral => colors.ink,
+    success => colors.success,
+    warning => colors.warning,
+    danger => colors.danger,
+  };
 }

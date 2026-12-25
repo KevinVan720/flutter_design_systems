@@ -84,6 +84,29 @@ class AuroraThemeData with Diagnosticable {
     this.pickerStyle,
     this.ratingStyle,
     this.fileUploadStyle,
+    this.disclosureStyle,
+    this.listGroupStyle,
+    this.sectionHeaderStyle,
+    this.badgeStyle,
+    this.tagStyle,
+    this.mediaStyle,
+    this.descriptionListStyle,
+    this.timelineStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.treeStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.refreshIndicatorStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.carouselStyle,
+    this.chatBubbleStyle,
+    this.statusViewStyle,
+    this.skeletonStyle,
+    this.meterStyle,
+    this.chartStyle,
+    this.statStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
   /// The dark look, where the colours are light.
@@ -128,6 +151,29 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? pickerStyle,
     AuroraStyle? ratingStyle,
     AuroraStyle? fileUploadStyle,
+    AuroraStyle? disclosureStyle,
+    AuroraStyle? listGroupStyle,
+    AuroraStyle? sectionHeaderStyle,
+    AuroraStyle? badgeStyle,
+    AuroraStyle? tagStyle,
+    AuroraStyle? mediaStyle,
+    AuroraStyle? descriptionListStyle,
+    AuroraStyle? timelineStyle,
+    AuroraStyle? tableStyle,
+    AuroraStyle? dataTableStyle,
+    AuroraStyle? treeStyle,
+    AuroraStyle? reorderableListStyle,
+    AuroraStyle? swipeActionsStyle,
+    AuroraStyle? refreshIndicatorStyle,
+    AuroraStyle? scrollAreaStyle,
+    AuroraStyle? splitViewStyle,
+    AuroraStyle? carouselStyle,
+    AuroraStyle? chatBubbleStyle,
+    AuroraStyle? statusViewStyle,
+    AuroraStyle? skeletonStyle,
+    AuroraStyle? meterStyle,
+    AuroraStyle? chartStyle,
+    AuroraStyle? statStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.dark,
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
@@ -170,6 +216,29 @@ class AuroraThemeData with Diagnosticable {
     pickerStyle: pickerStyle,
     ratingStyle: ratingStyle,
     fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
   );
 
   /// The light look: the colours lie on white as pigment.
@@ -214,6 +283,29 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? pickerStyle,
     AuroraStyle? ratingStyle,
     AuroraStyle? fileUploadStyle,
+    AuroraStyle? disclosureStyle,
+    AuroraStyle? listGroupStyle,
+    AuroraStyle? sectionHeaderStyle,
+    AuroraStyle? badgeStyle,
+    AuroraStyle? tagStyle,
+    AuroraStyle? mediaStyle,
+    AuroraStyle? descriptionListStyle,
+    AuroraStyle? timelineStyle,
+    AuroraStyle? tableStyle,
+    AuroraStyle? dataTableStyle,
+    AuroraStyle? treeStyle,
+    AuroraStyle? reorderableListStyle,
+    AuroraStyle? swipeActionsStyle,
+    AuroraStyle? refreshIndicatorStyle,
+    AuroraStyle? scrollAreaStyle,
+    AuroraStyle? splitViewStyle,
+    AuroraStyle? carouselStyle,
+    AuroraStyle? chatBubbleStyle,
+    AuroraStyle? statusViewStyle,
+    AuroraStyle? skeletonStyle,
+    AuroraStyle? meterStyle,
+    AuroraStyle? chartStyle,
+    AuroraStyle? statStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.light,
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
@@ -256,6 +348,29 @@ class AuroraThemeData with Diagnosticable {
     pickerStyle: pickerStyle,
     ratingStyle: ratingStyle,
     fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
   );
 
   /// The greys and inks.
@@ -329,6 +444,76 @@ class AuroraThemeData with Diagnosticable {
 
   /// Every [AuroraAvatar]'s look.
   final AuroraStyle? avatarStyle;
+
+  /// Every [AuroraDisclosure]'s and [AuroraAccordion]'s look.
+  final AuroraStyle? disclosureStyle;
+
+  /// Every [AuroraListGroup]'s look.
+  final AuroraStyle? listGroupStyle;
+
+  /// Every [AuroraSectionHeader]'s words.
+  final AuroraStyle? sectionHeaderStyle;
+
+  /// Every [AuroraBadge]'s look.
+  final AuroraStyle? badgeStyle;
+
+  /// Every [AuroraTag]'s look.
+  final AuroraStyle? tagStyle;
+
+  /// Every [AuroraMedia]'s frame.
+  final AuroraStyle? mediaStyle;
+
+  /// Every [AuroraDescriptionList]'s words.
+  final AuroraStyle? descriptionListStyle;
+
+  /// Every [AuroraTimeline]'s look.
+  final AuroraStyle? timelineStyle;
+
+  /// Every [AuroraTable]'s look.
+  final AuroraStyle? tableStyle;
+
+  /// Every [AuroraDataTable]'s look.
+  final AuroraStyle? dataTableStyle;
+
+  /// Every [AuroraTree]'s rows.
+  final AuroraStyle? treeStyle;
+
+  /// Every [AuroraReorderableList]'s look.
+  final AuroraStyle? reorderableListStyle;
+
+  /// Every [AuroraSwipeActions]' look.
+  final AuroraStyle? swipeActionsStyle;
+
+  /// Every [AuroraRefreshIndicator]'s look.
+  final AuroraStyle? refreshIndicatorStyle;
+
+  /// Every [AuroraScrollArea]'s bar.
+  final AuroraStyle? scrollAreaStyle;
+
+  /// Every [AuroraSplitView]'s divider.
+  final AuroraStyle? splitViewStyle;
+
+  /// Every [AuroraCarousel]'s look.
+  final AuroraStyle? carouselStyle;
+
+  /// Every [AuroraChatBubble]'s look.
+  final AuroraStyle? chatBubbleStyle;
+
+  /// Every [AuroraStatusView]'s look.
+  final AuroraStyle? statusViewStyle;
+
+  /// Every [AuroraSkeleton]'s look.
+  final AuroraStyle? skeletonStyle;
+
+  /// Every [AuroraMeter]'s look.
+  final AuroraStyle? meterStyle;
+
+  /// Every chart's look, and an [AuroraGauge]'s, an [AuroraHeatmap]'s and
+  /// an [AuroraSparkline]'s.
+  final AuroraStyle? chartStyle;
+
+  /// Every [AuroraStat]'s look.
+  final AuroraStyle? statStyle;
 
   /// Every [AuroraFloatingActionButton]'s look.
   final AuroraStyle? floatingActionButtonStyle;
@@ -430,6 +615,29 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? pickerStyle,
     AuroraStyle? ratingStyle,
     AuroraStyle? fileUploadStyle,
+    AuroraStyle? disclosureStyle,
+    AuroraStyle? listGroupStyle,
+    AuroraStyle? sectionHeaderStyle,
+    AuroraStyle? badgeStyle,
+    AuroraStyle? tagStyle,
+    AuroraStyle? mediaStyle,
+    AuroraStyle? descriptionListStyle,
+    AuroraStyle? timelineStyle,
+    AuroraStyle? tableStyle,
+    AuroraStyle? dataTableStyle,
+    AuroraStyle? treeStyle,
+    AuroraStyle? reorderableListStyle,
+    AuroraStyle? swipeActionsStyle,
+    AuroraStyle? refreshIndicatorStyle,
+    AuroraStyle? scrollAreaStyle,
+    AuroraStyle? splitViewStyle,
+    AuroraStyle? carouselStyle,
+    AuroraStyle? chatBubbleStyle,
+    AuroraStyle? statusViewStyle,
+    AuroraStyle? skeletonStyle,
+    AuroraStyle? meterStyle,
+    AuroraStyle? chartStyle,
+    AuroraStyle? statStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -455,7 +663,31 @@ class AuroraThemeData with Diagnosticable {
     progressStyle: progressStyle ?? this.progressStyle,
     navigationStyle: navigationStyle ?? this.navigationStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
-    floatingActionButtonStyle: floatingActionButtonStyle ?? this.floatingActionButtonStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    statStyle: statStyle ?? this.statStyle,
+    floatingActionButtonStyle:
+        floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
     toggleStyle: toggleStyle ?? this.toggleStyle,
     toolbarStyle: toolbarStyle ?? this.toolbarStyle,
@@ -516,6 +748,29 @@ class AuroraThemeData with Diagnosticable {
     pickerStyle,
     ratingStyle,
     fileUploadStyle,
+    disclosureStyle,
+    listGroupStyle,
+    sectionHeaderStyle,
+    badgeStyle,
+    tagStyle,
+    mediaStyle,
+    descriptionListStyle,
+    timelineStyle,
+    tableStyle,
+    dataTableStyle,
+    treeStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    refreshIndicatorStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    carouselStyle,
+    chatBubbleStyle,
+    statusViewStyle,
+    skeletonStyle,
+    meterStyle,
+    chartStyle,
+    statStyle,
   ];
 
   @override

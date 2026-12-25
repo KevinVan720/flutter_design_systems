@@ -220,3 +220,30 @@ class AuroraPressable extends StatelessWidget {
 
 /// The tallest a piece's round ends are: a taller piece keeps this corner.
 const double auroraRound = 22;
+
+/// The least height a dialog's or a sheet's content scrolls in by itself: a
+/// field with its name, at the reader's text size.
+double auroraFieldRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(40) + 40;
+
+/// The buttons at the foot of a dialog or a sheet; null when there are none.
+Widget? auroraFoot(List<Widget> actions, {double gap = 24}) => actions.isEmpty
+    ? null
+    : Padding(
+        padding: EdgeInsets.only(top: gap),
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
+          children: actions,
+        ),
+      );
+
+/// [style] without its face and its corner, which are the whole part's: for
+/// the rows and items on it.
+AuroraStyle? auroraItemStyle(AuroraStyle? style) => style?.copyWith(
+  backgroundColor: const WidgetStatePropertyAll(null),
+  borderRadius: const WidgetStatePropertyAll(null),
+  padding: const WidgetStatePropertyAll(null),
+  minimumSize: const WidgetStatePropertyAll(null),
+);
