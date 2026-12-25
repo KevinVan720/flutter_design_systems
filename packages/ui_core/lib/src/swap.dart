@@ -31,12 +31,16 @@ typedef RawSwapTransitionBuilder = Widget Function(
 class RawSwapDetails {
   /// A piece's details; the swap makes them.
   const RawSwapDetails({
+    required this.value,
     required this.presence,
     required this.isLeaving,
     required this.isAhead,
     required this._covered,
     required this._room,
   });
+
+  /// The [RawSwap.value] the piece was built for: the old one while it leaves.
+  final Object? value;
 
   /// How far it is there: from 0 to 1 as it comes, back to 0 as it leaves,
   /// turned round where it is when the value goes back. On a spring it may
@@ -321,6 +325,7 @@ class _RawSwapState<T> extends State<RawSwap<T>> with TickerProviderStateMixin {
           : widget.transitionBuilder(
               context,
               RawSwapDetails(
+                value: piece.value,
                 presence: piece.presence,
                 isLeaving: piece.leaving,
                 isAhead: piece.ahead,
