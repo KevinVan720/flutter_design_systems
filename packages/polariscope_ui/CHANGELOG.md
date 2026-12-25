@@ -1,3 +1,8 @@
+## 5.1.2
+
+- An extended `PolariscopeNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In
+  larger text it left 16 on a phone 320 wide.
+
 ## 5.1.1
 
 - `PolariscopeFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
