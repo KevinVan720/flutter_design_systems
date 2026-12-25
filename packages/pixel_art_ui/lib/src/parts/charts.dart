@@ -218,16 +218,59 @@ Widget _chartBox(BuildContext context, int height, Widget child) {
   );
 }
 
+/// The marks points are drawn with, one for each series in turn, so that series
+/// read apart without their colours.
+final List<PixelBitmap> _points = [
+  PixelBitmap(const ['###', '###', '###']),
+  PixelBitmap(const ['#####', '#...#', '#...#', '#...#', '#####']),
+  PixelBitmap(const ['..#..', '..#..', '#####', '..#..', '..#..']),
+  PixelBitmap(const ['#...#', '.#.#.', '..#..', '.#.#.', '#...#']),
+  PixelBitmap(const ['..#..', '.###.', '#####', '.###.', '..#..']),
+];
+
+/// How dense the dither under an area is, for each series in turn.
+const List<int> _areaLevels = [5, 10, 2, 13];
+
+void _point(PixelCanvas canvas, int series, int x, int y, Color ink) {
+  final mark = _points[series % _points.length];
+  canvas.bitmap(mark, x - mark.width ~/ 2, y - mark.height ~/ 2, ink);
+}
+
+/// What stands before a name in a legend, drawn as the plot draws the series.
+class _Key {
+  /// A plain swatch of [colour].
+  _Key.swatch(Color colour, Color edge)
+    : size = (5, 5),
+      painter = ((canvas) => canvas
+        ..rect(0, 0, 5, 5, edge)
+        ..rect(1, 1, 3, 3, colour));
+
+  /// The mark of the points of series [index].
+  _Key.point(int index, Color ink)
+    : size = (5, 5),
+      painter = ((canvas) => _point(canvas, index, 2, 2, ink));
+
+  /// The dither under the area of series [index], on the plot's [ground].
+  _Key.area(int index, Color ink, Color ground, Color edge)
+    : size = (10, 7),
+      painter = ((canvas) => canvas
+        ..rect(0, 0, 10, 7, edge)
+        ..rect(1, 1, 8, 5, ground)
+        ..dither(1, 1, 8, 5, ink, _areaLevels[index % _areaLevels.length]));
+
+  final (int, int) size;
+  final PixelPainterCallback painter;
+}
+
 class _Legend extends StatelessWidget {
   const _Legend(this.entries, this.style);
 
-  final List<(String label, Color colour)> entries;
+  final List<(String label, _Key key)> entries;
   final TextStyle style;
 
   @override
   Widget build(BuildContext context) {
     final grid = PixelGrid.of(context);
-    final edge = PixelTheme.of(context).colors.edge;
     return Wrap(
       // Wider than a word space at any text size, so a name of two words
       // stays one entry.
@@ -237,16 +280,11 @@ class _Legend extends StatelessWidget {
       ),
       runSpacing: grid.art(2),
       children: [
-        for (final (label, colour) in entries)
+        for (final (label, key) in entries)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PixelPaint(
-                size: (5, 5),
-                painter: (canvas) => canvas
-                  ..rect(0, 0, 5, 5, edge)
-                  ..rect(1, 1, 3, 3, colour),
-              ),
+              PixelPaint(size: key.size, painter: key.painter),
               const PixelGapX(2),
               Flexible(child: PixelText(label, style: style)),
             ],
@@ -587,7 +625,14 @@ class _Plot extends StatelessWidget {
                 // Under the line, a dither of its colour down to the floor.
                 tops.forEach((x, y) {
                   if (zero - y - 1 > 0) {
-                    canvas.dither(x, y + 1, 1, zero - y - 1, ink, 5);
+                    canvas.dither(
+                      x,
+                      y + 1,
+                      1,
+                      zero - y - 1,
+                      ink,
+                      _areaLevels[si % _areaLevels.length],
+                    );
                   }
                 });
               }
@@ -602,7 +647,7 @@ class _Plot extends StatelessWidget {
                   ..rect(p.$1 - 1, p.$2 - 1, 3, 3, c.focus);
               } else if (mark == _Mark.scatter ||
                   (mark == _Mark.line && spaced)) {
-                canvas.rect(p.$1 - 1, p.$2 - 1, 3, 3, ink);
+                _point(canvas, si, p.$1, p.$2, ink);
               }
             }
           }
@@ -822,7 +867,15 @@ class _Plot extends StatelessWidget {
           if (series.length > 1) ...[
             const PixelGapY(3),
             _Legend([
-              for (final (i, s) in series.indexed) (s.label, inks[i]),
+              for (final (i, s) in series.indexed)
+                (
+                  s.label,
+                  switch (mark) {
+                    _Mark.bar => _Key.swatch(inks[i], c.edge),
+                    _Mark.area => _Key.area(i, inks[i], ground, c.edge),
+                    _Mark.line || _Mark.scatter => _Key.point(i, inks[i]),
+                  },
+                ),
             ], axis),
           ],
         ],
@@ -1033,8 +1086,10 @@ class PixelBarChart extends _SeriesChart {
   bool get _horizontal => horizontal;
 }
 
-/// A scatter chart: each point a square of its series' colour on a sunken
-/// plot, both scales from the data. A pointer picks the nearest point; the
+/// A scatter chart: each point a small mark in its series' colour on a sunken
+/// plot, both scales from the data. Each series has a mark of its own (a
+/// square, a hollow square, a plus, a cross, a diamond), which the legend
+/// shows. A pointer picks the nearest point; the
 /// arrow keys walk them.
 ///
 /// ```dart
@@ -1548,7 +1603,10 @@ class PixelDonutChart extends StatelessWidget {
             const PixelGapY(3),
             _Legend([
               for (final (i, s) in slices.indexed)
-                ([s.label, written(s.value)].join(' '), faces[i]),
+                (
+                  [s.label, written(s.value)].join(' '),
+                  _Key.swatch(faces[i], c.edge),
+                ),
             ], small),
           ],
         ],

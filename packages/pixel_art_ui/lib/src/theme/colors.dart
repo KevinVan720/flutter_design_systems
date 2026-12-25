@@ -264,6 +264,16 @@ class PixelColors with Diagnosticable {
         (fill.computeLuminance() > 0.4
             ? const Color(0xFF1A1206)
             : const Color(0xFFFFFFFF));
+    // The fill's own tint, taken toward the ground until the words read on it.
+    final tint = _shift(fill, light: night ? -0.18 : 0.28);
+    var selection = ground;
+    for (var step = 0; step < 10; step++) {
+      final wash = Color.lerp(tint, ground, step / 10)!;
+      if (_contrast(words, wash) >= 4.5) {
+        selection = wash;
+        break;
+      }
+    }
     return PixelColors(
       brightness: brightness,
       background: ground,
@@ -276,7 +286,7 @@ class PixelColors with Diagnosticable {
           : _shift(ground, light: -0.30, saturation: -0.1),
       focus:
           focus ?? (night ? const Color(0xFFFFE066) : const Color(0xFFE8452C)),
-      selection: night ? _shift(fill, light: -0.18) : _shift(fill, light: 0.28),
+      selection: selection,
       surface: PixelRamp.shaded(
         face,
         onFace: words,
@@ -344,7 +354,9 @@ class PixelColors with Diagnosticable {
   /// The focus cursor: the corner brackets round the focused part.
   final Color focus;
 
-  /// Selected text's highlight.
+  /// The wash under chosen things that are not keys: words marked in a field,
+  /// a calendar's span, a wheel's band, a time field's part. The words on it
+  /// are [text].
   final Color selection;
 
   /// Windows: cards, dialogs, menus, toasts.

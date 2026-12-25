@@ -6,7 +6,6 @@ import '../grid/grid.dart';
 import '../grid/motion.dart';
 import '../icons/icons.dart';
 import 'colors.dart';
-import 'selection.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
@@ -1541,7 +1540,7 @@ class PixelTheme extends StatelessWidget {
             data: IconThemeData(color: colors.text, size: grid.art(12)),
             child: DefaultSelectionStyle(
               cursorColor: colors.text,
-              selectionColor: pixelSelectionWash(colors),
+              selectionColor: colors.selection,
               child: DefaultTextStyle(
                 style: resolved.textTheme.body.copyWith(color: colors.text),
                 child: child,
