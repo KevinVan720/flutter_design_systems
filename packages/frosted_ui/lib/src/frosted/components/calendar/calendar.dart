@@ -450,8 +450,8 @@ class _FrostedMonths extends StatelessWidget {
             (states.contains(WidgetState.hovered) ||
                 states.contains(WidgetState.pressed));
         // Today's figure is in the days' ink at their weight, its ring
-        // marking it (as Material's today): in the ink it read bolder by
-        // night than the chosen day's dark word on its pill.
+        // marking it (as Material's today): in the ink it read bolder in
+        // dark mode than the chosen day's dark word on its pill.
         final ink = ends ? t.colorScheme.onButton : t.colorScheme.textSecondary;
         Widget face = SizedBox.square(
           dimension: cell,
@@ -501,9 +501,9 @@ class _FrostedMonths extends StatelessWidget {
         // preview's end has no face of its own to cover the band's end, so
         // the band itself ends round there, at the day's edge.
         final inPreview = previewing && day.inPreview;
-        // By night the accent's wash is laid twice: once, on the night
+        // In dark mode the accent's wash is laid twice: once, on the dark
         // glass, it read 1.13:1 and a range's run barely showed (Material's
-        // band reads 2:1 by night). By day as it is.
+        // band reads 2:1 in dark mode). In light mode as it is.
         final subtle = t.isDark
             ? Color.alphaBlend(
                 t.colorScheme.accentSubtle,

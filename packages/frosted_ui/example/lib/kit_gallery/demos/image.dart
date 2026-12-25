@@ -1,5 +1,5 @@
 /// [FrostedMedia]: a wide picture on its seeded ground, a set of seeds, one
-/// with a part laid over it in the night's ink and one in a tile's corner.
+/// with a part laid over it in dark mode's ink and one in a tile's corner.
 library;
 
 import 'package:frosted_ui/frosted_ui.dart';

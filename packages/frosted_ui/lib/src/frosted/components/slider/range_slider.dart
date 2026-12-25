@@ -178,7 +178,7 @@ class FrostedRangeSlider extends StatelessWidget {
                 material: FrostedMaterial.paint,
                 radius: BorderRadius.circular(knobRadius),
                 shape: cut,
-                // A token theme's dark knob by night (made for a switch's
+                // A token theme's dark knob in dark mode (made for a switch's
                 // light ink) takes the ink on the track.
                 color:
                     s.foreground ??

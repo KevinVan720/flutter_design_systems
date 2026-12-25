@@ -1393,8 +1393,8 @@ class _SearchPill extends StatelessWidget {
                 (typed || (focused && !t.isDark)
                     ? t.glass.plane.withValues(alpha: _searchTypedOpacity)
                     : null),
-            // By day the well wears one even lit rim all round, by night the
-            // night glass's rim; holding focus the glass lights up as every
+            // In light mode the well wears one even lit rim all round, in dark mode the
+            // dark glass's rim; holding focus the glass lights up as every
             // part's does (FrostedFocusRing, round the pill below). Never a dark
             // line.
             overlayColor: s.overlay ?? (error ? t.colorScheme.overTint : null),

@@ -375,7 +375,7 @@ const double _hoverLit = .5;
 /// colour of its own and nothing outside the part. A pointer over the part
 /// ([hovered]) clears it less, lights its rim half as far and steps its face
 /// toward the middle: white glass shades a little, dark glass and a solid
-/// dark face lighten, so the pointer shows by day and by night. A row held
+/// dark face lighten, so the pointer shows in light and dark mode. A row held
 /// down ([pressed]) clears in full under a rim lit as a pointer's.
 ///
 /// The frost under the part's [radius] (or [shape], which wins), standing

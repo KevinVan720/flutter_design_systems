@@ -1,3 +1,14 @@
+## next
+
+### Deprecated
+
+- `FrostedSheens.day` and `.night` are `.light` and `.dark`; `night:` of `FrostedLights.backdropBoost` and `peaksOver`
+  is `dark:`. `FrostedBackdrop.night` stays: it is a night sky, not the backdrop for dark mode.
+- `FrostedChromeMetrics.glassStepDay`, `glassStepNight`, `openingStepDay` and `openingStepOffDay` are
+  `glassStepLight`, `glassStepDark`, `openingStepLight` and `openingStepOffLight`; `FrostedClearPatch.day` and
+  `.night` are `.light` and `.dark`. The old names still work.
+- `dart fix --apply` renames them.
+
 ## 5.5.3
 
 ### Fixed

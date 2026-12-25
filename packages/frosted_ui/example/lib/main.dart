@@ -191,7 +191,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The one mount: the theme by day and by night (easing between them and
+    // The one mount: the theme in light and dark mode (easing between them and
     // between palettes), the toasts, Frosted's push for every page, and
     // every part's words (the shared labels in 30 languages and Frosted's
     // own).
@@ -641,8 +641,8 @@ class SettingsPage extends StatelessWidget {
             labelText: 'Palette',
             value: library.palette,
             onChanged: (palette) => library.setAppearance(palette: palette),
-            // Each palette by its name and its colours, as they show by day
-            // or by night.
+            // Each palette by its name and its colours, as they show in light
+            // or dark mode.
             options: [
               for (final palette in shelfPalettes)
                 FrostedRadio(

@@ -274,7 +274,7 @@ class FrostedBadge extends StatelessWidget {
                   ))
               .resolve(direction);
       // Words that read best on the fill the badge wears: the danger's own
-      // words, white or the day's ink (the danger's words were chosen for
+      // words, white or light mode's ink (the danger's words were chosen for
       // the danger fill; white on the unread dot's salmon read faintly).
       final wordsStyle = s.resolveTextStyle(
         t.textTheme.labelSmall.tabular.c(

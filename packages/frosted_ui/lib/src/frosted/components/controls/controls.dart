@@ -584,9 +584,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     final pill = _Band(
       reach: reach,
       inset: inset,
-      // By day the strip is a step deeper (an empty opening's), so the
-      // glass lit under the choice reads against it; by night the well's own
-      // dark glass reads.
+      // In light mode the strip is a step deeper (an empty opening's), so the
+      // glass lit under the choice reads against it; in dark mode the well's
+      // own dark glass reads.
       band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
@@ -953,7 +953,7 @@ class FrostedSwitch extends StatelessWidget {
     final (edge, edges) = side == null
         ? (s.edge, const EdgeInsets.all(FrostedStrokes.regular))
         : s.edgeOf(null, FrostedStrokes.regular);
-    // A token theme by night draws a dark knob (made for a light track); on
+    // A token theme in dark mode draws a dark knob (made for a light track); on
     // the dark glass track it would vanish, so it takes the ink there. A
     // light knob stands as it is.
     final knob =
@@ -966,8 +966,8 @@ class FrostedSwitch extends StatelessWidget {
     // act, so on reads at a glance and the track stays glass (light under
     // it, never filled); the knob is a disc of glass with the glass's own
     // light rim.
-    // By night on is the act's tint on the glass, strong enough to read as
-    // on under a bright knob; by day the track holds it in ink (the main
+    // In dark mode on is the act's tint on the glass, strong enough to read as
+    // on under a bright knob; in light mode the track holds it in ink (the main
     // act's fill, without its lift), its check in the act's light word.
     final dark = t.brightness == Brightness.dark;
     final onWash = t.colorScheme.accent.withValues(alpha: .4);
@@ -993,8 +993,8 @@ class FrostedSwitch extends StatelessWidget {
                 shape: cut == null
                     ? null
                     : FrostedStyleLayers.around(cut, -inset.top),
-                // By night an on knob is lit whole, a disc of light at the
-                // track's end; off, and by day, it is the glass's milk.
+                // In dark mode an on knob is lit whole, a disc of light at the
+                // track's end; off, and in light mode, it is the glass's milk.
                 color: knob.withValues(
                   alpha: knob.a * (dark && value ? 1 : .62),
                 ),
@@ -1082,9 +1082,9 @@ class FrostedSwitch extends StatelessWidget {
         child: inside,
       );
     } else {
-      // The track is a recess in a field's language: a well a step deeper
-      // than the glass it stands on, its rim the lit hairline by day and the
-      // night glass's rim by night, never a dark line.
+      // The track is a recess in a field's language: a well a step deeper than
+      // the glass it stands on, its rim the lit hairline in light mode and the
+      // dark glass's rim in dark mode, never a dark line.
       track = FrostedGlass(
         material: frostedOpeningMaterial(
           t,
@@ -1093,7 +1093,7 @@ class FrostedSwitch extends StatelessWidget {
         ),
         radius: BorderRadius.circular(radius),
         shape: cut,
-        // Off, an empty opening: the well a step deeper by day.
+        // Off, an empty opening: the well a step deeper in light mode.
         color: value ? null : frostedOpening(t, enabled: shown),
         overlayColor: s.overlay,
         ring: frostedLitEdge(t, t.controlEdge),

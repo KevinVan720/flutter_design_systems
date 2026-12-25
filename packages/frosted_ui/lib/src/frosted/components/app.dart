@@ -189,8 +189,8 @@ class FrostedApp extends StatefulWidget {
   /// The theme in light mode; null is Frosted's own, Opal ([FrostedThemeData.opal]).
   final FrostedThemeData? theme;
 
-  /// The theme in dark mode; null is [theme]'s night ([FrostedThemeData.darkTwin]),
-  /// else Opal's.
+  /// The theme in dark mode; null is [theme]'s dark twin
+  /// ([FrostedThemeData.darkTwin]), else Opal's.
   final FrostedThemeData? darkTheme;
 
   /// Pins the appearance; null follows the platform's.
