@@ -121,6 +121,34 @@ Widget _bars(BuildContext context, RawSoundBarsDetails details) => CustomPaint(
   painter: _Bars(details, _ink(context), Directionality.of(context)),
 );
 
+class _Field extends StatefulWidget {
+  const _Field();
+
+  @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  final _controller = TextEditingController();
+  final _focusNode = FocusNode();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => EditableText(
+    controller: _controller,
+    focusNode: _focusNode,
+    style: DefaultTextStyle.of(context).style.copyWith(fontSize: 14),
+    cursorColor: _ink(context),
+    backgroundCursorColor: _ink(context),
+  );
+}
+
 void main() => testSmallParts(
   SmallParts(
     app: (child, {required brightness, required locale}) {
@@ -191,10 +219,15 @@ void main() => testSmallParts(
       },
       child: child,
     ),
+    surfaces: {
+      'plain box': (child) =>
+          Padding(padding: const EdgeInsets.all(8), child: child),
+    },
+    textField: () => const _Field(),
     workMark: (state, size) => RawWorkMark(
       state: state,
       builder: (context, details) => CustomPaint(
-        size: Size.square(size),
+        size: Size.square(MediaQuery.textScalerOf(context).scale(size)),
         painter: _Shapes(details, _ink(context)),
       ),
     ),
