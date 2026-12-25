@@ -1,9 +1,21 @@
-## 5.5.3
+## 5.6.0
+
+### Added
+
+- `NeumorphicLocalizations.chooseDates`: the date range dialog's title. It comes in every language ui_core speaks; words
+  of your own say their `chooseDate` until they give it.
 
 ### Fixed
 
 - `NeumorphicNavigationDrawer` always leaves a phone at least 56 of the page beside it, to press on. On a phone 320
   wide it left 40.
+- The date and date range pickers show the whole week on narrow phones. At 320 wide Friday was cut and Saturday out of
+  view, at 360 the range dialog hid Saturday, and on phones up to 395 wide it cut the arrow to the next month. The seven
+  days now share the width, and the range dialog's sides give way first. A `NeumorphicCalendar` or
+  `NeumorphicDatePicker` in a narrow box does the same.
+- A chosen range is one smooth channel at every width. A faint light line stood between its days on many phones.
+- The date range dialog is titled "Choose dates" and says "Start – End" until a day is chosen. It said "Choose a date"
+  twice.
 
 ## 5.5.2
 

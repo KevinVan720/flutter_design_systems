@@ -315,6 +315,10 @@ abstract class NeumorphicLocalizations {
   /// `datePickerHelpText` (`RawPickerWords`).
   String get chooseDate;
 
+  /// A date range picker's title; with the shipped delegate in another language, ui_core's `dateRangePickerHelpText`.
+  /// A language of your own says its [chooseDate] until it gives this one.
+  String get chooseDates => chooseDate;
+
   /// A date picker's step back a month.
   String get previousMonth;
 
@@ -414,6 +418,8 @@ class NeumorphicLocalizationsEn extends NeumorphicLocalizations {
   String get hidePassword => 'Hide password';
   @override
   String get chooseDate => 'Choose a date';
+  @override
+  String get chooseDates => 'Choose dates';
   @override
   String get previousMonth => 'Previous month';
   @override
@@ -530,6 +536,14 @@ class _FallbackLocalizations extends NeumorphicLocalizationsEn {
   @override
   String get chooseDate =>
       english ? super.chooseDate : design.datePickerHelpText;
+  @override
+  String get chooseDates =>
+      english ? super.chooseDates : design.dateRangePickerHelpText;
+  @override
+  String get startDate =>
+      english ? super.startDate : design.dateRangeStartLabel;
+  @override
+  String get endDate => english ? super.endDate : design.dateRangeEndLabel;
   @override
   String get chooseTime =>
       english ? super.chooseTime : design.timePickerDialHelpText;

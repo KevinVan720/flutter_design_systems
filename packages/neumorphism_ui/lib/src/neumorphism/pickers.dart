@@ -375,14 +375,14 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                 .resolve(Directionality.of(context));
             final pad =
                 look.padding(Directionality.of(context)) ?? EdgeInsets.zero;
+            // The seven days share the width, as Material's calendar's do: held at the medium line's width each, a
+            // phone's sheet cut Friday and hid Saturday. They scroll sideways only where a number no longer fits its
+            // day.
             final width = math.max(
               7.0 *
                   math.max(
-                    NeumorphicChromeMetrics.lineOf(context),
-                    math.max(
-                      look.minimumSize?.width ?? 0.0,
-                      28.0 + inset.horizontal + pad.horizontal,
-                    ),
+                    look.minimumSize?.width ?? 0.0,
+                    28.0 + inset.horizontal + pad.horizontal,
                   ),
               available,
             );
