@@ -113,6 +113,42 @@ void main() {
     },
   );
 
+  testWidgets('a toast stands above the foot of the page', (tester) async {
+    for (final width in [390.0, 1440.0]) {
+      window(tester, width);
+      await launch(tester, const StintLaunch(place: Place.tasks, detail: true));
+      await tester.enterText(field('Proof the studio map'), 'Hang the map');
+      await rest(tester);
+      await tester.tap(find.text(w.save).last);
+      await rest(tester);
+      final toast = tester.getRect(find.text(w.saved));
+      final foot = tester.getRect(find.text(w.save).last);
+      expect(toast.bottom, lessThan(foot.top - 8), reason: '$width');
+      await tester.pump(const Duration(seconds: 10));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('each page keeps its own place', (tester) async {
+    window(tester, 390);
+    await launch(tester, const StintLaunch());
+    double at() => tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .pixels;
+    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await rest(tester);
+    final before = at();
+    expect(before, greaterThan(200));
+    await tester.tap(find.text(w.settings).last);
+    await rest(tester);
+    expect(at(), 0);
+    await tester.tap(find.text(w.today).last);
+    await rest(tester);
+    expect(at(), before);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('a search without a match says so and can be reset', (
     tester,
   ) async {

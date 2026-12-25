@@ -116,6 +116,8 @@ class _WorkspaceState extends State<_Workspace> {
       final width = math.min(box.maxWidth - 2 * margin, measure);
       final pad = MediaQuery.paddingOf(context);
       return ListView(
+        // Each page keeps its own place.
+        key: PageStorageKey(c.place),
         padding: EdgeInsets.fromLTRB(
           (box.maxWidth - width) / 2,
           pad.top + (phone ? 20 : 26),

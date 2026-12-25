@@ -68,7 +68,7 @@ extension _Tasks on _WorkspaceState {
             onPressed: create,
           )
         else
-          AuroraButton(
+          AuroraButton.primary(
             icon: const AuroraIcon(AuroraIcons.add),
             onPressed: create,
             child: Text(w.newTask),

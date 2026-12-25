@@ -117,18 +117,29 @@ class _EditorState extends State<_Editor> {
           ),
         ),
         if (d.isNew || c.taskView == TaskView.details) ...[
-          const AuroraDivider(),
-          Padding(
-            padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
+          // A toast stands above the foot, not on its buttons.
+          RawToasterKeepClear(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AuroraButton.text(onPressed: close, child: Text(w.cancel)),
-                AuroraButton.primary(
-                  onPressed: d.dirty ? widget.studio.save : null,
-                  child: Text(w.save),
+                const AuroraDivider(),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
+                  child: Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      AuroraButton.text(
+                        onPressed: close,
+                        child: Text(w.cancel),
+                      ),
+                      AuroraButton.primary(
+                        onPressed: d.dirty ? widget.studio.save : null,
+                        child: Text(w.save),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
