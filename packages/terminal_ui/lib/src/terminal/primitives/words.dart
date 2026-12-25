@@ -142,8 +142,11 @@ class _RenderCellSnap extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  double _snap(double v, double unit) =>
-      unit <= 0 ? v : (v / unit - 1e-6).ceil().clamp(0, 1 << 20) * unit;
+  // Text reports its width rounded up to a whole pixel: under a pixel over is
+  // no cell more.
+  double _snap(double v, double unit) => unit <= 0
+      ? v
+      : ((v - 0.99) / unit).ceil().clamp(v > 0 ? 1 : 0, 1 << 20) * unit;
 
   Size _sized(Size child, BoxConstraints constraints) => constraints.constrain(
     Size(

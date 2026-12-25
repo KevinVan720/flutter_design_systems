@@ -83,7 +83,8 @@ class TermSkeleton extends StatelessWidget {
                 for (var i = 0; i < lines; i++)
                   SizedBox(
                     height: grid.lineHeight,
-                    child: Center(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
                       child: Container(
                         width: grid.cols(
                           i == lines - 1 && lines > 1

@@ -163,7 +163,8 @@ class _TermDisclosureState extends State<TermDisclosure> {
         child: RawButton(
           onPressed: details.toggle,
           semanticLabel: words,
-          excludeSemantics: true,
+          // A title that is more than words says itself.
+          excludeSemantics: words != null,
           mouseCursor: termMouseCursor([
             widget.style,
             theme.components.disclosure,
@@ -198,15 +199,17 @@ class _TermDisclosureState extends State<TermDisclosure> {
                       width: grid.cols(2),
                       // Closed, it points along the line; open, down at
                       // what it shows.
-                      child: Text(
-                        open
-                            ? context.termGlyphs.expanded
-                            : Directionality.of(context) == TextDirection.rtl
-                            ? context.termGlyphs.collapsedRtl
-                            : context.termGlyphs.collapsed,
-                        style: theme.textStyle
-                            .merge(rest.textStyle)
-                            .copyWith(color: own.sideColor ?? theme.accent),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          open
+                              ? context.termGlyphs.expanded
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? context.termGlyphs.collapsedRtl
+                              : context.termGlyphs.collapsed,
+                          style: theme.textStyle
+                              .merge(rest.textStyle)
+                              .copyWith(color: own.sideColor ?? theme.accent),
+                        ),
                       ),
                     ),
                     Flexible(
