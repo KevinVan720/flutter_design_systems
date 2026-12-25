@@ -1,3 +1,13 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Ledger. A `Text`, a part's `textStyle` or a part's theme that named one of
+  the app's families (`fontFamily: 'Inter'`) was set in `packages/ledger_ui/Inter`, which no one registers, and was
+  drawn in another font; its `fontFamilyFallback` was lost the same way. Ledger's text styles now name their
+  registered families and carry no `package`, which a style laid over them kept. A style that reaches another of
+  Ledger's own typefaces by its bare name takes the registered one: `packages/ledger_ui/Instrument Serif`.
+
 ## 5.4.2
 
 ### Fixed
