@@ -8,6 +8,7 @@
   kind of part. They could only be set for the whole app, and for a card.
 - `PolariscopeThemeData.density`: lower and narrower controls, `PolariscopeDensity.standard` by default.
 - `PolariscopeThemeData.motion`: how long a press takes to rise and to ease back.
+- The example's presets (`example/lib/presets/polariscope_presets.dart`), as code to copy: Vivid, Quiet, Plain and Amber.
 
 ## 5.1.1
 
