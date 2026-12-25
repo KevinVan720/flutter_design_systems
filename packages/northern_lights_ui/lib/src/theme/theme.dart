@@ -9,7 +9,9 @@ import '../parts/card.dart';
 import '../parts/chip.dart';
 import '../parts/choices.dart';
 import '../parts/dialog.dart';
+import '../parts/kit.dart';
 import '../parts/list_tile.dart';
+import '../parts/navigation.dart';
 import '../parts/progress.dart';
 import '../parts/segmented.dart';
 import '../parts/select.dart';
@@ -63,6 +65,8 @@ class AuroraThemeData with Diagnosticable {
     this.dialogStyle,
     this.toastStyle,
     this.progressStyle,
+    this.navigationStyle,
+    this.avatarStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
   /// The look by night, its home.
@@ -88,6 +92,8 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? dialogStyle,
     AuroraStyle? toastStyle,
     AuroraStyle? progressStyle,
+    AuroraStyle? navigationStyle,
+    AuroraStyle? avatarStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.dark,
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
@@ -111,6 +117,8 @@ class AuroraThemeData with Diagnosticable {
     dialogStyle: dialogStyle,
     toastStyle: toastStyle,
     progressStyle: progressStyle,
+    navigationStyle: navigationStyle,
+    avatarStyle: avatarStyle,
   );
 
   /// The look by day: colours lie on white as pigment.
@@ -136,6 +144,8 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? dialogStyle,
     AuroraStyle? toastStyle,
     AuroraStyle? progressStyle,
+    AuroraStyle? navigationStyle,
+    AuroraStyle? avatarStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.light,
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
@@ -159,6 +169,8 @@ class AuroraThemeData with Diagnosticable {
     dialogStyle: dialogStyle,
     toastStyle: toastStyle,
     progressStyle: progressStyle,
+    navigationStyle: navigationStyle,
+    avatarStyle: avatarStyle,
   );
 
   /// The greys and inks.
@@ -227,6 +239,12 @@ class AuroraThemeData with Diagnosticable {
   /// Every [AuroraProgressBar]'s and [AuroraSpinner]'s look.
   final AuroraStyle? progressStyle;
 
+  /// Every [AuroraScaffold]'s places.
+  final AuroraStyle? navigationStyle;
+
+  /// Every [AuroraAvatar]'s look.
+  final AuroraStyle? avatarStyle;
+
   /// Whether this is the look by night.
   bool get isNight => colors.isNight;
 
@@ -254,6 +272,8 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? dialogStyle,
     AuroraStyle? toastStyle,
     AuroraStyle? progressStyle,
+    AuroraStyle? navigationStyle,
+    AuroraStyle? avatarStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -277,6 +297,8 @@ class AuroraThemeData with Diagnosticable {
     dialogStyle: dialogStyle ?? this.dialogStyle,
     toastStyle: toastStyle ?? this.toastStyle,
     progressStyle: progressStyle ?? this.progressStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
   );
 
   List<Object?> get _all => [
@@ -302,6 +324,8 @@ class AuroraThemeData with Diagnosticable {
     dialogStyle,
     toastStyle,
     progressStyle,
+    navigationStyle,
+    avatarStyle,
   ];
 
   @override

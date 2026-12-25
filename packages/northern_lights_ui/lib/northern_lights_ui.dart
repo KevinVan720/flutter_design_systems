@@ -18,7 +18,9 @@ export 'src/parts/choices.dart'
     show AuroraCheckbox, AuroraRadio, AuroraRadioGroup, AuroraSwitch;
 export 'src/parts/dialog.dart';
 export 'src/parts/field.dart' show AuroraField;
+export 'src/parts/kit.dart';
 export 'src/parts/list_tile.dart';
+export 'src/parts/navigation.dart';
 export 'src/parts/progress.dart';
 export 'src/parts/segmented.dart';
 export 'src/parts/select.dart'
