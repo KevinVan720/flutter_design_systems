@@ -209,7 +209,8 @@ class _BacklitTagInputState<T extends Object>
                 ...tags,
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    minWidth: 96,
+                    // The hint has the whole line while there is no tag.
+                    minWidth: tags.isEmpty ? double.infinity : 96,
                     minHeight:
                         RawTapTargets.of(context).inputOn() == RawInput.touch
                         ? 34

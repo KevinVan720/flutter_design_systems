@@ -3,6 +3,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:backlit_ui/backlit_ui.dart';
+import 'package:backlit_ui/src/parts/select.dart' show BacklitMenuRow;
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -728,6 +729,103 @@ void main() {
     await at(2, const SizedBox(width: 30, child: one));
     expect(tester.getSize(find.byWidget(one)), const Size(30, 30));
   });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+      'fields are as tall as each other at ${scale}x text',
+      (tester) async {
+        await tester.pumpWidget(
+          BacklitApp(
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context)
+                    .copyWith(textScaler: TextScaler.linear(scale)),
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      const BacklitTextField(hintText: 'A name'),
+                      BacklitTimeField(value: null, onChanged: (_) {}),
+                      BacklitDateField(value: null, onChanged: (_) {}),
+                      BacklitTagInput<String>(
+                        hintText: 'Any of these four people',
+                        values: const [],
+                        onChanged: (_) {},
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        final tall = tester.getSize(find.byType(BacklitTextField)).height;
+        for (final other in [BacklitTimeField, BacklitDateField]) {
+          expect(
+            tester.getSize(find.byType(other)).height,
+            closeTo(tall, 0.5),
+            reason: '$other',
+          );
+        }
+        // The hint has its whole line.
+        expect(
+          tester.getSize(find.byType(EditableText).last).width,
+          greaterThan(600),
+        );
+        await tester.pumpWidget(const SizedBox());
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.iOS,
+        TargetPlatform.macOS,
+      }),
+    );
+  }
+
+  testWidgets('in the command palette the field alone has the line of focus', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BacklitApp(
+        home: Center(
+          child: BacklitCommandPalette(
+            commands: [
+              BacklitCommand(label: 'New task', onPressed: () {}),
+              BacklitCommand(label: 'Search', onPressed: () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final rows = tester.widgetList<BacklitMenuRow>(find.byType(BacklitMenuRow));
+    expect(rows.first.states, contains(WidgetState.hovered));
+    for (final row in rows) {
+      expect(row.states, isNot(contains(WidgetState.focused)));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a clock of 24 hours has its buttons side by side', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      BacklitApp(
+        home: Center(
+          child: BacklitTimeField(
+            value: const BacklitTimeOfDay(hour: 9, minute: 30),
+            alwaysUse24HourFormat: true,
+            onChanged: (_) {},
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byType(BacklitIcon));
+    await tester.pumpAndSettle();
+    expect(
+      tester.getCenter(find.text('Cancel')).dy,
+      tester.getCenter(find.text('OK')).dy,
+    );
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('rows of large text stand further apart', (tester) async {
     Future<double> above(double scale) async {

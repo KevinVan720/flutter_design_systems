@@ -148,7 +148,12 @@ class BacklitCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => BacklitMenuRow(
               label: Text(command.label),
-              states: states,
+              // The keyboard is in the field, which has the line of focus; the
+              // row that Enter runs has its panel.
+              states: {
+                for (final state in states)
+                  state == WidgetState.focused ? WidgetState.hovered : state,
+              },
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 18) : null),
               // A phone has no keys to press.

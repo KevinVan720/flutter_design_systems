@@ -329,19 +329,35 @@ Widget backlitSegmentWell(
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
   final box = painter.width + 6;
+  final line = painter.height;
   painter.dispose();
-  final target = RawTapTargets.of(context).sizeOn().width;
+  final Size(width: target, height: reach) = RawTapTargets.of(context).sizeOn();
   final room = first.length == 1 && !part.isTouch
       ? target - box
       : (math.max(target, box) - box) / 2;
   final double start = math.max(1, 13 - math.max(0, room));
+  // As tall as a field with a line of text, in large text too.
+  final above = math.max(
+    part.isTouch ? 1.0 : 4.0,
+    (line + 22 - math.max(reach, line + 4)) / 2,
+  );
   return BacklitWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
     padding: part.isTouch
-        ? EdgeInsetsDirectional.fromSTEB(start, 1, icon == null ? 14 : 1, 1)
-        : EdgeInsetsDirectional.fromSTEB(start, 4, icon == null ? 14 : 6, 4),
+        ? EdgeInsetsDirectional.fromSTEB(
+            start,
+            above,
+            icon == null ? 14 : 1,
+            above,
+          )
+        : EdgeInsetsDirectional.fromSTEB(
+            start,
+            above,
+            icon == null ? 14 : 6,
+            above,
+          ),
     child: Row(
       children: [
         Expanded(
