@@ -121,6 +121,12 @@ class FrostedFollowEnd extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        ObjectFlagProperty<String Function(int count)>.has(
+          'newLabel',
+          newLabel,
+        ),
+      )
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(

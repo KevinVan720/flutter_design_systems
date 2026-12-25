@@ -80,6 +80,13 @@ class TermAnimatedRows<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        ObjectFlagProperty<RawAnimatedRowBuilder<T>>.has(
+          'itemBuilder',
+          itemBuilder,
+        ),
+      )
+      ..add(ObjectFlagProperty<Object? Function(T item)?>.has('keyOf', keyOf))
       ..add(IntProperty('items', items.length))
       ..add(DoubleProperty('spacing', spacing, defaultValue: 0.0))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));

@@ -80,6 +80,16 @@ class TermCounter extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(
+        ObjectFlagProperty<String Function(num value)?>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<num>('value', value))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }

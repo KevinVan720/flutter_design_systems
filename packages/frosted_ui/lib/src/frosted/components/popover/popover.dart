@@ -220,6 +220,13 @@ class FrostedHoverCard extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
     properties
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('width', width, defaultValue: 300))
       ..add(
         DiagnosticsProperty<RawPopoverPlacement>(

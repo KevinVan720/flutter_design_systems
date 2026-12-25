@@ -73,6 +73,7 @@ class TermSwap<T> extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(ObjectFlagProperty<RawSwapBuilder<T>>.has('builder', builder))
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));

@@ -177,6 +177,9 @@ class FrostedCodeBlock extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
+      ..add(StringProperty('copyLabel', copyLabel, defaultValue: 'Copy'))
+      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: 'Copied'))
       ..add(IntProperty('lines', lines.length))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))

@@ -475,6 +475,18 @@ class TermHoverCard extends StatelessWidget {
       ),
     ),
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MenuController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
+  }
 }
 
 /// A line of text on a block of the foreground's colour, shown while a

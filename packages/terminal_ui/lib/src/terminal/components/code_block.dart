@@ -137,6 +137,9 @@ class TermCodeBlock extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
+      ..add(StringProperty('copyLabel', copyLabel, defaultValue: 'copy'))
+      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: 'copied'))
       ..add(IntProperty('lines', lines.length))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))

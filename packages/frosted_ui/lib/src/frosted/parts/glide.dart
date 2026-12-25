@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'face.dart';
@@ -56,5 +57,14 @@ class FrostedGlide extends StatelessWidget {
         );
       },
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Animation<double>>('presence', presence))
+      ..add(DoubleProperty('travel', travel, defaultValue: 0.0))
+      ..add(DoubleProperty('rise', rise, defaultValue: 0.0));
   }
 }

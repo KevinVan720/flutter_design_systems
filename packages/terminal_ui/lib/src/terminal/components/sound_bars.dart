@@ -115,6 +115,8 @@ class TermSoundBars extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
+      ..add(IntProperty('levels', levels.length))
+      ..add(ObjectFlagProperty<ValueChanged<Duration>?>.has('onSeek', onSeek))
       ..add(DiagnosticsProperty<Duration>('position', position))
       ..add(DiagnosticsProperty<Duration>('duration', duration))
       ..add(DoubleProperty('level', level, defaultValue: null))

@@ -1247,6 +1247,16 @@ class FrostedCounter extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
     properties
+      ..add(
+        ObjectFlagProperty<String Function(num value)?>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(
         EnumProperty<FrostedMoneyFlow>(
