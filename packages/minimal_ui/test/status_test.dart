@@ -157,8 +157,7 @@ void main() {
         containsAllInOrder([
           name(#saveLayer),
           name(#drawCircle),
-          '${name(#drawLine)} clear',
-          '${name(#drawLine)} clear',
+          '${name(#drawPath)} clear',
           name(#restore),
         ]),
       );

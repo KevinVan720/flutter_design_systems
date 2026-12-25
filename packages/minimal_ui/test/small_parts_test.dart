@@ -34,6 +34,12 @@ void main() {
         onSeek: onSeek,
       ),
       recording: MinimalSoundBars.recording,
+      surfaces: {
+        'card': (child) => MinimalCard(child: child),
+        'section': (child) => MinimalSection(title: 'Names', child: child),
+        'list row': (child) => MinimalListTile(title: child),
+      },
+      textField: () => const MinimalTextField(labelText: 'Name'),
     ),
     loadFonts: minimalLoadFonts,
   );
