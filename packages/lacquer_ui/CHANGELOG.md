@@ -1,3 +1,8 @@
+## 5.5.3
+
+- The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver laid in for brass; in light mode a cool
+  paper and black lacquer for the main button.
+
 ## 5.5.1
 
 - `LacquerAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next

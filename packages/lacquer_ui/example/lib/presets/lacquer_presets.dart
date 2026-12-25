@@ -1,10 +1,11 @@
-// Five ways to make Lacquer an app's own, written with the look's public API
+// Six ways to make Lacquer an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a theme by day and by night:
 // a lacquer of its own (`LacquerThemeData.from`: the page's ground, the inlaid
 // metal and the main action's lacquer), an ornament, and sizes and shapes of
 // its own (the control height, the choices and the switch, through the
 // metrics and the choices' styles); Salon, Brand house and Deco office their
-// own faces. Each keeps Lacquer's laws: corners that step or cut alike on all
+// own faces. Silver changes only the metal and, in light mode, the lacquers.
+// Each keeps Lacquer's laws: corners that step or cut alike on all
 // four, straight inlaid lines, relief as a sheen and never a raised shadow.
 // Between them they reach past the look in every layer (the options sheet
 // shows each option alone). Copy the one nearest your brand and change what
@@ -35,7 +36,7 @@ class LacquerPreset {
   final LacquerThemeData Function(Brightness brightness) theme;
 }
 
-/// The look as it ships, then the five presets.
+/// The look as it ships, then the six presets.
 const lacquerPresets = <LacquerPreset>[
   LacquerPreset(
     id: 'lacquer',
@@ -84,6 +85,14 @@ const lacquerPresets = <LacquerPreset>[
         'The quietest lacquer, for tools: slate and pewter, plain strings, '
         'square notched corners, small square switches, no motion.',
     theme: decoOffice,
+  ),
+  LacquerPreset(
+    id: 'silver',
+    name: 'Silver',
+    description:
+        'Silver laid in for brass; in light mode a cool paper, the main '
+        'button in black and red only for what stops or deletes.',
+    theme: silver,
   ),
 ];
 
@@ -273,5 +282,34 @@ LacquerThemeData decoOffice(Brightness brightness) {
     switchStyle: const LacquerStyle(
       shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
     ),
+  );
+}
+
+/// Silver: the look's black lacquer with silver laid in for brass. In light
+/// mode the page is a cool, pale paper, and the main button and the chosen row
+/// are black lacquer, so red is left to what stops or deletes.
+LacquerThemeData silver(Brightness brightness) {
+  final own = LacquerThemeData.of(brightness).colors;
+  return LacquerThemeData(
+    colors: brightness == Brightness.dark
+        ? own
+        : own.copyWith(
+            background: const Color(0xFFDFE3E7),
+            surface: const Color(0xFFEEF1F3),
+            raised: const Color(0xFFF8F9FA),
+            sunk: const Color(0xFFF6F8F9),
+            line: const Color(0xFFC5CBD1),
+            lineStrong: const Color(0xFF666D75),
+            text: const Color(0xFF121518),
+            textMuted: const Color(0xFF464D54),
+            textDisabled: const Color(0xFF878E96),
+            textOutsideMonth: const Color(0xFF7A828A),
+            disabled: const Color(0xFFD2D7DC),
+            accent: const Color(0xFF3B434B),
+            lacquer: const Color(0xFF101214),
+            onLacquer: const Color(0xFFF1F4F6),
+            lineOnLacquer: const Color(0xFFC3C8CE),
+          ),
+    ornament: const LacquerOrnament(inlay: LacquerInlay.silver),
   );
 }
