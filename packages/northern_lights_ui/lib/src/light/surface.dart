@@ -7,6 +7,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme/colors.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'drift.dart';
@@ -105,6 +106,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
   AuroraPointer? _pointer;
   bool _moves = false;
   bool _instant = false;
+  AuroraColors? _colors;
 
   RenderAuroraSurface? get _render =>
       context.findRenderObject() as RenderAuroraSurface?;
@@ -173,6 +175,14 @@ class _AuroraSurfaceState extends State<AuroraSurface>
         }
         _wake();
       }
+    }
+    final colors = AuroraTheme.of(context).colors;
+    if (colors != _colors) {
+      if (_colors != null) {
+        _motion!.recolor();
+        _render?.markNeedsPaint();
+      }
+      _colors = colors;
     }
     final drifts =
         goal.running && goal.effects.light! > 0 && goal.effects.drift! > 0;

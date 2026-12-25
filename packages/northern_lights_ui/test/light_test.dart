@@ -18,13 +18,16 @@ void main() {
     Widget child, {
     AuroraEffects effects = AuroraEffects.full,
     RawMotionMode motion = RawMotionMode.full,
+    bool day = false,
   }) => tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
       child: RawMotionScope(
         mode: motion,
         child: AuroraTheme(
-          data: AuroraThemeData.dark(effects: effects),
+          data: day
+              ? AuroraThemeData.light(effects: effects)
+              : AuroraThemeData.dark(effects: effects),
           child: ColoredBox(
             color: AuroraColors.dark.ground,
             child: Center(child: RepaintBoundary(child: child)),
@@ -271,6 +274,26 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('a new theme changes a piece together with its words', (
+    tester,
+  ) async {
+    Widget box(Color fill) => AuroraSurface(
+      face: AuroraFace(fill: fill),
+      child: const SizedBox(width: 90, height: 38),
+    );
+    Future<int> middle() async =>
+        (await pixels(tester)).getUint8((19 * 90 + 45) * 4);
+    await pump(tester, box(const Color(0xFF262626)));
+    expect(await middle(), 0x26);
+    await pump(tester, box(const Color(0xFFFFFFFF)), day: true);
+    await tester.pump();
+    expect(await middle(), 0xFF);
+    // Under one theme it moves there.
+    await pump(tester, box(const Color(0xFF808080)), day: true);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(await middle(), greaterThan(0x80));
+  });
 
   testWidgets('what is wrong stays red without light', (tester) async {
     await pump(

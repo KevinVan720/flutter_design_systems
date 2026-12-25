@@ -129,6 +129,16 @@ class AuroraMotion {
   /// Puts every number at its goal.
   void land() => step(double.infinity);
 
+  /// Takes the face's grey at once, for a theme that changed: the words on it
+  /// have changed already.
+  void recolor() {
+    final fill = goal.face.fill;
+    red = fill.r;
+    green = fill.g;
+    blue = fill.b;
+    alpha = fill.a;
+  }
+
   /// Whether light runs round the edge, which goes on for as long as the piece
   /// works.
   bool get runs => busy > 0.003 && !goal.still;
