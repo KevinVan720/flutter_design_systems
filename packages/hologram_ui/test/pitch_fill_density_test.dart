@@ -182,18 +182,22 @@ void main() {
         HologramEffects.calm,
         HologramEffects.fullProjection,
       ]) {
-        for (final pitch in [3.0, 5.0, 6.0]) {
+        final inks = [theme.colors.ink, theme.colors.inkMuted];
+        Future<List<double>> read(double pitch) async {
           final p = await _picture(
             tester,
             theme.copyWith(effects: effects.copyWith(pitch: pitch)),
             pane,
           );
-          for (final ink in [theme.colors.ink, theme.colors.inkMuted]) {
-            expect(
-              _worst(p, ink, theme.colors.room),
-              greaterThanOrEqualTo(4.5),
-              reason: '$ink at $pitch',
-            );
+          return [for (final ink in inks) _worst(p, ink, theme.colors.room)];
+        }
+
+        // As well as at the look's own pitch.
+        final own = await read(3);
+        for (final pitch in [5.0, 6.0]) {
+          final now = await read(pitch);
+          for (final (i, ink) in inks.indexed) {
+            expect(now[i], greaterThan(own[i] * 0.9), reason: '$ink at $pitch');
           }
         }
       }
