@@ -20,6 +20,10 @@ const String expressiveFontPackage = 'material_expressive_ui';
 String expressiveFontFamily(String family) =>
     'packages/$expressiveFontPackage/$family';
 
+/// The typeface of code, whose letters are all as wide: a browser has none of
+/// its own to give. One weight, Latin only.
+const String expressiveCodeFamily = 'RobotoMono';
+
 /// Loads the bundled text and symbol fonts into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
@@ -35,6 +39,7 @@ String expressiveFontFamily(String family) =>
 Future<void> expressiveLoadFonts() => rawLoadFonts({
   for (final (family, files) in const [
     ('RobotoFlex', ['RobotoFlex.ttf']),
+    (expressiveCodeFamily, ['RobotoMono-Regular.ttf']),
     ('Jost', ['Jost-400.ttf', 'Jost-500.ttf', 'Jost-600.ttf']),
     ('MaterialSymbolsRounded', ['MaterialSymbolsRounded.ttf']),
   ])

@@ -1,12 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner, RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart'
+    show RawCorner, RawWidgetsLocalizations, RawWorkMark, RawWorkState;
 
 import '../../parts/sizes.dart';
 import '../../icons.dart';
 import '../../localizations.dart';
 import '../../parts/cap_label.dart';
 import '../../parts/corners.dart';
+import '../../parts/ring_painter.dart';
+import '../../parts/timed.dart';
 import '../../parts/well.dart';
 import '../../parts/windows.dart';
 import '../../styled.dart';
@@ -778,6 +781,9 @@ enum Fluent2StatusGlyphSize {
 /// cue to a sighted reader of a dense list: pair it with words or a column
 /// heading. Read as its [semanticLabel] or the status's own name.
 ///
+/// [Fluent2StatusGlyph.work] marks work that goes on by itself, an upload, a
+/// build, a step, in six states, and fades from one into the next.
+///
 /// ```dart
 /// Fluent2StatusGlyph(Fluent2TaskStatus.done, label: 'Done')
 /// ```
@@ -790,10 +796,44 @@ class Fluent2StatusGlyph extends StatelessWidget {
     this.semanticLabel,
     this.style,
     super.key,
-  });
+  }) : work = null;
 
-  /// The task status it shows.
+  /// The glyph of work in the state [work]: the empty circle while it waits,
+  /// the spinner's ring while it works, the circle with two bars while it is
+  /// paused, and a full circle with a question mark in the brand, a tick in
+  /// success's green or a cross in danger's red where it needs the reader, is
+  /// done or has failed. Under Reduce Motion the ring stands still.
+  ///
+  /// Read as its [semanticLabel], its [label] or the state in the reader's
+  /// language (`RawWidgetsLocalizations.workStateLabel`).
+  ///
+  /// ```dart
+  /// const Fluent2StatusGlyph.work(RawWorkState.working, label: 'Uploading')
+  /// ```
+  const Fluent2StatusGlyph.work(
+    RawWorkState this.work, {
+    this.label,
+    this.size = Fluent2StatusGlyphSize.medium,
+    this.semanticLabel,
+    this.style,
+    super.key,
+  }) : status = work == RawWorkState.done
+           ? Fluent2TaskStatus.done
+           : work == RawWorkState.failed
+           ? Fluent2TaskStatus.blocked
+           : work == RawWorkState.needsYou
+           ? Fluent2TaskStatus.atRisk
+           : work == RawWorkState.working
+           ? Fluent2TaskStatus.inProgress
+           : Fluent2TaskStatus.notStarted;
+
+  /// The task status it shows; of a mark for [work], the one nearest to its
+  /// state.
   final Fluent2TaskStatus status;
+
+  /// The state of the work it marks ([Fluent2StatusGlyph.work]); null: it
+  /// shows [status].
+  final RawWorkState? work;
 
   /// The text after the glyph; null draws the glyph alone.
   final String? label;
@@ -851,14 +891,51 @@ class Fluent2StatusGlyph extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final (glyph, ink) = glyphOf(t, status);
-    final mark = Icon(glyph, size: size.side, color: ink);
+    final Widget mark;
+    if (work case final work?) {
+      mark = RawWorkMark(
+        state: work,
+        semanticLabel: '',
+        motion:
+            style?.motion ??
+            t.components.badge.motion ??
+            fluent2Timed(t.motion.normal, t.motion.easyEase),
+        turnTime: const Duration(milliseconds: 1500),
+        builder: (context, details) => AnimatedBuilder(
+          animation: details.repaint,
+          builder: (context, _) => Stack(
+            alignment: Alignment.center,
+            children: [
+              for (final state in RawWorkState.values)
+                if (details.shareOf(state) case final share when share > 0)
+                  Opacity(
+                    opacity: share.clamp(0.0, 1.0),
+                    child: _WorkGlyph(
+                      state,
+                      side: size.side,
+                      turn: details.turn,
+                      mirrored: details.questionMark != '?',
+                    ),
+                  ),
+            ],
+          ),
+        ),
+      );
+    } else {
+      final (glyph, ink) = glyphOf(t, status);
+      mark = Icon(glyph, size: size.side, color: ink);
+    }
     final words = label;
     return Semantics(
       label:
           semanticLabel ??
           words ??
-          _statusWord(Fluent2Localizations.of(context), status),
+          switch (work) {
+            null => _statusWord(Fluent2Localizations.of(context), status),
+            final work => RawWidgetsLocalizations.of(
+              context,
+            ).workStateLabel(work),
+          },
       excludeSemantics: true,
       child: words == null
           ? mark
@@ -894,6 +971,7 @@ class Fluent2StatusGlyph extends StatelessWidget {
     );
     properties
       ..add(EnumProperty<Fluent2TaskStatus>('status', status))
+      ..add(EnumProperty<RawWorkState>('work', work, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(
         EnumProperty<Fluent2StatusGlyphSize>(
@@ -903,6 +981,69 @@ class Fluent2StatusGlyph extends StatelessWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+// One state of [Fluent2StatusGlyph.work].
+class _WorkGlyph extends StatelessWidget {
+  const _WorkGlyph(
+    this.state, {
+    required this.side,
+    required this.turn,
+    required this.mirrored,
+  });
+
+  final RawWorkState state;
+  final double side;
+  final double turn;
+
+  // The question mark as Arabic writes it.
+  final bool mirrored;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    Icon glyph(IconData data, Color ink) => Icon(data, size: side, color: ink);
+    final quiet = t.colors.neutralForeground3;
+    return switch (state) {
+      RawWorkState.waiting => glyph(Fluent2Icons.circle, quiet),
+      RawWorkState.working => SizedBox.square(
+        dimension: side,
+        child: Padding(
+          padding: EdgeInsets.all(side / 10),
+          child: CustomPaint(
+            painter: Fluent2RingPainter(
+              phase: (turn + 0.25) % 1,
+              track: t.colors.brandStroke2Contrast,
+              arc: t.colors.brandStroke1,
+              stroke: side / 10,
+            ),
+          ),
+        ),
+      ),
+      RawWorkState.paused => Stack(
+        alignment: Alignment.center,
+        children: [
+          glyph(Fluent2Icons.circle, quiet),
+          Icon(Fluent2Icons.pauseFilled, size: side / 2, color: quiet),
+        ],
+      ),
+      RawWorkState.needsYou => Transform.flip(
+        flipX: mirrored,
+        child: glyph(
+          Fluent2Icons.questionCircleFilled,
+          t.colors.brandForeground1,
+        ),
+      ),
+      RawWorkState.done => glyph(
+        Fluent2Icons.checkmarkCircleFilled,
+        t.tone(Fluent2Tone.success).foreground,
+      ),
+      RawWorkState.failed => glyph(
+        Fluent2Icons.dismissCircleFilled,
+        t.tone(Fluent2Tone.danger).foreground,
+      ),
+    };
   }
 }
 

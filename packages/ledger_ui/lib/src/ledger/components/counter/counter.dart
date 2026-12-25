@@ -46,9 +46,11 @@ class LedgerCounter extends StatelessWidget {
       style?.color ?? t.textPrimary,
     );
     final text = format?.call(value) ?? '$value';
-    final digit = _widestDigit(type);
+    final scaler = MediaQuery.textScalerOf(context);
+    final digit = _widestDigit(type, scaler);
     // The place stands the line a Text of the style takes, a whole pixel.
-    final line = ((type.fontSize ?? 16) * (type.height ?? 1)).roundToDouble();
+    final line = (scaler.scale(type.fontSize ?? 16) * (type.height ?? 1))
+        .roundToDouble();
     return Semantics(
       label: text,
       excludeSemantics: true,
@@ -77,13 +79,13 @@ class LedgerCounter extends StatelessWidget {
   static bool _isDigit(String c) => c.codeUnitAt(0) ^ 0x30 <= 9;
 
   /// The widest digit of [style], so a digit's place never changes width.
-  static double _widestDigit(TextStyle style) {
+  static double _widestDigit(TextStyle style, TextScaler scaler) {
     var widest = 0.0;
     for (var d = 0; d < 10; d++) {
       final painter = TextPainter(
         text: TextSpan(text: '$d', style: style),
         textDirection: TextDirection.ltr,
-        textScaler: TextScaler.noScaling,
+        textScaler: scaler,
       )..layout();
       if (painter.width > widest) widest = painter.width;
       painter.dispose();
@@ -125,7 +127,6 @@ class _Place extends StatelessWidget {
         key: ValueKey<String>(char),
         maxLines: 1,
         softWrap: false,
-        textScaler: TextScaler.noScaling,
         style: style,
       ),
     ),
