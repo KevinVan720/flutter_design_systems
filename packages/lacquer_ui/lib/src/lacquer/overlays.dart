@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'border.dart';
 import 'corners.dart';
+import 'field_room.dart';
 import 'paint.dart';
 import 'spring_value.dart';
 import 'ornaments.dart';
@@ -357,51 +358,51 @@ class LacquerDialog extends StatelessWidget {
             : null,
         child: LacquerPanel(
           style: _panelOf(layered, frame),
-          child: Padding(
+          child: RawScrollingBody(
             padding: room,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    namesRoute: true,
-                    child: lacquerText(
-                      title!,
-                      textAlign: align,
-                      style: theme.textTheme.title.merge(layered.textStyle),
+            childMayScroll: true,
+            minChildHeight: lacquerFieldRoom(context),
+            top: title == null
+                ? null
+                : Padding(
+                    padding: EdgeInsets.only(
+                      bottom: content == null ? 0 : LacquerSpacing.medium,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      namesRoute: true,
+                      child: lacquerText(
+                        title!,
+                        textAlign: align,
+                        style: theme.textTheme.title.merge(layered.textStyle),
+                      ),
                     ),
                   ),
-                if (content != null) ...[
-                  if (title != null)
-                    const SizedBox(height: LacquerSpacing.medium),
-                  // The words take the room the title and the actions leave,
-                  // so a long one in a scroll view scrolls inside the panel.
-                  Flexible(
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.textMuted),
-                      textAlign: align,
-                      child: content!,
-                    ),
+            bottom: actions.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: LacquerSpacing.large),
+                      RawActionBar(
+                        spacing: LacquerSpacing.small,
+                        overflowSpacing: LacquerSpacing.small,
+                        // Centred under a crowned dialog's centred title (a
+                        // Deco panel is symmetric); at the end under words that
+                        // start at the start.
+                        alignment: crown
+                            ? MainAxisAlignment.center
+                            : MainAxisAlignment.end,
+                        expanded: narrow,
+                        children: actions,
+                      ),
+                    ],
                   ),
-                ],
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: LacquerSpacing.large),
-                  RawActionBar(
-                    spacing: LacquerSpacing.small,
-                    overflowSpacing: LacquerSpacing.small,
-                    // Centred under a crowned dialog's centred title (a
-                    // Deco panel is symmetric); at the end under words that
-                    // start at the start.
-                    alignment: crown
-                        ? MainAxisAlignment.center
-                        : MainAxisAlignment.end,
-                    expanded: narrow,
-                    children: actions,
-                  ),
-                ],
-              ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.textMuted),
+              textAlign: align,
+              child: content ?? const SizedBox.shrink(),
             ),
           ),
         ),
@@ -451,7 +452,7 @@ Future<T?> showLacquerDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => LacquerTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -465,22 +466,6 @@ Future<T?> showLacquerDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -624,79 +609,81 @@ class LacquerSheet extends StatelessWidget {
           ),
           child: Padding(
             padding: EdgeInsets.only(bottom: media.padding.bottom),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: RawBottomSheetDragHandle(
-                    builder: (context, states) => RawTapTargetPadding(
-                      alignment: AlignmentDirectional.topCenter,
-                      child: LacquerSpringValue(
-                        value: states.contains(WidgetState.focused) ? 1 : 0,
-                        spring: LacquerMotion.of(context).focusSpring,
-                        spatial: false,
-                        builder: (context, f, _) => CustomPaint(
-                          size: const Size(72, 44),
-                          painter: _GripPainter(c, f),
+            child: RawScrollingBody(
+              controller: _SheetScroll.of(context),
+              minChildHeight: lacquerFieldRoom(context),
+              top: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Center(
+                    child: RawBottomSheetDragHandle(
+                      builder: (context, states) => RawTapTargetPadding(
+                        alignment: AlignmentDirectional.topCenter,
+                        child: LacquerSpringValue(
+                          value: states.contains(WidgetState.focused) ? 1 : 0,
+                          spring: LacquerMotion.of(context).focusSpring,
+                          spatial: false,
+                          builder: (context, f, _) => CustomPaint(
+                            size: const Size(72, 44),
+                            painter: _GripPainter(c, f),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 16, 0),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: RawTapTargets.of(context).touch.height,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: title == null
-                              ? const SizedBox()
-                              : Semantics(
-                                  header: true,
-                                  child: lacquerText(
-                                    title!,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: theme.textTheme.title.merge(
-                                      layered.textStyle,
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(28, 0, 16, 0),
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: RawTapTargets.of(context).touch.height,
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: title == null
+                                ? const SizedBox()
+                                : Semantics(
+                                    header: true,
+                                    child: lacquerText(
+                                      title!,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.title.merge(
+                                        layered.textStyle,
+                                      ),
                                     ),
                                   ),
-                                ),
-                        ),
-                        if (onClose != null)
-                          LacquerIconButton(
-                            icon: lacquerGlyph(context, RawGlyph.close),
-                            semanticLabel: words.closeButtonLabel,
-                            onPressed: onClose,
                           ),
-                      ],
+                          if (onClose != null)
+                            LacquerIconButton(
+                              icon: lacquerGlyph(context, RawGlyph.close),
+                              semanticLabel: words.closeButtonLabel,
+                              onPressed: onClose,
+                            ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: _SheetScroll.of(context),
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.fromLTRB(28, 12, 28, 24),
-                    child: child,
-                  ),
-                ),
-                if (footer.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
-                    child: RawActionBar(
-                      spacing: LacquerSpacing.small,
-                      overflowSpacing: LacquerSpacing.small,
-                      expanded: true,
-                      children: footer,
-                    ),
-                  ),
-              ],
+                ],
+              ),
+              bottom: footer.isNotEmpty
+                  ? Padding(
+                      padding: const EdgeInsets.fromLTRB(28, 0, 28, 24),
+                      child: RawActionBar(
+                        spacing: LacquerSpacing.small,
+                        overflowSpacing: LacquerSpacing.small,
+                        expanded: true,
+                        children: footer,
+                      ),
+                    )
+                  : null,
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.fromLTRB(28, 12, 28, 24),
+                child: child,
+              ),
             ),
           ),
         ),
