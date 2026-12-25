@@ -17,3 +17,8 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   highlight: ^0.7.0
   markdown: ^7.3.0
+
+# Until northern_lights_ui is on pub.dev.
+dependency_overrides:
+  northern_lights_ui:
+    path: ../packages/northern_lights_ui
