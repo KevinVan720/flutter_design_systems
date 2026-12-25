@@ -711,33 +711,38 @@ class HologramSideSheet extends StatelessWidget {
       child: SafeArea(
         child: Padding(
           padding: look.padding(direction) ?? const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null || onClose != null) ...[
-                _PanelHeading(title: title, onClose: onClose, look: look),
-                const SizedBox(height: 12),
-              ],
-              Expanded(
-                child: SingleChildScrollView(
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(
-                      color: theme.colors.ink,
-                    ),
-                    child: child,
+          child: RawScrollingBody(
+            minChildHeight: hologramFieldRoom(context),
+            expand: true,
+            top: title != null || onClose != null
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _PanelHeading(title: title, onClose: onClose, look: look),
+                      const SizedBox(height: 12),
+                    ],
+                  )
+                : null,
+            bottom: footer.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 18),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: footer,
+                      ),
+                    ],
                   ),
-                ),
-              ),
-              if (footer.isNotEmpty) ...[
-                const SizedBox(height: 18),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: footer,
-                ),
-              ],
-            ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+              child: child,
+            ),
           ),
         ),
       ),
