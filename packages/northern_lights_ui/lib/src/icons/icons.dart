@@ -344,7 +344,7 @@ class AuroraIcon extends StatelessWidget {
     Widget glyph = CustomPaint(
       size: Size.square(s),
       painter: _IconPainter(
-        _paths[icon.path] ??= auroraSvgPath(icon.path),
+        auroraIconPath(icon),
         color ?? theme.color ?? const Color(0xFF888888),
         weight,
         filled: icon.filled,
@@ -363,6 +363,10 @@ class AuroraIcon extends StatelessWidget {
 }
 
 final Map<String, Path> _paths = <String, Path>{};
+
+/// The lines of [icon], in a box 24 by 24. Not exported.
+Path auroraIconPath(AuroraIconData icon) =>
+    _paths[icon.path] ??= auroraSvgPath(icon.path);
 
 class _IconPainter extends CustomPainter {
   const _IconPainter(this.path, this.color, this.weight, {this.filled = false});

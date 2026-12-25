@@ -150,8 +150,13 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
         semanticValue: field.label,
         isError: error != null,
         mouseCursor: AuroraPart.cursor(layers, enabled: onChanged != null),
-        builder: (context, states, _) =>
-            _field(context, layers, field.label, states),
+        builder: (context, states, _) => auroraChoiceField(
+          context,
+          layers,
+          states,
+          shown: field.label,
+          hintText: hintText,
+        ),
       ),
       optionBuilder: (context, option, states) => AuroraMenuRow(
         label: Text(_label(option)),
@@ -169,66 +174,6 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
       enabled: onChanged != null,
       focusNode: focusNode,
       child: select,
-    );
-  }
-
-  Widget _field(
-    BuildContext context,
-    List<AuroraStyle?> layers,
-    String? shown,
-    Set<WidgetState> states,
-  ) {
-    final part = AuroraPart(context, layers, states);
-    final c = part.colors;
-    final least = part.look.minimumSize;
-    // A select has no caret for its light to stand under: keyboard focus is
-    // the white line, as a button's.
-    final face = part.isError || part.isPlain || part.isDisabled
-        ? auroraWellFace(part)
-        : part.face(
-            AuroraFace(
-              fill: c.well,
-              hairline: 0.11,
-              radius: 13,
-              line: part.isFocused ? 1 : 0,
-            ),
-          );
-    return AuroraPressable(
-      child: part.surface(
-        face,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height + (part.isTouch ? 2 : 4),
-          ),
-          child: Padding(
-            padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(14, 11, 12, 11),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    shown ?? hintText ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: part.text(
-                      part.theme.textTheme.body,
-                      part.ink(shown == null ? c.inkFaint : c.ink),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                AuroraIcon(
-                  AuroraIcons.chevronDown,
-                  size: 18,
-                  color: part.iconInk(c.inkMuted),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -576,6 +521,67 @@ class AuroraMenuLine extends StatelessWidget {
     child: SizedBox(
       height: 1,
       child: ColoredBox(color: AuroraTheme.of(context).colors.rule),
+    ),
+  );
+}
+
+/// The closed field of a select or a date: what is chosen, and [icon]. Not
+/// exported.
+Widget auroraChoiceField(
+  BuildContext context,
+  List<AuroraStyle?> layers,
+  Set<WidgetState> states, {
+  required String? shown,
+  required String? hintText,
+  AuroraIconData icon = AuroraIcons.chevronDown,
+}) {
+  final part = AuroraPart(context, layers, states);
+  final c = part.colors;
+  final least = part.look.minimumSize;
+  // A select has no caret for its light to stand under: keyboard focus is
+  // the white line, as a button's.
+  final face = part.isError || part.isPlain || part.isDisabled
+      ? auroraWellFace(part)
+      : part.face(
+          AuroraFace(
+            fill: c.well,
+            hairline: 0.11,
+            radius: 13,
+            line: part.isFocused ? 1 : 0,
+          ),
+        );
+  return AuroraPressable(
+    child: part.surface(
+      face,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: least?.width ?? 0,
+          minHeight: least?.height ?? part.height + (part.isTouch ? 2 : 4),
+        ),
+        child: Padding(
+          padding: part.padding(
+            const EdgeInsetsDirectional.fromSTEB(14, 11, 12, 11),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  shown ?? hintText ?? '',
+                  // What is chosen is read whole.
+                  maxLines: shown == null ? 1 : null,
+                  overflow: shown == null ? TextOverflow.ellipsis : null,
+                  style: part.text(
+                    part.theme.textTheme.body,
+                    part.ink(shown == null ? c.inkFaint : c.ink),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              AuroraIcon(icon, size: 18, color: part.iconInk(c.inkMuted)),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

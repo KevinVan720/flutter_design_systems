@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'well.dart' show AuroraFieldButton;
 
 /// A text field: a dark well whose lower edge is lit under the caret, and
 /// whose light follows it as the words come.
@@ -331,6 +332,14 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     );
     final glyphs = IconThemeData(color: part.iconInk(c.inkMuted), size: 18);
     final least = part.look.minimumSize;
+    final button = widget.trailing is AuroraFieldButton;
+    final room = part.padding(
+      EdgeInsetsDirectional.fromSTEB(14, 11, button ? 6 : 14, 11),
+    );
+    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    // Beside a line: in its middle. Beside several: at the first.
+    Widget beside(Widget child) =>
+        oneLine ? child : Padding(padding: tall, child: child);
     return AuroraTouch(
       child: AuroraSurface(
         states: states,
@@ -343,49 +352,42 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
             minHeight: least?.height ?? part.height + (part.isTouch ? 2 : 4),
           ),
           child: Padding(
-            padding: part.padding(
-              const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-            ),
+            padding: EdgeInsets.only(left: room.left, right: room.right),
             child: Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
               children: [
                 if (widget.leading case final lead?) ...[
-                  IconTheme.merge(data: glyphs, child: lead),
+                  beside(IconTheme.merge(data: glyphs, child: lead)),
                   const SizedBox(width: 10),
                 ],
                 if (widget.prefixText case final before?) ...[
-                  Text(_apart(before), style: quiet),
+                  beside(Text(_apart(before), style: quiet)),
                   const SizedBox(width: 6),
                 ],
                 Expanded(
-                  child: Stack(
-                    children: [
-                      if (details.isEmpty && widget.hintText != null)
-                        Positioned.fill(
-                          child: ExcludeSemantics(
-                            child: Text(
-                              widget.hintText!,
-                              style: words.copyWith(
-                                color: part.isDisabled ? c.inkOff : c.inkFaint,
-                              ),
-                              maxLines: oneLine ? 1 : null,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      details.editableText,
-                    ],
+                  child: Padding(
+                    padding: tall,
+                    child: auroraEntry(
+                      details,
+                      part,
+                      words,
+                      hintText: widget.hintText,
+                      oneLine: oneLine,
+                    ),
                   ),
                 ),
                 if (widget.suffixText case final after?) ...[
                   const SizedBox(width: 6),
-                  Text(_apart(after), style: quiet),
+                  beside(Text(_apart(after), style: quiet)),
                 ],
                 if (widget.trailing case final end?) ...[
-                  const SizedBox(width: 10),
-                  IconTheme.merge(data: glyphs, child: end),
+                  SizedBox(width: end is AuroraFieldButton ? 4 : 10),
+                  if (end is AuroraFieldButton)
+                    end
+                  else
+                    beside(IconTheme.merge(data: glyphs, child: end)),
                 ],
               ],
             ),
@@ -395,6 +397,34 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     );
   }
 }
+
+/// A field's text with the words that show while it is empty. Not exported.
+Widget auroraEntry(
+  RawTextFieldDetails details,
+  AuroraPart part,
+  TextStyle words, {
+  required String? hintText,
+  required bool oneLine,
+}) => Stack(
+  children: [
+    if (details.isEmpty && hintText != null)
+      Positioned.fill(
+        child: ExcludeSemantics(
+          child: Text(
+            hintText,
+            style: words.copyWith(
+              color: part.isDisabled
+                  ? part.colors.inkOff
+                  : part.colors.inkFaint,
+            ),
+            maxLines: oneLine ? 1 : null,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    details.editableText,
+  ],
+);
 
 // [words] in the direction of their own first letter, whatever the field's:
 // "https://" stays as written from right to left.

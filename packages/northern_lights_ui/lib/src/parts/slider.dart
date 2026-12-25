@@ -107,7 +107,7 @@ class AuroraSlider extends StatelessWidget {
           fraction: details.fraction,
           inset: details.inset,
         ),
-        thumbBuilder: (context, details) => _knob(
+        thumbBuilder: (context, details) => auroraKnob(
           context,
           AuroraPart(context, layers, {
             ...details.states,
@@ -118,34 +118,6 @@ class AuroraSlider extends StatelessWidget {
         valueIndicatorBuilder: shown == null
             ? null
             : (context, details) => _Readout(shown),
-      ),
-    );
-  }
-
-  Widget _knob(BuildContext context, AuroraPart part) {
-    final c = part.colors;
-    final grown =
-        !part.isDisabled &&
-        (part.isOver || part.states.contains(WidgetState.dragged));
-    return Center(
-      child: AnimatedScale(
-        scale: grown ? 1.1 : 1,
-        duration: RawMotionScope.of(context) == RawMotionMode.full
-            ? const Duration(milliseconds: 120)
-            : Duration.zero,
-        child: AuroraSurface(
-          face: AuroraFace(
-            // It stands over its bar: off, it is greyer, never half there.
-            fill: part.isDisabled ? c.knob : part.look.iconColor ?? c.ink,
-            hairline: 0,
-            radius: 10,
-            reach: 0,
-            lift: 3,
-            line: part.isFocused && !part.isDisabled ? 1 : 0,
-          ),
-          effects: part.effects,
-          child: const SizedBox.square(dimension: 20),
-        ),
       ),
     );
   }
@@ -310,4 +282,33 @@ class _ValueLayout extends SingleChildLayoutDelegate {
       old.end != end ||
       old.inset != inset ||
       old.direction != direction;
+}
+
+/// The knob of a slider. Not exported.
+Widget auroraKnob(BuildContext context, AuroraPart part) {
+  final c = part.colors;
+  final grown =
+      !part.isDisabled &&
+      (part.isOver || part.states.contains(WidgetState.dragged));
+  return Center(
+    child: AnimatedScale(
+      scale: grown ? 1.1 : 1,
+      duration: RawMotionScope.of(context) == RawMotionMode.full
+          ? const Duration(milliseconds: 120)
+          : Duration.zero,
+      child: AuroraSurface(
+        face: AuroraFace(
+          // It stands over its bar: off, it is greyer, never half there.
+          fill: part.isDisabled ? c.knob : part.look.iconColor ?? c.ink,
+          hairline: 0,
+          radius: 10,
+          reach: 0,
+          lift: 3,
+          line: part.isFocused && !part.isDisabled ? 1 : 0,
+        ),
+        effects: part.effects,
+        child: const SizedBox.square(dimension: 20),
+      ),
+    ),
+  );
 }
