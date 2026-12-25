@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 import '../primitives/menu.dart';
 import '../primitives/menu_marks.dart';
 import '../primitives/control.dart';
+import '../primitives/words.dart';
 import '../theme.dart';
 import 'pane.dart';
 
@@ -60,7 +61,6 @@ class TermTextContextMenu extends StatelessWidget {
 
   static Widget _menu(BuildContext context, RawTextSelectionMenuDetails menu) {
     final grid = context.termGrid;
-    final english = Localizations.maybeLocaleOf(context)?.languageCode == 'en';
     final bar = menu.layout == RawTextSelectionMenuLayout.bar;
     final entries = [
       for (final item in menu.items)
@@ -69,7 +69,7 @@ class TermTextContextMenu extends StatelessWidget {
           // The pointer keeps its arrow over the menu, as over a menu's rows.
           mouseCursor: SystemMouseCursors.basic,
           builder: (context, states, child) => TermMenuRow(
-            label: Text(english ? item.label.toLowerCase() : item.label),
+            label: Text(termSmall(context, item.label)),
             states: states,
           ),
         ),

@@ -69,7 +69,7 @@ void main() {
     await tester.pumpWidget(bars(at: const Duration(seconds: 4)));
     expect(
       tester.getSemantics(find.bySemanticsLabel('Message')),
-      isSemantics(value: '0:04 / 0:20', isSlider: true),
+      isSemantics(value: '0:04 of 0:20', isSlider: true),
     );
     FocusManager.instance.rootScope.descendants
         .firstWhere((node) => node.canRequestFocus && !node.skipTraversal)

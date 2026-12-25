@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'localizations.dart';
 import 'motion.dart';
 
 /// Where a piece of work stands, for a [RawWorkMark].
@@ -14,27 +15,22 @@ import 'motion.dart';
 /// {@category Data display}
 enum RawWorkState {
   /// Not begun.
-  waiting('Waiting'),
+  waiting,
 
   /// Under way.
-  working('Working'),
+  working,
 
   /// Held up until its reader answers.
-  needsYou('Needs you'),
+  needsYou,
 
   /// Held up by its reader, to go on later.
-  paused('Paused'),
+  paused,
 
   /// Finished.
-  done('Done'),
+  done,
 
   /// Given up: something went wrong.
-  failed('Failed');
-
-  const RawWorkState(this.label);
-
-  /// The state in words, in English.
-  final String label;
+  failed,
 }
 
 /// What a [RawWorkMark]'s builder draws from.
@@ -92,14 +88,15 @@ typedef RawWorkMarkBuilder = Widget Function(
 ///
 /// ## Screen reader
 ///
-/// One node: the state in words, or [semanticLabel]. Beside words that say
+/// One node: the state in the reader's language
+/// ([RawWidgetsLocalizations.workStateLabel]), or [semanticLabel]. Beside words that say
 /// it already, give an empty one and the mark is silent. A change isn't
 /// announced.
 ///
 /// ```dart
 /// RawWorkMark(
 ///   state: RawWorkState.done,
-///   builder: (context, details) => Text(details.state.label),
+///   builder: (context, details) => Text(details.state.name),
 /// )
 /// ```
 ///
@@ -240,7 +237,9 @@ class _RawWorkMarkState extends State<RawWorkMark>
     _followTurn();
     final language = Localizations.maybeLocaleOf(context)?.languageCode;
     questionMark = _arabicScript.contains(language) ? '؟' : '?';
-    final label = widget.semanticLabel ?? widget.state.label;
+    final label =
+        widget.semanticLabel ??
+        RawWidgetsLocalizations.of(context).workStateLabel(widget.state);
     return Semantics(
       label: label.isEmpty ? null : label,
       child: ExcludeSemantics(child: widget.builder(context, this)),

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../primitives/typed.dart';
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -29,8 +30,8 @@ class TermFollowEnd extends StatelessWidget {
     required this.child,
     this.newCount = 0,
     this.onFollowingChanged,
-    this.semanticLabel = 'Go to the newest',
-    this.newLabel = _newLabel,
+    this.semanticLabel,
+    this.newLabel,
     this.style,
   });
 
@@ -47,11 +48,13 @@ class TermFollowEnd extends StatelessWidget {
   /// Told when the list lets go of its end, and when it follows again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button.
-  final String semanticLabel;
+  /// What a screen reader calls the button; null:
+  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  final String? semanticLabel;
 
-  /// The words on the button for a count of new rows.
-  final String Function(int count) newLabel;
+  /// The words on the button for a count of new rows; null:
+  /// `RawWidgetsLocalizations.newCountLabel`.
+  final String Function(int count)? newLabel;
 
   /// This part's style, over the theme's
   /// [TermComponentThemes.followEnd].
@@ -59,10 +62,12 @@ class TermFollowEnd extends StatelessWidget {
   /// Reads only `motion`.
   final TermStyle? style;
 
-  static String _newLabel(int count) => '$count new';
-
   @override
   Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final semanticLabel =
+        this.semanticLabel ?? termSmall(context, words.followEndLabel);
+    final newLabel = this.newLabel ?? words.newCountLabel;
     final theme = TermTheme.of(context);
     return RawFollowEnd(
       controller: controller,
@@ -123,7 +128,7 @@ class TermFollowEnd extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(
-        ObjectFlagProperty<String Function(int count)>.has(
+        ObjectFlagProperty<String Function(int count)?>.has(
           'newLabel',
           newLabel,
         ),
@@ -136,7 +141,7 @@ class TermFollowEnd extends StatelessWidget {
           onFollowingChanged,
         ),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }
 }

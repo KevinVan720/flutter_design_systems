@@ -29,7 +29,7 @@ class TermSoundBars extends StatelessWidget {
     required this.position,
     required this.duration,
     this.onSeek,
-    this.semanticLabel = 'Voice message',
+    this.semanticLabel,
     this.style,
   }) : level = null;
 
@@ -38,7 +38,7 @@ class TermSoundBars extends StatelessWidget {
   const TermSoundBars.recording(
     double this.level, {
     super.key,
-    this.semanticLabel = 'Recording',
+    this.semanticLabel,
     this.style,
   }) : levels = const [],
        position = Duration.zero,
@@ -60,8 +60,9 @@ class TermSoundBars extends StatelessWidget {
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it.
-  final String semanticLabel;
+  /// What a screen reader calls it; null: a voice message or a recording, in
+  /// the reader's language.
+  final String? semanticLabel;
 
   /// This part's style, over the theme's
   /// [TermComponentThemes.soundBars]: `fill` the cells heard, `foreground`
@@ -120,7 +121,7 @@ class TermSoundBars extends StatelessWidget {
       ..add(DiagnosticsProperty<Duration>('position', position))
       ..add(DiagnosticsProperty<Duration>('duration', duration))
       ..add(DoubleProperty('level', level, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }
 }
