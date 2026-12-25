@@ -56,9 +56,9 @@ class CivicConfirmationPanel extends StatelessWidget {
     final text = context.civicText;
     final body = child;
     final so = RawStyleOf([style, t.panelStyle], const {});
-    // By night the block keeps a deep green under white words, as by day,
-    // rather than the light green the night's success words take: a result,
-    // not the brightest thing on the screen.
+    // In dark mode the block keeps a deep green under white words, as in light
+    // mode, rather than the light green dark mode's success words take: a
+    // result, not the brightest thing on the screen.
     final night = t.isDark && so.backgroundColor == null;
     final fill =
         so.backgroundColor ??
@@ -186,8 +186,8 @@ class CivicNotificationBanner extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.bannerStyle], const {});
-    // A warning's band is the warning tone's deep words by day and that
-    // amber made deep by night, white words on both: a caution, apart from
+    // A warning's band is the warning tone's deep words in light mode and that
+    // amber made deep in dark mode, white words on both: a caution, apart from
     // the focus plate's yellow.
     final amber = t.tones[CivicTone.warning]?.$2 ?? const Color(0xFF5C4300);
     final warning = t.isDark

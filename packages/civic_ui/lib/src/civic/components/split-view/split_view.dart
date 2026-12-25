@@ -317,7 +317,7 @@ class _Divider extends StatelessWidget {
               t.onFocus,
               focus,
             )!;
-            // The rule strengthens to the words' ink, by day and by night.
+            // The rule strengthens to the words' ink, in light and dark mode.
             final rule = Color.lerp(t.rule, t.textPrimary, focus)!;
             return Stack(
               alignment: Alignment.center,

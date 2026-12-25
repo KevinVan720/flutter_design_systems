@@ -154,7 +154,7 @@ class CivicButtonSurface extends StatelessWidget {
           builder: (context, focus, _) {
             // A press sinks the face onto its edge, when the edge lets it.
             final sink = t.edge.sinks ? press : 0.0;
-            // A pointer over it deepens its face (by night, lifts it):
+            // A pointer over it deepens its face (in dark mode, lifts it):
             // a solid face a clear step darker, a tinted one a step
             // toward its edge.
             final rest = so.backgroundColor ?? fill;
@@ -333,7 +333,7 @@ class CivicButtonSurface extends StatelessWidget {
 }
 
 // A tinted face's step under a pointer, from its rest toward its edge:
-// 0.45 of the way by day; by night, where the edge is the lighter tint,
+// 0.45 of the way in light mode; in dark mode, where the edge is the lighter tint,
 // 0.34 (0.40 for a destructive one), so its words still read.
 double _hoverStep(bool dark, bool destructive) =>
     !dark ? 0.45 : (destructive ? 0.40 : 0.34);

@@ -8,8 +8,8 @@
 // the looks' galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`,
 // where the page is a part's page by its id (`actions`, `entry`,
 // `choices`...) or a screen by its name (`overview`, `start`, `vehicle`,
-// `details`, `check`, `sent`, `applications`, `settings`); `theme=dark` by
-// night, `dir=rtl` in Arabic right to left, `text=200` the words at twice
+// `details`, `check`, `sent`, `applications`, `settings`); `theme=dark` in
+// dark mode, `dir=rtl` in Arabic right to left, `text=200` the words at twice
 // the size, `state=errors` the details page sent with its problems.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start, as a screen reader would.

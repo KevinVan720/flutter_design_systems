@@ -10,14 +10,14 @@ import 'routes.dart';
 /// Civic over a whole app: the theme for the brightness in force ([theme]
 /// in light mode, [darkTheme] in dark mode), the page's background, words and glyphs, the
 /// status bar's polarity and a [CivicToaster] for `CivicToast.show`. A
-/// change of theme (day to night, another palette) blends over 200 ms, as
+/// change of theme (light to dark, another palette) blends over 200 ms, as
 /// Material's `AnimatedTheme` does. It never clamps the text scale: a
 /// reader at 200% gets 200%, and Civic's parts grow to hold it.
 ///
-/// How its settings combine: [brightness], else the platform, picks day or
-/// night. That side's theme is [theme] in light mode or [darkTheme] in dark mode when
-/// given, else [palette]'s theme for that side, else Civic's blue. Civic has
-/// no density setting: its controls keep one size at every width, as a
+/// How its settings combine: [brightness], else the platform, picks light or
+/// dark. That side's theme is [theme] in light mode or [darkTheme] in dark mode
+/// when given, else [palette]'s theme for that side, else Civic's blue. Civic
+/// has no density setting: its controls keep one size at every width, as a
 /// public service's do. The window's width changes none of these.
 ///
 /// Mount it once, above the app's Navigator, so every page, dialog and menu

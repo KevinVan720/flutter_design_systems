@@ -127,7 +127,7 @@ class CivicChoiceSurface extends StatelessWidget {
           effects: true,
           builder: (context, focus, _) {
             // A pointer deepens the face as a button's: a solid one a clear
-            // step darker (by night, lighter), a tint a step toward its
+            // step darker (in dark mode, lighter), a tint a step toward its
             // edge; a press with no edge to sink onto deepens it again.
             final over = selected
                 ? (t.isDark
