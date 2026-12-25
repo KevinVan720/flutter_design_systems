@@ -1,5 +1,6 @@
 // The small parts as Terminal draws them, and how they move.
 import 'package:terminal_ui/terminal_ui.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -77,5 +78,67 @@ void main() {
       tester.getSize(find.byType(TermButton)).width,
       moreOrLessEquals(plain, epsilon: 1),
     );
+  });
+
+  testWidgets('the lines of the old and the new piece meet', (tester) async {
+    Widget swap(String words) => _app(
+      TermSwap<String>(
+        value: words,
+        builder: (context, words) => Text(words, style: _style),
+      ),
+    );
+    const before = 'one\ntwo\nthree\nfour';
+    await tester.pumpWidget(swap(before));
+    await tester.pumpAndSettle();
+    final top = tester.getTopLeft(find.text(before)).dy;
+    await tester.pumpWidget(swap('done'));
+    for (var i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(tester.getTopLeft(find.text('done')).dy, top);
+      expect(tester.getTopLeft(find.text(before)).dy, top);
+    }
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the way back is taken back cell by cell, one cursor at most', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 400,
+          height: 300,
+          child: TermFollowEnd(
+            controller: scroll,
+            child: ListView(
+              controller: scroll,
+              children: [
+                for (var i = 0; i < 60; i++) Text('row $i', style: _style),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 200));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    int typed() => tester
+        .renderObjectList<RenderCustomPaint>(find.byType(CustomPaint))
+        .where((p) => '${p.foregroundPainter.runtimeType}' == '_TypingCursor')
+        .where((p) => !p.size.isEmpty)
+        .length;
+    expect(typed(), 1);
+    await tester.pumpAndSettle();
+    expect(find.byType(TermButton), findsOneWidget);
+    await tester.tap(find.byType(TermButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 90));
+    expect(typed(), 1);
+    await tester.pumpAndSettle();
+    expect(find.byType(TermButton), findsNothing);
   });
 }

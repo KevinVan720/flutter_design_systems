@@ -153,6 +153,19 @@ class RawAnimatedRows<T> extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('items', items.length))
+      ..add(
+        ObjectFlagProperty<RawAnimatedRowBuilder<T>>.has(
+          'itemBuilder',
+          itemBuilder,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<RawAnimatedRowTransitionBuilder>.has(
+          'transitionBuilder',
+          transitionBuilder,
+        ),
+      )
+      ..add(ObjectFlagProperty<Object? Function(T item)?>.has('keyOf', keyOf))
       ..add(DoubleProperty('spacing', spacing, defaultValue: 0.0))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
       ..add(

@@ -107,6 +107,7 @@ class RawFollowEnd extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(ObjectFlagProperty<RawFollowEndBuilder>.has('builder', builder))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(

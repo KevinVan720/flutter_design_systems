@@ -25,7 +25,7 @@ class TermSwap<T> extends StatelessWidget {
     super.key,
     required this.value,
     required this.builder,
-    this.alignment = AlignmentDirectional.centerStart,
+    this.alignment = AlignmentDirectional.topStart,
     this.style,
   });
 
@@ -35,7 +35,9 @@ class TermSwap<T> extends StatelessWidget {
   /// Builds the piece for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves.
+  /// Where the pieces stand while the size moves. At the top, where the lines
+  /// of the old and the new piece meet, the cursor writes the one over the
+  /// other line for line.
   final AlignmentGeometry alignment;
 
   /// This part's style.

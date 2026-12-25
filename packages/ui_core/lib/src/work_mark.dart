@@ -98,7 +98,7 @@ typedef RawWorkMarkBuilder = Widget Function(
 ///
 /// ```dart
 /// RawWorkMark(
-///   state: RawWorkState.working,
+///   state: RawWorkState.done,
 ///   builder: (context, details) => Text(details.state.label),
 /// )
 /// ```
@@ -138,6 +138,7 @@ class RawWorkMark extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<RawWorkState>('state', state))
+      ..add(ObjectFlagProperty<RawWorkMarkBuilder>.has('builder', builder))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
       ..add(DiagnosticsProperty<Duration>('turnTime', turnTime));

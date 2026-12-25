@@ -129,6 +129,9 @@ class RawSoundBars extends StatefulWidget {
       ..add(DoubleProperty('level', level, defaultValue: null))
       ..add(DiagnosticsProperty<Duration>('position', position))
       ..add(DiagnosticsProperty<Duration>('duration', duration))
+      ..add(ObjectFlagProperty<ValueChanged<Duration>?>.has('onSeek', onSeek))
+      ..add(DoubleProperty('barExtent', barExtent))
+      ..add(DoubleProperty('height', height))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }

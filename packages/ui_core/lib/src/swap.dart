@@ -144,7 +144,7 @@ class RawSwap<T> extends StatefulWidget {
   /// moves smoothly.
   final Size sizeStep;
 
-  /// Whether a piece larger than the moving box is cut at its edge.
+  /// Whether a piece wider or higher than the moving box is cut at that edge.
   final Clip clipBehavior;
 
   @override
@@ -155,6 +155,13 @@ class RawSwap<T> extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<T>('value', value))
+      ..add(ObjectFlagProperty<RawSwapBuilder<T>>.has('builder', builder))
+      ..add(
+        ObjectFlagProperty<RawSwapTransitionBuilder>.has(
+          'transitionBuilder',
+          transitionBuilder,
+        ),
+      )
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
       ..add(
         DiagnosticsProperty<RawMotion>(
@@ -478,7 +485,8 @@ class _RenderSwap extends RenderBox
   // first layout.
   int _laidChange = 0;
   Size? _target;
-  bool _cut = false;
+  bool _cutWidth = false;
+  bool _cutHeight = false;
   bool _laying = false;
 
   bool get _moving => width.isAnimating || height.isAnimating;
@@ -629,7 +637,7 @@ class _RenderSwap extends RenderBox
     _laying = false;
     size = constraints.constrain(_moving ? _now : current.size);
     final alignment = _alignment.resolve(_textDirection);
-    _cut = false;
+    _cutWidth = _cutHeight = false;
     for (
       RenderBox? child = firstChild;
       child != null;
@@ -638,10 +646,8 @@ class _RenderSwap extends RenderBox
       (child.parentData! as _SwapSlot).offset = alignment.alongOffset(
         size - child.size as Offset,
       );
-      if (child.size.width > size.width + 0.01 ||
-          child.size.height > size.height + 0.01) {
-        _cut = true;
-      }
+      _cutWidth |= child.size.width > size.width + 0.01;
+      _cutHeight |= child.size.height > size.height + 0.01;
     }
   }
 
@@ -649,15 +655,27 @@ class _RenderSwap extends RenderBox
   bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
       defaultHitTestChildren(result, position: position);
 
+  // Past any screen.
+  static const double _beyond = 1e5;
+
   final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    if (_cut && _clipBehavior != Clip.none) {
+    if ((_cutWidth || _cutHeight) && _clipBehavior != Clip.none) {
+      // Only along the side a piece is too long for: one that glides, or
+      // throws a shadow, over the other side is whole there.
+      final beyondX = _cutWidth ? 0.0 : _beyond;
+      final beyondY = _cutHeight ? 0.0 : _beyond;
       _clip.layer = context.pushClipRect(
         needsCompositing,
         offset,
-        Offset.zero & size,
+        Rect.fromLTRB(
+          -beyondX,
+          -beyondY,
+          size.width + beyondX,
+          size.height + beyondY,
+        ),
         defaultPaint,
         clipBehavior: _clipBehavior,
         oldLayer: _clip.layer,

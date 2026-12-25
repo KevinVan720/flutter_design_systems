@@ -189,4 +189,41 @@ void main() {
       tester.getBottomLeft(find.text('x')).dy,
     );
   });
+
+  testWidgets('a piece is cut only along the side it is too long for', (
+    tester,
+  ) async {
+    Widget sized(String value) => _swap(
+      value,
+      builder: (context, value) => SizedBox(
+        width: 100,
+        height: value == 'high' ? 80 : 20,
+        child: const Placeholder(),
+      ),
+    );
+    await tester.pumpWidget(sized('high'));
+    await tester.pumpWidget(sized('low'));
+    await tester.pump(const Duration(milliseconds: 100));
+    final box = tester.renderObject<RenderBox>(find.byType(RawSwap<String>));
+    expect(box.size.height, inExclusiveRange(20, 80));
+    final cuts = <Rect>[];
+    expect(
+      box,
+      paints..something((method, arguments) {
+        if (method != #clipRect) return false;
+        cuts.add(arguments.first as Rect);
+        return true;
+      }),
+    );
+    final at = box.localToGlobal(Offset.zero);
+    final cut = cuts.first.shift(
+      cuts.first.top > at.dy - 1 && cuts.first.top < at.dy + 1
+          ? Offset.zero
+          : at,
+    );
+    expect(cut.top, moreOrLessEquals(at.dy, epsilon: .1));
+    expect(cut.height, moreOrLessEquals(box.size.height, epsilon: .1));
+    expect(cut.left, lessThan(at.dx - 1000));
+    expect(cut.right, greaterThan(at.dx + 1000));
+  });
 }

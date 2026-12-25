@@ -23,7 +23,90 @@ T _own<T extends ChangeNotifier>(T value) {
   return value;
 }
 
+// The caller's own words on their way in, message and player.
+class _FadeIn extends RawArrivalPainter {
+  @override
+  void paintArrival(Canvas canvas, RawArrival arrival) => arrival.paint();
+}
+
+typedef _Message = ({List<double> levels, Duration length});
+
+class _Player {
+  Duration position = Duration.zero;
+
+  void seek(Duration to) => position = to;
+}
+
 final Map<String, DocExample> _examples = {
+  'RawArrivingText': (context) {
+    final fadeIn = _FadeIn();
+    return RawArrivingText(
+      const TextSpan(text: 'The first train leaves at '),
+      done: false,
+      painter: fadeIn,
+    );
+  },
+  'RawFollowEnd': (context) {
+    final scroll = _own(ScrollController());
+    const messages = [Text('Hello')];
+    return RawFollowEnd(
+      controller: scroll,
+      builder: (context, details, child) => Column(
+        children: [
+          Expanded(child: child),
+          if (!details.isFollowing)
+            GestureDetector(onTap: details.toEnd, child: const Text('Newest')),
+        ],
+      ),
+      child: ListView(controller: scroll, children: messages),
+    );
+  },
+  'RawSwap': (context) {
+    const copied = false;
+    return RawSwap<bool>(
+      value: copied,
+      builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'),
+      transitionBuilder: (context, details, child) =>
+          FadeTransition(opacity: details.presence, child: child),
+    );
+  },
+  'RawCounter': (context) {
+    const points = 128;
+    return RawCounter(
+      value: points,
+      transitionBuilder: (context, details, isUp, child) =>
+          FadeTransition(opacity: details.presence, child: child),
+    );
+  },
+  'RawCodeBlock': (context) => RawCodeBlock(
+    lines: RawCodeLine.of('flutter pub add ui_core'),
+    textStyle: const TextStyle(fontFamily: 'monospace'),
+    builder: (context, details, child) => child,
+  ),
+  'RawAnimatedRows': (context) {
+    const tasks = ['Water the plants'];
+    return RawAnimatedRows<String>(
+      items: tasks,
+      itemBuilder: (context, task) => Text(task),
+      transitionBuilder: (context, details, child) =>
+          FadeTransition(opacity: details.presence, child: child),
+    );
+  },
+  'RawWorkMark': (context) => RawWorkMark(
+    state: RawWorkState.done,
+    builder: (context, details) => Text(details.state.label),
+  ),
+  'RawSoundBars': (context) {
+    const _Message message = (levels: [.2, .8], length: Duration(seconds: 2));
+    final player = _Player();
+    return RawSoundBars(
+      levels: message.levels,
+      position: player.position,
+      duration: message.length,
+      onSeek: player.seek,
+      builder: (context, details) => Text('${details.bars.length} bars'),
+    );
+  },
   'RawTextField': (context) {
     final controller = _own(TextEditingController());
     return RawTextField(

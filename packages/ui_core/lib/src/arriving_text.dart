@@ -141,7 +141,9 @@ class RawArrivingText extends StatefulWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', span.toPlainText()))
+      ..add(DiagnosticsProperty<InlineSpan>('span', span))
+      ..add(DiagnosticsProperty<RawArrivalPainter>('painter', painter))
+      ..add(EnumProperty<TextAlign>('textAlign', textAlign, defaultValue: null))
       ..add(FlagProperty('done', value: done, ifFalse: 'arriving'))
       ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))

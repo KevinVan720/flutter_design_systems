@@ -52,7 +52,12 @@ class ClaySwap<T> extends StatelessWidget {
     // A raised piece keeps its shadow.
     clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
-        ClaySettle(presence: details.presence, child: child),
+        // From where it stands: a line as wide as the page keeps its start.
+        ClaySettle(
+          presence: details.presence,
+          alignment: alignment,
+          child: child,
+        ),
   );
 
   @override

@@ -50,4 +50,34 @@ void main() {
     }
     semantics.dispose();
   });
+
+  testWidgets('a line as wide as the page keeps its start', (tester) async {
+    Widget swap(String word) => _app(
+      SizedBox(
+        width: 600,
+        child: ClaySwap<String>(
+          value: word,
+          builder: (context, word) =>
+              SizedBox(width: 600, child: Text(word, style: _style)),
+        ),
+      ),
+    );
+    await tester.pumpWidget(swap('Keep'));
+    await tester.pumpAndSettle();
+    final start = tester.getTopLeft(find.text('Keep')).dx;
+    await tester.pumpWidget(swap('Kept'));
+    for (var i = 0; i < 12; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      for (final word in ['Keep', 'Kept']) {
+        for (final e in find.text(word).evaluate()) {
+          final box = e.renderObject! as RenderBox;
+          expect(
+            box.localToGlobal(Offset.zero).dx,
+            moreOrLessEquals(start, epsilon: .5),
+          );
+        }
+      }
+    }
+    await tester.pumpAndSettle();
+  });
 }

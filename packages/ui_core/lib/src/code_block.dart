@@ -172,7 +172,32 @@ class RawCodeBlock extends StatefulWidget {
     properties
       ..add(IntProperty('lines', lines.length))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
-      ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'));
+      ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(DiagnosticsProperty<TextStyle>('textStyle', textStyle))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'numberStyle',
+          numberStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<Color? Function(RawLineChange change)?>.has(
+          'rowColor',
+          rowColor,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<Color? Function(RawLineChange change)?>.has(
+          'signColor',
+          signColor,
+        ),
+      )
+      ..add(DiagnosticsProperty<EdgeInsets>('padding', padding))
+      ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
+      ..add(StringProperty('addedLabel', addedLabel))
+      ..add(StringProperty('removedLabel', removedLabel))
+      ..add(StringProperty('copiedLabel', copiedLabel));
   }
 }
 

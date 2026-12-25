@@ -173,7 +173,7 @@ class _TypingCursor extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final written = cells.written;
-    if (written <= 0 || written >= 1) return;
+    if (size.isEmpty || written <= 0 || written >= 1) return;
     final (:cols, :lines) = cells.countIn(size);
     termPaintCursorShape(
       canvas,

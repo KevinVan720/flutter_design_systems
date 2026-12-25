@@ -74,6 +74,16 @@ class RawCounter extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<num>('value', value))
+      ..add(
+        ObjectFlagProperty<String Function(num value)?>.has('format', format),
+      )
+      ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<RawCounterTransitionBuilder>.has(
+          'transitionBuilder',
+          transitionBuilder,
+        ),
+      )
       ..add(DiagnosticsProperty<RawMotion>('motion', motion));
   }
 }

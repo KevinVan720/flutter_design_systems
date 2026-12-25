@@ -81,12 +81,8 @@ class TermFollowEnd extends StatelessWidget {
                 sizeMotion: RawMotion.none,
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,
-                transitionBuilder: (context, swap, child) => TermTyped(
-                  presence: swap.presence,
-                  ahead: swap.isAhead,
-                  covered: () => swap.covered,
-                  child: child,
-                ),
+                transitionBuilder: (context, swap, child) =>
+                    TermTyped(presence: swap.presence, child: child),
                 builder: (context, following) => following
                     ? const SizedBox.shrink()
                     : Semantics(
