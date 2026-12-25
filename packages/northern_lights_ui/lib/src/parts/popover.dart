@@ -144,7 +144,11 @@ class AuroraPopover extends StatelessWidget {
         above: info.side == RawPopoverSide.above,
         lit: true,
         style: style,
-        child: SingleChildScrollView(child: content(context, info.close)),
+        child: RawScrollingBody(
+          minChildHeight: auroraFieldRoom(context),
+          childMayScroll: true,
+          child: content(context, info.close),
+        ),
       ),
     ),
   );

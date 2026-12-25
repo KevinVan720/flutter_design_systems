@@ -692,4 +692,34 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('segments keep their names on one line where there is room', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      AuroraApp(
+        home: Center(
+          child: SizedBox(
+            width: 340,
+            child: AuroraSegmentedButton<int>(
+              expanded: true,
+              segments: const [
+                AuroraSegment(value: 0, label: '跟随系统设置'),
+                AuroraSegment(value: 1, label: '100%'),
+                AuroraSegment(value: 2, label: '150%'),
+                AuroraSegment(value: 3, label: '200%'),
+              ],
+              value: 1,
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      ),
+    );
+    final one = tester.getSize(find.text('100%'));
+    final long = tester.getSize(find.text('跟随系统设置'));
+    expect(long.height, lessThan(one.height * 1.8));
+    expect(long.width, greaterThan(340 / 4));
+    expect(tester.takeException(), isNull);
+  });
 }
