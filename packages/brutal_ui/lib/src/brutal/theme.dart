@@ -2039,12 +2039,12 @@ class _InheritedBrutalTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [BrutalTheme] that moves to a new [data] smoothly (day to night, one
+/// [BrutalTheme] that moves to a new [data] smoothly (light to dark, one
 /// density to another), as `AnimatedTheme` does; at once under Reduce
 /// Motion.
 ///
 /// ```dart
-/// AnimatedBrutalTheme(data: night ? BrutalThemeData.dark() : BrutalThemeData.light(), child: page)
+/// AnimatedBrutalTheme(data: dark ? BrutalThemeData.dark() : BrutalThemeData.light(), child: page)
 /// ```
 class AnimatedBrutalTheme extends ImplicitlyAnimatedWidget {
   /// Animates to [data] whenever it changes.

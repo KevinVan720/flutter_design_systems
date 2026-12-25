@@ -1,7 +1,7 @@
 // Five ways to make Brutal an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style (its rule, shadow,
-// shape, type, density and motion, with no colours) and its own colours by
-// day and by night: `preset.theme(brightness)` draws it in its own colours,
+// shape, type, density and motion, with no colours) and its own colours in
+// light and dark mode: `preset.theme(brightness)` draws it in its own colours,
 // and `preset.style(colors)` draws the same style in any others, such as a
 // brand's (`BrutalThemeData.from(signal: brand).colors`).
 // Copy the one nearest your brand and change what you like; none is part of
@@ -32,7 +32,7 @@ class BrutalPreset {
   /// Its style on [colors]: everything but the colours.
   final BrutalThemeData Function(BrutalColors colors) style;
 
-  /// Its own colours by day and by night.
+  /// Its own colours in light and dark mode.
   final BrutalColors Function(Brightness brightness) colors;
 
   /// The preset in its own colours.
@@ -247,7 +247,7 @@ BrutalThemeData blueprintStyle(BrutalColors colors) => BrutalThemeData(
 );
 
 /// Blueprint's colours, its identity: white lines on a blueprint blue ground
-/// by day and by night, a yellow signal and focus.
+/// in light and dark mode, a yellow signal and focus.
 BrutalColors blueprintColors(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   return (dark ? const BrutalColors.dark() : const BrutalColors.light())
