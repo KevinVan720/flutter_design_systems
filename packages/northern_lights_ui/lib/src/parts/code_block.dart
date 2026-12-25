@@ -13,6 +13,17 @@ import 'common.dart';
 import 'kit.dart';
 import 'swap.dart';
 
+/// One line of an [AuroraCodeBlock]: its words, its number, and whether a change
+/// added it or took it away.
+///
+/// {@category Display}
+typedef AuroraCodeLine = RawCodeLine;
+
+/// What a change did to an [AuroraCodeLine].
+///
+/// {@category Display}
+typedef AuroraLineChange = RawLineChange;
+
 /// Code to read and to copy: a command, a key, a file, or a change to one
 /// ([AuroraCodeBlock.lines]). It stands on a sunk piece, its name and a copy
 /// button over a hairline.
@@ -21,7 +32,7 @@ import 'swap.dart';
 /// takes away stands on a faint band behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// [AuroraCodeLine.span].
 ///
 /// The code is set in Geist Mono, which comes with the package; a family
 /// named in [style] takes its place.
@@ -61,7 +72,7 @@ class AuroraCodeBlock extends StatelessWidget {
   });
 
   /// The lines, in order.
-  final List<RawCodeLine> lines;
+  final List<AuroraCodeLine> lines;
 
   /// What the code is: its language, a file's name.
   final String? label;

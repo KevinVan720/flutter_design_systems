@@ -363,6 +363,44 @@ void main() {
     }
   });
 
+  testWidgets('an active badge has a form of its own without light', (
+    tester,
+  ) async {
+    for (final dark in [false, true]) {
+      for (final label in ['3', null]) {
+        AuroraFace face(bool active) => tester
+            .widget<AuroraSurface>(
+              find.descendant(
+                of: find.byKey(ValueKey(active)),
+                matching: find.byType(AuroraSurface),
+              ),
+            )
+            .face;
+        final theme = dark
+            ? AuroraThemeData.dark(effects: AuroraEffects.plain)
+            : AuroraThemeData.light(effects: AuroraEffects.plain);
+        await show(
+          tester,
+          AuroraTheme(
+            data: theme,
+            child: Row(
+              children: [
+                for (final active in [false, true])
+                  AuroraBadge(
+                    key: ValueKey(active),
+                    label: label,
+                    active: active,
+                  ),
+              ],
+            ),
+          ),
+        );
+        expect(face(true).edge, theme.colors.ink);
+        expect(face(true).fill, isNot(face(false).fill));
+      }
+    }
+  });
+
   testWidgets('a badge leaves the press to its child', (tester) async {
     var presses = 0;
     await show(

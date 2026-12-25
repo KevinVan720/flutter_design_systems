@@ -88,6 +88,9 @@ abstract final class AuroraIcons {
   /// A triangle that points on.
   static const play = AuroraIconData('M8 5.5v13l10.5-6.5z');
 
+  /// Two bars side by side.
+  static const pause = AuroraIconData('M8.5 5.5v13M15.5 5.5v13');
+
   /// Two arrows that pass each other.
   static const swap = AuroraIconData(
     'M16 4.5 19.5 8 16 11.5M19.5 8H5M8 12.5 4.5 16 8 19.5M4.5 16H19',

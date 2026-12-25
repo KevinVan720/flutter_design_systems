@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:ui_core_test/small_parts.dart';
 
 import 'support.dart';
 
@@ -11,16 +12,16 @@ const _levels = [0.2, 0.7, 0.4, 0.9, 0.5, 0.3, 0.8, 0.6];
 const _length = Duration(seconds: 20);
 
 const _change = [
-  RawCodeLine('final hours = entries', number: 11),
-  RawCodeLine(
+  AuroraCodeLine('final hours = entries', number: 11),
+  AuroraCodeLine(
     '    .reduce((a, b) => a + b);',
     number: 12,
-    change: RawLineChange.removed,
+    change: AuroraLineChange.removed,
   ),
-  RawCodeLine(
+  AuroraCodeLine(
     '    .fold(0.0, (a, b) => a + b);',
     number: 12,
-    change: RawLineChange.added,
+    change: AuroraLineChange.added,
   ),
 ];
 
@@ -47,6 +48,41 @@ class _TurnsState<T> extends State<_Turns<T>> {
 void main() {
   loadTheLight();
 
+  testSmallParts(
+    SmallParts(
+      app: (child, {required brightness, required locale}) => AuroraApp(
+        theme: brightness == Brightness.dark
+            ? AuroraThemeData.dark()
+            : AuroraThemeData.light(),
+        locale: locale,
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        debugShowCheckedModeBanner: false,
+        home: child,
+      ),
+      swap: (value, builder) => AuroraSwap(value: value, builder: builder),
+      animatedRows: (items, builder) =>
+          AuroraAnimatedRows(items: items, itemBuilder: builder),
+      counter: (value) => AuroraCounter(value: value),
+      arrivingText: (text, done) => AuroraArrivingText(text, done: done),
+      followEnd: (controller, newCount, child) => AuroraFollowEnd(
+        controller: controller,
+        newCount: newCount,
+        child: child,
+      ),
+      workMark: (state, size) => AuroraWorkMark(state: state, size: size),
+      codeBlock: (lines, label) =>
+          AuroraCodeBlock.lines(lines, label: label, lineNumbers: true),
+      soundBars: (levels, position, duration, onSeek) => AuroraSoundBars(
+        levels: levels,
+        position: position,
+        duration: duration,
+        onSeek: onSeek,
+      ),
+      recording: AuroraSoundBars.recording,
+    ),
+    loadFonts: auroraLoadFonts,
+  );
+
   buildsEverywhere({
     'a swap': () => AuroraSwap<bool>(
       value: true,
@@ -65,7 +101,8 @@ void main() {
     ),
     'marks': () => Wrap(
       children: [
-        for (final state in RawWorkState.values) AuroraWorkMark(state: state),
+        for (final state in AuroraWorkState.values)
+          AuroraWorkMark(state: state),
       ],
     ),
     'code': () => const AuroraCodeBlock.lines(
@@ -232,7 +269,7 @@ void main() {
   });
 
   testWidgets('Only work under way is lit', (tester) async {
-    for (final state in RawWorkState.values) {
+    for (final state in AuroraWorkState.values) {
       await show(
         tester,
         AuroraWorkMark(state: state, size: 40),
@@ -242,7 +279,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 600));
       final most = (await colour(tester)).most;
       switch (state) {
-        case RawWorkState.working || RawWorkState.failed:
+        case AuroraWorkState.working || AuroraWorkState.failed:
           expect(most, greaterThan(40), reason: '$state');
         case _:
           expect(most, lessThan(8), reason: '$state');
@@ -254,16 +291,16 @@ void main() {
   testWidgets('A mark says its state, its own words, or nothing', (
     tester,
   ) async {
-    await show(tester, const AuroraWorkMark(state: RawWorkState.done));
+    await show(tester, const AuroraWorkMark(state: AuroraWorkState.done));
     expect(find.bySemanticsLabel('Done'), findsOneWidget);
     await show(
       tester,
-      const AuroraWorkMark(state: RawWorkState.done, semanticLabel: 'Sent'),
+      const AuroraWorkMark(state: AuroraWorkState.done, semanticLabel: 'Sent'),
     );
     expect(find.bySemanticsLabel('Sent'), findsOneWidget);
     await show(
       tester,
-      const AuroraWorkMark(state: RawWorkState.done, semanticLabel: ''),
+      const AuroraWorkMark(state: AuroraWorkState.done, semanticLabel: ''),
     );
     expect(find.bySemanticsLabel('Done'), findsNothing);
   });

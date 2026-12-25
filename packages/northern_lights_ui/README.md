@@ -1,7 +1,7 @@
 # northern_lights_ui
 
-Flutter controls in neutral greys whose edges hold coloured light. It shows under the pointer, along a press and round
-what is working, and it rises from the lower edge of what is on, chosen or running. The rest of the page stays grey.
+Flutter controls in neutral greys with coloured light at their edges. The light follows the pointer, spreads along the
+edge under a press, and rises from the lower edge of what is chosen, running or in use. The rest of the page stays grey.
 
 ## Install
 
