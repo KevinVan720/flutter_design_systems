@@ -245,7 +245,7 @@ extension _Today on _WorkspaceState {
                   ),
           ],
           // Room for the light under everything that is read or pressed.
-          const SizedBox(height: 56),
+          SizedBox(height: _unlit(context) ? 4 : 56),
         ],
       ),
     );
@@ -546,7 +546,7 @@ class _WeekChart extends StatelessWidget {
   }) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final plain = theme.effects.light == 0;
+    final plain = _unlit(context);
     return AuroraSurface(
       face: AuroraFace(
         fill: today && plain ? c.ink : c.bar,

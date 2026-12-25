@@ -120,6 +120,12 @@ AuroraThemeData _calmed(AuroraThemeData theme) {
   );
 }
 
+// Whether nothing here has light: the app's own choice, or a reader who asks
+// for more contrast.
+bool _unlit(BuildContext context) =>
+    AuroraTheme.of(context).effects.light == 0 ||
+    MediaQuery.highContrastOf(context);
+
 bool _touch(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch;
 
