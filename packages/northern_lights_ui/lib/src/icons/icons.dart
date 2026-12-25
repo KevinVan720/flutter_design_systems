@@ -236,6 +236,29 @@ abstract final class AuroraIcons {
 
   /// Three quarters of a ring.
   static const busy = AuroraIconData('M20.5 12a8.5 8.5 0 1 1-8.5-8.5');
+
+  /// A picture.
+  static const picture = AuroraIconData(
+    'M6 4.5h12a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2z'
+    'M10.5 9.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0M4.5 17l4.5-4 3 2.5 3.5-3.5 4 4',
+  );
+
+  /// A star, for a rating.
+  static const star = AuroraIconData(
+    'm12 4 2.45 5 5.5.8-4 3.85.95 5.45L12 16.5l-4.9 2.6.95-5.45-4-3.85 5.5-.8z',
+  );
+
+  /// A pipette, to take a colour from the screen.
+  static const pipette = AuroraIconData(
+    'm13.5 6.5 4 4M15.5 4.5a2.1 2.1 0 0 1 3 0l1 1a2.1 2.1 0 0 1 0 3l-3 3-4-4z'
+    'M12.8 8.7 5 16.5V19h2.5l7.8-7.8',
+  );
+
+  /// A paper clip, for a file with a message.
+  static const attach = AuroraIconData(
+    'm19 11.5-7.2 7.2a4.4 4.4 0 0 1-6.2-6.2l7.6-7.6a2.9 2.9 0 0 1 4.1 4.1'
+    'l-7.5 7.5a1.4 1.4 0 0 1-2-2l6.9-6.9',
+  );
 }
 
 /// The glyphs ui_core's parts draw in Northern Lights.

@@ -254,6 +254,7 @@ class AuroraMenuPanel extends StatelessWidget {
     super.key,
     this.animation,
     this.above = false,
+    this.lit = true,
     this.style,
     required this.child,
   });
@@ -263,6 +264,9 @@ class AuroraMenuPanel extends StatelessWidget {
 
   /// Whether it stands over what opened it.
   final bool above;
+
+  /// Whether the side toward what opened it is lit.
+  final bool lit;
 
   /// Its look over [AuroraThemeData.menuStyle].
   final AuroraStyle? style;
@@ -285,7 +289,7 @@ class AuroraMenuPanel extends StatelessWidget {
         radius: 17,
         reach: 0,
         lift: 22,
-        flare: part.isPlain
+        flare: !lit || part.isPlain
             ? null
             : AuroraFlare(
                 strength: 0.5,
@@ -465,34 +469,13 @@ class AuroraMenu extends StatelessWidget {
         maxWidth: 320,
       ),
       anchorBuilder: builder,
-      overlayBuilder: (context, info) => AuroraMenuPanel(
-        animation: info.animation,
-        above: info.side == RawPopoverSide.above,
-        style: style,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: 190,
-            maxWidth: 320,
-            maxHeight: info.maxSize.height,
-          ),
-          child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(5),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final entry in entries)
-                    if (entry.divider)
-                      const _MenuLine()
-                    else
-                      _row(context, entry, info, icons: icons),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      overlayBuilder: (context, info) => auroraMenuList(info, [
+        for (final entry in entries)
+          if (entry.divider)
+            const AuroraMenuLine()
+          else
+            _row(context, entry, info, icons: icons),
+      ], style: style),
     );
   }
 
@@ -513,15 +496,8 @@ class AuroraMenu extends StatelessWidget {
       checked: entry.checked,
       semanticLabel: entry.label,
       excludeSemantics: true,
-      builder: (context, states, _) => AuroraMenuRow(
-        label: entry.labelWidget ?? Text(entry.label),
-        states: states,
-        chosen: entry.checked ?? false,
-        leading: entry.leading ?? (icons ? const SizedBox(width: 17) : null),
-        trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-        isDestructiveAction: entry.isDestructiveAction,
-        style: style,
-      ),
+      builder: (context, states, _) =>
+          auroraMenuEntryRow(entry, states, icons: icons, style: style),
     );
   }
 
@@ -537,8 +513,62 @@ class AuroraMenu extends StatelessWidget {
   }
 }
 
-class _MenuLine extends StatelessWidget {
-  const _MenuLine();
+/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
+/// With [icons] a row without an icon keeps its room, so that the words line
+/// up. Not exported.
+Widget auroraMenuEntryRow(
+  AuroraMenuEntry entry,
+  Set<WidgetState> states, {
+  required bool icons,
+  AuroraStyle? style,
+}) => AuroraMenuRow(
+  label: entry.labelWidget ?? Text(entry.label),
+  states: states,
+  chosen: entry.checked ?? false,
+  leading: entry.leading ?? (icons ? const SizedBox(width: 17) : null),
+  trailing: entry.isSubmenu
+      ? const AuroraIcon(AuroraIcons.chevronEnd, size: 16)
+      : entry.shortcut == null
+      ? null
+      : Text(entry.shortcut!),
+  isDestructiveAction: entry.isDestructiveAction,
+  style: style,
+);
+
+/// The piece the rows of a menu stand on. Not exported.
+Widget auroraMenuList(
+  RawPopoverInfo info,
+  List<Widget> rows, {
+  AuroraStyle? style,
+  bool lit = true,
+}) => AuroraMenuPanel(
+  animation: info.animation,
+  above: info.side == RawPopoverSide.above,
+  lit: lit,
+  style: style,
+  child: ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: 190,
+      maxWidth: 320,
+      maxHeight: info.maxSize.height,
+    ),
+    child: IntrinsicWidth(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(5),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        ),
+      ),
+    ),
+  ),
+);
+
+/// A line between two groups of a menu's rows. Not exported.
+class AuroraMenuLine extends StatelessWidget {
+  /// The line.
+  const AuroraMenuLine({super.key});
 
   @override
   Widget build(BuildContext context) => Padding(

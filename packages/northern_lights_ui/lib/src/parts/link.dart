@@ -70,15 +70,7 @@ class AuroraLink extends StatelessWidget {
         final ink = part.ink(c.ink);
         return AuroraPressable(
           child: part.surface(
-            AuroraFace(
-              fill: c.raised.withValues(alpha: 0),
-              hairline: 0,
-              radius: 5,
-              reach: 0,
-              flare: over && !part.isPlain
-                  ? const AuroraFlare(width: 1, height: 9, followsPointer: true)
-                  : null,
-            ),
+            auroraLinkFace(part),
             child: Padding(
               padding: part.padding(
                 const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
@@ -112,3 +104,15 @@ class AuroraLink extends StatelessWidget {
       );
   }
 }
+
+/// The face under a link's words: nothing but a line of light at their foot
+/// while a pointer is on them. Not exported.
+AuroraFace auroraLinkFace(AuroraPart part) => AuroraFace(
+  fill: part.colors.raised.withValues(alpha: 0),
+  hairline: 0,
+  radius: 5,
+  reach: 0,
+  flare: part.isOver && !part.isPlain
+      ? const AuroraFlare(width: 1, height: 9, followsPointer: true)
+      : null,
+);

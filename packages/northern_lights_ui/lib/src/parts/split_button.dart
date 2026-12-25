@@ -195,27 +195,8 @@ class _AuroraSplitButtonState extends State<AuroraSplitButton> {
         states: states,
         style: widget.menuStyle,
       ),
-      surfaceBuilder: (context, info, items) => AuroraMenuPanel(
-        animation: info.animation,
-        above: info.side == RawPopoverSide.above,
-        style: widget.menuStyle,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: 190,
-            maxHeight: info.maxSize.height,
-          ),
-          child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(5),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: items,
-              ),
-            ),
-          ),
-        ),
-      ),
+      surfaceBuilder: (context, info, items) =>
+          auroraMenuList(info, items, style: widget.menuStyle),
     );
   }
 

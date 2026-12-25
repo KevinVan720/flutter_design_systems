@@ -156,38 +156,14 @@ class AuroraScaffold extends StatelessWidget {
         14,
         math.max(14, MediaQuery.paddingOf(context).bottom),
       ),
-      child: AuroraSurface(
-        face: AuroraFace(
-          fill: c.float,
-          hairline: 0.09,
-          radius: 22,
-          reach: 0,
-          // Away, it leaves no shadow at the foot of the page.
-          lift: showNavigation ? 16 : 0,
-        ),
-        effects: part.effects,
-        child: Padding(
-          padding: const EdgeInsets.all(5),
-          child: details.group(
-            AuroraLampRow(
-              index: selectedIndex,
-              expand: true,
-              lamp: auroraLamp(
-                context,
-                layers,
-                radius: 17,
-                // In the light look the bar is white, and a white piece would not show.
-                fill: c.isDark ? null : c.tray,
-                flare: const AuroraFlare(
-                  strength: 0.62,
-                  width: 0.5,
-                  height: 20,
-                ),
-              ),
-              children: details.destinations,
-            ),
-          ),
-        ),
+      child: _barPiece(
+        context,
+        layers,
+        details.destinations,
+        selectedIndex,
+        // Away, it leaves no shadow at the foot of the page.
+        lift: showNavigation ? 16 : 0,
+        group: details.group,
       ),
     );
     // The page goes out under the bar instead of being cut by it.
@@ -239,13 +215,12 @@ class AuroraScaffold extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: details.group(
-                    AuroraLampRow(
-                      index: selectedIndex,
-                      direction: Axis.vertical,
-                      expand: true,
-                      gap: 2,
-                      lamp: auroraLamp(context, layers, radius: wide ? 11 : 17),
-                      children: details.destinations,
+                    _railPlaces(
+                      context,
+                      layers,
+                      details.destinations,
+                      selectedIndex,
+                      wide: wide,
                     ),
                   ),
                 ),
@@ -264,6 +239,254 @@ class AuroraScaffold extends StatelessWidget {
     properties
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The piece of a bar at a phone's foot, with its places in a row.
+Widget _barPiece(
+  BuildContext context,
+  List<AuroraStyle?> layers,
+  List<Widget> places,
+  int selected, {
+  double lift = 16,
+  Widget Function(Widget child)? group,
+}) {
+  final part = AuroraPart(context, layers, const {});
+  final c = part.colors;
+  final row = AuroraLampRow(
+    index: selected,
+    expand: true,
+    lamp: auroraLamp(
+      context,
+      layers,
+      radius: 17,
+      // In the light look the bar is white, and a white piece would not show.
+      fill: c.isDark ? null : c.tray,
+      flare: const AuroraFlare(strength: 0.62, width: 0.5, height: 20),
+    ),
+    children: places,
+  );
+  return AuroraSurface(
+    face: AuroraFace(
+      fill: c.float,
+      hairline: 0.09,
+      radius: 22,
+      reach: 0,
+      lift: lift,
+    ),
+    effects: part.effects,
+    child: Padding(
+      padding: const EdgeInsets.all(5),
+      child: group == null ? row : group(row),
+    ),
+  );
+}
+
+// The places of a rail or a sidebar, under each other.
+Widget _railPlaces(
+  BuildContext context,
+  List<AuroraStyle?> layers,
+  List<Widget> places,
+  int selected, {
+  required bool wide,
+}) => AuroraLampRow(
+  index: selected,
+  direction: Axis.vertical,
+  expand: true,
+  gap: 2,
+  lamp: auroraLamp(context, layers, radius: wide ? 11 : 17),
+  children: places,
+);
+
+// The places as buttons, for a bar or a rail that stands by itself.
+List<Widget> _places(
+  List<AuroraStyle?> layers,
+  List<AuroraDestination> destinations,
+  int selected,
+  ValueChanged<int>? onSelected, {
+  required bool wide,
+}) => [
+  for (final (index, destination) in destinations.indexed)
+    RawButton(
+      onPressed: onSelected == null ? null : () => onSelected(index),
+      selected: index == selected,
+      semanticSelected: index == selected,
+      semanticLabel: destination.badge == null
+          ? destination.label
+          : '${destination.label}, ${destination.badge}',
+      excludeSemantics: true,
+      mouseCursor: AuroraPart.cursor(layers, enabled: onSelected != null),
+      builder: (context, states, _) => _Place(
+        destination: destination,
+        open: index == selected,
+        wide: wide,
+        states: states,
+        layers: layers,
+      ),
+    ),
+];
+
+/// An app's places in a row, for a phone's foot; the open one is lit from
+/// below.
+///
+/// [AuroraScaffold] brings one by itself on a narrow window. Use this where an
+/// app lays out its own frame.
+///
+/// ```dart
+/// AuroraNavigationBar(
+///   destinations: const [
+///     AuroraDestination(icon: AuroraIcon(AuroraIcons.home), label: 'Today'),
+///     AuroraDestination(icon: AuroraIcon(AuroraIcons.check), label: 'Tasks'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (next) => setState(() => place = next),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class AuroraNavigationBar extends StatelessWidget {
+  /// A bar of [destinations] with the one at [selectedIndex] open.
+  const AuroraNavigationBar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.style,
+  });
+
+  /// The places, three to five of them.
+  final List<AuroraDestination> destinations;
+
+  /// The open one.
+  final int selectedIndex;
+
+  /// Called with the place that is pressed; null turns the bar off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Its look over [AuroraThemeData.navigationStyle].
+  final AuroraStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, AuroraTheme.of(context).navigationStyle];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: _barPiece(
+        context,
+        layers,
+        _places(
+          layers,
+          destinations,
+          selectedIndex,
+          onDestinationSelected,
+          wide: false,
+        ),
+        selectedIndex,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// An app's places under each other, for the side of a tablet or a desktop
+/// window; the open one is lit from below.
+///
+/// [AuroraScaffold] brings one by itself on a wider window. Use this where an
+/// app lays out its own frame, or in an [AuroraSideSheet].
+///
+/// {@category Navigation}
+class AuroraNavigationRail extends StatelessWidget {
+  /// A rail of [destinations] with the one at [selectedIndex] open.
+  const AuroraNavigationRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.extended = false,
+    this.header,
+    this.footer,
+    this.style,
+  });
+
+  /// The places.
+  final List<AuroraDestination> destinations;
+
+  /// The open one.
+  final int selectedIndex;
+
+  /// Called with the place that is pressed; null turns the rail off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Whether the names stand beside the icons, as in a sidebar, rather than
+  /// under them.
+  final bool extended;
+
+  /// What stands over the places.
+  final Widget? header;
+
+  /// What stands at the rail's foot.
+  final Widget? footer;
+
+  /// Its look over [AuroraThemeData.navigationStyle].
+  final AuroraStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, AuroraTheme.of(context).navigationStyle];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: SizedBox(
+        width: extended ? null : 68,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header case final top?) ...[top, const SizedBox(height: 18)],
+            Expanded(
+              child: SingleChildScrollView(
+                child: _railPlaces(
+                  context,
+                  layers,
+                  _places(
+                    layers,
+                    destinations,
+                    selectedIndex,
+                    onDestinationSelected,
+                    wide: extended,
+                  ),
+                  selectedIndex,
+                  wide: extended,
+                ),
+              ),
+            ),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(FlagProperty('extended', value: extended, ifTrue: 'extended'))
       ..add(
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );

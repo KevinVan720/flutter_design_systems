@@ -1,0 +1,146 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'choices.dart';
+import 'field.dart';
+
+/// Checkboxes under one name, with a line of help or what is wrong under them.
+///
+/// With a [selectAllLabel] a checkbox over them turns all on or off; a dash
+/// says that some are.
+///
+/// ```dart
+/// AuroraCheckboxGroup<String>(
+///   legendText: 'Send me',
+///   options: const ['Comments', 'Reminders'],
+///   labelOf: (option) => option,
+///   value: chosen,
+///   onChanged: (next) => setState(() => chosen = next),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class AuroraCheckboxGroup<T> extends StatelessWidget {
+  /// A checkbox for each of [options].
+  const AuroraCheckboxGroup({
+    super.key,
+    required this.options,
+    required this.labelOf,
+    required this.value,
+    required this.onChanged,
+    this.isEnabled,
+    this.direction = Axis.vertical,
+    this.legendText,
+    this.helperText,
+    this.errorText,
+    this.required = false,
+    this.selectAllLabel,
+    this.style,
+  });
+
+  /// The choices.
+  final List<T> options;
+
+  /// The words of a choice.
+  final String Function(T value) labelOf;
+
+  /// What is on.
+  final Set<T> value;
+
+  /// Called with what is on after a press; null turns the group off.
+  final ValueChanged<Set<T>>? onChanged;
+
+  /// Whether a choice can be used; all can when null.
+  final bool Function(T value)? isEnabled;
+
+  /// Under each other, or in lines.
+  final Axis direction;
+
+  /// The group's name.
+  final String? legendText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// Whether at least one has to be on.
+  final bool required;
+
+  /// The words of a checkbox over the others that turns all on or off.
+  final String? selectAllLabel;
+
+  /// Its checkboxes' look over [AuroraThemeData.checkboxStyle].
+  final AuroraStyle? style;
+
+  @override
+  Widget build(BuildContext context) => auroraField(
+    layers: [style, AuroraTheme.of(context).checkboxStyle],
+    labelText: legendText,
+    helperText: helperText,
+    errorText: errorText,
+    required: required,
+    enabled: onChanged != null,
+    mergeSemantics: false,
+    child: RawCheckboxGroup<T>(
+      options: options,
+      value: value,
+      onChanged: onChanged,
+      isEnabled: isEnabled,
+      semanticLabel: legendText == null ? selectAllLabel : null,
+      builder: (context, group) {
+        final boxes = RawChipGroup(
+          direction: direction,
+          spacing: direction == Axis.vertical ? 12 : 22,
+          children: [
+            for (final item in group.items)
+              AuroraCheckbox(
+                value: item.checked,
+                onChanged: item.onChanged,
+                isError: group.isError,
+                label: Text(labelOf(item.value)),
+                style: style,
+              ),
+          ],
+        );
+        final all = selectAllLabel;
+        if (all == null) return boxes;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            AuroraCheckbox(
+              value: group.allChecked,
+              tristate: true,
+              onChanged: group.onAllChanged,
+              isError: group.isError,
+              label: Text(all),
+              style: style,
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 33),
+              child: boxes,
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<T>('value', value))
+      ..add(StringProperty('legendText', legendText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
+      );
+  }
+}
