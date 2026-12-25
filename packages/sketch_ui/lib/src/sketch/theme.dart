@@ -42,14 +42,14 @@ typedef SketchDensity = RawDensity;
 /// In light mode: warm paper, a graphite pencil for every line, one accent colour (the
 /// accent) for the main action, the focus scribble and what is chosen. In
 /// dark mode: soft dark paper under a lamp, pale pencil lines, a light accent.
-/// Night is designed, not inverted: its paper is warm grey, never black,
+/// Dark mode is designed, not inverted: its paper is warm grey, never black,
 /// and its accents are re-mixed to read on it.
 ///
 /// [SketchColors.light] and [SketchColors.dark] are Sketch's own colours (a
 /// blue one); an app's own palette starts from either with [copyWith].
 ///
 /// ```dart
-/// final night = SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E));
+/// final dark = SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E));
 /// ```
 ///
 /// {@category Theme}
@@ -2064,7 +2064,7 @@ class _InheritedSketchTheme extends InheritedTheme
 /// shows text on a paper of their own grey.
 ///
 /// ```dart
-/// AnimatedSketchTheme(data: night ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
+/// AnimatedSketchTheme(data: dark ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
 /// ```
 ///
 /// {@category Theme}
@@ -2106,7 +2106,7 @@ class _AnimatedSketchThemeState extends State<AnimatedSketchTheme>
     _from = SketchThemeData.lerp(_from, _to, _t.value);
     final turns = widget.data.colors.brightness != _from.colors.brightness;
     _to = widget.data;
-    // Day to night turns on one frame: a lerp of the paper and the ink
+    // Light to dark turns on one frame: a lerp of the paper and the ink
     // passes through frames where the words are the paper's own grey.
     if (turns || rawReduceMotionOf(context)) {
       _t

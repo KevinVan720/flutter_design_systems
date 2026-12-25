@@ -3,7 +3,7 @@
 // style sets everything but the colours (the paper, the pen, the hatching,
 // how the hand wobbles and bows, the corners, a raised part's shadow, the
 // hands and the parts' sizes) on whatever colours it is given, and its
-// palette gives its own colours by day and by night, so a style can be worn
+// palette gives its own colours in light and dark mode, so a style can be worn
 // in any palette. Each keeps Sketch's laws: a hand-drawn line round a
 // regular, symmetric shape, paper and ink surfaces, handwritten labels apart
 // from the words to read, focus inside the part and the 40 dp touch floor.
@@ -36,7 +36,7 @@ class SketchPreset {
   /// the hand, corners, shadow, hands and sizes.
   final SketchThemeData Function(SketchColors colors) style;
 
-  /// Its own colours by day or by night.
+  /// Its own colours in light or dark mode.
   final SketchColors Function(Brightness brightness) palette;
 
   /// The preset whole: its [style] in its [palette].
@@ -317,9 +317,9 @@ SketchThemeData blueprintStyle(SketchColors colors) => SketchThemeData(
   ),
 );
 
-/// Blueprint's colours, part of what it is: white chalk on blueprint blue by
-/// night, blue lines on a whiteprint by day, a yellow pencil for the accent
-/// by night.
+/// Blueprint's colours, part of what it is: white chalk on blueprint blue in
+/// dark mode, blue lines on a whiteprint in light mode, a yellow pencil for the
+/// accent in dark mode.
 SketchColors blueprintPalette(Brightness brightness) {
   final night = brightness == Brightness.dark;
   return SketchColors.from(

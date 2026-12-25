@@ -11,7 +11,7 @@ import 'kit_gallery/demos/feedback.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/app.dart';
 
-/// One page of the gallery: its title and the screen it shows, by day or by night.
+/// One page of the gallery: its title and the screen it shows, in light or dark mode.
 typedef GalleryPage = ({
   String id,
   String title,

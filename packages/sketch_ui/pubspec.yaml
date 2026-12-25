@@ -13,13 +13,13 @@ topics:
   - theme
   - hand-drawn
 screenshots:
-  - description: "Sketch on a 1024 × 768 desktop by day: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
+  - description: "Sketch on a 1024 × 768 desktop in light mode: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
     path: screenshots/desktop_light.webp
-  - description: "Sketch on a 375 × 812 phone by day: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
+  - description: "Sketch on a 375 × 812 phone in light mode: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
     path: screenshots/phone_light.webp
-  - description: "Sketch on a 1024 × 768 desktop by night: the same list and open book drawn in light pencil on dark paper."
+  - description: "Sketch on a 1024 × 768 desktop in dark mode: the same list and open book drawn in light pencil on dark paper."
     path: screenshots/desktop_dark.webp
-  - description: "Sketch on a 375 × 812 phone by night: the pencil-drawn book list and its row of places on dark paper."
+  - description: "Sketch on a 375 × 812 phone in dark mode: the pencil-drawn book list and its row of places on dark paper."
     path: screenshots/phone_dark.webp
 
 environment:
