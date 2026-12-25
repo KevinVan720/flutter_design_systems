@@ -1,3 +1,8 @@
+## 5.1.4
+
+- An extended `HologramNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
+  text it grew to 372: on a phone 360 wide it covered the page, and at 320 it ran off the screen.
+
 ## 5.1.3
 
 - `HologramListRow.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a
