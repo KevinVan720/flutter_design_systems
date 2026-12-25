@@ -67,6 +67,8 @@ class TermArrivingText extends StatelessWidget {
       motion: style?.motion ?? termTypingOf(context),
       oneByOne: true,
       painter: _Typing(
+        // One cursor in a text of many paragraphs: in the one being written.
+        cursor: !done,
         cell: grid.cellWidth,
         color: theme.cursorColor,
         shape: theme.cursor.shape,
@@ -89,12 +91,14 @@ class TermArrivingText extends StatelessWidget {
 @immutable
 class _Typing extends RawArrivalPainter {
   const _Typing({
+    required this.cursor,
     required this.cell,
     required this.color,
     required this.shape,
     required this.stroke,
   });
 
+  final bool cursor;
   final double cell;
   final Color color;
   final TermCursorShape shape;
@@ -122,24 +126,27 @@ class _Typing extends RawArrivalPainter {
   void paintEnd(Canvas canvas, Rect after, TextDirection textDirection) =>
       _cursor(canvas, after.left, after, textDirection == TextDirection.ltr);
 
-  void _cursor(Canvas canvas, double x, Rect line, bool ltr) =>
-      termPaintCursorShape(
-        canvas,
-        Rect.fromLTWH(ltr ? x : x - cell, line.top, cell, line.height),
-        shape,
-        Paint()..color = color,
-        width: stroke,
-        rtl: !ltr,
-      );
+  void _cursor(Canvas canvas, double x, Rect line, bool ltr) {
+    if (!cursor) return;
+    termPaintCursorShape(
+      canvas,
+      Rect.fromLTWH(ltr ? x : x - cell, line.top, cell, line.height),
+      shape,
+      Paint()..color = color,
+      width: stroke,
+      rtl: !ltr,
+    );
+  }
 
   @override
   bool operator ==(Object other) =>
       other is _Typing &&
+      other.cursor == cursor &&
       other.cell == cell &&
       other.color == color &&
       other.shape == shape &&
       other.stroke == stroke;
 
   @override
-  int get hashCode => Object.hash(cell, color, shape, stroke);
+  int get hashCode => Object.hash(cursor, cell, color, shape, stroke);
 }

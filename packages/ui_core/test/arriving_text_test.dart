@@ -30,6 +30,27 @@ class _Painter extends RawArrivalPainter {
   }
 }
 
+// A widget in the text that counts its paints.
+class _Dot extends LeafRenderObjectWidget {
+  const _Dot();
+
+  static int painted = 0;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderDot();
+}
+
+class _RenderDot extends RenderBox {
+  @override
+  bool get sizedByParent => true;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void paint(PaintingContext context, Offset offset) => _Dot.painted++;
+}
+
 void main() {
   final seen = <(Rect, double)>[];
   setUp(seen.clear);
@@ -38,6 +59,7 @@ void main() {
     String text, {
     bool done = false,
     bool still = false,
+    bool oneByOne = false,
     InlineSpan? span,
   }) => _host(
     still: still,
@@ -47,6 +69,7 @@ void main() {
         span ?? TextSpan(text: text),
         done: done,
         painter: _Painter(seen),
+        oneByOne: oneByOne,
         motion: const RawMotion.timed(
           duration: Duration(milliseconds: 200),
           curve: Curves.linear,
@@ -204,5 +227,61 @@ void main() {
     expect(pressed, [1, 2]);
     await tester.tapAt(at + const Offset(33, 5));
     expect(pressed, [1, 2, 1]);
+  });
+
+  testWidgets('one by one, a line fills before the next begins', (
+    tester,
+  ) async {
+    // Ten letters to a line, and more words at once than there are groups.
+    final words = [for (var i = 0; i < 40; i++) 'a${i % 10}b '].join();
+    await tester.pumpWidget(text('one ', oneByOne: true));
+    await tester.pumpWidget(text('one $words', oneByOne: true));
+    var lines = 0;
+    for (var i = 0; i < 40 && tester.hasRunningAnimations; i++) {
+      await tester.pump(const Duration(milliseconds: 8));
+      expect(
+        seen.where((s) => s.$2 > 0 && s.$2 < 1).length,
+        lessThanOrEqualTo(1),
+        reason: 'one line at a time',
+      );
+      lines += seen.length;
+      seen.clear();
+    }
+    expect(lines, greaterThan(10));
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('one by one, a widget comes when its place is reached', (
+    tester,
+  ) async {
+    InlineSpan span(bool more) => TextSpan(
+      children: [
+        const TextSpan(text: 'one '),
+        if (more) ...const [
+          TextSpan(text: 'two'),
+          WidgetSpan(child: SizedBox(width: 20, height: 10, child: _Dot())),
+          TextSpan(text: ' '),
+        ],
+      ],
+    );
+    await tester.pumpWidget(text('', oneByOne: true, span: span(false)));
+    await tester.pumpWidget(text('', oneByOne: true, span: span(true)));
+    final box = tester.renderObject<RenderBox>(find.byType(SizedBox).last);
+    final at = box.localToGlobal(Offset.zero).dx;
+    _Dot.painted = 0;
+    var before = 0;
+    for (var i = 0; i < 40 && tester.hasRunningAnimations; i++) {
+      seen.clear();
+      final was = _Dot.painted;
+      await tester.pump(const Duration(milliseconds: 8));
+      final came = seen.where((s) => s.$1.left < at && s.$2 > 0 && s.$2 < 1);
+      if (came.isNotEmpty) {
+        expect(_Dot.painted, was, reason: 'the word before it first');
+        before++;
+      }
+    }
+    expect(before, greaterThan(0));
+    await tester.pumpAndSettle();
+    expect(_Dot.painted, greaterThan(0));
   });
 }

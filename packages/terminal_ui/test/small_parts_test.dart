@@ -141,4 +141,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(TermButton), findsNothing);
   });
+
+  testWidgets('one cursor in a text of two paragraphs', (tester) async {
+    Widget text(String one, String two) => _app(
+      SizedBox(
+        width: 300,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TermArrivingText(one, done: two.isNotEmpty, textStyle: _style),
+            if (two.isNotEmpty)
+              TermArrivingText(two, done: false, textStyle: _style),
+          ],
+        ),
+      ),
+    );
+    const first = 'The first train leaves at six and the next one follows ';
+    await tester.pumpWidget(text('The ', ''));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(text(first, 'Then '));
+    await tester.pump();
+    final cursor = TermTheme.of(
+      tester.element(find.byType(TermArrivingText).first),
+    ).cursorColor;
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        tester.renderObject(
+          find.descendant(
+            of: find.byType(TermArrivingText).first,
+            matching: find.byWidgetPredicate((w) => w is RichText),
+          ),
+        ),
+        isNot(paints..rect(color: cursor)),
+      );
+    }
+    expect(
+      tester.renderObject(
+        find.descendant(
+          of: find.byType(TermArrivingText).last,
+          matching: find.byWidgetPredicate((w) => w is RichText),
+        ),
+      ),
+      paints..rect(color: cursor),
+    );
+    await tester.pumpAndSettle();
+  });
 }

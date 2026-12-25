@@ -168,6 +168,9 @@ class _Arrivals extends ChangeNotifier {
   Duration now = Duration.zero;
   Curve curve = Curves.linear;
 
+  // Whether the lines a group of words stands on fill one after the other.
+  bool oneByOne = false;
+
   double presenceOf(_Words w) {
     if (now <= w.at) return 0;
     final gone = (now - w.at).inMicroseconds / w.length.inMicroseconds;
@@ -233,7 +236,9 @@ class _RawArrivingTextState extends State<RawArrivingText>
       _arrivals.now = Duration.zero;
       _ticker.start();
     }
-    _arrivals.curve = RawMotion.curveOf(widget.motion, mode: mode);
+    _arrivals
+      ..curve = RawMotion.curveOf(widget.motion, mode: mode)
+      ..oneByOne = widget.oneByOne;
     final now = _arrivals.now;
     // Those already on their way go on; the ones that wait are spread anew
     // with the new.
@@ -538,6 +543,42 @@ class _RenderArriving extends RenderParagraph {
     boxHeightStyle: ui.BoxHeightStyle.max,
   );
 
+  // The places [w]'s words stand in, in the order they are read, each with how
+  // far it is there: a place for every line and for every widget among them.
+  List<({Rect rect, TextDirection direction, double presence})> _placesOf(
+    _Words w,
+  ) {
+    final presence = arrivals.presenceOf(w);
+    final boxes = [..._boxesOf(w.start, w.end)];
+    if (!arrivals.oneByOne || boxes.length < 2) {
+      return [
+        for (final b in boxes)
+          (rect: b.toRect(), direction: b.direction, presence: presence),
+      ];
+    }
+    final ltr = textDirection == TextDirection.ltr;
+    boxes.sort((a, b) {
+      // On another line, else further along the same.
+      if (a.bottom <= b.top + .5) return -1;
+      if (b.bottom <= a.top + .5) return 1;
+      return ltr ? a.left.compareTo(b.left) : b.right.compareTo(a.right);
+    });
+    var left = presence * boxes.fold(0.0, (sum, b) => sum + (b.right - b.left));
+    return [
+      for (final b in boxes)
+        (
+          rect: b.toRect(),
+          direction: b.direction,
+          presence: () {
+            final width = b.right - b.left;
+            final there = width <= 0 ? 1.0 : (left / width).clamp(0.0, 1.0);
+            left -= width;
+            return there;
+          }(),
+        ),
+    ];
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final words = arrivals.words;
@@ -550,20 +591,13 @@ class _RenderArriving extends RenderParagraph {
     final letters = _LettersContext(canvas, _noLayer.layer!, offset & size);
     final coming = [
       for (final w in words)
-        (
-          end: w.end,
-          presence: arrivals.presenceOf(w),
-          boxes: [
-            for (final box in _boxesOf(w.start, w.end))
-              (rect: box.toRect().shift(offset), direction: box.direction),
-          ],
-        ),
+        (end: w.end, presence: arrivals.presenceOf(w), places: _placesOf(w)),
     ];
     // What has arrived, without the words on their way.
     canvas.save();
     for (final w in coming) {
-      for (final box in w.boxes) {
-        canvas.clipRect(box.rect, clipOp: ui.ClipOp.difference);
+      for (final place in w.places) {
+        canvas.clipRect(place.rect.shift(offset), clipOp: ui.ClipOp.difference);
       }
     }
     super.paint(letters, offset);
@@ -574,21 +608,30 @@ class _RenderArriving extends RenderParagraph {
       if (w.presence <= 0) continue;
       there = w.end;
       moving = moving || w.presence < 1;
-      for (final box in w.boxes) {
+      for (final place in w.places) {
+        if (place.presence <= 0) continue;
+        final box = place.rect.shift(offset);
+        void letter() {
+          canvas
+            ..save()
+            ..clipRect(box);
+          super.paint(letters, offset);
+          canvas.restore();
+        }
+
+        // There, while the next line fills.
+        if (place.presence >= 1 && w.presence < 1) {
+          letter();
+          continue;
+        }
         canvas.save();
         _painter.paintArrival(
           canvas,
           RawArrival(
-            box: box.rect,
-            presence: w.presence,
-            textDirection: box.direction,
-            paint: () {
-              canvas
-                ..save()
-                ..clipRect(box.rect);
-              super.paint(letters, offset);
-              canvas.restore();
-            },
+            box: box,
+            presence: place.presence,
+            textDirection: place.direction,
+            paint: letter,
           ),
         );
         canvas.restore();
@@ -616,7 +659,18 @@ class _RenderArriving extends RenderParagraph {
     );
   }
 
-  // The widgets in the text, each once the words round it are half there.
+  bool _isThere(_Words words, Rect widget) {
+    if (!arrivals.oneByOne) return arrivals.presenceOf(words) >= .5;
+    for (final place in _placesOf(words)) {
+      if (place.rect.inflate(.5).contains(widget.center)) {
+        return place.presence >= 1;
+      }
+    }
+    return true;
+  }
+
+  // The widgets in the text, each once the words round it are half there; one
+  // by one, once its own place is filled.
   void _paintWidgets(PaintingContext context, Offset offset) {
     final plain = _plain;
     var at = -1;
@@ -628,7 +682,7 @@ class _RenderArriving extends RenderParagraph {
       final words = arrivals.words
           .where((w) => w.start <= at && at < w.end)
           .firstOrNull;
-      if (words == null || arrivals.presenceOf(words) >= .5) {
+      if (words == null || _isThere(words, place & child.size)) {
         context.paintChild(child, place + offset);
       }
       child = childAfter(child);
