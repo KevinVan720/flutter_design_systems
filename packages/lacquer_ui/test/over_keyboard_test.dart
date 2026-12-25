@@ -135,4 +135,20 @@ void main() {
       });
     }
   }
+
+  testWidgets('a finger on the list reaches the last command', (tester) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(320, 568)
+      ..viewInsets = const FakeViewPadding(bottom: 260);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_parts['the command palette']!.$2()));
+    await tester.tap(find.byKey(_open));
+    await tester.pumpAndSettle();
+    await tester.drag(find.text('Command 1'), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    final last = tester.getRect(find.text('Command 11'));
+    expect(last.bottom, lessThan(568 - 260));
+    expect(find.text('Command 11').hitTestable(), findsOneWidget);
+  });
 }
