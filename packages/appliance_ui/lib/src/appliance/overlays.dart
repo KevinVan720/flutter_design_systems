@@ -18,6 +18,7 @@ import 'finish.dart';
 import 'material.dart';
 import 'menus.dart';
 import 'shared/corners.dart';
+import 'shared/field_room.dart';
 import 'shared/glyphs.dart';
 import 'shared/slot.dart';
 import 'shared/window.dart';
@@ -93,7 +94,7 @@ class ApplianceDialog extends StatelessWidget {
         child: _Lid(
           fill: layered.backgroundColor,
           look: layered,
-          child: Padding(
+          child: RawScrollingBody(
             padding:
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.fromLTRB(
@@ -102,55 +103,58 @@ class ApplianceDialog extends StatelessWidget {
                   ApplianceSpacing.large,
                   ApplianceSpacing.regular + 4,
                 ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (icon case final glyph?) ...[
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        size: layered.iconSize ?? 24,
-                        color: layered.iconColor ?? c.text,
-                      ),
-                      child: glyph,
+            minChildHeight: applianceFieldRoom(context),
+            top: icon == null && title == null
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (icon case final glyph?) ...[
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: IconTheme.merge(
+                            data: IconThemeData(
+                              size: layered.iconSize ?? 24,
+                              color: layered.iconColor ?? c.text,
+                            ),
+                            child: glyph,
+                          ),
+                        ),
+                        if (title != null || content != null)
+                          const SizedBox(height: ApplianceSpacing.medium),
+                      ],
+                      if (title != null)
+                        Semantics(
+                          header: true,
+                          namesRoute: true,
+                          child: applianceSlot(
+                            title!,
+                            layered.text(
+                              theme.textTheme.title.copyWith(fontSize: 20),
+                            ),
+                            (words, style) => Text(words, style: style),
+                          ),
+                        ),
+                      if (title != null && content != null)
+                        const SizedBox(height: ApplianceSpacing.small),
+                    ],
+                  ),
+            bottom: actions.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: ApplianceSpacing.large),
+                    child: RawActionBar(
+                      spacing: ApplianceSpacing.small,
+                      overflowSpacing: ApplianceSpacing.small,
+                      // A phone spreads the keys over the dialog's width.
+                      expanded: narrow,
+                      children: actions,
                     ),
                   ),
-                  if (title != null || content != null)
-                    const SizedBox(height: ApplianceSpacing.medium),
-                ],
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    namesRoute: true,
-                    child: applianceSlot(
-                      title!,
-                      layered.text(
-                        theme.textTheme.title.copyWith(fontSize: 20),
-                      ),
-                      (words, style) => Text(words, style: style),
-                    ),
-                  ),
-                if (content != null) ...[
-                  if (title != null)
-                    const SizedBox(height: ApplianceSpacing.small),
-                  DefaultTextStyle.merge(
-                    style: theme.textTheme.body.copyWith(color: c.textMuted),
-                    child: content!,
-                  ),
-                ],
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: ApplianceSpacing.large),
-                  RawActionBar(
-                    spacing: ApplianceSpacing.small,
-                    overflowSpacing: ApplianceSpacing.small,
-                    // A phone spreads the keys over the dialog's width.
-                    expanded: narrow,
-                    children: actions,
-                  ),
-                ],
-              ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.textMuted),
+              child: content ?? const SizedBox.shrink(),
             ),
           ),
         ),
@@ -271,7 +275,7 @@ Future<T?> showApplianceDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => ApplianceTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -285,22 +289,6 @@ Future<T?> showApplianceDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -450,83 +438,85 @@ class ApplianceSheet extends StatelessWidget {
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Stack(
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    // Room for the grip.
-                    const SizedBox(height: ApplianceSpacing.small + 6),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        ApplianceSpacing.large,
-                        ApplianceSpacing.small,
-                        ApplianceSpacing.regular,
-                        0,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: title == null
-                                ? const SizedBox()
-                                : Semantics(
-                                    header: true,
-                                    child: applianceSlot(
-                                      title!,
-                                      layered.text(
-                                        theme.textTheme.title.copyWith(
-                                          fontSize: 20,
+                RawScrollingBody(
+                  controller: _SheetScroll.of(context),
+                  minChildHeight: applianceFieldRoom(context),
+                  top: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Room for the grip.
+                      const SizedBox(height: ApplianceSpacing.small + 6),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          ApplianceSpacing.large,
+                          ApplianceSpacing.small,
+                          ApplianceSpacing.regular,
+                          0,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: title == null
+                                  ? const SizedBox()
+                                  : Semantics(
+                                      header: true,
+                                      child: applianceSlot(
+                                        title!,
+                                        layered.text(
+                                          theme.textTheme.title.copyWith(
+                                            fontSize: 20,
+                                          ),
                                         ),
+                                        (words, style) =>
+                                            Text(words, style: style),
                                       ),
-                                      (words, style) =>
-                                          Text(words, style: style),
                                     ),
+                            ),
+                            if (onClose != null)
+                              ApplianceIconButton(
+                                icon: ApplianceTheme.of(context).glyphs
+                                    .build(context, RawGlyph.close),
+                                semanticLabel: words.closeButtonLabel,
+                                onPressed: onClose,
+                                style: const RawStyle(
+                                  minimumSize: WidgetStatePropertyAll(
+                                    Size.square(40),
                                   ),
-                          ),
-                          if (onClose != null)
-                            ApplianceIconButton(
-                              icon: ApplianceTheme.of(context).glyphs
-                                  .build(context, RawGlyph.close),
-                              semanticLabel: words.closeButtonLabel,
-                              onPressed: onClose,
-                              style: const RawStyle(
-                                minimumSize: WidgetStatePropertyAll(
-                                  Size.square(40),
                                 ),
                               ),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
-                    ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        controller: _SheetScroll.of(context),
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.fromLTRB(
-                              ApplianceSpacing.large,
-                              ApplianceSpacing.regular,
-                              ApplianceSpacing.large,
-                              ApplianceSpacing.large,
-                            ),
-                        child: child,
-                      ),
-                    ),
-                    if (footer.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
+                    ],
+                  ),
+                  bottom: footer.isNotEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            ApplianceSpacing.large,
+                            0,
+                            ApplianceSpacing.large,
+                            ApplianceSpacing.large,
+                          ),
+                          child: RawActionBar(
+                            spacing: ApplianceSpacing.small,
+                            overflowSpacing: ApplianceSpacing.small,
+                            expanded: true,
+                            children: footer,
+                          ),
+                        )
+                      : null,
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.fromLTRB(
                           ApplianceSpacing.large,
-                          0,
+                          ApplianceSpacing.regular,
                           ApplianceSpacing.large,
                           ApplianceSpacing.large,
                         ),
-                        child: RawActionBar(
-                          spacing: ApplianceSpacing.small,
-                          overflowSpacing: ApplianceSpacing.small,
-                          expanded: true,
-                          children: footer,
-                        ),
-                      ),
-                  ],
+                    child: child,
+                  ),
                 ),
                 // The grip: a short moulded slot, ui_core's handle (a press
                 // or Down closes the sheet; it has one size). Its target, the

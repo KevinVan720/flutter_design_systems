@@ -90,11 +90,10 @@ void main() {
           final last = find
               .descendant(of: plate, matching: find.text('30'))
               .first;
-          final scroll = find
-              .descendant(of: plate, matching: find.byType(Scrollable))
-              .first;
-          final position = tester.state<ScrollableState>(scroll).position;
-          expect(position.maxScrollExtent, greaterThan(0));
+          final scrolls = tester.stateList<ScrollableState>(
+            find.descendant(of: plate, matching: find.byType(Scrollable)),
+          );
+          expect(scrolls.any((s) => s.position.maxScrollExtent > 0), isTrue);
           await tester.sendEventToBinding(
             PointerScrollEvent(
               position: tester.getCenter(plate),

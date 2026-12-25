@@ -1028,15 +1028,7 @@ class ApplianceCommandPalette extends StatelessWidget {
       onSelected: onSelected,
       autofocus: autofocus,
       maxHeight: maxHeight,
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          const SizedBox(height: ApplianceSpacing.small),
-          results,
-        ],
-      ),
+      layoutBuilder: _paletteLayout,
       fieldBuilder: (context, field) => ListenableBuilder(
         listenable: field.focusNode,
         builder: (context, _) => _PaletteWell(field: field, hint: hintText),
@@ -1145,6 +1137,23 @@ class _PaletteWell extends StatelessWidget {
   }
 }
 
+// The well over the list.
+Widget _paletteLayout(BuildContext context, Widget field, Widget results) =>
+    RawScrollingBody(
+      // A row at least; with less, the field scrolls away with the list.
+      minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+      childMayScroll: true,
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: ApplianceSpacing.small),
+        ],
+      ),
+      child: results,
+    );
+
 /// Opens a command palette on a plate over the page, the page dimmed
 /// behind it; Escape or a press outside closes it. A command chosen runs
 /// after it closed. [hint] is what the well says while empty; null reads
@@ -1194,15 +1203,7 @@ Future<void> showApplianceCommandPalette({
           ),
         );
       },
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          const SizedBox(height: ApplianceSpacing.small),
-          results,
-        ],
-      ),
+      layoutBuilder: _paletteLayout,
     ),
     surfaceBuilder: (context, palette) => ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
