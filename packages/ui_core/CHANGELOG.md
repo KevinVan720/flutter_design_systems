@@ -18,6 +18,8 @@
   behind the keyboard.
 - A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
   It was given more, and part of it was behind the keyboard.
+- A side sheet (`RawSideSheetRoute`) stands on the on-screen keyboard while it is up, or on the shell's bar if that is
+  higher, and its panel hears of no keyboard, as a bottom sheet's. Its lower part was behind the keyboard.
 
 ## 3.11.0
 
