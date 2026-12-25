@@ -1683,7 +1683,13 @@ class NeumorphicScaffold extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 272),
-                  child: FocusTraversalGroup(child: page),
+                  child: FocusTraversalGroup(
+                    policy: ReadingOrderTraversalPolicy(
+                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                          ?.requestFocusCallback,
+                    ),
+                    child: page,
+                  ),
                 ),
                 // Second in the tree, so its shadow falls over the page's wall.
                 PositionedDirectional(
@@ -1692,6 +1698,10 @@ class NeumorphicScaffold extends StatelessWidget {
                   bottom: 0,
                   width: 272,
                   child: FocusTraversalGroup(
+                    policy: ReadingOrderTraversalPolicy(
+                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                          ?.requestFocusCallback,
+                    ),
                     child: _Rail(
                       head: switch (chrome.brand) {
                         NeumorphicBrand(:final name?, :final mark) =>

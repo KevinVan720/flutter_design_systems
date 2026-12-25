@@ -13,6 +13,9 @@
   builds no more rows than a screen holds, and scrolls to its last row, with the on-screen keyboard down and up.
 - `DesignPaletteFieldCheck`: whether the field of an open command palette stays where it is while the reader types each
   of `queries` in it, and clears it: `in a popup "Commands": the text field moves 52 px down as "zzzz" is typed`.
+- `DesignFocusInViewCheck`: whether Tab, and Shift and Tab, bring the control they go to into view on a page that has
+  been scrolled away from the focus, through the design system's own parts too, and leave the page where it is when the
+  control was in sight: `Tab to a button "Row 3" leaves it out of view (0 of its 40 px show)`.
 
 ## 2.4.0
 

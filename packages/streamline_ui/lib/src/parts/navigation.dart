@@ -237,6 +237,10 @@ class StreamlineScaffold extends StatelessWidget {
     // Tab goes through the places' side and then the page, however the two
     // stand beside each other.
     navigationBuilder: (context, details) => FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: switch (details.mode) {
         RawNavigationMode.bar => _BottomBar(
           places: details.destinations,
@@ -258,7 +262,13 @@ class StreamlineScaffold extends StatelessWidget {
         ),
       },
     ),
-    body: FocusTraversalGroup(child: body),
+    body: FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: body,
+    ),
   );
 }
 

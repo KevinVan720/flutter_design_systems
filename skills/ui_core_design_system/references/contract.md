@@ -724,6 +724,7 @@ what it already announces, and which keys it takes.
 | Split button | `RawSplitButton` |
 | Toolbar | `RawToolbar`; `RawToolbarOverflow` folds what does not fit into a More control |
 | A grid of choices, a row of toggles | `RawRovingFocusGroup`, `RawRovingFocusItem` |
+| Tab to a control scrolled out of sight | `rawFocusInView`, in the app's one `FocusTraversalGroup` under its `builder`; a part's own group hands on `FocusTraversalGroup.maybeOf(context)?.requestFocusCallback` |
 | Password, one-time code, number field | `RawPasswordReveal`, `RawOtpField`, `RawNumberField` |
 | Input group (add-ons) | `RawInputGroup` |
 | Select, popover, hover card | `RawPopover` |

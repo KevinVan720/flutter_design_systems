@@ -1413,7 +1413,10 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
           ? SemanticsValidationResult.invalid
           : SemanticsValidationResult.none,
       child: FocusTraversalGroup(
-        policy: OrderedTraversalPolicy(),
+        policy: OrderedTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: MouseRegion(
           // The text cursor over the whole field while it takes input, as
           // over Material's date field (a text field); off, it defers.

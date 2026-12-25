@@ -227,6 +227,15 @@ Future<void> _paletteFieldCheck(WidgetTester tester) async {
   );
 }
 
+/// [DesignFocusInViewCheck]'s example: it presses Tab, so
+/// focus_in_view_check_test.dart runs it in its shape.
+Future<void> _focusInViewCheck(WidgetTester tester) async {
+  expect(
+    await tester.runDesignCheck(const DesignFocusInViewCheck()),
+    hasNoDesignProblems,
+  );
+}
+
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
 /// runs it in its shape.
 Future<void> _fieldNodesCheck(WidgetTester tester) async {
@@ -475,6 +484,7 @@ void main() {
     expect(_keyboardCheck, isNotNull);
     expect(_listContentCheck, isNotNull);
     expect(_paletteFieldCheck, isNotNull);
+    expect(_focusInViewCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_testerChecks, isNotNull);

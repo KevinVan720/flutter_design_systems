@@ -164,6 +164,10 @@ class ExpressiveNavigationBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
     // Its destinations are one stop in the keyboard's reading order, as a
     // rail's are.
     child: MediaQuery.withClampedTextScaling(
@@ -616,6 +620,10 @@ class ExpressiveNavigationRail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
     // Group the destinations so Tab traverses the rail before entering the
     // page.
     child: MediaQuery.withClampedTextScaling(

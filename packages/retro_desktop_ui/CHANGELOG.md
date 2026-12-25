@@ -5,6 +5,9 @@
 - On a phone on its side a popover opened low on the page keeps clear of the on-screen keyboard. Part of it was behind
   it. Asks for ui_core ^3.12.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.5.2
 

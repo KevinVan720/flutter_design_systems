@@ -89,6 +89,10 @@ class FrostedNavigationRail extends StatelessWidget {
           child: SafeArea(
             right: false,
             child: FocusTraversalGroup(
+              policy: ReadingOrderTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
               // The trailing part stands at the foot while the places fit;
               // a rail shorter than its places scrolls them.
               child: CustomScrollView(

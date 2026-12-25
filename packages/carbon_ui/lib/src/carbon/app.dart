@@ -249,6 +249,11 @@ class CarbonApp extends StatefulWidget {
 }
 
 class _CarbonAppState extends State<CarbonApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -279,9 +284,12 @@ class _CarbonAppState extends State<CarbonApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
-      child: builder == null
-          ? app
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? app
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

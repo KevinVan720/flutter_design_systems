@@ -429,6 +429,11 @@ class KeycapApp extends StatefulWidget {
 }
 
 class _KeycapAppState extends State<KeycapApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -465,7 +470,7 @@ class _KeycapAppState extends State<KeycapApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

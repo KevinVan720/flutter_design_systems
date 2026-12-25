@@ -432,6 +432,11 @@ class GlossApp extends StatefulWidget {
 }
 
 class _GlossAppState extends State<GlossApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -467,7 +472,7 @@ class _GlossAppState extends State<GlossApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

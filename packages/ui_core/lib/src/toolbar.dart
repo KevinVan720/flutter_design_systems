@@ -306,7 +306,11 @@ class _ToolbarMove extends Action<RawRovingFocusIntent> {
 // the focus is in it (Tab leaves from there), else the entry. A group nested
 // in it (a roving group's) stays only when it holds the stop.
 class _ToolbarPolicy extends ReadingOrderTraversalPolicy {
-  _ToolbarPolicy(this._toolbar);
+  _ToolbarPolicy(this._toolbar)
+    : super(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(_toolbar.context)
+            ?.requestFocusCallback,
+      );
 
   final _RawToolbarState _toolbar;
 

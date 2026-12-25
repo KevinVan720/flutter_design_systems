@@ -154,6 +154,10 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
     // Its parts are one after the other for the keyboard, whatever stands
     // beside it.
     return FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: RawColorPicker(
         controller: _controller,
         showAlpha: widget.showAlpha,

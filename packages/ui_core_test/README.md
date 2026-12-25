@@ -176,6 +176,9 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   builds every row at once, or whose last row can't be scrolled to, with the on-screen keyboard down and up.
 - `DesignPaletteFieldCheck` types each of `queries` in an open command palette, and names a field that moves as its list
   gets shorter.
+- `DesignFocusInViewCheck` goes through a page with Tab, and back with Shift and Tab, scrolling it away from the focus
+  before each press, and names a control that stays out of view, and a page that scrolls though the control was in
+  sight.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much

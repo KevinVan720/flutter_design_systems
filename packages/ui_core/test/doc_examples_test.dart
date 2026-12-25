@@ -1239,6 +1239,10 @@ final Map<String, DocExample> _examples = {
       child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
     ),
   ),
+  'rawFocusInView': (context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
+    child: const SizedBox(),
+  ),
   'RawScrollingBody': (context) => RawScrollingBody(
     padding: const EdgeInsets.all(24),
     // A field with its label, growing with the text.
