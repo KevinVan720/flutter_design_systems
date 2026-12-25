@@ -240,6 +240,7 @@ extension _Today on _WorkspaceState {
           AuroraListTile(
             leading: const _Lead(child: AuroraIcon(AuroraIcons.forward)),
             title: Text(w.viewTasks),
+            trailing: Text(w.number(c.openTasks.length)),
             onTap: () => go(Place.tasks),
           ),
         ],
@@ -265,7 +266,18 @@ extension _Today on _WorkspaceState {
                 )
               : null,
         ),
-        subtitle: Text(c.projectName(task.project)),
+        subtitle: Text.rich(
+          TextSpan(
+            text: c.projectName(task.project),
+            children: [
+              if (c.data.timer?.taskId == task.id)
+                TextSpan(
+                  text: '${w.dot}${w.runningTimer}',
+                  style: TextStyle(color: theme.colors.ink),
+                ),
+            ],
+          ),
+        ),
         trailing: Text(w.duration(task.estimate)),
         onTap: () => c.changeTasks([task.id], done: !task.done),
       ),

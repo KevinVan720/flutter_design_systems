@@ -120,11 +120,12 @@ class _EditorState extends State<_Editor> {
           const AuroraDivider(),
           Padding(
             padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
               children: [
                 AuroraButton.text(onPressed: close, child: Text(w.cancel)),
-                const SizedBox(width: 8),
                 AuroraButton.primary(
                   onPressed: d.dirty ? widget.studio.save : null,
                   child: Text(w.save),

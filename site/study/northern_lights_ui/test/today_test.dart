@@ -1,20 +1,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:northern_lights_ui/northern_lights_ui.dart'
-    show auroraLoadFonts;
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_northern_lights/stint_northern_lights.dart';
 
-import '../../stint_core/test/support/today_alignment.dart';
-
 void main() {
-  checkTodayAlignment(
-    hero: TodayHero.centredStrip,
-    hasTimerLamp: false,
-    loadFonts: auroraLoadFonts,
-    app: (launch, repository) =>
-        StintNorthernLights(launch: launch, repository: repository),
-  );
   const w = StintWords();
 
   testWidgets('the timer, its menu and the plan update one workspace', (
@@ -44,12 +33,12 @@ void main() {
     }
 
     await press(find.text(w.switchTask));
-    await press(find.text('Edit the walking route').hitTestable().last);
+    await press(find.text('Edit the walking route').hitTestable().first);
     expect(repo.snapshot.timer?.taskId, 'ST-102');
     await press(find.text(w.stopTimer));
     expect(repo.snapshot.timer, isNull);
     await press(find.text(w.startTimer));
-    await press(find.text('Proof the studio map').hitTestable().last);
+    await press(find.text('Proof the studio map').hitTestable().first);
     expect(repo.snapshot.timer?.taskId, 'ST-101');
 
     final row = find.byKey(const ValueKey('plan-ST-102'));

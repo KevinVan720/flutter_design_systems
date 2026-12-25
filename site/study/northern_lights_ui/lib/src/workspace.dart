@@ -242,11 +242,19 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = AuroraTheme.of(context).textTheme;
     final c = AuroraTheme.of(context).colors;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Column(
+    // Where large text has no room for both, the actions go under the title.
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: over == null
+            ? WrapCrossAlignment.center
+            : WrapCrossAlignment.end,
+        spacing: 8,
+        runSpacing: 12,
+        children: [
+          Column(
+            mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (over case final line?) ...[
@@ -271,9 +279,10 @@ class _Head extends StatelessWidget {
               ),
             ],
           ),
-        ),
-        for (final action in actions) ...[const SizedBox(width: 8), action],
-      ],
+          if (actions.isNotEmpty)
+            Wrap(spacing: 8, runSpacing: 8, children: actions),
+        ],
+      ),
     );
   }
 }
@@ -310,13 +319,14 @@ class _Section extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.symmetric(horizontal: rows ? 10 : 0),
-            child: Row(
+            // Large text takes a line each.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: 12,
               children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title, style: theme.textTheme.heading),
-                  ),
+                Semantics(
+                  header: true,
+                  child: Text(title, style: theme.textTheme.heading),
                 ),
                 if (aside case final words?)
                   Text(
