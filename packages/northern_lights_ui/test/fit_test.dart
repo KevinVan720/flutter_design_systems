@@ -700,11 +700,11 @@ void main() {
       AuroraApp(
         home: Center(
           child: SizedBox(
-            width: 340,
+            width: 380,
             child: AuroraSegmentedButton<int>(
               expanded: true,
               segments: const [
-                AuroraSegment(value: 0, label: '跟随系统设置'),
+                AuroraSegment(value: 0, label: 'Follow system'),
                 AuroraSegment(value: 1, label: '100%'),
                 AuroraSegment(value: 2, label: '150%'),
                 AuroraSegment(value: 3, label: '200%'),
@@ -716,10 +716,12 @@ void main() {
         ),
       ),
     );
+    // An equal share would break the long one in two.
     final one = tester.getSize(find.text('100%'));
-    final long = tester.getSize(find.text('跟随系统设置'));
-    expect(long.height, lessThan(one.height * 1.8));
-    expect(long.width, greaterThan(340 / 4));
+    final long = tester.getSize(find.text('Follow system'));
+    expect(long.width + 32, greaterThan(380 / 4));
+    expect(long.height, one.height);
     expect(tester.takeException(), isNull);
+    await tester.pumpWidget(const SizedBox());
   });
 }
