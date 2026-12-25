@@ -38,6 +38,9 @@ abstract final class _CodeMetrics {
 /// first line of its own line of code however that line wraps. Pass [onCopy] to
 /// learn that it was copied; `copyable: false` drops the action.
 ///
+/// [MinimalCodeBlock.lines] shows a change: the lines it adds and takes away
+/// stand on a faint tint behind their sign.
+///
 /// ```dart
 /// MinimalCodeBlock('curl -X POST https://api.example.com/v1/orders', label: 'bash')
 /// ```
@@ -53,10 +56,35 @@ class MinimalCodeBlock extends StatelessWidget {
     this.wrap = false,
     this.lineNumbers = false,
     this.style,
-  });
+  }) : _lines = null;
 
-  /// The code, as it prints.
+  /// A block showing [lines], each with its own number, colours and change: a
+  /// line that is new stands behind a `+` on the success tint, one taken away
+  /// behind a `−` on the destructive one. Copying puts the code as it stands
+  /// after the change on the clipboard; a screen reader hears "Added" and
+  /// "Removed" before their lines, in the reader's language.
+  ///
+  /// ```dart
+  /// MinimalCodeBlock.lines(const [RawCodeLine('a'), RawCodeLine('b', change: RawLineChange.added)])
+  /// ```
+  MinimalCodeBlock.lines(
+    List<RawCodeLine> lines, {
+    super.key,
+    this.label,
+    this.copyable = true,
+    this.onCopy,
+    this.copiedMessage,
+    this.wrap = false,
+    this.lineNumbers = false,
+    this.style,
+  }) : code = RawCodeLine.textOf(lines),
+       _lines = lines;
+
+  /// The code, as it prints; of [MinimalCodeBlock.lines], as it stands after
+  /// the change.
   final String code;
+
+  final List<RawCodeLine>? _lines;
 
   /// The caption band's text: the language, a file name.
   final String? label;
@@ -121,7 +149,7 @@ class MinimalCodeBlock extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
 
     Widget text = Text(code, style: style, softWrap: wrap);
-    if (lineNumbers) {
+    if (lineNumbers && _lines == null) {
       final numberStyle = style.c(t.textTertiary);
       // As wide as the longest number at this text scale.
       final painter = TextPainter(
@@ -195,7 +223,7 @@ class MinimalCodeBlock extends StatelessWidget {
       start: side,
       end: clearCorner ? 0 : sideEnd,
     ).resolve(Directionality.of(context));
-    final body = Padding(
+    final plain = Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         wrap ? side : 0,
         top,
@@ -217,6 +245,30 @@ class MinimalCodeBlock extends StatelessWidget {
               ),
       ),
     );
+    final body = switch (_lines) {
+      null => plain,
+      // A changed line's tint runs from edge to edge.
+      final lines => RawCodeBlock(
+        lines: lines,
+        textStyle: style,
+        numberStyle: TextStyle(color: t.textTertiary),
+        lineNumbers: lineNumbers,
+        wrap: wrap,
+        rowColor: (change) => change == RawLineChange.added
+            ? t.successSubtle
+            : t.destructiveSubtle,
+        signColor: (change) =>
+            change == RawLineChange.added ? t.successText : t.destructiveText,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          side,
+          top,
+          clearCorner ? MinimalSpacing.s40 : sideEnd,
+          bottom,
+        ).resolve(Directionality.of(context)),
+        builder: (context, details, code) =>
+            wrap ? code : MinimalEdgeFade(child: code),
+      ),
+    };
     // On the end keyline: its target grows toward the start and down.
     final copy = copyable
         ? MinimalTapAlignment(
@@ -319,6 +371,7 @@ class MinimalCodeBlock extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('code', code))
+      ..add(IntProperty('lines', _lines?.length, defaultValue: null))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(
         FlagProperty('copyable', value: copyable, ifFalse: 'copyable: false'),

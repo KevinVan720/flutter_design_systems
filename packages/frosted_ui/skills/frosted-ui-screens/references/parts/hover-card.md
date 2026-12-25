@@ -11,6 +11,7 @@ A hover card offers a quick look at a linked item. Put the full information at t
 - `double width = 300`: Maximum width of the card.
 - `RawPopoverPlacement placement`: Which side of `child` the card prefers, and how far off.
 - `String? semanticLabel`: What a screen reader calls the card.
+- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
 
 Used with it: [`FrostedLink`](link.md).
 

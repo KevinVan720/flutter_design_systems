@@ -1,0 +1,8 @@
+{
+  "order": 109,
+  "group": "Charts",
+  "title": "Counter",
+  "examples": {
+    "choose-tickets": "Choose tickets"
+  }
+}

@@ -7,6 +7,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -410,6 +411,55 @@ Future<void> _testerChecks(WidgetTester tester) async {
   );
 }
 
+/// The app the small parts' example hands over.
+class PlannerApp extends StatelessWidget {
+  /// An app showing [home].
+  const PlannerApp({
+    super.key,
+    required this.brightness,
+    required this.locale,
+    required this.home,
+  });
+
+  /// Light or dark.
+  final Brightness brightness;
+
+  /// Its language.
+  final Locale locale;
+
+  /// Its screen.
+  final Widget home;
+
+  @override
+  Widget build(BuildContext context) => home;
+}
+
+/// The mark the small parts' example hands over.
+class PlannerWorkMark extends StatelessWidget {
+  /// A mark for work in [state].
+  const PlannerWorkMark({super.key, required this.state, required this.size});
+
+  /// How the work stands.
+  final RawWorkState state;
+
+  /// Its width and height.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(dimension: size);
+}
+
+/// The small parts library's example.
+void _smallParts() {
+  testSmallParts(
+    SmallParts(
+      app: (child, {required brightness, required locale}) =>
+          PlannerApp(brightness: brightness, locale: locale, home: child),
+      workMark: (state, size) => PlannerWorkMark(state: state, size: size),
+    ),
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -439,6 +489,7 @@ void main() {
     expect(_keyboardCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
+    expect(_smallParts, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

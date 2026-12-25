@@ -56,6 +56,11 @@ flutter:
       fonts:
         - asset: assets/fonts/RobotoFlex.ttf
 
+    - family: RobotoMono
+      fonts:
+        - asset: assets/fonts/RobotoMono-Regular.ttf
+          weight: 400
+
     - family: Jost
       fonts:
         - asset: assets/fonts/Jost-400.ttf

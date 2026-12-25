@@ -248,4 +248,113 @@ void main() {
     );
     await tester.pumpAndSettle();
   });
+
+  // What a word can stand in: a button with room to spare, one as wide as the
+  // page, one that hugs it, the end of a row, and one it outgrows on the way.
+  final places = <String, Widget Function(Widget swap)>{
+    'a button with room to spare': (swap) => ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 96),
+      child: Center(widthFactor: 1, child: swap),
+    ),
+    'a button as wide as the page': (swap) =>
+        SizedBox(width: 300, child: Center(child: swap)),
+    'a button that hugs it': (swap) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(padding: const EdgeInsets.all(12), child: swap),
+    ),
+    'the end of a row': (swap) => Row(
+      children: [
+        const Expanded(child: SizedBox()),
+        swap,
+        const SizedBox(width: 8),
+      ],
+    ),
+    'a button it outgrows': (swap) => Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 50),
+        child: Center(widthFactor: 1, child: swap),
+      ),
+    ),
+  };
+  for (final MapEntry(key: place, value: around) in places.entries) {
+    for (final direction in TextDirection.values) {
+      for (final still in [false, true]) {
+        testWidgets('the old word stays where it is in $place, '
+            '${direction.name}${still ? ', Reduce Motion' : ''}', (
+          tester,
+        ) async {
+          Widget at(String value) => _host(
+            still: still,
+            direction: direction,
+            around(
+              RawSwap<String>(
+                value: value,
+                builder: (context, value) => Text(value),
+                transitionBuilder: (context, details, child) =>
+                    FadeTransition(opacity: details.presence, child: child),
+              ),
+            ),
+          );
+          for (final (old, next) in [('ab', 'abcdefgh'), ('abcdefgh', 'ab')]) {
+            await tester.pumpWidget(at(old));
+            await tester.pumpAndSettle();
+            final before = tester.getTopLeft(find.text(old)).dx;
+            await tester.pumpWidget(at(next));
+            var frames = 0;
+            while (find.text(old).evaluate().isNotEmpty) {
+              expect(tester.getTopLeft(find.text(old)).dx, closeTo(before, .5));
+              await tester.pump(const Duration(milliseconds: 16));
+              frames++;
+            }
+            expect(frames, greaterThan(4));
+            await tester.pumpAndSettle();
+            expect(
+              tester.getTopLeft(find.text(next)).dx,
+              tester.getTopLeft(find.byType(RawSwap<String>)).dx,
+            );
+          }
+        });
+      }
+    }
+  }
+
+  testWidgets('scrolling as it changes does not move the words', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget at(String value) => _host(
+      SizedBox(
+        width: 300,
+        height: 100,
+        child: SingleChildScrollView(
+          controller: scroll,
+          scrollDirection: Axis.horizontal,
+          child: SizedBox(
+            width: 900,
+            child: Center(
+              child: RawSwap<String>(
+                value: value,
+                builder: (context, value) => Text(value),
+                transitionBuilder: (context, details, child) => child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(at('ab'));
+    final before = tester.getTopLeft(find.text('ab')).dx;
+    await tester.pumpWidget(at('abcdefgh'));
+    for (var i = 1; i < 4; i++) {
+      scroll.jumpTo(i * 20);
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(
+        tester.getTopLeft(find.text('ab')).dx + i * 20,
+        closeTo(before, .5),
+      );
+    }
+    await tester.pumpAndSettle();
+  });
 }

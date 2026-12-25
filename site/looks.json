@@ -7,7 +7,6 @@
     "fontLoader": "applianceLoadFonts",
     "theme": "ApplianceThemeData",
     "sheetOnBar": true,
-    "version": "5.4.0",
     "styles": {
       "default": "Default",
       "lab": "Lab bench",
@@ -184,7 +183,6 @@
     "fontLoader": "brutalLoadFonts",
     "theme": "BrutalThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
@@ -299,7 +297,6 @@
     "sheetOnBar": true,
     "sheetNote": "Carbon’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
-    "version": "5.3.0",
     "styles": {
       "default": "White",
       "g10": "Gray 10",
@@ -429,7 +426,6 @@
     "stintDensity": false,
     "theme": "CivicThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "quayside": "Quayside",
@@ -520,7 +516,6 @@
     "fontLoader": "clayLoadFonts",
     "theme": "ClayThemeData",
     "sheetOnBar": true,
-    "version": "5.4.0",
     "styles": {
       "default": "Default",
       "stone": "Matte stone",
@@ -623,7 +618,6 @@
     "fontLoader": "comicLoadFonts",
     "theme": "ComicThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "daily_strip": "Daily strip",
@@ -751,7 +745,6 @@
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
     "sheetNote": "Cyberdeck’s sheet opens above the bottom bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "quiet_ops": "Quiet ops",
@@ -862,7 +855,6 @@
     "fontLoader": "fluent2LoadFonts",
     "theme": "Fluent2ThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "desktop": "Desktop",
@@ -966,7 +958,6 @@
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
     "sheetOnBar": true,
-    "version": "5.4.0",
     "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
     "styles": {
       "default": "Default",
@@ -1070,7 +1061,6 @@
     "fontLoader": "loadGlossSiteFonts",
     "theme": "GlossThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "parlour": "Parlour",
@@ -1173,7 +1163,6 @@
     "fontLoader": "loadHologramSite",
     "theme": "HologramThemeData",
     "stintDensity": false,
-    "version": "5.1.0",
     "styles": {
       "default": "Default",
       "full_projection": "Full projection",
@@ -1282,7 +1271,6 @@
     "fontLoader": "keycapLoadFonts",
     "theme": "KeycapThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "studio": "Studio",
@@ -1398,7 +1386,6 @@
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
     "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "5.5.0",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1509,7 +1496,6 @@
     "fontLoader": "ledgerLoadFonts",
     "theme": "LedgerThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "accountant": "Accountant's ledger",
@@ -1611,7 +1597,6 @@
     "theme": "GlassApp",
     "wasm": true,
     "note": "An independent Flutter look in the manner of Apple’s Liquid Glass, not affiliated with or endorsed by Apple.",
-    "version": "0.3.0",
     "styles": {
       "default": "Default",
       "ice": "Ice",
@@ -1725,7 +1710,6 @@
     "fontLoader": "expressiveLoadFonts",
     "theme": "ExpressiveThemeData",
     "sheetOnBar": false,
-    "version": "5.2.3",
     "styles": {
       "default": "Default",
       "ledger": "Ledger",
@@ -1829,7 +1813,6 @@
     "fontLoader": "minimalLoadFonts",
     "theme": "MinimalThemeData",
     "sheetOnBar": true,
-    "version": "5.2.3",
     "styles": {
       "default": "Default",
       "console": "Console",
@@ -1932,7 +1915,6 @@
     "fontLoader": "neumorphicLoadFonts",
     "theme": "NeumorphicThemeData",
     "sheetOnBar": true,
-    "version": "5.4.0",
     "styles": {
       "default": "Default",
       "pillow": "Pillow",
@@ -2035,7 +2017,6 @@
     "fontLoader": "pixelLoadFonts",
     "theme": "PixelThemeData",
     "sheetOnBar": true,
-    "version": "5.1.0",
     "styles": {
       "default": "Default",
       "quiet": "Quiet",
@@ -2141,7 +2122,6 @@
     "fontLoader": "polariscopeLoadFonts",
     "theme": "PolariscopeThemeData",
     "sheetOnBar": true,
-    "version": "5.1.0",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
@@ -2249,7 +2229,6 @@
     "fontLoader": "retroDesktopLoadFonts",
     "theme": "RetroDesktopThemeData",
     "sheetOnBar": true,
-    "version": "5.4.0",
     "styles": {
       "default": "Default",
       "teal-desk": "Teal desk",
@@ -2365,7 +2344,6 @@
     "theme": "SketchThemeData",
     "sheetOnBar": true,
     "sheetNote": "Sketch’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "marker": "Marker",
@@ -2480,7 +2458,6 @@
     "fontLoader": "streamlineLoadFonts",
     "theme": "StreamlineThemeData",
     "sheetOnBar": true,
-    "version": "5.1.0",
     "styles": {
       "default": "Default",
       "vivid": "Vivid",
@@ -2584,7 +2561,6 @@
     "fontLoader": "studioLoadFonts",
     "theme": "StudioThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "broadcast-desk": "Broadcast desk",
@@ -2659,7 +2635,7 @@
         "id": "graphite",
         "name": "Graphite",
         "day": [
-          "#dfe3e8",
+          "#353b42",
           "#e7e4e3"
         ],
         "night": [
@@ -2691,7 +2667,6 @@
     "fontLoader": "termLoadFonts",
     "theme": "TermThemeData",
     "sheetOnBar": true,
-    "version": "5.3.0",
     "styles": {
       "default": "Default",
       "soft_shell": "Soft shell",
@@ -2791,7 +2766,6 @@
     "package": "material_ui",
     "swatch": "#6750a4",
     "fontLoader": "materialLoadFonts",
-    "version": "1.12.0",
     "reference": "Material"
   },
   "cupertino": {
@@ -2799,7 +2773,6 @@
     "package": "cupertino_ui",
     "swatch": "#007aff",
     "fontLoader": "cupertinoLoadFonts",
-    "version": "1.1.7",
     "reference": "Cupertino"
   }
 }

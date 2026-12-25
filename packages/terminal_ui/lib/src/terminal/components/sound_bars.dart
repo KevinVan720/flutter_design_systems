@@ -65,10 +65,10 @@ class TermSoundBars extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over the theme's
-  /// [TermComponentThemes.soundBars]: `fill` the cells heard, `foreground`
-  /// those still to come.
+  /// [TermComponentThemes.soundBars]: `backgroundColor` the cells heard,
+  /// `foregroundColor` those still to come.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `backgroundColor` and `foregroundColor`.
   final TermStyle? style;
 
   @override

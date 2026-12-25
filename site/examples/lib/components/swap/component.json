@@ -1,0 +1,8 @@
+{
+  "order": 98,
+  "group": "Feedback",
+  "title": "Swap",
+  "examples": {
+    "follow-maker": "Follow a maker"
+  }
+}

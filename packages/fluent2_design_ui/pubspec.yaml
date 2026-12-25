@@ -53,6 +53,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Fluent2Text-Bold.ttf
           weight: 700
+    - family: Cascadia Mono
+      fonts:
+        - asset: assets/fonts/CascadiaMono-Regular.ttf
+          weight: 400
     - family: Fluent2Icons
       fonts:
         - asset: assets/fonts/Fluent2Icons-Regular.ttf

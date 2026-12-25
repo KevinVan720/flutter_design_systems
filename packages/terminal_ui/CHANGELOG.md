@@ -1,3 +1,23 @@
+## next
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `TermSwap` (a word or an icon changes where it stands and
+  its width follows), `TermAnimatedRows` (rows come, go and move over), `TermCounter` (a number is typed over),
+  `TermArrivingText` (text that comes in pieces, what is there never moving), `TermFollowEnd` (a list that stays at its
+  newest row until the reader scrolls away, with a way back), `TermWorkMark` (waiting, working, needs you, paused, done,
+  failed), `TermCodeBlock` (lines with numbers, additions, removals and copying) and `TermSoundBars` (a recording drawn
+  as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its own
+  words in the app's language and has a slot in the theme.
+- `TermTimelineEntry.mark` puts a mark of your own, such as a `TermWorkMark`, on the line. `TermHoverCard.controller`
+  opens the card from a press as well, where there is no pointer.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- A `TermDisclosure` whose title is more than words is named by it to a screen reader.
+
 ## 5.4.2
 
 - `TermListTile.trailing`: words too long for a line of their own under the title (an e-mail address on a phone) stand

@@ -117,6 +117,12 @@ class Fluent2ComponentThemes with Diagnosticable {
     this.formField = const Fluent2Style(),
     this.header = const Fluent2Style(),
     this.signIn = const Fluent2Style(),
+    this.swap = const Fluent2Style(),
+    this.animatedRows = const Fluent2Style(),
+    this.arrivingText = const Fluent2Style(),
+    this.followEnd = const Fluent2Style(),
+    this.codeBlock = const Fluent2Style(),
+    this.soundBars = const Fluent2Style(),
   });
 
   /// A primary button's: the brand fill, the one act of a surface.
@@ -302,6 +308,24 @@ class Fluent2ComponentThemes with Diagnosticable {
   /// A sign-in button's and stack's.
   final Fluent2Style signIn;
 
+  /// A swap's: its motion.
+  final Fluent2Style swap;
+
+  /// Rows that come and go: their motion.
+  final Fluent2Style animatedRows;
+
+  /// Arriving text's: its motion.
+  final Fluent2Style arrivingText;
+
+  /// A followed list's button: its motion.
+  final Fluent2Style followEnd;
+
+  /// A code block's: the panel and the code.
+  final Fluent2Style codeBlock;
+
+  /// Sound bars': what was heard and the rest.
+  final Fluent2Style soundBars;
+
   static const List<String> _names = [
     'primaryButton',
     'secondaryButton',
@@ -364,6 +388,12 @@ class Fluent2ComponentThemes with Diagnosticable {
     'formField',
     'header',
     'signIn',
+    'swap',
+    'animatedRows',
+    'arrivingText',
+    'followEnd',
+    'codeBlock',
+    'soundBars',
   ];
 
   List<Fluent2Style> get _all => [
@@ -428,6 +458,12 @@ class Fluent2ComponentThemes with Diagnosticable {
     formField,
     header,
     signIn,
+    swap,
+    animatedRows,
+    arrivingText,
+    followEnd,
+    codeBlock,
+    soundBars,
   ];
 
   static Fluent2ComponentThemes _of(List<Fluent2Style> s) =>
@@ -493,6 +529,12 @@ class Fluent2ComponentThemes with Diagnosticable {
         formField: s[58],
         header: s[59],
         signIn: s[60],
+        swap: s[61],
+        animatedRows: s[62],
+        arrivingText: s[63],
+        followEnd: s[64],
+        codeBlock: s[65],
+        soundBars: s[66],
       );
 
   /// True when every theme is empty.
@@ -561,6 +603,12 @@ class Fluent2ComponentThemes with Diagnosticable {
     Fluent2Style? formField,
     Fluent2Style? header,
     Fluent2Style? signIn,
+    Fluent2Style? swap,
+    Fluent2Style? animatedRows,
+    Fluent2Style? arrivingText,
+    Fluent2Style? followEnd,
+    Fluent2Style? codeBlock,
+    Fluent2Style? soundBars,
   }) => Fluent2ComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -623,6 +671,12 @@ class Fluent2ComponentThemes with Diagnosticable {
     formField: formField ?? this.formField,
     header: header ?? this.header,
     signIn: signIn ?? this.signIn,
+    swap: swap ?? this.swap,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    followEnd: followEnd ?? this.followEnd,
+    codeBlock: codeBlock ?? this.codeBlock,
+    soundBars: soundBars ?? this.soundBars,
   );
 
   /// This with each of [other]'s themes merged over this one's

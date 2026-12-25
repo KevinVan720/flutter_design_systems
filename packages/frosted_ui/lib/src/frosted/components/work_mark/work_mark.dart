@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/ink_on.dart';
 import '../../theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawWorkState;
+
 /// A mark that says where a piece of work stands: an upload, a build, a step
 /// of a plan. An empty ring waits, an arc of light turning in it is at
 /// work, two bars in it are a pause; a full disc is done with a check,
