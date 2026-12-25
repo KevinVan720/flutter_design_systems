@@ -1,3 +1,9 @@
+## 5.2.7
+
+- `ExpressiveNavigationDrawer`, beside a page or raised over it, always leaves a phone at least 56 of the page, to
+  press on. Long labels, or larger text, made it as wide as the phone. An expanded `ExpressiveNavigationRail` does the
+  same.
+
 ## 5.2.6
 
 - The date, date range and time dialogs show everything on phones narrower than 384: the seven days share the width, and

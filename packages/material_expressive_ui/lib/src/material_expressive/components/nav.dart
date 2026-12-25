@@ -682,7 +682,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
         ),
         child: SizedBox(
           width: expanded
-              ? _expandedWidth(context, t)
+              ? _expandedWidth(context, t, start)
               : t.density.width(
                   ExpressiveNavigationRailCollapsedTokens.containerWidth,
                 ),
@@ -809,8 +809,14 @@ class ExpressiveNavigationRail extends StatelessWidget {
 extension _ExpandedRailWidth on ExpressiveNavigationRail {
   /// The expanded rail's width: its widest item (Compose measures each
   /// item at the start position and adds the item padding either side),
-  /// within 220 and 360dp.
-  double _expandedWidth(BuildContext context, ExpressiveThemeData t) {
+  /// within 220 and 360dp; with [inset] (the start's system bar) before it,
+  /// at most the window less 56dp, a strip of the page to press on
+  /// (Material's drawer).
+  double _expandedWidth(
+    BuildContext context,
+    ExpressiveThemeData t,
+    double inset,
+  ) {
     final style = t.type.of(
       ExpressiveNavigationRailHorizontalItemTokens.labelTextFont,
     );
@@ -839,9 +845,13 @@ extension _ExpandedRailWidth on ExpressiveNavigationRail {
             (_drawer
                 ? ExpressiveSpacing.s12
                 : t.density.width(g.itemHorizontalPadding, minimum: 0));
-    return item.ceilToDouble().clamp(
+    final width = item.ceilToDouble().clamp(
       ExpressiveNavigationRailExpandedTokens.containerWidthMinimum,
       ExpressiveNavigationRailExpandedTokens.containerWidthMaximum,
+    );
+    return math.min(
+      width,
+      math.max(0, MediaQuery.widthOf(context) - 56 - inset),
     );
   }
 }
