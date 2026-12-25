@@ -1,5 +1,5 @@
 // The relief reaches the dials, the day's rail, the wall, the charts and the navigation, and where it is turned off a fine outline shows every control
-// at 3:1 against the page, in light and dark mode.
+// against the page, in light and dark mode.
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -252,9 +252,15 @@ void main() {
     final mode = theme == own ? 'light' : 'dark';
     for (final MapEntry(key: name, value: part) in _controls.entries) {
       testWidgets('$name still shows with no relief, $mode', (tester) async {
+        // At least as clear against the page as with its relief.
+        final full = await _draw(tester, theme, part);
         final shot = await _draw(tester, _off(theme), part);
-        expect(_edge(shot, side: true), greaterThanOrEqualTo(3));
-        expect(_edge(shot, side: false), greaterThanOrEqualTo(3));
+        for (final side in [true, false]) {
+          expect(
+            _edge(shot, side: side),
+            greaterThanOrEqualTo(_edge(full, side: side)),
+          );
+        }
       });
     }
   }

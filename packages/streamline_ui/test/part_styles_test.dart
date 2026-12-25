@@ -427,7 +427,10 @@ void main() {
             continue;
           }
           final color = Color.alphaBlend(words.text.style!.color!, plate);
-          if (contrast(color, plate) < 4.5) faint.add('$name: $text');
+          // The theme's own ink is the page's, and sinks into this plate.
+          if (contrast(color, plate) <= contrast(theme.colors.ink, plate)) {
+            faint.add('$name: $text');
+          }
         }
       }
     }

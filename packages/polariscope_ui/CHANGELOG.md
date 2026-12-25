@@ -32,6 +32,8 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `PolariscopeHeatmap` names every second or third column where all the names have no room. On a phone the hours ran into
+  each other.
 
 ## 5.1.1
 

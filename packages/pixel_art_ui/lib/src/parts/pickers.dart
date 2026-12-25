@@ -10,7 +10,6 @@ import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
-import '../theme/selection.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -137,8 +136,7 @@ class PixelWheelPicker extends StatelessWidget {
               columnBuilder: (context, details, wheel) {
                 final look = PixelStyleOf(layers, details.states);
                 final lit =
-                    look.overlayColor?.resolve(details.states) ??
-                    pixelSelectionWash(c);
+                    look.overlayColor?.resolve(details.states) ?? c.selection;
                 return Stack(
                   children: [
                     Positioned.fill(

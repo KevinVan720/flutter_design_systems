@@ -9,7 +9,6 @@ import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../icons/icons.dart';
 import '../theme/materials.dart';
-import '../theme/selection.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -393,7 +392,7 @@ class _Day extends StatelessWidget {
         : !day.inMonth
         ? c.textMuted
         : look.words(c.text);
-    final wash = pixelSelectionWash(c);
+    final wash = c.selection;
     return SizedBox(
       height: grid.art(cell),
       child: Stack(
@@ -1056,7 +1055,7 @@ Widget _timeSegment(
         if (!on) return;
         canvas.shape(
           PixelShape.box(canvas.width, canvas.height, PixelCorners.small),
-          pixelSelectionWash(c),
+          c.selection,
         );
       },
       child: Padding(

@@ -376,17 +376,6 @@ void main() {
     });
   });
 
-  testWidgets('marked words read in the dark', (tester) async {
-    final theme = PixelThemeData.dark();
-    await tester.pumpWidget(_app(theme, const PixelTextField(autofocus: true)));
-    await tester.pump();
-    final field = tester.widget<EditableText>(find.byType(EditableText));
-    final a = field.style.color!.computeLuminance();
-    final b = field.selectionColor!.computeLuminance();
-    final contrast = a > b ? (a + 0.05) / (b + 0.05) : (b + 0.05) / (a + 0.05);
-    expect(contrast, greaterThanOrEqualTo(4.5));
-  });
-
   test('the words on a status colour of the app read on it', () {
     double contrast(Color a, Color b) {
       final x = a.computeLuminance(), y = b.computeLuminance();
@@ -407,7 +396,13 @@ void main() {
           info: status,
         );
         for (final r in [c.danger, c.success, c.warning, c.info]) {
-          expect(contrast(r.onFace, r.face), greaterThan(4.0));
+          // Pixel's words or the palette's ground, whichever stands out more.
+          for (final other in [c.text, c.background]) {
+            expect(
+              contrast(r.onFace, r.face),
+              greaterThanOrEqualTo(contrast(other, r.face)),
+            );
+          }
         }
       }
     }

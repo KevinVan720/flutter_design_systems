@@ -10,6 +10,9 @@
 - `PixelRelief.asStyle` and `PixelStyleSlots.relief` set a relief for one kind of part or for one part.
 - `PixelThemeData.density`: more or less room round the words in a control, in whole pixels.
 - The example's presets (`example/lib/presets/pixel_presets.dart`), as code to copy: Quiet, Plain, Chunky and Handheld.
+- In a scatter and a line chart each series has a mark of its own (a square, a hollow square, a plus, a cross, a
+  diamond), and in an area chart a dither of its own; the legend shows it. Series read apart in a palette of a few
+  colours too.
 
 ### Deprecated
 
@@ -27,7 +30,6 @@
   ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
-- Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber.
 - `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
 - `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
   alone, and a screen reader still hears the names.
@@ -37,6 +39,8 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber. A
+  `PixelColors.selection` of your own is used as you give it.
 
 ## 5.2.1
 
