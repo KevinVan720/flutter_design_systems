@@ -1,3 +1,11 @@
+## 5.1.3
+
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
+  command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
+
 ## 5.1.2
 
 - `HologramFloatingButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.

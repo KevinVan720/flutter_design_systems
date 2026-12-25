@@ -339,14 +339,13 @@ class HologramCommandPalette extends StatelessWidget {
           style: theme.textTheme.body.copyWith(color: c.inkMuted),
         ),
       ),
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(padding: const EdgeInsets.all(10), child: field),
-          Flexible(child: results),
-          const SizedBox(height: 8),
-        ],
+      layoutBuilder: (context, field, results) => RawScrollingBody(
+        // A row at least; with less, the field scrolls away with the list.
+        minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+        childMayScroll: true,
+        top: Padding(padding: const EdgeInsets.all(10), child: field),
+        bottom: const SizedBox(height: 8),
+        child: results,
       ),
     );
   }
@@ -423,22 +422,24 @@ Future<void> showHologramCommandPalette(
             data: theme,
             child: HologramMaterialize(
               animation: details.animation,
-              child: SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -0.6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: Builder(
-                      builder: (context) => _paletteWindow(
-                        context,
-                        style,
-                        HologramCommandPalette(
-                          commands: commands,
-                          hintText: hintText,
-                          emptyText: emptyText,
-                          autofocus: true,
-                          style: style,
-                        )._body(context, (c) => Navigator.of(context).pop(c)),
+              child: RawAboveKeyboard(
+                child: SafeArea(
+                  child: Align(
+                    alignment: const Alignment(0, -0.6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Builder(
+                        builder: (context) => _paletteWindow(
+                          context,
+                          style,
+                          HologramCommandPalette(
+                            commands: commands,
+                            hintText: hintText,
+                            emptyText: emptyText,
+                            autofocus: true,
+                            style: style,
+                          )._body(context, (c) => Navigator.of(context).pop(c)),
+                        ),
                       ),
                     ),
                   ),
