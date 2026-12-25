@@ -630,10 +630,13 @@ class PixelNavigationRail extends StatelessWidget {
     final face =
         (look.backgroundColor != null ? look.ramp(c.surface) : c.surface).face;
     // The rail widens with its words: a name is never cut by a larger text
-    // size.
+    // size. Extended, it leaves a phone a strip of the page to press on.
     final em = theme.textTheme.caption.fontSize ?? 0;
     final width = extended
-        ? math.max(artWidths.$2, grid.ceil(12 * em))
+        ? math.min(
+            math.max(artWidths.$2, grid.ceil(12 * em)),
+            grid.floor(math.max(0, MediaQuery.widthOf(context) - 56)),
+          )
         : math.max(
             artWidths.$1,
             math.max(grid.ceil(4.5 * em), _widestName(context) + 9),

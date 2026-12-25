@@ -477,14 +477,20 @@ class _RailColumn extends StatelessWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     final head = header;
     // A sidebar widens with the text, so a name and its footer keep their
-    // words on one line at large text (248 at 100%, 304 at 200%); a narrow
-    // rail's names shrink to fit instead.
+    // words on one line at large text (248 at 100%, 304 at 200%), never past
+    // the screen less a strip of the page to press on; a narrow rail's names
+    // shrink to fit instead.
     final grow = (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(
       1.0,
       2.0,
     );
     return SizedBox(
-      width: wide ? 248 + 56 * (grow - 1) : 92,
+      width: wide
+          ? math.min(
+              248 + 56 * (grow - 1),
+              math.max(0, MediaQuery.widthOf(context) - 56),
+            )
+          : 92,
       child: Padding(
         // A name at the head starts where an app bar's band does.
         padding: EdgeInsets.fromLTRB(

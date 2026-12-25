@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- `FrostedNavigationDrawer` is 240 wide where its parent sets no width, and always leaves a phone at least 56 of the
+  page. It took all the width there was, and straight in a `Row` it threw an error. A width its parent sets stays.
+
 ## 5.6.0
 
 ### Added

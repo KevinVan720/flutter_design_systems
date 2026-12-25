@@ -464,9 +464,7 @@ void main() {
       expect(find.text('Filter applications'), findsNothing);
     });
 
-    testWidgets("below 600 a side sheet takes the screen's width", (
-      tester,
-    ) async {
+    testWidgets('below 600 a side sheet leaves 56 of the page', (tester) async {
       final page = await _app(tester, const Text('Your applications'));
       showCivicSideSheet<void>(
         context: page,
@@ -474,10 +472,10 @@ void main() {
         builder: (context) => const Text('Status'),
       ).ignore();
       await tester.pumpAndSettle();
-      // The sheet's own margin from the screen's start: no gap before it.
+      // The strip of the page, then the sheet's own margin.
       expect(
         tester.getTopLeft(find.text('Filter applications')).dx,
-        lessThanOrEqualTo(CivicSpacing.s24),
+        closeTo(56 + CivicSpacing.s24, 1),
       );
     });
 

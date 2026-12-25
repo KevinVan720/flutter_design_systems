@@ -28,6 +28,7 @@ Widget _app(
   double textScale = 1,
   EdgeInsets padding = EdgeInsets.zero,
   double dpr = 1,
+  Size size = _phone,
   ExpressiveThemeData? theme,
 }) => ExpressiveHost(
   theme: theme ?? _theme,
@@ -36,7 +37,7 @@ Widget _app(
     textDirection: TextDirection.ltr,
     child: MediaQuery(
       data: MediaQueryData(
-        size: _phone,
+        size: size,
         padding: padding,
         devicePixelRatio: dpr,
         textScaler: TextScaler.linear(textScale),
@@ -498,7 +499,10 @@ void main() {
         'the items flush, each indicator 20dp in round the icon and label', (
       tester,
     ) async {
-      Future<Rect> pump(List<ExpressiveNavItem> items) async {
+      Future<Rect> pump(
+        List<ExpressiveNavItem> items, {
+        Size size = _phone,
+      }) async {
         await tester.pumpWidget(
           _app(
             SizedBox(
@@ -511,6 +515,7 @@ void main() {
               ),
             ),
             padding: const EdgeInsets.only(top: 24),
+            size: size,
           ),
         );
         await tester.pumpAndSettle();
@@ -536,15 +541,19 @@ void main() {
       // The selected label stands inside the indicator in the icon's colour
       // (as the bar's start-icon item's does): onSecondaryContainer.
       expect(_textColor(tester, 'Explore'), _theme.colors.onSecondaryContainer);
-      // A long label widens it, never past 360dp.
-      final long = await pump(<ExpressiveNavItem>[
+      // A long label widens it, never past 360dp, and never past the window
+      // less 56dp of the page.
+      const long = <ExpressiveNavItem>[
         ..._items,
-        const ExpressiveNavItem(
+        ExpressiveNavItem(
           Icon(ExpressiveSymbols.settings),
           Text('Notifications and privacy settings for every trip'),
         ),
-      ]);
-      expect(long.width, 360);
+      ];
+      final wide = await pump(long, size: const Size(800, 600));
+      expect(wide.width, 360);
+      final phone = await pump(long);
+      expect(phone.width, _phone.width - 56);
       expect(tester.takeException(), isNull);
     });
 

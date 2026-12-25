@@ -238,7 +238,8 @@ class _DrawerFrame extends StatelessWidget {
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: SizedBox(
-        width: math.min(320, width * .86),
+        // A strip of the page stays to press on.
+        width: math.min(320, math.max(0, width - 56)),
         height: double.infinity,
         child: SafeArea(right: false, left: false, child: child),
       ),

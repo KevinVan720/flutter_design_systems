@@ -480,7 +480,8 @@ class HologramNavigationBar extends StatelessWidget {
 
 /// A wider window's places: a rail of light down its start, the places
 /// stacked; or, [extended], a sidebar of rows under a [header], with a
-/// [footer].
+/// [footer]. The sidebar is 248 wide, wider with the reader's text (up to
+/// 372), and at most the screen less 56.
 ///
 /// {@category Navigation}
 class HologramNavigationRail extends StatelessWidget {
@@ -570,9 +571,13 @@ class HologramNavigationRail extends StatelessWidget {
         kind: HologramSurfaceKind.rail,
         color: look.sideColor,
         child: SizedBox(
-          // The rail widens with the reader's text.
+          // The rail widens with the reader's text; the sidebar never past
+          // the screen less a strip of the page to press on.
           width: extended
-              ? 248 * math.min(scale, 1.5)
+              ? math.min(
+                  248 * math.min(scale, 1.5),
+                  math.max(0, MediaQuery.widthOf(context) - 56),
+                )
               : 88 * math.min(scale, 1.6),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(

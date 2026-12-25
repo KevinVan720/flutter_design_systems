@@ -1,3 +1,11 @@
+## 5.4.3
+
+### Fixed
+
+- `TermSideBar` is 26 cells wide where its parent sets no width, as in `TermScaffold`, and always leaves a phone at
+  least 56 of the page. It took all the width there was, and straight in a `Row` it threw an error. A width its
+  parent sets stays.
+
 ## 5.4.2
 
 - `TermListTile.trailing`: words too long for a line of their own under the title (an e-mail address on a phone) stand
