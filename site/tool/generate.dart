@@ -205,7 +205,11 @@ String lookWordsHtml(String id) {
       RegExp(r'^(?=## )', multiLine: true),
     ))
       if (section.isNotEmpty)
-        '<section class="look-facts look-words">${html(section.replaceAllMapped(dart, (match) => '<pre tabindex="0"><code>${highlight.parse(match[1]!.trimRight(), language: 'dart').toHtml()}</code></pre>'))}</section>',
+        '<section class="look-facts look-words">${section.splitMapJoin(
+          dart,
+          onMatch: (match) => '<pre tabindex="0"><code>${highlight.parse(match[1]!.trimRight(), language: 'dart').toHtml()}</code></pre>',
+          onNonMatch: html,
+        )}</section>',
   ].join('\n');
 }
 
