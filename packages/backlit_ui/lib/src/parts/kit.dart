@@ -56,7 +56,8 @@ class BacklitAvatar extends StatelessWidget {
   /// Their picture, over the letters once it is there.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// How wide it is at the usual text size. It grows with larger text, up to
+  /// half as wide again.
   final double size;
 
   /// Whether they are at something now. Say what in words beside it.
@@ -78,50 +79,55 @@ class BacklitAvatar extends StatelessWidget {
     );
     final c = part.colors;
     final picture = image;
+    final size = this.size * backlitAvatarScale(context);
     return Semantics(
       label: semanticLabel,
       image: semanticLabel != null,
       excludeSemantics: true,
-      child: BacklitSurface(
-        effects: part.effects,
-        face: part.face(
-          BacklitFace(
-            fill: BacklitOnRaised.of(context) ? c.panel : c.raised,
-            radius: size / 2,
-            touch: 0,
-            lamp: active && !part.isPlain
-                ? BacklitLamp(power: 0.24, gap: size * 0.14)
-                : null,
-            edge: active && part.isPlain ? c.ink : null,
+      // It stays round where there is less room for it.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: BacklitSurface(
+          effects: part.effects,
+          face: part.face(
+            BacklitFace(
+              fill: BacklitOnRaised.of(context) ? c.panel : c.raised,
+              radius: size / 2,
+              touch: 0,
+              lamp: active && !part.isPlain
+                  ? BacklitLamp(power: 0.24, gap: size * 0.14)
+                  : null,
+              edge: active && part.isPlain ? c.ink : null,
+            ),
           ),
-        ),
-        child: SizedBox.square(
-          dimension: size,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Center(
-                child: Text(
-                  initials,
-                  textScaler: TextScaler.noScaling,
-                  style: part.text(
-                    part.theme.textTheme.caption.copyWith(
-                      fontSize: size / 3,
-                      height: 1.2,
-                      fontVariations: const [FontVariation.weight(600)],
+          child: SizedBox.square(
+            dimension: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                Center(
+                  child: Text(
+                    initials,
+                    textScaler: TextScaler.noScaling,
+                    style: part.text(
+                      part.theme.textTheme.caption.copyWith(
+                        fontSize: size / 3,
+                        height: 1.2,
+                        fontVariations: const [FontVariation.weight(600)],
+                      ),
+                      part.ink(c.ink),
                     ),
-                    part.ink(c.ink),
                   ),
                 ),
-              ),
-              if (picture != null)
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    image: DecorationImage(image: picture, fit: BoxFit.cover),
+                if (picture != null)
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(image: picture, fit: BoxFit.cover),
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

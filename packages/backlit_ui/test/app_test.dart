@@ -72,6 +72,98 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.desktop());
 
+  for (final direction in TextDirection.values) {
+    testWidgets('the light of a sidebar goes on over a page opened beside it, '
+        '${direction.name}', (tester) async {
+      await tester.runAsync(BacklitProgram.load);
+      const window = Size(1200, 500);
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = window;
+      addTearDown(tester.view.reset);
+      final pages = GlobalKey<NavigatorState>();
+      Future<ByteData> seen(Widget body, {bool opens = false}) async {
+        await tester.pumpWidget(
+          BacklitApp(
+            key: UniqueKey(),
+            debugShowCheckedModeBanner: false,
+            theme: BacklitThemeData.dark(),
+            home: Directionality(
+              textDirection: direction,
+              child: BacklitScaffold(
+                destinations: const [
+                  BacklitDestination(
+                    icon: BacklitIcon(BacklitIcons.home),
+                    label: 'Today',
+                  ),
+                  BacklitDestination(
+                    icon: BacklitIcon(BacklitIcons.check),
+                    label: 'Tasks',
+                  ),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                body: body,
+              ),
+            ),
+          ),
+        );
+        if (opens) {
+          pages.currentState!.push(
+            BacklitPageRoute<void>(builder: (_) => const SizedBox.expand()),
+          );
+        }
+        await tester.pumpAndSettle();
+        final layer =
+            tester.binding.renderViews.first.debugLayer! as OffsetLayer;
+        return (await tester.runAsync(() async {
+          final image = await layer.toImage(Offset.zero & window);
+          final bytes = await image.toByteData();
+          image.dispose();
+          return bytes!;
+        }))!;
+      }
+
+      final alone = await seen(const SizedBox.expand());
+      final page = await seen(
+        Navigator(
+          key: pages,
+          // What is lit on the page below is covered with it.
+          onGenerateRoute: (_) => PageRouteBuilder<void>(
+            pageBuilder: (_, _, _) => const Align(
+              alignment: AlignmentDirectional.topStart,
+              child: SizedBox(
+                width: 300,
+                height: 250,
+                child: BacklitCard(running: true, child: SizedBox.expand()),
+              ),
+            ),
+          ),
+        ),
+        opens: true,
+      );
+      final place = tester.getRect(find.text('Today'));
+      final edge = direction == TextDirection.ltr ? 240 : 1200 - 240;
+      var lit = 0;
+      for (var y = place.top.toInt(); y < place.bottom + 30; y++) {
+        for (var x = edge - 30; x < edge + 30; x++) {
+          final i = (y * 1200 + x) * 4;
+          for (var part = 0; part < 3; part++) {
+            expect(
+              page.getUint8(i + part),
+              closeTo(alone.getUint8(i + part), 2),
+              reason: '$x, $y',
+            );
+          }
+          final beyond = direction == TextDirection.ltr ? x > edge : x < edge;
+          if (beyond && page.getUint8(i + 2) > 0x24) lit++;
+        }
+      }
+      expect(lit, greaterThan(50), reason: 'light over the page');
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('a picture flies from page to page', (tester) async {
     Widget page(double size, Widget? below) => Column(
       children: [

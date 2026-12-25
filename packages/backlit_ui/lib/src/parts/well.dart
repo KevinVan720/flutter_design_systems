@@ -96,7 +96,7 @@ Widget backlitFieldKey(
       radius: 19,
       // The wall under it is the field's: it shows by itself, without light.
       touch: 0,
-      opacity: part.isOver ? 1 : 0,
+      opacity: part.isOver || part.isFocused ? 1 : 0,
     ),
     child: SizedBox.square(
       dimension: part.isTouch ? 36 : 32,

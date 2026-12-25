@@ -27,6 +27,7 @@ class BacklitColors with Diagnosticable {
     required this.raised,
     required this.raisedOver,
     required this.open,
+    required this.rim,
     required this.eclipse,
     required this.eclipseOver,
     required this.knob,
@@ -54,6 +55,7 @@ class BacklitColors with Diagnosticable {
     raised: Color(0xFF37343A),
     raisedOver: Color(0xFF454148),
     open: Color(0xFF0F0E10),
+    rim: Color(0xFF767176),
     eclipse: Color(0xFF060507),
     eclipseOver: Color(0xFF232126),
     knob: Color(0xFF8F8A91),
@@ -81,13 +83,14 @@ class BacklitColors with Diagnosticable {
     raised: Color(0xFFFFFFFF),
     raisedOver: Color(0xFFE9E6E1),
     open: Color(0xFFC8C4BD),
+    rim: Color(0xFF757175),
     eclipse: Color(0xFF1B191C),
     eclipseOver: Color(0xFF3B383D),
     knob: Color(0xFFFFFFFF),
     value: Color(0xFF3F3B40),
     ink: Color(0xFF1B191C),
     inkMuted: Color(0xFF544F53),
-    inkFaint: Color(0xFF5F595D),
+    inkFaint: Color(0xFF554F53),
     inkOff: Color(0xFF8E888B),
     onEclipse: Color(0xFFFFFFFF),
     onLight: Color(0xFF1D0F07),
@@ -117,6 +120,10 @@ class BacklitColors with Diagnosticable {
 
   /// The dark inside an opening: a field, a track, an empty checkbox.
   final Color open;
+
+  /// The line round a small opening with nothing in it: an empty checkbox, a
+  /// switch that is off.
+  final Color rim;
 
   /// The main button.
   final Color eclipse;
@@ -173,6 +180,24 @@ class BacklitColors with Diagnosticable {
   /// Whether this is the dark look.
   bool get isDark => brightness == Brightness.dark;
 
+  /// These colours for someone who asks their system for more contrast: second
+  /// lines, hints and lines come close to the [ink], and the colours that say
+  /// something go part of the way. [BacklitTheme] uses them by itself.
+  BacklitColors get strong {
+    Color toInk(Color color, double share) => Color.lerp(color, ink, share)!;
+    return copyWith(
+      rim: toInk(rim, 0.5),
+      knob: isDark ? toInk(knob, 0.5) : null,
+      inkMuted: toInk(inkMuted, 0.7),
+      inkFaint: toInk(inkFaint, 0.7),
+      inkOff: toInk(inkOff, 0.5),
+      danger: toInk(danger, 0.55),
+      success: toInk(success, 0.55),
+      warning: toInk(warning, 0.55),
+      rule: ink.withValues(alpha: 0.5),
+    );
+  }
+
   /// A copy with the colours given changed.
   BacklitColors copyWith({
     Brightness? brightness,
@@ -181,6 +206,7 @@ class BacklitColors with Diagnosticable {
     Color? raised,
     Color? raisedOver,
     Color? open,
+    Color? rim,
     Color? eclipse,
     Color? eclipseOver,
     Color? knob,
@@ -205,6 +231,7 @@ class BacklitColors with Diagnosticable {
     raised: raised ?? this.raised,
     raisedOver: raisedOver ?? this.raisedOver,
     open: open ?? this.open,
+    rim: rim ?? this.rim,
     eclipse: eclipse ?? this.eclipse,
     eclipseOver: eclipseOver ?? this.eclipseOver,
     knob: knob ?? this.knob,
@@ -230,6 +257,7 @@ class BacklitColors with Diagnosticable {
     raised,
     raisedOver,
     open,
+    rim,
     eclipse,
     eclipseOver,
     knob,
@@ -260,6 +288,7 @@ class BacklitColors with Diagnosticable {
       raised: c(a.raised, b.raised),
       raisedOver: c(a.raisedOver, b.raisedOver),
       open: c(a.open, b.open),
+      rim: c(a.rim, b.rim),
       eclipse: c(a.eclipse, b.eclipse),
       eclipseOver: c(a.eclipseOver, b.eclipseOver),
       knob: c(a.knob, b.knob),

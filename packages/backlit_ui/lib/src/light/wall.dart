@@ -158,6 +158,9 @@ class BacklitPlace {
 
   double _l = 0, _t = 0, _r = 0, _b = 0;
 
+  /// The piece, as it lies on the wall.
+  Rect get piece => Rect.fromLTRB(_l, _t, _r, _b);
+
   /// Finds [box] on [wall]; false when it isn't painted or its light can't
   /// reach what shows.
   bool find(RenderBox box, RenderBacklitWall wall, double reach) {
@@ -173,6 +176,7 @@ class BacklitPlace {
     while (!identical(child, wall)) {
       final parent = child.parent;
       if (parent == null || !parent.paintsChild(child)) return false;
+      if (_isCovered(parent, child)) return false;
       _fade(parent);
       if (opacity <= 0.002) return false;
       _step.setIdentity();
@@ -223,6 +227,17 @@ class BacklitPlace {
   }
 
   static final Matrix4 _step = Matrix4.identity();
+
+  // A page under another one stays laid out, and the overlay that leaves it
+  // out tells so only in what it gives a screen reader.
+  static bool _isCovered(RenderObject parent, RenderObject child) {
+    if (parent is! ContainerRenderObjectMixin<RenderBox, StackParentData>) {
+      return false;
+    }
+    var isThere = false;
+    parent.visitChildrenForSemantics((c) => isThere |= identical(c, child));
+    return !isThere;
+  }
 
   void _fade(RenderObject parent) {
     if (parent is RenderOpacity) {
@@ -400,6 +415,16 @@ class RenderBacklitWall extends RenderProxyBox {
     return null;
   }
 
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    // The light beside a page can come at any time: its layer is there.
+    if (!_hasLight && _isPage && of(this) != null) {
+      _hasLight = true;
+      markNeedsCompositingBitsUpdate();
+    }
+  }
+
   /// Takes the light of [piece] from now on. Not for an app.
   void add(BacklitLit piece) {
     _pieces.add(piece);
@@ -425,9 +450,59 @@ class RenderBacklitWall extends RenderProxyBox {
 
   void _addLight(ui.SceneBuilder builder, Offset offset) {
     if (!hasSize) return;
+    if (_isPage) _addLightFromBeside(builder, offset);
+    _addPieces(builder, offset);
+  }
+
+  // A page that stands on another wall, as one opened beside a sidebar, is
+  // one wall with it: the light of what stands beside the page goes on over
+  // it.
+  bool get _isPage => _isPainted && !_isBounded;
+
+  void _addLightFromBeside(ui.SceneBuilder builder, Offset offset) {
+    for (
+      var outer = of(this);
+      outer != null;
+      outer = outer._isBounded ? null : of(outer)
+    ) {
+      final here = getTransformTo(outer);
+      final page = MatrixUtils.transformRect(here, Offset.zero & size);
+      if (!outer._pieces.any((p) => outer!._shinesInto(p, page))) continue;
+      final back = Matrix4.tryInvert(here);
+      if (back == null) return;
+      builder
+        ..pushClipRect(offset & size)
+        ..pushTransform(
+          (Matrix4.translationValues(
+            offset.dx,
+            offset.dy,
+            0,
+          )..multiply(back)).storage,
+        );
+      outer._addPieces(builder, Offset.zero, into: page);
+      builder
+        ..pop()
+        ..pop();
+    }
+  }
+
+  // Whether light of [piece], which is not on [page] itself, reaches it.
+  bool _shinesInto(BacklitLit piece, Rect page) {
+    if (!piece.shines || !piece.box.hasSize) return false;
+    if (!_place.find(piece.box, this, piece.reach)) return false;
+    final place = _place.piece;
+    return !place.deflate(1).overlaps(page) &&
+        place.inflate(piece.reach).overlaps(page);
+  }
+
+  void _addPieces(ui.SceneBuilder builder, Offset offset, {Rect? into}) {
     for (final piece in _pieces) {
       if (!piece.shines || !piece.box.hasSize) continue;
-      if (!_place.find(piece.box, this, piece.reach)) continue;
+      if (into == null
+          ? !_place.find(piece.box, this, piece.reach)
+          : !_shinesInto(piece, into)) {
+        continue;
+      }
       final picture = piece.lightOn(this, _place);
       if (picture == null) continue;
       final turned = _place.transform;

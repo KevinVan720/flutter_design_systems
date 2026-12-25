@@ -1,16 +1,43 @@
 # backlit_ui
 
-Flutter controls lit from behind. What you press is a panel in front of a wall with a lamp behind it, and its light falls
-on the wall round it. What you fill, such as a field, a slider or a checkbox, is an opening in the wall with the light
-inside. A press pushes the panel to the wall, so its light gets narrow and bright.
+Backlit is a design system for Flutter lit from behind: buttons and panels stand in front of a wall with a lamp behind
+them, and fields, sliders and switches are openings in it with light inside.
+
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_light.webp" width="72.7%" alt="Backlit in light mode on a 1024 × 768 desktop: the running task on a panel with a lamp behind it, a black Stop button, and the week’s hours as bars of light.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_light.webp" width="25.2%" alt="Backlit in light mode on a 375 × 812 phone: the running task, the week’s hours and a bar of places with the open one raised.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Backlit in dark mode on a 1024 × 768 desktop: warm light above and cool light below the running task and the open place, on a dark wall.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/phone_dark.webp" width="25.2%" alt="Backlit in dark mode on a 375 × 812 phone: the running task lit from behind above the week’s hours, on a dark wall.">
+</p>
+
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit) · [API reference](https://pub.dev/documentation/backlit_ui/latest/)
+
+Stint, a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=settings"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/settings_light.webp" width="96" alt="Settings, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=backlit&page=settings"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/backlit_ui/screenshots/stint/settings_dark.webp" width="96" alt="Settings, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
 flutter pub add backlit_ui
 ```
-
-The typefaces come with the package: Hanken Grotesk, and Overpass Mono for code.
 
 ## A first app
 
@@ -19,75 +46,21 @@ import 'package:backlit_ui/backlit_ui.dart';
 
 void main() => runApp(
   BacklitApp(
-    title: 'Hello',
     theme: BacklitThemeData.light(),
     darkTheme: BacklitThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: BacklitButton.primary(
-          onPressed: () => showBacklitToast(context, const Text('Saved')),
-          child: const Text('Save'),
-        ),
-      ),
+    home: Center(
+      child: BacklitButton.primary(onPressed: () {}, child: const Text('Save')),
     ),
   ),
 );
 ```
 
-## The lamps
+`BacklitApp` is the whole app, with no other import. `BacklitEffects` says how much light there is: `full`, `quiet`,
+`plain` with none, or values of your own, for the app, for one kind of component or for a single one.
 
-Every light has two lamps, one above and one below. `BacklitLamps.daylight` is warm above and cool below; `ember`,
-`reef` and `moon` come with the package too, and `BacklitLamps` takes your own two colours:
+## Components
 
-```dart
-BacklitThemeData.dark(lamps: BacklitLamps.reef)
-```
-
-## Turning the light down
-
-`BacklitEffects` holds the light's levers: how much of it there is, how far panels hang from the wall, how far the light
-reaches, how bright each lamp is, and what a pointer, a press and work in progress do to it. The same object goes in
-three places, and the nearest one wins, value by value:
-
-```dart
-// The whole app.
-BacklitThemeData.dark(effects: BacklitEffects.quiet)
-
-// One kind of part.
-BacklitThemeData.dark(switchStyle: BacklitEffects.plain.asStyle())
-
-// One part.
-BacklitButton.primary(
-  style: const BacklitEffects(light: 0.5, reach: 0.7).asStyle(),
-  onPressed: save,
-  child: const Text('Save'),
-)
-```
-
-`quiet` has less light and `plain` has none. Without light every state still reads: what is chosen lies on a
-raised panel, the main action has a line round it, and what is wrong keeps its red. People who ask their system for more
-contrast get those forms whatever the app sets.
-
-## Using it well
-
-- Leave most lamps off. Light says where you are, what the main action is and what runs.
-- Give a page one `BacklitButton.primary` or `BacklitIconButton.primary`. It is the darkest thing on the page, and its
-  lamp makes it the main one.
-- Leave at least 12 between a lit piece and its neighbours: the light needs the room.
-- Put sections on the wall itself. A `BacklitCard` is for the one thing that stands apart.
-
-A page made by `BacklitApp` or `BacklitPageRoute` has its wall already, and so has every card, menu and dialog. For a
-panel of your own that lit pieces stand on, use a `BacklitSurface` with `isWall`, or a `BacklitWall`.
-
-## Tap targets
-
-A finger's tap reaches 44 by 44, and buttons and fields are drawn 46 tall for it; for a pointer they are 42. What is
-drawn smaller, such as a checkbox or a page's dot, takes a tap over that much round it. For a platform's own guideline
-put ui_core's `RawTapTargetScope` round the app, and the parts keep to it.
-
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
 | Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
 | Actions | button, icon button, floating action button, button group, toggle group, split button, link |
@@ -98,11 +71,15 @@ put ui_core's `RawTapTargetScope` round the app, and the parts keep to it.
 | Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
 | Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
-## Platforms and requirements
+## Documentation
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+- [Backlit's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/backlit/): when to use it, the colours of the light and how to turn it down.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/backlit_ui/latest/)
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
-[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The typefaces, Hanken Grotesk and Overpass Mono, come with the package under the SIL Open Font License
+1.1; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

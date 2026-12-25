@@ -528,7 +528,9 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   }
 
   @override
-  Rect get paintBounds => _drawnAt(Offset.zero).inflate(_throws ? reach : 0);
+  Rect get paintBounds =>
+      _drawnAt(Offset.zero)
+          .inflate(_throws ? reach : (_motion.line > 0 ? _lineGap + 3 : 0));
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -610,7 +612,12 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
         }
       }
     }
-    if (face.edge case final color?) {
+    final c = _look.colors;
+    // With more contrast asked for, every piece has an edge.
+    final line = _look.highContrast && a > 0.002
+        ? Color.lerp(c.wall, c.ink, 0.6)
+        : null;
+    if (face.edge ?? line case final color?) {
       canvas.drawRRect(
         box.deflate(backlitEdgeLine / 2),
         Paint()
@@ -618,21 +625,48 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
           ..strokeWidth = backlitEdgeLine
           ..color = color.withValues(alpha: color.a * _whole),
       );
+    } else if (face.rim case final color? when m.on < 0.998) {
+      canvas.drawRRect(
+        box.deflate(backlitEdgeLine / 2),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = backlitEdgeLine
+          ..color = color.withValues(alpha: color.a * _whole * (1 - m.on)),
+      );
     }
     if (m.busy + m.power > 0.003 && m.goal.busy && m.light < 0.003) {
       _paintRunner(canvas, box);
     }
     if (m.line * _whole > 0.002) {
       final width = _look.highContrast ? 3.0 : 2.0;
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = width
+        ..color = _look.line.withValues(alpha: _whole * m.line);
+      // On a full opening the line would be light on light: it stands round
+      // it, with the wall between them.
+      final out = face.isOpening ? m.on : 0.0;
+      if (out > 0.002) {
+        const gap = _lineGap;
+        canvas.drawRRect(
+          box.inflate(gap / 2),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = gap
+            ..color = (_wall?.color ?? c.wall).withValues(
+              alpha: _whole * m.line * out,
+            ),
+        );
+      }
       canvas.drawRRect(
-        box.deflate(width / 2),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..color = _look.line.withValues(alpha: _whole * m.line),
+        box.inflate(ui.lerpDouble(-width / 2, _lineGap + width / 2, out)!),
+        paint,
       );
     }
   }
+
+  // The wall seen between a full opening and the line of focus round it.
+  static const double _lineGap = 2;
 
   // The part of an opening that is full of light.
   Rect _filled(Rect rect) {

@@ -280,6 +280,7 @@ class BacklitMonths extends StatelessWidget {
     final text = part.theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
     final day = dayOf(context);
+    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: months * day * 7 + (months - 1) * _gap,
@@ -290,7 +291,7 @@ class BacklitMonths extends StatelessWidget {
         autofocus: autofocus,
         onChanged: onChanged,
         // Where seven days do not fit, a finger still finds each.
-        minDayWidth: math.min(day, 44),
+        minDayWidth: touch ? 44 : 40,
         headerBuilder: (context, header) {
           final place = _placeOf(header.month);
           return Padding(

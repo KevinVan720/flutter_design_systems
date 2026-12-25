@@ -6,6 +6,7 @@ import '../icons/icons.dart';
 import '../light/lamps.dart';
 import 'colors.dart';
 import 'effects.dart';
+import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
@@ -870,6 +871,9 @@ class BacklitThemeData with Diagnosticable {
 
 /// Gives a subtree Backlit's theme.
 ///
+/// For someone who asks their system for more contrast it gives
+/// [BacklitColors.strong], and every piece draws its edge.
+///
 /// {@category Theme}
 class BacklitTheme extends StatelessWidget {
   /// The look in [data] for [child].
@@ -899,7 +903,7 @@ class BacklitTheme extends StatelessWidget {
 
   /// The theme above [context], or null.
   static BacklitThemeData? maybeOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_BacklitScope>()?.theme.data;
+      context.dependOnInheritedWidgetOfExactType<_BacklitScope>()?.data;
 
   /// [glyph] as the theme in [context] draws it.
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
@@ -907,9 +911,12 @@ class BacklitTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final data = contrast ? backlitStrong(this.data) : this.data;
     final colors = data.colors;
     final themed = _BacklitScope(
       theme: this,
+      data: data,
       child: IconTheme(
         data: IconThemeData(
           color: colors.ink,
@@ -943,14 +950,19 @@ class BacklitTheme extends StatelessWidget {
 
 class _BacklitScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
-  const _BacklitScope({required this.theme, required super.child});
+  const _BacklitScope({
+    required this.theme,
+    required this.data,
+    required super.child,
+  });
 
   final BacklitTheme theme;
+  final BacklitThemeData data;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
       BacklitTheme(data: theme.data, child: child);
 
   @override
-  bool updateShouldNotify(_BacklitScope old) => theme.data != old.theme.data;
+  bool updateShouldNotify(_BacklitScope old) => data != old.data;
 }

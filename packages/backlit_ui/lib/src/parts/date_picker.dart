@@ -469,9 +469,16 @@ class BacklitDateTimePicker extends StatelessWidget {
                   alwaysUse24HourFormat: long,
                   semanticLabel: words.timePickerInputHelpText,
                   frameBuilder: (context, states, segments) =>
-                      backlitSegmentWell(context, [
-                        theme.textFieldStyle,
-                      ], segments),
+                      backlitSegmentWell(
+                        context,
+                        [theme.textFieldStyle],
+                        segments,
+                        first: backlitFirstOfTime(
+                          words,
+                          picker.time,
+                          long: long,
+                        ),
+                      ),
                   literalBuilder: (context, literal) => backlitDateLiteral(
                     context,
                     [theme.textFieldStyle],

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -118,6 +120,7 @@ class BacklitDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
+                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
               ),
               literalBuilder: (context, literal) => backlitDateLiteral(
                 context,
@@ -250,6 +253,7 @@ class BacklitTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
+                first: backlitFirstOfTime(words, value, long: long),
               ),
               literalBuilder: (context, literal) => backlitDateLiteral(
                 context,
@@ -281,7 +285,24 @@ class BacklitTimeField extends StatelessWidget {
   }
 }
 
-/// The box round the parts of a date or a time. Not exported.
+/// What the first part of a time field that shows [value] is as wide as. Not
+/// exported.
+String backlitFirstOfTime(
+  RawWidgetsLocalizations words,
+  BacklitTimeOfDay? value, {
+  required bool long,
+}) {
+  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
+  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
+  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
+    return '00';
+  }
+  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
+  return hour < 10 ? '0' : '00';
+}
+
+/// The box round the parts of a date or a time, the first of which is as wide
+/// as [first]. Not exported.
 Widget backlitSegmentWell(
   BuildContext context,
   List<BacklitStyle?> layers,
@@ -291,17 +312,36 @@ Widget backlitSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
+  String first = '00',
 }) {
   final part = BacklitPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
+  // The first part's words stand where a field's do, whatever room to hit the
+  // part has round it.
+  final painter = TextPainter(
+    text: TextSpan(
+      text: first,
+      style: DefaultTextStyle.of(context).style
+          .merge(_segmentText(part, part.colors.ink)),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final box = painter.width + 6;
+  painter.dispose();
+  final target = RawTapTargets.of(context).sizeOn().width;
+  final room = first.length == 1 && !part.isTouch
+      ? target - box
+      : (math.max(target, box) - box) / 2;
+  final double start = math.max(1, 13 - math.max(0, room));
   return BacklitWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
     padding: part.isTouch
-        ? EdgeInsetsDirectional.fromSTEB(13, 1, icon == null ? 14 : 1, 1)
-        : EdgeInsetsDirectional.fromSTEB(13, 4, icon == null ? 14 : 6, 4),
+        ? EdgeInsetsDirectional.fromSTEB(start, 1, icon == null ? 14 : 1, 1)
+        : EdgeInsetsDirectional.fromSTEB(start, 4, icon == null ? 14 : 6, 4),
     child: Row(
       children: [
         Expanded(
@@ -324,6 +364,13 @@ Widget backlitSegmentWell(
     ),
   );
 }
+
+TextStyle _segmentText(BacklitPart part, Color ink) => part.text(
+  part.theme.textTheme.body.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  ),
+  part.ink(ink),
+);
 
 /// What stands between the parts of a date. Not exported.
 Widget backlitDateLiteral(
@@ -359,10 +406,16 @@ Widget backlitDateSegment(
   });
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
+  // An hour of one figure stands at the colon after it, not in the middle of
+  // the room for two.
+  final short =
+      !part.isTouch &&
+      segment.type == RawDateSegmentType.hour &&
+      segment.text.length == 1;
   return RawTapTargetPadding(
-    // For a pointer it is as wide as its figures, so that one stands as near
-    // to what follows as two do.
-    minSize: part.isTouch ? null : const Size(0, 24),
+    alignment: short
+        ? AlignmentDirectional.centerEnd
+        : AlignmentDirectional.center,
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: here ? c.raisedOver : null,
@@ -372,12 +425,7 @@ Widget backlitDateSegment(
         padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
         child: Text(
           segment.text,
-          style: part.text(
-            part.theme.textTheme.body.copyWith(
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-            part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
-          ),
+          style: _segmentText(part, segment.isPlaceholder ? c.inkFaint : c.ink),
         ),
       ),
     ),

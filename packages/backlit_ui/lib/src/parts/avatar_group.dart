@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import 'common.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
@@ -41,7 +42,8 @@ class BacklitAvatarGroup extends StatelessWidget {
   /// null.
   final int? max;
 
-  /// How wide each is.
+  /// How wide each is at the usual text size; they grow as a [BacklitAvatar]
+  /// does.
   final double size;
 
   /// How much of each lies under the one before it; a seventh of [size] when
@@ -73,14 +75,16 @@ class BacklitAvatarGroup extends StatelessWidget {
           style: style,
         ),
     ];
-    final step = size - (overlap ?? size / 7);
+    final scale = backlitAvatarScale(context);
+    final wide = size * scale;
+    final step = (size - (overlap ?? size / 7)) * scale;
     return Semantics(
       container: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
-        height: size,
-        width: size + step * math.max(0, all.length - 1),
+        height: wide,
+        width: wide + step * math.max(0, all.length - 1),
         child: Stack(
           children: [
             // The first lies over the second.
@@ -88,8 +92,8 @@ class BacklitAvatarGroup extends StatelessWidget {
               PositionedDirectional(
                 start: step * i,
                 top: 0,
-                width: size,
-                height: size,
+                width: wide,
+                height: wide,
                 child: all[i],
               ),
           ],

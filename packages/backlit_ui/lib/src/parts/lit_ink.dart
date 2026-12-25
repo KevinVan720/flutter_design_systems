@@ -18,8 +18,14 @@ List<Color> backlitLitInks(BacklitPart part) {
   ];
 }
 
-/// [inks] along x from [start], once through in [length], then back again.
+/// The two [inks] along x from [start], from the one to the other in [length],
+/// then back again. They change over quickly: halfway between them there is
+/// little colour.
 ui.Shader backlitInkShader(List<Color> inks, double start, double length) =>
-    ui.Gradient.linear(Offset(start, 0), Offset(start + length, 0), inks, [
-      for (var i = 0; i < inks.length; i++) i / (inks.length - 1),
-    ], TileMode.mirror);
+    ui.Gradient.linear(
+      Offset(start, 0),
+      Offset(start + length, 0),
+      [inks.first, inks.first, inks.last, inks.last],
+      const [0, 0.36, 0.64, 1],
+      TileMode.mirror,
+    );

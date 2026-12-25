@@ -66,7 +66,8 @@ class BacklitFace with Diagnosticable {
        value = null,
        isUpward = false,
        follows = false,
-       hasBothLamps = true;
+       hasBothLamps = true,
+       rim = null;
 
   /// An opening in the wall, [fill] deep inside. With a [lamp] there is light
   /// round its rim, and it is full of light up to [level].
@@ -80,6 +81,7 @@ class BacklitFace with Diagnosticable {
     this.line = 0,
     this.lamps,
     this.edge,
+    this.rim,
     this.level = 0,
     this.value,
     this.isUpward = false,
@@ -120,6 +122,11 @@ class BacklitFace with Diagnosticable {
   /// light: what is wrong, the main action.
   final Color? edge;
 
+  /// The colour of a line round an opening with nothing in it, which goes as
+  /// light fills it: a small opening, such as an empty checkbox, would be hard
+  /// to find without.
+  final Color? rim;
+
   /// How far an opening is filled with light, 0 to 1, from the start of the
   /// line.
   final double level;
@@ -152,6 +159,7 @@ class BacklitFace with Diagnosticable {
     double? line,
     BacklitLamps? lamps,
     Color? edge,
+    Color? rim,
     double? level,
     Color? value,
   }) => isOpening
@@ -165,6 +173,7 @@ class BacklitFace with Diagnosticable {
           line: line ?? this.line,
           lamps: lamps ?? this.lamps,
           edge: edge ?? this.edge,
+          rim: rim ?? this.rim,
           level: level ?? this.level,
           value: value ?? this.value,
           isUpward: isUpward,
@@ -192,6 +201,7 @@ class BacklitFace with Diagnosticable {
           gap: distance,
           touch: 0,
           edge: edge,
+          rim: rim,
           level: level,
           value: value,
           isUpward: isUpward,
@@ -244,6 +254,7 @@ class BacklitFace with Diagnosticable {
       other.line == line &&
       other.lamps == lamps &&
       other.edge == edge &&
+      other.rim == rim &&
       other.level == level &&
       other.value == value &&
       other.isUpward == isUpward &&
@@ -262,6 +273,7 @@ class BacklitFace with Diagnosticable {
     line,
     lamps,
     edge,
+    rim,
     level,
     value,
     isUpward,

@@ -65,7 +65,9 @@ class BacklitMedia extends StatelessWidget {
       color: part.look.backgroundColor ?? c.raised,
       child:
           picture ??
-          Center(
+          // In a small frame the icon is smaller too.
+          FittedBox(
+            fit: BoxFit.scaleDown,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: BacklitIcon(

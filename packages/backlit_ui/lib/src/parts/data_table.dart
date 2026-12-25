@@ -264,7 +264,10 @@ class BacklitDataTable<R> extends StatelessWidget {
     final ink = sort != null || part.isOver ? c.ink : c.inkMuted;
     final words = Padding(
       // The words stand over the cells' own, the face a little round them.
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: 10,
+        vertical: part.isTouch ? 10 : 6,
+      ),
       child: backlitWords(
         Row(
           mainAxisSize: MainAxisSize.min,

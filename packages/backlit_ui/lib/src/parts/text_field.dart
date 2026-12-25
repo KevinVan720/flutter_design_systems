@@ -283,17 +283,17 @@ class _BacklitTextFieldState extends State<BacklitTextField> {
       cursorWidth: 1.5,
       builder: (context, details) => _opening(context, details, layers, words),
     );
-    final name = widget.semanticLabel;
     return backlitField(
-      labelText: widget.labelText,
+      // One node for the name and the entry: it stays the same node as a
+      // button comes and goes at the end of the field.
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
       helperText: widget.helperText,
       errorText: errorText,
       required: widget.required,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: widget.labelText == null && name != null
-          ? Semantics(container: true, label: name, child: raw)
-          : raw,
+      child: raw,
     );
   }
 

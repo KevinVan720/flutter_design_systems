@@ -302,3 +302,8 @@ BacklitStyle? backlitItemStyle(BacklitStyle? style) => style?.copyWith(
 /// The room between the title of a dialog or a sheet and what is under it. Not
 /// exported.
 const double backlitTitleGap = 17;
+
+/// How much larger a picture of someone is drawn for the text size in effect,
+/// up to half again. Not exported.
+double backlitAvatarScale(BuildContext context) =>
+    (MediaQuery.textScalerOf(context).scale(14) / 14).clamp(1.0, 1.5);
