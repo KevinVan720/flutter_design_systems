@@ -131,11 +131,16 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Resizable panels](parts/resizable-panels.md), `FrostedResizable`: A split view lets a reader trade space between two related panes. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.
 - [Carousel](parts/carousel.md), `FrostedCarouselView`: Use a carousel when the reader can inspect a short sequence one item at a time. Needs `children`. Takes `height`, `viewportFraction`, `loop`, `autoplay`, `controller`, `onPageChanged`, `stepsBesideDots`.
 - [Reorderable list](parts/reorderable-list.md), `FrostedReorderableListView`: Use a reorderable list when the sequence belongs to the reader. Needs `items`, `onReorder`, `itemBuilder`, `labelOf`. Takes `keyOf`, `shrinkWrap`, `controller`, `padding`.
+- [Animated rows](parts/animated-rows.md), `FrostedAnimatedRows`: Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Needs `items`, `itemBuilder`. Takes `keyOf`, `spacing`.
 - [Swipe actions](parts/swipe-actions.md), `FrostedSwipeActions`: Swipe actions keep a contextual command beside the row it affects. Needs `child`. Takes `leading`, `trailing`, `fullSwipe`, `initiallyOpen`.
 - [Pull to refresh](parts/pull-to-refresh.md), `FrostedRefreshIndicator`: Pull to refresh asks for a new version of an existing list. Needs `onRefresh`, `child`.
 - [Tree view](parts/tree-view.md), `FrostedTreeView`: A tree lets readers explore a hierarchy without leaving the current view. Needs `controller`, `labelOf`. Takes `leadingOf`, `onActivate`.
 - [Timeline](parts/timeline.md), `FrostedTimeline`: A timeline puts events in time order. Needs `entries`.
 - [Chat bubble](parts/chat-bubble.md), `FrostedMessageBubble`: A chat bubble holds one message in a conversation, on the side of the person who sent it. Needs `side`, `text`. Takes `child`, `position`, `sender`, `time`, `status`, `onRetry`.
+- [Followed list](parts/follow-end.md), `FrostedFollowEnd`: A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. Needs `controller`, `child`. Takes `newCount`, `onFollowingChanged`, `newLabel`.
+- [Arriving text](parts/arriving-text.md), `FrostedArrivingText`: Arriving text shows words as they come in, without moving what is already there. First `text`, without its name. Needs `done`. Takes `isNew`, `textStyle`.
+- [Code block](parts/code-block.md), `FrostedCodeBlock`: A code block sets lines of code or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed. First `code`, without its name. Takes `label`, `lineNumbers`, `wrap`, `copyable`, `onCopy`, `copyLabel`, `copiedLabel`.
+- [Sound bars](parts/sound-bars.md), `FrostedSoundBars`: Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. Needs `levels`, `position`, `duration`. Takes `onSeek`.
 - [Avatar](parts/avatar.md), `FrostedAvatar`: An avatar identifies a person in a small space. First `initials`, without its name. Takes `image`, `size`, `name`, `onPressed`, `selected`, `dimmed`.
 - [Avatar group](parts/avatar-group.md), `FrostedAvatarGroup`: An avatar group shows who is involved when space is limited. First `names`, without its name. Takes `size`, `max`, `total`.
 - [Count badge](parts/badge.md), `FrostedBadge`: A count badge adds a short quantity to a named item. First `count`, without its name. Takes `child`, `label`, `max`, `isLabelVisible`.
@@ -151,7 +156,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Side sheet](parts/side-sheet.md), `FrostedSheet.showSide`: A side sheet keeps details about the current item beside the page. First `context`, without its name. Needs `title`, `builder`. Takes `foot`, `edge`, `width`.
 - [Action sheet](parts/action-sheet.md), `FrostedActionSheet`: An action sheet gathers a few operations on one item. Needs `actions`. Takes `title`, `message`, `cancelLabel`.
 - [Popover](parts/popover.md), `FrostedPopover`: A popover attaches a short explanation or a small control to the object it describes. Needs `builder`, `content`. Takes `child`, `width`, `placement`, `controller`, `onOpenChanged`.
-- [Hover card](parts/hover-card.md), `FrostedHoverCard`: A hover card offers a quick look at a linked item. Needs `child`, `content`. Takes `width`, `placement`.
+- [Hover card](parts/hover-card.md), `FrostedHoverCard`: A hover card offers a quick look at a linked item. Needs `child`, `content`. Takes `width`, `placement`, `controller`.
 - [Tooltip](parts/tooltip.md), `FrostedTooltip`: A tooltip gives a short hint about a control. Needs `message`, `child`. Takes `waitDuration`, `showDuration`.
 - [Tour](parts/tour.md), `FrostedTour`: A tour walks a person through a screen one step at a time, spotlighting each part with a card that explains it. Needs `steps`, `step`, `onStepChanged`, `child`. Takes `onFinish`, `onSkip`.
 - [Menu](parts/menu.md), `FrostedMenu`: A menu keeps related commands together until they are needed. Needs `items`, `onSelected`. Takes `title`, `width`.
@@ -164,6 +169,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Circular progress](parts/circular-progress.md), `FrostedCircularProgressIndicator`: A circular indicator fits a wait in a small space. Takes `value`, `label`, `valueLabel`, `size`, `strokeWidth`.
 - [Skeleton](parts/skeleton.md), `FrostedSkeleton`: A skeleton reserves space for content that is still loading. Takes `width`, `height`, `shape`.
 - [Status view](parts/status-view.md), `FrostedStatusView`: A status view explains what happened to a whole region of a page. Takes `message`.
+- [Work mark](parts/work-mark.md), `FrostedWorkMark`: A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. Needs `state`. Takes `size`.
+- [Swap](parts/swap.md), `FrostedSwap`: A swap changes a word, an icon or another small piece where it stands, and its width follows. Needs `value`, `builder`. Takes `alignment`.
 - [Meter](parts/meter.md), `FrostedMeter`: A meter compares a current amount with a known limit. First `fraction`, without its name. Needs `hue`. Takes `over`, `size`, `label`.
 
 ## Charts
@@ -177,6 +184,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Gauge](parts/gauge.md), `FrostedGauge`: A gauge shows one reading on a dial between a minimum and a maximum, often with zones that say when the reading is fine, high or too high. Needs `value`. Takes `min`, `max`, `low`, `high`, `optimum`, `label`, `valueFormat`, `semanticValue` and 1 more.
 - [Sparkline](parts/sparkline.md), `FrostedSparkline`: A sparkline gives a compact impression of change beside a value or a heading. First `values`, without its name. Needs `label`. Takes `color`, `area`, `height`, `width`, `format`.
 - [Stat tile](parts/stat-tile.md), `FrostedStat`: A stat tile states one figure with its name, and often its change against an earlier period. Needs `label`, `value`. Takes `valueParts`, `change`, `trend`, `increaseIsPositive`, `comparison`, `history`, `historySummary`, `footnote` and 2 more.
+- [Counter](parts/counter.md), `FrostedCounter.number`: A counter rolls from one number to the next, digit by digit. First `amount`, without its name. Takes `format`, `textStyle`, `duration`.
 
 ## The theme
 

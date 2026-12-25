@@ -1,0 +1,14 @@
+# Followed list
+
+A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new. Use it for a chat, a log or a live feed; use a plain list when nothing arrives while it is open.
+
+## Read messages as they come
+
+Receive a message: the list moves up to show it. Scroll up and receive two more: the list stays where you read, and the button says how many are new. Press it to go back to the newest.
+
+## Shared behaviour
+
+- **Keyboard and focus.** Scrolling with the keys lets go of the end as the wheel, a finger or the scroll bar does. The button is a Tab stop while it shows.
+- **Screen readers.** The button says "Go to the newest", or how many rows are new.
+- **Motion.** With Reduce Motion the list is at its new end at once.
+- **Direction and type.** Selecting text also keeps the list where it is, so what is being read or copied never moves.

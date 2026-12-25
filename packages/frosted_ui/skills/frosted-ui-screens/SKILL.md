@@ -169,6 +169,7 @@ class _RoomsPageState extends State<RoomsPage> {
 | One subject with its own content and acts | `FrostedCard` | a `FrostedCard` in a `FrostedCard` |
 | The facts of one record | `FrostedDescriptionList` | `FrostedTable` |
 | The same facts of several records | `FrostedTable`; `FrostedDataTable` to sort, choose or page | rows spaced into columns by hand |
+| A figure that changes while it is read | `FrostedCounter.number` | a text that jumps |
 | A headline figure | `FrostedStat` | large text in a `FrostedCard` |
 | Commands on one thing | `FrostedMenu` from its button; `FrostedActionSheet` on a phone | `FrostedSelect`, or a row of buttons on every item |
 | An answer that is needed before going on (delete, discard) | `FrostedDialog` | `FrostedBottomSheet`, `showFrostedSnackBar` |
@@ -177,11 +178,16 @@ class _RoomsPageState extends State<RoomsPage> {
 | A few words or one small control beside what they explain | `FrostedPopover` | `FrostedDialog` |
 | The name of an icon | `FrostedTooltip` | `FrostedPopover` |
 | "Saved", "Deleted" with an Undo | `showFrostedSnackBar` | `FrostedDialog`; `FrostedBanner` |
+| An answer where the act was made (Copy to Copied) | `FrostedSwap` in the button | `showFrostedSnackBar` |
 | Something that stays true for now (offline, unpaid) | `FrostedBanner` | `showFrostedSnackBar`: it is gone in seconds |
 | What is wrong with a field | the field's own error text | `showFrostedSnackBar`, `FrostedDialog` |
+| Rows that come and go while the list is open | `FrostedAnimatedRows` | rows that jump |
+| A chat, a log or a feed that grows at its end | `FrostedFollowEnd` round the list | scrolling to the end by hand |
+| Words that come in pieces | `FrostedArrivingText` | a new text at every piece |
 | A list with nothing in it yet | `FrostedEmptyState`, with the first act on it | a blank space |
 | A region that is loading or has failed | `FrostedStatusView`, or `FrostedSkeleton` in the shape of what comes | `FrostedCircularProgressIndicator` alone |
 | How far a task has come | `FrostedLinearProgressIndicator` | `FrostedMeter` |
+| How each of several pieces of work stands (a step, an upload) | `FrostedWorkMark` in its row or its `FrostedTimeline` | a `FrostedCircularProgressIndicator` in every row |
 | How much of a limit is used | `FrostedMeter`, `FrostedGauge` | `FrostedLinearProgressIndicator` |
 | Values over time | `FrostedLineChart`; `FrostedAreaChart` for a running total | `FrostedBarChart` with 30 bars |
 | Amounts side by side | `FrostedBarChart` | `FrostedPieChart` |
