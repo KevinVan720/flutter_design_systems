@@ -274,7 +274,7 @@ class _Card extends StatelessWidget {
           child: step.body == null
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: backlitTitleGap),
                   child: DefaultTextStyle(
                     style: type.body.copyWith(color: theme.colors.inkMuted),
                     child: step.body!,

@@ -70,8 +70,7 @@ abstract final class BacklitProgram {
           ..run(0.5, 0.5, 1, rtl: false)
           ..lamps(const [1, 0.6, 0.3, 0.4, 0.6, 1], 1, 1)
           ..level(1, 0.5, 1, upward: false)
-          ..outline(8, 8, 8, 8, 4, 4)
-          ..brought = 0.5;
+          ..outline(8, 8, 8, 8, 4, 4);
         final recorder = ui.PictureRecorder();
         final canvas = ui.Canvas(recorder);
         final paint = Paint()
@@ -173,9 +172,6 @@ class BacklitNumbers {
 
   /// No outline near, and how softly light ends at the other edges.
   void noOutline(double soft) => outline(0, 0, 0, 0, -1, soft);
-
-  /// How much wall a floating piece brings.
-  set brought(double share) => values[42] = share;
 
   /// The edges of what the piece scrolls in, and how much each counts.
   void view(BacklitEdges edges) {

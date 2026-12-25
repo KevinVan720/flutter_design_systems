@@ -298,3 +298,7 @@ BacklitStyle? backlitItemStyle(BacklitStyle? style) => style?.copyWith(
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
 );
+
+/// The room between the title of a dialog or a sheet and what is under it. Not
+/// exported.
+const double backlitTitleGap = 17;

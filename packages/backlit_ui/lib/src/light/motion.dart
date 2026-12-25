@@ -126,6 +126,8 @@ class BacklitMotion {
   /// light that [runs] has none.
   bool step(double ms) {
     final g = goal;
+    // Under Reduce Motion only colour passes, and it does so quickly.
+    if (g.still) ms *= 3;
     final face = g.face;
     final effects = g.effects;
     var live = false;
@@ -150,7 +152,7 @@ class BacklitMotion {
     _lamp(g.lamps, (from, to) => go(from, to, 90));
 
     var powerTo = face.lamp?.power ?? 0;
-    if (face.line > 0) powerTo = math.max(powerTo, 0.4 * face.line);
+    if (face.line > 0) powerTo = math.max(powerTo, 0.6 * face.line);
     var touchTo = 0.0;
     if (g.hovered) touchTo = (face.isOpening ? 0.3 : 0.5) * effects.hover!;
     if (g.pressed) touchTo = face.isOpening ? 0.6 : 0.8;

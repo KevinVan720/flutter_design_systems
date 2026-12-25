@@ -28,7 +28,7 @@ uniform vec4 uUp;      // the upper lamp's colour in linear light, its strength
 uniform vec4 uLow;     // the lower lamp's colour in linear light, its strength
 uniform vec4 uLevel;   // how far a filled opening is on (outside: 1 for its light on the wall), up to where, its axis (0 along, 1 upward), gain
 uniform vec4 uClip;    // the wall's own outline: centre x, y, half width, half height
-uniform vec4 uClipR;   // its corner radius (negative for none), how softly light ends at an edge, how much wall a floating piece brings
+uniform vec4 uClipR;   // its corner radius (negative for none), how softly light ends at an edge
 uniform vec4 uView;    // the edges of what the piece scrolls in: left, top, right, bottom
 uniform vec4 uViewH;   // how much each of them counts, 0 to 1
 
@@ -146,20 +146,28 @@ void main() {
     float win = 1.0 - smoothstep(reach * 0.3, reach, x);
     float I = power(p, x) * fall(x, uGlow.y, pale) * win * two * strength * uLevel.w;
     float cov = edges(v) * uShape.z * smoothstep(-1.5, -0.5, sd);
-    float brought = uClipR.z * exp(-x * x / (reach * reach * 0.05)) * win;
-    if ((I + brought) * cov < 0.0004) {
+    if (I * cov < 0.0004) {
       fragColor = vec4(0.0);
       return;
     }
     vec3 wall = uWall.rgb;
     vec3 lit;
+    vec3 pre;
     float a;
     if (pale) {
       // A bright wall has little room for more light, so there the colour
       // shows as a tint.
       vec3 col = mix(tint, near, (1.0 - 0.6 * uLevel.x) * exp(-x / (uGlow.y * 0.35 + 1.0)));
-      a = 1.0 - exp(-I * 3.5);
-      lit = toScreen(mix(toLinear(wall), col, a));
+      lit = toScreen(mix(col, toLinear(wall), exp(-I * 3.5)));
+      // As little cover as gives the wall this colour: dark words of the page
+      // under a menu's light stay dark.
+      vec3 e = 1.0 - lit / max(wall, 0.02);
+      a = clamp(max(e.r, max(e.g, e.b)), 0.0, 1.0);
+      // A little more than that, for the grain that hides the steps between
+      // two shades: it goes both ways.
+      float grain = smoothstep(0.0, 0.002, I);
+      a = min(a + 0.006 * grain, 1.0);
+      pre = lit - wall * (1.0 - a) + n * grain;
     } else {
       vec3 w = toLinear(wall);
       // What an opening lets out has its colour from the start.
@@ -169,12 +177,8 @@ void main() {
       lit = toScreen(1.0 - (1.0 - w) * exp(-I * l));
       vec3 e = (lit - wall) / max(1.0 - wall, 0.02);
       a = clamp(max(e.r, max(e.g, e.b)), 0.0, 1.0);
+      pre = clamp(lit - wall * (1.0 - a) + n * smoothstep(0.0, 0.01, a), 0.0, a);
     }
-    vec3 pre = clamp(lit - wall * (1.0 - a) + n * smoothstep(0.0, 0.01, a), 0.0, a);
-    // A piece that floats over a page brings a little wall of its own, so that
-    // its light doesn't lie on the page's words.
-    pre += wall * (1.0 - a) * brought;
-    a += (1.0 - a) * brought;
     fragColor = vec4(pre, a) * cov;
     return;
   }

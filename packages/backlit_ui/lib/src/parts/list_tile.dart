@@ -99,6 +99,8 @@ class BacklitListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
+      // A button at the row's end is heard as one of its own.
+      mergeSemantics: trailing == null,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: BacklitPart.cursor(layers, enabled: enabled),

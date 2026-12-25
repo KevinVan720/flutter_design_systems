@@ -75,7 +75,7 @@ class BacklitDialog extends StatelessWidget {
           child: content == null
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.only(top: 5),
+                  padding: const EdgeInsets.only(top: backlitTitleGap),
                   child: DefaultTextStyle(
                     style: type.body.copyWith(color: c.inkMuted),
                     child: content!,

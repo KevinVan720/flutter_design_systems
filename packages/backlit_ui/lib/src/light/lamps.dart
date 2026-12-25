@@ -68,14 +68,17 @@ class BacklitLamps with Diagnosticable {
   final Color lower;
 
   /// The line of keyboard focus on a page of [brightness]: nearly white from
-  /// the upper lamp in the dark look, the lower lamp's hue as deep as ink in
-  /// the light one.
+  /// the upper lamp in the dark look, the lower lamp's colour, deeper, in the
+  /// light one.
   Color focusLine(Brightness brightness) {
     if (brightness == Brightness.dark) {
       return Color.lerp(upper, const Color(0xFFFFFFFF), 0.68)!;
     }
     final hue = HSLColor.fromColor(lower);
-    return hue.withLightness(math.min(hue.lightness, 0.34)).toColor();
+    return hue
+        .withSaturation(math.min(hue.saturation, 0.46))
+        .withLightness(math.min(hue.lightness, 0.58))
+        .toColor();
   }
 
   /// Between [a] and [b].

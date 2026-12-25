@@ -184,6 +184,71 @@ void main() {
     expect(p.light(130, 80), greaterThan(150));
   });
 
+  testWidgets('over a page light leaves dark words dark', (tester) async {
+    // A word stands at 105, 48 to 125, 56, just above the piece.
+    Widget page(Color? over) => Stack(
+      alignment: Alignment.center,
+      children: [
+        const SizedBox.expand(),
+        if (over != null)
+          const Positioned(
+            left: 105,
+            top: 48,
+            child: SizedBox(
+              width: 20,
+              height: 8,
+              child: ColoredBox(color: Color(0xFF1B1A1D)),
+            ),
+          ),
+        BacklitSurface(face: _lit, over: over, child: small),
+      ],
+    );
+    final wall = BacklitThemeData.light().colors.wall;
+    await pump(tester, page(null), light: true);
+    final onWall = await picture(tester);
+    await pump(tester, page(wall), light: true);
+    await tester.pumpAndSettle();
+    final over = await picture(tester);
+    expect(over.light(115, 52), lessThan(230));
+    // Beside the word the wall looks as it does under the piece's own light.
+    for (final (x, y) in const [(100, 58), (100, 50), (150, 110), (70, 80)]) {
+      for (var k = 0; k < 3; k++) {
+        expect(
+          (over.at(x, y)[k] - onWall.at(x, y)[k]).abs(),
+          lessThan(3),
+          reason: '$x, $y',
+        );
+      }
+    }
+  });
+
+  testWidgets('pieces that float side by side share a clear wall', (
+    tester,
+  ) async {
+    for (final light in [false, true]) {
+      await pump(
+        tester,
+        const BacklitWall.clear(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 12,
+            children: [
+              BacklitSurface(face: _lit, over: Color(0x00000000), child: small),
+              BacklitSurface(face: _lit, over: Color(0x00000000), child: small),
+            ],
+          ),
+        ),
+        light: light,
+      );
+      final p = await picture(tester);
+      // The first ends at 124, the second begins at 136.
+      for (final x in [60, 118, 142, 200]) {
+        expect(p.at(x, 80), [6, 5, 7], reason: 'at $x');
+      }
+      expect(p.light(130, 80), greaterThan(300));
+    }
+  });
+
   testWidgets('two lamps side by side add up without a seam', (tester) async {
     Widget row({required bool first, required bool second}) => Row(
       mainAxisSize: MainAxisSize.min,

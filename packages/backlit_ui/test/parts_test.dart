@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:backlit_ui/backlit_ui.dart';
 
+import 'support.dart';
+
 final _shot = GlobalKey();
 
 Future<void> _show(
@@ -325,6 +327,60 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(tester.getTopLeft(end).dy, greaterThan(tester.getCenter(words).dy));
     expect(tester.getTopLeft(end).dx, tester.getTopLeft(words).dx);
+  });
+
+  testWidgets('what is chosen is the only lit panel, from the first frame', (
+    tester,
+  ) async {
+    const names = ['Today', 'Tasks', 'Team'];
+    var at = 0;
+    Widget build(int kind, StateSetter set) => switch (kind) {
+      0 => BacklitTabBar(
+        tabs: [for (final name in names) BacklitTab(label: name)],
+        selectedIndex: at,
+        onChanged: (i) => set(() => at = i),
+      ),
+      1 => BacklitSegmentedButton<int>(
+        segments: [
+          for (final (i, name) in names.indexed)
+            BacklitSegment(value: i, label: name),
+        ],
+        value: at,
+        onChanged: (i) => set(() => at = i),
+      ),
+      _ => SizedBox(
+        height: 300,
+        child: BacklitNavigationRail(
+          extended: true,
+          destinations: [
+            for (final name in names)
+              BacklitDestination(
+                icon: const BacklitIcon(BacklitIcons.home),
+                label: name,
+              ),
+          ],
+          selectedIndex: at,
+          onDestinationSelected: (i) => set(() => at = i),
+        ),
+      ),
+    };
+    for (var kind = 0; kind < 3; kind++) {
+      at = 0;
+      await show(
+        tester,
+        StatefulBuilder(builder: (context, set) => build(kind, set)),
+      );
+      await tester.tap(find.text('Team'));
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 25));
+        expect(lit, findsOneWidget);
+        expect(
+          find.descendant(of: lit, matching: find.text('Team')),
+          findsOneWidget,
+        );
+      }
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets('a slider answers the arrow keys', (tester) async {
