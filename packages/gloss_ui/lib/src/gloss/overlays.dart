@@ -20,6 +20,7 @@ import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
+import 'parts/field_room.dart';
 
 /// One of a [GlossDialog]'s keys.
 @immutable
@@ -161,6 +162,7 @@ class GlossDialog extends StatelessWidget {
           : EdgeInsets.zero,
       constraints: BoxConstraints.tightFor(width: widest),
       actionSpacing: GlossSpacing.small,
+      minContentHeight: glossFieldRoom(context),
       stackedActionSpacing: GlossSpacing.small,
       actionsBuilder: (context, details, child) => Padding(
         padding: const EdgeInsets.only(top: GlossSpacing.large),
@@ -752,91 +754,93 @@ class _Sheet extends StatelessWidget {
         ? GlossSpacing.large
         : GlossSpacing.pageMargin(size.width);
     final words = RawWidgetsLocalizations.of(context);
-    final panel = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The grip: a short slot pressed into the panel's top. The whole
-        // panel drags (the route's); its close bead closes it for keys and
-        // screen readers.
-        Padding(
-          padding: const EdgeInsets.only(
-            top: GlossSpacing.small,
-            bottom: GlossSpacing.tight,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: 40,
-              height: 6,
-              child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
+    final panel = RawScrollingBody(
+      controller: scrollController,
+      minChildHeight: glossFieldRoom(context),
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The grip: a short slot pressed into the panel's top. The whole
+          // panel drags (the route's); its close bead closes it for keys and
+          // screen readers.
+          Padding(
+            padding: const EdgeInsets.only(
+              top: GlossSpacing.small,
+              bottom: GlossSpacing.tight,
+            ),
+            child: Center(
+              child: SizedBox(
+                width: 40,
+                height: 6,
+                child: GlossSurface(decoration: GlossSurfaceDecoration.well(c)),
+              ),
             ),
           ),
-        ),
-        SizedBox(
-          height: 52,
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: side),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Semantics(
-                      header: true,
-                      child: glossContent(
-                        title ?? const Text(''),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.title,
+          SizedBox(
+            height: 52,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: side),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        header: true,
+                        child: glossContent(
+                          title ?? const Text(''),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.title,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: framed ? GlossSpacing.regular : side,
-                ),
-                child: GlossIconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: words.closeButtonLabel,
-                  icon: const GlossRoleIcon(LucideIcons.x, size: 18),
-                  style: const GlossStyle(
-                    fixedSize: WidgetStatePropertyAll(Size(32, 32)),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: framed ? GlossSpacing.regular : side,
+                  ),
+                  child: GlossIconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: words.closeButtonLabel,
+                    icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                    style: const GlossStyle(
+                      fixedSize: WidgetStatePropertyAll(Size(32, 32)),
+                    ),
                   ),
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottom: footer != null
+          ? Padding(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                GlossSpacing.small,
+                side,
+                GlossSpacing.large + (framed ? 0 : pad.bottom),
               ),
-            ],
-          ),
+              child: Builder(builder: footer!),
+            )
+          : null,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          side,
+          GlossSpacing.small,
+          side,
+          footer != null
+              ? GlossSpacing.regular
+              : GlossSpacing.large + (framed ? 0 : pad.bottom),
         ),
-        Flexible(
-          child: SingleChildScrollView(
-            controller: scrollController,
-            padding: EdgeInsets.fromLTRB(
-              side,
-              GlossSpacing.small,
-              side,
-              footer != null
-                  ? GlossSpacing.regular
-                  : GlossSpacing.large + (framed ? 0 : pad.bottom),
-            ),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.body,
-              child: Builder(builder: builder),
-            ),
-          ),
+        child: DefaultTextStyle.merge(
+          style: theme.textTheme.body,
+          child: Builder(builder: builder),
         ),
-        if (footer != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              GlossSpacing.small,
-              side,
-              GlossSpacing.large + (framed ? 0 : pad.bottom),
-            ),
-            child: Builder(builder: footer!),
-          ),
-      ],
+      ),
     );
     // A phone's panel stands on the screen's foot, round at its top corners
     // only.
