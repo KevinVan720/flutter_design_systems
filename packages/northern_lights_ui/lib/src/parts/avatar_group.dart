@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import 'kit.dart';
@@ -60,12 +61,14 @@ class AuroraAvatarGroup extends StatelessWidget {
         ? children
         : children.sublist(0, most);
     final rest = children.length - shown.length;
+    final others =
+        '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}';
     final all = [
       ...shown,
       if (rest > 0)
         AuroraAvatar(
-          initials: '+$rest',
-          semanticLabel: '+$rest',
+          initials: others,
+          semanticLabel: others,
           size: size,
           style: style,
         ),

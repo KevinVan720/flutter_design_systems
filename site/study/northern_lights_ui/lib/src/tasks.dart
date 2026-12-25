@@ -78,8 +78,12 @@ extension _Tasks on _WorkspaceState {
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     // The status has its own chips; the button counts the others.
     final filters = f.count - (f.status == TaskStatus.all ? 0 : 1);
+    final rows = c.state == DataState.ready && result.isNotEmpty && !table
+        ? _taskRows(result)
+        : null;
     return screen(
       w.tasks,
+      rows: rows,
       count: w.number(result.length),
       actions: [
         AuroraIconButton.plain(
@@ -150,33 +154,44 @@ extension _Tasks on _WorkspaceState {
           ),
           if (c.selecting) ...[const SizedBox(height: 10), _selection()],
           const SizedBox(height: 12),
-          dataBody(
-            () => result.isEmpty
-                ? AuroraStatusView(
-                    icon: noMatches ? AuroraIcons.search : AuroraIcons.check,
-                    title: Text(noMatches ? w.noMatches : w.noTasks),
-                    message: Text(noMatches ? w.searchHelp : w.allClear),
-                    actions: [
-                      if (noMatches)
-                        AuroraButton(onPressed: reset, child: Text(w.reset)),
-                    ],
-                  )
-                : table
-                ? _taskTable()
-                : AuroraCard(
-                    style: const AuroraStyle(
-                      padding: WidgetStatePropertyAll(EdgeInsets.all(8)),
+          if (rows == null)
+            dataBody(
+              () => table && result.isNotEmpty
+                  ? _taskTable()
+                  : AuroraStatusView(
+                      icon: noMatches ? AuroraIcons.search : AuroraIcons.check,
+                      title: Text(noMatches ? w.noMatches : w.noTasks),
+                      message: Text(noMatches ? w.searchHelp : w.allClear),
+                      actions: [
+                        if (noMatches)
+                          AuroraButton(onPressed: reset, child: Text(w.reset)),
+                      ],
                     ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [for (final t in result) _taskRow(t)],
-                    ),
-                  ),
-          ),
+            ),
         ],
       ),
     );
   }
+
+  /// The tasks on one panel, those in view built.
+  Widget _taskRows(List<Task> tasks) => DecoratedSliver(
+    decoration: BoxDecoration(
+      color: theme.colors.panel,
+      borderRadius: BorderRadius.circular(20),
+    ),
+    sliver: SliverPadding(
+      padding: const EdgeInsets.all(8),
+      sliver: SliverList.builder(
+        itemCount: tasks.length,
+        findChildIndexCallback: (key) {
+          final at = tasks.indexWhere((t) => ValueKey(t.id) == key);
+          return at < 0 ? null : at;
+        },
+        itemBuilder: (_, i) =>
+            KeyedSubtree(key: ValueKey(tasks[i].id), child: _taskRow(tasks[i])),
+      ),
+    ),
+  );
 
   /// How many tasks are picked, and what can be done with them.
   Widget _selection() => Wrap(

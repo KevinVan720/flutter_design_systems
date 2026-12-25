@@ -44,14 +44,14 @@ extension _Report on _WorkspaceState {
       AuroraStat(
         label: w.averageDay,
         value: w.duration(average),
-        footnote: w.overDays(days),
+        comparison: w.overDays(days),
       ),
       // How many finished tasks held their estimate, once there is one.
       if (c.measuredTasks.length case final all when all > 0)
         AuroraStat(
           label: w.withinEstimate,
           value: w.countOf(c.withinEstimate, all),
-          footnote: w.finishedTasks,
+          comparison: w.finishedTasks,
         ),
     ];
   }

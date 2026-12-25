@@ -149,13 +149,15 @@ class AuroraStat extends StatelessWidget {
                             ),
                             const SizedBox(width: 3),
                           ],
-                          Text(
-                            moved,
-                            style: text.secondary.copyWith(
-                              color: tone,
-                              fontFeatures: const [
-                                FontFeature.tabularFigures(),
-                              ],
+                          Flexible(
+                            child: Text(
+                              moved,
+                              style: text.secondary.copyWith(
+                                color: tone,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
                             ),
                           ),
                         ],
