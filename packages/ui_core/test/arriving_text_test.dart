@@ -309,4 +309,32 @@ void main() {
     expect(ink(), day);
     await tester.pumpAndSettle();
   });
+
+  testWidgets('a new paragraph comes in from its first word', (tester) async {
+    Widget made({required bool isNew, bool still = false, Key? key}) => _host(
+      still: still,
+      RawArrivingText(
+        const TextSpan(text: 'one two three '),
+        key: key,
+        done: false,
+        isNew: isNew,
+        painter: _Painter(seen),
+      ),
+    );
+    await tester.pumpWidget(made(isNew: false, key: const Key('a')));
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    seen.clear();
+    await tester.pumpWidget(made(isNew: true, key: const Key('b')));
+    expect(paragraph(tester).text.toPlainText(), 'one two three ');
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(seen, isNotEmpty);
+    await tester.pumpAndSettle();
+    // Reduce Motion: there at once.
+    seen.clear();
+    await tester.pumpWidget(
+      made(isNew: true, still: true, key: const Key('c')),
+    );
+    expect(tester.binding.hasScheduledFrame, isFalse);
+    expect(seen, isEmpty);
+  });
 }

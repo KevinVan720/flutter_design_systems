@@ -24,6 +24,7 @@ class ClayArrivingText extends StatelessWidget {
     String text, {
     super.key,
     required this.done,
+    this.isNew = false,
     this.textStyle,
     this.style,
   }) : span = TextSpan(text: text);
@@ -34,6 +35,7 @@ class ClayArrivingText extends StatelessWidget {
     this.span, {
     super.key,
     required this.done,
+    this.isNew = false,
     this.textStyle,
     this.style,
   });
@@ -43,6 +45,10 @@ class ClayArrivingText extends StatelessWidget {
 
   /// Whether nothing more will come.
   final bool done;
+
+  /// Whether the words it starts with come in as well: the next paragraph of
+  /// a text that is still being written.
+  final bool isNew;
 
   /// The text's own style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
@@ -56,6 +62,7 @@ class ClayArrivingText extends StatelessWidget {
   Widget build(BuildContext context) => RawArrivingText(
     span,
     done: done,
+    isNew: isNew,
     style: textStyle,
     motion:
         style?.motion ??
@@ -68,8 +75,16 @@ class ClayArrivingText extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(StringProperty('text', span.toPlainText()))
+      ..add(DiagnosticsProperty<InlineSpan>('span', span))
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('done', value: done, ifFalse: 'arriving'))
+      ..add(FlagProperty('isNew', value: isNew, ifTrue: 'new'))
       ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
   }
 }

@@ -67,7 +67,8 @@ abstract class RawArrivalPainter {
 /// text is [done]), so no word jumps to the next line as it grows. New words
 /// come in one after another, drawn by [painter], and all set out within
 /// about a quarter of a second however many come at once: text that comes in
-/// bursts reads as a steady flow. Text there from the start stands still.
+/// bursts reads as a steady flow. Text there from the start stands still,
+/// unless it [isNew].
 ///
 /// Under Reduce Motion new words stand there at once.
 ///
@@ -109,6 +110,7 @@ class RawArrivingText extends StatefulWidget {
     this.textAlign,
     this.motion = const RawMotion.timed(duration: Duration(milliseconds: 200)),
     this.oneByOne = false,
+    this.isNew = false,
   });
 
   /// All the text so far.
@@ -134,6 +136,10 @@ class RawArrivingText extends StatefulWidget {
   /// else they overlap.
   final bool oneByOne;
 
+  /// Whether the words it starts with come in as well: the next paragraph of
+  /// a text that is still being written. Read once, at the start.
+  final bool isNew;
+
   @override
   State<RawArrivingText> createState() => _RawArrivingTextState();
 
@@ -147,7 +153,8 @@ class RawArrivingText extends StatefulWidget {
       ..add(FlagProperty('done', value: done, ifFalse: 'arriving'))
       ..add(DiagnosticsProperty<TextStyle>('style', style, defaultValue: null))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
-      ..add(FlagProperty('oneByOne', value: oneByOne, ifTrue: 'one by one'));
+      ..add(FlagProperty('oneByOne', value: oneByOne, ifTrue: 'one by one'))
+      ..add(FlagProperty('isNew', value: isNew, ifTrue: 'new'));
   }
 }
 
@@ -198,6 +205,17 @@ class _RawArrivingTextState extends State<RawArrivingText>
   void initState() {
     super.initState();
     _take(widget.span.toPlainText(includeSemanticsLabels: false));
+  }
+
+  // Whether the words it starts with have set out, if they do.
+  bool _begun = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_begun) return;
+    _begun = true;
+    if (widget.isNew && _shown.isNotEmpty) _setOut(0);
   }
 
   void _take(String text) {
