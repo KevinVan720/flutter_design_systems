@@ -1,10 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawStat;
+import 'package:ui_core/ui_core.dart' show RawCounter, RawMotion, RawStat;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../theme.dart';
+import '../../parts/glide.dart';
 import '../../parts/styled.dart';
 import '../../parts/words.dart';
 
@@ -1118,6 +1119,10 @@ class FrostedStats extends StatelessWidget {
 /// lands on, never the ones between. With animation off it stands still. Drawn
 /// from the tokens: Frosted never rolls a figure.
 ///
+/// [FrostedCounter.number] is any other number: seconds, points, the items in
+/// a basket. Only its places that change move, gliding up as it grows and
+/// down as it falls.
+///
 /// ```dart
 /// FrostedCounter(balance, size: FrostedMoneySize.regular)
 /// ```
@@ -1131,7 +1136,32 @@ class FrostedCounter extends StatelessWidget {
     this.duration,
     this.style,
     super.key,
-  });
+  }) : format = null,
+       textStyle = null,
+       _isMoney = true;
+
+  /// A plain number, as [format] writes it (null: as Dart does), in
+  /// [textStyle] over the [DefaultTextStyle]. Of its [style] it reads only
+  /// `motion`.
+  const FrostedCounter.number(
+    this.amount, {
+    this.format,
+    this.textStyle,
+    this.duration,
+    this.style,
+    super.key,
+  }) : flow = FrostedMoneyFlow.balance,
+       size = FrostedMoneySize.large,
+       sign = false,
+       _isMoney = false;
+
+  final bool _isMoney;
+
+  /// How a plain number is written, with the reader's marks and a unit.
+  final String Function(num value)? format;
+
+  /// A plain number's text style.
+  final TextStyle? textStyle;
 
   /// The amount it stands at, and rolls to when it changes.
   final num amount;
@@ -1157,10 +1187,39 @@ class FrostedCounter extends StatelessWidget {
   final FrostedStyle? style;
 
   @override
-  Widget build(BuildContext context) => FrostedStyled(
-    layers: [style, FrostedTheme.of(context).components.money],
-    child: _buildPart(context),
-  );
+  Widget build(BuildContext context) => _isMoney
+      ? FrostedStyled(
+          layers: [style, FrostedTheme.of(context).components.money],
+          child: _buildPart(context),
+        )
+      : _buildNumber(context);
+
+  Widget _buildNumber(BuildContext context) {
+    final motion = context.frostedTheme.motion;
+    final size =
+        textStyle?.fontSize ?? DefaultTextStyle.of(context).style.fontSize;
+    final rise =
+        MediaQuery.textScalerOf(context).scale(size ?? FrostedSpacing.s16) *
+        .75;
+    return RawCounter(
+      value: amount,
+      format: format,
+      style: textStyle,
+      motion:
+          style?.motion ??
+          RawMotion.timed(
+            duration: duration ?? motion.slow,
+            curve: motion.curve,
+            // The old figure is as far gone as the new one is here.
+            reverseCurve: motion.curve.flipped,
+          ),
+      transitionBuilder: (context, details, isUp, child) => FrostedGlide(
+        presence: details.presence,
+        rise: details.isAhead == isUp ? rise : -rise,
+        child: child,
+      ),
+    );
+  }
 
   Widget _buildPart(BuildContext context) => Semantics(
     label: FrostedFormat.money(amount, sign: sign),
@@ -1188,6 +1247,16 @@ class FrostedCounter extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
     properties
+      ..add(
+        ObjectFlagProperty<String Function(num value)?>.has('format', format),
+      )
+      ..add(
+        DiagnosticsProperty<TextStyle>(
+          'textStyle',
+          textStyle,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<num>('amount', amount))
       ..add(
         EnumProperty<FrostedMoneyFlow>(
