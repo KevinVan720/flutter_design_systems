@@ -662,6 +662,7 @@ class GlossHoverCard extends StatelessWidget {
     this.width = 280,
     this.semanticLabel,
     this.style,
+    this.controller,
   });
 
   /// What the pointer rests on.
@@ -683,12 +684,17 @@ class GlossHoverCard extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final GlossStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
       dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,

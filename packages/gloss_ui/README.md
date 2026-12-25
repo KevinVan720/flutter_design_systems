@@ -47,9 +47,9 @@ of dinners with every part on its page.
 |---|---|
 | Shell and navigation | app, adaptive shell with a main action key, screen, top bar (large and sliver), tabs, navigation bar, rail and sidebar, breadcrumb, pagination, page dots, steps, menu bar, command palette |
 | Forms | buttons, icon and split buttons, button groups, toggles, links, text, password, search and number fields, one-time code, tag input, selects, combobox, radios, checkboxes, switches, segmented buttons, chips, sliders, stepper, rating, colour picker, file drop, date, time and wheel pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker |
-| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble |
+| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble, animated rows, follow end, code block, sound bars |
 | Overlays | dialogs, bottom, side and action sheets, menus, popovers, hover cards, tooltips, tour |
-| Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline |
+| Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline, work mark, swap, counter, arriving text |
 | Charts | line, area, bar and pie charts, sparklines, heatmap, gauge, stat |
 
 ## Colour
@@ -130,5 +130,5 @@ lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Plus Jakarta Sans uses the SIL Open Font License 1.1. Lucide icons use the
-ISC and MIT licenses. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Plus Jakarta Sans and Red Hat Mono use the SIL Open Font License 1.1.
+Lucide icons use the ISC and MIT licenses. Full notices are in `THIRD_PARTY_NOTICES/`.
