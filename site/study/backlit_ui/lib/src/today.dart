@@ -265,7 +265,10 @@ extension _Today on _WorkspaceState {
           if (tasks.isEmpty) BacklitListTile(title: Text(w.noTasksToday)),
           for (final task in tasks) _planRow(task),
           BacklitListTile(
-            leading: const _Lead(child: BacklitIcon(BacklitIcons.forward)),
+            // As large as the boxes over it, at any text size.
+            leading: const _Lead(
+              child: BacklitIcon(BacklitIcons.forward, applyTextScaling: false),
+            ),
             title: Text(w.viewTasks),
             trailing: Text(w.number(c.openTasks.length)),
             onTap: () => go(Place.tasks),

@@ -155,34 +155,24 @@ extension _Settings on _WorkspaceState {
         ],
       ),
     );
-    // On a phone it opens from Today, so it has an arrow back.
-    final fromToday =
-        BacklitScaffold.modeFor(MediaQuery.sizeOf(context).width) ==
-        RawNavigationMode.bar;
-    return screen(
-      w.settings,
-      actions: [command],
-      back: fromToday ? () => go(Place.today) : null,
-      (width) {
-        Widget column(List<Widget> sections) => Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: gap,
-          children: sections,
-        );
-        // A phone has no keyboard to press the shortcuts on.
-        if (width < 700 * em) {
-          return column([prefs, target, account, if (!phone) shortcuts, about]);
-        }
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: width >= 940 ? _gutter : 44,
-          children: [
-            Expanded(flex: 124, child: column([prefs, target])),
-            Expanded(flex: 100, child: column([account, shortcuts, about])),
-          ],
-        );
-      },
-      over: w.teamName,
-    );
+    return screen(w.settings, actions: [command], (width) {
+      Widget column(List<Widget> sections) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: gap,
+        children: sections,
+      );
+      // A phone has no keyboard to press the shortcuts on.
+      if (width < 700 * em) {
+        return column([prefs, target, account, if (!phone) shortcuts, about]);
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: width >= 940 ? _gutter : 44,
+        children: [
+          Expanded(flex: 124, child: column([prefs, target])),
+          Expanded(flex: 100, child: column([account, shortcuts, about])),
+        ],
+      );
+    }, over: w.teamName);
   }
 }

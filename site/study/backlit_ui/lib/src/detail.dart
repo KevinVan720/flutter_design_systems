@@ -63,7 +63,6 @@ class _EditorState extends State<_Editor> {
       children: [
         Expanded(
           child: _FadedFoot(
-            on: true,
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 side,
@@ -122,10 +121,11 @@ class _EditorState extends State<_Editor> {
         ),
         // A toast stands above the foot, not on its buttons.
         RawToasterKeepClear(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
+          // The buttons' light lies over the page that goes out above them.
+          child: BacklitWall.clear(
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
                 padding: EdgeInsets.fromLTRB(side, 14, side, pad.bottom + 20),
                 child: d.isNew || c.taskView == TaskView.details
                     ? Wrap(
@@ -151,7 +151,7 @@ class _EditorState extends State<_Editor> {
                       )
                     : _writeComment(),
               ),
-            ],
+            ),
           ),
         ),
       ],
@@ -488,6 +488,12 @@ class _EditorState extends State<_Editor> {
           children: [
             BacklitMedia(
               aspectRatio: 4 / 3,
+              style: const BacklitStyle(
+                borderRadius: WidgetStatePropertyAll(
+                  BorderRadius.all(Radius.circular(9)),
+                ),
+                iconSize: WidgetStatePropertyAll(18),
+              ),
               placeholderIcon: a.kind == AttachmentKind.document
                   ? BacklitIcons.attach
                   : BacklitIcons.picture,

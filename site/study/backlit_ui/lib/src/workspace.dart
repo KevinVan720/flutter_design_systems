@@ -223,7 +223,6 @@ class _WorkspaceState extends State<_Workspace> {
   Widget screen(
     String title,
     Widget Function(double width) body, {
-    VoidCallback? back,
     String? over,
     String? count,
     List<Widget> actions = const [],
@@ -248,13 +247,7 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             sliver: SliverList.list(
               children: [
-                _Head(
-                  title: title,
-                  back: back,
-                  over: over,
-                  count: count,
-                  actions: actions,
-                ),
+                _Head(title: title, over: over, count: count, actions: actions),
                 SizedBox(height: phone ? 22 : 28),
                 body(width),
               ],
@@ -393,11 +386,9 @@ String _initials(String name) => name
     .map((part) => part.characters.first.toUpperCase())
     .join();
 
-// A page's title, a quiet line over it and what is done on the page.
 // A page that goes out softly into the wall over the buttons at its foot.
 class _FadedFoot extends StatelessWidget {
-  const _FadedFoot({required this.on, required this.child});
-  final bool on;
+  const _FadedFoot({required this.child});
   final Widget child;
 
   @override
@@ -407,39 +398,37 @@ class _FadedFoot extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         child,
-        if (on)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 28,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [wall, wall.withValues(alpha: 0)],
-                  ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 28,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [wall, wall.withValues(alpha: 0)],
                 ),
               ),
             ),
           ),
+        ),
       ],
     );
   }
 }
 
+// A page's title, a quiet line over it and what is done on the page.
 class _Head extends StatelessWidget {
   const _Head({
     required this.title,
-    this.back,
     this.over,
     this.count,
     this.actions = const [],
   });
   final String title;
-  final VoidCallback? back;
   final String? over, count;
   final List<Widget> actions;
 
@@ -463,24 +452,6 @@ class _Head extends StatelessWidget {
         style: type.headline,
       ),
     );
-    if (back case final leave?) {
-      // The arrow stands on the page's edge, its round face past it.
-      return _Outset(
-        start: 11,
-        child: Row(
-          children: [
-            BacklitIconButton.plain(
-              icon: const BacklitIcon(BacklitIcons.back),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .backButtonTooltip,
-              onPressed: leave,
-            ),
-            const SizedBox(width: 6),
-            Expanded(child: name),
-          ],
-        ),
-      );
-    }
     final line = over == null
         ? null
         : Text(over!, style: type.body.copyWith(color: c.inkMuted));
