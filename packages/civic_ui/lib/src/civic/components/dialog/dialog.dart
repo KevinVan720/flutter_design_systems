@@ -54,12 +54,14 @@ Future<T?> showCivicDialog<T>({
       barrierColor: t.isDark
           ? const Color(0xFF000000).withValues(alpha: 0.85)
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
-      builder: (context, _) => CivicTheme(
-        data: t,
-        // One that must be answered: neither Escape nor back closes it.
-        child: PopScope<T>(
-          canPop: barrierDismissible,
-          child: Builder(builder: builder),
+      builder: (context, _) => RawAboveKeyboard(
+        child: CivicTheme(
+          data: t,
+          // One that must be answered: neither Escape nor back closes it.
+          child: PopScope<T>(
+            canPop: barrierDismissible,
+            child: Builder(builder: builder),
+          ),
         ),
       ),
     ),

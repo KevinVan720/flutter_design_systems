@@ -499,45 +499,42 @@ class _BottomPanel extends StatelessWidget {
       ),
       child: ClipPath.shape(
         shape: shape,
-        child: Column(
-          mainAxisSize: fills ? MainAxisSize.max : MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (grabber)
-              const Center(child: _Grabber())
-            else
-              const SizedBox(height: CivicSpacing.s16),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: margin),
-              child: _Head(title: title, close: close, so: so),
-            ),
-            Flexible(
-              fit: fills ? FlexFit.tight : FlexFit.loose,
-              child: PrimaryScrollController(
-                controller: scrollController,
-                child: SingleChildScrollView(
-                  primary: true,
-                  padding: EdgeInsets.fromLTRB(
-                    so.padding(Directionality.of(context))?.left ?? margin,
-                    CivicSpacing.s16,
-                    so.padding(Directionality.of(context))?.right ?? margin,
-                    actions.isEmpty ? CivicSpacing.s24 + bottom : 24,
-                  ),
-                  child: DefaultTextStyle(
-                    style: context.civicText.body.copyWith(
-                      color: t.textPrimary,
-                    ),
-                    child: child,
-                  ),
-                ),
-              ),
-            ),
-            if (actions.isNotEmpty)
+        child: RawScrollingBody(
+          controller: scrollController,
+          expand: fills,
+          minChildHeight: civicFieldRoom(context),
+          top: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (grabber)
+                const Center(child: _Grabber())
+              else
+                const SizedBox(height: CivicSpacing.s16),
               Padding(
-                padding: EdgeInsets.only(bottom: bottom),
-                child: _Foot(actions: actions, margin: margin),
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                child: _Head(title: title, close: close, so: so),
               ),
-          ],
+            ],
+          ),
+          bottom: actions.isEmpty
+              ? null
+              : Padding(
+                  padding: EdgeInsets.only(bottom: bottom),
+                  child: _Foot(actions: actions, margin: margin),
+                ),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              so.padding(Directionality.of(context))?.left ?? margin,
+              CivicSpacing.s16,
+              so.padding(Directionality.of(context))?.right ?? margin,
+              actions.isEmpty ? CivicSpacing.s24 + bottom : 24,
+            ),
+            child: DefaultTextStyle(
+              style: context.civicText.body.copyWith(color: t.textPrimary),
+              child: child,
+            ),
+          ),
         ),
       ),
     );
