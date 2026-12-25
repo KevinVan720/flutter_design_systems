@@ -1924,6 +1924,14 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopStyle? paginationTheme,
     RetroDesktopStyle? colorPickerTheme,
     RetroDesktopStyle? desktopTheme,
+    RetroDesktopStyle? animatedRowsTheme,
+    RetroDesktopStyle? arrivingTextTheme,
+    RetroDesktopStyle? codeBlockTheme,
+    RetroDesktopStyle? counterTheme,
+    RetroDesktopStyle? followEndTheme,
+    RetroDesktopStyle? soundBarsTheme,
+    RetroDesktopStyle? swapTheme,
+    RetroDesktopStyle? workMarkTheme,
   }) => RetroDesktopThemeData._(
     id,
     _palette,
@@ -2002,6 +2010,14 @@ class RetroDesktopThemeData with Diagnosticable {
         pagination: paginationTheme,
         colorPicker: colorPickerTheme,
         desktop: desktopTheme,
+        animatedRows: animatedRowsTheme,
+        arrivingText: arrivingTextTheme,
+        codeBlock: codeBlockTheme,
+        counter: counterTheme,
+        followEnd: followEndTheme,
+        soundBars: soundBarsTheme,
+        swap: swapTheme,
+        workMark: workMarkTheme,
       ),
     ),
   );
@@ -2238,6 +2254,30 @@ class RetroDesktopThemeData with Diagnosticable {
 
   /// The desktop's background appearance.
   RetroDesktopStyle get desktopTheme => _components.desktop;
+
+  /// A `RetroDesktopAnimatedRows`'s appearance.
+  RetroDesktopStyle get animatedRowsTheme => _components.animatedRows;
+
+  /// A `RetroDesktopArrivingText`'s appearance.
+  RetroDesktopStyle get arrivingTextTheme => _components.arrivingText;
+
+  /// A `RetroDesktopCodeBlock`'s appearance.
+  RetroDesktopStyle get codeBlockTheme => _components.codeBlock;
+
+  /// A `RetroDesktopCounter`'s appearance.
+  RetroDesktopStyle get counterTheme => _components.counter;
+
+  /// A `RetroDesktopFollowEnd`'s appearance.
+  RetroDesktopStyle get followEndTheme => _components.followEnd;
+
+  /// A `RetroDesktopSoundBars`'s appearance.
+  RetroDesktopStyle get soundBarsTheme => _components.soundBars;
+
+  /// A `RetroDesktopSwap`'s appearance.
+  RetroDesktopStyle get swapTheme => _components.swap;
+
+  /// A `RetroDesktopWorkMark`'s appearance.
+  RetroDesktopStyle get workMarkTheme => _components.workMark;
 }
 
 /// [theme] with [motion]: Retro Desktop's own tests time its parts in motions an app does not set (the look is
@@ -2518,18 +2558,43 @@ class RetroDesktopOnHighlight extends StatelessWidget {
   /// The widget displayed inside this part.
   final Widget child;
   @override
+  Widget build(BuildContext context) =>
+      RetroDesktopLitRow(lit: true, child: child);
+}
+
+/// Internal, not exported: [child] on the highlight while [lit], and in the theme round it while not, in the same boxes,
+/// so what stands in a row keeps its state as the row is chosen.
+class RetroDesktopLitRow extends StatelessWidget {
+  /// Puts [child] on the highlight while [lit].
+  const RetroDesktopLitRow({super.key, required this.lit, required this.child});
+
+  /// Whether the row is chosen.
+  final bool lit;
+
+  /// The row's words and controls.
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context).onHighlight;
+    final here = RetroDesktopTheme.of(context);
+    final t = lit ? here.onHighlight : here;
+    final ink = lit ? t.colors.text : null;
     return _RetroDesktopScope(
       data: t,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: t.colors.text),
+        style: TextStyle(color: ink),
         child: IconTheme.merge(
-          data: IconThemeData(color: t.colors.text),
+          data: IconThemeData(color: ink),
           child: child,
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('lit', value: lit, ifTrue: 'lit'));
   }
 }
 

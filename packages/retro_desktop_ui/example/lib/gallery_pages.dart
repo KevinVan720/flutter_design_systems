@@ -9,6 +9,7 @@ import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/demos/objects.dart';
 import 'kit_gallery/demos/lists.dart';
 import 'kit_gallery/demos/charts.dart';
+import 'kit_gallery/demos/live.dart';
 import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/entries.dart';
 import 'kit_gallery/demos/complete.dart';
@@ -44,6 +45,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'objects', title: 'Objects and heroes', build: kitObjectsDemo),
   (id: 'lists', title: 'Lists, tables and folders', build: kitListsDemo),
   (id: 'charts', title: 'Charts and gauges', build: kitChartsDemo),
+  (id: 'live', title: 'Work, code and sound', build: kitLiveDemo),
   (id: 'raised', title: 'Dialogs, sheets and menus', build: kitRaisedDemo),
   (id: 'entries', title: 'Search, choices and dates', build: kitEntriesDemo),
   (

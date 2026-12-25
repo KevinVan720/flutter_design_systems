@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:math' as math;
 
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 
 import 'component_themes.dart';
@@ -166,9 +167,12 @@ class RetroDesktopButton extends StatelessWidget {
                 size: 16,
               )
             : null);
+    // A label that is no plain text, such as a swap, is drawn as it is and says its own name.
+    final words = retroDesktopPlainText(label);
+    final other = words == null ? label : null;
     if (_text) {
       return _ExtraButton(
-        (retroDesktopPlainText(label) ?? ''),
+        words,
         onPressed: onPressed,
         icon: icon,
         mark: mark,
@@ -180,6 +184,7 @@ class RetroDesktopButton extends StatelessWidget {
         autofocus: autofocus,
         isDefaultAction: !_text,
         style: style,
+        child: other,
       );
     }
     if (isDefaultAction) {
@@ -187,7 +192,7 @@ class RetroDesktopButton extends StatelessWidget {
       // its ring, quiet.
       return RetroDesktopModalWatch(
         builder: (context) => _DefaultButton(
-          (retroDesktopPlainText(label) ?? ''),
+          words,
           onPressed: onPressed,
           size: size,
           wide: wide,
@@ -202,11 +207,12 @@ class RetroDesktopButton extends StatelessWidget {
           // its words half strength, the one look a button out of use has.
           quiet: !retroDesktopActiveHere(context) || onPressed == null,
           style: style,
+          child: other,
         ),
       );
     }
     return _PlainButton(
-      (retroDesktopPlainText(label) ?? ''),
+      words,
       onPressed: onPressed,
       size: size,
       wide: wide,
@@ -218,6 +224,7 @@ class RetroDesktopButton extends StatelessWidget {
       mark: mark,
       iconOnPhone: iconOnPhone,
       style: style,
+      child: other,
     );
   }
 
@@ -273,10 +280,18 @@ class RetroDesktopButton extends StatelessWidget {
   }
 }
 
+// A button's words on its middle line: [label], or the widget the app gave in its place. Null, none to draw.
+Widget? _words(String? label, Widget? child) => switch (label) {
+  null => child == null ? null : RetroDesktopCaps(child),
+  '' => null,
+  _ => RetroDesktopCaps(Text(label, textAlign: TextAlign.center)),
+};
+
 // The default face: the highlight in a ringed frame.
 class _DefaultButton extends StatelessWidget {
   const _DefaultButton(
     this.label, {
+    this.child,
     this.onPressed,
     this.size = RetroDesktopButtonSize.medium,
     this.wide = false,
@@ -291,8 +306,11 @@ class _DefaultButton extends StatelessWidget {
     this.style,
   });
 
-  /// The visible or accessible name of this part.
-  final String label;
+  /// The visible or accessible name of this part; null, [child] says it.
+  final String? label;
+
+  /// What stands in the place of the words when the label is no plain text.
+  final Widget? child;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
@@ -341,7 +359,8 @@ class _DefaultButton extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final compact = size == RetroDesktopButtonSize.small;
-    final words = iconOnPhone && icon != null && !t.desk ? '' : label;
+    final alone = iconOnPhone && icon != null && !t.desk && label != null;
+    final words = alone ? null : _words(label, child);
     final glyph = (showBusy ?? busy)
         ? const RetroDesktopGlyph(RawGlyph.busy)
         : icon;
@@ -457,14 +476,9 @@ class _DefaultButton extends StatelessWidget {
                 ExcludeSemantics(child: leading)
               else if (glyph != null)
                 retroDesktopGlyph(glyph),
-              if ((leading != null || glyph != null) && words.isNotEmpty)
+              if ((leading != null || glyph != null) && words != null)
                 const SizedBox(width: RetroDesktopSpacing.s6),
-              if (words.isNotEmpty)
-                Flexible(
-                  child: RetroDesktopCaps(
-                    Text(words, textAlign: TextAlign.center),
-                  ),
-                ),
+              if (words != null) Flexible(child: words),
             ],
           ),
         ),
@@ -477,6 +491,7 @@ class _DefaultButton extends StatelessWidget {
 class _PlainButton extends StatelessWidget {
   const _PlainButton(
     this.label, {
+    this.child,
     this.onPressed,
     this.size = RetroDesktopButtonSize.medium,
     this.wide = false,
@@ -490,8 +505,11 @@ class _PlainButton extends StatelessWidget {
     this.style,
   });
 
-  /// The visible or accessible name of this part.
-  final String label;
+  /// The visible or accessible name of this part; null, [child] says it.
+  final String? label;
+
+  /// What stands in the place of the words when the label is no plain text.
+  final Widget? child;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
@@ -535,7 +553,8 @@ class _PlainButton extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
     final compact = size == RetroDesktopButtonSize.small;
-    final words = iconOnPhone && icon != null && !t.desk ? '' : label;
+    final alone = iconOnPhone && icon != null && !t.desk && label != null;
+    final words = alone ? null : _words(label, child);
     final glyph = (showBusy ?? busy)
         ? const RetroDesktopGlyph(RawGlyph.busy)
         : icon;
@@ -600,14 +619,9 @@ class _PlainButton extends StatelessWidget {
                 ExcludeSemantics(child: leading)
               else if (glyph != null)
                 retroDesktopGlyph(glyph),
-              if ((leading != null || glyph != null) && words.isNotEmpty)
+              if ((leading != null || glyph != null) && words != null)
                 const SizedBox(width: RetroDesktopSpacing.s6),
-              if (words.isNotEmpty)
-                Flexible(
-                  child: RetroDesktopCaps(
-                    Text(words, textAlign: TextAlign.center),
-                  ),
-                ),
+              if (words != null) Flexible(child: words),
             ],
           ),
         ),
@@ -619,6 +633,7 @@ class _PlainButton extends StatelessWidget {
 class _ExtraButton extends StatelessWidget {
   const _ExtraButton(
     this.label, {
+    this.child,
     this.onPressed,
     this.icon,
     this.mark,
@@ -631,7 +646,8 @@ class _ExtraButton extends StatelessWidget {
     this.isDefaultAction = false,
     this.style,
   });
-  final String label;
+  final String? label;
+  final Widget? child;
   final VoidCallback? onPressed;
   final Widget? icon;
   final Widget? mark;
@@ -722,11 +738,8 @@ class _ExtraButton extends StatelessWidget {
                 retroDesktopGlyph(glyph),
               if (glyph != null || mark != null || (showBusy ?? busy))
                 const SizedBox(width: RetroDesktopSpacing.s6),
-              Flexible(
-                child: RetroDesktopCaps(
-                  Text(label, textAlign: TextAlign.center),
-                ),
-              ),
+              if (_words(label, child) case final words?)
+                Flexible(child: words),
             ],
           ),
         );
@@ -794,8 +807,14 @@ class RetroDesktopLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
-    return RetroDesktopPressable(
-      tapTargetSize: style?.tapTargetSize ?? t.textButtonTheme.tapTargetSize,
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    final inLine =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RetroDesktopPressable(
+      tapTargetSize:
+          style?.tapTargetSize ??
+          (inLine ? Size.zero : t.textButtonTheme.tapTargetSize),
       label: retroDesktopPlainText(label),
       focusNode: focusNode,
       autofocus: autofocus,
@@ -830,6 +849,7 @@ class RetroDesktopLink extends StatelessWidget {
                 ),
       ),
     );
+    return inLine ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override
