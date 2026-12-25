@@ -1,3 +1,10 @@
+## 5.5.3
+
+### Fixed
+
+- On a phone on its side a popover opened low on the page keeps clear of the on-screen keyboard. Part of it was behind
+  it. Asks for ui_core ^3.12.0.
+
 ## 5.5.2
 
 ### Fixed
