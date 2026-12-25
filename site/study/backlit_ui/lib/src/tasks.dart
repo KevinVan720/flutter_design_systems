@@ -84,7 +84,7 @@ extension _Tasks on _WorkspaceState {
     return screen(
       w.tasks,
       rows: rows,
-      count: w.number(result.length),
+      count: c.state == DataState.ready ? w.number(result.length) : null,
       actions: [
         BacklitIconButton.plain(
           icon: BacklitIcon(

@@ -268,10 +268,7 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.loading => Semantics(
       label: w.loading,
       liveRegion: true,
-      child: const Padding(
-        padding: EdgeInsets.all(48),
-        child: Center(child: BacklitSpinner(size: 28)),
-      ),
+      child: const _RowsToCome(),
     ),
     DataState.error => BacklitStatusView(
       icon: BacklitIcons.warning,
@@ -418,6 +415,43 @@ class _FadedFoot extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Where a page's rows come once they are loaded.
+class _RowsToCome extends StatelessWidget {
+  const _RowsToCome();
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Column(
+      spacing: 20,
+      children: [
+        for (final width in const [0.62, 0.48, 0.7, 0.54, 0.6])
+          Row(
+            spacing: 12,
+            children: [
+              const BacklitSkeleton.circle(),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FractionallySizedBox(
+                      widthFactor: width,
+                      child: const BacklitSkeleton.text(),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: width / 2,
+                      child: const BacklitSkeleton.text(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
 }
 
 // A page's title, a quiet line over it and what is done on the page.
