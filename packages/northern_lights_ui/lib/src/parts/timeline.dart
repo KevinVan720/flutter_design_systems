@@ -335,7 +335,10 @@ class _RenderEntry extends RenderBox
   RenderBox get _words => childForSlot(_Place.words)!;
 
   @override
-  Iterable<RenderBox> get children => [_mark, _words];
+  Iterable<RenderBox> get children => [
+    ?childForSlot(_Place.mark),
+    ?childForSlot(_Place.words),
+  ];
 
   // The mark and the first line of the words stand on one middle.
   ({Size size, Offset mark, Offset words}) _place(

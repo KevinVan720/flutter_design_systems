@@ -103,20 +103,23 @@ void main() {
           build(),
           theme: AuroraThemeData.dark(effects: effects),
         );
-        final rest = await _seen(tester);
+        var before = await _seen(tester);
         final been = <FocusNode>{};
         for (var i = 0; i < 24; i++) {
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await _wait(tester);
           final focus = FocusManager.instance.primaryFocus!;
           if (focus is FocusScopeNode || !been.add(focus)) break;
+          final now = await _seen(tester);
           expect(
-            _changed(rest, await _seen(tester), focus.rect.inflate(8)),
+            // A field's line is a little way from its words.
+            _changed(before, now, focus.rect.inflate(16)),
             greaterThan(12),
             reason:
                 '$name: stop ${been.length} at ${focus.rect}, '
                 'light ${effects.light}',
           );
+          before = now;
         }
       }
       await tester.pumpWidget(const SizedBox());
@@ -163,19 +166,20 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await _wait(tester);
       final inside = <FocusNode>{};
-      final rest = await _seen(tester);
+      var before = await _seen(tester);
       for (var i = 0; i < 8; i++) {
         await tester.sendKeyEvent(LogicalKeyboardKey.tab);
         await _wait(tester);
         final focus = FocusManager.instance.primaryFocus!;
         expect(focus, isNot(opener), reason: '$name: Tab left it');
         if (focus is FocusScopeNode || !inside.add(focus)) break;
-        if (i == 0) continue;
+        final now = await _seen(tester);
         expect(
-          _changed(rest, await _seen(tester), focus.rect.inflate(8)),
+          _changed(before, now, focus.rect.inflate(16)),
           greaterThan(12),
           reason: '$name: stop ${inside.length} at ${focus.rect}',
         );
+        before = now;
       }
       expect(inside, isNotEmpty);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

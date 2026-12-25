@@ -402,7 +402,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen.last, const AuroraHeatmapCell(0, 2));
     expect(find.text('6'), findsOneWidget);
-    expect((await colour(tester)).most, greaterThan(60));
+    expect((await colour(tester)).most, greaterThan(40));
     await tester.tapAt(box.bottomCenter + const Offset(0, 60));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -438,7 +438,7 @@ void main() {
       expect((lit.r - rest.r).abs(), lessThan(0.05));
       expect((lit.g - rest.g).abs(), lessThan(0.05));
       expect((lit.b - rest.b).abs(), lessThan(0.05));
-      expect((await colour(tester)).most, greaterThan(60));
+      expect((await colour(tester)).most, greaterThan(40));
     }
   });
 

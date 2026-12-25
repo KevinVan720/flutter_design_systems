@@ -174,7 +174,7 @@ class AuroraCodeBlock extends StatelessWidget {
                   ),
                   const AuroraDivider(),
                 ],
-                AuroraEdgeFade(child: child),
+                AuroraEdgeFade(enabled: !wrap, child: child),
               ],
             ),
           ),

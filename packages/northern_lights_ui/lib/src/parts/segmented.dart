@@ -135,28 +135,32 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
       ),
       effects: part.effects,
       child: Padding(
-        padding: const EdgeInsets.all(3),
+        // Above and below, the tray's edge belongs to the segments' taps.
+        padding: const EdgeInsets.symmetric(horizontal: 3),
         child: AuroraLampRow(
           index: chosen,
           equal: true,
           expand: expanded,
           stacks: true,
-          lamp: AuroraSurface(
-            face: AuroraFace(
-              // Without light: a brighter face in the dark look; in the light one, where the tray
-              // is the greyer one, a white face with a dark line.
-              fill:
-                  part.look.backgroundColor ??
-                  ((part.isPlain || off) && c.isDark ? c.chosen : c.raised),
-              hairline: part.isPlain && !c.isDark ? 0.5 : 0.055,
-              radius: part.height / 2 - 3,
-              reach: 0,
-              opacity: off ? 0.5 : 1,
-              flare: part.isPlain || off
-                  ? null
-                  : const AuroraFlare(strength: 0.62, width: 0.5, height: 14),
+          lamp: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 3),
+            child: AuroraSurface(
+              face: AuroraFace(
+                // Without light: a brighter face in the dark look; in the light one, where the tray
+                // is the greyer one, a white face with a dark line.
+                fill:
+                    part.look.backgroundColor ??
+                    ((part.isPlain || off) && c.isDark ? c.chosen : c.raised),
+                hairline: part.isPlain && !c.isDark ? 0.5 : 0.055,
+                radius: part.height / 2 - 3,
+                reach: 0,
+                opacity: off ? 0.5 : 1,
+                flare: part.isPlain || off
+                    ? null
+                    : const AuroraFlare(strength: 0.62, width: 0.5, height: 14),
+              ),
+              effects: part.effects,
             ),
-            effects: part.effects,
           ),
           children: items,
         ),
@@ -178,35 +182,38 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
     final glyph = segment.icon;
     // The segment itself shows no face: the piece under it does. The line of
     // focus goes round the segment.
-    return AuroraSurface(
-      face: AuroraFace(
-        fill: c.raised.withValues(alpha: 0),
-        hairline: 0,
-        radius: part.height / 2 - 3,
-        reach: 0,
-        line: part.isFocused ? 1 : 0,
-      ),
-      effects: part.effects,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: part.height - 6),
-        child: Padding(
-          padding: part.padding(const EdgeInsets.symmetric(horizontal: 16)),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: AuroraWords(
-              style: part.text(part.theme.textTheme.label, ink),
-              textAlign: TextAlign.center,
-              child: glyph == null
-                  ? words
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        glyph,
-                        const SizedBox(width: 7),
-                        Flexible(child: words),
-                      ],
-                    ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: AuroraSurface(
+        face: AuroraFace(
+          fill: c.raised.withValues(alpha: 0),
+          hairline: 0,
+          radius: part.height / 2 - 3,
+          reach: 0,
+          line: part.isFocused ? 1 : 0,
+        ),
+        effects: part.effects,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: part.height - 6),
+          child: Padding(
+            padding: part.padding(const EdgeInsets.symmetric(horizontal: 16)),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: AuroraWords(
+                style: part.text(part.theme.textTheme.label, ink),
+                textAlign: TextAlign.center,
+                child: glyph == null
+                    ? words
+                    : Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          glyph,
+                          const SizedBox(width: 7),
+                          Flexible(child: words),
+                        ],
+                      ),
+              ),
             ),
           ),
         ),

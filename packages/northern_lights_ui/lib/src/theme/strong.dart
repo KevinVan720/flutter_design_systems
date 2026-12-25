@@ -7,10 +7,16 @@ import 'theme.dart';
 
 final Expando<AuroraThemeData> _strong = Expando<AuroraThemeData>();
 
-/// [data] for someone who asks their system for more contrast: its greys are
-/// [AuroraColors.strong] and its words follow them.
-AuroraThemeData auroraStrong(AuroraThemeData data) =>
-    _strong[data] ??= _stronger(data);
+/// [data] for someone who asks their system for more contrast: its colours are
+/// [AuroraColors.strong] and its words follow them. Asked for one it gave, it
+/// gives that one back.
+AuroraThemeData auroraStrong(AuroraThemeData data) {
+  final known = _strong[data];
+  if (known != null) return known;
+  final strong = _stronger(data);
+  _strong[strong] = strong;
+  return _strong[data] = strong;
+}
 
 AuroraThemeData _stronger(AuroraThemeData data) {
   final was = data.colors;
