@@ -721,7 +721,8 @@ class FrostedAccordion<T> extends StatelessWidget {
 
 /// One moment of a [FrostedTimeline]: its [title], a quiet [meta] under it,
 /// the [time] at its end, and the dot it stands on, in [hue] (the accent
-/// by default); [current] rings the dot, the moment the record stands at.
+/// by default); [current] rings the dot, the moment the record stands at. A
+/// [mark] stands in the dot's place.
 class FrostedTimelineEntry {
   /// A moment.
   const FrostedTimelineEntry({
@@ -729,6 +730,7 @@ class FrostedTimelineEntry {
     this.meta,
     this.time,
     this.hue,
+    this.mark,
     this.current = false,
   });
 
@@ -743,6 +745,10 @@ class FrostedTimelineEntry {
 
   /// The dot's hue.
   final FrostedHue? hue;
+
+  /// A small mark in the dot's place, 20 across at the reader's normal text
+  /// size: a `FrostedWorkMark`. What it says is read before the title.
+  final Widget? mark;
 
   /// Whether the record stands here now.
   final bool current;
@@ -779,21 +785,23 @@ class FrostedTimeline extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     const dot = 10.0;
-    const rail = 24.0;
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    // A mark stands level with the dot, or with the title's first line where
+    // larger text makes it taller than that.
+    final markMiddle = math.max(
+      mark / 2,
+      FrostedChromeMetrics.timelineDotTop + dot / 2,
+    );
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(24.0, mark + 4)
+        : 24.0;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         for (final (i, e) in entries.indexed)
-          Semantics(
-            container: true,
-            label: [
-              ?frostedPlainText(e.title),
-              ?frostedPlainText(e.meta),
-              ?frostedPlainText(e.time),
-            ].join(', '),
-            selected: e.current,
-            excludeSemantics: true,
+          _entrySemantics(
+            e,
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -806,34 +814,45 @@ class FrostedTimeline extends StatelessWidget {
                         width: FrostedStrokes.hairline,
                         above: i > 0,
                         below: i < entries.length - 1,
-                        dotTop: FrostedChromeMetrics.timelineDotTop + dot / 2,
+                        dotTop: e.mark == null
+                            ? FrostedChromeMetrics.timelineDotTop + dot / 2
+                            : markMiddle,
                         // The rail stops 2 short of the dot (and of the
                         // current one's ring): a gap, not a painted ring.
-                        clear: dot / 2 + (e.current ? 3 : 0) + 2,
+                        clear: e.mark == null
+                            ? dot / 2 + (e.current ? 3 : 0) + 2
+                            : mark / 2 + 2,
                       ),
                       child: Align(
                         alignment: Alignment.topCenter,
-                        child: Padding(
-                          padding: const EdgeInsets.only(
-                            top: FrostedChromeMetrics.timelineDotTop,
-                          ),
-                          child: SizedBox.square(
-                            dimension: dot,
-                            child: DecoratedBox(
-                              decoration: ShapeDecoration(
-                                shape: const CircleBorder(),
-                                gradient: (e.hue ?? t.hues.iris).band,
-                                shadows: [
-                                  if (e.current)
-                                    BoxShadow(
-                                      color: t.colorScheme.accent,
-                                      spreadRadius: 3,
+                        child: e.mark != null
+                            ? Padding(
+                                padding: EdgeInsets.only(
+                                  top: markMiddle - mark / 2,
+                                ),
+                                child: e.mark,
+                              )
+                            : Padding(
+                                padding: const EdgeInsets.only(
+                                  top: FrostedChromeMetrics.timelineDotTop,
+                                ),
+                                child: SizedBox.square(
+                                  dimension: dot,
+                                  child: DecoratedBox(
+                                    decoration: ShapeDecoration(
+                                      shape: const CircleBorder(),
+                                      gradient: (e.hue ?? t.hues.iris).band,
+                                      shadows: [
+                                        if (e.current)
+                                          BoxShadow(
+                                            color: t.colorScheme.accent,
+                                            spreadRadius: 3,
+                                          ),
+                                      ],
                                     ),
-                                ],
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ),
                       ),
                     ),
                   ),
@@ -885,6 +904,25 @@ class FrostedTimeline extends StatelessWidget {
     properties.add(IterableProperty<FrostedTimelineEntry>('entries', entries));
   }
 }
+
+// One node an entry: its words, or with a mark the mark's and then its words
+// as they stand.
+Widget _entrySemantics(FrostedTimelineEntry e, {required Widget child}) =>
+    e.mark != null
+    ? MergeSemantics(
+        child: Semantics(selected: e.current, child: child),
+      )
+    : Semantics(
+        container: true,
+        label: [
+          ?frostedPlainText(e.title),
+          ?frostedPlainText(e.meta),
+          ?frostedPlainText(e.time),
+        ].join(', '),
+        selected: e.current,
+        excludeSemantics: true,
+        child: child,
+      );
 
 // [title], and [time] at the end of its line, or under it where it doesn't fit.
 Widget _titleWithTime(Widget title, Widget? time) => time == null

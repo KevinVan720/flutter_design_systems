@@ -1,0 +1,130 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../../glyphs.dart';
+import '../../parts/glide.dart';
+import '../../theme.dart';
+import '../button/button.dart';
+import '../icon-button/round_button.dart';
+
+/// Keeps a list at its end while rows come in there (a chat, a log, a live
+/// feed), and leaves it alone once its reader looks elsewhere; a button over
+/// its foot then goes back to the newest row, with the count of those that
+/// came since. The list glides to each new end.
+///
+/// The reader lets go with the wheel, a finger, a key, the scroll bar or by
+/// dragging over the text with a mouse. Under Reduce Motion the list stands at
+/// its new end at once.
+///
+/// ```dart
+/// FrostedFollowEnd(controller: scroll, newCount: unread, child: ListView(controller: scroll, children: messages))
+/// ```
+class FrostedFollowEnd extends StatelessWidget {
+  /// Follows the end of [child], scrolled by [controller].
+  const FrostedFollowEnd({
+    super.key,
+    required this.controller,
+    required this.child,
+    this.newCount = 0,
+    this.onFollowingChanged,
+    this.semanticLabel = 'Go to the newest',
+    this.newLabel = _newLabel,
+    this.style,
+  });
+
+  /// The controller [child] scrolls on.
+  final ScrollController controller;
+
+  /// Any vertical scroll view on [controller], its newest row last.
+  final Widget child;
+
+  /// How many rows came since the reader let go of the end
+  /// ([onFollowingChanged]); 0 shows no count.
+  final int newCount;
+
+  /// Told when the list lets go of its end, and when it follows again.
+  final ValueChanged<bool>? onFollowingChanged;
+
+  /// What a screen reader calls the button.
+  final String semanticLabel;
+
+  /// The words on the button for a count of new rows.
+  final String Function(int count) newLabel;
+
+  /// This part's style.
+  ///
+  /// Reads only `motion`.
+  final FrostedStyle? style;
+
+  static String _newLabel(int count) => '$count new';
+
+  @override
+  Widget build(BuildContext context) {
+    final timing = context.frostedTheme.motion;
+    final glide = RawMotion.timed(duration: timing.slow, curve: timing.curve);
+    return RawFollowEnd(
+      controller: controller,
+      onFollowingChanged: onFollowingChanged,
+      motion: style?.motion ?? glide,
+      builder: (context, details, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: FrostedSpacing.s12,
+            child: Center(
+              child: RawSwap<bool>(
+                value: details.isFollowing,
+                motion: style?.motion ?? glide,
+                sizeMotion: RawMotion.none,
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                transitionBuilder: (context, swap, child) => FrostedGlide(
+                  presence: swap.presence,
+                  rise: FrostedSpacing.s16,
+                  child: child,
+                ),
+                builder: (context, following) => following
+                    ? const SizedBox.shrink()
+                    : newCount == 0
+                    ? FrostedIconButton(
+                        const Icon(FrostedGlyphs.arrowDown),
+                        semanticLabel: semanticLabel,
+                        onPressed: details.toEnd,
+                      )
+                    : FrostedButton.glass(
+                        icon: const Icon(FrostedGlyphs.arrowDown),
+                        semanticLabel: '${newLabel(newCount)}, $semanticLabel',
+                        onPressed: details.toEnd,
+                        child: Text(newLabel(newCount)),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(IntProperty('newCount', newCount, defaultValue: 0))
+      ..add(
+        ObjectFlagProperty<ValueChanged<bool>?>.has(
+          'onFollowingChanged',
+          onFollowingChanged,
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
+  }
+}
