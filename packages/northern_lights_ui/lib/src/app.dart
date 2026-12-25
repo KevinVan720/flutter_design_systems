@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'light/program.dart';
+import 'light/sight.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/effects.dart';
@@ -270,7 +271,7 @@ class AuroraPageRoute<T> extends PageRoute<T> {
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => builder(context);
+  ) => AuroraSight(child: builder(context));
 
   static final Animatable<double> _ease = CurveTween(
     curve: const Cubic(0.2, 0.7, 0.2, 1),

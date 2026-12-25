@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -161,7 +162,7 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  testWidgets('a running piece drifts thirty times a second at most', (
+  testWidgets('a running piece drifts fifteen times a second at most', (
     tester,
   ) async {
     await pump(
@@ -173,15 +174,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    var frames = 0;
-    for (var i = 0; i < 100; i++) {
-      await tester.binding.delayed(const Duration(milliseconds: 10));
-      if (SchedulerBinding.instance.hasScheduledFrame) {
-        frames++;
-        await tester.pump();
-      }
-    }
-    expect(frames, inInclusiveRange(25, 31));
+    expect(await framesInASecond(tester), inInclusiveRange(12, 15));
 
     // None under Reduce Motion.
     await pump(
@@ -197,7 +190,109 @@ void main() {
     await tester.binding.delayed(const Duration(milliseconds: 200));
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
+
+  for (final busy in [false, true]) {
+    final name = busy ? 'a busy piece' : 'a running piece';
+    final piece = AuroraSurface(
+      face: _lit,
+      running: !busy,
+      busy: busy,
+      child: const SizedBox(width: 90, height: 38),
+    );
+
+    testWidgets('$name stands still while it is scrolled away', (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      await pump(
+        tester,
+        SizedBox(
+          height: 300,
+          child: SingleChildScrollView(
+            controller: scroll,
+            child: Column(children: [piece, const SizedBox(height: 900)]),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(await framesInASecond(tester), greaterThan(10));
+      scroll.jumpTo(400);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(await framesInASecond(tester), 0);
+      scroll.jumpTo(0);
+      await tester.pump();
+      expect(await framesInASecond(tester), greaterThan(10));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('$name stands still under a dialog and a page', (tester) async {
+      final inner = GlobalKey<NavigatorState>();
+      // A navigator inside a page hears of what covers that page.
+      await tester.pumpWidget(
+        AuroraApp(
+          home: Navigator(
+            key: inner,
+            onGenerateRoute: (_) => PageRouteBuilder<void>(
+              pageBuilder: (_, _, _) => Center(child: piece),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(await framesInASecond(tester), greaterThan(10));
+      final context = tester.element(find.byType(AuroraSurface));
+      unawaited(
+        showAuroraDialog<void>(
+          context: context,
+          builder: (_) => const AuroraDialog(title: Text('Delete?')),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(await framesInASecond(tester), 0);
+      Navigator.of(context, rootNavigator: true).pop();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(await framesInASecond(tester), greaterThan(10));
+      inner.currentState!.push(
+        AuroraPageRoute<void>(builder: (_) => const SizedBox.expand()),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(await framesInASecond(tester), 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('what is wrong stays red without light', (tester) async {
+    await pump(
+      tester,
+      const AuroraCheckbox(value: false, onChanged: _nothing, isError: true),
+      effects: AuroraEffects.plain,
+    );
+    await tester.pumpAndSettle();
+    final face = tester.widget<AuroraSurface>(find.byType(AuroraSurface)).face;
+    expect(face.edge, AuroraColors.dark.danger);
+    expect(chroma(await pixels(tester)), greaterThan(0));
+  });
 }
+
+/// How many frames are asked for in one second in which nothing is touched.
+Future<int> framesInASecond(WidgetTester tester) async {
+  var frames = 0;
+  for (var i = 0; i < 100; i++) {
+    await tester.binding.delayed(const Duration(milliseconds: 10));
+    if (SchedulerBinding.instance.hasScheduledFrame) {
+      frames++;
+      await tester.pump();
+    }
+  }
+  return frames;
+}
+
+void _nothing(bool? value) {}
 
 class _Counter extends CustomPainter {
   _Counter(this.painted);

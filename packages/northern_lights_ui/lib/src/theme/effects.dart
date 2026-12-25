@@ -29,7 +29,8 @@ import 'theme.dart';
 ///
 /// With [light] at 0 there is no colour, and the program that draws light is
 /// never asked: what is chosen or on has a brighter face, the main action a
-/// solid one, and what is wrong or in use a white line. Those forms are also
+/// solid one, what is in use a white line, and what is wrong keeps its red:
+/// a colour that says something is not the light. Those forms are also
 /// what someone who asks the system for more contrast gets, whatever is set
 /// here.
 ///

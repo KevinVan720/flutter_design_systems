@@ -409,7 +409,8 @@ AuroraFace auroraWellFace(AuroraPart part) {
   if (part.isPlain) {
     return own.copyWith(
       hairline: part.isPressed ? 0.34 : (part.isHovered ? 0.24 : null),
-      line: focused ? 1 : (part.isError ? 0.6 : 0),
+      line: focused ? 1 : 0,
+      edge: part.isError ? c.danger : null,
     );
   }
   return own.copyWith(

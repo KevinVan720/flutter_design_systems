@@ -2,11 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/scheduler.dart';
 
-/// The clock running pieces drift by: thirty steps a second, all of them in
+/// The clock running pieces drift by: fifteen steps a second, all of them in
 /// one step, and none while no piece runs. Not exported.
+///
+/// The colours move so slowly that no step shows at this rate.
 abstract final class AuroraDrift {
   /// The time between two steps, in milliseconds.
-  static const int step = 33;
+  static const int step = 67;
 
   static final Set<void Function(double ms)> _pieces = {};
   static Timer? _timer;

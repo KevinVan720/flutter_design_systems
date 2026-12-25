@@ -169,6 +169,7 @@ class AuroraFace with Diagnosticable {
     this.line = 0,
     this.lift = 0,
     this.lights,
+    this.edge,
   });
 
   /// The grey. Its opacity is drawn too.
@@ -204,6 +205,10 @@ class AuroraFace with Diagnosticable {
   /// Its colours, in place of the theme's.
   final AuroraLights? lights;
 
+  /// The colour of the 1 px line while the piece is not lit, where a colour
+  /// says something (what is wrong); null draws the [hairline].
+  final Color? edge;
+
   /// This with the values given changed.
   AuroraFace copyWith({
     Color? fill,
@@ -216,6 +221,7 @@ class AuroraFace with Diagnosticable {
     double? line,
     double? lift,
     AuroraLights? lights,
+    Color? edge,
   }) => AuroraFace(
     fill: fill ?? this.fill,
     hairline: hairline ?? this.hairline,
@@ -227,6 +233,7 @@ class AuroraFace with Diagnosticable {
     line: line ?? this.line,
     lift: lift ?? this.lift,
     lights: lights ?? this.lights,
+    edge: edge ?? this.edge,
   );
 
   /// This without its flare.
@@ -240,6 +247,7 @@ class AuroraFace with Diagnosticable {
     line: line,
     lift: lift,
     lights: lights,
+    edge: edge,
   );
 
   /// Between [a] and [b]; the flare changes at the middle.
@@ -254,6 +262,7 @@ class AuroraFace with Diagnosticable {
     line: lerpDouble(a.line, b.line, t)!,
     lift: lerpDouble(a.lift, b.lift, t)!,
     lights: t < 0.5 ? a.lights : b.lights,
+    edge: t < 0.5 ? a.edge : b.edge,
   );
 
   @override
@@ -268,7 +277,8 @@ class AuroraFace with Diagnosticable {
       other.open == open &&
       other.line == line &&
       other.lift == lift &&
-      other.lights == lights;
+      other.lights == lights &&
+      other.edge == edge;
 
   @override
   int get hashCode => Object.hash(
@@ -282,6 +292,7 @@ class AuroraFace with Diagnosticable {
     line,
     lift,
     lights,
+    edge,
   );
 
   @override

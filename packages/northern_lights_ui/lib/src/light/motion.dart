@@ -129,7 +129,12 @@ class AuroraMotion {
   /// Puts every number at its goal.
   void land() => step(double.infinity);
 
-  /// Moves every number on by [ms]; whether any still has a way to go.
+  /// Whether light runs round the edge, which goes on for as long as the piece
+  /// works.
+  bool get runs => busy > 0.003 && !goal.still;
+
+  /// Moves every number on by [ms]; whether any still has a way to go. The
+  /// light that [runs] has none.
   bool step(double ms) {
     final g = goal;
     final face = g.face;
@@ -215,10 +220,9 @@ class AuroraMotion {
         live = true;
       }
     }
-    if (busy > 0.003 && !g.still && ms != double.infinity) {
+    if (runs && ms != double.infinity) {
       final round = 2 * (size.width + size.height);
       head = (head + ms / (1500 + round * 0.62).clamp(1700, 3000)) % 1;
-      live = true;
     }
     if (g.running && ms != double.infinity) drift(ms);
     return live;

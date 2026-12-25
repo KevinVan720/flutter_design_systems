@@ -27,8 +27,7 @@ AuroraFace auroraMarkFace(
       fill: part.isOver ? Color.lerp(fill, on ? c.ground : c.ink, 0.12)! : fill,
       hairline: on && !part.isDisabled ? 0 : 0.26,
       radius: radius,
-      // Wrong without light: a white edge, and the words under it.
-      line: part.isError ? 0.6 : 0,
+      edge: part.isError ? c.danger : null,
     );
   }
   return AuroraFace(

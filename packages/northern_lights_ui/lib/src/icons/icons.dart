@@ -153,7 +153,11 @@ abstract final class AuroraIcons {
   );
 
   /// Three dots in a row.
-  static const more = AuroraIconData('M6 12h.01M12 12h.01M18 12h.01');
+  static const more = AuroraIconData(
+    'M4.8 12a.7.7 0 1 0 1.4 0a.7.7 0 1 0-1.4 0'
+    'M11.3 12a.7.7 0 1 0 1.4 0a.7.7 0 1 0-1.4 0'
+    'M17.8 12a.7.7 0 1 0 1.4 0a.7.7 0 1 0-1.4 0',
+  );
 
   /// Three lines.
   static const menu = AuroraIconData('M4.5 7h15M4.5 12h15M4.5 17h15');

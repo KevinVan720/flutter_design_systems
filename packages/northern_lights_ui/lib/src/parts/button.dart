@@ -202,6 +202,7 @@ class AuroraButton extends StatelessWidget {
           part,
           auroraPrimaryFlare,
           lights: isDestructiveAction ? AuroraLights.danger : null,
+          solid: isDestructiveAction ? part.danger : null,
         );
       case _Kind.neutral || _Kind.text:
         final bare = _kind == _Kind.text && !part.isOver && !part.isFocused;
@@ -234,12 +235,13 @@ class AuroraButton extends StatelessWidget {
   }
 }
 
-/// The face of a main action: lit from below, or solid in the ink without
-/// light.
+/// The face of a main action: lit from below, or without light solid in
+/// [solid], the ink when it is null.
 AuroraFace auroraPrimaryFace(
   AuroraPart part,
   AuroraFlare flare, {
   AuroraLights? lights,
+  Color? solid,
 }) {
   final c = part.colors;
   if (!part.isPlain) {
@@ -258,7 +260,7 @@ AuroraFace auroraPrimaryFace(
       ? 0.12
       : 0.0;
   return AuroraFace(
-    fill: Color.lerp(c.ink, c.ground, toward)!,
+    fill: Color.lerp(solid ?? c.ink, c.ground, toward)!,
     hairline: 0,
     radius: auroraRound,
   );

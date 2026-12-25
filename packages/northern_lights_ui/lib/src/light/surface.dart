@@ -15,6 +15,7 @@ import 'lights.dart';
 import 'motion.dart';
 import 'patches.dart';
 import 'program.dart';
+import 'sight.dart';
 import 'touch.dart';
 
 /// One piece of Northern Lights: a rounded box in a neutral grey whose edge
@@ -102,7 +103,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
   late final Ticker _ticker = createTicker(_tick);
   Duration _last = Duration.zero;
   AuroraPointer? _pointer;
-  bool _drifts = false;
+  bool _moves = false;
   bool _instant = false;
 
   RenderAuroraSurface? get _render =>
@@ -174,14 +175,16 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       }
     }
     final drifts =
-        goal.running &&
+        goal.running && goal.effects.light! > 0 && goal.effects.drift! > 0;
+    // Nothing moves by itself on a page that is covered.
+    final moves =
+        (drifts || goal.busy) &&
         !goal.still &&
-        goal.effects.light! > 0 &&
-        goal.effects.drift! > 0 &&
-        TickerMode.valuesOf(context).enabled;
-    if (drifts != _drifts) {
-      _drifts = drifts;
-      if (drifts) {
+        TickerMode.valuesOf(context).enabled &&
+        AuroraSight.of(context);
+    if (moves != _moves) {
+      _moves = moves;
+      if (moves) {
         AuroraDrift.add(_drift);
       } else {
         AuroraDrift.remove(_drift);
@@ -230,16 +233,24 @@ class _AuroraSurfaceState extends State<AuroraSurface>
   void _tick(Duration elapsed) {
     final ms = (elapsed - _last).inMicroseconds / 1000;
     _last = elapsed;
-    final live = _motion!.step(ms);
-    _render?.lightMoved();
-    if (!live && elapsed > Duration.zero) _ticker.stop();
+    final motion = _motion!;
+    final box = _render;
+    final live = motion.step(ms);
+    box?.lightMoved();
+    if (live || elapsed == Duration.zero) return;
+    if (!motion.runs || !_moves || !(box?.isInView ?? false)) _ticker.stop();
   }
 
   void _drift(double ms) {
     if (_ticker.isActive) return;
     final box = _render;
-    if (box == null || !box.isShown) return;
-    _motion!.drift(ms);
+    if (box == null || !box.isInView) return;
+    final motion = _motion!;
+    if (motion.goal.busy) {
+      _wake();
+      return;
+    }
+    motion.drift(ms);
     box.lightMoved();
   }
 
@@ -362,6 +373,30 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   /// Whether the piece is on the screen as last drawn.
   bool get isShown => attached && (_picture?.attached ?? false);
+
+  /// Whether some of it is in sight: drawn, and not scrolled or clipped away.
+  bool get isInView {
+    if (!isShown || !hasSize) return false;
+    var rect = Offset.zero & size;
+    RenderObject child = this;
+    for (
+      RenderObject? parent = this.parent;
+      parent != null;
+      child = parent, parent = parent.parent
+    ) {
+      if (parent is RenderView) return rect.overlaps(Offset.zero & parent.size);
+      if (!parent.paintsChild(child)) return false;
+      final toParent = Matrix4.identity();
+      parent.applyPaintTransform(child, toParent);
+      rect = MatrixUtils.transformRect(toParent, rect);
+      final clip = parent.describeApproximatePaintClip(child);
+      if (clip != null) {
+        rect = rect.intersect(clip);
+        if (rect.isEmpty) return false;
+      }
+    }
+    return true;
+  }
 
   // It keeps a picture of its own while its light can move.
   bool _apart = false;
@@ -502,7 +537,14 @@ class RenderAuroraSurface extends RenderProxyBox {
             blue: m.blue,
           ),
       );
-      if (m.hairline > 0.001) {
+      if (m.goal.face.edge case final color?) {
+        canvas.drawRRect(
+          box.deflate(0.5),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..color = color.withValues(alpha: color.a * a),
+        );
+      } else if (m.hairline > 0.001) {
         // White over the grey by just the share that adds the hairline to it.
         final grey = (m.red + m.green + m.blue) / 3;
         final share = _isDay
@@ -519,9 +561,10 @@ class RenderAuroraSurface extends RenderProxyBox {
     final m = _motion;
     if (m.line * alpha <= 0.001) return;
     final ink = _isDay ? 0.07 : 0.93;
-    // On a face of the ink's own shade the line would not show: it stands
-    // round the piece instead.
+    // On a face of the ink's own shade the line would not show, and an edge
+    // with a colour keeps it: the line stands round the piece instead.
     final same =
+        (m.goal.face.edge != null && !_lit) ||
         m.alpha > 0.5 && ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.3;
     const width = auroraFocusLine;
     final edge = same

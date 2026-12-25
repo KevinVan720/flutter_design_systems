@@ -80,9 +80,8 @@ class AuroraPart {
     );
   }
 
-  /// What is wrong or destroys something; without light words and a glyph say
-  /// it, in the ink.
-  Color get danger => isPlain ? colors.ink : colors.danger;
+  /// What is wrong or destroys something, with and without light.
+  Color get danger => colors.danger;
 
   /// The words' colour: the style's, or [own].
   Color ink(Color own) =>
