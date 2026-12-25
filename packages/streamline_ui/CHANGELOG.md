@@ -8,7 +8,7 @@
 - `StreamlineFinish.asStyle()` and `StreamlineEffects.asStyle()`: the polish of the chrome, or all of the light, of one
   part or of one kind of part. They could only be set for the whole app.
 - `StreamlineColors.chrome`: the metal of bezels, trims and chrome keys in a colour of your own: copper, brass, plain
-  steel. Without it chrome is silver by day and blue steel by Space night, as before.
+  steel. Without it chrome is silver in light mode and blue steel in dark mode, as before.
 - `StreamlineThemeData.density`: lower and narrower controls, `StreamlineDensity.standard` by default.
 - `StreamlineThemeData.motion`: how long a key takes down and back.
 - `StreamlineTextTheme.from` takes a `fontFamily`, and `copyWith(colors:)` keeps it.

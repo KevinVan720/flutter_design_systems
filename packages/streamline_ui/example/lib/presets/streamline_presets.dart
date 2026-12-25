@@ -159,6 +159,7 @@ StreamlineColors brushedColors(Brightness brightness) =>
         teal: const Color(0xFF8995A2),
         cream: const Color(0xFFB4BBC3),
         highlight: const Color(0xFFD5DAE0),
+        scrim: const Color(0xC00B0C0E),
       )
     : const StreamlineColors.day().copyWith(
         page: const Color(0xFFCDD1D5),
@@ -176,4 +177,5 @@ StreamlineColors brushedColors(Brightness brightness) =>
         teal: const Color(0xFF66727F),
         cream: const Color(0xFFD9DDE1),
         red: const Color(0xFFC63F0A),
+        scrim: const Color(0x7A24282D),
       );
