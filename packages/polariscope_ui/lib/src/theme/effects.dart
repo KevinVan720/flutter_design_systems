@@ -1,6 +1,9 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetStatePropertyAll;
+import 'package:ui_core/ui_core.dart';
 
 import 'bands.dart';
+import 'style.dart';
 
 /// How strongly Polariscope's material shows: the interference colours of the
 /// stress in every part, at rest and under a touch.
@@ -13,6 +16,13 @@ import 'bands.dart';
 ///
 /// ```dart
 /// PolariscopeThemeData.night(effects: PolariscopeEffects.quiet)
+/// ```
+///
+/// One part, or one kind of part on the theme, takes its own through its
+/// style ([asStyle]):
+///
+/// ```dart
+/// PolariscopeButton(style: PolariscopeEffects.vivid.asStyle(), onPressed: start, child: const Text('Start'))
 /// ```
 ///
 /// {@category Theme}
@@ -74,6 +84,16 @@ class PolariscopeEffects with Diagnosticable {
 
   /// The bands of colour each piece holds at rest.
   final PolariscopeBands bands;
+
+  /// Carries a part's own effects in its style ([asStyle]).
+  static const RawStyleSlot<PolariscopeEffects> slot =
+      RawStyleSlot<PolariscopeEffects>('polariscope.effects', lerp: lerp);
+
+  /// These effects as a part's style: on the part, or on the theme for every
+  /// part of its kind, in place of the theme's own.
+  PolariscopeStyle asStyle() => PolariscopeStyle(
+    slots: {slot: WidgetStatePropertyAll<PolariscopeEffects>(this)},
+  );
 
   /// A copy with the given knobs replaced.
   PolariscopeEffects copyWith({

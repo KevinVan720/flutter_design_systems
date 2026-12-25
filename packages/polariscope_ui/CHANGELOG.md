@@ -1,3 +1,14 @@
+## 5.2.0
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`, `cardStyle`,
+  `textFieldStyle`, `chipStyle` and so on): a `PolariscopeStyle` with the ink of the face or the plate, the words,
+  corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `PolariscopeSelect.menuStyle` and `PolariscopeCombobox.menuStyle`: the style of the list they open.
+- `PolariscopeBands.asStyle()` and `PolariscopeEffects.asStyle()`: the bands, or all of the light, of one part or of one
+  kind of part. They could only be set for the whole app, and for a card.
+- `PolariscopeThemeData.density`: lower and narrower controls, `PolariscopeDensity.standard` by default.
+- `PolariscopeThemeData.motion`: how long a press takes to rise and to ease back.
+
 ## 5.1.1
 
 - `PolariscopeFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.

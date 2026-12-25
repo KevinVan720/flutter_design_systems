@@ -72,13 +72,15 @@ class MouldOptics {
   /// The luminance a face printed in [ink] keeps on the far side of, so the
   /// words on it read at 4.5:1, and whether that is a floor (the ink is
   /// lighter than its words) or a ceiling.
-  (double, {bool floor}) boundOf(Color ink) {
+  (double, {bool floor}) boundOf(Color ink, [Color? given]) {
     final i = ink.computeLuminance();
-    final words = ink == key
-        ? onKey
-        : ink == danger
-        ? onDanger
-        : null;
+    final words =
+        given ??
+        (ink == key
+            ? onKey
+            : ink == danger
+            ? onDanger
+            : null);
     final w = words?.computeLuminance() ?? (i > 0.18 ? 0.004 : 0.96);
     const least = 4.6;
     return w < i
@@ -135,10 +137,13 @@ class MouldOptics {
 @immutable
 class MouldPrint {
   /// Ink of [color] over the whole part, out to its one outline.
-  const MouldPrint({required this.color, this.keepsHue = false});
+  const MouldPrint({required this.color, this.words, this.keepsHue = false});
 
   /// The ink.
   final Color color;
+
+  /// The words on it, where they are not the theme's for that ink.
+  final Color? words;
 
   /// Whether the ink's colour is its meaning (danger): the ink filters the
   /// fringes, which show through it as bands of lighter and deeper ink and
@@ -147,10 +152,13 @@ class MouldPrint {
 
   @override
   bool operator ==(Object other) =>
-      other is MouldPrint && other.color == color && other.keepsHue == keepsHue;
+      other is MouldPrint &&
+      other.color == color &&
+      other.words == words &&
+      other.keepsHue == keepsHue;
 
   @override
-  int get hashCode => Object.hash(color, keepsHue);
+  int get hashCode => Object.hash(color, words, keepsHue);
 }
 
 /// The width of the line a part's [Mould.outline] draws inside its outline,
@@ -319,6 +327,32 @@ class Mould {
 
   /// Opacity, applied inside the material's own coverage.
   final double opacity;
+
+  /// This mould with [bands] of its own and corners of [radius].
+  Mould dressed({required PolariscopeBands? bands, required double radius}) =>
+      Mould(
+        ground: ground,
+        shape: shape,
+        radius: radius,
+        rim: rim,
+        ringInner: ringInner,
+        plate: plate,
+        residual: residual,
+        thickness: thickness,
+        annealed: annealed,
+        grooves: grooves,
+        slot: slot,
+        notch: notch,
+        print: print,
+        loads: loads,
+        inherit: inherit,
+        opacity: opacity,
+        nested: nested,
+        clear: clear,
+        dyed: dyed,
+        outline: outline,
+        bands: bands,
+      );
 
   @override
   bool operator ==(Object other) =>
@@ -1482,7 +1516,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       // neutral ink, and 2 more where that is a floor. An ink with a hue
       // (danger, a dye's, a key of one's own) keeps it.
       final hued = ink.keepsHue || (o.dye != null && ink.color == o.key);
-      final (least, :floor) = o.boundOf(ink.color);
+      final (least, :floor) = o.boundOf(ink.color, ink.words);
       final bound = math.max(least, 0.001) + (floor ? 2 : 0);
       u[94] = hued || polariscopeHueOf(ink.color).$2 ? bound : -bound;
     }

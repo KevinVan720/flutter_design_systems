@@ -4,11 +4,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
 
@@ -95,6 +97,7 @@ class PolariscopeMenuBar extends StatelessWidget {
     super.key,
     required this.menus,
     this.semanticLabel,
+    this.style,
   });
 
   /// The menus, in order.
@@ -103,8 +106,20 @@ class PolariscopeMenuBar extends StatelessWidget {
   /// What a screen reader calls the bar.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.menuBarStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).menuBarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return RawMenuBar(
@@ -161,8 +176,9 @@ class PolariscopeMenuBar extends StatelessWidget {
         return _row(entry, states);
       },
       dividerBuilder: (context) => const _MenuRule(),
-      surfaceBuilder: (context, info, items) =>
-          _MenuPlate(info: info, items: items),
+      surfaceBuilder: (context, info, items) => AppContent(
+        child: _MenuPlate(info: info, items: items),
+      ),
     );
   }
 
@@ -189,7 +205,10 @@ Widget _row(RawMenuEntry entry, Set<WidgetState> states) => PolariscopeMenuItem(
 
 /// A menu's plate holding [items], as tall as the room [info] gives.
 class _MenuPlate extends StatelessWidget {
-  const _MenuPlate({required this.info, required this.items});
+  const _MenuPlate({required this.info, required this.items, this.style});
+
+  /// The menu's own style.
+  final PolariscopeStyle? style;
 
   final RawPopoverInfo info;
   final List<Widget> items;
@@ -197,6 +216,7 @@ class _MenuPlate extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PolariscopeMenuSurface(
     animation: info.animation,
+    style: style,
     child: ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: 320,
@@ -246,6 +266,7 @@ class PolariscopeMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.style,
   });
 
   /// The items. A menu opened from a key has no submenus.
@@ -256,6 +277,10 @@ class PolariscopeMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.menuStyle]: as
+  /// [PolariscopeMenuSurface.style].
+  final PolariscopeStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -277,6 +302,7 @@ class PolariscopeMenu extends StatelessWidget {
       anchorBuilder: builder,
       overlayBuilder: (context, info) => _MenuPlate(
         info: info,
+        style: style,
         items: [
           for (final entry in entries)
             if (entry.divider)
@@ -327,6 +353,7 @@ class PolariscopeContextMenu extends StatelessWidget {
     required this.entries,
     required this.child,
     this.semanticLabel,
+    this.style,
   });
 
   /// The items.
@@ -338,6 +365,10 @@ class PolariscopeContextMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.menuStyle]: as
+  /// [PolariscopeMenuSurface.style].
+  final PolariscopeStyle? style;
+
   @override
   Widget build(BuildContext context) => RawContextMenu(
     menuChildren: [for (final e in entries) e._entry()],
@@ -345,7 +376,7 @@ class PolariscopeContextMenu extends StatelessWidget {
     itemBuilder: (context, entry, level, states) => _row(entry, states),
     dividerBuilder: (context) => const _MenuRule(),
     surfaceBuilder: (context, info, items) =>
-        _MenuPlate(info: info, items: items),
+        _MenuPlate(info: info, items: items, style: style),
     child: MouseRegion(cursor: SystemMouseCursors.contextMenu, child: child),
   );
 

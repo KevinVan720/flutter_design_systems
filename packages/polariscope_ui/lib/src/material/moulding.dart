@@ -4,7 +4,9 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme/effects.dart';
 import '../theme/theme.dart';
+import 'dressed.dart';
 import 'relief.dart';
 import 'resting.dart';
 import 'stress.dart';
@@ -12,10 +14,11 @@ import 'surface.dart';
 
 export 'stress.dart' show kPolariscopeHover, kPolariscopePress;
 
-/// How the theme above [context] shows the material.
-MouldOptics opticsOf(BuildContext context) {
+/// How the theme above [context] shows the material, or a part with
+/// [effects] of its own.
+MouldOptics opticsOf(BuildContext context, [PolariscopeEffects? effects]) {
   final theme = PolariscopeTheme.of(context);
-  final e = theme.effects;
+  final e = effects ?? theme.effects;
   return MouldOptics(
     lightField: theme.colors.isDay,
     orders: e.orders,
@@ -73,6 +76,7 @@ class Moulding extends StatefulWidget {
     this.hovered = false,
     this.hoverAt,
     this.kind,
+    this.effects,
     this.child,
   });
 
@@ -135,6 +139,9 @@ class Moulding extends StatefulWidget {
   /// The kind of part, as the theme's [PolariscopeThemeData.merges]
   /// names it: the part's widget type.
   final Object? kind;
+
+  /// The part's own effects, from its style; the theme's when null.
+  final PolariscopeEffects? effects;
 
   /// The part's content.
   final Widget? child;
@@ -321,6 +328,7 @@ class _MouldingState extends State<Moulding>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _stress.motion = PolariscopeTheme.of(context).motion;
     _stress.reduceMotion =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
   }
@@ -568,7 +576,17 @@ class _MouldingState extends State<Moulding>
 
   @override
   Widget build(BuildContext context) {
-    final optics = opticsOf(context);
+    final optics = opticsOf(context, widget.effects);
+    // What the part's own style gives the piece this moulding is.
+    final piece = DressedPiece.of(context);
+    final given = widget.mould;
+    final mould = piece?.bands == null && piece?.corner == null
+        ? given
+        : given.dressed(
+            bands: given.bands ?? piece?.bands,
+            radius: piece?.corner ?? given.radius,
+          );
+    final bands = mould.bands ?? widget.effects?.bands;
     // Labels keep a halo of the plastic behind them: under the focus tint
     // of the whole part, the tinted face. A tint over one item's box
     // leaves the other items' halos alone; the focused item relieves its
@@ -579,7 +597,7 @@ class _MouldingState extends State<Moulding>
       return ListenableBuilder(
         listenable: _stress,
         builder: (context, _) {
-          final focus = widget.mould.annealed ? 0.0 : _stress.focus;
+          final focus = mould.annealed ? 0.0 : _stress.focus;
           final whole = widget.focusBox == null ? focus : 0.0;
           return _FocusTint(
             amount: whole,
@@ -588,11 +606,7 @@ class _MouldingState extends State<Moulding>
             box: _stress.focusBox,
             child: relieve
                 ? Relief(
-                    ground: polariscopeTintedFace(
-                      widget.mould.ground,
-                      optics,
-                      whole,
-                    ),
+                    ground: polariscopeTintedFace(mould.ground, optics, whole),
                     child: content,
                   )
                 : content,
@@ -606,7 +620,7 @@ class _MouldingState extends State<Moulding>
         widget.inset > 0 || widget.insets != null || widget.inside != null;
     final inside = apart ? scoped(widget.inside, relieve: false) : child;
     Widget body = PolariscopeSurface(
-      mould: widget.mould,
+      mould: mould,
       optics: optics,
       stress: _stress,
       link: apart ? _link : null,
@@ -637,7 +651,11 @@ class _MouldingState extends State<Moulding>
         // behind (an overlay's barrier, a page). An opaque: false region
         // reports its subtree as missed, so a tap inside a popover read as
         // outside it.
-        child: ReliefPress(level: _press, child: body),
+        child: ReliefPress(
+          level: _press,
+          banded: bands == null ? null : bands.strength > 0,
+          child: DressedPiece.taken(context, body),
+        ),
       ),
     );
   }

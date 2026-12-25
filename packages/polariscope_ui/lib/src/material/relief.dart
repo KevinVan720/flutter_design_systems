@@ -78,6 +78,7 @@ class Relief extends InheritedWidget {
   /// is ([OnPlastic.pressUnder]): on plastic with bands a halo of the clear
   /// body at rest would stand round every letter.
   static bool followsPress(BuildContext context) =>
+      ReliefPress.bandedOf(context) ??
       PolariscopeTheme.of(context).effects.bands.strength > 0;
 
   // Below it a ground is dark: its halo is the night's.
@@ -96,17 +97,32 @@ class Relief extends InheritedWidget {
 /// 1 at a press. A print's halo shows by it.
 class ReliefPress extends InheritedWidget {
   /// Gives [child] its part's press [level].
-  const ReliefPress({super.key, required this.level, required super.child});
+  const ReliefPress({
+    super.key,
+    required this.level,
+    this.banded,
+    required super.child,
+  });
 
   /// The press, 0 to 1, as it changes.
   final ValueListenable<double> level;
+
+  /// Whether the part holds bands of its own at rest; null where they are
+  /// the theme's.
+  final bool? banded;
+
+  /// Whether the part round [context] holds bands of its own, or null where
+  /// they are the theme's, and off a part.
+  static bool? bandedOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ReliefPress>()?.banded;
 
   /// The press of the part round [context], or null off a part.
   static ValueListenable<double>? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ReliefPress>()?.level;
 
   @override
-  bool updateShouldNotify(ReliefPress oldWidget) => level != oldWidget.level;
+  bool updateShouldNotify(ReliefPress oldWidget) =>
+      level != oldWidget.level || banded != oldWidget.banded;
 }
 
 /// Paints [painters] under what follows, at [strength]'s share: all of them,

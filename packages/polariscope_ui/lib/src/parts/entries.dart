@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'field.dart';
 import 'kit.dart';
 
@@ -67,6 +68,7 @@ class PolariscopeSearchField extends StatefulWidget {
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
+    this.style,
   });
 
   /// The text; the field keeps its own when null.
@@ -95,6 +97,10 @@ class PolariscopeSearchField extends StatefulWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
+
+  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// [PolariscopeTextField.style].
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeSearchField> createState() => _SearchFieldState();
@@ -146,6 +152,7 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
     // is a text field would be a second one, and on the web, with no enabled
     // state, a disabled input over the field.
     return PolariscopeTextField(
+      style: widget.style,
       semanticLabel: name,
       controller: _controller,
       focusNode: widget.focusNode,
@@ -196,6 +203,7 @@ class PolariscopePasswordField extends StatefulWidget {
     this.hideOnBlur = true,
     this.textInputAction,
     this.autofillHints = const [AutofillHints.password],
+    this.style,
   });
 
   /// The text; the field keeps its own when null.
@@ -238,6 +246,10 @@ class PolariscopePasswordField extends StatefulWidget {
   /// one).
   final Iterable<String> autofillHints;
 
+  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// [PolariscopeTextField.style].
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopePasswordField> createState() => _PasswordFieldState();
 }
@@ -259,6 +271,7 @@ class _PasswordFieldState extends State<PolariscopePasswordField> {
       focusNode: _focus,
       hideOnBlur: widget.hideOnBlur,
       builder: (context, password) => PolariscopeTextField(
+        style: widget.style,
         controller: widget.controller,
         focusNode: _focus,
         label: widget.label,
@@ -318,6 +331,8 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
     this.isOptionEnabled,
     this.controller,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   /// The options, filtered by what is typed.
@@ -359,6 +374,13 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
   /// The field's focus node.
   final FocusNode? focusNode;
 
+  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// [PolariscopeTextField.style].
+  final PolariscopeStyle? style;
+
+  /// The list's style over [PolariscopeThemeData.menuStyle].
+  final PolariscopeStyle? menuStyle;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
@@ -374,6 +396,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
       focusNode: focusNode,
       semanticLabel: label,
       fieldBuilder: (context, field) => PolariscopeTextField(
+        style: style,
         controller: field.controller,
         focusNode: field.focusNode,
         label: label,
@@ -383,10 +406,7 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
         trailing: IconTheme.merge(
-          data: IconThemeData(
-            color: enabled ? c.inkSoft : c.annealedInk,
-            size: 20,
-          ),
+          data: IconThemeData(color: enabled ? null : c.annealedInk, size: 20),
           child: theme.glyphs.build(
             context,
             field.isOpen ? RawGlyph.collapse : RawGlyph.expand,
@@ -402,16 +422,20 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: PolariscopeMenuSurface(
+          style: menuStyle,
           child: Padding(padding: const EdgeInsets.all(6), child: list),
         ),
       ),
-      emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        child: Text(
-          RawWidgetsLocalizations.of(context).noResultsLabel,
-          style: theme.textTheme.small.copyWith(color: c.inkSoft),
-        ),
-      ),
+      emptyBuilder: (context) {
+        final menu = PolariscopeTheme.of(context);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+          child: Text(
+            RawWidgetsLocalizations.of(context).noResultsLabel,
+            style: menu.textTheme.small.copyWith(color: menu.colors.inkSoft),
+          ),
+        );
+      },
     );
   }
 }

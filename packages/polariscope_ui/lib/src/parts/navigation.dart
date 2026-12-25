@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/item.dart';
 import '../material/moulding.dart';
@@ -11,6 +12,7 @@ import '../material/relief.dart';
 import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'choices.dart';
 import 'common.dart';
@@ -50,6 +52,7 @@ class PolariscopeAppBar extends StatelessWidget {
     this.actions = const [],
     this.automaticallyImplyLeading = true,
     this.titleSpacing = 20,
+    this.style,
   });
 
   /// The page's name, one line.
@@ -68,8 +71,18 @@ class PolariscopeAppBar extends StatelessWidget {
   /// own margin, so its name lines up with the page under it.
   final double titleSpacing;
 
+  /// Its style over [PolariscopeThemeData.appBarStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).appBarStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
@@ -97,7 +110,10 @@ class PolariscopeAppBar extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: _barHeight),
         child: Row(
           children: [
-            if (back != null) ...[back, const Gap(6)],
+            if (back != null) ...[
+              leading == null ? back : AppContent.orWords(back),
+              const Gap(6),
+            ],
             Expanded(
               child: name == null
                   ? const SizedBox.shrink()
@@ -110,7 +126,10 @@ class PolariscopeAppBar extends StatelessWidget {
                       ),
                     ),
             ),
-            for (final action in actions) ...[const Gap(4), action],
+            for (final action in actions) ...[
+              const Gap(4),
+              AppContent(child: action),
+            ],
           ],
         ),
       ),
@@ -359,6 +378,7 @@ class PolariscopeNavigationRail extends StatefulWidget {
     this.header,
     this.action,
     this.footer,
+    this.style,
   });
 
   /// The places, top to bottom.
@@ -382,6 +402,13 @@ class PolariscopeNavigationRail extends StatefulWidget {
 
   /// At the foot.
   final Widget? footer;
+
+  /// Its style over [PolariscopeThemeData.navigationStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
+  /// and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeNavigationRail> createState() => _RailState();
@@ -411,7 +438,15 @@ class _RailState extends State<PolariscopeNavigationRail> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).navigationStyle],
+    _build,
+    ground: DressedGround.plate,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final n = widget.destinations.length;
     final choose = widget.onDestinationSelected;
     final places = [
@@ -510,17 +545,19 @@ class _RailColumn extends StatelessWidget {
                       style: theme.textTheme.title.copyWith(
                         color: theme.colors.ink,
                       ),
-                      child: head,
+                      child: AppContent.orWords(head),
                     ),
                   ),
                 ),
               ),
             if (action != null) ...[
-              wide ? action! : Center(child: action),
+              wide
+                  ? AppContent(child: action!)
+                  : Center(child: AppContent(child: action!)),
               const SizedBox(height: 12),
             ],
             Expanded(child: SingleChildScrollView(child: plate)),
-            ?footer,
+            if (footer != null) AppContent.orWords(footer!),
           ],
         ),
       ),
@@ -564,6 +601,7 @@ class PolariscopeScaffold extends StatefulWidget {
     this.footer,
     this.showNavigation = true,
     this.modeForWidth = PolariscopeScaffold.modeFor,
+    this.style,
   }) : branches = null,
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
@@ -583,6 +621,7 @@ class PolariscopeScaffold extends StatefulWidget {
     this.footer,
     this.showNavigation = true,
     this.modeForWidth = PolariscopeScaffold.modeFor,
+    this.style,
   }) : body = null;
 
   /// The frame for a window [width] wide: a bar under 600, a rail under
@@ -629,6 +668,11 @@ class PolariscopeScaffold extends StatefulWidget {
   /// Which frame a window's width gets.
   final RawNavigationModeForWidth modeForWidth;
 
+  /// Its style over [PolariscopeThemeData.scaffoldStyle]: that of its
+  /// navigation, as [PolariscopeNavigationRail.style]; the pages keep the
+  /// app's.
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeScaffold> createState() => _ScaffoldState();
 }
@@ -660,7 +704,21 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
     );
   }
 
-  Widget _navigation(BuildContext context, RawNavigationDetails details) {
+  // The navigation alone wears the style: the pages are the app's.
+  Widget _navigation(BuildContext context, RawNavigationDetails details) =>
+      dressed(
+        context,
+        [
+          widget.style,
+          PolariscopeTheme.of(context).scaffoldStyle,
+          PolariscopeTheme.of(context).navigationStyle,
+        ],
+        (context) => _places(context, details),
+        ground: DressedGround.plate,
+        oneInk: true,
+      );
+
+  Widget _places(BuildContext context, RawNavigationDetails details) {
     final theme = PolariscopeTheme.of(context);
     final keyboard =
         FocusManager.instance.highlightMode == FocusHighlightMode.traditional;
@@ -773,6 +831,7 @@ class PolariscopeBreadcrumb extends StatelessWidget {
     super.key,
     required this.crumbs,
     this.semanticLabel,
+    this.style,
   });
 
   /// The places, the current page last.
@@ -781,8 +840,18 @@ class PolariscopeBreadcrumb extends StatelessWidget {
   /// What a screen reader calls the trail.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.breadcrumbStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).breadcrumbStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return Semantics(
@@ -902,6 +971,7 @@ class PolariscopePagination extends StatelessWidget {
     required this.count,
     required this.onChanged,
     this.semanticLabel,
+    this.style,
   });
 
   /// The current page, from 0.
@@ -916,8 +986,21 @@ class PolariscopePagination extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.paginationStyle]: `backgroundColor`
+  /// (the ink of the page shown), `foregroundColor` and `textStyle` (its
+  /// words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).paginationStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     // A page key hugs its number, 10 px either side, 40 at least; figures
@@ -1080,6 +1163,7 @@ class PolariscopeStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.current,
+    this.style,
   });
 
   /// The steps' names, in order.
@@ -1088,8 +1172,19 @@ class PolariscopeStepProgress extends StatelessWidget {
   /// The step under way, from 0; [steps].length when all are done.
   final int current;
 
+  /// Its style over [PolariscopeThemeData.stepProgressStyle]: `backgroundColor`
+  /// (the ink of the steps done), `foregroundColor` and `textStyle` (its
+  /// words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).stepProgressStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final n = steps.length;
@@ -1280,6 +1375,7 @@ class PolariscopeCommandPalette extends StatelessWidget {
     required this.commands,
     this.hintText,
     this.onSelected,
+    this.style,
   });
 
   /// The commands.
@@ -1292,8 +1388,21 @@ class PolariscopeCommandPalette extends StatelessWidget {
   /// [PolariscopeCommand.onPressed].
   final ValueChanged<PolariscopeCommand>? onSelected;
 
+  /// Its style over [PolariscopeThemeData.commandPaletteStyle]:
+  /// `backgroundColor` (its plate), `foregroundColor` and `textStyle` (its
+  /// words), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).commandPaletteStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final raws = [for (final command in commands) command._raw()];

@@ -4,12 +4,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// A row of a list on a plate: leading, a title over a subtitle, trailing.
@@ -29,6 +31,7 @@ class PolariscopeListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.enabled = true,
+    this.style,
   });
 
   /// Its title.
@@ -54,12 +57,25 @@ class PolariscopeListTile extends StatelessWidget {
   /// Whether it takes presses.
   final bool enabled;
 
+  /// Its style over [PolariscopeThemeData.listRowStyle]: `backgroundColor` (the
+  /// ink of its face when chosen), `foregroundColor` and `textStyle` (its
+  /// words), `mouseCursor`, `borderRadius`, `padding`, `minimumSize`, and its
+  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).listRowStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final ground = groundOf(context);
+    final layers = [style, theme.listRowStyle];
     Widget body(Set<WidgetState> states) {
+      final look = RawStyleOf(layers, states);
       final off = !enabled;
       final printed = selected && !off;
       // Keyboard focus: the row's box takes the tint plate's colour, as a
@@ -77,9 +93,15 @@ class PolariscopeListTile extends StatelessWidget {
         ground: printed ? c.key : (tint ?? ground),
         printed: printed,
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: sub == null ? 52 : 64),
+          constraints: BoxConstraints(
+            minHeight: heightOf(context, look, sub == null ? 52 : 64),
+          ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding:
+                look.padding(Directionality.of(context)) ??
+                theme.density.padding(
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                ),
             child: IconTheme.merge(
               data: IconThemeData(color: off ? c.inkFaint : soft, size: 20),
               // A trailing value takes what it needs up to two fifths of
@@ -92,7 +114,9 @@ class PolariscopeListTile extends StatelessWidget {
                   return _TileRow(
                     under: 220 * scale,
                     textDirection: Directionality.of(context),
-                    leading: leading,
+                    leading: leading == null
+                        ? null
+                        : AppContent.orWords(leading!),
                     main: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -118,7 +142,7 @@ class PolariscopeListTile extends StatelessWidget {
                     value: end == null
                         ? null
                         : relieved(
-                            end,
+                            AppContent.orWords(end),
                             theme.textTheme.body.copyWith(color: soft),
                             maxLines: 2,
                           ),
@@ -135,7 +159,7 @@ class PolariscopeListTile extends StatelessWidget {
       return MouldedItem(
         states: off ? {...states, WidgetState.disabled} : states,
         selected: printed,
-        radius: 12,
+        radius: radiusOf(look, 12, Directionality.of(context)),
         child: row,
       );
     }
@@ -150,6 +174,7 @@ class PolariscopeListTile extends StatelessWidget {
       // own, which a screen reader reaches apart from the row; the row's
       // words still name the row.
       mergeSemantics: trailing == null,
+      mouseCursor: cursorOf(layers),
       builder: (context, states, _) => body(states),
     );
   }
@@ -448,7 +473,12 @@ class _RenderTileRow extends RenderBox
 /// {@category Containers}
 class PolariscopeDivider extends StatelessWidget {
   /// A line [indent] in from the start.
-  const PolariscopeDivider({super.key, this.indent = 0, this.endIndent = 0});
+  const PolariscopeDivider({
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.style,
+  });
 
   /// How far in from the start it begins.
   final double indent;
@@ -456,8 +486,18 @@ class PolariscopeDivider extends StatelessWidget {
   /// How far in from the end it stops.
   final double endIndent;
 
+  /// Its style over [PolariscopeThemeData.dividerStyle]: `sideColor` (its
+  /// hairlines), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).dividerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
     child: SizedBox(
       height: 1,
@@ -474,13 +514,23 @@ class PolariscopeDivider extends StatelessWidget {
 /// {@category Feedback}
 class PolariscopeProgressBar extends StatefulWidget {
   /// A bar at [value] from 0 to 1, or busy with none.
-  const PolariscopeProgressBar({super.key, this.value, this.semanticLabel});
+  const PolariscopeProgressBar({
+    super.key,
+    this.value,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// How much is done, 0 to 1; null while unknown.
   final double? value;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.progressStyle]: `backgroundColor`
+  /// (the ink of its run), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeProgressBar> createState() => _ProgressBarState();
@@ -523,7 +573,12 @@ class _ProgressBarState extends State<PolariscopeProgressBar>
   }
 
   @override
-  Widget build(BuildContext context) => RawProgress(
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).progressStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawProgress(
     value: widget.value,
     semanticLabel: widget.semanticLabel,
     builder: (context, details) {

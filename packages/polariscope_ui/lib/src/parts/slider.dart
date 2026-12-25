@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// A slider: a pill of plastic with a slot along it and a knob printed at
@@ -29,6 +31,7 @@ class PolariscopeSlider extends StatelessWidget {
     this.semanticFormatterCallback,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The value.
@@ -64,8 +67,18 @@ class PolariscopeSlider extends StatelessWidget {
   /// Whether it takes focus when it appears.
   final bool autofocus;
 
+  /// Its style over [PolariscopeThemeData.sliderStyle]: `backgroundColor` (the
+  /// ink of its knob and run) and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Slider(this);
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).sliderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => _Slider(this);
 }
 
 // The plastic holds the whole slider, its knob too: a press or a drag on

@@ -97,6 +97,51 @@ PolariscopeCard(bands: PolariscopeBands.rich, child: hero)
 
 Text stays solid in every one, and Reduce Motion lands every load at once and keeps the bands still.
 
+## One part, one kind, the whole app
+
+Every part takes a `PolariscopeStyle`: the ink its face is printed in or the plate it is, its words, corners, padding,
+least size, and its own light. The nearest one wins, field by field: the part's own `style`, then its kind's on the
+theme (`cardStyle`, `textFieldStyle`, `chipStyle`, …), then Polariscope's drawing. Each part's `style` lists what it
+follows.
+
+```dart
+// This button.
+PolariscopeButton(
+  style: PolariscopeBands.rich.asStyle(),
+  onPressed: start,
+  child: const Text('Start'),
+)
+
+// Every plain button.
+PolariscopeThemeData.night().copyWith(
+  buttonStyle: PolariscopeBands.none.asStyle(),
+)
+
+// Every card, with square corners.
+PolariscopeThemeData.night().copyWith(
+  cardStyle: const PolariscopeStyle(
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(4))),
+  ),
+)
+```
+
+What you put in a part (a card's content, a dialog's buttons, a row's switch) keeps the app's own theme; plain words take
+the part's ink.
+
+`PolariscopeBands.asStyle()` sets the bands a part shows at rest, `PolariscopeEffects.asStyle()` all of its light, the
+press included. On an ink of your own the words are black or white, whichever reads, and so they are on a plate or a field
+of your own that the theme's words don't read on; give a `foregroundColor` to choose them yourself.
+
+`density` makes the controls lower and narrower (`PolariscopeDensity.compact` takes 8 from a height), and `motion` sets
+how fast the plastic answers:
+
+```dart
+PolariscopeThemeData.night().copyWith(
+  density: PolariscopeDensity.compact,
+  motion: const PolariscopeMotion(release: Duration(milliseconds: 500)),
+)
+```
+
 ## An accent dye
 
 The plastic is clear by default. A dye moulds the parts that carry meaning in tinted resin: the ink of primary actions

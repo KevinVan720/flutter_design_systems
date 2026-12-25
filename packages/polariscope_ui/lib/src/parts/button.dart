@@ -1,9 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart' show radiusOf, wordsOn;
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
+import '../theme/bands.dart';
+import '../theme/effects.dart';
+import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -35,6 +39,7 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.standard;
 
   /// A key with its face printed in the key ink: the screen's main action.
@@ -51,6 +56,7 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.primary;
 
   /// Words on plastic with no moulding stress: the least of a screen's
@@ -67,6 +73,7 @@ class PolariscopeButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
@@ -101,31 +108,66 @@ class PolariscopeButton extends StatelessWidget {
   /// Its states, for a caller that drives or reads them.
   final WidgetStatesController? statesController;
 
+  /// This button's style, over the theme's for its kind
+  /// ([PolariscopeThemeData.buttonStyle],
+  /// [PolariscopeThemeData.primaryButtonStyle],
+  /// [PolariscopeThemeData.textButtonStyle]): the ink its face is printed in
+  /// (`backgroundColor`), its words (`foregroundColor`, `textStyle`), its
+  /// icon (`iconColor`, `iconSize`), `borderRadius`, `padding`,
+  /// `minimumSize`, `mouseCursor`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]). Out of use
+  /// it is annealed plastic in any style.
+  ///
+  /// ```dart
+  /// PolariscopeButton(
+  ///   style: const PolariscopeStyle(
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
+  ///   ),
+  ///   onPressed: start,
+  ///   child: const Text('Start'),
+  /// )
+  /// ```
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    onLongPress: onLongPress,
-    focusNode: focusNode,
-    autofocus: autofocus,
-    semanticLabel: semanticLabel,
-    statesController: statesController,
-    builder: (context, states, _) => RawTapTargetPadding(
-      child: _ButtonBody(
-        kind: _kind,
-        states: states,
-        icon: icon,
-        destructive: isDestructiveAction,
-        small: small,
-        child: child,
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final layers = [
+      style,
+      switch (_kind) {
+        _Kind.standard => theme.buttonStyle,
+        _Kind.primary => theme.primaryButtonStyle,
+        _Kind.text => theme.textButtonStyle,
+      },
+    ];
+    return RawButton(
+      onPressed: onPressed,
+      onLongPress: onLongPress,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      semanticLabel: semanticLabel,
+      statesController: statesController,
+      mouseCursor: cursorOf(layers),
+      builder: (context, states, _) => RawTapTargetPadding(
+        child: _ButtonBody(
+          kind: _kind,
+          states: states,
+          look: RawStyleOf(layers, states),
+          icon: icon,
+          destructive: isDestructiveAction,
+          small: small,
+          child: child,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _ButtonBody extends StatelessWidget {
   const _ButtonBody({
     required this.kind,
     required this.states,
+    required this.look,
     required this.icon,
     required this.destructive,
     required this.small,
@@ -134,6 +176,7 @@ class _ButtonBody extends StatelessWidget {
 
   final _Kind kind;
   final Set<WidgetState> states;
+  final RawStyleOf look;
   final Widget? icon;
   final bool destructive;
   final bool small;
@@ -144,31 +187,46 @@ class _ButtonBody extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final disabled = disabledIn(states);
-    final radius = kind == _Kind.text || small
-        ? theme.shapes.small
-        : theme.shapes.control;
-    final printed = kind == _Kind.primary && !disabled
-        ? (destructive ? c.danger : c.key)
-        : null;
+    final dir = Directionality.of(context);
+    final radius = radiusOf(
+      look,
+      kind == _Kind.text || small ? theme.shapes.small : theme.shapes.control,
+      dir,
+    );
+    final ownInk = disabled ? null : look.backgroundColor;
+    final printed =
+        ownInk ??
+        (kind == _Kind.primary && !disabled
+            ? (destructive ? c.danger : c.key)
+            : null);
     final ink = disabled
         ? c.annealedInk
-        : printed != null
-        ? (destructive ? c.onDanger : c.onKey)
-        : destructive
-        ? c.danger
-        : c.ink;
+        : look.foregroundColor ??
+              (ownInk != null
+                  ? wordsOn(ownInk)
+                  : printed != null
+                  ? (destructive ? c.onDanger : c.onKey)
+                  : destructive
+                  ? c.danger
+                  : c.ink);
+    final glyph = disabled ? ink : look.iconColor ?? ink;
     final ground = disabled ? c.annealed : groundOf(context);
-    final label = theme.textTheme.label.copyWith(
-      color: ink,
-      fontSize: small ? 14 : null,
-      fontVariations: const [FontVariation.weight(580)],
-    );
+    final label = theme.textTheme.label
+        .copyWith(
+          color: ink,
+          fontSize: small ? 14 : null,
+          fontVariations: const [FontVariation.weight(580)],
+        )
+        .merge(look.textStyle);
     Widget content = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (icon != null) ...[
           IconTheme.merge(
-            data: IconThemeData(color: ink, size: small ? 18 : 20),
+            data: IconThemeData(
+              color: glyph,
+              size: look.iconSize ?? (small ? 18 : 20),
+            ),
             child: icon!,
           ),
           const Gap(8),
@@ -176,16 +234,21 @@ class _ButtonBody extends StatelessWidget {
         Flexible(child: relieved(child, label, maxLines: 1)),
       ],
     );
+    final least = look.minimumSize;
     content = ConstrainedBox(
       constraints: BoxConstraints(
-        minHeight: small ? 32 : 40,
-        minWidth: small ? 32 : 40,
+        minHeight: least?.height ?? theme.density.height(small ? 32 : 40),
+        minWidth: least?.width ?? (small ? 32 : 40),
       ),
       child: Padding(
-        padding: EdgeInsets.symmetric(
-          horizontal: kind == _Kind.text || small ? 12 : 18,
-          vertical: 6,
-        ),
+        padding:
+            look.padding(dir) ??
+            theme.density.padding(
+              EdgeInsets.symmetric(
+                horizontal: kind == _Kind.text || small ? 12 : 18,
+                vertical: 6,
+              ),
+            ),
         child: Center(widthFactor: 1, heightFactor: 1, child: content),
       ),
     );
@@ -194,6 +257,7 @@ class _ButtonBody extends StatelessWidget {
     }
     return Moulding(
       kind: PolariscopeButton,
+      effects: look.effects,
       mould: Mould(
         ground: ground,
         radius: radius,
@@ -201,10 +265,17 @@ class _ButtonBody extends StatelessWidget {
         annealed: disabled,
         // A text key is clear at rest: drawn under a load (a resting mouse's
         // too) or the focus tint.
-        clear: kind == _Kind.text && !disabled,
+        clear: kind == _Kind.text && !disabled && printed == null,
         print: printed == null
             ? null
-            : MouldPrint(color: printed, keepsHue: destructive),
+            : MouldPrint(
+                color: printed,
+                words: ownInk == null && look.foregroundColor == null
+                    ? null
+                    : ink,
+                keepsHue: destructive || ownInk != null,
+              ),
+        bands: look.bands,
       ),
       pressed: pressedIn(states),
       focused: focusedIn(states),
@@ -231,6 +302,7 @@ class PolariscopeIconButton extends StatelessWidget {
     this.flat = false,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The icon.
@@ -257,30 +329,54 @@ class PolariscopeIconButton extends StatelessWidget {
   /// Whether it takes focus when it appears.
   final bool autofocus;
 
+  /// This key's style, over [PolariscopeThemeData.iconButtonStyle]: the ink
+  /// its face is printed in (`backgroundColor`), its icon (`iconColor`,
+  /// else `foregroundColor`, and `iconSize`), `borderRadius`, its side
+  /// (`minimumSize`'s height), `mouseCursor`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawButton(
+  Widget build(BuildContext context) =>
+      _build(context, [style, PolariscopeTheme.of(context).iconButtonStyle]);
+
+  Widget _build(BuildContext context, List<RawStyle?> layers) => RawButton(
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
     semanticLabel: semanticLabel,
     semanticSelected: selected,
     selected: selected ?? false,
+    mouseCursor: cursorOf(layers),
     builder: (context, states, _) {
       final theme = PolariscopeTheme.of(context);
       final c = theme.colors;
       final disabled = disabledIn(states);
       final on = selected ?? false;
-      final size = small ? 32.0 : 40.0;
+      final look = RawStyleOf(layers, {
+        ...states,
+        if (on) WidgetState.selected,
+      });
+      final size =
+          look.minimumSize?.height ??
+          theme.density.height(small ? 32 : 40, least: 24);
+      final ownInk = disabled ? null : look.backgroundColor;
       // A flat key stands clear on the part under it: on a printed one (a
       // chosen row's menu key) its glyph takes the print's ink, as the row's
       // words do, at rest, under a load and pressed.
       final onPrint = flat && Relief.printedOf(context);
-      final ink = disabled ? c.annealedInk : (on || onPrint ? c.onKey : c.ink);
+      final ink = disabled
+          ? c.annealedInk
+          : look.iconColor ??
+                look.foregroundColor ??
+                (ownInk != null
+                    ? wordsOn(ownInk)
+                    : (on || onPrint ? c.onKey : c.ink));
       Widget glyph = Center(
         child: IconTheme.merge(
           data: IconThemeData(
             color: ink,
-            size: small ? 18 : 20,
+            size: look.iconSize ?? (small ? 18 : 20),
             applyTextScaling: false,
           ),
           // A letter for a glyph (a toolbar's B) keeps a halo of the
@@ -293,24 +389,33 @@ class PolariscopeIconButton extends StatelessWidget {
               : icon,
         ),
       );
-      final printed = on && !disabled;
-      if (printed) glyph = Relief(ground: c.key, printed: true, child: glyph);
+      final print = ownInk ?? (on && !disabled ? c.key : null);
+      final printed = print != null;
+      if (printed) glyph = Relief(ground: print, printed: true, child: glyph);
       final key = SizedBox.square(
         dimension: size,
         child: Moulding(
           kind: PolariscopeIconButton,
+          effects: look.effects,
           mould: Mould(
             // A flat key turned off stays as bare as it was on: only its
             // ink anneals (a calendar's first month, a toolbar's undo).
             ground: disabled && !flat ? c.annealed : groundOf(context),
-            radius: size / 2,
+            radius: radiusOf(look, size / 2, Directionality.of(context)),
             residual: flat ? 0 : 1,
             // Annealed plastic shows its edge; a flat key has none to show.
             annealed: disabled && !flat,
             // A flat key is clear at rest: drawn under a load or the focus
             // tint. Printed, its ink shows always.
             clear: flat && !printed,
-            print: printed ? MouldPrint(color: c.key) : null,
+            print: printed
+                ? MouldPrint(
+                    color: print,
+                    words: ownInk == null ? null : ink,
+                    keepsHue: ownInk != null,
+                  )
+                : null,
+            bands: look.bands,
           ),
           pressed: pressedIn(states),
           focused: focusedIn(states),
