@@ -70,7 +70,7 @@ class NeumorphicHost extends StatelessWidget {
     final data = density == null && shapeScheme == null
         ? chosen
         : chosen.copyWith(density: density, shapeScheme: shapeScheme);
-    // Day to night, or one palette to another, eases over a route's travel;
+    // Light to dark, or one palette to another, eases over a route's travel;
     // a cut under Reduce Motion.
     return AnimatedNeumorphicTheme(
       data: data,

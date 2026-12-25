@@ -997,7 +997,7 @@ class _NeumorphicDataInk {
   double get swatch => 14;
 
   // A series' ink, from the pigment towards the words, each at least 3:1 on
-  // the wall and in the well, day and night.
+  // the wall and in the well, light and dark mode.
   Color _ink(int series) {
     final base = switch (series % 3) {
       0 => c.mark,

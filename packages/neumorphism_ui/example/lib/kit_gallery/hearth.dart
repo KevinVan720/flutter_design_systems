@@ -49,7 +49,7 @@ class HearthStart {
   /// Account's email as typed and then saved, so one that can't be used shows its error.
   final String? email;
 
-  /// Whether the gallery's sheet (day and night, Customize, the way back) opens over the screen on a phone or a
+  /// Whether the gallery's sheet (light and dark mode, Customize, the way back) opens over the screen on a phone or a
   /// tablet. On a desk those stand at the pilaster's foot already.
   final bool ways;
 }
@@ -278,8 +278,8 @@ HearthSize hearthSizeOf(BuildContext context) {
 }
 
 /// The app. [route] is the screen it shows; [onRoute] asks for another. [onGallery] leaves for the gallery;
-/// [brightness], [onBrightness], [customizing] and [onCustomize] are the gallery's day and night and its Customize,
-/// carried here so a preset can be tried on the app; [panel] is the Customize panel while it is open.
+/// [brightness], [onBrightness], [customizing] and [onCustomize] are the gallery's light and dark mode and its
+/// Customize, carried here so a preset can be tried on the app; [panel] is the Customize panel while it is open.
 class HearthApp extends StatefulWidget {
   const HearthApp({
     super.key,
@@ -348,7 +348,7 @@ class _HearthAppState extends State<HearthApp> {
   ];
 
   /// The way back to the gallery on a phone or a tablet: one quiet key at the top, opening a sheet with the
-  /// gallery, day and night, and Customize.
+  /// gallery, light and dark mode, and Customize.
   Widget _galleryKey(BuildContext context) => NeumorphicRoundButton(
     const Icon(NeumorphicGlyphs.layoutGrid),
     key: const Key('hearth-gallery'),
@@ -356,7 +356,7 @@ class _HearthAppState extends State<HearthApp> {
     onPressed: () => _showWays(context),
   );
 
-  /// The gallery's ways in a sheet: day and night, Customize, and back to the gallery.
+  /// The gallery's ways in a sheet: light and dark mode, Customize, and back to the gallery.
   Future<void> _showWays(BuildContext context) =>
       showNeumorphicBottomSheet<void>(
         context,
@@ -493,8 +493,8 @@ class _HearthAppState extends State<HearthApp> {
   }
 }
 
-/// The gallery's day and night, its Customize and the way back to it: at the pilaster's foot on a desk, in a sheet
-/// behind the top's key elsewhere.
+/// The gallery's light and dark mode, its Customize and the way back to it: at the pilaster's foot on a desk, in a
+/// sheet behind the top's key elsewhere.
 class _GalleryWays extends StatelessWidget {
   const _GalleryWays({
     required this.brightness,
@@ -509,8 +509,8 @@ class _GalleryWays extends StatelessWidget {
   final VoidCallback onCustomize, onGallery;
   final bool customizing;
 
-  // Day and night, Customize and the way back share one width. Past a phone the look holds a wide key to 320 and the
-  // day-and-night switch to its own narrower width, so in a tablet's sheet the three stood at two widths; held to
+  // Light and dark mode, Customize and the way back share one width. Past a phone the look holds a wide key to 320 and
+  // the day-and-night switch to its own narrower width, so in a tablet's sheet the three stood at two widths; held to
   // 320 together, each takes it.
   @override
   Widget build(BuildContext context) => Align(

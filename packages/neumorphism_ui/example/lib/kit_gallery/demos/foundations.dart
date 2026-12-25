@@ -117,7 +117,7 @@ class _Swatches extends StatelessWidget {
 
 // Each of the look's palettes (Porcelain first) in the page's brightness: its swatch and name over its
 // wall, face, well, pigment, the pigment's words and the ink, a hairline between like ones so they stay apart.
-/// Porcelain as a palette choice names it: its accent and its wall, by day and by night.
+/// Porcelain as a palette choice names it: its accent and its wall, in light and dark mode.
 final RawNamedPalette kitPorcelainPalette = RawNamedPalette(
   id: 'porcelain',
   label: 'Porcelain',

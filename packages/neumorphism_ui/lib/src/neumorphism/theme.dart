@@ -98,7 +98,7 @@ abstract final class NeumorphicRadii {
 }
 
 /// The illustration's colours: what the look's relief (a lit building in dark mode) and its sky draw with. They change with
-/// the palette and the night like the rest of the wall, and no part of a page reads them.
+/// the palette and dark mode like the rest of the wall, and no part of a page reads them.
 @immutable
 class NeumorphicArtColors {
   /// The relief's colours, each set by the palette.
@@ -693,7 +693,7 @@ class _Seed {
     surfaceEnd: faceEnd,
     wellStart: wellStart,
     wellEnd: wellEnd,
-    // By night the light side is a faint rim: the ground lifted a little toward the seed's light, never a glow. The
+    // In dark mode the light side is a faint rim: the ground lifted a little toward the seed's light, never a glow. The
     // dark side carries the depth.
     highlight: dark
         ? Color.lerp(ground, highlight.withValues(alpha: 1), .15)!
@@ -757,9 +757,9 @@ _Seed _brandSeed(Color ground, Color pigment, Brightness brightness) {
   const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
   final dark = brightness == Brightness.dark;
   final paper = dark ? black : white, ink = dark ? white : black;
-  // The wall stays in a soft material's band whatever neutral it is given, in that neutral's own hue: a pale plaster
-  // by day (tone 85 to 93), a deep one at night (tone 10 to 20). Its light and shadow need that room either side; a
-  // black named by day made a muddy mid-grey slab, a white at night a grey one.
+  // The wall stays in a soft material's band whatever neutral it is given, in that neutral's own hue: a pale plaster in
+  // light mode (tone 85 to 93), a deep one in dark mode (tone 10 to 20). Its light and shadow need that room either
+  // side; a black named in light mode made a muddy mid-grey slab, a white in dark mode a grey one.
   final neutral = RawNeutralTones.of(Color.alphaBlend(ground, paper));
   final base = neutral.tone(
     dark
@@ -771,7 +771,7 @@ _Seed _brandSeed(Color ground, Color pigment, Brightness brightness) {
   final faceEnd = mix(base, black, dark ? .16 : .035);
   final wellStart = mix(base, black, dark ? .23 : .05);
   final wellEnd = mix(base, white, dark ? .012 : .025);
-  // Words are the wall's own hue at the look's tones: dark by day, pale at night.
+  // Words are the wall's own hue at the look's tones: dark in light mode, pale in dark mode.
   Color word(double day, double night) => neutral.tone(dark ? night : day);
   // The pigment is the fill as given. Its words are white or the wall's near-black, whichever reads better on it.
   final act = Color.alphaBlend(pigment, paper);

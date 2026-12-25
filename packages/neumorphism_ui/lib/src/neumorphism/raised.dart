@@ -1443,8 +1443,8 @@ class _MenuRowRelief extends CustomPainter {
           colors.pigment.withValues(alpha: .08),
           colors.background,
         );
-    // By night a held row lifts its lip and deepens its shade further than by day: the wall's own pair sits too close
-    // to the dark panel for a press to read.
+    // In dark mode a held row lifts its lip and deepens its shade further than in light mode: the wall's own pair sits
+    // too close to the dark panel for a press to read.
     final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
@@ -1784,8 +1784,8 @@ class NeumorphicTooltipSurface extends StatelessWidget {
                 NeumorphicTheme.of(context).tooltipStyle,
               ], const {}).textStyle,
             )
-            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would read faintly by
-            // night.
+            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would read faintly in
+            // dark mode.
             .copyWith(
               color:
                   neumorphicStyleOf([

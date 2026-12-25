@@ -1790,8 +1790,8 @@ class _RangeTrack extends CustomPainter {
       (Offset.zero & size).deflate(.75),
       textDirection: direction,
     );
-    // By night the narrow groove's floor takes a shade of the quiet ink (the slider's does): its shadow alone vanished
-    // on the dark wall.
+    // In dark mode the narrow groove's floor takes a shade of the quiet ink (the slider's does): its shadow alone
+    // vanished on the dark wall.
     final floor = Color.lerp(colors.background, colors.textTertiary, .22)!;
     neumorphicPaintPressed(
       canvas,

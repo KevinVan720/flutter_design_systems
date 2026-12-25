@@ -3043,8 +3043,8 @@ class _StarPainter extends CustomPainter {
     star.close();
     final box = Offset.zero & size;
     final d = (size.shortestSide / 24).clamp(.5, 1.5);
-    // An empty star's floor is the quiet ink, the look's ink for a mark with no words, by day and by night: in the well's
-    // own colour by day its shadow alone would show it, and five stars read as four.
+    // An empty star's floor is the quiet ink, the look's ink for a mark with no words, in light and dark mode: in the
+    // well's own colour in light mode its shadow alone would show it, and five stars read as four.
     final floor = colors.quiet;
     if (fill < 1) {
       neumorphicPaintPressed(

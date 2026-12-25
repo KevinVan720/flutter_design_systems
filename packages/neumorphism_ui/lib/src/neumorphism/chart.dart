@@ -549,7 +549,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   // Three ink tones in the pigment's hue, at least 20 CIELAB units apart by
   // L* alone (the extra half unit survives 8-bit rasterization), each keeping
   // 3.1:1 on every surface, with room above 3:1. The first series prints in
-  // the pigment itself, flat (by night its night step); the others step away
+  // the pigment itself, flat (in dark mode its dark step); the others step away
   // from the ground where there is room, else towards it, else either side.
   // Where no ladder starts at the pigment's own lightness, the first ink takes
   // the nearest lightness one does, so the pigment moves no further than the

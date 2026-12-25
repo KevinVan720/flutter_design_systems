@@ -29,7 +29,7 @@ void neumorphicPaintHoverSwell(
   final d = math.max(elevation.depth, .75) * reach;
   final share = amount * neumorphicHoverSwell;
   final shade = c.shadowDeep;
-  // The lit side as the keyboard's lift lights it: the day's white, and at night the wall lit toward its ink.
+  // The lit side as the keyboard's lift lights it: light mode's white, and in dark mode the wall lit toward its ink.
   final lit = c.dark
       ? Color.lerp(c.background, c.text, .7)!
       : const Color(0xFFFFFFFF);
@@ -51,8 +51,8 @@ void neumorphicPaintHoverSwell(
       18 * d,
     ),
   );
-  // At night the shade is lost on the wall and a wide light reads as a glow, so the lit side comes in close under the
-  // edge and carries the swell: a soft lip, wider and fainter than the lift's crisp one.
+  // In dark mode the shade is lost on the wall and a wide light reads as a glow, so the lit side comes in close under
+  // the edge and carries the swell: a soft lip, wider and fainter than the lift's crisp one.
   final (reachLit, blurLit, alphaLit) = c.dark
       ? (4.0, 9.0, .85)
       : (7.0, 16.0, 1.0);

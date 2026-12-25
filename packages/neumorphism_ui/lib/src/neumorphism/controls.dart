@@ -4472,7 +4472,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
             children: [
               if (label != null && !nameOnly) ...[
                 // A field being typed in names itself in the pigment's ink: its deeper well alone is barely deeper
-                // by night, and the caret blinks, so focus would have no steady mark but the edge.
+                // in dark mode, and the caret blinks, so focus would have no steady mark but the edge.
                 NeumorphicFieldLabel(
                   focused: _focused,
                   style: t.textTheme.caption.copyWith(
@@ -5741,7 +5741,8 @@ class _SwitchPainter extends CustomPainter {
           .paint(canvas, knob, textDirection: direction);
     }
     // The thumb's printed mark says the state without colour or shadow: a bar for on, a ring for off. The bar is the
-    // pigment by night too: the thumb is the wall's colour, and the dark ink that stands on the pigment vanished on it.
+    // pigment in dark mode too: the thumb is the wall's colour, and the dark ink that stands on the pigment vanished on
+    // it.
     if (on) {
       canvas.drawRRect(
         RRect.fromRectAndRadius(
@@ -6236,8 +6237,8 @@ class _SliderPainter extends CustomPainter {
     final y = s.height / 2;
     final track = Rect.fromLTWH(0, y - h / 2, s.width, h);
     final r = Radius.circular(h / 2);
-    // By night a groove this narrow is mostly its shadow, which the dark wall swallows: its floor takes a shade of the
-    // quiet ink, so the reach past the thumb still shows.
+    // In dark mode a groove this narrow is mostly its shadow, which the dark wall swallows: its floor takes a shade of
+    // the quiet ink, so the reach past the thumb still shows.
     final floor = Color.lerp(c.background, c.textTertiary, .22)!;
     final groove =
         border?.getOuterPath(track) ??
@@ -6262,8 +6263,8 @@ class _SliderPainter extends CustomPainter {
       final filled = rtl
           ? Rect.fromLTRB(x, track.top, track.right, track.bottom)
           : Rect.fromLTRB(track.left, track.top, x, track.bottom);
-      // The fill is the groove's floor where it reaches, under the groove's own shade in the pigment's tones: laid
-      // over the groove, it would stand fuller than the groove beside it, whose upper edge is shade (by night the dark
+      // The fill is the groove's floor where it reaches, under the groove's own shade in the pigment's tones: laid over
+      // the groove, it would stand fuller than the groove beside it, whose upper edge is shade (in dark mode the dark
       // wall swallows it). Its end lies under the thumb.
       canvas.save();
       canvas.clipRect(filled);

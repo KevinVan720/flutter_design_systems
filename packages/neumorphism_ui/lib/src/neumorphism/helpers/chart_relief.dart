@@ -111,7 +111,7 @@ Color neumorphicAtLightness(Color ink, double lightness) {
   return Color.lerp(ink, end, (low + high) / 2)!;
 }
 
-/// A picked mark's ink: [ink] a step further from the ground, by night
+/// A picked mark's ink: [ink] a step further from the ground, in dark mode
 /// lighter.
 Color neumorphicPickedInk(NeumorphicColors c, Color ink) =>
     neumorphicAtLightness(
