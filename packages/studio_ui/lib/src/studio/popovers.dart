@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
+import 'parts/field_room.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -54,12 +55,14 @@ Widget _panel(
       ),
       child: StudioSurface(
         decoration: face,
-        child: Padding(
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: studioFieldRoom(context),
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(StudioSpacing.regular),
-          // The panel is a plate: a key on it sits in a socket.
-          child: StudioGroundScope(
+          child: // The panel is a plate: a key on it sits in a socket.
+          StudioGroundScope(
             ground: StudioGround.plate,
             child: DefaultTextStyle.merge(
               style: layered.text(

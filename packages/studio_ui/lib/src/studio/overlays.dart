@@ -20,6 +20,7 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'parts/field_room.dart';
 import 'pointer_light.dart';
 
 /// A critically damped spring of [stiffness] (unit mass) as a curve over a
@@ -53,22 +54,6 @@ class StudioSpringCurve extends Curve {
   }
 }
 
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
-    ),
-  );
-}
-
 /// Raises [builder]'s dialog (a [StudioDialog]) over the page on ui_core's
 /// RawModalDialogRoute: the page dims and the module rises toward
 /// the light, from 96% of its size to its own, on a spring
@@ -99,7 +84,7 @@ Future<T?> showStudioDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => StudioTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -227,61 +212,58 @@ class StudioDialog extends StatelessWidget {
               ),
               child: StudioGroundScope(
                 ground: StudioGround.plate,
-                child: Padding(
+                child: RawScrollingBody(
                   padding:
                       layered.padding(Directionality.of(context)) ??
                       const EdgeInsets.all(StudioSpacing.large),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      ExcludeSemantics(
-                        child: StudioSlotText(
-                          title,
-                          style: layered.text(
-                            theme.textTheme.title.copyWith(
-                              fontSize: 20,
-                              height: 26 / 20,
-                              color: layered.foregroundColor ?? c.legend,
-                            ),
+                  minChildHeight: studioFieldRoom(context),
+                  top: Padding(
+                    padding: EdgeInsets.only(
+                      bottom: content == null ? 0 : StudioSpacing.small,
+                    ),
+                    child: ExcludeSemantics(
+                      child: StudioSlotText(
+                        title,
+                        style: layered.text(
+                          theme.textTheme.title.copyWith(
+                            fontSize: 20,
+                            height: 26 / 20,
+                            color: layered.foregroundColor ?? c.legend,
                           ),
                         ),
                       ),
-                      if (content != null) ...[
-                        const SizedBox(height: StudioSpacing.small),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: DefaultTextStyle(
-                              style: theme.textTheme.body.copyWith(
-                                color: c.legendMuted,
-                                fontSize: 15,
-                                height: 22 / 15,
-                              ),
-                              child: content!,
-                            ),
+                    ),
+                  ),
+                  bottom: actions.isEmpty
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.only(
+                            top: StudioSpacing.large,
+                          ),
+                          child: RawActionBar(
+                            expanded: narrow,
+                            spacing: StudioSpacing.medium,
+                            overflowSpacing: StudioSpacing.small,
+                            children: [
+                              // At the trailing edge each key is at least a
+                              // key's width.
+                              for (final action in actions)
+                                ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minWidth: narrow ? 0 : _leastActionWidth,
+                                  ),
+                                  child: action,
+                                ),
+                            ],
                           ),
                         ),
-                      ],
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(height: StudioSpacing.large),
-                        RawActionBar(
-                          expanded: narrow,
-                          spacing: StudioSpacing.medium,
-                          overflowSpacing: StudioSpacing.small,
-                          children: [
-                            // At the trailing edge each key is at least a
-                            // key's width.
-                            for (final action in actions)
-                              ConstrainedBox(
-                                constraints: BoxConstraints(
-                                  minWidth: narrow ? 0 : _leastActionWidth,
-                                ),
-                                child: action,
-                              ),
-                          ],
-                        ),
-                      ],
-                    ],
+                  child: DefaultTextStyle(
+                    style: theme.textTheme.body.copyWith(
+                      color: c.legendMuted,
+                      fontSize: 15,
+                      height: 22 / 15,
+                    ),
+                    child: content ?? const SizedBox.shrink(),
                   ),
                 ),
               ),
@@ -615,9 +597,11 @@ class StudioSheet extends StatelessWidget {
                   top: false,
                   child: Stack(
                     children: [
-                      Padding(
+                      RawScrollingBody(
                         padding: pad,
-                        child: Column(
+                        childMayScroll: true,
+                        minChildHeight: studioFieldRoom(context),
+                        top: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -660,9 +644,9 @@ class StudioSheet extends StatelessWidget {
                             else
                               const SizedBox(height: StudioSpacing.regular),
                             const SizedBox(height: StudioSpacing.small),
-                            Flexible(child: child),
                           ],
                         ),
+                        child: child,
                       ),
                       // The finger slot, where a hand pulls the drawer: ui_core's
                       // drag handle (a press or Down closes a sheet of one size),
