@@ -208,6 +208,7 @@ class AuroraButton extends StatelessWidget {
         final bare = _kind == _Kind.text && !part.isOver && !part.isFocused;
         return AuroraFace(
           fill: auroraRaised(part),
+          hairline: auroraRaisedEdge(part),
           radius: auroraRound,
           opacity: bare && !loading ? 0 : 1,
           lights: isDestructiveAction ? AuroraLights.danger : null,
@@ -265,6 +266,9 @@ AuroraFace auroraPrimaryFace(
     radius: auroraRound,
   );
 }
+
+/// The hairline of a raised face: white on a white page needs a darker one.
+double auroraRaisedEdge(AuroraPart part) => part.colors.isDark ? 0.055 : 0.12;
 
 /// The grey of a raised face in a part's states: without light a press is a
 /// step brighter still.
@@ -418,6 +422,7 @@ class AuroraIconButton extends StatelessWidget {
         } else {
           face = AuroraFace(
             fill: auroraRaised(part),
+            hairline: auroraRaisedEdge(part),
             radius: auroraRound,
             opacity: bare ? 0 : 1,
           );

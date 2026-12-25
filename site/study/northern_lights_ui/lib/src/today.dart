@@ -192,9 +192,9 @@ extension _Today on _WorkspaceState {
       style: AuroraStyle(
         padding: WidgetStatePropertyAll(
           EdgeInsets.fromLTRB(
-            wide ? 24 : 18,
+            wide ? 20 : 18,
             wide ? 22 : 18,
-            wide ? 24 : 18,
+            wide ? 20 : 18,
             18,
           ),
         ),
@@ -226,12 +226,16 @@ extension _Today on _WorkspaceState {
           StreamBuilder<DateTime>(
             stream: c.ticks(const Duration(minutes: 1)),
             initialData: c.repository.now(),
-            builder: (_, time) => Text(switch (active
-                ? c.estimateAt(time.data!)
-                : null) {
-              final spent? => w.spentOfEstimate(spent.spent, spent.estimate),
-              null => '',
-            }, style: type.secondary.copyWith(color: colors.ink)),
+            builder: (_, time) {
+              final now = active ? c.estimateAt(time.data!) : null;
+              if (now == null) return Text('', style: type.secondary);
+              return Text(
+                w.spentOfEstimate(now.spent, now.estimate),
+                style: type.secondary.copyWith(
+                  color: now.spent > now.estimate ? colors.warning : colors.ink,
+                ),
+              );
+            },
           ),
           if (!wide) ...[
             const SizedBox(height: 18),
@@ -436,7 +440,12 @@ class _RowBox extends StatelessWidget {
   final bool on;
   @override
   Widget build(BuildContext context) => _Shown(
-    child: AuroraCheckbox(value: on, onChanged: (_) {}),
+    child: AuroraCheckbox(
+      value: on,
+      onChanged: (_) {},
+      // What is done has no light: that is for what runs.
+      style: AuroraEffects.plain.asStyle(),
+    ),
   );
 }
 

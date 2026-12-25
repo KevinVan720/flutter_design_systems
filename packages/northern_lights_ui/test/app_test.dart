@@ -165,4 +165,37 @@ void main() {
     expect(field.style.fontFamily, 'Inter');
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('words turn with the page from dark to light, not after it', (
+    tester,
+  ) async {
+    Widget app(Brightness brightness) => AuroraApp(
+      brightness: brightness,
+      home: Center(
+        child: AuroraSegmentedButton<int>(
+          segments: const [
+            AuroraSegment(value: 0, label: 'Day'),
+            AuroraSegment(value: 1, label: 'Week'),
+          ],
+          value: 0,
+          onChanged: (_) {},
+        ),
+      ),
+    );
+    Color? ink() => tester
+        .renderObject<RenderParagraph>(find.text('Day'))
+        .text
+        .style
+        ?.color;
+    await tester.pumpWidget(app(Brightness.dark));
+    await tester.pumpAndSettle();
+    final before = ink();
+    await tester.pumpWidget(app(Brightness.light));
+    await tester.pump();
+    final turned = ink();
+    await tester.pumpAndSettle();
+    expect(turned, isNot(before));
+    expect(turned, ink());
+    await tester.pumpWidget(const SizedBox());
+  });
 }

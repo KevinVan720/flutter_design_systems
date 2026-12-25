@@ -11,16 +11,18 @@ import 'common.dart';
 import 'lamp_row.dart';
 import 'segmented.dart';
 
-// The grey tray a group's pieces lie in.
+// The grey tray a group's pieces lie in; not [shown], they only stand together.
 Widget _tray(
   AuroraPart part, {
   required List<Widget> children,
   required bool expanded,
+  bool shown = true,
 }) => AuroraSurface(
   effects: part.effects,
   face: AuroraFace(
     fill: part.colors.tray,
     hairline: 0.07,
+    opacity: shown ? 1 : 0,
     radius: part.height / 2,
     reach: 0,
   ),
@@ -172,6 +174,8 @@ class AuroraButtonGroup extends StatelessWidget {
       label: semanticLabel,
       child: _tray(
         AuroraPart(context, layers, const {}),
+        // White on a grey tray is what a chosen segment looks like.
+        shown: AuroraTheme.of(context).colors.isDark,
         expanded: expanded,
         children: [
           for (final item in items)
@@ -189,6 +193,7 @@ class AuroraButtonGroup extends StatelessWidget {
                   part,
                   AuroraFace(
                     fill: auroraRaised(part),
+                    hairline: auroraRaisedEdge(part),
                     radius: part.height / 2 - 3,
                   ),
                   label: item.label,

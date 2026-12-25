@@ -9,7 +9,7 @@ what is working, and it rises from the lower edge of what is on, chosen or runni
 flutter pub add northern_lights_ui
 ```
 
-The typefaces come with the package: Albert Sans, and Geist Mono for code.
+The typefaces come with the package: Albert Sans, to which figures of one width were added, and Geist Mono for code.
 
 ## A first app
 
