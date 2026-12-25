@@ -340,9 +340,20 @@ class _RenderHeld extends RenderProxyBox {
 
   // How much taller the columns, the wraps and the words in [box] are than
   // they were allowed to be. What a scroll view holds is its own affair.
+  // A box of a fixed size inside may be laid out later in the frame: what it
+  // holds may be new, or hold a text not measured yet.
   static double _missing(RenderObject box) {
     if (box is RenderAbstractViewport) return 0;
-    if (box is RenderParagraph) return box.textSize.height - box.size.height;
+    if (box is RenderBox && !box.hasSize) return 0;
+    if (box is RenderParagraph) {
+      final given = box.constraints;
+      final height = box.size.height;
+      if (height < given.maxHeight || box.childCount > 0) return 0;
+      return box
+              .getDryLayout(given.copyWith(maxHeight: double.infinity))
+              .height -
+          height;
+    }
     final lays =
         box is RenderFlex && box.direction == Axis.vertical ||
         box is RenderWrap && box.direction == Axis.horizontal;
@@ -351,7 +362,7 @@ class _RenderHeld extends RenderProxyBox {
     var last = lays ? (box as RenderBox).size.height : 0.0;
     box.visitChildren((child) {
       most = math.max(most, _missing(child));
-      if (!lays || child is! RenderBox) return;
+      if (!lays || child is! RenderBox || !child.hasSize) return;
       final at = (child.parentData! as BoxParentData).offset.dy;
       first = math.min(first, at);
       last = math.max(last, at + child.size.height);
