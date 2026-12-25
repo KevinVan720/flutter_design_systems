@@ -676,6 +676,10 @@ class _RenderBody extends RenderBox
 
   bool get _clips => _most > 0;
 
+  /// Whether what it holds is cut at its edges, by the name Flutter's own
+  /// viewports have it.
+  Clip get clipBehavior => _clips ? Clip.hardEdge : Clip.none;
+
   final LayerHandle<ClipRectLayer> _clip = LayerHandle<ClipRectLayer>();
 
   @override
