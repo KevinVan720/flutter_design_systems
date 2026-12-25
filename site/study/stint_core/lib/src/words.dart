@@ -595,8 +595,8 @@ class StintWords {
       _w('Next week', 'الأسبوع التالي', '次の週', 'Nächste Woche');
   String get appearance => _w('Theme', 'المظهر', 'テーマ', 'Erscheinungsbild');
   String get system => _w('System', 'النظام', 'システム', 'System');
-  String get day => _w('Light', 'فاتح', 'ライト', 'Hell');
-  String get night => _w('Dark', 'داكن', 'ダーク', 'Dunkel');
+  String get light => _w('Light', 'فاتح', 'ライト', 'Hell');
+  String get dark => _w('Dark', 'داكن', 'ダーク', 'Dunkel');
   String get textSize => _w('Text size', 'حجم النص', '文字サイズ', 'Textgröße');
 
   /// A text size as a percentage, in the language's digits and sign.
@@ -670,7 +670,7 @@ class StintWords {
   String statusName(TaskStatus s) => [all, open, done][s.index];
   String sortName(TaskSort s) => [due, priority, title][s.index];
   String layoutName(TaskLayout l) => [list, table][l.index];
-  String appearanceName(Appearance a) => [system, day, night][a.index];
+  String appearanceName(Appearance a) => [system, light, dark][a.index];
 
   /// [value] in the language's digits: Arabic-Indic in Arabic, and a decimal
   /// comma in Arabic and German.

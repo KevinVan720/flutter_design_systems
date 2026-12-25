@@ -6,10 +6,10 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// These are the documentation page's words, not an example's, so they are set
 /// as the page sets its small notes: regular weight in the page's grey, left to
-/// right whatever the preview's direction. By night they stand on the page's
-/// night surface instead of the white frame. The style is whole, not merged
-/// into the one above: the bare app a status stands in has no Material, so a
-/// merged style would keep Flutter's fallback (heavy, with a yellow double
+/// right whatever the preview's direction. In dark mode they stand on the
+/// page's dark surface instead of the white frame. The style is whole, not
+/// merged into the one above: the bare app a status stands in has no Material,
+/// so a merged style would keep Flutter's fallback (heavy, with a yellow double
 /// underline).
 class PreviewStatus extends StatelessWidget {
   const PreviewStatus(
@@ -22,7 +22,7 @@ class PreviewStatus extends StatelessWidget {
 
   final String message;
 
-  /// Whether the page shows its previews by night.
+  /// Whether the page shows its previews in dark mode.
   final bool night;
 
   /// Where the words stand in the frame: centred, or at the top of a frame

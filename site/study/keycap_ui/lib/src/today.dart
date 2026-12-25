@@ -879,11 +879,11 @@ class _DaySlot extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = KeycapTheme.of(context).colors;
     final plastic = today ? colors.accent : colors.modifier;
-    // The hours read as data on the slot's floor (3:1, a chart's marks):
-    // the modifier's grey stood at the floor's own tone (1.1:1) and retro's
-    // orange at 1.2:1 by day, so each plastic keeps its hue at a tone that
-    // reads, and a cap that reads already keeps its own colours. Today
-    // stands out by the accent's hue, the past days by their grey.
+    // The hours read as data on the slot's floor (3:1, a chart's marks): the
+    // modifier's grey stood at the floor's own tone (1.1:1) and retro's orange
+    // at 1.2:1 in light mode, so each plastic keeps its hue at a tone that
+    // reads, and a cap that reads already keeps its own colours. Today stands
+    // out by the accent's hue, the past days by their grey.
     final top = RawPalette.readableTone(
       plastic.top,
       on: [colors.wellPressed],

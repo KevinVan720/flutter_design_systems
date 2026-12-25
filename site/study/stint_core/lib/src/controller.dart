@@ -60,8 +60,8 @@ class StintLaunch {
       taskLayout: p['layout'] == 'table' ? TaskLayout.table : TaskLayout.list,
       status: TaskStatus.values.asNameMap()[p['status']],
       appearance: switch (p['brightness'] ?? p['theme']) {
-        'day' || 'light' => Appearance.day,
-        'night' || 'dark' => Appearance.night,
+        'day' || 'light' => Appearance.light,
+        'night' || 'dark' => Appearance.dark,
         _ => Appearance.system,
       },
       // dir=rtl: links from before Japanese and German open in Arabic.

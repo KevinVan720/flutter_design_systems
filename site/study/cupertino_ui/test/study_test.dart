@@ -235,7 +235,7 @@ void main() {
     // tab's mark, the done checks and the links stand.
     const grounds = [Color(0xFF000000), Color(0xFF1C1C1E)];
     for (final accent in ['look', ...StintAccent.values.map((a) => a.name)]) {
-      await show(t, StintLaunch(accent: accent, appearance: Appearance.night));
+      await show(t, StintLaunch(accent: accent, appearance: Appearance.dark));
       final primary = CupertinoTheme.of(
         t.element(find.text(StintWords().greeting).first),
       ).primaryColor;

@@ -204,7 +204,7 @@ String pixelArtSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.pixelPalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness$effects)"
-      : 'brightness == Brightness.dark\n    ? PixelThemeData.night(${effects.substring(effects.isEmpty ? 0 : 2)})\n    : PixelThemeData.day(${effects.substring(effects.isEmpty ? 0 : 2)})';
+      : 'brightness == Brightness.dark\n    ? PixelThemeData.dark(${effects.substring(effects.isEmpty ? 0 : 2)})\n    : PixelThemeData.light(${effects.substring(effects.isEmpty ? 0 : 2)})';
   final imports = [
     "import 'package:pixel_art_ui/pixel_art_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",
@@ -241,8 +241,8 @@ String hologramSample(Json look, String style, String palette) {
 
 HologramThemeData themeFor(Brightness brightness) =>
     brightness == Brightness.dark
-    ? HologramThemeData.night($arguments)
-    : HologramThemeData.day($arguments);
+    ? HologramThemeData.dark($arguments)
+    : HologramThemeData.light($arguments);
 
 void main() => runApp(
   HologramApp(
@@ -254,7 +254,7 @@ void main() => runApp(
 }
 
 // Liquid Glass: one style; a site palette is an accent of the study's
-// palettes.dart, a GlassAccent with its tones by day and by night, with and
+// palettes.dart, a GlassAccent with its tones in light and dark mode, with and
 // without Increase Contrast. Blue is the package's own and needs no accent.
 String liquidGlassSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
@@ -300,7 +300,7 @@ String polariscopeSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.polariscopePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
-      : 'brightness == Brightness.dark\n    ? PolariscopeThemeData.night($effects)\n    : PolariscopeThemeData.day($effects)';
+      : 'brightness == Brightness.dark\n    ? PolariscopeThemeData.dark($effects)\n    : PolariscopeThemeData.light($effects)';
   final imports = [
     "import 'package:polariscope_ui/polariscope_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",
@@ -332,7 +332,7 @@ String streamlineSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.streamlinePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
-      : 'brightness == Brightness.dark\n    ? StreamlineThemeData.night($effects)\n    : StreamlineThemeData.day($effects)';
+      : 'brightness == Brightness.dark\n    ? StreamlineThemeData.dark($effects)\n    : StreamlineThemeData.light($effects)';
   final imports = [
     "import 'package:streamline_ui/streamline_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",
