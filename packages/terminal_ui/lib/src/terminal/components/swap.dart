@@ -26,7 +26,7 @@ class TermSwap<T> extends StatelessWidget {
     super.key,
     required this.value,
     required this.builder,
-    this.alignment = AlignmentDirectional.topStart,
+    this.alignment,
     this.style,
   });
 
@@ -36,10 +36,11 @@ class TermSwap<T> extends StatelessWidget {
   /// Builds the piece for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves. At the top, where the lines
-  /// of the old and the new piece meet, the cursor writes the one over the
-  /// other line for line.
-  final AlignmentGeometry alignment;
+  /// Where the pieces stand while the size moves; null: at the top, where the
+  /// lines of the old and the new piece meet and the cursor writes the one
+  /// over the other line for line, and in the columns where the old one stood,
+  /// so in a button with room to spare the word keeps its place.
+  final AlignmentGeometry? alignment;
 
   /// This part's style, over the theme's
   /// [TermComponentThemes.swap].
@@ -75,7 +76,13 @@ class TermSwap<T> extends StatelessWidget {
     properties
       ..add(ObjectFlagProperty<RawSwapBuilder<T>>.has('builder', builder))
       ..add(DiagnosticsProperty<T>('value', value))
-      ..add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment))
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<TermStyle>('style', style, defaultValue: null));
   }
 }
