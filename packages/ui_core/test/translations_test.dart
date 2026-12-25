@@ -145,6 +145,20 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
   'dateOutOfRangeLabel': (l) => l.dateOutOfRangeLabel,
   'emptyValueLabel': (l) => l.emptyValueLabel,
   'errorLabel': (l) => l.errorLabel,
+  // The small parts for change (parts_words_test.dart).
+  for (final state in RawWorkState.values)
+    'work${state.name[0].toUpperCase()}${state.name.substring(1)}Label': (l) =>
+        l.workStateLabel(state),
+  'followEndLabel': (l) => l.followEndLabel,
+  'copiedLabel': (l) => l.copiedLabel,
+  'codeLineAddedLabel': (l) => l.codeLineAddedLabel,
+  'codeLineRemovedLabel': (l) => l.codeLineRemovedLabel,
+  'voiceMessageLabel': (l) => l.voiceMessageLabel,
+  'recordingLabel': (l) => l.recordingLabel,
+  'playbackPositionLabel': (l) => l.playbackPositionLabel(
+    const Duration(seconds: 12),
+    const Duration(seconds: 48),
+  ),
   'ratingLabel': (l) => l.ratingLabel,
   'ratingValueLabel': (l) => l.ratingValueLabel(3, 5),
   'chartRangeLabel': (l) => l.chartRangeLabel('1', '9'),
@@ -217,6 +231,8 @@ const _filled = {
   'step': 2,
   'size': 2,
   'name': 'Milk',
+  'elapsed': '0:12',
+  'duration': '0:48',
 };
 final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
     {
@@ -227,6 +243,7 @@ final Map<String, String Function(RawWidgetsLocalizations l, int n)> _counted =
       'chartSeriesCountLabel': (l, n) => l.chartSeriesCountLabel(n),
       'chartPointCountLabel': (l, n) => l.chartPointCountLabel(n),
       'chartSliceCountLabel': (l, n) => l.chartSliceCountLabel(n),
+      'newCountLabel': (l, n) => l.newCountLabel(n),
       'remainingTextFieldCharacterCount': (l, n) =>
           l.remainingTextFieldCharacterCount(n),
     };

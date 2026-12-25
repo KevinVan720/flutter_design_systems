@@ -83,10 +83,11 @@ void main() {
   testWidgets('it says its state, or what it is told, or nothing', (
     tester,
   ) async {
+    const words = DefaultRawWidgetsLocalizations();
     final handle = tester.ensureSemantics();
     for (final state in RawWorkState.values) {
       await tester.pumpWidget(mark(state));
-      expect(find.bySemanticsLabel(state.label), findsOne);
+      expect(find.bySemanticsLabel(words.workStateLabel(state)), findsOne);
     }
     await tester.pumpWidget(mark(RawWorkState.done, label: 'Sent'));
     expect(find.bySemanticsLabel('Sent'), findsOne);

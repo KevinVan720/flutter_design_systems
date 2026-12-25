@@ -28,7 +28,7 @@ class ClaySoundBars extends StatelessWidget {
     required this.position,
     required this.duration,
     this.onSeek,
-    this.semanticLabel = 'Voice message',
+    this.semanticLabel,
     this.style,
   }) : level = null;
 
@@ -37,7 +37,7 @@ class ClaySoundBars extends StatelessWidget {
   const ClaySoundBars.recording(
     double this.level, {
     super.key,
-    this.semanticLabel = 'Recording',
+    this.semanticLabel,
     this.style,
   }) : levels = const [],
        position = Duration.zero,
@@ -59,8 +59,9 @@ class ClaySoundBars extends StatelessWidget {
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it.
-  final String semanticLabel;
+  /// What a screen reader calls it; null: a voice message or a recording, in
+  /// the reader's language.
+  final String? semanticLabel;
 
   /// This part's style, over [ClayThemeData.soundBarsStyle]: `fill` the pegs,
   /// `edge` the slots.
@@ -116,7 +117,7 @@ class ClaySoundBars extends StatelessWidget {
       ..add(DiagnosticsProperty<Duration>('position', position))
       ..add(DiagnosticsProperty<Duration>('duration', duration))
       ..add(DoubleProperty('level', level, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
   }
 }

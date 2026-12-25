@@ -9,6 +9,7 @@ import 'internal/flutter_widgets_words.dart';
 import 'internal/localizations_data.dart';
 import 'internal/segments.dart';
 import 'platform.dart' show RawPlatformScope;
+import 'work_mark.dart' show RawWorkState;
 
 // iOS and macOS, where Material's text field takes its menu's words from
 // CupertinoLocalizations (AdaptiveTextSelectionToolbar.getButtonLabel).
@@ -817,7 +818,54 @@ abstract class RawWidgetsLocalizations {
   /// from Sunday there). [formatShortWeekday] is a weekday's short name.
   String formatNarrowWeekday(int weekday) =>
       const <String>['M', 'T', 'W', 'T', 'F', 'S', 'S'][weekday - 1];
+
+  /// Where a piece of work stands ("Waiting", "Working", "Needs you",
+  /// "Paused", "Done", "Failed"): what a `RawWorkMark` says to a screen
+  /// reader.
+  String workStateLabel(RawWorkState state) => switch (state) {
+    RawWorkState.waiting => 'Waiting',
+    RawWorkState.working => 'Working',
+    RawWorkState.needsYou => 'Needs you',
+    RawWorkState.paused => 'Paused',
+    RawWorkState.done => 'Done',
+    RawWorkState.failed => 'Failed',
+  };
+
+  /// The button of a followed list that goes to its end ("Go to the
+  /// newest").
+  String get followEndLabel => 'Go to the newest';
+
+  /// How many of something are new ("3 new"): the rows that came to a followed
+  /// list while its reader was elsewhere in it, a badge's count.
+  String newCountLabel(int count) => '${formatDecimal(count)} new';
+
+  /// Said once something is on the clipboard, and shown for a moment in place
+  /// of [copyButtonLabel] ("Copied").
+  String get copiedLabel => 'Copied';
+
+  /// What a screen reader says before a line of code that is new ("Added").
+  String get codeLineAddedLabel => 'Added';
+
+  /// What a screen reader says before a line of code taken away ("Removed").
+  String get codeLineRemovedLabel => 'Removed';
+
+  /// The name of a recorded voice's bars ("Voice message").
+  String get voiceMessageLabel => 'Voice message';
+
+  /// The name of a voice's bars while it is recorded ("Recording").
+  String get recordingLabel => 'Recording';
+
+  /// How far a sound has played, in minutes and seconds ("0:12 of 0:48").
+  String playbackPositionLabel(Duration position, Duration duration) =>
+      '${_minutesIn(position, formatDecimal(0))} of '
+      '${_minutesIn(duration, formatDecimal(0))}';
 }
+
+// [time] in minutes and seconds ("0:12", "72:05"), in the digits that start at
+// [zero].
+String _minutesIn(Duration time, String zero) =>
+    '${digitsFrom(zero, time.inMinutes)}:'
+    '${digitsFrom(zero, time.inSeconds % 60, width: 2)}';
 
 /// The text in English, with no localizations package: American English's
 /// dates, month first ("Nov 9, 2026"), as `DefaultMaterialLocalizations`
@@ -1114,6 +1162,42 @@ class DefaultRawWidgetsLocalizations implements RawWidgetsLocalizations {
 
   @override
   String formatNarrowWeekday(int weekday) => _narrowWeekdays[weekday - 1];
+
+  @override
+  String workStateLabel(RawWorkState state) => switch (state) {
+    RawWorkState.waiting => 'Waiting',
+    RawWorkState.working => 'Working',
+    RawWorkState.needsYou => 'Needs you',
+    RawWorkState.paused => 'Paused',
+    RawWorkState.done => 'Done',
+    RawWorkState.failed => 'Failed',
+  };
+
+  @override
+  String get followEndLabel => 'Go to the newest';
+
+  @override
+  String newCountLabel(int count) => '${formatDecimal(count)} new';
+
+  @override
+  String get copiedLabel => 'Copied';
+
+  @override
+  String get codeLineAddedLabel => 'Added';
+
+  @override
+  String get codeLineRemovedLabel => 'Removed';
+
+  @override
+  String get voiceMessageLabel => 'Voice message';
+
+  @override
+  String get recordingLabel => 'Recording';
+
+  @override
+  String playbackPositionLabel(Duration position, Duration duration) =>
+      '${_minutesIn(position, formatDecimal(0))} of '
+      '${_minutesIn(duration, formatDecimal(0))}';
 
   @override
   String formProblemsMessage(int count) =>
@@ -2596,6 +2680,52 @@ class _TranslatedDesignLocalizations extends DefaultRawWidgetsLocalizations {
 
   @override
   String get listSeparator => _word('listSeparator', super.listSeparator);
+
+  @override
+  String workStateLabel(RawWorkState state) => _word(switch (state) {
+    RawWorkState.waiting => 'workWaitingLabel',
+    RawWorkState.working => 'workWorkingLabel',
+    RawWorkState.needsYou => 'workNeedsYouLabel',
+    RawWorkState.paused => 'workPausedLabel',
+    RawWorkState.done => 'workDoneLabel',
+    RawWorkState.failed => 'workFailedLabel',
+  }, super.workStateLabel(state));
+
+  @override
+  String get followEndLabel => _word('followEndLabel', super.followEndLabel);
+
+  @override
+  String newCountLabel(int count) =>
+      _countedValue('newCountLabel', count, super.newCountLabel(count));
+
+  @override
+  String get copiedLabel => _word('copiedLabel', super.copiedLabel);
+
+  @override
+  String get codeLineAddedLabel =>
+      _word('codeLineAddedLabel', super.codeLineAddedLabel);
+
+  @override
+  String get codeLineRemovedLabel =>
+      _word('codeLineRemovedLabel', super.codeLineRemovedLabel);
+
+  @override
+  String get voiceMessageLabel =>
+      _word('voiceMessageLabel', super.voiceMessageLabel);
+
+  @override
+  String get recordingLabel => _word('recordingLabel', super.recordingLabel);
+
+  @override
+  String playbackPositionLabel(Duration position, Duration duration) =>
+      _message(
+        'playbackPositionLabel',
+        super.playbackPositionLabel(position, duration),
+        {
+          'elapsed': _minutesIn(position, formatDecimal(0)),
+          'duration': _minutesIn(duration, formatDecimal(0)),
+        },
+      );
 }
 
 // The plural category of the whole number [n] under [rule] (CLDR's rules,

@@ -94,7 +94,7 @@ final Map<String, DocExample> _examples = {
   },
   'RawWorkMark': (context) => RawWorkMark(
     state: RawWorkState.done,
-    builder: (context, details) => Text(details.state.label),
+    builder: (context, details) => Text(details.state.name),
   ),
   'RawSoundBars': (context) {
     const _Message message = (levels: [.2, .8], length: Duration(seconds: 2));
