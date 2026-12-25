@@ -14,6 +14,10 @@
   none. `Fluent2ThemeData.code` is that text style, for a name of code in a sentence too. An app's own typeface still
   wins, in the theme and at the block.
 
+### Fixed
+
+- `Fluent2StatusGlyph` grows with the reader's text, as the words beside it do.
+
 ## 5.4.0
 
 ### Changed

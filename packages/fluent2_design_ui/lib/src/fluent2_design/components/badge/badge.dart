@@ -769,7 +769,7 @@ enum Fluent2StatusGlyphSize {
   /// A size [side] across.
   const Fluent2StatusGlyphSize(this.side);
 
-  /// The glyph's side.
+  /// The glyph's side, at the reader's normal text size.
   final double side;
 }
 
@@ -891,6 +891,8 @@ class Fluent2StatusGlyph extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
+    // It grows with the words beside it.
+    final side = MediaQuery.textScalerOf(context).scale(size.side);
     final Widget mark;
     if (work case final work?) {
       mark = RawWorkMark(
@@ -912,7 +914,7 @@ class Fluent2StatusGlyph extends StatelessWidget {
                     opacity: share.clamp(0.0, 1.0),
                     child: _WorkGlyph(
                       state,
-                      side: size.side,
+                      side: side,
                       turn: details.turn,
                       mirrored: details.questionMark != '?',
                     ),
@@ -923,7 +925,7 @@ class Fluent2StatusGlyph extends StatelessWidget {
       );
     } else {
       final (glyph, ink) = glyphOf(t, status);
-      mark = Icon(glyph, size: size.side, color: ink);
+      mark = Icon(glyph, size: side, color: ink);
     }
     final words = label;
     return Semantics(
