@@ -6,8 +6,8 @@ import 'package:flutter/widgets.dart';
 import '../theme.dart';
 
 // Carbon's 14-colour categorical palette (carbondesignsystem.com, Data
-// visualization > Color palettes), by day (White, Gray 10) and by night
-// (Gray 90, Gray 100), each colour from `@carbon/colors`.
+// visualization > Color palettes), in light mode (White, Gray 10) and in dark
+// mode (Gray 90, Gray 100), each colour from `@carbon/colors`.
 const _day = [
   Color(0xFF6929C4), // purple 70
   Color(0xFF1192E8), // cyan 50
@@ -42,7 +42,7 @@ const _night = [
 ];
 
 /// The text colour of series [index]: Carbon's categorical palette in order, its
-/// day colours on a light theme and its night colours on a dark one.
+/// light colours on a light theme and its dark colours on a dark one.
 Color carbonSeriesColor(CarbonColors c, int index) {
   final tones = c.brightness == Brightness.light ? _day : _night;
   return tones[index % tones.length];
