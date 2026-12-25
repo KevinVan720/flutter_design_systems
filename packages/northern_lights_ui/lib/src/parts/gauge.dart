@@ -250,27 +250,38 @@ class _ArcPainter extends CustomPainter {
     }
     final centre = Offset(size.width / 2, size.width / 2);
     final radius = size.width / 2 - _wide / 2 - 5;
+    // The ring is cut where the reading begins to be low or high.
+    final cuts = [
+      for (final at in [?low, ?high])
+        if (at > 0.001 && at < 0.999) start + sweep * at,
+    ];
+    if (cuts.isEmpty) {
+      _ring(canvas, centre, radius);
+      return;
+    }
+    canvas.saveLayer(Offset.zero & size, Paint());
+    _ring(canvas, centre, radius);
+    final cut = Paint()
+      ..blendMode = BlendMode.clear
+      ..strokeWidth = 2.5;
+    for (final angle in cuts) {
+      final way = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(
+        centre + way * (radius - _wide),
+        centre + way * (radius + _wide),
+        cut,
+      );
+    }
+    canvas.restore();
+  }
+
+  void _ring(Canvas canvas, Offset centre, double radius) {
     final box = Rect.fromCircle(center: centre, radius: radius);
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = _wide;
     canvas.drawArc(box, start, sweep, false, pen..color = colors.track);
-    // Small marks outside the ring where the reading begins to be low or
-    // high.
-    for (final at in [?low, ?high]) {
-      if (at <= 0.001 || at >= 0.999) continue;
-      final angle = start + sweep * at;
-      final way = Offset(math.cos(angle), math.sin(angle));
-      canvas.drawLine(
-        centre + way * (radius + _wide / 2 + 2),
-        centre + way * (radius + _wide / 2 + 5),
-        Paint()
-          ..strokeWidth = 1.5
-          ..strokeCap = StrokeCap.round
-          ..color = colors.inkFaint,
-      );
-    }
     if (fraction <= 0) return;
     final full = sweep * fraction.clamp(0.0, 1.0);
     canvas.drawArc(box, start, full, false, pen..color = value);

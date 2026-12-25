@@ -234,7 +234,9 @@ abstract final class AuroraIcons {
 
   /// Six dots: a row that can be moved.
   static const dragHandle = AuroraIconData(
-    'M9 6.5h.01M15 6.5h.01M9 12h.01M15 12h.01M9 17.5h.01M15 17.5h.01',
+    'M8.4 6.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0M14.4 6.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0'
+    'M8.4 12a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0M14.4 12a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0'
+    'M8.4 17.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0M14.4 17.5a.6.6 0 1 0 1.2 0a.6.6 0 1 0-1.2 0',
   );
 
   /// Three quarters of a ring.

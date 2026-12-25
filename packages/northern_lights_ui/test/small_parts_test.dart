@@ -1,5 +1,6 @@
 // The small parts for chats and agents: what changes in place, what arrives,
 // what is at work.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
@@ -79,6 +80,23 @@ void main() {
         onSeek: onSeek,
       ),
       recording: AuroraSoundBars.recording,
+      timeline: (entries) => AuroraTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            AuroraTimelineEntry(title: Text(title), mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => AuroraCard(child: child),
+        'disclosure': (child) => AuroraDisclosure(
+          initiallyExpanded: true,
+          title: const Text('Names'),
+          child: child,
+        ),
+        'list row': (child) => AuroraListTile(title: child),
+        'list group': (child) => AuroraListGroup(children: [child]),
+      },
+      textField: () => AuroraTextField(labelText: 'Name', onChanged: (_) {}),
     ),
     loadFonts: auroraLoadFonts,
   );
@@ -303,6 +321,33 @@ void main() {
       const AuroraWorkMark(state: AuroraWorkState.done, semanticLabel: ''),
     );
     expect(find.bySemanticsLabel('Done'), findsNothing);
+  });
+
+  testWidgets('A long line of code fades where it goes on', (tester) async {
+    Iterable<ShaderMaskLayer> fades() =>
+        tester.layers.whereType<ShaderMaskLayer>();
+    await show(tester, AuroraCodeBlock('flutter pub get'));
+    expect(fades(), isEmpty);
+    for (final direction in TextDirection.values) {
+      await show(
+        tester,
+        AuroraCodeBlock(
+          'flutter pub add northern_lights_ui && flutter run --release -d all',
+        ),
+        width: 280,
+        direction: direction,
+      );
+      expect(fades(), hasLength(1));
+    }
+    await show(
+      tester,
+      AuroraCodeBlock(
+        'flutter pub add northern_lights_ui && flutter run --release -d all',
+        wrap: true,
+      ),
+      width: 280,
+    );
+    expect(fades(), isEmpty);
   });
 
   testWidgets('Code is copied without the lines taken away', (tester) async {

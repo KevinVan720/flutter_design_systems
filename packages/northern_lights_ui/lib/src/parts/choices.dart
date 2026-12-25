@@ -495,7 +495,9 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
         mouseCursor: WidgetStateMouseCursor.resolveWith(
           (_) =>
               AuroraPart.cursor(layers, enabled: widget.enabled) ??
-              MouseCursor.defer,
+              (widget.enabled
+                  ? SystemMouseCursors.click
+                  : SystemMouseCursors.basic),
         ),
         toggleable: false,
         focusNode: _node,

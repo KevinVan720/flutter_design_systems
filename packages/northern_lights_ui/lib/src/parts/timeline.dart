@@ -1,5 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../light/face.dart';
@@ -35,6 +39,7 @@ class AuroraTimelineEntry {
     this.time,
     this.details,
     this.status = AuroraTimelineStatus.done,
+    this.mark,
     this.semanticStatus,
   });
 
@@ -50,7 +55,13 @@ class AuroraTimelineEntry {
   /// How far it has come.
   final AuroraTimelineStatus status;
 
-  /// How far it has come, in words for a screen reader.
+  /// A mark of its own in place of [status]'s, such as an `AuroraWorkMark`: the
+  /// line makes room for it.
+  final Widget? mark;
+
+  /// How far it has come, in words for a screen reader; null: what goes on, is
+  /// still to come or went wrong is said in the app's language, and [mark]
+  /// speaks for itself; empty: nothing.
   final String? semanticStatus;
 }
 
@@ -119,60 +130,58 @@ class AuroraTimeline extends StatelessWidget {
     );
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) * title.height!;
-    const mark = 20.0;
-    final top = line > mark ? (line - mark) / 2 : 0.0;
     final time = entry.time;
     final details = entry.details;
+    final words = RawWidgetsLocalizations.of(context);
+    final said =
+        entry.semanticStatus ??
+        switch (status) {
+          _ when entry.mark != null => null,
+          AuroraTimelineStatus.done => null,
+          AuroraTimelineStatus.current => words.workStateLabel(
+            RawWorkState.working,
+          ),
+          AuroraTimelineStatus.upcoming => words.workStateLabel(
+            RawWorkState.waiting,
+          ),
+          AuroraTimelineStatus.error => words.workStateLabel(
+            RawWorkState.failed,
+          ),
+        };
     return Semantics(
-      value: entry.semanticStatus,
-      child: Stack(
-        children: [
-          if (!isLast)
-            // From under this mark to the top of the next.
-            PositionedDirectional(
-              start: mark / 2 - 0.5,
-              top: top + mark + 4,
-              bottom: 4 - top,
-              width: 1,
-              child: ColoredBox(color: c.rule),
-            ),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      value: said == '' ? null : said,
+      child: _EntryLayout(
+        rule: isLast ? null : c.rule,
+        line: line,
+        direction: part.direction,
+        mark:
+            entry.mark ??
+            _mark(part, status, MediaQuery.textScalerOf(context).scale(20)),
+        words: Padding(
+          padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: EdgeInsets.only(top: top),
-                child: _mark(part, status, mark),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsets.only(bottom: isLast ? 0 : 22),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      DefaultTextStyle(style: title, child: entry.title),
-                      if (time != null)
-                        DefaultTextStyle(
-                          style: type.secondary.copyWith(
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                          child: time,
-                        ),
-                      if (details != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 6),
-                          child: DefaultTextStyle(
-                            style: type.body.copyWith(color: c.inkMuted),
-                            child: details,
-                          ),
-                        ),
-                    ],
+              DefaultTextStyle(style: title, child: entry.title),
+              if (time != null)
+                DefaultTextStyle(
+                  style: type.secondary.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  child: time,
+                ),
+              if (details != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: DefaultTextStyle(
+                    style: type.body.copyWith(color: c.inkMuted),
+                    child: details,
                   ),
                 ),
-              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -190,7 +199,7 @@ class AuroraTimeline extends StatelessWidget {
         face,
         AuroraIcon(
           AuroraIcons.check,
-          size: 12,
+          size: size * 0.6,
           weight: 2.2,
           color: c.inkMuted,
           applyTextScaling: false,
@@ -198,15 +207,15 @@ class AuroraTimeline extends StatelessWidget {
       ),
       AuroraTimelineStatus.current when part.isPlain => (
         face.copyWith(fill: c.ink, hairline: 0),
-        _Dot(color: c.onInk),
+        _Dot(color: c.onInk, size: size * 0.35),
       ),
       AuroraTimelineStatus.current => (
         face.copyWith(
           fill: c.lit,
           hairline: 0.16,
-          flare: const AuroraFlare(width: 0.95, height: 15),
+          flare: AuroraFlare(width: 0.95, height: size * 0.75),
         ),
-        _Dot(color: c.ink),
+        _Dot(color: c.ink, size: size * 0.35),
       ),
       AuroraTimelineStatus.upcoming => (
         face.copyWith(fill: c.well, hairline: 0.16),
@@ -216,7 +225,7 @@ class AuroraTimeline extends StatelessWidget {
         face.copyWith(edge: c.danger),
         AuroraIcon(
           AuroraIcons.close,
-          size: 11,
+          size: size * 0.55,
           weight: 2.2,
           color: c.danger,
           applyTextScaling: false,
@@ -244,13 +253,189 @@ class AuroraTimeline extends StatelessWidget {
 }
 
 class _Dot extends StatelessWidget {
-  const _Dot({required this.color});
+  const _Dot({required this.color, required this.size});
 
   final Color color;
+  final double size;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
     decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-    child: const SizedBox.square(dimension: 7),
+    child: SizedBox.square(dimension: size),
   );
+}
+
+enum _Place { mark, words }
+
+// A mark, the words beside it, and the line from under the mark to the next.
+class _EntryLayout
+    extends SlottedMultiChildRenderObjectWidget<_Place, RenderBox> {
+  const _EntryLayout({
+    required this.rule,
+    required this.line,
+    required this.direction,
+    required this.mark,
+    required this.words,
+  });
+
+  final Color? rule;
+  // How high the first line of the words is.
+  final double line;
+  final TextDirection direction;
+  final Widget mark, words;
+
+  @override
+  Iterable<_Place> get slots => _Place.values;
+
+  @override
+  Widget childForSlot(_Place slot) => switch (slot) {
+    _Place.mark => mark,
+    _Place.words => words,
+  };
+
+  @override
+  _RenderEntry createRenderObject(BuildContext context) =>
+      _RenderEntry(rule, line, direction);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderEntry entry) => entry
+    ..rule = rule
+    ..line = line
+    ..direction = direction;
+}
+
+class _RenderEntry extends RenderBox
+    with SlottedContainerRenderObjectMixin<_Place, RenderBox> {
+  _RenderEntry(this._rule, this._line, this._direction);
+
+  static const double _gap = 14, _air = 4;
+
+  Color? _rule;
+  set rule(Color? value) {
+    if (value == _rule) return;
+    _rule = value;
+    markNeedsPaint();
+  }
+
+  double _line;
+  set line(double value) {
+    if (value == _line) return;
+    _line = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  RenderBox get _mark => childForSlot(_Place.mark)!;
+  RenderBox get _words => childForSlot(_Place.words)!;
+
+  @override
+  Iterable<RenderBox> get children => [_mark, _words];
+
+  // The mark and the first line of the words stand on one middle.
+  ({Size size, Offset mark, Offset words}) _place(
+    BoxConstraints constraints,
+    ChildLayouter layout,
+  ) {
+    final wide = constraints.maxWidth;
+    final mark = layout(_mark, BoxConstraints(maxWidth: wide));
+    final room = math.max(0.0, wide - mark.width - _gap);
+    final words = layout(
+      _words,
+      room.isFinite
+          ? BoxConstraints.tightFor(width: room)
+          : const BoxConstraints(),
+    );
+    final markTop = math.max(0.0, (_line - mark.height) / 2);
+    final wordsTop = math.max(0.0, (mark.height - _line) / 2);
+    final size = constraints.constrain(
+      Size(
+        mark.width + _gap + words.width,
+        math.max(markTop + mark.height, wordsTop + words.height),
+      ),
+    );
+    final rtl = _direction == TextDirection.rtl;
+    return (
+      size: size,
+      mark: Offset(rtl ? size.width - mark.width : 0, markTop),
+      words: Offset(
+        rtl ? size.width - mark.width - _gap - words.width : mark.width + _gap,
+        wordsTop,
+      ),
+    );
+  }
+
+  static Offset _at(RenderBox child) =>
+      (child.parentData! as BoxParentData).offset;
+
+  @override
+  void performLayout() {
+    final placed = _place(constraints, ChildLayoutHelper.layoutChild);
+    size = placed.size;
+    (_mark.parentData! as BoxParentData).offset = placed.mark;
+    (_words.parentData! as BoxParentData).offset = placed.words;
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _place(constraints, ChildLayoutHelper.dryLayoutChild).size;
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _mark.getMinIntrinsicWidth(double.infinity) +
+      _gap +
+      _words.getMinIntrinsicWidth(double.infinity);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _mark.getMaxIntrinsicWidth(double.infinity) +
+      _gap +
+      _words.getMaxIntrinsicWidth(double.infinity);
+
+  double _high(double width) =>
+      getDryLayout(BoxConstraints(maxWidth: width)).height;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _high(width);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _high(width);
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final mark = _at(_mark);
+    if (_rule case final color?) {
+      final x = mark.dx + _mark.size.width / 2;
+      final from = mark.dy + _mark.size.height + _air;
+      final to = size.height + mark.dy - _air;
+      if (to > from) {
+        context.canvas.drawRect(
+          Rect.fromLTRB(x - 0.5, from, x + 0.5, to).shift(offset),
+          Paint()..color = color,
+        );
+      }
+    }
+    context
+      ..paintChild(_mark, offset + mark)
+      ..paintChild(_words, offset + _at(_words));
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    for (final child in [_words, _mark]) {
+      if (result.addWithPaintOffset(
+        offset: _at(child),
+        position: position,
+        hitTest: (result, at) => child.hitTest(result, position: at),
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
 }

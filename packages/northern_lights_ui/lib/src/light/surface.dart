@@ -493,6 +493,15 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   double get _alpha => _whole * _motion.alpha;
 
+  // What shows of the line of focus: a piece without a face at rest has it too.
+  double get _shown => (_opacity?.value ?? 1).clamp(0.0, 1.0);
+
+  // For Increase Contrast a hairline is a line that shows by itself.
+  double get _hairline {
+    final own = _motion.hairline;
+    return _strong && own > 0.001 ? math.max(own, _isLight ? 0.55 : 0.42) : own;
+  }
+
   double get _corner => math.min(_radius, _drawn.shortestSide / 2);
 
   void _paintShadow(Canvas canvas) {
@@ -558,17 +567,17 @@ class RenderAuroraSurface extends RenderProxyBox {
       );
       if (m.goal.face.edge case final color?) {
         _paintEdge(canvas, box, color);
-      } else if (m.hairline > 0.001) {
+      } else if (_hairline > 0.001) {
         // White over the grey by just the share that adds the hairline to it.
         final grey = (m.red + m.green + m.blue) / 3;
         final share = _isLight
-            ? m.hairline
-            : m.hairline / math.max(1 - grey, 0.05);
+            ? _hairline
+            : math.min(1.0, _hairline / math.max(1 - grey, 0.05));
         _stroke(canvas, box.deflate(0.5), 1, _isLight ? 0.05 : 1, a * share);
       }
     }
     if (m.busy > 0.003) _paintRunner(canvas, box, _whole * m.busy);
-    _paintFocus(canvas, box, _whole);
+    _paintFocus(canvas, box, _shown);
   }
 
   void _paintFocus(Canvas canvas, RRect box, double alpha) {
@@ -580,7 +589,8 @@ class RenderAuroraSurface extends RenderProxyBox {
     // with a colour keeps it: the line stands round the piece instead.
     final same =
         (m.goal.face.edge != null && !_lit) ||
-        m.alpha > 0.5 && ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.4;
+        m.alpha * m.opacity > 0.5 &&
+            ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.4;
     final width = _strong ? auroraFocusLine * 2 : auroraFocusLine;
     final edge = same
         ? box.inflate(_outer - width / 2)
@@ -641,8 +651,8 @@ class RenderAuroraSurface extends RenderProxyBox {
     if (_lit) {
       _paintLight(canvas, rect);
       // The program draws the line of focus as strong as the face.
-      if (_motion.alpha < 0.99) {
-        _paintFocus(canvas, _box, _whole * (1 - _motion.alpha));
+      if (_alpha < 0.99 * _shown) {
+        _paintFocus(canvas, _box, _shown - _alpha);
       }
       if (_motion.goal.face.edge case final color?) {
         _paintEdge(canvas, _box, color);
@@ -667,7 +677,7 @@ class RenderAuroraSurface extends RenderProxyBox {
       ..box(rect.center.dx, rect.center.dy, w / 2, h / 2)
       ..shape(r, _dpr, _alpha, light: _isLight)
       ..fill(m.red, m.green, m.blue, m.light)
-      ..edge(m.hairline, m.line, auroraFocusLine, m.open)
+      ..edge(_hairline, m.line, auroraFocusLine, m.open)
       ..touch(
         m.follow.dx - w / 2,
         m.follow.dy - h / 2,

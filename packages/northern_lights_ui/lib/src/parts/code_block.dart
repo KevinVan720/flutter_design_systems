@@ -10,6 +10,7 @@ import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'edge_fade.dart';
 import 'kit.dart';
 import 'swap.dart';
 
@@ -132,7 +133,7 @@ class AuroraCodeBlock extends StatelessWidget {
         ),
         part.ink(c.ink),
       ),
-      numberStyle: TextStyle(color: c.inkFaint),
+      numberStyle: TextStyle(color: c.inkMuted),
       padding: padding,
       rowColor: (change) => _toneOf(c, change).withValues(alpha: 0.1),
       signColor: (change) => _toneOf(c, change),
@@ -173,7 +174,7 @@ class AuroraCodeBlock extends StatelessWidget {
                   ),
                   const AuroraDivider(),
                 ],
-                child,
+                AuroraEdgeFade(child: child),
               ],
             ),
           ),

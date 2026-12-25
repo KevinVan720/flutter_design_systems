@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'dart:ui' show PathMetric;
+import 'dart:ui' show PathMetric, VertexMode, Vertices;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
+import '../light/lights.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -738,37 +739,20 @@ class _Chart extends StatelessWidget {
           at.series,
         ).where((r) => r.any((p) => p.$1 == at.index)).firstOrNull;
         if (run == null || run.length < 2) return const [];
-        final base = _baseOf(d);
-        final spot = d.positionOf(at);
-        final over = spot.dy <= base;
-        final high = (base - spot.dy).abs();
-        if (high < 4) return const [];
-        final rect = Rect.fromLTRB(
-          spot.dx - 110,
-          over ? d.plotArea.top : base,
-          spot.dx + 110,
-          over ? base : d.plotArea.bottom,
-        );
         return [
-          AuroraLitPiece(
+          Positioned.fill(
             key: key,
-            rect: rect,
-            part: part,
-            clip: Path.combine(
-              PathOperation.intersect,
-              Path()..addRect(d.plotArea),
-              _under([for (final (_, o) in run) o], base),
-            ),
-            faceless: true,
-            face: AuroraFace(
-              fill: c.panel,
-              hairline: 0,
-              radius: 0,
-              reach: 0,
-              flare: AuroraFlare(
-                width: 0.6,
-                height: math.min(84, high * 0.8 + 8),
-                fromTop: !over,
+            child: AuroraFadeIn(
+              child: CustomPaint(
+                painter: _CurtainPainter(
+                  run: [for (final (_, o) in run) o],
+                  spot: d.positionOf(at),
+                  base: _baseOf(d),
+                  lights: part.theme.lights,
+                  light: part.effects.light ?? 1,
+                  rise: part.effects.rise ?? 1,
+                  isDark: c.isDark,
+                ),
               ),
             ),
           ),
@@ -1012,6 +996,124 @@ class _KnobPainter extends CustomPainter {
       old.scatter != scatter;
 }
 
+// The light under the picked point of a line: it hangs from the line, strongest
+// at the point, and ends softly to both sides and below.
+class _CurtainPainter extends CustomPainter {
+  const _CurtainPainter({
+    required this.run,
+    required this.spot,
+    required this.base,
+    required this.lights,
+    required this.light,
+    required this.rise,
+    required this.isDark,
+  });
+
+  final List<Offset> run;
+  final Offset spot;
+  final double base, light, rise;
+  final AuroraLights lights;
+  final bool isDark;
+
+  static const double _reach = 66, _step = 3;
+
+  double _lineAt(double x) {
+    for (var i = 1; i < run.length; i++) {
+      final a = run[i - 1], b = run[i];
+      final low = math.min(a.dx, b.dx), high = math.max(a.dx, b.dx);
+      if (x < low || x > high || high == low) continue;
+      return a.dy + (b.dy - a.dy) * (x - a.dx) / (b.dx - a.dx);
+    }
+    return (x - run.first.dx).abs() < (x - run.last.dx).abs()
+        ? run.first.dy
+        : run.last.dy;
+  }
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final first = math.min(run.first.dx, run.last.dx);
+    final last = math.max(run.first.dx, run.last.dx);
+    final left = math.max(first, spot.dx - _reach);
+    final right = math.min(last, spot.dx + _reach);
+    if (right - left < 8 || light <= 0) return;
+    // At an end of the line the light stands a little inside it.
+    final inside = math.min(18.0, (right - left) / 2);
+    final top = spot.dx.clamp(left + inside, right - inside);
+    final set = [
+      lights.green,
+      lights.teal,
+      lights.sky,
+      lights.violet,
+      lights.magenta,
+      lights.rose,
+      lights.amber,
+    ];
+    final down = spot.dy <= base ? 1.0 : -1.0;
+    final deep = math.min(78.0, (base - spot.dy).abs()) * rise;
+    final columns = math.max(2, ((right - left) / _step).ceil());
+    final places = <Offset>[];
+    final colors = <Color>[];
+    final corners = <int>[];
+    for (var i = 0; i <= columns; i++) {
+      final x = left + (right - left) * i / columns;
+      final away = x < top
+          ? (top - x) / (top - left)
+          : (x - top) / (right - top);
+      final near = 0.5 + 0.5 * math.cos(math.pi * away.clamp(0.0, 1.0));
+      final hue = (x - spot.dx + _reach) / (2 * _reach) * (set.length - 1);
+      final at = hue.floor().clamp(0, set.length - 2);
+      final color = Color.lerp(set[at], set[at + 1], (hue - at).clamp(0, 1))!;
+      final y = _lineAt(x);
+      for (final (share, strength) in const [
+        (0.0, 1.0),
+        (0.22, 0.5),
+        (0.55, 0.16),
+        (1.0, 0.0),
+      ]) {
+        places.add(Offset(x, y + down * deep * share));
+        colors.add(
+          color.withValues(
+            alpha: (light * near * strength * (isDark ? 0.8 : 0.62)).clamp(
+              0,
+              1,
+            ),
+          ),
+        );
+      }
+      if (i == 0) continue;
+      for (var row = 0; row < 3; row++) {
+        final a = (i - 1) * 4 + row, b = i * 4 + row;
+        corners.addAll([a, a + 1, b, b, a + 1, b + 1]);
+      }
+    }
+    final mesh = Vertices(
+      VertexMode.triangles,
+      places,
+      colors: colors,
+      indices: corners,
+    );
+    canvas
+      ..save()
+      ..clipPath(_under(run, base))
+      ..drawVertices(mesh, BlendMode.dst, Paint())
+      ..restore();
+    mesh.dispose();
+  }
+
+  @override
+  bool? hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_CurtainPainter old) =>
+      !listEquals(old.run, run) ||
+      old.spot != spot ||
+      old.base != base ||
+      old.lights != lights ||
+      old.light != light ||
+      old.rise != rise ||
+      old.isDark != isDark;
+}
+
 class _PlotPainter extends CustomPainter {
   const _PlotPainter({
     required this.details,
@@ -1099,7 +1201,8 @@ class _PlotPainter extends CustomPainter {
     final plot = details.plotArea;
     final ticks = details.yTicks;
     final rule = Paint()
-      ..color = colors.rule
+      // Lines to read by: they stay behind the values under Increase Contrast.
+      ..color = colors.rule.withValues(alpha: math.min(colors.rule.a, 0.2))
       ..strokeWidth = 1;
     for (final t in ticks) {
       final at = t.position;

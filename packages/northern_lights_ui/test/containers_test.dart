@@ -479,6 +479,32 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a timeline has words for its states, or none', (tester) async {
+    final handle = tester.ensureSemantics();
+    await show(
+      tester,
+      const AuroraTimeline(
+        entries: [
+          AuroraTimelineEntry(title: Text('Packed')),
+          AuroraTimelineEntry(
+            title: Text('Nobody was in'),
+            status: AuroraTimelineStatus.error,
+          ),
+          AuroraTimelineEntry(
+            title: Text('Delivered'),
+            status: AuroraTimelineStatus.upcoming,
+            semanticStatus: '',
+          ),
+        ],
+      ),
+    );
+    String heard(String title) => tester.getSemantics(find.text(title)).value;
+    expect(heard('Packed'), isEmpty);
+    expect(heard('Nobody was in'), 'Failed');
+    expect(heard('Delivered'), isEmpty);
+    handle.dispose();
+  });
+
   testWidgets('a table is one to a screen reader', (tester) async {
     final handle = tester.ensureSemantics();
     await show(tester, _table);

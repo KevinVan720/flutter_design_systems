@@ -77,6 +77,25 @@ Future<({int most, double at})> colour(WidgetTester tester) async {
   return (most: most, at: sum == 0 ? 0.0 : moment / sum / width);
 }
 
+/// The colour of what [show] shows at [place], in the window's coordinates.
+Future<Color> pixel(WidgetTester tester, Offset place) async {
+  final box =
+      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  final at = box.globalToLocal(place);
+  return (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    final i = (at.dy.floor() * image.width + at.dx.floor()) * 4;
+    image.dispose();
+    return Color.fromARGB(
+      bytes!.getUint8(i + 3),
+      bytes.getUint8(i),
+      bytes.getUint8(i + 1),
+      bytes.getUint8(i + 2),
+    );
+  }))!;
+}
+
 /// Builds [parts] dark and light, with the light and without, from both
 /// sides, at the usual and at twice the text size, on a wide and a narrow
 /// place: none overflows and none throws.

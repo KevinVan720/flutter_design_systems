@@ -193,6 +193,22 @@ class AuroraColors with Diagnosticable {
   /// Whether these are the greys of the dark look.
   bool get isDark => brightness == Brightness.dark;
 
+  /// These greys for someone who asks their system for more contrast: second
+  /// lines, hints and lines come close to the [ink].
+  AuroraColors get strong {
+    Color toInk(double share) => Color.lerp(ground, ink, share)!;
+    return copyWith(
+      track: toInk(0.42),
+      value: toInk(0.78),
+      bar: toInk(0.42),
+      knob: toInk(0.78),
+      inkMuted: toInk(0.86),
+      inkFaint: toInk(0.76),
+      inkOff: toInk(0.6),
+      rule: ink.withValues(alpha: 0.5),
+    );
+  }
+
   /// A copy with the colours given changed.
   AuroraColors copyWith({
     Brightness? brightness,
