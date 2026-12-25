@@ -24,20 +24,18 @@
 - A chosen range is one smooth channel at every width. A faint light line stood between its days on many phones.
 - The date range dialog is titled "Choose dates" and says "Start – End" until a day is chosen. It said "Choose a date"
   twice.
-- A popover opened low on the page keeps clear of the on-screen keyboard and scrolls where the room is short. The
-  command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
+- The on-screen keyboard no longer covers part of a side sheet, a popover or the command palette. Where the window is
+  too short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a side sheet
+  scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room. Asks
+  for ui_core ^3.13.0.
 - The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
   navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
   always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
 - In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's
   and a slider's marks sank into the wall.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
 - The last name under a chart moves in from the chart's side where it has no room there. It broke onto a second line while
   the others stood on one.
 

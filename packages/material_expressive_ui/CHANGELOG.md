@@ -10,19 +10,15 @@
 - `ExpressiveNavigationDrawer`, beside a page or raised over it, always leaves a phone at least 56 of the page, to
   press on. Long labels, or larger text, made it as wide as the phone. An expanded `ExpressiveNavigationRail` does the
   same.
-- A popover keeps clear of the on-screen keyboard, and a sheet rises over it on a phone on its side too. They were
-  partly behind it. Where the window is too short (a phone on its side with its keyboard up), the title, the content
-  and the buttons of a dialog scroll together, with the text being typed in view. The field was squeezed away between
-  them, or they ran past the edge. Asks for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
+- The on-screen keyboard no longer covers part of a sheet, a side sheet or a popover. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
 - A destination's `iconColor` (`navigationItemTheme`, `ExpressiveNavItem.style`) colours its icon. It was named among
   the settings a destination reads and did nothing.
 - In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale
   grey on grey in dark mode, and the radio of a chosen row was the row's own colour.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
 
 ## 5.2.6
 

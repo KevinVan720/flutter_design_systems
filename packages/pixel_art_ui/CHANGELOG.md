@@ -23,22 +23,17 @@
 
 - An extended `PixelNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
   text it ran off the screen.
-- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
-  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
-  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
-  command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or
+  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
 - `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
 - `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
   alone, and a screen reader still hears the names.
 - `PixelColors.from`: a status colour the app gives has words that read on it. A dark `warning` kept its dark words, and
   a pale `danger` its white ones.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
 - Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber. A
   `PixelColors.selection` of your own is used as you give it.
 - An app's own font keeps its name under `PixelTextTheme.plain(…, package: …)`: a `Text` or a part's `textStyle` that

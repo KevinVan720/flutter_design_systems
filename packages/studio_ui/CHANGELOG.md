@@ -1,14 +1,11 @@
 ## 5.3.4
 
-- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
-  dialog scroll together, with the text being typed in view. The field was squeezed away between them, or they ran past
-  the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge. The command
-  palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog scroll together, and
+  the field being typed in stays in view. A popover's content scrolls where it has no room. Asks for ui_core ^3.13.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
 
 ## 5.3.3
 

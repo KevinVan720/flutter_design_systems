@@ -1,22 +1,16 @@
 ## 5.5.3
 
-- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
-  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
-  they ran past the edge. The command palette stands over the on-screen keyboard, its last rows in reach. They were
-  behind it. Asks for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
 - The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver laid in for brass; in light mode a
   cool paper and black lacquer for the main button.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
-- An app's own font keeps its name inside Lacquer. A `Text`, a part's `textStyle` or a part's theme that named one of
-  the app's families (`fontFamily: 'Inter'`) was set in `packages/lacquer_ui/Inter`, which no one registers, and was
-  drawn in another font; its `fontFamilyFallback` was lost the same way. Lacquer's text styles now name their
-  registered families and carry no `package`, which a style laid over them kept. A style that reaches another of
-  Lacquer's own typefaces by its bare name takes the registered one: `packages/lacquer_ui/Marcellus`.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Lacquer: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
+  part's `textStyle` or a part's theme. They were looked for in `lacquer_ui` and drawn in another font. To name one of
+  Lacquer's own fonts, write it in full: `packages/lacquer_ui/Marcellus`.
 
 ## 5.5.2
 

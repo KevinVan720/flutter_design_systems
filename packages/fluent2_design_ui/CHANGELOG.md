@@ -1,18 +1,12 @@
 ## 5.4.1
 
-- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
-  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
-  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. Asks
-  for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
-- An app's own font keeps its name inside Fluent 2. A `Text`, a part's `textStyle` or a part's theme that named one of
-  the app's families (`fontFamily: 'Inter'`) was set in `packages/fluent2_design_ui/Inter`, which no one registers,
-  and was drawn in another font; its `fontFamilyFallback` was lost the same way. Fluent 2's text styles now name their
-  registered families and carry no `package`, which a style laid over them kept.
+- The on-screen keyboard no longer covers part of a dialog or a side sheet. Where the window is too short, as on a phone
+  on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Fluent 2: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `fluent2_design_ui` and drawn in another font.
 - Typed text falls back to the theme's `fontFamilyFallback`, and figures are set in its `monoTypeface`: both names
   were looked for in Fluent 2's own package.
 

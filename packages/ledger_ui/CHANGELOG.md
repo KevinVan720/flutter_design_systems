@@ -1,19 +1,14 @@
 ## 5.4.3
 
-- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. On
-  small phones and phones on their side the command palette's last rows are in reach over the on-screen keyboard. They
-  were behind it. Asks for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
-- An app's own font keeps its name inside Ledger. A `Text`, a part's `textStyle` or a part's theme that named one of
-  the app's families (`fontFamily: 'Inter'`) was set in `packages/ledger_ui/Inter`, which no one registers, and was
-  drawn in another font; its `fontFamilyFallback` was lost the same way. Ledger's text styles now name their
-  registered families and carry no `package`, which a style laid over them kept. A style that reaches another of
-  Ledger's own typefaces by its bare name takes the registered one: `packages/ledger_ui/Instrument Serif`.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Ledger: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
+  part's `textStyle` or a part's theme. They were looked for in `ledger_ui` and drawn in another font. To name one of
+  Ledger's own fonts, write it in full: `packages/ledger_ui/Instrument Serif`.
 
 ## 5.4.2
 

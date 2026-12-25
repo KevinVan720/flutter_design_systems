@@ -2,17 +2,12 @@
 
 - `showCivicSideSheet` leaves a phone a strip of the page 56 wide, to press on to close it, as the other sheets do. It
   covered the whole screen. At twice the text a title may take one line more.
-- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
-  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
-  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
-  they ran past the edge. The command palette stands over the on-screen keyboard, its last rows in reach. They were
-  behind it. Asks for ui_core ^3.13.0.
-- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
-  the window is too short its title, its content and its buttons scroll together.
-- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
-- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
-  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
-  keeps it.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or
+  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
 
 ## 5.4.1
 
