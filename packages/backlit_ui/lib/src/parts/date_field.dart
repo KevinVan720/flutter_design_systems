@@ -340,7 +340,7 @@ Widget backlitSegmentWell(
   final button = icon == null ? 0.0 : (part.isTouch ? 44.0 : 32.0);
   final above = math.max(
     part.isTouch ? 1.0 : 4.0,
-    (line + 22 - math.max(button, math.max(reach, line + 4))) / 2,
+    (line + 24 - math.max(button, math.max(reach, line + 4))) / 2,
   );
   return BacklitWell(
     layers: layers,
