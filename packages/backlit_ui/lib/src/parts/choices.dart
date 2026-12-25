@@ -429,6 +429,7 @@ class BacklitRadioGroup<T> extends StatelessWidget {
       errorText: errorText,
       enabled: change != null,
       mergeSemantics: false,
+      gap: 12,
       child: Semantics(
         container: true,
         explicitChildNodes: true,

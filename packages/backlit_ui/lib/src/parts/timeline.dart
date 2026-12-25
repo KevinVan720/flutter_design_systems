@@ -36,6 +36,7 @@ class BacklitTimelineEntry {
     this.details,
     this.status = BacklitTimelineStatus.done,
     this.semanticStatus,
+    this.mark,
   });
 
   /// What happens.
@@ -52,6 +53,10 @@ class BacklitTimelineEntry {
 
   /// How far it has come, in words for a screen reader.
   final String? semanticStatus;
+
+  /// A mark in place of its [status]'s, at most 24 across at the usual text
+  /// size, such as a `BacklitWorkMark`.
+  final Widget? mark;
 }
 
 /// What happened and what is to come, from the top down along one line.
@@ -86,20 +91,32 @@ class BacklitTimeline extends StatelessWidget {
   final BacklitStyle? style;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      for (final (i, entry) in entries.indexed)
-        MergeSemantics(
-          child: _entry(context, entry, isLast: i == entries.length - 1),
-        ),
-    ],
-  );
+  Widget build(BuildContext context) {
+    // Marks of the app's own grow with the text, and then so do the others.
+    final mark = entries.any((entry) => entry.mark != null)
+        ? MediaQuery.textScalerOf(context).scale(24)
+        : 24.0;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final (i, entry) in entries.indexed)
+          MergeSemantics(
+            child: _entry(
+              context,
+              entry,
+              mark: mark,
+              isLast: i == entries.length - 1,
+            ),
+          ),
+      ],
+    );
+  }
 
   Widget _entry(
     BuildContext context,
     BacklitTimelineEntry entry, {
+    required double mark,
     required bool isLast,
   }) {
     final status = entry.status;
@@ -119,7 +136,6 @@ class BacklitTimeline extends StatelessWidget {
     );
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) * title.height!;
-    const mark = 24.0;
     final top = line > mark ? (line - mark) / 2 : 0.0;
     final time = entry.time;
     final details = entry.details;
@@ -146,7 +162,12 @@ class BacklitTimeline extends StatelessWidget {
             children: [
               Padding(
                 padding: EdgeInsets.only(top: top),
-                child: _mark(part, status, mark),
+                child: entry.mark == null
+                    ? _mark(part, status, mark)
+                    : SizedBox.square(
+                        dimension: mark,
+                        child: Center(child: entry.mark),
+                      ),
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -190,7 +211,7 @@ class BacklitTimeline extends StatelessWidget {
         face,
         BacklitIcon(
           BacklitIcons.check,
-          size: 14,
+          size: size * 0.58,
           weight: 2.2,
           color: c.inkMuted,
           applyTextScaling: false,
@@ -208,7 +229,7 @@ class BacklitTimeline extends StatelessWidget {
         face.copyWith(edge: c.danger),
         BacklitIcon(
           BacklitIcons.close,
-          size: 13,
+          size: size * 0.54,
           weight: 2.2,
           color: c.danger,
           applyTextScaling: false,

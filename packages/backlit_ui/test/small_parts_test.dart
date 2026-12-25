@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:backlit_ui/backlit_ui.dart';
 import 'package:ui_core/ui_core.dart';
+import 'package:ui_core_test/small_parts.dart';
 
 import 'support.dart';
 
@@ -46,6 +47,58 @@ class _TurnsState<T> extends State<_Turns<T>> {
 
 void main() {
   loadTheLight();
+
+  testSmallParts(
+    SmallParts(
+      app: (child, {required brightness, required locale}) => BacklitApp(
+        theme: brightness == Brightness.dark
+            ? BacklitThemeData.dark()
+            : BacklitThemeData.light(),
+        locale: locale,
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        debugShowCheckedModeBanner: false,
+        home: child,
+      ),
+      swap: (value, builder) => BacklitSwap(value: value, builder: builder),
+      animatedRows: (items, builder) =>
+          BacklitAnimatedRows(items: items, itemBuilder: builder),
+      counter: (value) => BacklitCounter(value: value),
+      arrivingText: (text, done) => BacklitArrivingText(text, done: done),
+      followEnd: (controller, newCount, child) => BacklitFollowEnd(
+        controller: controller,
+        newCount: newCount,
+        child: child,
+      ),
+      workMark: (state, size) => BacklitWorkMark(state: state, size: size),
+      codeBlock: (lines, label) =>
+          BacklitCodeBlock.lines(lines, label: label, lineNumbers: true),
+      soundBars: (levels, position, duration, onSeek) => BacklitSoundBars(
+        levels: levels,
+        position: position,
+        duration: duration,
+        onSeek: onSeek,
+      ),
+      recording: BacklitSoundBars.recording,
+      timeline: (entries) => BacklitTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            BacklitTimelineEntry(title: Text(title), mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => BacklitCard(child: child),
+        'card to press': (child) => BacklitCard(onTap: () {}, child: child),
+        'panel': (child) => BacklitSurface(
+          isWall: true,
+          face: const BacklitFace(fill: Color(0xFF28262A), radius: 26),
+          child: child,
+        ),
+        'row': (child) => BacklitListTile(title: child),
+      },
+      textField: BacklitTextField.new,
+    ),
+    loadFonts: backlitLoadFonts,
+  );
 
   buildsEverywhere({
     'a swap': () => BacklitSwap<bool>(

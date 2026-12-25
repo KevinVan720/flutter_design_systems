@@ -1,3 +1,9 @@
+Overpass Mono
+
+The bundled file is a changed, smaller version of the font published at github.com/google/fonts
+(ofl/overpassmono/OverpassMono[wght].ttf, wght 400), made on 2026-12-25: one weight, with Latin letters, punctuation
+and signs, without hinting. Its licence:
+
 Copyright 2021 The Overpass Project Authors (https://github.com/RedHatOfficial/Overpass)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

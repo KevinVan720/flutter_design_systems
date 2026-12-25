@@ -85,6 +85,7 @@ class BacklitCheckboxGroup<T> extends StatelessWidget {
     required: required,
     enabled: onChanged != null,
     mergeSemantics: false,
+    gap: 12,
     child: RawCheckboxGroup<T>(
       options: options,
       value: value,

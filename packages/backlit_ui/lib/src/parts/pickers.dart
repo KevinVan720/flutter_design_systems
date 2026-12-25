@@ -299,7 +299,8 @@ class BacklitDialPicker extends StatelessWidget {
   /// The number from one stop to the next.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many numbers stand round it. A dial under 150 across has none, and
+  /// one too small for all of them has the first and the last.
   final int tickCount;
 
   /// How wide it is.
@@ -356,6 +357,27 @@ class BacklitDialPicker extends StatelessWidget {
         details.startAngle +
         details.sweepAngle * (span == 0 ? 0 : (at - details.min) / span);
     final ring = size / 2 - 18;
+    final title = part.text(
+      part.theme.textTheme.title.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+      part.ink(c.ink),
+    );
+    final small = part.theme.textTheme.caption.copyWith(
+      color: part.ink(part.colors.inkMuted),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // Long numbers beside the middle one leave it no room: then the first and
+    // the last are enough.
+    final ends = {details.ticks.firstOrNull, details.ticks.lastOrNull};
+    var beside = 0.0;
+    for (final tick in details.ticks) {
+      final room =
+          _widthOf(tick.label, small, scaler) +
+          _widthOf(tick.label, title, scaler) / 2;
+      beside = math.max(beside, room);
+    }
+    final all = beside + 10 <= ring - 13;
     return SizedBox.square(
       dimension: size,
       child: BacklitTouch(
@@ -395,24 +417,15 @@ class BacklitDialPicker extends StatelessWidget {
               ),
               if (size >= 150)
                 for (final tick in details.ticks)
-                  _figure(
-                    part,
-                    scaler,
-                    tick.label,
-                    angleOf(tick.value),
-                    ring - 13,
-                  ),
-              Center(
-                child: Text(
-                  details.label,
-                  style: part.text(
-                    part.theme.textTheme.title.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  if (all || ends.contains(tick))
+                    _figure(
+                      small,
+                      scaler,
+                      tick.label,
+                      angleOf(tick.value),
+                      ring - 13,
                     ),
-                    part.ink(c.ink),
-                  ),
-                ),
-              ),
+              Center(child: Text(details.label, style: title)),
             ],
           ),
         ),
@@ -422,8 +435,20 @@ class BacklitDialPicker extends StatelessWidget {
 
   // A figure inside the ring: its box stands as far out along [angle] as it
   // can with its farthest corner inside [edge].
+  static double _widthOf(String words, TextStyle style, TextScaler scaler) {
+    final painter = TextPainter(
+      text: TextSpan(text: words, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+      maxLines: 1,
+    )..layout();
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
   Widget _figure(
-    BacklitPart part,
+    TextStyle style,
     TextScaler scaler,
     String label,
     double angle,
@@ -436,10 +461,7 @@ class BacklitDialPicker extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         textScaler: scaler,
-        style: part.theme.textTheme.caption.copyWith(
-          color: part.ink(part.colors.inkMuted),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+        style: style,
       ),
     ),
   );

@@ -335,9 +335,15 @@ Widget backlitDateLiteral(
   final part = BacklitPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
-  return Text(
-    literal,
-    style: part.text(part.theme.textTheme.body, part.ink(part.colors.inkMuted)),
+  return Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 1),
+    child: Text(
+      literal,
+      style: part.text(
+        part.theme.textTheme.body,
+        part.ink(part.colors.inkMuted),
+      ),
+    ),
   );
 }
 
@@ -354,28 +360,23 @@ Widget backlitDateSegment(
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
   return RawTapTargetPadding(
+    // For a pointer it is as wide as its figures, so that one stands as near
+    // to what follows as two do.
+    minSize: part.isTouch ? null : const Size(0, 24),
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: here ? c.raisedOver : null,
         borderRadius: BorderRadius.circular(8),
       ),
-      child: ConstrainedBox(
-        // One figure is as wide to hit as two.
-        constraints: const BoxConstraints(minWidth: 24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: Text(
-              segment.text,
-              style: part.text(
-                part.theme.textTheme.body.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
-              ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+        child: Text(
+          segment.text,
+          style: part.text(
+            part.theme.textTheme.body.copyWith(
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
+            part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
           ),
         ),
       ),
