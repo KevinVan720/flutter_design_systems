@@ -1,3 +1,13 @@
+## 5.4.2
+
+### Fixed
+
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. On small phones and phones on their side the command palette's last rows are in reach over
+  the on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
+
 ## 5.4.1
 
 ### Fixed

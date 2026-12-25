@@ -14,6 +14,7 @@ import '../box_set.dart';
 import '../grid.dart';
 import '../localizations.dart';
 import '../primitives/box.dart';
+import '../primitives/snap_lines.dart';
 import '../primitives/words.dart';
 import '../primitives/control.dart';
 import '../primitives/style_slots.dart';
@@ -1141,24 +1142,7 @@ class TermWholeLines extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final grid = context.termGrid;
-    final lh = grid.lineHeight;
-    final view = NotificationListener<ScrollEndNotification>(
-      onNotification: (end) {
-        final m = end.metrics;
-        final at = end.context;
-        if (m.axis != Axis.vertical || at == null) return false;
-        final line = (m.pixels / lh).round() * lh;
-        final to = line.clamp(m.minScrollExtent, m.maxScrollExtent);
-        if ((to - m.pixels).abs() < 0.5) return false;
-        Scrollable.maybeOf(at)?.position.animateTo(
-          to,
-          duration: context.termTheme.motion.screen,
-          curve: Curves.easeOut,
-        );
-        return false;
-      },
-      child: child,
-    );
+    final view = termSnapLines(context, child);
     return LayoutBuilder(
       builder: (context, constraints) {
         if (!constraints.maxHeight.isFinite) return view;
