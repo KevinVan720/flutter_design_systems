@@ -12,6 +12,7 @@
 - `StreamlineThemeData.density`: lower and narrower controls, `StreamlineDensity.standard` by default.
 - `StreamlineThemeData.motion`: how long a key takes down and back.
 - `StreamlineTextTheme.from` takes a `fontFamily`, and `copyWith(colors:)` keeps it.
+- The example's presets (`example/lib/presets/streamline_presets.dart`), as code to copy: Vivid, Quiet, Plain and Brushed.
 
 ## 5.1.1
 
