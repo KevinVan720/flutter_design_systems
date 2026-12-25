@@ -25,6 +25,10 @@ const Map<int, String> _weights = {
   600: 'Rubik-SemiBold.ttf',
 };
 
+/// The typeface of code, every letter as wide as the next: Sono, with the soft ends of a key's legend, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Keycap text.
+const String keycapCodeFontFamily = 'Sono';
+
 /// [family] under the name Flutter registers it by: `Rubik` when the app
 /// bundles it, `packages/keycap_ui/Rubik` from the package. A test that loads
 /// the typeface itself loads it under this name.
@@ -55,6 +59,11 @@ Future<void> keycapLoadFonts() => rawLoadFonts({
       keycapFontPackage == null
           ? 'assets/fonts/$file'
           : 'packages/$keycapFontPackage/assets/fonts/$file',
+  ],
+  keycapRegisteredFamily(keycapCodeFontFamily): const [
+    keycapFontPackage == null
+        ? 'assets/fonts/Sono-Regular.ttf'
+        : 'packages/$keycapFontPackage/assets/fonts/Sono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [
