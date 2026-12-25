@@ -6,6 +6,7 @@ import '../chrome_metrics.dart';
 import '../glyphs.dart';
 import '../parts/act_row.dart';
 import '../parts/face.dart';
+import '../parts/field_room.dart';
 import '../parts/field_text.dart';
 import '../parts/grabber.dart';
 import '../parts/soft_routes.dart';
@@ -551,45 +552,52 @@ class FrostedSheet extends StatelessWidget {
                   safe.bottom,
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  FrostedSheetHead(
-                    title: s.textStyle == null
-                        ? title
-                        : DefaultTextStyle.merge(
-                            style: s.textStyle,
-                            child: title,
-                          ),
-                    close: FrostedIconButton(
-                      const FrostedGlyph(RawGlyph.close),
-                      semanticLabel: RawWidgetsLocalizations.of(context)
-                          .closeButtonLabel,
-                      size: FrostedIconButtonSize.small,
-                      style: s.iconSize == null
-                          ? null
-                          : FrostedStyle.from(iconSize: s.iconSize),
-                      onPressed:
-                          onClose ?? () => Navigator.of(context).maybePop(),
-                    ),
-                  ),
-                  const SizedBox(height: FrostedChromeMetrics.sheetBodyGap),
-                  Expanded(
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        spacing: FrostedChromeMetrics.sheetBodyGap,
-                        children: [...FrostedSheetShell._grouped(children)],
+              child: RawScrollingBody(
+                minChildHeight: frostedFieldRoom(context),
+                expand: true,
+                top: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FrostedSheetHead(
+                      title: s.textStyle == null
+                          ? title
+                          : DefaultTextStyle.merge(
+                              style: s.textStyle,
+                              child: title,
+                            ),
+                      close: FrostedIconButton(
+                        const FrostedGlyph(RawGlyph.close),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .closeButtonLabel,
+                        size: FrostedIconButtonSize.small,
+                        style: s.iconSize == null
+                            ? null
+                            : FrostedStyle.from(iconSize: s.iconSize),
+                        onPressed:
+                            onClose ?? () => Navigator.of(context).maybePop(),
                       ),
                     ),
-                  ),
-                  if (foot.isNotEmpty) ...[
-                    const SizedBox(
-                      height: FrostedChromeMetrics.sheetFormFootGap,
-                    ),
-                    FrostedSheetShell.footOf(foot),
+                    const SizedBox(height: FrostedChromeMetrics.sheetBodyGap),
                   ],
-                ],
+                ),
+                bottom: foot.isEmpty
+                    ? null
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(
+                            height: FrostedChromeMetrics.sheetFormFootGap,
+                          ),
+                          FrostedSheetShell.footOf(foot),
+                        ],
+                      ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: FrostedChromeMetrics.sheetBodyGap,
+                  children: [...FrostedSheetShell._grouped(children)],
+                ),
               ),
             ),
           ),

@@ -1,5 +1,6 @@
-// A dialog, a sheet, a popover and the command palette as the on-screen
-// keyboard comes up: what is typed shows, and the rest is a scroll away.
+// A dialog, a sheet, a side sheet, a popover and the command palette as the
+// on-screen keyboard comes up: what is typed shows, and the rest is a scroll
+// away.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
@@ -51,15 +52,15 @@ Widget _opens(void Function(BuildContext context) show) =>
     Builder(builder: (context) => _opener(() => show(context)));
 
 // Each with how far down the page its button stands.
-final _parts = <String, (double, Widget Function())>{
+final _parts = <String, (double, Widget Function(Widget content))>{
   'a dialog': (
     0.3,
-    () => _opens(
+    (content) => _opens(
       (context) => showFrostedDialog<void>(
         context,
         builder: (context) => FrostedDialog(
           title: const Text('Rename'),
-          content: _fields(),
+          content: content,
           actions: _actions(),
         ),
       ),
@@ -67,14 +68,25 @@ final _parts = <String, (double, Widget Function())>{
   ),
   'a sheet': (
     0.3,
-    () => _opens(
+    (content) => _opens(
       (context) => showFrostedBottomSheet<void>(
         context,
         builder: (context) => FrostedBottomSheet(
           title: const Text('Rename'),
           actions: _actions(),
-          child: _fields(),
+          child: content,
         ),
+      ),
+    ),
+  ),
+  'a side sheet': (
+    0.3,
+    (content) => _opens(
+      (context) => FrostedSheet.showSide<void>(
+        context,
+        title: 'Rename',
+        foot: (context) => _actions(),
+        builder: (context) => [content],
       ),
     ),
   ),
@@ -82,7 +94,7 @@ final _parts = <String, (double, Widget Function())>{
   'a popover from low on the page': (0.65, _popover),
   'the command palette': (
     0.3,
-    () => _opens(
+    (content) => _opens(
       (context) => FrostedCommand.show(
         context,
         commands: [
@@ -94,17 +106,44 @@ final _parts = <String, (double, Widget Function())>{
   ),
 };
 
-Widget _popover() => FrostedPopover(
+Widget _popover(Widget content) => FrostedPopover(
   semanticLabel: 'More',
   builder: (context, m, _) => _opener(() => m.isOpen ? m.close() : m.open()),
-  content: _oneField(),
+  content: content,
 );
+
+// Opens a part holding [content].
+Future<void> _show(WidgetTester tester, String name, Widget content) async {
+  final (down, part) = _parts[name]!;
+  await tester.pumpWidget(
+    _app(
+      Align(
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsets.only(top: tester.view.physicalSize.height * down),
+          child: part(content),
+        ),
+      ),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 500));
+  await tester.tap(find.byKey(_open));
+}
+
+// Whether each limits the height of what it holds, so that a list in it
+// scrolls itself; the others scroll all they hold.
+const _lists = {
+  'a dialog': false,
+  'a sheet': false,
+  'a side sheet': false,
+  'a popover': true,
+};
 
 void main() {
   for (final (size, keyboard, bars, text) in _windows) {
     final window =
         '${size.width.toInt()} by ${size.height.toInt()}, text at $text';
-    for (final MapEntry(key: name, value: (down, part)) in _parts.entries) {
+    for (final name in _parts.keys) {
       testWidgets('$name over the keyboard, $window', (tester) async {
         tester.view
           ..devicePixelRatio = 1
@@ -114,19 +153,11 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = text;
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await tester.pumpWidget(
-          _app(
-            Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: EdgeInsets.only(top: size.height * down),
-                child: part(),
-              ),
-            ),
-          ),
+        await _show(
+          tester,
+          name,
+          name.startsWith('a popover') ? _oneField() : _fields(),
         );
-        await tester.pump(const Duration(milliseconds: 500));
-        await tester.tap(find.byKey(_open));
         for (var i = 0; i < 20; i++) {
           await tester.pump(const Duration(milliseconds: 50));
         }
@@ -134,6 +165,26 @@ void main() {
           await tester.runDesignCheck(DesignKeyboardCheck(height: keyboard)),
           hasNoDesignProblems,
         );
+      });
+    }
+  }
+
+  // What an app puts in them is often a list.
+  for (final size in const [Size(402, 874), Size(1280, 900)]) {
+    for (final MapEntry(key: name, value: limitsHeight) in _lists.entries) {
+      testWidgets('$name holds a list, ${size.width.toInt()} wide', (
+        tester,
+      ) async {
+        tester.view
+          ..devicePixelRatio = 1
+          ..physicalSize = size;
+        addTearDown(tester.view.reset);
+        final check = DesignListContentCheck(
+          limitsHeight: limitsHeight,
+          group: (rows) => FrostedListSection(rows: rows),
+          open: (content) => _show(tester, name, content),
+        );
+        expect(await check.check(tester), hasNoDesignProblems);
       });
     }
   }
