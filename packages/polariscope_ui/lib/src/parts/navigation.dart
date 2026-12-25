@@ -1387,12 +1387,14 @@ Future<void> showPolariscopeCommandPalette(
             }
             return PolariscopeTheme(
               data: theme,
-              child: SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -0.6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: palette,
+              child: RawAboveKeyboard(
+                child: SafeArea(
+                  child: Align(
+                    alignment: const Alignment(0, -0.6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: palette,
+                    ),
                   ),
                 ),
               ),

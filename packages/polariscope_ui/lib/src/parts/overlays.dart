@@ -13,6 +13,7 @@ import '../material/surface.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'field_room.dart';
 
 /// The plate an anchored overlay is moulded as, dropping from its anchor
 /// (or rising, above it) as it opens: it never fades, so the material keeps
@@ -197,7 +198,10 @@ class PolariscopePopover extends StatelessWidget {
       child: _Plate(
         animation: info.animation,
         above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: content(context, info.close)),
+        child: RawScrollingBody(
+          minChildHeight: polariscopeFieldRoom(context),
+          child: content(context, info.close),
+        ),
       ),
     ),
   );
@@ -488,32 +492,37 @@ Widget _sheetBody(
   bool expand = false,
 }) {
   final theme = PolariscopeTheme.of(context);
-  final content = SingleChildScrollView(
+  return RawScrollingBody(
     controller: scrollController,
-    padding: EdgeInsets.only(top: title != null || onClose != null ? 8 : 0),
-    child: DefaultTextStyle.merge(
-      style: theme.textTheme.body.copyWith(color: theme.colors.ink),
-      child: child,
-    ),
-  );
-  return Column(
-    mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (grip) const _Grip() else const SizedBox(height: 16),
-      if (title != null || onClose != null)
-        _Heading(title: title, onClose: onClose),
-      if (expand) Expanded(child: content) else Flexible(child: content),
-      if (footer.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
-          children: footer,
-        ),
+    expand: expand,
+    minChildHeight: polariscopeFieldRoom(context),
+    top: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (grip) const _Grip() else const SizedBox(height: 16),
+        if (title != null || onClose != null)
+          _Heading(title: title, onClose: onClose),
       ],
-    ],
+    ),
+    bottom: footer.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: footer,
+            ),
+          ),
+    child: Padding(
+      padding: EdgeInsets.only(top: title != null || onClose != null ? 8 : 0),
+      child: DefaultTextStyle.merge(
+        style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+        child: child,
+      ),
+    ),
   );
 }
 
