@@ -1,3 +1,17 @@
+## next
+
+### Added
+
+- Small parts for what changes in front of the reader: `ExpressiveSwap` (a word or an icon changes where it stands and
+  its width follows), `ExpressiveAnimatedRows` (rows come, go and move over), `ExpressiveArrivingText` (text that comes
+  in pieces, what is there never moving), `ExpressiveFollowEnd` (a list that stays at its newest row until the reader
+  scrolls away, with a way back), `ExpressiveWorkMark` (waiting, working, needs you, paused, done, failed),
+  `ExpressiveCodeBlock` (lines with numbers, additions, removals and copying) and `ExpressiveSoundBars` (a recording
+  drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its
+  own words in the app's language and has a slot in the theme.
+- The package brings Roboto Mono along, a typeface with letters all as wide, for `ExpressiveCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
 ## 5.2.6
 
 - The date, date range and time dialogs show everything on phones narrower than 384: the seven days share the width, and

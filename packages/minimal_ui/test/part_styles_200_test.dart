@@ -1311,7 +1311,10 @@ void main() {
         ),
       ),
     );
-    expect(tester.widget<Text>(find.text('1')).style?.color, _red);
+    final figure = tester.widget<RichText>(
+      find.descendant(of: find.text('1'), matching: find.byType(RichText)),
+    );
+    expect(figure.text.style?.color, _red);
   });
 
   testWidgets("a rating's style sizes and inks its stars", (tester) async {

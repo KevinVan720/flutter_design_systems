@@ -1,3 +1,25 @@
+## next
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `FrostedSwap` (a word or an icon changes where it stands
+  and its width follows), `FrostedAnimatedRows` (rows come, go and move over), `FrostedCounter.number` (a number rolls,
+  as money does), `FrostedArrivingText` (text that comes in pieces, what is there never moving), `FrostedFollowEnd` (a
+  list that stays at its newest row until the reader scrolls away, with a way back), `FrostedWorkMark` (waiting,
+  working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with numbers, additions, removals and copying)
+  and `FrostedSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- `FrostedTimelineEntry.mark` puts a mark of your own, such as a `FrostedWorkMark`, on the line.
+  `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An
+  app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
+
 ## 5.6.0
 
 ### Added

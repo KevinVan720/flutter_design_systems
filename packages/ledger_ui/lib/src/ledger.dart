@@ -2,6 +2,13 @@
 /// engraved serif figures, mono amounts and a green seal.
 library;
 
+export 'ledger/components/animated-rows/animated_rows.dart';
+export 'ledger/components/arriving-text/arriving_text.dart';
+export 'ledger/components/code-block/code_block.dart';
+export 'ledger/components/follow-end/follow_end.dart';
+export 'ledger/components/sound-bars/sound_bars.dart';
+export 'ledger/components/swap/swap.dart';
+export 'ledger/components/work-mark/work_mark.dart';
 export 'ledger/editing.dart';
 export 'ledger/chrome_metrics.dart';
 export 'ledger/components/action-bar/action_bar.dart';

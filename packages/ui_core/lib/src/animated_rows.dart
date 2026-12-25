@@ -333,14 +333,17 @@ class _RawAnimatedRowsState<T> extends State<RawAnimatedRows<T>>
     ];
     if (!listEquals(stood, old)) _order++;
     _rows = next;
-    for (final row in next) {
+    // While the row still stands among its neighbours.
+    if (focused != null) _handFocusFrom(focused);
+    // Over a copy: a row that goes at once is taken out of the list as it is
+    // told to leave.
+    for (final row in [...next]) {
       if (!kept.contains(row.id)) {
         if (!row.leaving) _leave(row);
       } else if (row.leaving || !byId.containsKey(row.id)) {
         _come(row);
       }
     }
-    if (focused != null) _handFocusFrom(focused);
     _clear();
   }
 

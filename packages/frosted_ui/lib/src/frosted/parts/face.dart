@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1046,9 +1047,9 @@ class FrostedGlass extends StatelessWidget {
     // surfaces it holds whole within it.
     final presence = FrostedPresence.maybeOf(context);
     final formed = (presence ?? 1).clamp(0.0, 1.0);
-    if (inside != null && presence != null) {
-      inside = FrostedPresence(value: 1, child: inside);
-    }
+    // There with nothing forming too: what the face holds would begin again
+    // under another shape of tree once a panel or a row has arrived.
+    if (inside != null) inside = FrostedPresence(value: 1, child: inside);
     if (inside != null && clipChild) inside = clip(inside);
     // Glass's own layers under the face's: the tint (raised on glass, opaque
     // without transparency), then the face's fill over it.
@@ -1136,10 +1137,8 @@ class FrostedGlass extends StatelessWidget {
     // Forming, the face (its tint, fill, rim, shadows and what stands on
     // it) lays at the presence's share: an Opacity over paint alone, the
     // blur under it its own layer, never faded.
-    if (presence != null) {
-      final laid = (FrostedPresence.faceOf(context) ?? 1).clamp(0.0, 1.0);
-      face = Opacity(opacity: laid, child: face);
-    }
+    final laid = (FrostedPresence.faceOf(context) ?? 1).clamp(0.0, 1.0);
+    face = _Laid(opacity: laid, child: face);
     // Always a stack, the face its last child: a face turning from glass to
     // paint (a chip chosen) keeps its paint's state and eases.
     final shares =
@@ -1219,6 +1218,27 @@ class FrostedGlass extends StatelessWidget {
     );
     return face;
   }
+}
+
+/// An [Opacity] with no layer of its own at 1, so that it can stay in the tree
+/// at rest.
+class _Laid extends Opacity {
+  const _Laid({required super.opacity, required super.child});
+
+  @override
+  RenderOpacity createRenderObject(BuildContext context) => _RenderLaid(
+    opacity: opacity,
+    alwaysIncludeSemantics: alwaysIncludeSemantics,
+  );
+}
+
+class _RenderLaid extends RenderOpacity {
+  _RenderLaid({super.opacity, super.alwaysIncludeSemantics});
+
+  // Also whether it is a repaint boundary.
+  @override
+  bool get alwaysNeedsCompositing =>
+      super.alwaysNeedsCompositing && opacity < 1;
 }
 
 /// Light glass's minimum: a grey of [floor] added (`BlendMode.plus`) over the

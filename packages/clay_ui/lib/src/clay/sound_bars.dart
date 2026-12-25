@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'shared/corners.dart';
 import 'theme.dart';
 
 /// Sound as bars: a voice message to play and move through, or one being
@@ -63,19 +64,17 @@ class ClaySoundBars extends StatelessWidget {
   /// the reader's language.
   final String? semanticLabel;
 
-  /// This part's style, over [ClayThemeData.soundBarsStyle]: `fill` the pegs,
-  /// `edge` the slots.
+  /// This part's style, over [ClayThemeData.soundBarsStyle]: `backgroundColor`
+  /// the pegs, `sideColor` the slots.
   ///
-  /// Reads only `fill` and `edge`.
+  /// Reads only `backgroundColor` and `sideColor`.
   final ClayStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final c = ClayTheme.of(context).colors;
-    final own = RawStyleOf([
-      style,
-      ClayTheme.of(context).soundBarsStyle,
-    ], const {});
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final own = RawStyleOf([style, theme.soundBarsStyle], const {});
     Widget paint(BuildContext context, RawSoundBarsDetails details) =>
         CustomPaint(
           size: Size.infinite,
@@ -84,6 +83,7 @@ class ClaySoundBars extends StatelessWidget {
             colors: c,
             peg: own.backgroundColor ?? c.accent,
             slot: own.sideColor ?? c.track,
+            corner: clayCornerBetween(theme, 14),
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         );
@@ -128,6 +128,7 @@ class _BarsPainter extends CustomPainter {
     required this.colors,
     required this.peg,
     required this.slot,
+    required this.corner,
     required this.rtl,
   });
 
@@ -135,6 +136,7 @@ class _BarsPainter extends CustomPainter {
   final ClayColors colors;
   final Color peg;
   final Color slot;
+  final double corner;
   final bool rtl;
 
   @override
@@ -183,7 +185,7 @@ class _BarsPainter extends CustomPainter {
     canvas.restore();
     if (details.states.contains(WidgetState.focused)) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(whole.inflate(4), const Radius.circular(14)),
+        RRect.fromRectAndRadius(whole.inflate(4), Radius.circular(corner)),
         Paint()
           ..color = colors.focus
           ..style = PaintingStyle.stroke
