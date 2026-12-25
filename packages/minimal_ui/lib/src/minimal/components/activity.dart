@@ -21,6 +21,7 @@ abstract final class _ActivityMetrics {
   static const double gap = 10;
   static const double pad = 7;
   static const double dot = 6;
+  static const double mark = 18;
 }
 
 /// Minimal's audit trail — what happened to a record and when, newest
@@ -28,7 +29,8 @@ abstract final class _ActivityMetrics {
 /// event in the text colour, hairlines between (the last entry draws none, as a
 /// list's last row). It holds the page's measure (it is not full-bleed).
 /// When any entry has a [MinimalActivity.tone], every entry keeps the dot's
-/// slot, so the events start on one keyline. An empty log prints
+/// slot, so the events start on one keyline; so with a [MinimalActivity.mark].
+/// An empty log prints
 /// [emptyLabel] in the faint text colour.
 ///
 /// ```dart
@@ -84,6 +86,7 @@ class MinimalTimeline extends StatelessWidget {
       t,
       _DotSlot(
         kept: entries.any((entry) => entry.tone != null),
+        marked: entries.any((entry) => entry.mark != null),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -126,17 +129,27 @@ class _LastEntry extends InheritedWidget {
   bool updateShouldNotify(_LastEntry oldWidget) => false;
 }
 
-/// Whether the entries of a log keep a dot's slot before their words.
+/// Whether the entries of a log keep a dot's or a mark's slot before their
+/// words.
 class _DotSlot extends InheritedWidget {
-  const _DotSlot({required this.kept, required super.child});
+  const _DotSlot({
+    required this.kept,
+    required this.marked,
+    required super.child,
+  });
 
   final bool kept;
+  final bool marked;
 
   static bool keptIn(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_DotSlot>()?.kept ?? false;
 
+  static bool markedIn(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_DotSlot>()?.marked ?? false;
+
   @override
-  bool updateShouldNotify(_DotSlot oldWidget) => kept != oldWidget.kept;
+  bool updateShouldNotify(_DotSlot oldWidget) =>
+      kept != oldWidget.kept || marked != oldWidget.marked;
 }
 
 /// One event in a [MinimalTimeline]: when it happened (printed as a mono
@@ -165,6 +178,7 @@ class MinimalActivity extends StatelessWidget {
     this.actor,
     this.detail,
     this.tone,
+    this.mark,
     this.stamp,
     this.onPressed,
     this.focusNode,
@@ -192,6 +206,11 @@ class MinimalActivity extends StatelessWidget {
   /// has one, an entry without keeps its slot empty.
   final MinimalTone? tone;
 
+  /// A mark of your own before the event, such as a [MinimalStatusIcon.work];
+  /// a screen reader hears it with the entry. In a [MinimalTimeline] where any
+  /// entry has one, an entry without keeps its slot empty.
+  final Widget? mark;
+
   /// The printed time; null prints [MinimalFormat.stamp] of [at].
   final String? stamp;
 
@@ -210,8 +229,8 @@ class MinimalActivity extends StatelessWidget {
   /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
   /// `maximumSize` and `fixedSize` its height, `foreground` and
   /// `textStyle` the event's colour and text style, and `tapTargetSize` the press
-  /// target. Its status mark is a dot, not a glyph: `iconColor` and
-  /// `iconSize` do not apply.
+  /// target. `iconColor` and `iconSize` do not apply: its [tone] is a dot and
+  /// its [mark] your own.
   final MinimalStyle? style;
 
   @override
@@ -248,7 +267,7 @@ class MinimalActivity extends StatelessWidget {
       overflow: TextOverflow.clip,
       softWrap: false,
     );
-    final eventText = Text.rich(
+    final words = Text.rich(
       TextSpan(
         children: [
           // The dot rides the first line, centred on it; in a log
@@ -295,6 +314,25 @@ class MinimalActivity extends StatelessWidget {
         ],
       ),
     );
+    final marked = mark != null || _DotSlot.markedIn(context);
+    // The mark on the middle of the first line. It is heard, the words are
+    // said in the entry's own sentence.
+    final eventText = !marked
+        ? words
+        : Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: MinimalSpacing.s8,
+            children: [
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: scaler.scale(_ActivityMetrics.mark),
+                  minHeight: scaler.scale(event.fontSize!) * event.height!,
+                ),
+                child: Center(widthFactor: 1, heightFactor: 1, child: mark),
+              ),
+              Expanded(child: ExcludeSemantics(child: words)),
+            ],
+          );
     // From 160% text the stamp stands over its event rather than
     // squeeze it into what the grown time column leaves.
     final stacked = scaler.scale(10) / 10 >= MinimalChromeMetrics.rowStackScale;
@@ -330,7 +368,10 @@ class MinimalActivity extends StatelessWidget {
           ? Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [stampText, eventText],
+              children: [
+                ExcludeSemantics(child: stampText),
+                eventText,
+              ],
             )
           : Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -338,7 +379,7 @@ class MinimalActivity extends StatelessWidget {
               children: [
                 SizedBox(
                   width: scaler.scale(_ActivityMetrics.timeColumn),
-                  child: stampText,
+                  child: ExcludeSemantics(child: stampText),
                 ),
                 const SizedBox.square(dimension: _ActivityMetrics.gap),
                 Expanded(child: eventText),
@@ -347,12 +388,9 @@ class MinimalActivity extends StatelessWidget {
     );
     final what = figure == null ? text : '$text $figure';
     final announced = [when, ?actor, what, ?detail].join(', ');
+    final heard = marked ? row : ExcludeSemantics(child: row);
     if (onPressed == null) {
-      return Semantics(
-        container: true,
-        label: announced,
-        child: ExcludeSemantics(child: row),
-      );
+      return Semantics(container: true, label: announced, child: heard);
     }
     return MinimalPressable(
       focusNode: focusNode,
@@ -365,7 +403,7 @@ class MinimalActivity extends StatelessWidget {
       outset: MinimalFieldMetrics.rowReach,
       focusInside: true,
       semanticLabel: announced,
-      child: ExcludeSemantics(child: row),
+      child: heard,
     );
   }
 
@@ -379,6 +417,7 @@ class MinimalActivity extends StatelessWidget {
       ..add(StringProperty('actor', actor, defaultValue: null))
       ..add(StringProperty('detail', detail, defaultValue: null))
       ..add(EnumProperty<MinimalTone>('tone', tone, defaultValue: null))
+      ..add(DiagnosticsProperty<Widget>('mark', mark, defaultValue: null))
       ..add(StringProperty('stamp', stamp, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(

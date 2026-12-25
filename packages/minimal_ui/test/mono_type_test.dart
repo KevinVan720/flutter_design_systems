@@ -113,7 +113,7 @@ void main() {
         home: plainPage(const MinimalCodeBlock(code, copyable: false)),
       ),
     );
-    final text = tester.widget<Text>(find.text(code));
+    final text = tester.widget<Text>(find.text('  go();'));
     final style = text.style!;
     expect(style.wordSpacing, 0);
     // Two spaces of indent are two cells, as wide as two characters.
