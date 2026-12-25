@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'field_room.dart';
 import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
 
@@ -116,6 +117,19 @@ class CyberdeckDialog extends StatelessWidget {
         ? c.danger
         : (layered.side?.color ?? layered.sideColor ?? c.fillEdge);
     final narrow = MediaQuery.sizeOf(context).width < 400;
+    final room =
+        layered.padding(dir) ??
+        const EdgeInsets.fromLTRB(
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.regular,
+        );
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(2, room.top),
+      bottom: math.min(2, room.bottom),
+    );
     final least = layered.minimumSize;
     return ConstrainedBox(
       constraints: cyberdeckConstraints(
@@ -174,19 +188,18 @@ class CyberdeckDialog extends StatelessWidget {
                     ),
                   Flexible(
                     child: Padding(
-                      padding:
-                          layered.padding(dir) ??
-                          const EdgeInsets.fromLTRB(
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.regular,
+                      padding: edge,
+                      child: RawScrollingBody(
+                        padding: room - edge,
+                        childMayScroll: true,
+                        minChildHeight: cyberdeckFieldRoom(context),
+                        top: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: content == null
+                                ? 0
+                                : CyberdeckSpacing.small,
                           ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // The diamond centres on the title's first line,
@@ -250,58 +263,64 @@ class CyberdeckDialog extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (content != null) ...[
-                            const SizedBox(height: CyberdeckSpacing.small),
-                            Flexible(
-                              child: DefaultTextStyle(
-                                style: theme.textTheme.body.copyWith(
-                                  color: c.textMuted,
-                                ),
-                                child: content!,
-                              ),
-                            ),
-                          ],
-                          if (actions.isNotEmpty) ...[
-                            const SizedBox(height: CyberdeckSpacing.regular),
-                            ExcludeSemantics(
-                              child: SizedBox(
-                                height: 8,
-                                child: CustomPaint(
-                                  painter: _DialogDividerPainter(
-                                    ruleColor: c.rule,
-                                    nodeColor: ink,
-                                    showNodes: fx.connectors,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: CyberdeckSpacing.medium),
-                            if (narrow && actions.length > 1)
-                              Column(
+                        ),
+                        bottom: actions.isEmpty
+                            ? null
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  for (final (i, a)
-                                      in (isDestructiveAction
-                                              ? actions
-                                              : actions.reversed)
-                                          .indexed) ...[
-                                    if (i > 0)
-                                      const SizedBox(
-                                        height: CyberdeckSpacing.small,
+                                  const SizedBox(
+                                    height: CyberdeckSpacing.regular,
+                                  ),
+                                  ExcludeSemantics(
+                                    child: SizedBox(
+                                      height: 8,
+                                      child: CustomPaint(
+                                        painter: _DialogDividerPainter(
+                                          ruleColor: c.rule,
+                                          nodeColor: ink,
+                                          showNodes: fx.connectors,
+                                        ),
                                       ),
-                                    a,
-                                  ],
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    height: CyberdeckSpacing.medium,
+                                  ),
+                                  if (narrow && actions.length > 1)
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        for (final (i, a)
+                                            in (isDestructiveAction
+                                                    ? actions
+                                                    : actions.reversed)
+                                                .indexed) ...[
+                                          if (i > 0)
+                                            const SizedBox(
+                                              height: CyberdeckSpacing.small,
+                                            ),
+                                          a,
+                                        ],
+                                      ],
+                                    )
+                                  else
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: CyberdeckSpacing.small,
+                                      runSpacing: CyberdeckSpacing.small,
+                                      children: actions,
+                                    ),
                                 ],
-                              )
-                            else
-                              Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: CyberdeckSpacing.small,
-                                runSpacing: CyberdeckSpacing.small,
-                                children: actions,
                               ),
-                          ],
-                        ],
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.body.copyWith(
+                            color: c.textMuted,
+                          ),
+                          child: content ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),
@@ -337,7 +356,7 @@ Future<T?> showCyberdeckDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => CyberdeckTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -351,22 +370,6 @@ Future<T?> showCyberdeckDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -475,7 +478,7 @@ class CyberdeckSheet extends StatelessWidget {
             ),
           ),
         ),
-        child: Padding(
+        child: RawScrollingBody(
           padding:
               layered
                   .padding(Directionality.of(context))
@@ -486,7 +489,9 @@ class CyberdeckSheet extends StatelessWidget {
                 CyberdeckSpacing.large,
                 CyberdeckSpacing.regular + media.padding.bottom,
               ),
-          child: Column(
+          childMayScroll: true,
+          minChildHeight: cyberdeckFieldRoom(context),
+          top: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -518,18 +523,24 @@ class CyberdeckSheet extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: CyberdeckSpacing.small),
-              Flexible(child: child),
-              if (footer.isNotEmpty) ...[
-                const SizedBox(height: CyberdeckSpacing.regular),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: CyberdeckSpacing.small,
-                  runSpacing: CyberdeckSpacing.small,
-                  children: footer,
-                ),
-              ],
             ],
           ),
+          bottom: footer.isEmpty
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: CyberdeckSpacing.regular),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: CyberdeckSpacing.small,
+                      runSpacing: CyberdeckSpacing.small,
+                      children: footer,
+                    ),
+                  ],
+                ),
+          child: child,
         ),
       ),
     );
@@ -1264,6 +1275,13 @@ class CyberdeckPopover extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    final room =
+        layered.padding(dir) ?? const EdgeInsets.all(CyberdeckSpacing.regular);
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(2, room.top),
+      bottom: math.min(2, room.bottom),
+    );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
       controller: controller,
@@ -1299,10 +1317,13 @@ class CyberdeckPopover extends StatelessWidget {
               child: ClipPath(
                 clipper: ShapeBorderClipper(shape: border, textDirection: dir),
                 child: Padding(
-                  padding:
-                      layered.padding(dir) ??
-                      const EdgeInsets.all(CyberdeckSpacing.regular),
-                  child: overlayBuilder(context, info),
+                  padding: edge,
+                  child: RawScrollingBody(
+                    childMayScroll: true,
+                    minChildHeight: cyberdeckFieldRoom(context),
+                    padding: room - edge,
+                    child: overlayBuilder(context, info),
+                  ),
                 ),
               ),
             ),

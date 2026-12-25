@@ -5,6 +5,11 @@
 - The calendar of a date, date range or date and time field scrolls inside its frame where the window is too short for
   it. On a phone on its side it showed a week or two, and the rest of the month was out of reach. It opens with the
   chosen day's week in view, or today's.
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge.
+  On a phone on its side the command palette's last row is in reach over the on-screen keyboard. Asks for ui_core
+  ^3.12.0.
 
 ## 5.4.0
 
