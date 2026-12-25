@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/focus_frame.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../swap/swap.dart';
@@ -12,7 +13,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([CivicCodeBlock.lines]). It lies on the band's grey behind a rule at its
 /// start, its name and a copy button over it.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -29,6 +31,7 @@ class CivicCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -43,6 +46,7 @@ class CivicCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -61,6 +65,10 @@ class CivicCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -97,6 +105,7 @@ class CivicCodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: context.civicText.code
@@ -140,19 +149,22 @@ class CivicCodeBlock extends StatelessWidget {
                 ],
               ),
             ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: own.backgroundColor ?? t.secondaryFill,
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: own.sideColor ?? t.border,
-                  width: t.noticeRule,
+          CivicFocusFrame(
+            shown: details.isFocused,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: own.backgroundColor ?? t.secondaryFill,
+                border: BorderDirectional(
+                  start: BorderSide(
+                    color: own.sideColor ?? t.border,
+                    width: t.noticeRule,
+                  ),
                 ),
               ),
-            ),
-            child: Padding(
-              padding: EdgeInsetsDirectional.only(start: t.noticeRule),
-              child: child,
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(start: t.noticeRule),
+                child: child,
+              ),
             ),
           ),
         ],
@@ -168,6 +180,13 @@ class CivicCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
       ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))

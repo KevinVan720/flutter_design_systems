@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/swap_wait.dart';
 import 'motion.dart';
 import 'swap.dart';
 
@@ -16,19 +17,15 @@ import 'swap.dart';
 class RawCounterDetails extends RawSwapDetails {
   /// A piece's details, those of the [swap] it changes in; the counter makes
   /// them.
-  RawCounterDetails(
-    RawSwapDetails swap, {
-    required this.place,
-    required this.order,
-    required this.changes,
-  }) : super(
-         value: swap.value,
-         presence: swap.presence,
-         isLeaving: swap.isLeaving,
-         isAhead: swap.isAhead,
-         covered: () => swap.covered,
-         room: () => swap.room,
-       );
+  RawCounterDetails(RawSwapDetails swap, {required this.place})
+    : super(
+        value: swap.value,
+        presence: swap.presence,
+        isLeaving: swap.isLeaving,
+        isAhead: swap.isAhead,
+        covered: () => swap.covered,
+        room: () => swap.room,
+      );
 
   /// Which place of the number it stands in, counted from the end of what
   /// [RawCounter.format] writes: 0 is the last piece. Each digit, mark and
@@ -36,14 +33,6 @@ class RawCounterDetails extends RawSwapDetails {
   /// and the comma in place 3; in "45 min" the word is in place 0 and the 5 in
   /// place 2.
   final int place;
-
-  /// Which of the pieces that change it is, counted from the start of the
-  /// number: 0 is the first, for a design system that sets them out one after
-  /// the other.
-  final int order;
-
-  /// How many pieces change with it.
-  final int changes;
 
   /// What is written there, the old piece while it leaves: a digit, a mark or a
   /// word; empty where a place comes or goes.
@@ -66,8 +55,8 @@ typedef RawCounterTransitionBuilder = Widget Function(
 /// ones stay the ones as the number grows.
 ///
 /// Each place is a [RawSwap] drawn on its way by [transitionBuilder]; a place
-/// that comes or goes opens or closes its width. Digits are as wide as each
-/// other, in a typeface whose own differ as well. A word, such as a unit, is one piece and changes as a whole.
+/// that comes or goes opens or closes its width. A word, such as a unit, is one
+/// piece and changes as a whole.
 ///
 /// The pieces stand in the order a sentence of the reader's direction puts them
 /// in: "15 h 45 m" in Arabic begins at the right, and a time such as 09:45
@@ -97,6 +86,8 @@ class RawCounter extends StatefulWidget {
     this.style,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
     this.widthMotion,
+    this.stagger = Duration.zero,
+    this.tabular = false,
   });
 
   /// The number.
@@ -115,6 +106,22 @@ class RawCounter extends StatefulWidget {
   /// How a place opens and closes its width, on a spring
   /// ([RawMotionPolicy.springOf]); null: as [motion].
   final RawMotion? widthMotion;
+
+  /// How long each piece that changes waits after the one before it, from the
+  /// start of the number; zero: all change together. Each then takes the time
+  /// of its own [motion].
+  ///
+  /// The number's width and what a screen reader hears don't wait, and under
+  /// Reduce Motion nothing does. Values that follow each other fast don't
+  /// queue up: a piece on its way turns to the new value at once, and one that
+  /// still waits goes to the new value when its turn comes.
+  final Duration stagger;
+
+  /// Whether every digit is as wide as the widest, so that a number of as many
+  /// digits keeps its width. For a typeface with no tabular figures of its own;
+  /// one that has them takes them from [style]
+  /// ([FontFeature.tabularFigures]).
+  final bool tabular;
 
   /// Draws a piece on its way.
   final RawCounterTransitionBuilder transitionBuilder;
@@ -144,7 +151,15 @@ class RawCounter extends StatefulWidget {
           widthMotion,
           defaultValue: null,
         ),
-      );
+      )
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'stagger',
+          stagger,
+          defaultValue: Duration.zero,
+        ),
+      )
+      ..add(FlagProperty('tabular', value: tabular, ifTrue: 'tabular'));
   }
 }
 
@@ -164,8 +179,8 @@ class _RawCounterState extends State<RawCounter> {
   final Map<int, TextDirection> _directions = {};
   TextDirection? _direction;
 
-  // Which of the changing pieces a place's last change was, and of how many.
-  final Map<int, (int, int)> _turns = {};
+  // Which of the changing pieces a place was at its last change, the first 0.
+  final Map<int, int> _turns = {};
 
   // How wide a digit stands, by its script's zero, in [_measured] at [_scaler].
   final Map<int, double> _widths = {};
@@ -200,7 +215,7 @@ class _RawCounterState extends State<RawCounter> {
   // The room a digit takes, that of the widest of its script's ten; 0 for any
   // other piece.
   double _widthOf(String piece) {
-    if (!_digit.hasMatch(piece)) return 0;
+    if (!widget.tabular || !_digit.hasMatch(piece)) return 0;
     var zero = piece.runes.first;
     while (_digit.hasMatch(String.fromCharCode(zero - 1))) {
       zero--;
@@ -283,7 +298,7 @@ class _RawCounterState extends State<RawCounter> {
           if (of(old, place) != of(pieces, place)) place,
       ];
       for (final (order, place) in changed.indexed) {
-        _turns[place] = (order, changed.length);
+        _turns[place] = order;
       }
       if (places > _places) {
         _grown = places - _places;
@@ -369,35 +384,31 @@ class _RawCounterState extends State<RawCounter> {
           textBaseline: TextBaseline.alphabetic,
           children: [
             for (final place in _line)
-              RawSwap<String>(
+              SwapWait(
                 key: ValueKey(place),
-                value: at(place),
-                motion: widget.motion,
-                sizeMotion: widget.widthMotion,
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                builder: (context, piece) => ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: _widthOf(piece)),
-                  child: Text(
-                    piece,
-                    textAlign: TextAlign.center,
-                    textDirection: _directions[place],
-                  ),
-                ),
-                transitionBuilder: (context, details, child) {
-                  final (order, changes) = _turns[place] ?? (0, 1);
-                  return widget.transitionBuilder(
-                    context,
-                    RawCounterDetails(
-                      details,
-                      place: place,
-                      order: order,
-                      changes: changes,
+                duration: widget.stagger * (_turns[place] ?? 0),
+                child: RawSwap<String>(
+                  value: at(place),
+                  motion: widget.motion,
+                  sizeMotion: widget.widthMotion,
+                  alignment: Alignment.center,
+                  clipBehavior: Clip.none,
+                  builder: (context, piece) => ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: _widthOf(piece)),
+                    child: Text(
+                      piece,
+                      textAlign: TextAlign.center,
+                      textDirection: _directions[place],
                     ),
-                    _isUp,
-                    child,
-                  );
-                },
+                  ),
+                  transitionBuilder: (context, details, child) =>
+                      widget.transitionBuilder(
+                        context,
+                        RawCounterDetails(details, place: place),
+                        _isUp,
+                        child,
+                      ),
+                ),
               ),
           ],
         ),

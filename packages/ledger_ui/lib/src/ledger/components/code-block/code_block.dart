@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
+import '../pressable/pressable.dart';
 import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
@@ -15,7 +16,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([LedgerCodeBlock.lines]). It is ruled paper with a double
 /// margin line, set in the mono, its name and a copy button at the head.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -32,6 +34,7 @@ class LedgerCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -46,6 +49,7 @@ class LedgerCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -64,6 +68,10 @@ class LedgerCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -109,6 +117,7 @@ class LedgerCodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: type,
@@ -118,63 +127,73 @@ class LedgerCodeBlock extends StatelessWidget {
           change == RawLineChange.added ? t.successSubtle : t.dangerSubtle,
       signColor: (change) =>
           change == RawLineChange.added ? t.success : t.danger,
-      builder: (context, details, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: own.backgroundColor ?? t.surface,
-          border: Border.all(color: own.sideColor ?? t.border),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (label != null || copyable)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: t.headRule)),
+      builder: (context, details, child) => LedgerFocusRing(
+        borderRadius: BorderRadius.zero,
+        color: t.textPrimary,
+        shown: details.isFocused,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: own.backgroundColor ?? t.surface,
+            border: Border.all(color: own.sideColor ?? t.border),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (label != null || copyable)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(bottom: BorderSide(color: t.headRule)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: LedgerSpacing.s16,
+                      end: LedgerSpacing.s4,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label ?? '',
+                            style: t.meta.colored(t.textSecondary),
+                          ),
+                        ),
+                        if (copyable)
+                          LedgerIconButton(
+                            LedgerSwap<bool>(
+                              value: details.copied,
+                              builder: (context, copied) => Icon(
+                                copied ? LucideIcons.check : LucideIcons.copy,
+                              ),
+                            ),
+                            semanticLabel: details.copied
+                                ? copiedWord
+                                : copyWord,
+                            onPressed: details.copy,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              CustomPaint(
+                painter: _RuledPaper(
+                  line:
+                      MediaQuery.textScalerOf(context)
+                          .scale(type.fontSize ?? 13) *
+                      (type.height ?? 1),
+                  rule: t.hairline,
+                  margin: t.danger,
+                  rtl: textDirection == TextDirection.rtl,
                 ),
                 child: Padding(
                   padding: const EdgeInsetsDirectional.only(
-                    start: LedgerSpacing.s16,
-                    end: LedgerSpacing.s4,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          label ?? '',
-                          style: t.meta.colored(t.textSecondary),
-                        ),
-                      ),
-                      if (copyable)
-                        LedgerIconButton(
-                          LedgerSwap<bool>(
-                            value: details.copied,
-                            builder: (context, copied) => Icon(
-                              copied ? LucideIcons.check : LucideIcons.copy,
-                            ),
-                          ),
-                          semanticLabel: details.copied ? copiedWord : copyWord,
-                          onPressed: details.copy,
-                        ),
-                    ],
-                  ),
+                    start: _RuledPaper.marginEnd,
+                  ).resolve(textDirection ?? TextDirection.ltr),
+                  child: child,
                 ),
               ),
-            CustomPaint(
-              painter: _RuledPaper(
-                line:
-                    MediaQuery.textScalerOf(context)
-                        .scale(type.fontSize ?? 13) *
-                    (type.height ?? 1),
-                rule: t.hairline,
-                margin: t.danger,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.only(left: _RuledPaper.marginEnd),
-                child: child,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -188,6 +207,13 @@ class LedgerCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
       ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))
@@ -198,18 +224,20 @@ class LedgerCodeBlock extends StatelessWidget {
   }
 }
 
-// Feint lines under each line of code and the page's double margin line down
-// the left, where code starts in any language.
+// Feint lines under each line of code and the page's double margin line where
+// the lines start: the left for code, in any language.
 class _RuledPaper extends CustomPainter {
   const _RuledPaper({
     required this.line,
     required this.rule,
     required this.margin,
+    required this.rtl,
   });
 
   final double line;
   final Color rule;
   final Color margin;
+  final bool rtl;
 
   /// How far in the margin's second line ends.
   static const double marginEnd = 16;
@@ -222,11 +250,15 @@ class _RuledPaper extends CustomPainter {
     }
     final red = Paint()..color = margin.withValues(alpha: margin.a * .45);
     for (final x in const [marginEnd - 4, marginEnd - 1]) {
-      canvas.drawRect(Rect.fromLTWH(x, 0, 1, size.height), red);
+      final left = rtl ? size.width - x - 1 : x;
+      canvas.drawRect(Rect.fromLTWH(left, 0, 1, size.height), red);
     }
   }
 
   @override
   bool shouldRepaint(_RuledPaper old) =>
-      old.line != line || old.rule != rule || old.margin != margin;
+      old.line != line ||
+      old.rule != rule ||
+      old.margin != margin ||
+      old.rtl != rtl;
 }

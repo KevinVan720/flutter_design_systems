@@ -58,6 +58,34 @@ void main() {
     }
   });
 
+  testWidgets('a line in taller letters is as high as the others', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        SizedBox(
+          width: 200,
+          child: RawCodeBlock(
+            lines: const [
+              RawCodeLine('a'),
+              RawCodeLine(
+                'b',
+                span: TextSpan(text: 'b', style: TextStyle(height: 1.4)),
+              ),
+              RawCodeLine('c'),
+            ],
+            textStyle: const TextStyle(fontSize: 10),
+            builder: (context, d, child) => child,
+          ),
+        ),
+      ),
+    );
+    double top(String line) =>
+        tester.getTopLeft(find.text(line, findRichText: true)).dy;
+    expect(top('b') - top('a'), 10);
+    expect(top('c') - top('b'), 10);
+  });
+
   testWidgets('a changed line is said, its number is not', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(block());

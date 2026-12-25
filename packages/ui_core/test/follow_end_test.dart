@@ -349,4 +349,50 @@ void main() {
       expect(told, [false, true]);
     });
   });
+
+  testWidgets("the way back's place follows the reader's direction", (
+    tester,
+  ) async {
+    final places = <Alignment>[];
+    Widget aligned(AlignmentGeometry? alignment, TextDirection direction) {
+      Widget build(
+        BuildContext context,
+        RawFollowEndDetails details,
+        Widget child,
+      ) {
+        places.add(details.alignment);
+        return child;
+      }
+
+      final list = ListView(controller: scroll);
+      return _host(
+        direction: direction,
+        SizedBox.square(
+          dimension: 200,
+          child: alignment == null
+              ? RawFollowEnd(controller: scroll, builder: build, child: list)
+              : RawFollowEnd(
+                  controller: scroll,
+                  alignment: alignment,
+                  builder: build,
+                  child: list,
+                ),
+        ),
+      );
+    }
+
+    for (final (alignment, direction, place) in [
+      (null, TextDirection.rtl, Alignment.bottomCenter),
+      (
+        AlignmentDirectional.bottomEnd,
+        TextDirection.ltr,
+        Alignment.bottomRight,
+      ),
+      (AlignmentDirectional.bottomEnd, TextDirection.rtl, Alignment.bottomLeft),
+      (Alignment.bottomRight, TextDirection.rtl, Alignment.bottomRight),
+    ]) {
+      await tester.pumpWidget(aligned(alignment, direction));
+      expect(places.last, place);
+    }
+  });
 }

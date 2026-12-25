@@ -54,6 +54,22 @@ void main() {
     loadFonts: ledgerLoadFonts,
   );
 
+  testWidgets('a counter is as wide at 111 as at 888', (tester) async {
+    // The engraved serif's own 1 is half as wide as its 8.
+    final widths = <double>{};
+    for (final value in [111, 888]) {
+      await tester.pumpWidget(
+        LedgerApp(
+          currency: 'EUR',
+          home: Center(child: LedgerCounter(value)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      widths.add(tester.getSize(find.byType(LedgerCounter)).width);
+    }
+    expect(widths, hasLength(1));
+  });
+
   testWidgets("the theme's slots reach the small parts", (tester) async {
     const pace = RawMotion.spring(dampingRatio: 1, stiffness: 77);
     const mine = RawMotion.spring(dampingRatio: 1, stiffness: 88);

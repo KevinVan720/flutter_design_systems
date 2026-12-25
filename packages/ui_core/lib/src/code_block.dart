@@ -356,6 +356,9 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
   Widget build(BuildContext context) {
     final code = DefaultTextStyle.of(context).style.merge(widget.textStyle);
     final quiet = code.merge(widget.numberStyle);
+    // Every line as high as the first, whichever typeface its script falls back
+    // to.
+    final strut = StrutStyle.fromTextStyle(code, forceStrutHeight: true);
     final words = RawWidgetsLocalizations.of(context);
     final numbers = widget.lineNumbers ? _numbers : null;
     final signed = widget.lines.any((line) => line.change != null);
@@ -372,6 +375,7 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
       final text = Text.rich(
         line.span ?? TextSpan(text: line.text),
         style: code,
+        strutStyle: strut,
         softWrap: widget.wrap,
       );
       final row = Padding(

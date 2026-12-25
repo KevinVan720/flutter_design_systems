@@ -76,25 +76,138 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets('a piece knows its turn among those that change', (tester) async {
-    final seen = <(int, int, int)>{};
-    Widget counter(String text, num value) => _host(
+  group('one piece after the other', () {
+    // Each piece's way in or out, by its place and what is written there.
+    final ways = <(int, String), Animation<double>>{};
+    double there(int place, String letter) => ways[(place, letter)]!.value;
+    Widget counter(
+      num value, {
+      Duration stagger = const Duration(milliseconds: 80),
+      Duration time = const Duration(milliseconds: 100),
+      bool still = false,
+    }) => _host(
+      still: still,
       RawCounter(
         value: value,
-        format: (_) => text,
+        stagger: stagger,
+        motion: RawMotion.timed(duration: time, curve: Curves.linear),
+        widthMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 700),
         transitionBuilder: (context, details, isUp, child) {
-          seen.add((details.place, details.order, details.changes));
+          ways[(details.place, details.letter)] = details.presence;
           return FadeTransition(opacity: details.presence, child: child);
         },
       ),
     );
-    await tester.pumpWidget(counter('8 h 45 m', 525));
-    await tester.pumpWidget(counter('12 h 49 m', 769));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 30));
-    // The 1 comes, the 8 and the 5 change; the units stand.
-    expect(seen, {(8, 0, 3), (7, 1, 3), (2, 2, 3)});
-    await tester.pumpAndSettle();
+    Future<void> after(WidgetTester tester, int milliseconds) =>
+        tester.pump(Duration(milliseconds: milliseconds));
+    setUp(ways.clear);
+
+    testWidgets('each starts its wait after the first and takes its own time', (
+      tester,
+    ) async {
+      await tester.pumpWidget(counter(1528));
+      await tester.pumpWidget(counter(2539));
+      expect(ways.keys.map((way) => way.$1).toSet(), {3, 1, 0});
+      await after(tester, 50);
+      expect(there(3, '2'), moreOrLessEquals(.5));
+      expect(there(3, '1'), moreOrLessEquals(.5));
+      expect(there(1, '3'), 0);
+      expect(there(1, '2'), 1);
+      // Its wait is over with the frame at 80.
+      await after(tester, 30);
+      await after(tester, 50);
+      expect(there(3, '2'), 1);
+      expect(there(1, '3'), moreOrLessEquals(.5));
+      expect(there(1, '2'), moreOrLessEquals(.5));
+      expect(there(0, '9'), 0);
+      expect(there(0, '8'), 1);
+      await after(tester, 30);
+      await after(tester, 50);
+      expect(there(0, '9'), moreOrLessEquals(.5));
+      await after(tester, 60);
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text('9'), findsOne);
+      expect(find.text('8'), findsNothing);
+    });
+
+    testWidgets('the width and what is read do not wait', (tester) async {
+      final handle = tester.ensureSemantics();
+      final widths = <Duration, List<double>>{};
+      for (final stagger in [Duration.zero, const Duration(seconds: 1)]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(counter(99, stagger: stagger));
+        await tester.pumpWidget(counter(1234, stagger: stagger));
+        expect(find.bySemanticsLabel('1234'), findsOne);
+        for (var i = 0; i < 20; i++) {
+          await after(tester, 16);
+          (widths[stagger] ??= []).add(
+            tester.getSize(find.byType(RawCounter)).width,
+          );
+        }
+      }
+      expect(widths[const Duration(seconds: 1)], widths[Duration.zero]);
+      expect(widths[Duration.zero]!.first, lessThan(40));
+      await tester.pumpAndSettle();
+      handle.dispose();
+    });
+
+    testWidgets('a piece on its way turns at once, one that waits keeps its '
+        'time', (tester) async {
+      await tester.pumpWidget(counter(18));
+      await tester.pumpWidget(counter(27));
+      await after(tester, 80);
+      await after(tester, 50);
+      expect(there(0, '7'), moreOrLessEquals(.5));
+      await tester.pumpWidget(counter(36));
+      expect(there(0, '7'), moreOrLessEquals(.5));
+      await after(tester, 10);
+      expect(there(0, '7'), moreOrLessEquals(.4));
+      expect(there(0, '6'), moreOrLessEquals(.1));
+      await tester.pumpAndSettle();
+
+      ways.clear();
+      await tester.pumpWidget(counter(47));
+      await after(tester, 50);
+      await tester.pumpWidget(counter(58));
+      await after(tester, 30);
+      await after(tester, 50);
+      expect(there(0, '8'), moreOrLessEquals(.5));
+      expect(there(0, '6'), moreOrLessEquals(.5));
+      expect(there(0, '7'), 0);
+      await tester.pumpAndSettle();
+      expect(find.text('7'), findsNothing);
+      expect(find.text('6'), findsNothing);
+    });
+
+    testWidgets('fast values do not queue up', (tester) async {
+      const slow = Duration(milliseconds: 600);
+      var value = 111;
+      await tester.pumpWidget(counter(value, time: slow));
+      for (var i = 0; i < 30; i++) {
+        await tester.pumpWidget(counter(value += 111, time: slow));
+        await after(tester, 50);
+      }
+      // The last change is through in the time of one.
+      await after(tester, 600 + 3 * 80);
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.byType(Text), findsNWidgets('$value'.length));
+    });
+
+    testWidgets('nothing waits under Reduce Motion', (tester) async {
+      await tester.pumpWidget(
+        counter(18, stagger: const Duration(seconds: 1), still: true),
+      );
+      await tester.pumpWidget(
+        counter(27, stagger: const Duration(seconds: 1), still: true),
+      );
+      await after(tester, 160);
+      await tester.pump();
+      expect(tester.hasRunningAnimations, isFalse);
+      expect(find.text('7'), findsOne);
+      expect(find.text('8'), findsNothing);
+    });
   });
 
   testWidgets('the letters of a word are one piece', (tester) async {
