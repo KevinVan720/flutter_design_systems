@@ -1769,6 +1769,7 @@ class PolariscopeHeatmap extends StatelessWidget {
     });
     final start = widest(rowLabels) + 12;
     final top = (labels.fontSize ?? 12) * 1.4 + 8;
+    final columnRoom = widest(columnLabels) + 8;
     final rows = values.length;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1812,6 +1813,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                       labels: labels,
                       rowLabels: rowLabels,
                       columnLabels: columnLabels,
+                      columnRoom: columnRoom,
                       focusInk: c.ink,
                     ),
                   ),
@@ -1866,6 +1868,7 @@ class _Cells extends CustomPainter {
     required this.labels,
     required this.rowLabels,
     required this.columnLabels,
+    required this.columnRoom,
     required this.focusInk,
     required this.ground,
   });
@@ -1876,6 +1879,10 @@ class _Cells extends CustomPainter {
   final TextStyle labels;
   final List<String> rowLabels;
   final List<String> columnLabels;
+
+  /// The width a column's name needs, the space to the next one included.
+  /// Columns narrower than that name every second one, or every third.
+  final double columnRoom;
   final Color focusInk;
 
   /// The plate's face: while the chart has the keys' focus the cells are
@@ -1935,7 +1942,7 @@ class _Cells extends CustomPainter {
     final columns = d.columns;
     if (columns > 0) {
       final w = d.cellRect(const RawHeatmapCell(0, 0)).width;
-      final every = math.max(1, (labels.fontSize ?? 12) * 3 ~/ w);
+      final every = math.max(1, (columnRoom / w).ceil());
       for (var column = 0; column < columns; column += every) {
         if (column >= columnLabels.length) break;
         final r = d.cellRect(RawHeatmapCell(0, column));
@@ -1974,6 +1981,7 @@ class _Cells extends CustomPainter {
       old.ink != ink ||
       old.empty != empty ||
       old.labels != labels ||
+      old.columnRoom != columnRoom ||
       old.focusInk != focusInk ||
       old.ground != ground;
 }

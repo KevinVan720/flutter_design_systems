@@ -9,6 +9,8 @@
 - `PolariscopeThemeData.density`: lower and narrower controls, `PolariscopeDensity.standard` by default.
 - `PolariscopeThemeData.motion`: how long a press takes to rise and to ease back.
 - The example's presets (`example/lib/presets/polariscope_presets.dart`), as code to copy: Vivid, Quiet, Plain and Amber.
+- `PolariscopeHeatmap` names every second or third column where all the names have no room. On a phone the hours ran into
+  each other.
 
 ## 5.1.1
 
