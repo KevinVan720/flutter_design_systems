@@ -828,6 +828,14 @@ class BrutalThemeData with Diagnosticable {
     this.badgeStyle,
     this.mediaStyle,
     this.skeletonStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
     this.meterStyle,
     this.textFieldStyle,
     this.fieldLabelStyle,
@@ -1227,6 +1235,30 @@ class BrutalThemeData with Diagnosticable {
   /// The style app-wide of [BrutalSkeleton], under each one's own `style:`.
   final BrutalStyle? skeletonStyle;
 
+  /// The style app-wide of [BrutalAnimatedRows], under each one's own `style:`.
+  final BrutalStyle? animatedRowsStyle;
+
+  /// The style app-wide of [BrutalArrivingText], under each one's own `style:`.
+  final BrutalStyle? arrivingTextStyle;
+
+  /// The style app-wide of [BrutalCodeBlock], under each one's own `style:`.
+  final BrutalStyle? codeBlockStyle;
+
+  /// The style app-wide of [BrutalCounter], under each one's own `style:`.
+  final BrutalStyle? counterStyle;
+
+  /// The style app-wide of [BrutalFollowEnd], under each one's own `style:`.
+  final BrutalStyle? followEndStyle;
+
+  /// The style app-wide of [BrutalSoundBars], under each one's own `style:`.
+  final BrutalStyle? soundBarsStyle;
+
+  /// The style app-wide of [BrutalSwap], under each one's own `style:`.
+  final BrutalStyle? swapStyle;
+
+  /// The style app-wide of [BrutalWorkMark], under each one's own `style:`.
+  final BrutalStyle? workMarkStyle;
+
   /// The style app-wide of [BrutalMeter], under each one's own `style:`.
   final BrutalStyle? meterStyle;
 
@@ -1453,6 +1485,14 @@ class BrutalThemeData with Diagnosticable {
     BrutalStyle? badgeStyle,
     BrutalStyle? mediaStyle,
     BrutalStyle? skeletonStyle,
+    BrutalStyle? animatedRowsStyle,
+    BrutalStyle? arrivingTextStyle,
+    BrutalStyle? codeBlockStyle,
+    BrutalStyle? counterStyle,
+    BrutalStyle? followEndStyle,
+    BrutalStyle? soundBarsStyle,
+    BrutalStyle? swapStyle,
+    BrutalStyle? workMarkStyle,
     BrutalStyle? meterStyle,
     BrutalStyle? textFieldStyle,
     BrutalStyle? fieldLabelStyle,
@@ -1553,6 +1593,14 @@ class BrutalThemeData with Diagnosticable {
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     meterStyle: meterStyle ?? this.meterStyle,
     textFieldStyle: textFieldStyle ?? this.textFieldStyle,
     fieldLabelStyle: fieldLabelStyle ?? this.fieldLabelStyle,
@@ -1696,6 +1744,22 @@ class BrutalThemeData with Diagnosticable {
       badgeStyle: RawStyle.lerp(a.badgeStyle, b.badgeStyle, t),
       mediaStyle: RawStyle.lerp(a.mediaStyle, b.mediaStyle, t),
       skeletonStyle: RawStyle.lerp(a.skeletonStyle, b.skeletonStyle, t),
+      animatedRowsStyle: RawStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      arrivingTextStyle: RawStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      codeBlockStyle: RawStyle.lerp(a.codeBlockStyle, b.codeBlockStyle, t),
+      counterStyle: RawStyle.lerp(a.counterStyle, b.counterStyle, t),
+      followEndStyle: RawStyle.lerp(a.followEndStyle, b.followEndStyle, t),
+      soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
+      swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
+      workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
       meterStyle: RawStyle.lerp(a.meterStyle, b.meterStyle, t),
       textFieldStyle: RawStyle.lerp(a.textFieldStyle, b.textFieldStyle, t),
       fieldLabelStyle: RawStyle.lerp(a.fieldLabelStyle, b.fieldLabelStyle, t),
@@ -1827,6 +1891,14 @@ class BrutalThemeData with Diagnosticable {
     ('badgeStyle', badgeStyle),
     ('mediaStyle', mediaStyle),
     ('skeletonStyle', skeletonStyle),
+    ('animatedRowsStyle', animatedRowsStyle),
+    ('arrivingTextStyle', arrivingTextStyle),
+    ('codeBlockStyle', codeBlockStyle),
+    ('counterStyle', counterStyle),
+    ('followEndStyle', followEndStyle),
+    ('soundBarsStyle', soundBarsStyle),
+    ('swapStyle', swapStyle),
+    ('workMarkStyle', workMarkStyle),
     ('meterStyle', meterStyle),
     ('textFieldStyle', textFieldStyle),
     ('fieldLabelStyle', fieldLabelStyle),
