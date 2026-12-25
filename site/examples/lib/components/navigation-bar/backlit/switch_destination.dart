@@ -18,7 +18,7 @@ class _SwitchDestinationState extends State<SwitchDestination> {
     mainAxisSize: MainAxisSize.min,
     children: [
       Text(selected == 0 ? 'Home page' : 'Search page'),
-      const SizedBox(height: 12),
+      const SizedBox(height: 48),
       BacklitNavigationBar(
         destinations: destinations,
         selectedIndex: selected,

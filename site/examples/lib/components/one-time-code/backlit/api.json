@@ -12,6 +12,6 @@
     "obscureText": "Whether the characters are hidden.",
     "enabled": "Whether it takes a code.",
     "autofocus": "Whether it takes focus when it appears.",
-    "semanticLabel": "What a screen reader calls it; `label` when null."
+    "semanticLabel": "What a screen reader calls it; `labelText` when null."
   }
 }

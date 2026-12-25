@@ -15,7 +15,9 @@
     "hintText": "Shown while it is empty.",
     "helperText": "Help under it.",
     "errorText": "An error under the field, and a red line round it.",
-    "semanticLabel": "What a screen reader calls it; `label` when null.",
-    "semanticFormatterCallback": "How a screen reader says a figure."
+    "semanticLabel": "What a screen reader calls it; `labelText` when null.",
+    "semanticFormatterCallback": "How a screen reader says a figure.",
+    "required": "Whether it has to be filled in.",
+    "suffixText": "The unit after the number."
   }
 }

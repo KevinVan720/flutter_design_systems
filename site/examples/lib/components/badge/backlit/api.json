@@ -5,6 +5,6 @@
     "child": "What the badge sits on, at its top end corner.",
     "tone": "What it tells: neutral by default, or success, warning or danger, in its words.",
     "semanticLabel": "What the badge says to a screen reader.",
-    "active": "Whether it speaks of something that goes on: it is full of light."
+    "active": "Whether it speaks of something that goes on: it glows."
   }
 }

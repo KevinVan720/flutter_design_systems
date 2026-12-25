@@ -21,7 +21,7 @@ class _TrackUploadsState extends State<TrackUploads> {
             semanticLabel: 'Uploading files',
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
         Text('Uploaded $completed of 4 files'),
         const SizedBox(height: 12),
         BacklitButton(

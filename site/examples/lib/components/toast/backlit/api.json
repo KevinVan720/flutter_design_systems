@@ -7,6 +7,7 @@
     "actionLabel": "The words on the toast's one button.",
     "onAction": "Called when that button is pressed.",
     "duration": "How long it shows.",
-    "persist": "Whether it stays until it is closed."
+    "persist": "Whether it stays until it is closed.",
+    "semanticLabel": "What a screen reader hears in place of the words."
   }
 }

@@ -31,21 +31,26 @@ class _TakeTourState extends State<TakeTour> {
     ],
     step: _step,
     onStepChanged: (step) => setState(() => _step = step),
-    child: Wrap(
-      spacing: 12,
-      runSpacing: 12,
-      crossAxisAlignment: WrapCrossAlignment.center,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        BacklitButton(
-          key: _search,
-          onPressed: () {},
-          child: const Text('Search'),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            BacklitButton(
+              key: _search,
+              onPressed: () {},
+              child: const Text('Search'),
+            ),
+            BacklitButton(
+              key: _add,
+              onPressed: () {},
+              child: const Text('New task'),
+            ),
+          ],
         ),
-        BacklitButton(
-          key: _add,
-          onPressed: () {},
-          child: const Text('New task'),
-        ),
+        const SizedBox(height: 44),
         BacklitButton.primary(
           onPressed: () => setState(() => _step = 0),
           child: const Text('Take the tour'),

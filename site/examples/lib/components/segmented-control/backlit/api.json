@@ -7,5 +7,5 @@
     "semanticLabel": "Names the group for a screen reader.",
     "segments": "The choices: each a `BacklitSegment` with a value and a label."
   },
-  "keyboardNote": "The chosen segment is lit, and glides to the next choice."
+  "keyboardNote": "The chosen segment glows, and the light glides to the next choice."
 }

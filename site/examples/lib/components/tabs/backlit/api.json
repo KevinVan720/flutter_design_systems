@@ -4,6 +4,7 @@
     "tabs": "The sections, each a `BacklitTab` with a label.",
     "selectedIndex": "The section shown.",
     "onChanged": "Receives the chosen section's index.",
-    "semanticLabel": "Names the tab list for a screen reader."
+    "semanticLabel": "Names the tab list for a screen reader.",
+    "expand": "Whether the tabs share the whole width."
   }
 }

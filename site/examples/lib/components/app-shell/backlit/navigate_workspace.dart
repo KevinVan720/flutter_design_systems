@@ -14,7 +14,10 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
     header: const Text('Workspace'),
     destinations: const [
       BacklitDestination(icon: BacklitIcon(BacklitIcons.home), label: 'Home'),
-      BacklitDestination(icon: BacklitIcon(BacklitIcons.search), label: 'Search'),
+      BacklitDestination(
+        icon: BacklitIcon(BacklitIcons.search),
+        label: 'Search',
+      ),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),

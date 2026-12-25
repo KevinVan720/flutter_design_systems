@@ -20,7 +20,7 @@ class _CheckCapacityState extends State<CheckCapacity> {
           semanticLabel: 'Room capacity',
           semanticValue: '$people of 8 places',
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 24),
         Text('Using $people of 8 places'),
         const SizedBox(height: 12),
         BacklitButton(

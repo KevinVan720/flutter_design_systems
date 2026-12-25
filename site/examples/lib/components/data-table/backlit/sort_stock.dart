@@ -41,7 +41,7 @@ class _SortStockState extends State<SortStock> {
             cellBuilder: (context, item, column) =>
                 Text(column.id == 'item' ? item.$1 : '${item.$2}'),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 28),
           ListenableBuilder(
             listenable: stock,
             builder: (context, _) => BacklitPagination(

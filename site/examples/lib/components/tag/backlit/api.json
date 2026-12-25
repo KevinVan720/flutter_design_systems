@@ -4,6 +4,6 @@
     "label": "The tag's words.",
     "tone": "What it tells: neutral by default, or success, warning or danger, in its words.",
     "icon": "An icon before the words.",
-    "active": "Whether what it speaks of is going on: it has a lamp behind it."
+    "active": "Whether what it speaks of is going on: it glows."
   }
 }

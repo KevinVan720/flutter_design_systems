@@ -12,6 +12,7 @@
     "currentDate": "Today; the clock's day when null.",
     "selectableDayPredicate": "Whether a day can be chosen.",
     "alwaysUse24HourFormat": "Whether it keeps a 24-hour clock; the system's choice when null.",
-    "focusNode": "Its focus."
+    "focusNode": "Its focus.",
+    "required": "Whether it has to be filled in."
   }
 }

@@ -21,7 +21,7 @@ class _DraftSectionsState extends State<DraftSections> {
         selectedIndex: selected,
         onChanged: (index) => setState(() => selected = index),
       ),
-      const SizedBox(height: 16),
+      const SizedBox(height: 40),
       Text(selected == 0 ? 'Private draft' : 'Created today'),
     ],
   );

@@ -6,7 +6,8 @@
     "icon": "An icon before the label: usually a `BacklitIcon`.",
     "onLongPress": "Called when it is held.",
     "isDestructiveAction": "Whether the action destroys something: red words.",
-    "loading": "Whether work goes on: the light runs round its edge, and it takes no press."
+    "loading": "Whether work goes on: a light runs round its edge, and it takes no press.",
+    "semanticLabel": "What a screen reader hears in place of the label."
   },
-  "keyboardNote": "`BacklitButton.primary` has a lamp behind it; `BacklitButton.text` shows no panel at rest."
+  "keyboardNote": "`BacklitButton.primary` glows and is the main action of a page; `BacklitButton.text` shows no panel at rest."
 }

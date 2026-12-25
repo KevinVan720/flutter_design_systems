@@ -14,6 +14,7 @@
     "hintText": "Shown while the entry is empty.",
     "helperText": "Help under it.",
     "errorText": "An error under it.",
-    "enabled": "Whether it takes tags."
+    "enabled": "Whether it takes tags.",
+    "required": "Whether it has to be filled in."
   }
 }

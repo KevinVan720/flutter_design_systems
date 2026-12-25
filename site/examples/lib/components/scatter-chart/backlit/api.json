@@ -6,7 +6,9 @@
     "formatX": "How an x value is written.",
     "valueFormat": "How a value is written on the axis and in the readout.",
     "height": "The chart's height.",
-    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
+    "highlighted": "The point that glows while none is picked.",
+    "emptyLabel": "What stands in the chart while there is no data."
   },
-  "keyboardNote": "The nearest point is picked, with a lamp behind it. Groups differ by the shape of their marks."
+  "keyboardNote": "The nearest point is picked and glows. Groups differ by the shape of their marks."
 }

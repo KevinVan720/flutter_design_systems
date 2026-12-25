@@ -12,8 +12,8 @@ class _SaveDraftState extends State<SaveDraft> {
   @override
   Widget build(BuildContext context) => Wrap(
     alignment: WrapAlignment.center,
-    spacing: 12,
-    runSpacing: 12,
+    spacing: 24,
+    runSpacing: 24,
     children: [
       BacklitButton.primary(
         onPressed: saved ? null : () => setState(() => saved = true),
