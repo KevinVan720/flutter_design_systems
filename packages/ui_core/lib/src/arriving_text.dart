@@ -11,6 +11,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'motion.dart';
+import 'tap_target.dart';
 
 /// Words of a [RawArrivingText] on their way in, as a design system draws
 /// them.
@@ -75,6 +76,13 @@ abstract class RawArrivalPainter {
 /// One paragraph is one [RawArrivingText]: only the last one is laid out
 /// again as words come in, so a long text costs what its last paragraph
 /// does. Put the paragraphs in a `ListView`.
+///
+/// ## Widgets in the text
+///
+/// A widget in the text (a source's number, a name) stands within its line.
+/// Under a finger it answers from as far round it as a touch target reaches
+/// ([RawTapTargets]), the nearest one where two are close; the line is not
+/// moved for it.
 ///
 /// ## Screen reader
 ///
@@ -398,6 +406,11 @@ class _ArrivingRichText extends RichText {
   final RawArrivalPainter painter;
   final bool open;
 
+  static Size _reachOf(BuildContext context) {
+    final targets = RawTapTargets.of(context);
+    return targets.inputOn() == RawInput.touch ? targets.touch : Size.zero;
+  }
+
   @override
   RenderParagraph createRenderObject(BuildContext context) => _RenderArriving(
     text,
@@ -411,6 +424,7 @@ class _ArrivingRichText extends RichText {
     arrivals: arrivals,
     painter: painter,
     open: open,
+    reach: _reachOf(context),
   );
 
   @override
@@ -418,7 +432,8 @@ class _ArrivingRichText extends RichText {
     super.updateRenderObject(context, renderObject);
     (renderObject as _RenderArriving)
       ..painter = painter
-      ..open = open;
+      ..open = open
+      ..reach = _reachOf(context);
   }
 }
 
@@ -435,9 +450,13 @@ class _RenderArriving extends RenderParagraph {
     required this.arrivals,
     required this._painter,
     required this._open,
+    required this.reach,
   });
 
   final _Arrivals arrivals;
+
+  // How large a widget in the text is to a finger; read as one lands.
+  Size reach;
 
   RawArrivalPainter _painter;
   set painter(RawArrivalPainter value) {
@@ -466,6 +485,36 @@ class _RenderArriving extends RenderParagraph {
   void dispose() {
     _noLayer.layer = null;
     super.dispose();
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    if (reach.isEmpty) return super.hitTestChildren(result, position: position);
+    RenderBox? near;
+    var distance = double.infinity;
+    for (var c = firstChild; c != null; c = childAfter(c)) {
+      final place = (c.parentData! as TextParentData).offset;
+      if (place == null) continue;
+      final own = place & c.size;
+      if (own.contains(position)) {
+        return super.hitTestChildren(result, position: position);
+      }
+      final off = position - own.center;
+      if (off.dx.abs() * 2 < math.max(own.width, reach.width) &&
+          off.dy.abs() * 2 < math.max(own.height, reach.height) &&
+          off.distance < distance) {
+        near = c;
+        distance = off.distance;
+      }
+    }
+    if (near == null) return super.hitTestChildren(result, position: position);
+    final child = near;
+    return result.addWithPaintOffset(
+      offset: (child.parentData! as TextParentData).offset,
+      position: position,
+      hitTest: (result, _) =>
+          child.hitTest(result, position: child.size.center(Offset.zero)),
+    );
   }
 
   String get _plain => text.toPlainText(includeSemanticsLabels: false);
@@ -550,7 +599,11 @@ class _RenderArriving extends RenderParagraph {
   void _paintEnd(Canvas canvas, Offset offset, int at) {
     if (!_open) return;
     final last = at == 0 ? null : _boxesOf(at - 1, at).lastOrNull;
-    final box = last?.toRect() ?? Offset.zero & Size(0, size.height);
+    // Before the first word: where it will begin, one line tall.
+    final box =
+        last?.toRect() ??
+        Offset(textDirection == TextDirection.rtl ? size.width : 0, 0) &
+            Size(0, getFullHeightForCaret(const TextPosition(offset: 0)));
     final x = (last?.direction ?? textDirection) == TextDirection.ltr
         ? box.right
         : box.left;

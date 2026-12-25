@@ -164,4 +164,45 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('^one two')), findsOne);
     handle.dispose();
   });
+
+  testWidgets('a finger near a widget in the text reaches it, a mouse does '
+      'not', (tester) async {
+    final pressed = <int>[];
+    Widget mark(int n) => GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => pressed.add(n),
+      child: const SizedBox(width: 6, height: 10),
+    );
+    Widget page(RawInput input) => RawTapTargetScope(
+      targets: RawTapTargets.fallback.copyWith(input: input),
+      child: text(
+        '',
+        done: true,
+        span: TextSpan(
+          children: [
+            const TextSpan(text: 'aaa'),
+            WidgetSpan(child: mark(1)),
+            const TextSpan(text: 'b'),
+            WidgetSpan(child: mark(2)),
+            const TextSpan(text: ' cc dddddd'),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpWidget(page(RawInput.touch));
+    await tester.pumpAndSettle();
+    final at = tester.getTopLeft(find.byWidgetPredicate((w) => w is RichText));
+    // Letters 10 wide: the marks stand at 30 to 36 and at 46 to 52.
+    await tester.tapAt(at + const Offset(20, 5));
+    expect(pressed, [1]);
+    await tester.tapAt(at + const Offset(44, 5));
+    expect(pressed, [1, 2]);
+    await tester.tapAt(at + const Offset(95, 5));
+    expect(pressed, [1, 2]);
+    await tester.pumpWidget(page(RawInput.pointer));
+    await tester.tapAt(at + const Offset(20, 5));
+    expect(pressed, [1, 2]);
+    await tester.tapAt(at + const Offset(33, 5));
+    expect(pressed, [1, 2, 1]);
+  });
 }
