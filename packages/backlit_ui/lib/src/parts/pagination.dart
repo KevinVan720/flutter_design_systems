@@ -269,16 +269,16 @@ class BacklitPageDots extends StatelessWidget {
         RawWidgetsLocalizations.of(context)
             .carouselSlideLabel(index, pageCount);
     Widget cell(int index, Set<WidgetState> states) => ConstrainedBox(
-      constraints: BoxConstraints(
+      constraints: BoxConstraints(minHeight: reach.height),
+      child: Padding(
         // The room between two dots is part of them, so that a finger finds
-        // them.
-        minWidth: math.max(18, reach.width),
-        minHeight: reach.height,
-      ),
-      child: Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: _dot(context, layers, states, open: index == page),
+        // them, and the same round the long one.
+        padding: EdgeInsets.symmetric(horizontal: (reach.width - 8) / 2),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: _dot(context, layers, states, open: index == page),
+        ),
       ),
     );
     return Semantics(

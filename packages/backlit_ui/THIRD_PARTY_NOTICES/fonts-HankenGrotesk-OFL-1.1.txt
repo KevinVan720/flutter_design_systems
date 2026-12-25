@@ -1,3 +1,9 @@
+Hanken Grotesk
+
+The bundled file is a changed version of the font published at github.com/google/fonts
+(ofl/hankengrotesk/HankenGrotesk[wght].ttf), made on 2026-12-25: it has the narrow no-break space and the thin space
+too. Its licence:
+
 Copyright 2021 The Hanken Grotesk Project Authors (https://github.com/marcologous/hanken-grotesk)
 
 

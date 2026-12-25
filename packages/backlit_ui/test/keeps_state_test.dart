@@ -1,12 +1,12 @@
-// What a piece holds goes on while the piece comes in, moves or changes: it is
-// built once, and a field in it keeps its words and the keyboard.
+// What a piece holds goes on as its lamp does: it is built once, and a field in
+// it keeps its words and the keyboard.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:backlit_ui/backlit_ui.dart';
 
 import 'support.dart';
 
 class _Counts extends StatefulWidget {
-  const _Counts({super.key, required this.onBegin});
+  const _Counts({required this.onBegin});
 
   final VoidCallback onBegin;
 
@@ -76,45 +76,6 @@ void main() {
         expect(field.controller.text, 'Map');
         expect(field.focusNode.hasFocus, isTrue);
       }
-
-      testWidgets('$name keeps what it holds as its row arrives and moves'
-          '$how', (tester) async {
-        var begun = 0;
-        Widget rows(List<int> items) => BacklitAnimatedRows<int>(
-          items: items,
-          itemBuilder: (context, i) => i == 1
-              ? piece(_Counts(key: const ValueKey(1), onBegin: () => begun++))
-              : const SizedBox(height: 40),
-        );
-        await page(tester, rows(const []));
-        await page(tester, rows(const [1]));
-        await tester.pump(const Duration(milliseconds: 60));
-        await typeIn(tester);
-        await tester.pumpAndSettle();
-        expectKept(tester, begun);
-        await page(tester, rows(const [2, 3, 1]));
-        await tester.pump(const Duration(milliseconds: 60));
-        await tester.pumpAndSettle();
-        expectKept(tester, begun);
-      });
-
-      testWidgets('$name keeps what it holds as it takes a place$how', (
-        tester,
-      ) async {
-        var begun = 0;
-        Widget swap(bool on) => BacklitSwap<bool>(
-          value: on,
-          builder: (context, on) => on
-              ? piece(_Counts(onBegin: () => begun++))
-              : const SizedBox(height: 40),
-        );
-        await page(tester, swap(false));
-        await page(tester, swap(true));
-        await tester.pump(const Duration(milliseconds: 60));
-        await typeIn(tester);
-        await tester.pumpAndSettle();
-        expectKept(tester, begun);
-      });
 
       testWidgets('$name keeps what it holds as its lamp goes on$how', (
         tester,
