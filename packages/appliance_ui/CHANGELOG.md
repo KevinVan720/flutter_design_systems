@@ -6,6 +6,8 @@
   of the app's families (`fontFamily: 'Inter'`) was set in `packages/appliance_ui/Inter`, which no one registers, and
   was drawn in another font; its `fontFamilyFallback` was lost the same way. Appliance's text styles now name their
   registered families and carry no `package`, which a style laid over them kept.
+- What stands on a key, a panel or a row keeps its state as it springs back from a press. It began again, more than
+  once: a field on a pressed panel lost its text and its focus.
 
 ## 5.5.1
 
