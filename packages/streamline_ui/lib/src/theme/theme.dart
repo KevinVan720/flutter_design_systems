@@ -29,6 +29,14 @@ class StreamlineTextTheme with Diagnosticable {
 
   /// Streamline's type scale in [colors]' inks.
   factory StreamlineTextTheme.from(StreamlineColors colors) {
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    const names = TextStyle(
+      fontFamily: streamlineFontFamily,
+      package: streamlineFontPackage,
+      fontFamilyFallback: streamlineFontFamilyFallback,
+    );
     TextStyle jost(
       double size,
       FontWeight weight,
@@ -36,9 +44,8 @@ class StreamlineTextTheme with Diagnosticable {
       double? height,
       double? tracking,
     }) => TextStyle(
-      fontFamily: streamlineFontFamily,
-      fontFamilyFallback: streamlineFontFamilyFallback,
-      package: streamlineFontPackage,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       fontWeight: weight,
       height: height,
