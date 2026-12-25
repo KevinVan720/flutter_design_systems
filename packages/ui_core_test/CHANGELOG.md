@@ -7,6 +7,10 @@
   and reads whether the line being typed stands whole over it, whether the field keeps the focus, and whether every
   other control shows whole once it is scrolled to: `in a dialog "Rename": a button "Save" shows 0 of its 40 px over
   the keyboard once it is scrolled to`.
+- `DesignListContentCheck`: whether a dialog, a sheet, a popover or a side sheet can hold a list, wherever an app gives
+  the content. It opens the overlay with a `ListView`, one of a set width, a grouped list, a column with an `Expanded`
+  list, one with a `Flexible` list and a shrink-wrapped list, and reads whether each is laid out without an error,
+  builds no more rows than a screen holds, and scrolls to its last row, with the on-screen keyboard down and up.
 
 ## 2.4.0
 

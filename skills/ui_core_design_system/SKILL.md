@@ -463,6 +463,7 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignContrastCheck` | A measurement, not a gate: each word's, icon's and hint's contrast on what is drawn under it, and each checkbox's, radio's and switch's at rest on the background round it, as advisories; it fails only under the levels an app that must meet them passes (`failUnder: DesignContrastLevels(...)`). `DesignContrastCheck.sweep` reads a screen in the palettes people name most and the design's own, by day and by night |
 | `DesignPageDotsCheck` | A page dot (one not the current page's, most often) under 3:1 against the background it is drawn on; `dots` names the design system's page dots widget |
 | `DesignKeyboardCheck` | With the on-screen keyboard up (`height`), a field of an open dialog, sheet, popover or palette not in view while typed in, or a control that can't be scrolled to |
+| `DesignListContentCheck` | A dialog, sheet, side sheet or popover that can't hold a list given as its content: one that can't be laid out, builds every row at once, or doesn't scroll to its last row |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
 

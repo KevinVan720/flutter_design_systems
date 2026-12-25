@@ -171,6 +171,9 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignKeyboardCheck` raises an on-screen keyboard (`height`) under each text field of an open dialog, sheet, popover
   or command palette, and names a line being typed that isn't whole over it, a field that loses the focus as it comes
   up, and a control that can't be scrolled to.
+- `DesignListContentCheck` puts lists where an app gives the content of a dialog, a sheet or a popover (a `ListView`, a
+  column with an `Expanded` list, the design system's own group of rows), and names one that can't be laid out, that
+  builds every row at once, or whose last row can't be scrolled to, with the on-screen keyboard down and up.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much
