@@ -239,6 +239,25 @@ Widget? auroraFoot(List<Widget> actions, {double gap = 24}) => actions.isEmpty
         ),
       );
 
+/// [layers] of a part as the one style of a part inside it, without the face
+/// and the corner: the nearest value wins, and of the light value by value.
+AuroraStyle auroraInnerStyle(List<AuroraStyle?> layers) {
+  final whole = auroraItemStyle(RawStyle.layered(layers))!;
+  return whole.copyWith(
+    slots: {
+      ...whole.slots,
+      AuroraEffects.slot: WidgetStateProperty.resolveWith((states) {
+        AuroraEffects? light;
+        for (final layer in layers.reversed) {
+          final given = layer?.slots[AuroraEffects.slot]?.resolve(states);
+          if (given is AuroraEffects) light = light?.merge(given) ?? given;
+        }
+        return light;
+      }),
+    },
+  );
+}
+
 /// [style] without its face and its corner, which are the whole part's: for
 /// the rows and items on it.
 AuroraStyle? auroraItemStyle(AuroraStyle? style) => style?.copyWith(

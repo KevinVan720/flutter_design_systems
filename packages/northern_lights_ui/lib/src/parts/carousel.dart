@@ -87,7 +87,8 @@ class AuroraCarousel extends StatelessWidget {
   /// 220 where that has no end.
   final double? height;
 
-  /// Its look over [AuroraThemeData.carouselStyle]: the corner of the slides.
+  /// Its look over [AuroraThemeData.carouselStyle]: the corner of the slides
+  /// and the light of the dots under them.
   final AuroraStyle? style;
 
   @override
@@ -126,7 +127,7 @@ class AuroraCarousel extends StatelessWidget {
               ? viewport
               : ClipRRect(borderRadius: corner(part), child: viewport),
         );
-        final foot = showControls ? _foot(context, controls) : null;
+        final foot = showControls ? _foot(context, layers, controls) : null;
         return LayoutBuilder(
           builder: (context, box) {
             final tall = height ?? (box.hasBoundedHeight ? null : 220.0);
@@ -146,7 +147,11 @@ class AuroraCarousel extends StatelessWidget {
     );
   }
 
-  Widget _foot(BuildContext context, RawCarouselDetails controls) {
+  Widget _foot(
+    BuildContext context,
+    List<AuroraStyle?> layers,
+    RawCarouselDetails controls,
+  ) {
     final words = RawWidgetsLocalizations.of(context);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
@@ -163,6 +168,7 @@ class AuroraCarousel extends StatelessWidget {
               pageCount: controls.count,
               page: controls.page,
               onPageChanged: controls.goToPage,
+              style: auroraInnerStyle(layers),
             ),
           ),
         ),

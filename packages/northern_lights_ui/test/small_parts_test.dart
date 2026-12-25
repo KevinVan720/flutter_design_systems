@@ -3,14 +3,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:northern_lights_ui/src/parts/animated_rows.dart';
-import 'package:northern_lights_ui/src/parts/arriving_text.dart';
-import 'package:northern_lights_ui/src/parts/code_block.dart';
-import 'package:northern_lights_ui/src/parts/counter.dart';
-import 'package:northern_lights_ui/src/parts/follow_end.dart';
-import 'package:northern_lights_ui/src/parts/sound_bars.dart';
-import 'package:northern_lights_ui/src/parts/swap.dart';
-import 'package:northern_lights_ui/src/parts/work_mark.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'support.dart';

@@ -62,8 +62,8 @@ class AuroraFollowEnd extends StatelessWidget {
   /// [RawWidgetsLocalizations.newCountLabel].
   final String Function(int count)? newLabel;
 
-  /// How the button looks: every value of [AuroraStyle], and
-  /// [RawStyle.motion] for the way the list goes to its end.
+  /// The button's look over [AuroraThemeData.followEndStyle]: every value of
+  /// [AuroraStyle], and [RawStyle.motion] for the way the list goes to its end.
   final AuroraStyle? style;
 
   @override
@@ -78,6 +78,7 @@ class AuroraFollowEnd extends StatelessWidget {
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
+          AuroraTheme.of(context).followEndStyle?.motion ??
           const RawMotion.timed(
             duration: Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
@@ -101,7 +102,7 @@ class AuroraFollowEnd extends StatelessWidget {
                     AuroraRise(presence: swap.presence, rise: 8, child: child),
                 builder: (context, following) => following
                     ? const SizedBox.shrink()
-                    : _button(details.toEnd, name, count),
+                    : _button(context, details.toEnd, name, count),
               ),
             ),
           ),
@@ -111,8 +112,13 @@ class AuroraFollowEnd extends StatelessWidget {
     );
   }
 
-  Widget _button(VoidCallback toEnd, String name, String? count) {
-    final layers = [style];
+  Widget _button(
+    BuildContext context,
+    VoidCallback toEnd,
+    String name,
+    String? count,
+  ) {
+    final layers = [style, AuroraTheme.of(context).followEndStyle];
     return RawButton(
       onPressed: toEnd,
       semanticLabel: count == null ? name : '$count, $name',

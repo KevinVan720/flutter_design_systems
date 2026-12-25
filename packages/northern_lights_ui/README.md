@@ -83,6 +83,7 @@ guideline put ui_core's `RawTapTargetScope` round the app, and the parts keep to
 | Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
 | Overlays | dialog, sheets, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
 | Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
 | Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
 ## Platforms and requirements

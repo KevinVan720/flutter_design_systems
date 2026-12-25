@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'light/program.dart';
 import 'light/sight.dart';
+import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/effects.dart';
@@ -46,6 +47,7 @@ class AuroraApp extends StatefulWidget {
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
+    this.scrollBehavior = const AuroraScrollBehavior(),
   }) : routerConfig = null;
 
   /// An app whose pages a router chooses.
@@ -65,6 +67,7 @@ class AuroraApp extends StatefulWidget {
     this.shortcuts,
     this.actions,
     this.restorationScopeId,
+    this.scrollBehavior = const AuroraScrollBehavior(),
   }) : navigatorKey = null,
        home = null,
        routes = const {},
@@ -136,6 +139,9 @@ class AuroraApp extends StatefulWidget {
   /// As [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
+  /// How the app's scroll views scroll.
+  final ScrollBehavior scrollBehavior;
+
   @override
   State<AuroraApp> createState() => _AuroraAppState();
 
@@ -158,11 +164,50 @@ class AuroraApp extends StatefulWidget {
 }
 
 class _AuroraAppState extends State<AuroraApp> {
+  final HeroController _heroes = HeroController();
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: _focusInView,
+  );
+
+  // Flutter scrolls only the way the keyboard goes, so Tab would leave the
+  // focus out of sight on what a scrolled page holds above its view.
+  static void _focusInView(
+    FocusNode node, {
+    ScrollPositionAlignmentPolicy? alignmentPolicy,
+    double? alignment,
+    Duration? duration,
+    Curve? curve,
+  }) {
+    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+      node,
+      alignmentPolicy: alignmentPolicy,
+      alignment: alignment,
+      duration: duration,
+      curve: curve,
+    );
+    final other = switch (alignmentPolicy) {
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd =>
+        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart =>
+        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      _ => null,
+    };
+    if (other != null) {
+      Scrollable.ensureVisible(node.context!, alignmentPolicy: other);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     auroraHoldFirstFrame();
     unawaited(warmUpNorthernLights());
+  }
+
+  @override
+  void dispose() {
+    _heroes.dispose();
+    super.dispose();
   }
 
   AuroraThemeData _themeIn(BuildContext context) {
@@ -182,16 +227,24 @@ class _AuroraAppState extends State<AuroraApp> {
       child: ColoredBox(
         color: data.colors.ground,
         child: AuroraToaster(
-          child: builder == null
-              ? child ?? const SizedBox()
-              : Builder(builder: (context) => builder(context, child)),
+          child: FocusTraversalGroup(
+            policy: _order,
+            child: builder == null
+                ? child ?? const SizedBox()
+                : Builder(builder: (context) => builder(context, child)),
+          ),
         ),
       ),
     );
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ScrollConfiguration(
+    behavior: widget.scrollBehavior,
+    child: HeroControllerScope(controller: _heroes, child: _app()),
+  );
+
+  Widget _app() {
     final delegates = [
       ...?widget.localizationsDelegates,
       ...RawWidgetsLocalizations.delegates,

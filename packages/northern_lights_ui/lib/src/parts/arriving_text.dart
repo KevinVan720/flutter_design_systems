@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'lit_ink.dart';
 
@@ -56,20 +57,23 @@ class AuroraArrivingText extends StatelessWidget {
   /// The text's own style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How the words come: [RawStyle.motion], and the light in them
-  /// ([RawStyle.slots]).
+  /// Its look over [AuroraThemeData.arrivingTextStyle]: how the words come
+  /// ([RawStyle.motion]) and the light in them ([RawStyle.slots]).
   final AuroraStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final part = AuroraPart(context, [style], const {});
+    final part = AuroraPart(context, [
+      style,
+      AuroraTheme.of(context).arrivingTextStyle,
+    ], const {});
     return RawArrivingText(
       span,
       done: done,
       isNew: isNew,
       style: textStyle,
       motion:
-          style?.motion ??
+          part.look.motion ??
           const RawMotion.timed(duration: Duration(milliseconds: 620)),
       painter: _Lit(
         part.isPlain ? null : auroraLitInks(part),

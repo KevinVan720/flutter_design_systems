@@ -7,6 +7,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart' show AuroraValueTrack, auroraKnob;
 
+/// Where the two knobs of an [AuroraRangeSlider] stand: its `start` and its
+/// `end`.
+///
+/// {@category Inputs}
+typedef AuroraRangeValues = RawRangeValues;
+
 /// A slider with two knobs, for the part between them.
 ///
 /// ```dart
@@ -40,10 +46,10 @@ class AuroraRangeSlider extends StatelessWidget {
   }) : assert(min < max, 'min is below max');
 
   /// Where the two knobs stand.
-  final RawRangeValues values;
+  final AuroraRangeValues values;
 
   /// Called with both as one moves; null turns the slider off.
-  final ValueChanged<RawRangeValues>? onChanged;
+  final ValueChanged<AuroraRangeValues>? onChanged;
 
   /// The least value.
   final double min;
@@ -67,10 +73,10 @@ class AuroraRangeSlider extends StatelessWidget {
   final String Function(double value)? semanticFormatterCallback;
 
   /// Called as a drag begins.
-  final ValueChanged<RawRangeValues>? onChangeStart;
+  final ValueChanged<AuroraRangeValues>? onChangeStart;
 
   /// Called as a drag ends.
-  final ValueChanged<RawRangeValues>? onChangeEnd;
+  final ValueChanged<AuroraRangeValues>? onChangeEnd;
 
   /// Its look over [AuroraThemeData.sliderStyle]: the light, the bar's and the
   /// knobs' colours.
@@ -133,7 +139,7 @@ class AuroraRangeSlider extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<RawRangeValues>('values', values))
+      ..add(DiagnosticsProperty<AuroraRangeValues>('values', values))
       ..add(DoubleProperty('min', min, defaultValue: 0.0))
       ..add(DoubleProperty('max', max, defaultValue: 1.0))
       ..add(IntProperty('divisions', divisions, defaultValue: null))

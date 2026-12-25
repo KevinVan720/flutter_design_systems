@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
@@ -44,14 +45,18 @@ class AuroraWorkMark extends StatelessWidget {
   /// What a screen reader hears; null: the state in words; empty: nothing.
   final String? semanticLabel;
 
-  /// How it looks: [RawStyle.backgroundColor] the round piece,
+  /// Its look over [AuroraThemeData.workMarkStyle]:
+  /// [RawStyle.backgroundColor] the round piece,
   /// [RawStyle.foregroundColor] the sign on it, and its light
   /// ([RawStyle.slots]).
   final AuroraStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final part = AuroraPart(context, [style], const {});
+    final part = AuroraPart(context, [
+      style,
+      AuroraTheme.of(context).workMarkStyle,
+    ], const {});
     final c = part.colors;
     final side = MediaQuery.textScalerOf(context).scale(size);
     final face = switch (state) {
@@ -79,7 +84,7 @@ class AuroraWorkMark extends StatelessWidget {
     return RawWorkMark(
       state: state,
       semanticLabel: semanticLabel,
-      motion: style?.motion ?? auroraChangeMotion,
+      motion: part.look.motion ?? auroraChangeMotion,
       builder: (context, details) => part.surface(
         state == RawWorkState.needsYou
             ? face.copyWith(fill: part.look.foregroundColor)
