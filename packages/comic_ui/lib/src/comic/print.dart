@@ -733,15 +733,15 @@ class RenderComicLettering extends RenderBox
 
   TextStyle _style(double size, Color? color, Paint? foreground) => TextStyle(
     inherit: false,
-    fontFamily: _script ? _typeface.text.family : _typeface.display.family,
-    package: _script ? _typeface.text.package : _typeface.display.package,
+    fontFamily: _script
+        ? _typeface.text.fontFamily
+        : _typeface.display.fontFamily,
     // A glyph the lettering face lacks (Arabic, Cyrillic, an accent) comes from the text face, then the platform's
     // own fonts, as the theme's lettering does: never a box.
-    fontFamilyFallback:
-        _typeface.display.package == _typeface.text.package &&
-            _typeface.text.family != null
-        ? [_typeface.text.family!]
-        : null,
+    fontFamilyFallback: switch (_typeface.text.fontFamily) {
+      null => null,
+      final text => [text],
+    },
     fontSize: size,
     height: _height(size),
     letterSpacing: _script ? 0 : size * _w.tracking,

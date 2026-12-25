@@ -4,8 +4,8 @@ library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Comic's typefaces, or null when the app does. Every Comic text style passes it as
-/// `TextStyle.package`.
+/// The package that bundles Comic's typefaces, or null when the app does. Every Comic text style names its
+/// family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, null where an app bundles the fonts itself.
 const String? comicFontPackage = 'comic_ui';
 

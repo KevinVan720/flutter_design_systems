@@ -1224,8 +1224,7 @@ class ComicTextField extends StatelessWidget {
     // Comic's own style sets wins. inherit: false keeps an ambient DefaultTextStyle out, as TextField's theme did.
     final fieldStyle = TextStyle(
       inherit: false,
-      fontFamily: t.typeface.text.family,
-      package: t.typeface.text.package,
+      fontFamily: t.typeface.text.fontFamily,
       fontSize: 16,
       fontWeight: FontWeight.w400,
       letterSpacing: .5,

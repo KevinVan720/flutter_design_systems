@@ -1483,15 +1483,15 @@ class ComicTextTheme {
     double tracking = .035,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.display.family,
-    package: typeface.display.package,
+    // Every face goes by its registered name and no style by a `package:`: a style keeps its package under another
+    // (TextStyle.merge), which would put it before an app's own family.
+    fontFamily: typeface.display.fontFamily,
     // A glyph the lettering face lacks (an accent, Cyrillic) comes from the text face, then from the platform's own
     // fonts (on the web, the engine's Noto fallbacks): never a box.
-    fontFamilyFallback:
-        typeface.display.package == typeface.text.package &&
-            typeface.text.family != null
-        ? [typeface.text.family!]
-        : null,
+    fontFamilyFallback: switch (typeface.text.fontFamily) {
+      null => null,
+      final text => [text],
+    },
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,
@@ -1510,8 +1510,7 @@ class ComicTextTheme {
     double tracking = 0,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.text.family,
-    package: typeface.text.package,
+    fontFamily: typeface.text.fontFamily,
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,

@@ -7,8 +7,7 @@ import '../theme.dart';
 /// laid there gave it.
 TextStyle comicSheetTextStyle(ComicThemeData t) => TextStyle(
   inherit: false,
-  fontFamily: t.typeface.text.family,
-  package: t.typeface.text.package,
+  fontFamily: t.typeface.text.fontFamily,
   fontSize: 14,
   fontWeight: FontWeight.w400,
   letterSpacing: 0.25,
