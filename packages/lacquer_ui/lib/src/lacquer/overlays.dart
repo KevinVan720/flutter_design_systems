@@ -922,63 +922,72 @@ class _SidePanel extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 12),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: title == null
-                          ? const SizedBox.shrink()
-                          : Semantics(
-                              header: true,
-                              child: lacquerText(
-                                title!,
-                                style: theme.textTheme.title.copyWith(
-                                  color: c.text,
+          child: RawScrollingBody(
+            minChildHeight: lacquerFieldRoom(context),
+            expand: true,
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: title == null
+                            ? const SizedBox.shrink()
+                            : Semantics(
+                                header: true,
+                                child: lacquerText(
+                                  title!,
+                                  style: theme.textTheme.title.copyWith(
+                                    color: c.text,
+                                  ),
                                 ),
                               ),
-                            ),
-                    ),
-                    LacquerIconButton(
-                      onPressed: details.close,
-                      semanticLabel: words.closeButtonLabel,
-                      icon: lacquerGlyph(context, RawGlyph.close),
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(
-                height: theme.stroke,
-                child: ColoredBox(color: c.line),
-              ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(LacquerSpacing.large),
-                  child: DefaultTextStyle(
-                    style: theme.textTheme.body.copyWith(color: c.text),
-                    child: Builder(builder: builder),
+                      ),
+                      LacquerIconButton(
+                        onPressed: details.close,
+                        semanticLabel: words.closeButtonLabel,
+                        icon: lacquerGlyph(context, RawGlyph.close),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-              if (footer.isNotEmpty) ...[
                 SizedBox(
                   height: theme.stroke,
                   child: ColoredBox(color: c.line),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(LacquerSpacing.regular),
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: LacquerSpacing.small,
-                    runSpacing: LacquerSpacing.small,
-                    children: footer,
-                  ),
-                ),
               ],
-            ],
+            ),
+            bottom: footer.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(
+                        height: theme.stroke,
+                        child: ColoredBox(color: c.line),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.all(LacquerSpacing.regular),
+                        child: Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: LacquerSpacing.small,
+                          runSpacing: LacquerSpacing.small,
+                          children: footer,
+                        ),
+                      ),
+                    ],
+                  ),
+            child: Padding(
+              padding: const EdgeInsets.all(LacquerSpacing.large),
+              child: DefaultTextStyle(
+                style: theme.textTheme.body.copyWith(color: c.text),
+                child: Builder(builder: builder),
+              ),
+            ),
           ),
         ),
       ),
