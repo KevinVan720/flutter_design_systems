@@ -100,6 +100,15 @@ BoxConstraints carbonConstraints(
   ).normalize();
 }
 
+/// [width], a size Carbon gives in rem, grown with the reader's text: what is
+/// the widest a line of words stands at 100 % is no less for them at 200 %.
+///
+/// ```dart
+/// ConstrainedBox(constraints: BoxConstraints(maxWidth: carbonRem(context, 208)), child: words)
+/// ```
+double carbonRem(BuildContext context, double width) =>
+    width * MediaQuery.textScalerOf(context).scale(16) / 16;
+
 /// [child] sized by [style] ([carbonConstraints] over [minWidth] and
 /// [minHeight], the part's own least); untouched by [style] and with no
 /// least of its own, [child] itself.

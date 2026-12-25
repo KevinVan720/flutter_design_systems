@@ -7,6 +7,10 @@
   behind it. Asks for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- A button may be wider the larger the reader's text is, 320 at 100 % and 640 at 200 %, as Carbon's own, whose widths are
+  in rem, and its words go on to the next line where the row has no more room. They were cut at 320 even with room
+  beside them. `CarbonSplitButton`, `CarbonTag`, `CarbonChip`, the menus, the steps' names, a definition's note and
+  `CarbonFileUpload`'s rows grow the same way.
 
 ## 5.4.1
 

@@ -151,7 +151,7 @@ class CarbonMenu extends StatelessWidget {
           constraints: carbonConstraints(
             panel,
             minWidth: carbonMenuMinWidth,
-            maxWidth: carbonMenuMaxWidth,
+            maxWidth: carbonRem(context, carbonMenuMaxWidth),
           ),
           child: IntrinsicWidth(
             child: CarbonPanel(
@@ -293,7 +293,7 @@ class CarbonContextMenu extends StatelessWidget {
           constraints: carbonConstraints(
             panel,
             minWidth: carbonMenuMinWidth,
-            maxWidth: carbonMenuMaxWidth,
+            maxWidth: carbonRem(context, carbonMenuMaxWidth),
           ),
           child: IntrinsicWidth(
             child: CarbonPanel(
