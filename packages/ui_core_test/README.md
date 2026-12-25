@@ -93,6 +93,15 @@ test passes; Flutter's `textContrastGuideline` holds text to WCAG's level as a g
 guidelines, since a guideline reads a screen without changing it: the radio group check presses keys, the field nodes
 check types, the drag cursor check drags and the navigation check needs a page pushed.
 
+## A design system's small parts
+
+`package:ui_core_test/small_parts.dart` tests the parts a design system draws on `RawSwap`, `RawAnimatedRows`,
+`RawCounter`, `RawArrivingText`, `RawFollowEnd`, `RawWorkMark`, `RawCodeBlock` and `RawSoundBars`. Call
+`testSmallParts` from a test's `main` with its app and the parts it has; a part left out is not tested. It holds what
+the drawing can take away from the behaviour: the six states of a mark told apart without colour, rows that form in
+their own place, words in the app's language, text of 200 % on a narrow phone, right to left, and nothing moving under
+Reduce Motion.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root

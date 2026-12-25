@@ -135,6 +135,14 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Rating | `RawRating` | (none) |
 | Charts (picked by pointer and keys, across or down as bars in rows; `RawChartInteraction` leaves a card's taps to the card) | `RawChart`, `RawPieChart`, `RawChartTable`, `RawChartBounds`; `RawLinearScale`, `RawTimeScale`, `RawBandScale` | (none) |
 | Heatmap (a grid of values as colour, picked by pointer and keys) | `RawHeatmap` | (none) |
+| A piece that changes where it stands, its width following (a word, an icon) | `RawSwap` | `AnimatedSwitcher` |
+| Rows that come, go and move over | `RawAnimatedRows` | `AnimatedList` |
+| A number that rolls to the next | `RawCounter` | (none) |
+| Text that comes in pieces, what is there never moving | `RawArrivingText`, `RawArrivalPainter` | (none) |
+| A list that stays at its newest row until the reader scrolls away | `RawFollowEnd` | (none) |
+| A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
+| Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
+| A recording as bars, played or made | `RawSoundBars` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
 | A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |
