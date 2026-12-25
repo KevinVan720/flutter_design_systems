@@ -377,7 +377,7 @@ class StudioLight {
   factory StudioLight.of(BuildContext context) {
     final theme = StudioTheme.of(context);
     final high = MediaQuery.maybeHighContrastOf(context) ?? false;
-    // By night the grain catches less light: on dark metal the same brush
+    // In dark mode the grain catches less light: on dark metal the same brush
     // would read as coarse static over a wide panel.
     final room = theme.colors.brightness == Brightness.dark ? 0.6 : 0.8;
     final shape = theme.shapeScheme;
@@ -444,12 +444,12 @@ class StudioLight {
   /// How dark the shadow inside a recess is.
   double get innerStrength => _night ? 0.85 : 0.52;
 
-  // Dark glass by night: how much of the edge light it reflects high up,
+  // Dark glass in dark mode: how much of the edge light it reflects high up,
   // and how much the wall inside its lower lip catches.
   double get _sheen => _night ? 0.8 : 0;
   double get _lowerWall => _night ? 1.6 : 0;
 
-  // How much of the edge light a recess's lower lip catches: by night the
+  // How much of the edge light a recess's lower lip catches: in dark mode the
   // edge light is faint, so the lip takes more of it.
   double get _lowerLip => _night ? 3.4 : 0.9;
 
@@ -888,7 +888,7 @@ void _paintFace(
 }
 
 // The keyboard's light where it meets the metal: the lamp's own colour at
-// [focus]'s strength, by day as by night.
+// [focus]'s strength, in light mode as in dark mode.
 Color _seamLight(Color focus, StudioLight light) =>
     studioFocusLight(light.colors).withValues(alpha: focus.a);
 
@@ -926,7 +926,7 @@ void _paintSocket(Canvas canvas, _Outline rest, StudioLight light) {
 }
 
 // Light spilling from the gap round a key: the seam itself lit in [seam]
-// (the theme's focus colour, which reads on the metal by day and by night),
+// (the theme's focus colour, which reads on the metal in light and dark mode),
 // and [color] falling off softly on what the key stands in. Drawn under the
 // key.
 void _gapLight(
@@ -1124,10 +1124,10 @@ void paintStudioFocusLight(
 }
 
 // The height from which a recess is a window (a field's glass, a bank of
-// keys, a pane), not a slot: by night its lips show.
+// keys, a pane), not a slot: in dark mode its lips show.
 const double _windowFrom = 28;
 
-// How far down dark glass reflects the room by night.
+// How far down dark glass reflects the room in dark mode.
 const double _reflectionReach = 24;
 
 void _paintBody(
@@ -1210,7 +1210,7 @@ void _paintBody(
       if (key.dome > 0) _dome(canvas, body, key.dome, edge, shadow, light, top);
       if (key.printed) _printedFrame(canvas, body, shadow, light, s);
       // The top edge catches the light; pressed home it is in shadow. A
-      // brushed graphite cap (the lit key) catches more of it, and by night
+      // brushed graphite cap (the lit key) catches more of it, and in dark mode
       // every cap does, so its edge still parts it from the dark metal it
       // stands on (a checkbox's key 3:1 from the chassis).
       final catchLight = face.brushed || light._night ? 2.5 : 1.0;
@@ -1271,8 +1271,8 @@ void _paintBody(
         width: s,
       );
     case StudioDepth.sunk:
-      // The lower lip catches the light below the recess: by night as
-      // strongly as the day's bevel, so a well stands 3:1 from the dark
+      // The lower lip catches the light below the recess: in dark mode as
+      // strongly as light mode's bevel, so a well stands 3:1 from the dark
       // metal round it.
       if (d > 0) {
         rest
@@ -1295,7 +1295,7 @@ void _paintBody(
       final pane = body.height > StudioMetrics.paneDepthFrom;
       // A window (a field's glass, a bank of keys, a pane), not a slot.
       final window = body.height >= _windowFrom;
-      // Dark glass by night: a shadow can't darken it, so the light shows
+      // Dark glass in dark mode: a shadow can't darken it, so the light shows
       // the recess. The glass reflects the room in a strip under the shadow
       // its top lip casts, clear of the first row a pane holds, and the wall
       // inside its lower lip faces the light.
@@ -1481,8 +1481,8 @@ void _skirt(
 }
 
 // A rubber pad's dome: a soft sheen gathered at its crown, its rim rolling away into shade. The sheen is as strong as
-// the face is light: a light pad's crown catches the light, a dark one (the graphite main key by day, any dark pad)
-// barely does, and keeps only its crisp top edge.
+// the face is light: a light pad's crown catches the light, a dark one (the graphite main key in light mode, any dark
+// pad) barely does, and keeps only its crisp top edge.
 void _dome(
   Canvas canvas,
   _Outline body,
@@ -2191,8 +2191,8 @@ class _LampPainter extends CustomPainter {
     }
     // The bezel: the dimple's lower lip catches the light.
     canvas.drawCircle(c.translate(0, 0.75), r, Paint()..color = edge);
-    // Off: unlit glass in its dimple, shaded from above. By night a dark
-    // dimple; by day pale smoked glass, so an unlit lamp never reads as a
+    // Off: unlit glass in its dimple, shaded from above. In dark mode a dark
+    // dimple; in light mode pale smoked glass, so an unlit lamp never reads as a
     // dark dot beside a lit one.
     canvas.drawCircle(
       c,
@@ -2212,7 +2212,7 @@ class _LampPainter extends CustomPainter {
                 ],
         ),
     );
-    // By night the dimple's bezel catches the light round the dark glass,
+    // In dark mode the dimple's bezel catches the light round the dark glass,
     // standing out from the metal, so an unlit lamp still reads as a lamp. It fades
     // as the glass lights, which covers it.
     if (night && t < 1) {

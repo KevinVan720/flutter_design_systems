@@ -47,7 +47,7 @@ class Episode {
 }
 
 /// A finish a listener can choose: its name and swatches for the choice, and
-/// its theme by day and by night.
+/// its theme in light and dark mode.
 @immutable
 class Finish {
   /// The finish [label] (stored as [id]) of the [day] and [night] themes.
@@ -62,10 +62,10 @@ class Finish {
   /// Its name and swatches, for the choice.
   final RawNamedPalette palette;
 
-  /// Its theme by day.
+  /// Its theme in light mode.
   final StudioThemeData day;
 
-  /// Its theme by night.
+  /// Its theme in dark mode.
   final StudioThemeData night;
 }
 
@@ -196,7 +196,7 @@ class TakesApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The app: the finish by day and by night (moving smoothly between them
+    // The app: the finish in light and dark mode (moving smoothly between them
     // and between finishes), the toasts, the chassis, Studio's page change
     // and the parts' words in 30 languages.
     builder: (context, _) => StudioApp(

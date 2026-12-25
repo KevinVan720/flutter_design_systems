@@ -629,7 +629,7 @@ class StudioStatusView extends StatelessWidget {
                 child: StudioSurface(
                   // A round readout window, the state's glyph lit behind it:
                   // warm white, or red for a failure.
-                  // By night a smoked window, so it parts from the dark
+                  // In dark mode a smoked window, so it parts from the dark
                   // glass it is set in.
                   decoration: c.readoutDecoration.copyWith(
                     radius: 36,
