@@ -4,6 +4,7 @@
 library;
 
 import 'button.dart';
+import 'parts/field_room.dart';
 import 'parts/part_style.dart';
 
 import 'package:flutter/foundation.dart';
@@ -763,7 +764,9 @@ class _Card extends StatelessWidget {
           ),
           child: GlossGroundScope(
             ground: GlossGround.glaze,
-            child: Padding(
+            child: RawScrollingBody(
+              childMayScroll: true,
+              minChildHeight: glossFieldRoom(context),
               padding:
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.all(GlossSpacing.regular),

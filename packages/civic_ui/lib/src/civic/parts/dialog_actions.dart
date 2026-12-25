@@ -4,6 +4,11 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'button_stretch.dart';
 
+/// How tall a field with its label stands at the reader's text size: what a
+/// sheet leaves its content before all of it scrolls.
+double civicFieldRoom(BuildContext context) =>
+    28 + 56 * MediaQuery.textScalerOf(context).scale(16) / 16;
+
 /// A dialog's or a sheet's actions in Civic's order, the one that does what
 /// the title asks first. On a phone they stand one under another, each the
 /// whole width (as Civic's buttons are there), the first on top. Wider, they

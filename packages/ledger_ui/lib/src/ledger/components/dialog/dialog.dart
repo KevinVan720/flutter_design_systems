@@ -183,19 +183,23 @@ class LedgerDialog extends StatelessWidget {
         builder: (dialogContext, details) => themes.wrap(
           FadeTransition(
             opacity: details.animation.drive(ledgerPresence),
-            child: SafeArea(
-              child: LedgerPixelCenter(
-                child: LedgerDialog(
-                  title: Text(title),
-                  body: body == null ? null : Text(body),
-                  type: type,
-                  confirmLabel: confirmLabel == null
-                      ? null
-                      : Text(confirmLabel),
-                  cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
-                  onConfirmPressed: () => Navigator.of(dialogContext).pop(true),
-                  onCancelPressed: () => Navigator.of(dialogContext).pop(false),
-                  children: children,
+            child: RawAboveKeyboard(
+              child: SafeArea(
+                child: LedgerPixelCenter(
+                  child: LedgerDialog(
+                    title: Text(title),
+                    body: body == null ? null : Text(body),
+                    type: type,
+                    confirmLabel: confirmLabel == null
+                        ? null
+                        : Text(confirmLabel),
+                    cancelLabel: cancelLabel == null ? null : Text(cancelLabel),
+                    onConfirmPressed: () =>
+                        Navigator.of(dialogContext).pop(true),
+                    onCancelPressed: () =>
+                        Navigator.of(dialogContext).pop(false),
+                    children: children,
+                  ),
                 ),
               ),
             ),
@@ -227,25 +231,27 @@ class LedgerDialog extends StatelessWidget {
         builder: (dialogContext, details) => themes.wrap(
           FadeTransition(
             opacity: details.animation.drive(ledgerPresence),
-            child: SafeArea(
-              child: LedgerPixelCenter(
-                child: LedgerDialog(
-                  title: Text(title),
-                  body: body == null ? null : Text(body),
-                  actions: [
-                    for (final a in actions)
-                      LedgerDialogAction(
-                        a.label,
-                        value: a.value,
-                        isDefaultAction: a.isDefaultAction,
-                        isDestructiveAction: a.isDestructiveAction,
-                        onPressed: () {
-                          Navigator.of(dialogContext).pop(a.value as T?);
-                          a.onPressed?.call();
-                        },
-                      ),
-                  ],
-                  children: children,
+            child: RawAboveKeyboard(
+              child: SafeArea(
+                child: LedgerPixelCenter(
+                  child: LedgerDialog(
+                    title: Text(title),
+                    body: body == null ? null : Text(body),
+                    actions: [
+                      for (final a in actions)
+                        LedgerDialogAction(
+                          a.label,
+                          value: a.value,
+                          isDefaultAction: a.isDefaultAction,
+                          isDestructiveAction: a.isDestructiveAction,
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop(a.value as T?);
+                            a.onPressed?.call();
+                          },
+                        ),
+                    ],
+                    children: children,
+                  ),
                 ),
               ),
             ),

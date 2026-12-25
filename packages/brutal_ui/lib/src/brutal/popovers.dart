@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'lists.dart';
 import 'overlays.dart';
+import 'shared/field_room.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/pointer_rule.dart';
 import 'surface.dart';
@@ -42,7 +43,9 @@ Widget _box(
     constraints: layered.boxOf(BoxConstraints(maxWidth: width)),
     child: BrutalSurface(
       decoration: face,
-      child: Padding(
+      child: RawScrollingBody(
+        childMayScroll: true,
+        minChildHeight: brutalFieldRoom(context),
         padding:
             layered.padding(Directionality.of(context)) ??
             const EdgeInsets.all(BrutalSpacing.regular),

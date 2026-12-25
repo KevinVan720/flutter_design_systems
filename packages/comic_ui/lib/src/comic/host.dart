@@ -209,13 +209,17 @@ class ComicSheetPage<T> extends Page<T> {
         settings: this,
         barrierDismissible: true,
         barrierLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
-        builder: (sheetContext) => Center(
-          child: SizedBox(
-            width: 560,
-            height: drawer ? null : most(sheetContext),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: most(sheetContext)),
-              child: card(sheetContext),
+        builder: (sheetContext) => RawAboveKeyboard(
+          child: Builder(
+            builder: (sheetContext) => Center(
+              child: SizedBox(
+                width: 560,
+                height: drawer ? null : most(sheetContext),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: most(sheetContext)),
+                  child: card(sheetContext),
+                ),
+              ),
             ),
           ),
         ),

@@ -16,6 +16,11 @@
 - A chosen range is one smooth channel at every width. A faint light line stood between its days on many phones.
 - The date range dialog is titled "Choose dates" and says "Start – End" until a day is chosen. It said "Choose a date"
   twice.
+- A popover opened low on the page keeps clear of the on-screen keyboard and scrolls where the room is short. The
+  command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.5.2
 

@@ -1118,14 +1118,19 @@ class ClayCommandPalette extends StatelessWidget {
           style: theme.textTheme.secondary,
         ),
       ),
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          const SizedBox(height: ClaySpacing.small),
-          Flexible(child: results),
-        ],
+      layoutBuilder: (context, field, results) => RawScrollingBody(
+        // A row at least; with less, the field scrolls away with the list.
+        minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+        childMayScroll: true,
+        top: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            field,
+            const SizedBox(height: ClaySpacing.small),
+          ],
+        ),
+        child: results,
       ),
     );
   }

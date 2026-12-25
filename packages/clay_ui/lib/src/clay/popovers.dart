@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
 import 'shared/corners.dart';
+import 'shared/field_room.dart';
 import 'shared/menu.dart';
 import 'select.dart' show ClayMenuReveal;
 import 'surface.dart';
@@ -284,7 +285,9 @@ class _Card extends StatelessWidget {
           layered,
           RawCorner.large,
         ),
-        child: Padding(
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: clayFieldRoom(context),
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(ClaySpacing.regular),

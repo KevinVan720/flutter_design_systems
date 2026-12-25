@@ -29,9 +29,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart'
     show
         Description,
+        FakeViewPadding,
         Finder,
         Matcher,
         TestFailure,
+        TestFlutterView,
         WidgetTester,
         collectAllElementsFrom,
         find;
@@ -51,6 +53,8 @@ part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';
 part 'checks/field_words_check.dart';
 part 'checks/font_manifest.dart';
+part 'checks/keyboard_check.dart';
+part 'checks/list_content_check.dart';
 part 'checks/list_side_check.dart';
 part 'checks/node_check.dart';
 part 'checks/overflow_check.dart';

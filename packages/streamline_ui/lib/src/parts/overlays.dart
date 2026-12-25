@@ -10,6 +10,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'entries.dart';
+import 'field_room.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
 
@@ -214,7 +215,10 @@ class StreamlinePopover extends StatelessWidget {
       child: _Plate(
         animation: info.animation,
         above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: content(context, info.close)),
+        child: RawScrollingBody(
+          minChildHeight: streamlineFieldRoom(context),
+          child: content(context, info.close),
+        ),
       ),
     ),
   );
@@ -370,34 +374,39 @@ Widget _sheetBody(
   bool expand = false,
 }) {
   final theme = StreamlineTheme.of(context);
-  final content = SingleChildScrollView(
+  return RawScrollingBody(
     controller: scrollController,
-    padding: EdgeInsets.only(top: title != null || onClose != null ? 10 : 0),
-    child: DefaultTextStyle.merge(
-      style: theme.textTheme.body.copyWith(color: theme.colors.ink),
-      child: child,
-    ),
-  );
-  return Column(
-    mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (grip) const _Grip() else const SizedBox(height: 20),
-      if (title != null || onClose != null)
-        _Heading(title: title, onClose: onClose),
-      if (expand) Expanded(child: content) else Flexible(child: content),
-      if (footer.isNotEmpty) ...[
-        const SizedBox(height: 20),
-        OverflowBar(
-          spacing: 12,
-          overflowSpacing: 12,
-          alignment: MainAxisAlignment.end,
-          overflowAlignment: OverflowBarAlignment.end,
-          overflowDirection: VerticalDirection.up,
-          children: footer,
-        ),
+    expand: expand,
+    minChildHeight: streamlineFieldRoom(context),
+    top: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (grip) const _Grip() else const SizedBox(height: 20),
+        if (title != null || onClose != null)
+          _Heading(title: title, onClose: onClose),
       ],
-    ],
+    ),
+    bottom: footer.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 20),
+            child: OverflowBar(
+              spacing: 12,
+              overflowSpacing: 12,
+              alignment: MainAxisAlignment.end,
+              overflowAlignment: OverflowBarAlignment.end,
+              overflowDirection: VerticalDirection.up,
+              children: footer,
+            ),
+          ),
+    child: Padding(
+      padding: EdgeInsets.only(top: title != null || onClose != null ? 10 : 0),
+      child: DefaultTextStyle.merge(
+        style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+        child: child,
+      ),
+    ),
   );
 }
 
@@ -962,19 +971,16 @@ class StreamlineCommandPalette extends StatelessWidget {
               ? null
               : (r) => chosen(commands[raws.indexOf(r)]),
           // A list longer than its room shades the edge it goes on past.
-          layoutBuilder: (context, field, list) => Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              field,
-              Flexible(
-                child: RimScroll(
-                  clip: false,
-                  rowExtent: menuRowHeight,
-                  child: list,
-                ),
-              ),
-            ],
+          layoutBuilder: (context, field, list) => RawScrollingBody(
+            // A row at least; with less, the field scrolls away with the list.
+            minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+            childMayScroll: true,
+            top: field,
+            child: RimScroll(
+              clip: false,
+              rowExtent: menuRowHeight,
+              child: list,
+            ),
           ),
           fieldBuilder: (context, field) => Padding(
             padding: const EdgeInsets.only(bottom: 6),
@@ -1053,12 +1059,14 @@ Future<void> showStreamlineCommandPalette(
             }
             return StreamlineTheme(
               data: theme,
-              child: SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -0.6),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: palette,
+              child: RawAboveKeyboard(
+                child: SafeArea(
+                  child: Align(
+                    alignment: const Alignment(0, -0.6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: palette,
+                    ),
                   ),
                 ),
               ),

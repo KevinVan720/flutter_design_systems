@@ -1,7 +1,13 @@
-## 5.1.3
+## 5.2.0
 
 - An extended `StreamlineNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. On a
   phone 320 wide it left 48.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. The command palette stands over the on-screen keyboard, its last rows in reach. They were
+  behind it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.1.2
 

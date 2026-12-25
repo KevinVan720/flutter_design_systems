@@ -453,13 +453,17 @@ abstract final class LedgerSheet {
           builder: (sheetContext, details) => themes.wrap(
             FadeTransition(
               opacity: details.animation.drive(ledgerPresence),
-              child: LedgerPixelCenter(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: dialogWidth(confirm: confirm),
-                    maxHeight: most,
+              child: RawAboveKeyboard(
+                child: Builder(
+                  builder: (sheetContext) => LedgerPixelCenter(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: dialogWidth(confirm: confirm),
+                        maxHeight: most,
+                      ),
+                      child: shell(sheetContext),
+                    ),
                   ),
-                  child: shell(sheetContext),
                 ),
               ),
             ),
@@ -506,13 +510,17 @@ abstract final class LedgerSheet {
         barrierColor: t.overlay,
         builder: (sheetContext, details) => FadeTransition(
           opacity: details.animation.drive(ledgerPresence),
-          child: LedgerPixelCenter(
-            child: SizedBox(
-              width: dialogWidth(confirm: confirm),
-              height: drawer ? null : most,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: most),
-                child: card(sheetContext),
+          child: RawAboveKeyboard(
+            child: Builder(
+              builder: (sheetContext) => LedgerPixelCenter(
+                child: SizedBox(
+                  width: dialogWidth(confirm: confirm),
+                  height: drawer ? null : most,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: most),
+                    child: card(sheetContext),
+                  ),
+                ),
               ),
             ),
           ),

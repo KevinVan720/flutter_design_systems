@@ -1,8 +1,14 @@
-## 5.2.7
+## 5.3.0
 
 - `ExpressiveNavigationDrawer`, beside a page or raised over it, always leaves a phone at least 56 of the page, to
   press on. Long labels, or larger text, made it as wide as the phone. An expanded `ExpressiveNavigationRail` does the
   same.
+- A popover keeps clear of the on-screen keyboard, and a sheet rises over it on a phone on its side too. They were
+  partly behind it. Where the window is too short (a phone on its side with its keyboard up), the title, the content
+  and the buttons of a dialog scroll together, with the text being typed in view. The field was squeezed away between
+  them, or they ran past the edge. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.2.6
 

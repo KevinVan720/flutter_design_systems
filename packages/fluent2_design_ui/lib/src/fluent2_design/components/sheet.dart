@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
 import '../parts/corners.dart';
+import '../parts/field_room.dart';
 import '../parts/field_text.dart';
 import '../parts/measure.dart';
 import '../parts/relief.dart';
@@ -469,25 +470,39 @@ class Fluent2Sheet extends StatelessWidget {
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(Fluent2ChromeMetrics.dialogPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Fluent2SheetHead(
-                title: title,
-                close: Fluent2IconButton(
-                  const Fluent2Icon(Fluent2Icons.dismiss),
-                  semanticLabel: RawWidgetsLocalizations.of(context)
-                      .closeButtonLabel,
-                  onPressed: onClose ?? () => Navigator.of(context).maybePop(),
+          child: RawScrollingBody(
+            minChildHeight: fluent2FieldRoom(context),
+            expand: true,
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Fluent2SheetHead(
+                  title: title,
+                  close: Fluent2IconButton(
+                    const Fluent2Icon(Fluent2Icons.dismiss),
+                    semanticLabel: RawWidgetsLocalizations.of(context)
+                        .closeButtonLabel,
+                    onPressed:
+                        onClose ?? () => Navigator.of(context).maybePop(),
+                  ),
                 ),
-              ),
-              const SizedBox(height: Fluent2ChromeMetrics.sheetBodyGap),
-              Expanded(child: SingleChildScrollView(child: child)),
-              if (actions.isNotEmpty) ...[
-                const SizedBox(height: Fluent2ChromeMetrics.dialogActionsGap),
-                Fluent2SheetShell.footOf(actions),
+                const SizedBox(height: Fluent2ChromeMetrics.sheetBodyGap),
               ],
-            ],
+            ),
+            bottom: actions.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(
+                        height: Fluent2ChromeMetrics.dialogActionsGap,
+                      ),
+                      Fluent2SheetShell.footOf(actions),
+                    ],
+                  ),
+            child: child,
           ),
         ),
       ),
@@ -565,13 +580,17 @@ class Fluent2Sheet extends StatelessWidget {
           builder: (sheetContext, details) => themes.wrap(
             fluent2Fade(
               details.animation,
-              Center(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    maxWidth: Fluent2ChromeMetrics.dialogWidth,
-                    maxHeight: most,
+              RawAboveKeyboard(
+                child: Builder(
+                  builder: (sheetContext) => Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxWidth: Fluent2ChromeMetrics.dialogWidth,
+                        maxHeight: most,
+                      ),
+                      child: shell(sheetContext),
+                    ),
                   ),
-                  child: shell(sheetContext),
                 ),
               ),
             ),
@@ -649,12 +668,16 @@ class Fluent2Sheet extends StatelessWidget {
         barrierColor: t.overlay,
         builder: (sheetContext, details) => fluent2Fade(
           details.animation,
-          Center(
-            child: SizedBox(
-              width: Fluent2ChromeMetrics.dialogWidth,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: most),
-                child: card(sheetContext, _SheetPlace.dialog),
+          RawAboveKeyboard(
+            child: Builder(
+              builder: (sheetContext) => Center(
+                child: SizedBox(
+                  width: Fluent2ChromeMetrics.dialogWidth,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: most),
+                    child: card(sheetContext, _SheetPlace.dialog),
+                  ),
+                ),
               ),
             ),
           ),

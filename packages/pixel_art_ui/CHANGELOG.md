@@ -1,7 +1,14 @@
-## 5.2.2
+## 5.3.0
 
 - An extended `PixelNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
   text it ran off the screen.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
+  command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.2.1
 

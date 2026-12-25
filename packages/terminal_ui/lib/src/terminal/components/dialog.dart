@@ -10,12 +10,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../primitives/field_room.dart';
+import '../primitives/snap_lines.dart';
 import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
 import 'button.dart';
-import 'containers.dart';
 import 'key_hint.dart';
 import 'pane.dart';
 import 'text_field.dart';
@@ -122,11 +123,13 @@ Future<T?> showTermDialog<T>({
     barrierDismissible: barrierDismissible,
     isAlert: isAlert,
     semanticLabel: semanticLabel,
-    page: (child) => SafeArea(
-      child: Center(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: cw),
-          child: child,
+    page: (child) => RawAboveKeyboard(
+      child: SafeArea(
+        child: Center(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: cw),
+            child: child,
+          ),
         ),
       ),
     ),
@@ -650,65 +653,69 @@ class _ModalPaneState extends State<_ModalPane> {
               style: widget.style,
               child: Padding(
                 padding: EdgeInsets.only(top: grid.lineHeight),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (content != null || inside)
-                      Flexible(
-                        child: NotificationListener<ScrollMetricsNotification>(
-                          onNotification: (n) => _measure(n.metrics),
-                          child: NotificationListener<ScrollUpdateNotification>(
-                            onNotification: (n) => _measure(n.metrics),
-                            child: TermWholeLines(
-                              child: SingleChildScrollView(
-                                child: inside
-                                    ? Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.stretch,
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Semantics(
-                                            header: true,
-                                            child: termLabel(
-                                              context,
-                                              heading!,
-                                              style: TermTheme.of(context)
-                                                  .boldStyle,
-                                            ),
-                                          ),
-                                          if (content != null) ...[
-                                            SizedBox(height: grid.lineHeight),
-                                            content,
-                                          ],
-                                        ],
-                                      )
-                                    : content,
+                child: NotificationListener<ScrollMetricsNotification>(
+                  onNotification: (n) => n.depth == 1 && _measure(n.metrics),
+                  child: NotificationListener<ScrollUpdateNotification>(
+                    onNotification: (n) => n.depth == 1 && _measure(n.metrics),
+                    child: termSnapLines(
+                      context,
+                      RawScrollingBody(
+                        // A field that stays put stands in the bottom: a line
+                        // of the words is then enough.
+                        minChildHeight: fixed == null
+                            ? termFieldRoom(context)
+                            : grid.lineHeight,
+                        childRowHeight: grid.lineHeight,
+                        bottom: fixed == null && actions.isEmpty
+                            ? null
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (fixed != null) ...[cue, fixed],
+                                  if (actions.isNotEmpty) ...[
+                                    if (fixed == null)
+                                      cue
+                                    else
+                                      SizedBox(height: grid.lineHeight),
+                                    // One row at the end when they fit, else one column
+                                    // of one width, the strongest on top, as every look's
+                                    // dialog stacks them: never two on a line and one
+                                    // alone under them. Each button already stands on a
+                                    // whole tap target, so stacked buttons need no blank
+                                    // line between them: at large text that line cut the
+                                    // body short of a field's last line.
+                                    RawActionBar(
+                                      spacing: grid.cellWidth,
+                                      overflowSpacing: 0,
+                                      children: actions,
+                                    ),
+                                  ],
+                                ],
                               ),
-                            ),
-                          ),
-                        ),
+                        child: inside
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Semantics(
+                                    header: true,
+                                    child: termLabel(
+                                      context,
+                                      heading!,
+                                      style: TermTheme.of(context).boldStyle,
+                                    ),
+                                  ),
+                                  if (content != null) ...[
+                                    SizedBox(height: grid.lineHeight),
+                                    content,
+                                  ],
+                                ],
+                              )
+                            : content ?? const SizedBox.shrink(),
                       ),
-                    if (fixed != null) ...[cue, fixed],
-                    if (actions.isNotEmpty) ...[
-                      if (fixed == null)
-                        cue
-                      else
-                        SizedBox(height: grid.lineHeight),
-                      // One row at the end when they fit, else one column
-                      // of one width, the strongest on top, as every look's
-                      // dialog stacks them: never two on a line and one
-                      // alone under them. Each button already stands on a
-                      // whole tap target, so stacked buttons need no blank
-                      // line between them: at large text that line cut the
-                      // body short of a field's last line.
-                      RawActionBar(
-                        spacing: grid.cellWidth,
-                        overflowSpacing: 0,
-                        children: actions,
-                      ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             );

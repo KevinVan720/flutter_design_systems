@@ -1,3 +1,9 @@
+## 5.5.4
+
+- On a phone on its side a popover opened low on the page keeps clear of the on-screen keyboard. Part of it was behind
+  it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
+
 ## 5.5.3
 
 ### Fixed

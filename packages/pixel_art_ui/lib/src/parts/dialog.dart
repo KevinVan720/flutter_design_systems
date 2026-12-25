@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -10,6 +12,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_room.dart';
 
 /// A dialog's window: a double frame, [title], [content] and [actions] at
 /// its end, with the same room on every side.
@@ -75,6 +78,8 @@ class PixelDialog extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 8, top: 7, right: 8, bottom: 7);
+    // The frame's double line: what scrolls stays off it.
+    final lines = math.min(3, math.min(room.top, room.bottom));
     final widest = look.maximumSize?.width;
     final words = content;
     return ConstrainedBox(
@@ -97,56 +102,59 @@ class PixelDialog extends StatelessWidget {
           double: true,
         ),
         child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            grid.art(room.left),
-            grid.art(room.top),
-            grid.art(room.right),
-            grid.art(room.bottom + drop),
+          padding: EdgeInsets.only(
+            top: grid.art(lines),
+            bottom: grid.art(lines + drop),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The title and the words scroll when the window has no room
-              // for them (a phone on its side, large text); the actions stay.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
+          child: RawScrollingBody(
+            padding: EdgeInsets.fromLTRB(
+              grid.art(room.left),
+              grid.art(room.top - lines),
+              grid.art(room.right),
+              grid.art(room.bottom - lines),
+            ),
+            minChildHeight: pixelFieldRoom(context),
+            bottom: actions.isEmpty
+                ? null
+                : Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Semantics(
-                        header: true,
-                        child: pixelLabel(
-                          title,
-                          style: look.text(theme.textTheme.title),
-                          color: look.words(c.text),
-                          maxLines: null,
-                        ),
+                      const PixelGapY(8),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: grid.art(4),
+                        runSpacing: grid.art(3),
+                        children: actions,
                       ),
-                      if (words != null) ...[
-                        const PixelGapY(4),
-                        pixelLabel(
-                          words,
-                          style: theme.textTheme.body,
-                          color: look.words(c.textMuted),
-                          maxLines: null,
-                        ),
-                      ],
                     ],
                   ),
+            // The title and the words scroll when the window has no room
+            // for them (a phone on its side, large text); the actions stay.
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: pixelLabel(
+                    title,
+                    style: look.text(theme.textTheme.title),
+                    color: look.words(c.text),
+                    maxLines: null,
+                  ),
                 ),
-              ),
-              if (actions.isNotEmpty) ...[
-                const PixelGapY(8),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: grid.art(4),
-                  runSpacing: grid.art(3),
-                  children: actions,
-                ),
+                if (words != null) ...[
+                  const PixelGapY(4),
+                  pixelLabel(
+                    words,
+                    style: theme.textTheme.body,
+                    color: look.words(c.textMuted),
+                    maxLines: null,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -184,13 +192,15 @@ Future<T?> showPixelDialog<T>({
           PixelScrim(animation: animation, theme: theme),
       builder: (context, details) => PixelTheme(
         data: theme,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
-              child: PixelUnroll(
-                animation: details.animation,
-                child: Builder(builder: builder),
+        child: RawAboveKeyboard(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
+                child: PixelUnroll(
+                  animation: details.animation,
+                  child: Builder(builder: builder),
+                ),
               ),
             ),
           ),

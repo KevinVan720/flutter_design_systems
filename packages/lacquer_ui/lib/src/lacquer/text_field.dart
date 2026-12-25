@@ -17,6 +17,7 @@ import 'corners.dart';
 import 'entry_well.dart';
 import 'text_field_frame.dart';
 import 'keep_in_view.dart';
+import 'menu_frame.dart';
 import 'paint.dart';
 import 'spring_value.dart';
 import 'type_ahead.dart';
@@ -1140,64 +1141,15 @@ class LacquerMenuPanel extends StatelessWidget {
   final bool menu;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = LacquerTheme.of(context);
-    final c = theme.colors;
-    final layered = RawStyleOf([style, if (menu) theme.menuStyle], const {});
-    final shape = lacquerShape(
-      theme,
-      RawCorner.small,
-      side: BorderSide(
-        color: Color.lerp(c.line, c.metal, 0.45)!,
-        width: theme.stroke,
-      ),
-      styleSide: layered.side,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
-    );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
-      child: lacquerSized(
-        layered,
-        DecoratedBox(
-          decoration: ShapeDecoration(
-            color: layered.backgroundColor ?? c.raised,
-            shape: shape,
-            shadows: lacquerShadows(layered, [
-              BoxShadow(
-                color: const Color(0xFF000000).withValues(
-                  alpha: c.brightness == Brightness.dark ? 0.55 : 0.2,
-                ),
-                blurRadius: c.brightness == Brightness.dark ? 18 : 10,
-                offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
-              ),
-            ]),
-          ),
-          child: CustomPaint(
-            foregroundPainter: LacquerTrimPainter(
-              layered.shape == null ? theme.trim : LacquerTrim.none,
-              c.metal,
-              outline: shape,
-              direction: Directionality.of(context),
-              stroke: theme.stroke,
-            ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxHeight: maxHeight ?? double.infinity,
-              ),
-              child: SingleChildScrollView(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.all(LacquerSpacing.tight),
-                child: child,
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => lacquerMenuFrame(
+    context,
+    style: style,
+    menu: menu,
+    inside: (padding) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxHeight ?? double.infinity),
+      child: SingleChildScrollView(padding: padding, child: child),
+    ),
+  );
 }
 
 /// One row of a menu: its text on the panel, the highlighted row lifted, the

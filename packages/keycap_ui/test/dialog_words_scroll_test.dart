@@ -50,12 +50,7 @@ void main() {
     final close = tester.getRect(find.text('Close'));
     expect(close.bottom, lessThanOrEqualTo(600));
     expect(close.top, greaterThanOrEqualTo(0));
-    final words = find.ancestor(
-      of: find.text('Line 0 of the terms'),
-      matching: find.byType(Scrollable),
-    );
-    expect(words, findsOneWidget);
-    await tester.drag(words, const Offset(0, -2000));
+    await tester.drag(find.text('Line 5 of the terms'), const Offset(0, -2000));
     await tester.pumpAndSettle();
     expect(find.text('Line 59 of the terms').hitTestable(), findsOneWidget);
     await tester.tap(find.text('Close'));
@@ -79,9 +74,19 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull);
-    expect(
-      find.ancestor(of: find.text('Line 0'), matching: find.byType(Scrollable)),
-      findsOneWidget,
-    );
+    // Nothing in the dialog is left to scroll: the page is what moves.
+    expect([
+      for (final s in tester.stateList<ScrollableState>(
+        find.descendant(
+          of: find.byType(KeycapDialog),
+          matching: find.byType(Scrollable),
+        ),
+      ))
+        s.position.maxScrollExtent,
+    ], everyElement(0));
+    expect(find.text('Line 39').hitTestable(), findsNothing);
+    await tester.drag(find.text('Line 5'), const Offset(0, -2000));
+    await tester.pumpAndSettle();
+    expect(find.text('Line 39').hitTestable(), findsOneWidget);
   });
 }

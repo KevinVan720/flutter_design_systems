@@ -6,6 +6,7 @@ import '../material/paint.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart' show streamlineFieldSpacing;
+import 'field_room.dart';
 
 /// A card: an enamel panel in a chrome bezel. The parts on it are set into
 /// its enamel, each in a seat, rather than each in a bezel of its own.
@@ -99,9 +100,10 @@ class StreamlineDialog extends StatelessWidget {
       child: InkPaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
-          child: Padding(
+          child: RawScrollingBody(
             padding: const EdgeInsets.all(32),
-            child: Column(
+            minChildHeight: streamlineFieldRoom(context),
+            top: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -123,27 +125,24 @@ class StreamlineDialog extends StatelessWidget {
                         streamlineFieldSpacing,
                     child: InkPaint(painter: _LinesPainter(m)),
                   ),
-                if (content != null)
-                  Flexible(
-                    child: SingleChildScrollView(
-                      child: DefaultTextStyle.merge(
-                        style: theme.textTheme.body.copyWith(color: c.ink),
-                        child: content!,
-                      ),
+              ],
+            ),
+            bottom: actions.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 32),
+                    child: OverflowBar(
+                      spacing: 12,
+                      overflowSpacing: 12,
+                      alignment: MainAxisAlignment.end,
+                      overflowAlignment: OverflowBarAlignment.end,
+                      overflowDirection: VerticalDirection.up,
+                      children: actions,
                     ),
                   ),
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: 32),
-                  OverflowBar(
-                    spacing: 12,
-                    overflowSpacing: 12,
-                    alignment: MainAxisAlignment.end,
-                    overflowAlignment: OverflowBarAlignment.end,
-                    overflowDirection: VerticalDirection.up,
-                    children: actions,
-                  ),
-                ],
-              ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.ink),
+              child: content ?? const SizedBox.shrink(),
             ),
           ),
         ),
@@ -213,17 +212,19 @@ Future<T?> showStreamlineDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => StreamlineTheme(
         data: theme,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              // Room above for the crest.
-              padding: const EdgeInsets.fromLTRB(24, 42, 24, 24),
-              child: reduce
-                  ? Builder(builder: builder)
-                  : _Rise(
-                      animation: details.animation,
-                      child: Builder(builder: builder),
-                    ),
+        child: RawAboveKeyboard(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                // Room above for the crest.
+                padding: const EdgeInsets.fromLTRB(24, 42, 24, 24),
+                child: reduce
+                    ? Builder(builder: builder)
+                    : _Rise(
+                        animation: details.animation,
+                        child: Builder(builder: builder),
+                      ),
+              ),
             ),
           ),
         ),

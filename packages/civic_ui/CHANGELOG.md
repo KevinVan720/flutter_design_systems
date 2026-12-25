@@ -1,9 +1,14 @@
 ## 5.4.2
 
-### Fixed
-
 - `showCivicSideSheet` leaves a phone a strip of the page 56 wide, to press on to close it, as the other sheets do. It
   covered the whole screen. At twice the text a title may take one line more.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. The command palette stands over the on-screen keyboard, its last rows in reach. They were
+  behind it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.4.1
 

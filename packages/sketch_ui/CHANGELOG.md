@@ -1,3 +1,13 @@
+## 5.3.3
+
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge.
+  The command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
+
 ## 5.3.2
 
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.

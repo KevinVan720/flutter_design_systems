@@ -1,10 +1,14 @@
-## 5.4.3
-
-### Fixed
+## 5.5.0
 
 - `TermSideBar` is 26 cells wide where its parent sets no width, as in `TermScaffold`, and always leaves a phone at
   least 56 of the page. It took all the width there was, and straight in a `Row` it threw an error. A width its
   parent sets stays.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
+  the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. On small phones and phones on their side the command palette's last rows are in reach over
+  the on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.4.2
 

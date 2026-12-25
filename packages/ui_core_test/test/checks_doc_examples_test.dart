@@ -22,6 +22,18 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) => const SizedBox();
 }
 
+/// An app whose button opens a sheet with [sheet] in it.
+class NotesApp extends StatelessWidget {
+  /// An app.
+  const NotesApp({super.key, required this.sheet});
+
+  /// What its sheet holds.
+  final Widget sheet;
+
+  @override
+  Widget build(BuildContext context) => sheet;
+}
+
 /// The theme [DesignContrastCheck.sweep]'s example builds.
 class MyThemeData {
   /// The look's own palette.
@@ -177,6 +189,31 @@ Future<void> _pageDotsCheck(WidgetTester tester) async {
     const DesignPageDotsCheck(label: 'Mine', dots: MyPageDots),
   );
   report.verify();
+}
+
+/// [DesignKeyboardCheck]'s example: it raises a keyboard, so
+/// keyboard_check_test.dart runs it in its shape.
+Future<void> _keyboardCheck(WidgetTester tester) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(320, 568);
+  expect(
+    await tester.runDesignCheck(const DesignKeyboardCheck(height: 260)),
+    hasNoDesignProblems,
+  );
+}
+
+/// [DesignListContentCheck]'s example: it opens an overlay, so
+/// list_content_check_test.dart runs it in its shape.
+Future<void> _listContentCheck(WidgetTester tester) async {
+  final check = DesignListContentCheck(
+    limitsHeight: true,
+    open: (content) async {
+      await tester.pumpWidget(NotesApp(sheet: content));
+      await tester.tap(find.text('Open'));
+    },
+  );
+  expect(await check.check(tester), hasNoDesignProblems);
 }
 
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
@@ -424,6 +461,8 @@ void main() {
     expect(_nodeChecks, isNotNull);
     expect(_toneCheck, isNotNull);
     expect(_pageDotsCheck, isNotNull);
+    expect(_keyboardCheck, isNotNull);
+    expect(_listContentCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_testerChecks, isNotNull);

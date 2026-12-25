@@ -1,9 +1,15 @@
-## 5.6.1
-
-### Fixed
+## 5.7.0
 
 - `FrostedNavigationDrawer` is 240 wide where its parent sets no width, and always leaves a phone at least 56 of the
   page. It took all the width there was, and straight in a `Row` it threw an error. A width its parent sets stays.
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. A
+  sheet does so on a phone on its side too. Where the window is too short (a phone on its side with its keyboard up),
+  the title, the content and the buttons of a dialog or a sheet scroll together, with the text being typed in view. The
+  field was squeezed away between them. A popover's content scrolls where the room over the keyboard is short. It ran
+  past the edge. On small phones and phones on their side the command palette's last rows are in reach over the
+  on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.6.0
 

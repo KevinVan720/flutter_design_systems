@@ -2,6 +2,13 @@
 
 - `ClaySidebar` always leaves a phone at least 56 of the page beside it, to press on. In larger text it grew to 360,
   as wide as many phones.
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
+  they ran past the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge.
+  The command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
+  ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.4.3
 
