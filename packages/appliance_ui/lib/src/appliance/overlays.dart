@@ -1019,73 +1019,67 @@ class ApplianceSideSheet extends StatelessWidget {
               top: media.padding.top,
               bottom: media.padding.bottom,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    ApplianceSpacing.large,
-                    ApplianceSpacing.regular,
-                    ApplianceSpacing.regular,
-                    0,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox()
-                            : Semantics(
-                                header: true,
-                                child: applianceSlot(
-                                  title!,
-                                  layered.text(
-                                    theme.textTheme.title.copyWith(
-                                      fontSize: 20,
-                                    ),
-                                  ),
-                                  (words, style) => Text(words, style: style),
+            child: RawScrollingBody(
+              minChildHeight: applianceFieldRoom(context),
+              expand: true,
+              top: Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  ApplianceSpacing.large,
+                  ApplianceSpacing.regular,
+                  ApplianceSpacing.regular,
+                  0,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: title == null
+                          ? const SizedBox()
+                          : Semantics(
+                              header: true,
+                              child: applianceSlot(
+                                title!,
+                                layered.text(
+                                  theme.textTheme.title.copyWith(fontSize: 20),
                                 ),
+                                (words, style) => Text(words, style: style),
                               ),
-                      ),
-                      if (onClose != null)
-                        ApplianceIconButton(
-                          icon: ApplianceTheme.of(context).glyphs
-                              .build(context, RawGlyph.close),
-                          semanticLabel: words.closeButtonLabel,
-                          onPressed: onClose,
-                          style: const RawStyle(
-                            minimumSize: WidgetStatePropertyAll(
-                              Size.square(40),
                             ),
-                          ),
+                    ),
+                    if (onClose != null)
+                      ApplianceIconButton(
+                        icon: ApplianceTheme.of(context).glyphs
+                            .build(context, RawGlyph.close),
+                        semanticLabel: words.closeButtonLabel,
+                        onPressed: onClose,
+                        style: const RawStyle(
+                          minimumSize: WidgetStatePropertyAll(Size.square(40)),
                         ),
-                    ],
-                  ),
+                      ),
+                  ],
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.all(ApplianceSpacing.large),
-                    child: child,
-                  ),
-                ),
-                if (footer.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      ApplianceSpacing.large,
-                      0,
-                      ApplianceSpacing.large,
-                      ApplianceSpacing.large,
+              ),
+              bottom: footer.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ApplianceSpacing.large,
+                        0,
+                        ApplianceSpacing.large,
+                        ApplianceSpacing.large,
+                      ),
+                      child: RawActionBar(
+                        spacing: ApplianceSpacing.small,
+                        overflowSpacing: ApplianceSpacing.small,
+                        expanded: true,
+                        children: footer,
+                      ),
                     ),
-                    child: RawActionBar(
-                      spacing: ApplianceSpacing.small,
-                      overflowSpacing: ApplianceSpacing.small,
-                      expanded: true,
-                      children: footer,
-                    ),
-                  ),
-              ],
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(ApplianceSpacing.large),
+                child: child,
+              ),
             ),
           ),
         ),
