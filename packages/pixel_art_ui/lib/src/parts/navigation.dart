@@ -2088,24 +2088,26 @@ Future<void> showPixelCommandPalette(
               PixelScrim(animation: animation, theme: theme),
           builder: (context, details) => PixelTheme(
             data: theme,
-            child: SafeArea(
-              child: Align(
-                alignment: const Alignment(0, -0.6),
-                child: Padding(
-                  padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
-                  child: PixelUnroll(
-                    animation: details.animation,
-                    child: Builder(
-                      builder: (context) => _paletteWindow(
-                        context,
-                        style,
-                        PixelCommandPalette(
-                          commands: commands,
-                          hintText: hintText,
-                          emptyText: emptyText,
-                          autofocus: true,
-                          style: style,
-                        )._body(context, (c) => Navigator.of(context).pop(c)),
+            child: RawAboveKeyboard(
+              child: SafeArea(
+                child: Align(
+                  alignment: const Alignment(0, -0.6),
+                  child: Padding(
+                    padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
+                    child: PixelUnroll(
+                      animation: details.animation,
+                      child: Builder(
+                        builder: (context) => _paletteWindow(
+                          context,
+                          style,
+                          PixelCommandPalette(
+                            commands: commands,
+                            hintText: hintText,
+                            emptyText: emptyText,
+                            autofocus: true,
+                            style: style,
+                          )._body(context, (c) => Navigator.of(context).pop(c)),
+                        ),
                       ),
                     ),
                   ),

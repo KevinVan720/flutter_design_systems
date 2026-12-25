@@ -623,12 +623,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Keep'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(PixelDialog),
-        matching: find.byType(Scrollable),
-      ),
-      findsOneWidget,
+    final words = find.textContaining('The draft goes.');
+    final top = tester.getTopLeft(words).dy;
+    await tester.dragFrom(
+      tester.getTopLeft(words) + const Offset(20, 8),
+      const Offset(0, -60),
     );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(words).dy, lessThan(top - 20));
   });
 }
