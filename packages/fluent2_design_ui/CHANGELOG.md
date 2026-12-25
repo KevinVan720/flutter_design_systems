@@ -1,3 +1,14 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Fluent 2. A `Text`, a part's `textStyle` or a part's theme that named one of
+  the app's families (`fontFamily: 'Inter'`) was set in `packages/fluent2_design_ui/Inter`, which no one registers,
+  and was drawn in another font; its `fontFamilyFallback` was lost the same way. Fluent 2's text styles now name their
+  registered families and carry no `package`, which a style laid over them kept.
+- Typed text falls back to the theme's `fontFamilyFallback`, and figures are set in its `monoTypeface`: both names
+  were looked for in Fluent 2's own package.
+
 ## 5.4.0
 
 ### Changed

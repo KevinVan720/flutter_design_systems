@@ -208,7 +208,8 @@ void main() {
       final own = theme.copyWith(typeface: const _Slanted()).body1;
       expect(own.fontStyle, FontStyle.italic);
       expect(own.fontFamily, whole('Fluent2 Text'));
-      expect(own.fontFamilyFallback, [whole('Own'), ...fallback]);
+      // The app's own fallback keeps its name: it is no family of the look's.
+      expect(own.fontFamilyFallback, ['Own', ...fallback]);
       expect(theme.body1.fontFamily, whole('Fluent2 Text'));
       expect(theme.body1.fontSize, Fluent2ThemeData.lapis().body1.fontSize);
       expect(theme.body1.height, Fluent2ThemeData.lapis().body1.height);

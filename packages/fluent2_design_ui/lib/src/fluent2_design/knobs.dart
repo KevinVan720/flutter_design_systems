@@ -198,8 +198,10 @@ class Fluent2Typeface with Diagnosticable {
   /// letter spacing, such as Material's, reaches Fluent's words.
   TextStyle style(double size, double line, int weight, Color? color) =>
       TextStyle(
-        fontFamily: family,
-        package: package,
+        // Under its registered name and with no `package:`: a style keeps its
+        // package under another (TextStyle.merge), which would put it before
+        // an app's own family.
+        fontFamily: package == null ? family : 'packages/$package/$family',
         fontSize: size,
         height: line / size,
         fontWeight: FontWeight(weight),
