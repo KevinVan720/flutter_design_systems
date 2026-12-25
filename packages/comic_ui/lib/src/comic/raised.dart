@@ -39,6 +39,7 @@ import 'parts/style_guard.dart';
 import 'knobs.dart' show ComicSpace;
 import 'parts/corners.dart';
 import 'parts/content.dart';
+import 'parts/field_room.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
@@ -690,19 +691,7 @@ class ComicBottomSheet extends StatelessWidget {
           t.colors.nightLine,
           3,
         );
-    final body = slivers != null
-        ? CustomScrollView(
-            controller: controller ?? _SheetScope.scrollOf(context),
-            shrinkWrap: true,
-            slivers: slivers!,
-          )
-        : SingleChildScrollView(
-            controller: controller ?? _SheetScope.scrollOf(context),
-            padding:
-                look.padding(Directionality.of(context)) ??
-                const EdgeInsets.all(ComicSpace.gap),
-            child: child,
-          );
+    final own = controller ?? _SheetScope.scrollOf(context);
     return Semantics(
       scopesRoute: true,
       explicitChildNodes: true,
@@ -722,90 +711,102 @@ class ComicBottomSheet extends StatelessWidget {
                 shape == null ? EdgeInsets.zero : EdgeInsets.all(rim.width + 6),
               ),
               child: LayoutBuilder(
-                builder: (context, box) => Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: ComicSpace.close),
-                    if (title != null || onClose != null || showClose)
-                      Padding(
-                        padding: const EdgeInsetsDirectional.fromSTEB(
-                          16,
-                          0,
-                          8,
-                          8,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: title == null
-                                  ? const SizedBox.shrink()
-                                  : Semantics(
-                                      header: true,
-                                      namesRoute: true,
-                                      child: ComicCapLabel(
-                                        child: comicText(
-                                          title!,
-                                          comicDisplayFor(
-                                            (comicTextOf(title) ?? ''),
-                                            t.type.panel,
-                                            locale: Localizations.maybeLocaleOf(
-                                              context,
+                builder: (context, box) => RawScrollingBody(
+                  controller: slivers == null ? own : null,
+                  expand: box.hasTightHeight,
+                  // Slivers scroll by themselves.
+                  childMayScroll: slivers != null,
+                  minChildHeight: comicFieldRoom(context),
+                  top: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: ComicSpace.close),
+                      if (title != null || onClose != null || showClose)
+                        Padding(
+                          padding: const EdgeInsetsDirectional.fromSTEB(
+                            16,
+                            0,
+                            8,
+                            8,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: title == null
+                                    ? const SizedBox.shrink()
+                                    : Semantics(
+                                        header: true,
+                                        namesRoute: true,
+                                        child: ComicCapLabel(
+                                          child: comicText(
+                                            title!,
+                                            comicDisplayFor(
+                                              (comicTextOf(title) ?? ''),
+                                              t.type.panel,
+                                              locale:
+                                                  Localizations.maybeLocaleOf(
+                                                    context,
+                                                  ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                            ),
-                            if (onClose != null || showClose)
-                              ComicIconButton(
-                                const ComicGlyph(RawGlyph.close),
-                                semanticLabel:
-                                    closeLabel ??
-                                    RawWidgetsLocalizations.of(context)
-                                        .closeButtonLabel,
-                                onPressed:
-                                    onClose ??
-                                    () => Navigator.of(context).maybePop(),
                               ),
-                          ],
-                        ),
-                      ),
-                    if (box.hasBoundedHeight)
-                      Flexible(
-                        fit: box.hasTightHeight ? FlexFit.tight : FlexFit.loose,
-                        child: body,
-                      )
-                    else
-                      body,
-                    if (actions.isNotEmpty)
-                      ComicRuled(
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            ComicSpace.gap,
-                            ComicSpace.near,
-                            ComicSpace.gap,
-                            14 + safe,
-                          ),
-                          // On a phone the actions stack, each across the sheet; from 600 wide they keep to their
-                          // words in one line, as a dialog's (ui_core's checks: a sheet's spanning acts are a fault).
-                          child: t.width >= 600
-                              ? OverflowBar(
-                                  spacing: ComicSpace.close,
-                                  overflowSpacing: 8,
-                                  overflowDirection: VerticalDirection.up,
-                                  children: actions,
-                                )
-                              : ComicColumn(
-                                  gap: 8,
-                                  skipEmpty: true,
-                                  children: actions,
+                              if (onClose != null || showClose)
+                                ComicIconButton(
+                                  const ComicGlyph(RawGlyph.close),
+                                  semanticLabel:
+                                      closeLabel ??
+                                      RawWidgetsLocalizations.of(context)
+                                          .closeButtonLabel,
+                                  onPressed:
+                                      onClose ??
+                                      () => Navigator.of(context).maybePop(),
                                 ),
+                            ],
+                          ),
                         ),
-                      )
-                    else
-                      SizedBox(height: safe),
-                  ],
+                    ],
+                  ),
+                  bottom: actions.isNotEmpty
+                      ? ComicRuled(
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              ComicSpace.gap,
+                              ComicSpace.near,
+                              ComicSpace.gap,
+                              14 + safe,
+                            ),
+                            // On a phone the actions stack, each across the sheet; from 600 wide they keep to their
+                            // words in one line, as a dialog's (ui_core's checks: a sheet's spanning acts are a fault).
+                            child: t.width >= 600
+                                ? OverflowBar(
+                                    spacing: ComicSpace.close,
+                                    overflowSpacing: 8,
+                                    overflowDirection: VerticalDirection.up,
+                                    children: actions,
+                                  )
+                                : ComicColumn(
+                                    gap: 8,
+                                    skipEmpty: true,
+                                    children: actions,
+                                  ),
+                          ),
+                        )
+                      : SizedBox(height: safe),
+                  child: slivers != null
+                      ? CustomScrollView(
+                          controller: own,
+                          shrinkWrap: true,
+                          slivers: slivers!,
+                        )
+                      : Padding(
+                          padding:
+                              look.padding(Directionality.of(context)) ??
+                              const EdgeInsets.all(ComicSpace.gap),
+                          child: child,
+                        ),
                 ),
               ),
             ),

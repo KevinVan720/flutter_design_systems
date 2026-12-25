@@ -13,6 +13,10 @@
 - A chosen day in a `ComicCalendar` keeps its whole outline on a narrow phone. The day beside it covered one edge.
 - The date range dialog is titled "Choose dates" and says "Start date – End date" until a day is chosen. It said "Choose
   a date" twice.
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  sheet scroll together, with the text being typed in view. The field was squeezed away between them, or they ran past
+  the edge. On small phones and phones on their side the command palette's last rows are in reach over the on-screen
+  keyboard. They were behind it. Asks for ui_core ^3.12.0.
 
 ## 5.4.1
 

@@ -19,6 +19,7 @@ import 'parts/lettering.dart' show comicDisplayFor;
 import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
 import 'parts/corners.dart';
+import 'parts/field_room.dart';
 import 'parts/glyph.dart';
 import 'parts/lettered.dart';
 
@@ -256,7 +257,10 @@ Widget _panel(
                 layered,
               ], const {}).padding(Directionality.of(context)) ??
               padding,
-          child: SingleChildScrollView(child: child),
+          child: RawScrollingBody(
+            minChildHeight: comicFieldRoom(context),
+            child: child,
+          ),
         );
       },
     ),
