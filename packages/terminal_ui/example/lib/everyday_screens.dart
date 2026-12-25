@@ -1,5 +1,5 @@
-// slipway's everyday screens (the gallery's sample app), each a whole app by
-// day or by night, left to right or right to left: Terminal on the screens
+// slipway's everyday screens (the gallery's sample app), each a whole app in
+// light or dark mode, left to right or right to left: Terminal on the screens
 // most apps have.
 import 'package:flutter/widgets.dart';
 

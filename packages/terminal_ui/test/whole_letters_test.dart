@@ -211,7 +211,7 @@ Widget _app(_Reader reader, Widget home) {
     builder: (context, page) =>
         Directionality(textDirection: reader.direction, child: page!),
     theme: TermThemeData.from(
-      TermPalette.night,
+      TermPalette.dark,
       font: TermFont(
         family: TermFont.jetBrainsMono.family,
         advance: .6,

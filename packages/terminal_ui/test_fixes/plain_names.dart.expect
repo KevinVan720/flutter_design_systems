@@ -5,7 +5,7 @@ dynamic any;
 
 void constructors(BuildContext context, TermThemeData theme, RawStyleOf own) {
   TermFont(family: 'IBMPlexMono', advance: 0.6);
-  TermThemeData.from(TermPalette.night, font: any);
+  TermThemeData.from(TermPalette.dark, font: any);
   TermThemeData.dark(font: any);
   TermThemeData.light(font: any);
   TermFramePainter(grid: any, color: any, stroke: any, textBackground: any);

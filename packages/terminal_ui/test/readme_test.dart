@@ -56,7 +56,7 @@ TermThemeData withHover() => TermThemeData.dark().copyWith(
   listTileStyle: TermStyle(
     backgroundColor: WidgetStateProperty.fromMap({
       WidgetState.hovered: TermAnsi.blue
-          .of(TermPalette.night)
+          .of(TermPalette.dark)
           .withValues(alpha: 0.2),
     }),
   ),

@@ -1,3 +1,10 @@
+## next
+
+### Deprecated
+
+- `TermPalette.night` is `TermPalette.dark`. The old names still work.
+- `dart fix --apply` renames them.
+
 ## 5.4.1
 
 ### Fixed

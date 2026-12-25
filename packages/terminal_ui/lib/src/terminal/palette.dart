@@ -8,13 +8,13 @@ import 'package:flutter/widgets.dart';
 /// The sixteen ANSI colours and the terminal's own background and
 /// foreground, as a terminal emulator's colour scheme holds them.
 ///
-/// [night] and [paper], the two Terminal ships, are designed against their
+/// [dark] and [paper], the two Terminal ships, are designed against their
 /// [background]: each colour reads as text on it, and the background reads
 /// when a colour is an inverse fill under it. An app may write its own,
 /// drawn as given.
 ///
 /// ```dart
-/// final palette = TermPalette.night.copyWith(cyan: const Color(0xFF7DD3FC));
+/// final palette = TermPalette.dark.copyWith(cyan: const Color(0xFF7DD3FC));
 /// ```
 @immutable
 class TermPalette with Diagnosticable {
@@ -43,7 +43,7 @@ class TermPalette with Diagnosticable {
   /// The dark palette, Terminal's default: a near-black screen with a cool
   /// cast, warm-neutral text, and colours lifted until each reads clearly
   /// on it.
-  static const TermPalette night = TermPalette(
+  static const TermPalette dark = TermPalette(
     background: Color(0xFF0E1013),
     foreground: Color(0xFFD9DCE1),
     black: Color(0xFF1C1F25),
@@ -63,6 +63,12 @@ class TermPalette with Diagnosticable {
     brightCyan: Color(0xFF9BE3E9),
     brightWhite: Color(0xFFF2F4F7),
   );
+
+  /// The old name of [dark].
+  @Deprecated(
+    'Use TermPalette.dark. This was deprecated after terminal_ui 5.4.1.',
+  )
+  static const TermPalette night = dark;
 
   /// The light palette: dark text on warm paper, as a terminal printed on a
   /// teletype's roll. Its "bright" colours are the deeper ones, so they
