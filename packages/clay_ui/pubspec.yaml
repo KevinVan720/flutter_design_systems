@@ -13,13 +13,13 @@ topics:
   - theme
   - claymorphism
 screenshots:
-  - description: "Clay on a 1024 × 768 desktop by day: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save."
+  - description: "Clay on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save."
     path: screenshots/desktop_light.webp
-  - description: "Clay on a 375 × 812 phone by day: the book list on a clay slab with status tags, above a floating dock."
+  - description: "Clay on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock."
     path: screenshots/phone_light.webp
-  - description: "Clay on a 1024 × 768 desktop by night: the same list and form moulded in dark clay, a coral Save."
+  - description: "Clay on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save."
     path: screenshots/desktop_dark.webp
-  - description: "Clay on a 375 × 812 phone by night: the book list and the floating dock in dark clay."
+  - description: "Clay on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay."
     path: screenshots/phone_dark.webp
 
 environment:
