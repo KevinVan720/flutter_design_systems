@@ -4,7 +4,7 @@
 // motion, library shapes, part themes) reads colours by role
 // only, so it lays over any palette's theme (Baseline, an app's own, a
 // palette a demo offers), and the colours (a scheme variant, contrast and
-// status colours from one seed) give its theme by day and by night. Each
+// status colours from one seed) give its theme in light and dark mode. Each
 // keeps the look's laws: round corners on a scale inside its shape ranges,
 // pills that stay pills, Material's outlines, elevation and state layers,
 // and springs. The options that leave them (another corner style, a capped
@@ -35,7 +35,7 @@ class ExpressivePreset {
   /// What it is, in one line.
   final String description;
 
-  /// Its own colours by day or by night: a theme whose colours, status
+  /// Its own colours in light or dark mode: a theme whose colours, status
   /// colours and contrast are the preset's, everything else the look's.
   final ExpressiveThemeData Function(Brightness brightness) colors;
 

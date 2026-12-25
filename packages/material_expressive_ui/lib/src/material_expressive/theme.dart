@@ -875,7 +875,7 @@ class ExpressiveThemeData with Diagnosticable {
   ///
   /// ```dart
   /// final day = ExpressiveThemeData.baseline();
-  /// final highNight = ExpressiveThemeData.baseline(Brightness.dark, 1);
+  /// final highDark = ExpressiveThemeData.baseline(Brightness.dark, 1);
   /// ```
   factory ExpressiveThemeData.baseline([
     Brightness brightness = Brightness.light,
