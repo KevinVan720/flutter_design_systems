@@ -655,20 +655,30 @@ class LacquerTextTheme with Diagnosticable {
       FontWeight weight = FontWeight.w400,
       double spacing = 0,
       Color? color,
-    }) => TextStyle(
-      inherit: false,
-      fontFamily: face.family,
-      package: face.package,
-      fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
-      fontSize: size,
-      height: height,
-      fontWeight: weight,
-      letterSpacing: spacing,
-      color: color ?? colors.text,
-      textBaseline: TextBaseline.alphabetic,
-      leadingDistribution: TextLeadingDistribution.even,
-      decoration: TextDecoration.none,
-    );
+    }) {
+      // The family and its fallbacks as Flutter registers them, and no `package:`
+      // on the styles: a style keeps its package under another (TextStyle.merge),
+      // which would put it before an app's own family.
+      final names = TextStyle(
+        fontFamily: face.family,
+        package: face.package,
+        fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
+      );
+      return TextStyle(
+        inherit: false,
+        fontFamily: names.fontFamily,
+        fontFamilyFallback: names.fontFamilyFallback,
+        fontSize: size,
+        height: height,
+        fontWeight: weight,
+        letterSpacing: spacing,
+        color: color ?? colors.text,
+        textBaseline: TextBaseline.alphabetic,
+        leadingDistribution: TextLeadingDistribution.even,
+        decoration: TextDecoration.none,
+      );
+    }
+
     return LacquerTextTheme(
       display: s(titles, 30, 1.2, spacing: 0.6),
       title: s(titles, 22, 1.25, spacing: 0.44),
