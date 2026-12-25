@@ -859,7 +859,7 @@ class GlossTooltip extends StatelessWidget {
   }
 }
 
-/// The tooltip's capsule: dark tinted gel in light mode and night, its text
+/// The tooltip's capsule: dark tinted gel in light and dark mode, its text
 /// white, the top light's sheen across it.
 class _Smoke extends StatelessWidget {
   const _Smoke({required this.message, required this.style});

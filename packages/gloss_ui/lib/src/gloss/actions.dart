@@ -930,8 +930,8 @@ class GlossKbd extends StatelessWidget {
     if (layered.backgroundColor != null) {
       face = face.glazed(layered.backgroundColor!);
     }
-    // By night the cap's letters take the ink: the quiet ink stood at 3.7:1
-    // on the night pearl, 3:1 at its lit top.
+    // In dark mode the cap's letters take the ink: the quiet ink stood at 3.7:1
+    // on dark mode's pearl, 3:1 at its lit top.
     final ink =
         layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.text : c.textSecondary);

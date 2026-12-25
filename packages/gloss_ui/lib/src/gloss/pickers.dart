@@ -349,8 +349,8 @@ class _GlossCalendarState extends State<GlossCalendar> {
             ),
           ),
         ),
-        // Each month's grid shares the width out by day, so each takes its
-        // share of the row.
+        // Each month's grid shares the width out by day, so each takes
+        // its share of the row.
         monthsBuilder: (context, months) => Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

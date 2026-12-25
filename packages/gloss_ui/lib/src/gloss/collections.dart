@@ -1573,7 +1573,7 @@ class GlossTree<T extends Object> extends StatelessWidget {
   }
 }
 
-// A row pressed in: a shallow well under the finger. By night a well darker
+// A row pressed in: a shallow well under the finger. In dark mode a well darker
 // than the dark glass round it hardly shows, so it is glazed lighter, as the
 // glaze under a pointer is, keeping the well's rim and shade.
 GlossSurfaceDecoration _pressedWell(GlossColors c, double radius) {

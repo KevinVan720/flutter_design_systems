@@ -1,16 +1,16 @@
 # gloss_ui
 
 Gloss is a skeuomorphic design system for Flutter: glossy buttons, recessed panels and sunken fields on glazed
-off-white porcelain, across navigation, forms, lists, overlays and charts, in Gloss's own jade or your colour, by day
-and by night.
+off-white porcelain, across navigation, forms, lists, overlays and charts, in Gloss's own jade or your colour, in light
+and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop by day: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="25.2%" alt="Gloss on a 375 × 812 phone by day: the book list in a recessed panel with status tags, above the bottom bar and its round add button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop in light mode: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="25.2%" alt="Gloss on a 375 × 812 phone in light mode: the book list in a recessed panel with status tags, above the bottom bar and its round add button.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop by night: the same list and form in the dark theme, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_dark.webp" width="25.2%" alt="Gloss on a 375 × 812 phone by night: the book list and the bottom bar in the dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop in dark mode: the same list and form in the dark theme, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_dark.webp" width="25.2%" alt="Gloss on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark theme.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [Try it in
@@ -54,7 +54,7 @@ of dinners with every part on its page.
 
 ## Colour
 
-Jade is the default: a deep green gel on porcelain by day and the same objects in low light by night
+Jade is the default: a deep green gel on porcelain in light mode and the same objects in low light in dark mode
 (`GlossThemeData.light()`, `.dark()` or `.jade(brightness)`). `GlossThemeData.from(gel:, finish:, brightness:)`
 builds a whole theme from your gel colour, which the middle of a filled key shows exactly; `finish` tints the
 porcelain. Success stays green in every theme, so it never reads as the gel.
@@ -94,7 +94,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Good to know
 
-- **The app.** `GlossApp` (and `.router`) is a `WidgetsApp` with Gloss installed: its theme by day and by night,
+- **The app.** `GlossApp` (and `.router`) is a `WidgetsApp` with Gloss installed: its theme in light and dark mode,
   the porcelain page, toasts, page motion with iOS's swipe back, and ui_core's words. An app that keeps
   `MaterialApp` or `CupertinoApp` puts `GlossHost` in its `builder:`. Its typefaces come with the package and
   need no setup; a widget test that draws text in them (a golden, say) calls `setUpAll(glossLoadFonts)`. Name

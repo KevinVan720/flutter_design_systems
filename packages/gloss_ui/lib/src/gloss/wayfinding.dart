@@ -757,10 +757,10 @@ class GlossPageDots extends StatelessWidget {
       if (layered.backgroundColor != null) {
         gel = gel.glazed(layered.backgroundColor!);
       }
-      // A page not shown is an empty socket that reads at 3:1 on the page
-      // and on a porcelain sheet (a dialog's, a card's), day and night, so
-      // the dots are found at a glance: its floor a little past that, for
-      // the rim's shade over it.
+      // A page not shown is an empty socket that reads at 3:1 on the page and
+      // on a porcelain sheet (a dialog's, a card's), light and dark mode, so
+      // the dots are found at a glance: its floor a little past that, for the
+      // rim's shade over it.
       final socket = GlossSurfaceDecoration.well(c);
       final dark = c.brightness == Brightness.light
           ? const Color(0xff767b80)

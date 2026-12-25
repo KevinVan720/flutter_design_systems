@@ -497,7 +497,8 @@ class GlossColors with Diagnosticable {
   /// in dark mode.
   final Color letterpress;
 
-  /// Whether pressed words carry their line below (day) or above (night).
+  /// Whether pressed words carry their line below (light mode) or above (dark
+  /// mode).
   bool get letterpressBelow => brightness == Brightness.light;
 
   /// A copy with the given colours replaced.
@@ -1055,8 +1056,8 @@ class GlossThemeData with Diagnosticable {
     final base = brightness == Brightness.dark
         ? const GlossColors.dark()
         : const GlossColors.light();
-    // The finish's hue at each glaze's own tone: a dark finish by day still
-    // gives a light porcelain, a light one by night a dark one.
+    // The finish's hue at each glaze's own tone: a dark finish in light mode
+    // still gives a light porcelain, a light one in dark mode a dark one.
     final neutral = finish == null ? null : RawNeutralTones.of(finish);
     Color tint(Color c) {
       if (neutral == null && bodyTone == 0) return c;
@@ -2341,7 +2342,7 @@ class _InheritedGlossTheme extends InheritedTheme
 }
 
 /// [GlossTheme] that moves to each new [data] over [duration], as
-/// `AnimatedTheme` does: day to night, one gel to another. Under Reduce
+/// `AnimatedTheme` does: light to dark, one gel to another. Under Reduce
 /// Motion it changes at once.
 class AnimatedGlossTheme extends ImplicitlyAnimatedWidget {
   /// [child] under a theme that moves to [data].
