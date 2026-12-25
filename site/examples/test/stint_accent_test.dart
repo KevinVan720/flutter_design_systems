@@ -106,7 +106,7 @@ final paletteIds = <String, List<String>>{
   'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
-/// Every edition offers the Stint page's accent menu its look's six named
+/// Every edition offers the Stint page's accent menu its look's named
 /// palettes, the look's own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
 /// thrown (an assert included) and nothing overflowing.
@@ -152,8 +152,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       final offered = settings.palettes;
       expect(offered.map((p) => p.id), paletteIds[look]);
-      expect(offered, hasLength(6));
-      expect(offered.map((p) => p.name).toSet(), hasLength(6));
+      // A look whose palettes come with its package has as many as those.
+      final entry =
+          (jsonDecode(File('../looks.json').readAsStringSync()) as Map)[look]
+              as Map;
+      final many = entry['shipsPalettes'] == true
+          ? (entry['paletteOptions'] as List).length
+          : 6;
+      expect(offered, hasLength(many));
+      expect(offered.map((p) => p.name).toSet(), hasLength(many));
       if (editionDesigns[look]?.palettes case final palettes?) {
         expect(offered.map((p) => p.name), [
           for (final p in palettes) p.label,

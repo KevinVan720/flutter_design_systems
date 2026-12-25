@@ -6,19 +6,13 @@ extension _Today on _WorkspaceState {
     over: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
       KeyedSubtree(key: commandSpot, child: command),
-      if (phone) ...[
-        // The assistant has Settings' place in the bar.
-        BacklitIconButton.plain(
-          icon: const BacklitIcon(BacklitIcons.settings),
-          semanticLabel: w.settings,
-          onPressed: () => go(Place.settings),
-        ),
+      if (phone)
         BacklitIconButton(
           icon: const BacklitIcon(BacklitIcons.add),
           semanticLabel: w.newTask,
           onPressed: create,
-        ),
-      ] else
+        )
+      else
         BacklitButton(
           icon: const BacklitIcon(BacklitIcons.add),
           onPressed: create,

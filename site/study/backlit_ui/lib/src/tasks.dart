@@ -133,8 +133,8 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 14,
             children: [
               RawChipGroup(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final status in TaskStatus.values)
                     BacklitChip(

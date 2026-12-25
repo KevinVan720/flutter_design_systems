@@ -67,7 +67,7 @@ class _EditorState extends State<_Editor> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 side,
-                pad.top + (phone ? 8 : 24),
+                pad.top + (phone ? 8 : 34),
                 side,
                 24,
               ),
@@ -356,8 +356,8 @@ class _EditorState extends State<_Editor> {
         labelText: w.labels,
         mergeSemantics: false,
         child: RawChipGroup(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final l in Label.values)
               BacklitChip(

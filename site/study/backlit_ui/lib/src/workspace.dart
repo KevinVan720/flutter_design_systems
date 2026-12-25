@@ -38,9 +38,6 @@ class _WorkspaceState extends State<_Workspace> {
   late final budget = BudgetText(c);
   bool deciding = false;
 
-  // The assistant's place: its page is not built yet.
-  bool assistant = false;
-
   // What the tour points at on Today.
   final timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
@@ -98,14 +95,7 @@ class _WorkspaceState extends State<_Workspace> {
       c.openTask(null);
       await WidgetsBinding.instance.endOfFrame;
     }
-    if (!mounted) return;
-    setState(() => assistant = false);
-    c.navigate(place);
-  }
-
-  Future<void> ask() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) setState(() => assistant = true);
+    if (mounted) c.navigate(place);
   }
 
   Future<void> open(Task task) async {
@@ -116,7 +106,6 @@ class _WorkspaceState extends State<_Workspace> {
 
   Future<void> create() async {
     if (!await mayLeave() || !mounted) return;
-    if (assistant) setState(() => assistant = false);
     if (c.place != Place.tasks) c.navigate(Place.tasks);
     c.newTask();
   }
@@ -328,17 +317,6 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           BacklitScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
-      // On a phone the bar holds five: the assistant takes the place of
-      // Settings, which opens from the top of Today.
-      final stops = <Place?>[
-        Place.today,
-        Place.tasks,
-        Place.projects,
-        Place.time,
-        null,
-        if (!bar) Place.settings,
-      ];
-      final here = assistant ? null : c.place;
       return BacklitTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -358,37 +336,33 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: BacklitScaffold(
           destinations: [
-            for (final p in stops)
+            for (final p in Place.values)
               BacklitDestination(
-                icon: BacklitIcon(
-                  p == null ? BacklitIcons.chat : _places[p.index],
-                ),
-                label: switch (p) {
-                  null => _assistant(w.language),
-                  _ => bar ? w.placeShort(p) : w.place(p),
-                },
+                icon: BacklitIcon(_places[p.index]),
+                label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: stops.contains(here) ? stops.indexOf(here) : 0,
-          onDestinationSelected: (i) => switch (stops[i]) {
-            final place? => go(place),
-            null => ask(),
-          },
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null && c.openedProject == null,
+          // On the line of the page's title.
           header: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14),
-            child: Row(
-              children: [
-                const BacklitIcon(BacklitIcons.timer, size: 22),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    'Stint',
-                    style: theme.textTheme.title,
-                    softWrap: false,
+            padding: const EdgeInsetsDirectional.only(start: 14, top: 14),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: _besideHeight(context)),
+              child: Row(
+                children: [
+                  const BacklitIcon(BacklitIcons.timer, size: 22),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Stint',
+                      style: theme.textTheme.title,
+                      softWrap: false,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           footer: BacklitListTile(
@@ -399,14 +373,6 @@ class _WorkspaceState extends State<_Workspace> {
           ),
           body: StintPane.body(
             child: switch (c.place) {
-              _ when assistant => screen(
-                _assistant(w.language),
-                (_) => BacklitStatusView(
-                  icon: BacklitIcons.chat,
-                  title: Text(_assistant(w.language)),
-                  message: const Text('This page is not built yet.'),
-                ),
-              ),
               Place.today => today(),
               Place.tasks => tasks(),
               Place.settings => settings(),
@@ -558,14 +524,6 @@ class _Head extends StatelessWidget {
     );
   }
 }
-
-// The assistant's name.
-String _assistant(StintLanguage language) => switch (language) {
-  StintLanguage.en => 'Assistant',
-  StintLanguage.ar => 'المساعد',
-  StintLanguage.zh => '助手',
-  StintLanguage.es => 'Asistente',
-};
 
 // A section of a page, on the wall itself: its title and a word at the title's
 // end, then rows whose words stand on the title's edge.
