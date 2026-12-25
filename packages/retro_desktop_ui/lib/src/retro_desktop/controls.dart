@@ -233,9 +233,9 @@ class _TrianglePainter extends RetroDesktopPixelPainter {
   @override
   void paint(RetroDesktopPixelGrid px, Size s) {
     // One solid shape in the words' ink, as the period's menu and popup triangles were: a grey fill in a dark rim
-    // read at 8 px as a smudge (the split button's arrow). At night a dark rim would sink into the dark face and
+    // read at 8 px as a smudge (the split button's arrow). In dark mode a dark rim would sink into the dark face and
     // leave a speck: the mark is one light shape, whole, in the words' own ink
-    // by night too (the secondary grey read as unavailable, the state law).
+    // in dark mode too (the secondary grey read as unavailable, the state law).
     final ink = c.text;
     retroDesktopPaintTriangle(px.canvas, s, direction, ink, ink);
   }
@@ -1689,7 +1689,7 @@ class RetroDesktopFlag extends StatelessWidget {
         states: const {},
         scale: RetroDesktopSurfaceScale.mark,
         // Paper, ringed in the words' ink: a flag is a label, and an inverted slab reads as chosen (the state law),
-        // by night as the brightest thing on the page.
+        // in dark mode as the brightest thing on the page.
         component: t.tagTheme
             .over(t.badgeTheme)
             .over(

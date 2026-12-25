@@ -779,7 +779,7 @@ class RetroDesktopDivider extends StatelessWidget {
         height: side?.width ?? t.strokes.hairline,
         child: ColoredBox(
           // A fifth of the ink, so the line reads on whatever it crosses: the paper's rule colour, drawn on the
-          // machine's grey, was lighter than the grey by day and the grey itself by night.
+          // machine's grey, was lighter than the grey in light mode and the grey itself in dark mode.
           color:
               side?.color ??
               slot((s) => s.sideColor) ??

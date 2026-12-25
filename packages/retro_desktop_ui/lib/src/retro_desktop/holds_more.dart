@@ -764,8 +764,8 @@ class RetroDesktopResizable extends StatelessWidget {
           t,
           held: states.contains(WidgetState.pressed),
           child: DecoratedBox(
-            // The bar's sides are a control's line, which night lifts off
-            // the graphite (the day's is the outline's black); by night the
+            // The bar's sides are a control's line, which dark mode lifts off
+            // the graphite (light mode's is the outline's black); in dark mode the
             // bevel's shade sits too near the bar's grey, so the grip takes
             // that line too.
             decoration: BoxDecoration(

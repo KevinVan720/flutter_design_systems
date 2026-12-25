@@ -6,7 +6,7 @@ reading, across a full set of navigation, forms, lists, menus and charts, in two
 its own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the open book's form window, square bevelled fields, a default Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the book's form window, square bevelled fields, a default Save.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in light mode: the book list in ruled rows with status tags, above the strip of places.">
 </p>
 <p>
