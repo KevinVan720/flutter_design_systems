@@ -725,8 +725,24 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   // Two pieces side by side show different colours, and one shows the same
   // ones each time.
+  // By where it stands in the page, however far that is scrolled, so a part has
+  // the same colours each time it comes back.
   double _placeSeed() {
-    final at = localToGlobal(Offset.zero);
+    RenderBox from = this;
+    var at = Offset.zero;
+    while (true) {
+      final view = RenderAbstractViewport.maybeOf(from.parent);
+      if (view is! RenderBox) break;
+      final place = view!.getOffsetToReveal(
+        from,
+        0,
+        rect: Offset.zero & from.size,
+        axis: Axis.vertical,
+      );
+      at += place.rect.topLeft + Offset(0, place.offset);
+      from = view as RenderBox;
+    }
+    at += from.localToGlobal(Offset.zero);
     return ((at.dx * 0.13 + at.dy * 0.21).round() % 97).toDouble();
   }
 

@@ -17,7 +17,7 @@ import 'theme.dart';
 /// 3. one part: its own `style:`.
 ///
 /// ```dart
-/// AuroraButton.main(
+/// AuroraButton.primary(
 ///   style: const AuroraEffects(light: 0.5).asStyle(),
 ///   onPressed: save,
 ///   child: const Text('Save'),

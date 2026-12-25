@@ -276,6 +276,47 @@ void main() {
     });
   });
 
+  testWidgets('a part has the same colours however far its page is scrolled', (
+    tester,
+  ) async {
+    Future<(double, double)> at(double scrolled, {required bool list}) async {
+      final scroll = ScrollController(initialScrollOffset: scrolled);
+      addTearDown(scroll.dispose);
+      final children = [
+        const SizedBox(height: 311),
+        Center(
+          child: RepaintBoundary(
+            key: _shot,
+            child: const AuroraButton.primary(
+              onPressed: _none,
+              child: Text('Start'),
+            ),
+          ),
+        ),
+        const SizedBox(height: 2000),
+      ];
+      await tester.pumpWidget(
+        AuroraApp(
+          key: UniqueKey(),
+          theme: AuroraThemeData.dark(),
+          home: list
+              ? ListView(controller: scroll, children: children)
+              : SingleChildScrollView(
+                  controller: scroll,
+                  child: Column(children: children),
+                ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final colour = await _colour(tester);
+      return (colour.sum, colour.at);
+    }
+
+    for (final list in [true, false]) {
+      expect(await at(157, list: list), await at(0, list: list));
+    }
+  });
+
   testWidgets('a field lights the place of its caret', (tester) async {
     final text = TextEditingController(text: 'A');
     addTearDown(text.dispose);

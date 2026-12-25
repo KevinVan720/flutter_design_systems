@@ -84,6 +84,8 @@ class AuroraAvatar extends StatelessWidget {
       excludeSemantics: true,
       child: AuroraSurface(
         effects: part.effects,
+        // The same person has the same colours wherever they stand.
+        seed: initials.codeUnits.fold(0, (a, b) => (a * 31 + b) % 97) * 1.0,
         face: part.face(
           AuroraFace(
             fill: active && part.isPlain ? c.chosen : c.raised,
