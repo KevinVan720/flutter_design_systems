@@ -13,8 +13,11 @@ import '../controls.dart';
 import '../localizations.dart';
 import '../frames.dart';
 import '../helpers/geometry.dart';
+import '../helpers/moulded.dart' show neumorphicStyleOf;
 import '../helpers/part_layout.dart';
+import '../helpers/relief.dart' show NeumorphicReliefDepth, neumorphicElevation;
 import '../ornaments.dart';
+import '../styled.dart' show NeumorphicStatesScope;
 import '../chrome_metrics.dart';
 import '../theme.dart';
 import '../helpers/cap_label.dart';
@@ -95,7 +98,9 @@ class _RailPainter extends CustomPainter {
     this.ruleTop,
     this.rows,
     this.border,
+    this.elevation,
   );
+  final NeumorphicReliefDepth elevation;
   final OutlinedBorder border;
   final NeumorphicColors c;
   final bool flat, rtl;
@@ -111,10 +116,11 @@ class _RailPainter extends CustomPainter {
       light: (const Offset(-2, -2), 5),
       dark: (const Offset(4, 3), 9),
       surface: neumorphicLinearGradient(box, c.litAngle(90), [
-        c.surfaceStart,
-        c.surfaceEnd,
+        elevation.wall(c.surfaceStart, c),
+        elevation.wall(c.surfaceEnd, c),
       ]),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) {
       border.copyWith(side: BorderSide(color: c.quiet)).paint(canvas, box);
@@ -136,7 +142,8 @@ class _RailPainter extends CustomPainter {
       o.rtl != rtl ||
       o.rows != rows ||
       o.ruleTop != ruleTop ||
-      o.border != border;
+      o.border != border ||
+      o.elevation != elevation;
 }
 
 class _NowPainter extends CustomPainter {
@@ -400,6 +407,10 @@ class NeumorphicDayTray extends StatelessWidget {
     final c = t.colors;
     final desk = t.desk;
     final flat = NeumorphicFlatScope.of(context);
+    final look = neumorphicStyleOf([
+      style,
+      t.cardStyle,
+    ], NeumorphicStatesScope.of(context));
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final first = math.min(from, to - 1);
     final hours = to - first;
@@ -501,6 +512,7 @@ class NeumorphicDayTray extends StatelessWidget {
                         t.shapes.corner(t.shapes.well),
                         8,
                       ),
+                      neumorphicElevation(t, look, ofPieces: true),
                     ),
                   ),
                 ),

@@ -1,3 +1,17 @@
+## 5.6.0
+
+### Added
+
+- Where `NeumorphicThemeData.relief` is turned below a fifth, a fine outline takes its place on buttons, fields, switches,
+  cards and the rest, and at 0 shows where each one is at 3:1 against the page. They disappeared into it before.
+  `NeumorphicReliefDepth.outline` carries it for a part of your own.
+
+### Fixed
+
+- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars and rings, the navigation bar,
+  the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were always drawn at
+  full relief.
+
 ## 5.5.1
 
 ### Fixed
