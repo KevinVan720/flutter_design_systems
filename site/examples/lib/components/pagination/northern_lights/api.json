@@ -2,9 +2,9 @@
   "widget": "AuroraPagination",
   "parameters": {
     "page": "The current page, counted from 0.",
-    "count": "How many pages there are.",
-    "onChanged": "Receives the chosen page; null turns the buttons off.",
-    "semanticLabel": "Names the pages for a screen reader."
+    "count": "The number of pages.",
+    "onChanged": "Called with the chosen page. Null disables the buttons.",
+    "semanticLabel": "The name of the page buttons, for a screen reader."
   },
-  "keyboardNote": "The current page is lit. In a narrow space fewer pages stand beside it, so that the buttons keep one row."
+  "keyboardNote": "The current page lights up. On a narrow screen fewer page numbers show, so the buttons stay on one line."
 }

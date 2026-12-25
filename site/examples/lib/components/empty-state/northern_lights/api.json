@@ -2,9 +2,9 @@
   "widget": "AuroraStatusView",
   "parameters": {
     "title": "What happened, in a few words.",
-    "message": "What to do about it.",
-    "icon": "An icon in the round mark; null: the tone's own.",
+    "message": "What to do next.",
+    "icon": "The icon above the title. By default it follows the tone.",
     "actions": "Buttons under the message.",
-    "compact": "A smaller mark and heading, for a panel."
+    "compact": "Whether to use a smaller icon and title, for a small panel."
   }
 }

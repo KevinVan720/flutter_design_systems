@@ -1,12 +1,12 @@
 {
   "widget": "AuroraTextField",
   "parameters": {
-    "labelText": "The field's name, over it.",
-    "hintText": "Words in an empty field.",
+    "labelText": "The label above the field.",
+    "hintText": "The hint in an empty field.",
     "onChanged": "Called with the text as it changes.",
-    "controller": "The text; null keeps its own.",
+    "controller": "The controller of the text. By default the field has its own.",
     "helperText": "Help under the field.",
-    "errorText": "An error under the field, and a red line round it."
+    "errorText": "An error message under the field. The outline turns red."
   },
-  "keyboardNote": "While you write, the light stands under the caret and moves along with it."
+  "keyboardNote": "While you type, coloured light follows the cursor along the lower edge."
 }

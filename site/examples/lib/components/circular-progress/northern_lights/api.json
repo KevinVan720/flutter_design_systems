@@ -1,8 +1,8 @@
 {
   "widget": "AuroraSpinner",
   "parameters": {
-    "size": "The ring's diameter.",
-    "semanticLabel": "What is under way, for a screen reader."
+    "size": "The diameter of the ring.",
+    "semanticLabel": "What is in progress, for a screen reader."
   },
-  "keyboardNote": "The light runs round its edge; with Reduce Motion it stands still."
+  "keyboardNote": "Light moves round the ring. With Reduce Motion it stays in one place."
 }

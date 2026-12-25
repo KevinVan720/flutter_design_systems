@@ -1,11 +1,11 @@
 {
   "widget": "showAuroraDialog",
   "parameters": {
-    "context": "A context under the app's navigator.",
-    "builder": "Builds the dialog: usually an `AuroraDialog` with a title, content and actions.",
-    "barrierDismissible": "Whether a tap outside closes it; null: yes, unless `isAlert`.",
-    "isAlert": "Whether it is an alert a person must answer.",
-    "semanticLabel": "Names the dialog for a screen reader."
+    "context": "A context inside the app, below its navigator.",
+    "builder": "Builds the dialog, usually an `AuroraDialog` with a title, content and actions.",
+    "barrierDismissible": "Whether a tap outside closes the dialog. By default it does, unless `isAlert` is true.",
+    "isAlert": "Whether the dialog needs an answer before you can go on.",
+    "semanticLabel": "The name of the dialog, for a screen reader."
   },
-  "keyboardNote": "Escape closes it, and focus returns to the button that opened it."
+  "keyboardNote": "Escape closes the dialog, and the focus returns to the button that opened it."
 }

@@ -1,10 +1,10 @@
 {
   "widget": "AuroraBadge",
   "parameters": {
-    "label": "The count or word; null shows a dot.",
-    "child": "What the badge sits on, at its top end corner.",
-    "tone": "What it tells: neutral by default, or success, warning or danger, in its words.",
-    "semanticLabel": "What the badge says to a screen reader.",
-    "active": "Whether it speaks of something that goes on: it is lit."
+    "label": "The number or word to show. Null shows a small dot.",
+    "child": "The widget the badge sits on, at its top corner.",
+    "tone": "The kind of message: neutral, success, warning or danger.",
+    "semanticLabel": "What a screen reader says for the badge.",
+    "active": "Whether something is going on now. An active badge lights up."
   }
 }

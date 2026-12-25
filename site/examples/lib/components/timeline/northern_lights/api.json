@@ -1,6 +1,6 @@
 {
   "widget": "AuroraTimeline",
   "parameters": {
-    "entries": "The entries."
+    "entries": "The events, from the top down. Each `AuroraTimelineEntry` has a title, and can have a time, details and a status."
   }
 }

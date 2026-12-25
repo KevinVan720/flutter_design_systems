@@ -1,15 +1,15 @@
 {
   "widget": "AuroraDialPicker",
   "parameters": {
-    "value": "The value the knob points to.",
-    "onChanged": "Called with each new value; null disables it.",
+    "value": "The current value.",
+    "onChanged": "Called with the new value as the knob moves. Null disables the dial.",
     "min": "The lowest value.",
     "max": "The highest value.",
-    "step": "How far a key steps it.",
-    "tickCount": "How many numbered marks the arc carries.",
-    "size": "The dial's width and height.",
-    "format": "How a value reads, in the middle and to a screen reader.",
-    "semanticLabel": "What a screen reader calls it.",
+    "step": "How far one press of an arrow key moves the value.",
+    "tickCount": "How many numbers show along the arc.",
+    "size": "The width and height of the dial.",
+    "format": "How the value is written in the middle and read by a screen reader.",
+    "semanticLabel": "The name of the dial, for a screen reader.",
     "onChangeStart": "Called when a drag starts.",
     "onChangeEnd": "Called when a drag ends."
   }

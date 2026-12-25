@@ -1954,64 +1954,64 @@
         "id": "boreal",
         "name": "Boreal",
         "day": [
-          "#ffae3b",
-          "#ff4674",
-          "#df48e8",
-          "#8657ff"
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
         ],
         "night": [
-          "#ffae3b",
-          "#ff4674",
-          "#df48e8",
-          "#8657ff"
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
         ]
       },
       {
         "id": "storm",
         "name": "Storm",
         "day": [
-          "#ffbf47",
-          "#ff4356",
-          "#ff52a8",
-          "#a052ff"
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
         ],
         "night": [
-          "#ffbf47",
-          "#ff4356",
-          "#ff52a8",
-          "#a052ff"
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
         ]
       },
       {
         "id": "dusk",
         "name": "Dusk",
         "day": [
-          "#9ce2ff",
-          "#9d66ff",
-          "#bd76ff",
-          "#665dff"
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
         ],
         "night": [
-          "#9ce2ff",
-          "#9d66ff",
-          "#bd76ff",
-          "#665dff"
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
         ]
       },
       {
         "id": "moon",
         "name": "Moon",
         "day": [
-          "#ffffff",
-          "#d8dbe1",
-          "#b4b8c0",
-          "#8b9099"
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
         ],
         "night": [
-          "#ffffff",
-          "#d8dbe1",
-          "#b4b8c0",
-          "#8b9099"
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
         ]
       }
     ],

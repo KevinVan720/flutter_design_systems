@@ -30,7 +30,7 @@ class _OrderStopsState extends State<OrderStops> {
           onReorder: move,
         ),
         const SizedBox(height: 12),
-        // In line with the rows' words.
+        // Lines up with the text of the rows.
         Padding(
           padding: const EdgeInsetsDirectional.only(start: 10),
           child: AuroraButton(

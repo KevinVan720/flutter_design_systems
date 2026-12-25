@@ -1,8 +1,8 @@
 {
   "widget": "AuroraHoverCard",
   "parameters": {
-    "card": "Builds the card's content.",
-    "child": "What the card opens from: on hover, or when it takes focus.",
-    "width": "The card's width."
+    "card": "Builds the content of the card.",
+    "child": "The widget that opens the card when you point at it or give it the focus.",
+    "width": "The width of the card."
   }
 }

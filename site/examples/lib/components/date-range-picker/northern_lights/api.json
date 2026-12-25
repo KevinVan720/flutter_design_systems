@@ -1,15 +1,15 @@
 {
   "widget": "AuroraDateRangePicker",
   "parameters": {
-    "value": "The chosen span.",
-    "onChanged": "Called with the span chosen; null disables it.",
-    "firstDate": "The first day it offers.",
-    "lastDate": "The last day it offers.",
-    "labelText": "The words over it.",
-    "hintText": "Shown while no span is chosen.",
-    "helperText": "Help under it.",
-    "errorText": "An error under it.",
-    "currentDate": "Today; the clock's day when null.",
-    "focusNode": "Its focus."
+    "value": "The chosen first and last day.",
+    "onChanged": "Called with the chosen range. Null disables the field.",
+    "firstDate": "The earliest day that can be chosen.",
+    "lastDate": "The latest day that can be chosen.",
+    "labelText": "The label above the field.",
+    "hintText": "The hint shown until a range is chosen.",
+    "helperText": "Help under the field.",
+    "errorText": "An error message under the field. The outline turns red.",
+    "currentDate": "The day marked as today. Null uses the device's date.",
+    "focusNode": "The focus node of the field."
   }
 }

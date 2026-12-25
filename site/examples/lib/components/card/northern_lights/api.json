@@ -1,9 +1,9 @@
 {
   "widget": "AuroraCard",
   "parameters": {
-    "child": "The card's content.",
-    "onTap": "Called when the card is pressed; null: it is no button.",
-    "running": "Whether it stands for something that goes on: it is lit."
+    "child": "The content of the card.",
+    "onTap": "Called when the card is tapped. Without it the card is not a button.",
+    "running": "Whether the card shows something in progress, such as a running timer."
   },
-  "keyboardNote": "While `running`, a card is lit from its lower edge and its colours drift."
+  "keyboardNote": "A card with `running: true` has moving colours along its lower edge."
 }

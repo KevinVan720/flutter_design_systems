@@ -1,21 +1,21 @@
 {
   "widget": "AuroraNumberField",
   "parameters": {
-    "value": "The figure; null while the field is empty.",
-    "onChanged": "Called with each new figure, or null when the field is cleared.",
-    "min": "The lowest figure.",
-    "max": "The highest figure.",
-    "step": "How far a key or an arrow steps it.",
-    "pageStep": "How far Page Up and Page Down step it; ten steps when null.",
-    "fractionDigits": "The digits after the point it shows and keeps.",
-    "controller": "The text, when the caller holds it.",
-    "focusNode": "Its focus.",
-    "autofocus": "Whether it takes focus when it appears.",
-    "labelText": "The words over it.",
-    "hintText": "Shown while it is empty.",
-    "helperText": "Help under it.",
-    "errorText": "An error under the field, and a red line round it.",
-    "semanticLabel": "What a screen reader calls it; `label` when null.",
-    "semanticFormatterCallback": "How a screen reader says a figure."
+    "value": "The current number. Null means the field is empty.",
+    "onChanged": "Called with the new number, or null when the field is cleared.",
+    "min": "The lowest number allowed.",
+    "max": "The highest number allowed.",
+    "step": "How far an arrow key or a button moves the number.",
+    "pageStep": "How far Page Up and Page Down move the number. By default ten steps.",
+    "fractionDigits": "The number of decimal places.",
+    "controller": "The controller of the text. By default the field has its own.",
+    "focusNode": "The focus node of the field.",
+    "autofocus": "Whether it takes the focus when it appears.",
+    "labelText": "The label above the field.",
+    "hintText": "The hint in an empty field.",
+    "helperText": "Help under the field.",
+    "errorText": "An error message under the field. The outline turns red.",
+    "semanticLabel": "The name of the field, for a screen reader. By default the label.",
+    "semanticFormatterCallback": "How a screen reader reads a number."
   }
 }

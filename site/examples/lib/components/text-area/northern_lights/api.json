@@ -1,9 +1,9 @@
 {
   "widget": "AuroraTextField",
   "parameters": {
-    "minLines": "The fewest lines the field shows.",
-    "maxLines": "The most lines the field grows to; 1, the default, is one line.",
-    "labelText": "The field's name, over it.",
+    "minLines": "The smallest number of lines to show.",
+    "maxLines": "The largest number of lines before the text scrolls. The default, 1, is a single line.",
+    "labelText": "The label above the field.",
     "onChanged": "Called with the text as it changes."
   }
 }
