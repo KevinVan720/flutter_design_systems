@@ -5,8 +5,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../fonts.dart';
 import '../../glyphs.dart';
+import '../../parts/face.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../pressable/pressable.dart';
 import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
@@ -18,7 +20,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// It is set in DM Mono, a typeface with letters all as wide, that Frosted
 /// brings along: the web has none. [style] and the theme's slot set another.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -35,6 +38,7 @@ class FrostedCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -49,6 +53,7 @@ class FrostedCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -67,6 +72,10 @@ class FrostedCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -100,10 +109,12 @@ class FrostedCodeBlock extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final copyWord = copyLabel ?? words.copyButtonLabel;
     final copiedWord = copiedLabel ?? words.copiedLabel;
+    final corner = t.corner(RawCorner.medium, FrostedCorners.r14);
     return RawCodeBlock(
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
@@ -121,70 +132,71 @@ class FrostedCodeBlock extends StatelessWidget {
           : colors.dangerSubtle,
       signColor: (change) =>
           change == RawLineChange.added ? colors.success : colors.danger,
-      builder: (context, details, child) => Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
+      builder: (context, details, child) => FrostedFocusRing(
+        shown: details.isFocused,
+        radius: corner,
+        child: FrostedGlass(
+          material: FrostedMaterial.paint,
+          radius: BorderRadius.circular(corner),
           color: own.backgroundColor ?? t.glass.well,
-          border: Border.all(
-            color: colors.border,
-            width: FrostedStrokes.hairline,
-          ),
-          borderRadius: BorderRadius.circular(
-            t.corner(RawCorner.medium, FrostedCorners.r14),
-          ),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (label != null || copyable)
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(
-                      color: colors.border,
-                      width: FrostedStrokes.hairline,
+          edge: colors.border,
+          edges: const EdgeInsets.all(FrostedStrokes.hairline),
+          clipChild: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (label != null || copyable)
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: colors.border,
+                        width: FrostedStrokes.hairline,
+                      ),
                     ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: FrostedSpacing.s14,
-                    end: FrostedSpacing.s4,
-                  ),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 40),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            label ?? '',
-                            style: t.textTheme.bodySmall,
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: FrostedSpacing.s14,
+                      end: FrostedSpacing.s4,
+                    ),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 40),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              label ?? '',
+                              style: t.textTheme.bodySmall,
+                            ),
                           ),
-                        ),
-                        if (copyable)
-                          FrostedButton.quiet(
-                            size: FrostedButtonSize.small,
-                            onPressed: details.copy,
-                            icon: FrostedSwap<bool>(
-                              value: details.copied,
-                              builder: (context, copied) => Icon(
-                                copied ? FrostedGlyphs.check : LucideIcons.copy,
+                          if (copyable)
+                            FrostedButton.quiet(
+                              size: FrostedButtonSize.small,
+                              onPressed: details.copy,
+                              icon: FrostedSwap<bool>(
+                                value: details.copied,
+                                builder: (context, copied) => Icon(
+                                  copied
+                                      ? FrostedGlyphs.check
+                                      : LucideIcons.copy,
+                                ),
+                              ),
+                              child: FrostedSwap<bool>(
+                                value: details.copied,
+                                builder: (context, copied) =>
+                                    Text(copied ? copiedWord : copyWord),
                               ),
                             ),
-                            child: FrostedSwap<bool>(
-                              value: details.copied,
-                              builder: (context, copied) =>
-                                  Text(copied ? copiedWord : copyWord),
-                            ),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            child,
-          ],
+              child,
+            ],
+          ),
         ),
       ),
     );
@@ -201,6 +213,13 @@ class FrostedCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
