@@ -23,6 +23,7 @@ import 'helpers/chart_table.dart';
 import 'helpers/geometry.dart' show neumorphicRoundStep;
 import 'helpers/inner_shade.dart';
 import 'helpers/moulded.dart';
+import 'helpers/relief.dart';
 
 /// A continuous line with gaps, the same line over a filled area, or grouped columns.
 /// The geometry used to display chart samples.
@@ -320,7 +321,7 @@ class NeumorphicChart extends StatelessWidget {
             focused: chart.states.contains(WidgetState.focused),
             rtl: rtl,
             flat: NeumorphicFlatScope.of(context),
-            relief: NeumorphicFlatScope.reliefOf(context),
+            relief: NeumorphicFlatScope.reliefOf(context) * t.chartRelief,
           ),
         ),
       ),
@@ -548,7 +549,7 @@ _ChartColors _chartPalette(NeumorphicColors c) => _chartColors[c] ??= (() {
   // Three ink tones in the pigment's hue, at least 20 CIELAB units apart by
   // L* alone (the extra half unit survives 8-bit rasterization), each keeping
   // 3.1:1 on every surface, with room above 3:1. The first series prints in
-  // the pigment itself, flat (by night its night step); the others step away
+  // the pigment itself, flat (in dark mode its dark step); the others step away
   // from the ground where there is room, else towards it, else either side.
   // Where no ladder starts at the pigment's own lightness, the first ink takes
   // the nearest lightness one does, so the pigment moves no further than the
@@ -1236,7 +1237,7 @@ class _NeumorphicDonutState extends State<NeumorphicPieChart> {
                 focused: pie.states.contains(WidgetState.focused),
                 rtl: Directionality.of(context) == TextDirection.rtl,
                 flat: NeumorphicFlatScope.of(context),
-                relief: NeumorphicFlatScope.reliefOf(context),
+                relief: NeumorphicFlatScope.reliefOf(context) * t.chartRelief,
               ),
               child: Center(
                 child: Padding(
@@ -1623,6 +1624,7 @@ class NeumorphicSparkline extends StatelessWidget {
               points,
               t.colors,
               rtl: Directionality.of(context) == TextDirection.rtl,
+              relief: t.chartRelief,
               ink: look.foregroundColor,
             ),
           ),
@@ -1650,8 +1652,16 @@ class NeumorphicSparkline extends StatelessWidget {
 }
 
 class _SparkPainter extends CustomPainter {
-  _SparkPainter(List<double> points, this.colors, {this.rtl = false, this.ink})
-    : points = List.unmodifiable(points);
+  _SparkPainter(
+    List<double> points,
+    this.colors, {
+    this.rtl = false,
+    this.relief = 1,
+    this.ink,
+  }) : points = List.unmodifiable(points);
+
+  /// How much relief the knob keeps.
+  final double relief;
   final List<double> points;
   final NeumorphicColors colors;
 
@@ -1711,6 +1721,7 @@ class _SparkPainter extends CustomPainter {
       ink,
       colors,
       rtl: rtl,
+      relief: relief,
     );
   }
 
@@ -1719,5 +1730,6 @@ class _SparkPainter extends CustomPainter {
       !listEquals(points, old.points) ||
       colors != old.colors ||
       rtl != old.rtl ||
+      relief != old.relief ||
       ink != old.ink;
 }

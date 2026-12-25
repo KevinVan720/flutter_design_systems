@@ -199,7 +199,7 @@ class _ShelfAppState extends State<ShelfApp> {
     // ui_core's 30 languages: a device in one of them hears the parts' shared words (Cancel, Close, Today) in it, and
     // in Arabic or Hebrew the app reads right to left.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    // The theme by day and by night in the colourway, easing between them; null follows the platform.
+    // The theme in light and dark mode in the colourway, easing between them; null follows the platform.
     theme: shelfTheme(palette, Brightness.light),
     darkTheme: shelfTheme(palette, Brightness.dark),
     brightness: mode.brightness,
@@ -723,7 +723,7 @@ class SettingsPage extends StatelessWidget {
             onSelectionChanged: (chosen) => onMode(chosen.first),
           ),
         ),
-        // A row a colourway: its keys' colours, by day or by night, beside its name; the chosen one latched.
+        // A row a colourway: its keys' colours, in light or dark mode, beside its name; the chosen one latched.
         KeycapListGroup(
           header: Text('Colourway'),
           children: [

@@ -81,8 +81,8 @@ class _EditorState extends State<_Editor> {
             aspect: 4 / 3,
             radius: 6,
             label: w.text(a.name),
-            // The glyph in the night's colour the media slot sets: the
-            // page's own grey was dark on the media's dark ground by day.
+            // The glyph in dark mode's colour the media slot sets: the page's
+            // own grey was dark on the media's dark ground in light mode.
             child: Center(
               child: Builder(
                 builder: (context) => Icon(

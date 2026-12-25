@@ -430,8 +430,8 @@ enum FrostedTagVariant {
   wash,
 
   /// The card's pill: glass with a light ring inside its hairline
-  /// (the theme's sheens: white glass on the day's pearl, a dark glass on
-  /// the night's smoked one).
+  /// (the theme's sheens: white glass on light mode's pearl, a dark glass on
+  /// dark mode's smoked one).
   glass,
 }
 
@@ -788,17 +788,17 @@ class FrostedCheckbox extends StatelessWidget {
     final round = FrostedStyleLayers.radiusOf(cut, extent, extent / 2);
     // The opening is a small bead of glass in a field's language: a well a
     // step deeper than the glass it stands on, shaded along its top inside
-    // edge, its rim the lit hairline by day and the night glass's rim by
-    // night, never a dark line; wrong or not, the rim stays neutral.
+    // edge, its rim the lit hairline in light mode and the dark glass's rim in
+    // dark mode, never a dark line; wrong or not, the rim stays neutral.
     // Checked, the bead takes a little more frost and the check is printed
     // in the words' ink; a wrong one prints its mark in the over ink, an
-    // empty one a "!". The keyboard's focus lights the bead's rim, and by
-    // day it rises (FrostedGlass, under the check's FrostedCleared).
+    // empty one a "!". The keyboard's focus lights the bead's rim, and in
+    // light mode it rises (FrostedGlass, under the check's FrostedCleared).
     final mark = s.foreground ?? (wrong ? t.colorScheme.over : null);
-    // By day a checked one holds its value in ink: an ink disc (the main
+    // In light mode a checked one holds its value in ink: an ink disc (the main
     // act's fill, without its lift) with the tick in the act's light word,
     // easing in over the glass. A wrong one keeps its glass and its over
-    // ink; by night the glass reads as it is; an app's fill is its own.
+    // ink; in dark mode the glass reads as it is; an app's fill is its own.
     final inked = on && !t.isDark && fill == null && !wrong;
     final tick = mark ?? (inked ? t.colorScheme.onButton : null);
     // Under a finger an empty check takes the strong hairline's ink, and a
@@ -909,7 +909,7 @@ class FrostedCheckbox extends StatelessWidget {
                   // A bare one starts on its column's keyline.
                   alignment: AlignmentDirectional.centerStart,
 
-                  // The bead is read by its box: by day its lit top lip is
+                  // The bead is read by its box: in light mode its lit top lip is
                   // near the page's light, so its drawn top is not its edge.
                   child: FrostedKeyFocus(
                     focusNode: focusNode,

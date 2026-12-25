@@ -1,14 +1,38 @@
 ## 5.3.0
 
+### Added
+
+- `PixelThemeData.pixelSize`: how large a pixel is, 2 by default. Lines, corners, bands, dither, icons, letters, gaps
+  and heights all follow it, so the look stays on one grid: 1.5 is fine, 3 is chunky, 4 is for a title screen or a
+  kiosk.
+- `PixelRelief` and `PixelThemeData.relief`: the band under a key, the bevels, the light in a window and the drop under
+  it, each on its own. `PixelEffects`' three strengths are reliefs too.
+- `PixelRelief.asStyle` and `PixelStyleSlots.relief` set a relief for one kind of part or for one part.
+- `PixelThemeData.density`: more or less room round the words in a control, in whole pixels.
+- The example's presets (`example/lib/presets/pixel_presets.dart`), as code to copy: Quiet, Plain, Chunky and Handheld.
+
+### Deprecated
+
+- `PixelThemeData.day` and `.night`, and `PixelColors.day` and `.night`, are `.light` and `.dark`, as in the other
+  looks. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
 - An extended `PixelNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
   text it ran off the screen.
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
   the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.12.0.
+  ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber.
+- `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
+- `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
+  alone, and a screen reader still hears the names.
+- `PixelColors.from`: a status colour the app gives has words that read on it. A dark `warning` kept its dark words, and
+  a pale `danger` its white ones.
 
 ## 5.2.1
 

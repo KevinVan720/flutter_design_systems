@@ -1,10 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
@@ -17,16 +19,26 @@ import 'common.dart';
 /// {@category Feedback}
 class PolariscopeToaster extends StatelessWidget {
   /// Shows toasts over [child].
-  const PolariscopeToaster({super.key, required this.child});
+  const PolariscopeToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
+
+  /// Its style over [PolariscopeThemeData.toastStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
     padding: const EdgeInsets.all(16),
     constraints: const BoxConstraints(maxWidth: 420),
-    toastBuilder: (context, details) => _Toast(details),
+    toastBuilder: (context, details) => dressed(
+      context,
+      [style, PolariscopeTheme.of(context).toastStyle],
+      (context) => _Toast(details),
+      ground: DressedGround.plate,
+    ),
     child: child,
   );
 }

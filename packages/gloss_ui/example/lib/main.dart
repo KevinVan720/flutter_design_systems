@@ -185,7 +185,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The one mount: the theme by day and by night (easing between them and
+    // The one mount: the theme in light and dark mode (easing between them and
     // between palettes), the porcelain page, the toasts, Gloss's push for
     // every page, and every part's words (ui_core's shared labels in 30
     // languages: on a device in one of them the parts' words and dates follow
@@ -751,8 +751,8 @@ class SettingsPage extends StatelessWidget {
               options: shelfPalettes,
               groupValue: library.palette,
               labelOf: (palette) => palette.label,
-              // Each palette by its name and its swatch, as it shows by day
-              // or by night.
+              // Each palette by its name and its swatch, as it shows in light
+              // or dark mode.
               trailingOf: (palette) => GlossPaletteSwatch(palette),
               onChanged: (palette) => library.setAppearance(palette: palette),
             ),

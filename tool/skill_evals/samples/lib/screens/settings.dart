@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import '../design/design.dart';
 import '../garden.dart';
 
-/// The app's settings: day or night, reminders, and the rooms' order.
+/// The app's settings: light or dark, reminders, and the rooms' order.
 class SettingsScreen extends StatelessWidget {
   /// The settings, pushed from the plants.
   const SettingsScreen({super.key});

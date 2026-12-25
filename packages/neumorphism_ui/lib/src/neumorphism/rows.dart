@@ -460,7 +460,7 @@ class NeumorphicStepRow extends StatelessWidget {
         case NeumorphicStepStatus.past:
           canvas.drawCircle(mid, 4, neumorphicFillPaint(c.quiet));
         case NeumorphicStepStatus.live:
-          canvas.drawCircle(mid, 4, neumorphicFillPaint(c.pigment));
+          canvas.drawCircle(mid, 4, neumorphicFillPaint(c.mark));
         case NeumorphicStepStatus.next:
           canvas.drawCircle(mid, 3, neumorphicStrokePaint(c.textTertiary, 2));
       }

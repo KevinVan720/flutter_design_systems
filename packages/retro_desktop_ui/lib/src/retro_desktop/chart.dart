@@ -1465,7 +1465,7 @@ void _paintBar(Canvas canvas, Rect bar, Color ink, Color paper, int index) {
 }
 
 // An area's ink: its line's, mixed into the paper and opaque. A fifth of the
-// way by day; a third at night, where a fifth of a light ink on dark paper
+// way in light mode; a third in dark mode, where a fifth of a light ink on dark paper
 // all but vanishes.
 Color _areaInk(Color ink, Color paper) => Color.alphaBlend(
   ink.withValues(alpha: paper.computeLuminance() < .5 ? .34 : .2),

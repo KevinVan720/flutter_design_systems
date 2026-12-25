@@ -71,23 +71,23 @@ Sketch ships one palette, its own, in light and dark mode: warm paper, a graphit
 when it is given no theme).
 
 ```dart
-final day = SketchThemeData(
+final light = SketchThemeData(
   colors: SketchColors.light.copyWith(accent: const Color(0xFF0F766E)),
 );
-final night = SketchThemeData(
+final dark = SketchThemeData(
   colors: SketchColors.dark.copyWith(
     accent: const Color(0xFF6FD1C4),
     onAccent: const Color(0xFF07211E),
   ),
 );
-runApp(SketchApp(theme: day, darkTheme: night, home: const SketchScreen(body: SizedBox())));
+runApp(SketchApp(theme: light, darkTheme: dark, home: const SketchScreen(body: SizedBox())));
 ```
 
 ## Make it yours
 
 Start from a preset below, or from Sketch's own theme, and change what you need.
 
-- **Day and night.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
+- **Light and dark mode.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
   `Brightness.light` or `Brightness.dark` pins it.
 - **Your own colours and typefaces.** `SketchThemeData.from(brightness:, accent:)` builds the colours from a brand's
   colour and can set the typefaces, each apart, as `RawTypeface`s.
@@ -111,8 +111,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   course, a circle not quite closed).
 - **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
   tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
-- **Presets.** `example/lib/presets/sketch_presets.dart` builds five from the public API, as code to copy: Marker,
-  Draftsman, Print hand, Notebook and Blueprint.
+- **Presets.** `example/lib/presets/sketch_presets.dart` builds six from the public API, as code to copy: Marker,
+  Draftsman, Print hand, Notebook, Blueprint and Charcoal.
 
 ## Good to know
 

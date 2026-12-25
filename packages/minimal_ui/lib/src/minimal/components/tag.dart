@@ -57,7 +57,7 @@ extension MinimalToneTheme on MinimalThemeData {
   /// The colours [tone] resolves to in this theme.
   MinimalToneColors tone(MinimalTone tone) => switch (tone) {
     // The neutral dot is the quiet ink, as its words are: the placeholder
-    // ink (textTertiary) read as disabled, and by night all but sank.
+    // ink (textTertiary) read as disabled, and in dark mode all but sank.
     MinimalTone.neutral => MinimalToneColors(
       foreground: mutedForeground,
       background: muted,

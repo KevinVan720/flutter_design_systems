@@ -4,8 +4,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'groups.dart';
 import 'status.dart';
@@ -27,7 +30,7 @@ typedef StreamlineChatRunPosition = RawChatRunPosition;
 typedef StreamlineChatStatus = RawChatStatus;
 
 /// A message of a conversation on an enamel plaque: yours in custard (brass
-/// by Space night) at the end of the thread, theirs in the enamel of the
+/// in dark mode) at the end of the thread, theirs in the enamel of the
 /// cards at its start.
 ///
 /// The time is printed small under the last of a run. A pilot lamp beside
@@ -56,6 +59,7 @@ class StreamlineChatBubble extends StatelessWidget {
     this.status,
     this.onRetry,
     this.alwaysUse24HourFormat,
+    this.style,
   });
 
   /// Whose message it is.
@@ -83,8 +87,24 @@ class StreamlineChatBubble extends StatelessWidget {
   /// Whether times read 24-hour; the platform's setting when null.
   final bool? alwaysUse24HourFormat;
 
+  /// Its style over [StreamlineThemeData.chatBubbleStyle]: `backgroundColor`
+  /// (the catalin of the reader's own bubble), `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawChatMessage(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).chatBubbleStyle],
+    _build,
+    // The other's plaque is enamel, the reader's own a key of catalin.
+    ground: side == StreamlineChatSide.outgoing
+        ? DressedGround.cast
+        : DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) => RawChatMessage(
     side: side,
     text: text,
     position: position,
@@ -153,10 +173,15 @@ class StreamlineChatBubble extends StatelessWidget {
                         _textInset,
                         5,
                       ),
-                      child: Text(name, style: type.small),
+                      // On the page, not on the plaque.
+                      child: Text(
+                        name,
+                        style: pageThemeOf(context).textTheme.small,
+                      ),
                     ),
                   plaque,
-                  if (d.closesRun || d.isFailed) _Foot(d),
+                  if (d.closesRun || d.isFailed)
+                    AppContent.lit(child: _Foot(d)),
                 ],
               ),
             ),

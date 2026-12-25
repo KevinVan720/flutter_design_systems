@@ -1,6 +1,6 @@
 name: minimal_ui
 description: >-
-  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, by day and by night, in its own palette or yours.
+  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
 version: 5.3.2
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/minimal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/
@@ -13,13 +13,13 @@ topics:
   - theme
   - minimalism
 screenshots:
-  - description: "Minimal on a 1024 × 768 desktop by day: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
+  - description: "Minimal on a 1024 × 768 desktop in light mode: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
     path: screenshots/desktop_light.webp
-  - description: "Minimal on a 375 × 812 phone by day: the book list with status tags on hairline rows, above the tab bar."
+  - description: "Minimal on a 375 × 812 phone in light mode: the book list with status tags on hairline rows, above the tab bar."
     path: screenshots/phone_light.webp
-  - description: "Minimal on a 1024 × 768 desktop by night: the same list and form on near-black neutrals with one blue accent."
+  - description: "Minimal on a 1024 × 768 desktop in dark mode: the same list and form on near-black neutrals with one blue accent."
     path: screenshots/desktop_dark.webp
-  - description: "Minimal on a 375 × 812 phone by night: the book list and the tab bar on near-black neutrals."
+  - description: "Minimal on a 375 × 812 phone in dark mode: the book list and the tab bar on near-black neutrals."
     path: screenshots/phone_dark.webp
 
 environment:

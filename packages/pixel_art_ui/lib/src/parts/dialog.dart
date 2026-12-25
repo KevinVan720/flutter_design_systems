@@ -74,7 +74,7 @@ class PixelDialog extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final look = PixelStyleOf([style, theme.dialogStyle], const {});
-    final drop = look.band(theme.effects.light ? 2 : 0);
+    final drop = look.band(look.relief(theme.relief).drop);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         (left: 8, top: 7, right: 8, bottom: 7);
@@ -91,7 +91,7 @@ class PixelDialog extends StatelessWidget {
       child: PixelPaint(
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: look.cornerSteps(
@@ -301,7 +301,7 @@ class PixelUnrollFrame extends StatelessWidget {
         };
         canvas.window(
           colors: theme.colors,
-          effects: theme.effects,
+          effects: theme.relief,
           y: (full - h) ~/ 2,
           h: h,
           double: h > 12,

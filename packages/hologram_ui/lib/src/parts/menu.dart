@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'text_field.dart';
@@ -49,6 +50,7 @@ class HologramPanel extends StatelessWidget {
     return HologramSurface(
       kind: HologramSurfaceKind.float,
       color: look.sideColor,
+      effects: look.effects,
       radius: radius ?? hologramRadiusOf(look, theme.panelRadius - 2),
       build: animation,
       buildDown: buildDown,
@@ -117,11 +119,14 @@ class HologramMenuRow extends StatelessWidget {
         kind: HologramSurfaceKind.quiet,
         states: lit,
         color: isDestructiveAction ? c.danger : look.sideColor,
+        effects: look.effects,
         radius: 8,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: BoxConstraints(minHeight: theme.density.height(40)),
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 10, 8),
+            padding: theme.density.padding(
+              const EdgeInsets.fromLTRB(10, 8, 10, 8),
+            ),
             child: Row(
               children: [
                 if (leading case final glyph?) ...[
@@ -403,13 +408,23 @@ class HologramSelect<T extends Object> extends StatelessWidget {
             kind: HologramSurfaceKind.control,
             states: {...states, if (field.isOpen) WidgetState.hovered},
             color: look.sideColor,
+            effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
             child: RawControlBox(
-              minHeight: look.minimumSize?.height ?? theme.controlHeight,
+              minHeight:
+                  look.minimumSize?.height ??
+                  theme.density.height(theme.controlHeight),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??
-                    const EdgeInsetsDirectional.fromSTEB(14, 0, 10, 0),
+                    theme.density.padding(
+                      const EdgeInsetsDirectional.fromSTEB(
+                        14,
+                        0,
+                        10,
+                        0,
+                      ).resolve(Directionality.of(context)),
+                    ),
                 child: Row(
                   children: [
                     Expanded(

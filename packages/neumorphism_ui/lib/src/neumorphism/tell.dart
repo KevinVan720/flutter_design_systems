@@ -354,7 +354,7 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
             builder: (context, phase) => CustomPaint(
               painter: _CircleProgressPainter(
                 t.colors,
-                color ?? look.backgroundColor ?? t.colors.pigment,
+                color ?? look.backgroundColor ?? t.colors.mark,
                 progress,
                 phase,
                 NeumorphicFlatScope.of(context),
@@ -686,7 +686,7 @@ class _LineProgressPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: tone == null
-              ? [colors.pigmentDk, colors.pigment, colors.pigmentHi]
+              ? [colors.markDk, colors.mark, colors.markHi]
               : [
                   Color.lerp(tone, const Color(0xFF000000), .12)!,
                   tone!,
@@ -704,7 +704,7 @@ class _LineProgressPainter extends CustomPainter {
       surface: const LinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
       ).createShader(fill),
-      tone: tone ?? colors.pigment,
+      tone: tone ?? colors.mark,
       flat: flat,
       elevation: elevation,
     );

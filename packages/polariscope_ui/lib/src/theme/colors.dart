@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 /// leaking through it) and the ink printed on it.
 ///
 /// Interference colours are not in the palette: they are the material's, and
-/// follow the stress. Night is the dark field (crossed polarisers), day the
-/// light field (parallel ones).
+/// follow the stress. Dark mode is the dark field (crossed polarisers), light
+/// mode the light field (parallel ones).
 ///
 /// {@category Theme}
 @immutable
@@ -34,8 +34,8 @@ class PolariscopeColors with Diagnosticable {
     required this.selection,
   });
 
-  /// Night: the dark field. Plastic is black until stress lights it.
-  const PolariscopeColors.night()
+  /// Dark mode: the dark field. Plastic is black until stress lights it.
+  const PolariscopeColors.dark()
     : brightness = Brightness.dark,
       stage = const Color(0xFF050607),
       plate = const Color(0xFF0B0D0F),
@@ -56,8 +56,8 @@ class PolariscopeColors with Diagnosticable {
       scrim = const Color(0xAA000000),
       selection = const Color(0x10FFFFFF);
 
-  /// Day: the light field. Plastic is white until stress colours it.
-  const PolariscopeColors.day()
+  /// Light mode: the light field. Plastic is white until stress colours it.
+  const PolariscopeColors.light()
     : brightness = Brightness.light,
       stage = const Color(0xFFEBEAE5),
       plate = const Color(0xFFFBFBF9),
@@ -78,6 +78,18 @@ class PolariscopeColors with Diagnosticable {
       scrim = const Color(0x88111111),
       selection = const Color(0x0B000000);
 
+  /// The old name of [PolariscopeColors.dark].
+  @Deprecated(
+    'Use PolariscopeColors.dark. This was deprecated after polariscope_ui 5.1.1.',
+  )
+  const PolariscopeColors.night() : this.dark();
+
+  /// The old name of [PolariscopeColors.light].
+  @Deprecated(
+    'Use PolariscopeColors.light. This was deprecated after polariscope_ui 5.1.1.',
+  )
+  const PolariscopeColors.day() : this.light();
+
   /// A palette built from a few colours: [key] is the printed ink of primary
   /// actions and selections; the body follows [brightness] unless given.
   factory PolariscopeColors.from({
@@ -90,8 +102,8 @@ class PolariscopeColors with Diagnosticable {
     Color? danger,
   }) {
     final base = brightness == Brightness.dark
-        ? const PolariscopeColors.night()
-        : const PolariscopeColors.day();
+        ? const PolariscopeColors.dark()
+        : const PolariscopeColors.light();
     return base.copyWith(
       key: key,
       onKey: onKey ?? (key == null ? null : _onColor(key)),
@@ -107,7 +119,7 @@ class PolariscopeColors with Diagnosticable {
       ? const Color(0xFF0B0D10)
       : const Color(0xFFFBFBF9);
 
-  /// Night or day.
+  /// Dark or light.
   final Brightness brightness;
 
   /// The page: the bench under the specimens.
@@ -165,7 +177,11 @@ class PolariscopeColors with Diagnosticable {
   final Color selection;
 
   /// Whether this is the light field.
-  bool get isDay => brightness == Brightness.light;
+  bool get isLight => brightness == Brightness.light;
+
+  /// The old name of [isLight].
+  @Deprecated('Use isLight. This was deprecated after polariscope_ui 5.1.1.')
+  bool get isDay => isLight;
 
   /// A copy with the given colours replaced.
   PolariscopeColors copyWith({

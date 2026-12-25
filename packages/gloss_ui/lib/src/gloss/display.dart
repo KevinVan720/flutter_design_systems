@@ -1343,11 +1343,11 @@ class GlossAvatar extends StatelessWidget {
                 decoration: face.copyWith(
                   foreground: layered.foregroundColor ?? c.text,
                 ),
-                // The initials are the disc's picture, sized to the disc as
-                // it is laid out (a row's leading slot may hold it smaller
-                // than [size]): they do not grow with the reader's text size
-                // (the name is what a screen reader says). They take the
-                // ink, which reads on the bead by night as well as by day.
+                // The initials are the disc's picture, sized to the disc as it
+                // is laid out (a row's leading slot may hold it smaller than
+                // [size]): they do not grow with the reader's text size (the
+                // name is what a screen reader says). They take the ink, which
+                // reads on the bead in dark mode as well as in light mode.
                 child: LayoutBuilder(
                   builder: (context, box) => Center(
                     child: Text(
@@ -1729,17 +1729,17 @@ Color glossSuccessPlate(GlossColors colors) => _successIsLeaf(colors)
       );
 
 // Leaf: the green a success takes where the gel is near jade, a third of the
-// way toward yellow (about 33 degrees of hue from jade), with its words by
-// day and by night.
+// way toward yellow (about 33 degrees of hue from jade), with its words in
+// light and dark mode.
 const _leaf = Color(0xFF5B8C16);
 const _leafInk = Color(0xFF486810);
 const _leafInkNight = Color(0xFFAAD36A);
 
-// A plain tag's plate by day: the page's own grey.
+// A plain tag's plate in light mode: the page's own grey.
 const _plainPlateDay = Color(0xFFE4E8ED);
 
-// A danger tag's plate by day: a deeper ruby than a gel's pale plate, so it
-// stands apart from a rose or an amber gel's.
+// A danger tag's plate in light mode: a deeper ruby than a gel's pale plate, so
+// it stands apart from a rose or an amber gel's.
 const _dangerPlateDay = Color(0xFFFFCECD);
 
 // Whether a success takes leaf: the gel stands within 40 degrees of jade's hue,

@@ -1,12 +1,32 @@
 ## 5.2.0
 
+### Added
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`, `cardStyle`,
+  `textFieldStyle`, `chipStyle` and so on): a `PolariscopeStyle` with the ink of the face or the plate, the words,
+  corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `PolariscopeSelect.menuStyle` and `PolariscopeCombobox.menuStyle`: the style of the list they open.
+- `PolariscopeBands.asStyle()` and `PolariscopeEffects.asStyle()`: the bands, or all of the light, of one part or of one
+  kind of part. They could only be set for the whole app, and for a card.
+- `PolariscopeThemeData.density`: lower and narrower controls, `PolariscopeDensity.standard` by default.
+- `PolariscopeThemeData.motion`: how long a press takes to rise and to ease back.
+- The example's presets (`example/lib/presets/polariscope_presets.dart`), as code to copy: Vivid, Quiet, Plain and
+  Amber.
+
+### Deprecated
+
+- `PolariscopeThemeData.day` and `.night`, and `PolariscopeColors.day` and `.night`, are `.light` and `.dark`, as in the
+  other looks; `PolariscopeColors.isDay` is `isLight`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
 - An extended `PolariscopeNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In
   larger text it left 16 on a phone 320 wide.
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
   the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.12.0.
+  ^3.13.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.1.1

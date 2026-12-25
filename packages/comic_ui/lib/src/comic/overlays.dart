@@ -106,7 +106,7 @@ class ComicSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.sheetStyle], const {});
-    final rim = comicBorderSide(t, look, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, look, t.colors.darkModeLine, 3);
     final shape = (comicPartShape(
       t,
       look,

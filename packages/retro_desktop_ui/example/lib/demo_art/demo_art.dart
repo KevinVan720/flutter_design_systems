@@ -23,8 +23,8 @@ class _DeskArtPainter extends RetroDesktopPixelPainter {
   final RetroDesktopDeskMark mark;
   @override
   void paint(RetroDesktopPixelGrid px, Size s) {
-    // The marks keep their own inks by night (the pictures law): light bodies, a near-black edge. In the night's greys
-    // they would stand as dark shapes on the dark desk, the bin almost gone.
+    // The marks keep their own inks in dark mode (the pictures law): light bodies, a near-black edge. In dark mode's
+    // greys they would stand as dark shapes on the dark desk, the bin almost gone.
     final c = this.c.brightness == Brightness.dark
         ? this.c.copyWith(
             platinum: const Color(0xFFCCCCCC),

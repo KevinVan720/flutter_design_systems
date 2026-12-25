@@ -11,16 +11,16 @@ import 'lut.dart';
 import 'surface.dart';
 
 /// The rows the resting colours add to the material's table: day's, then
-/// night's, each at its fullest.
+/// dark mode's, each at its fullest.
 const int kRestingRows = 2;
 
-/// The resting colour of each retardation: by day what the plastic lets
-/// through of the white behind it (times [kRestingDayScale]), by night the
+/// The resting colour of each retardation: in light mode what the plastic lets
+/// through of the white behind it (times [kRestingDayScale]), in dark mode the
 /// light it adds.
 ///
-/// By day the hue is the Michel-Levy table's own at that retardation, so the
-/// bands come in its order and at its spacing. The lightness is held, with a
-/// little of the natural rise and fall, so words read over every band, and
+/// In light mode the hue is the Michel-Levy table's own at that retardation, so
+/// the bands come in its order and at its spacing. The lightness is held, with
+/// a little of the natural rise and fall, so words read over every band, and
 /// thin plastic is clear.
 ///
 /// Computed once; the list is shared, so it must not be changed.
@@ -96,7 +96,7 @@ void _dayRow(Uint8List out, int row) {
 /// a channel a tint lifts past the plate's white.
 const double kRestingDayScale = 0.92;
 
-// Night: the table's own order (gold, rose, violet, blue, teal and
+// Dark mode: the table's own order (gold, rose, violet, blue, teal and
 // round again) with gold narrowed to a line. At the lightness words leave it,
 // a broad gold band is brown; a thin one, the lightest of them all, is gold.
 void _nightRow(Uint8List out, int row) {
@@ -166,7 +166,7 @@ void _nightRow(Uint8List out, int row) {
 
 /// The most of the resting colours [colors]' reading inks stand on, 0 to 1:
 /// at that share the faintest of them still reads at 4.5:1 over the darkest
-/// band by day and the lightest by night.
+/// band in light mode and the lightest in dark mode.
 double bandCapOf(PolariscopeColors colors) => _caps[colors] ??= _capOf(colors);
 
 final Expando<double> _caps = Expando<double>('polariscope band caps');
@@ -208,7 +208,7 @@ double _capOf(PolariscopeColors c) {
       final own = (math.max(i, g) + 0.05) / (math.min(i, g) + 0.05);
       // An ink under 4.5:1 on clear plastic is not made fainter still.
       final wanted = math.min(least, own);
-      final share = c.isDay
+      final share = c.isLight
           ? (1 - (wanted * (i + 0.05) - 0.05) / g) / (1 - _worst.$1)
           : ((i + 0.05) / wanted - 0.05 - g) / _worst.$2;
       cap = math.min(cap, share);

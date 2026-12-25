@@ -3,7 +3,7 @@
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
   the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. Asks
-  for ui_core ^3.12.0.
+  for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
 

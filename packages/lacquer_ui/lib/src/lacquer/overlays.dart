@@ -1254,7 +1254,8 @@ class _Toast extends StatelessWidget {
                   color: const Color(0xFF000000).withValues(
                     alpha: c.brightness == Brightness.dark ? 0.5 : 0.2,
                   ),
-                  // By day one close shadow: a lacquer panel lies near the page.
+                  // In light mode one close shadow: a lacquer panel lies near
+                  // the page.
                   blurRadius: c.brightness == Brightness.dark ? 18 : 10,
                   offset: Offset(0, c.brightness == Brightness.dark ? 8 : 4),
                 ),

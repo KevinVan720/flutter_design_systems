@@ -556,7 +556,7 @@ class _StarPainter extends CustomPainter {
             ..style = PaintingStyle.stroke
             ..strokeWidth = 1.4
             ..strokeJoin = StrokeJoin.round
-            // By night the cut's shade sinks into the dark page; its rim
+            // In dark mode the cut's shade sinks into the dark page; its rim
             // catches a little light instead, so the star still reads.
             ..color = day
                 ? c.wellShade

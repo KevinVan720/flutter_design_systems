@@ -1,6 +1,8 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetStatePropertyAll;
+import 'package:ui_core/ui_core.dart';
 
 /// How much of the projection shows: Hologram's effects dial.
 ///
@@ -17,14 +19,25 @@ import 'package:flutter/foundation.dart';
 ///   edge, as a projector out of register shows, and a raster row that dims
 ///   for a moment on a press;
 /// * [depth]: how far a dialog, free in the room, moves with the pointer
-///   (parallax).
+///   (parallax);
+/// * [pitch]: how far apart the scan lines stand, in logical pixels;
+/// * [fill]: how much of its plane a part shows at rest, down to its outline
+///   alone.
 ///
-/// Each knob is 1 in the [calm] preset, the package default. [fullProjection]
+/// Each knob but [pitch] is 1 in the [calm] preset, the package default.
+/// [fullProjection]
 /// turns everything up; [plain] keeps the identity alone. Nothing loops at
 /// rest in any preset, and Reduce Motion stops every movement.
 ///
 /// ```dart
 /// HologramApp(effects: HologramEffects.plain, home: const Today())
+/// ```
+///
+/// One part, or one kind of part on the theme, takes its own through its
+/// style ([asStyle]):
+///
+/// ```dart
+/// HologramCard(style: const HologramEffects(pitch: 6).asStyle(), child: const Text('Orbit'))
 /// ```
 ///
 /// {@category Theme}
@@ -37,11 +50,15 @@ class HologramEffects with Diagnosticable {
     this.rise = 1,
     this.instability = 1,
     this.depth = 1,
+    this.pitch = 3,
+    this.fill = 1,
   }) : assert(raster >= 0),
        assert(bloom >= 0),
        assert(rise >= 0),
        assert(instability >= 0),
-       assert(depth >= 0);
+       assert(depth >= 0),
+       assert(pitch > 0),
+       assert(fill >= 0);
 
   /// The calm projection, the default: a fine still raster, light rising
   /// from a base emitter, a soft bloom, one jitter on an error.
@@ -86,6 +103,28 @@ class HologramEffects with Diagnosticable {
   /// How far a dialog moves with the pointer, times the calm 1 to 4 px.
   final double depth;
 
+  /// How far one scan line stands from the next, in logical pixels: 3 is a
+  /// fine raster, 6 a coarse one. It is drawn in whole device pixels, two at
+  /// the least, so every line is as thick on every screen. A part out of use
+  /// has its lines 3 further apart.
+  final double pitch;
+
+  /// How much of its plane a part shows at rest: 0 leaves the outline alone,
+  /// 1 is the calm projection's faint pane. Dense light keeps its body at
+  /// any value (the main action, a checked box, a switch that is on), and a
+  /// hover, a press and a choice still light a part from within.
+  final double fill;
+
+  /// Carries a part's own effects in its style ([asStyle]).
+  static const RawStyleSlot<HologramEffects> slot =
+      RawStyleSlot<HologramEffects>('hologram.effects', lerp: lerp);
+
+  /// These effects as a part's style: on the part, or on the theme for every
+  /// part of its kind, in place of the theme's own. [depth] is the app's and
+  /// is not read from a part.
+  RawStyle asStyle() =>
+      RawStyle(slots: {slot: WidgetStatePropertyAll<HologramEffects>(this)});
+
   /// The banding's depth multiplier the [raster] knob gives.
   double get banding => raster <= 1 ? raster : 1 + (raster - 1) * 2.6;
 
@@ -113,15 +152,20 @@ class HologramEffects with Diagnosticable {
     double? rise,
     double? instability,
     double? depth,
+    double? pitch,
+    double? fill,
   }) => HologramEffects(
     raster: raster ?? this.raster,
     bloom: bloom ?? this.bloom,
     rise: rise ?? this.rise,
     instability: instability ?? this.instability,
     depth: depth ?? this.depth,
+    pitch: pitch ?? this.pitch,
+    fill: fill ?? this.fill,
   );
 
-  /// Between [a] and [b].
+  /// Between [a] and [b]; the [pitch] changes at the middle, so no lines
+  /// crawl.
   static HologramEffects lerp(HologramEffects a, HologramEffects b, double t) {
     double l(double x, double y) => lerpDouble(x, y, t)!;
     return HologramEffects(
@@ -130,6 +174,8 @@ class HologramEffects with Diagnosticable {
       rise: l(a.rise, b.rise),
       instability: l(a.instability, b.instability),
       depth: l(a.depth, b.depth),
+      pitch: t < 0.5 ? a.pitch : b.pitch,
+      fill: l(a.fill, b.fill),
     );
   }
 
@@ -140,10 +186,13 @@ class HologramEffects with Diagnosticable {
       other.bloom == bloom &&
       other.rise == rise &&
       other.instability == instability &&
-      other.depth == depth;
+      other.depth == depth &&
+      other.pitch == pitch &&
+      other.fill == fill;
 
   @override
-  int get hashCode => Object.hash(raster, bloom, rise, instability, depth);
+  int get hashCode =>
+      Object.hash(raster, bloom, rise, instability, depth, pitch, fill);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -153,6 +202,16 @@ class HologramEffects with Diagnosticable {
       ..add(DoubleProperty('bloom', bloom, defaultValue: 1))
       ..add(DoubleProperty('rise', rise, defaultValue: 1))
       ..add(DoubleProperty('instability', instability, defaultValue: 1))
-      ..add(DoubleProperty('depth', depth, defaultValue: 1));
+      ..add(DoubleProperty('depth', depth, defaultValue: 1))
+      ..add(DoubleProperty('pitch', pitch, defaultValue: 3))
+      ..add(DoubleProperty('fill', fill, defaultValue: 1));
   }
+}
+
+/// The effects a part's style layers give it.
+///
+/// {@category Theme}
+extension HologramStyleOfEffects on RawStyleOf {
+  /// The nearest layer's [HologramEffects], or null when none gives any.
+  HologramEffects? get effects => slot(HologramEffects.slot);
 }

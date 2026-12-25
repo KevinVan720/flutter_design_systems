@@ -139,7 +139,7 @@ class RetroDesktopColors {
   /// The line that frames a window.
   final Color outline;
 
-  /// The line round a control: a token of its own, so night can lift it off the graphite.
+  /// The line round a control: a token of its own, so dark mode can lift it off the graphite.
   final Color control;
 
   /// The fill of Chisel's checkbox and radio wells: the paper, as a field's, so a well reads as one in dark mode too.
@@ -813,7 +813,7 @@ class _Seed {
   double get saturation => 1;
 }
 
-// The two pixel pictures' inks, by day and by night. A preset turns them to its hue.
+// The two pixel pictures' inks, in light and dark mode. A preset turns them to its hue.
 const List<Color> _dayTones = [
   Color(0xFFE9E8FB),
   Color(0xFFBDBCE0),
@@ -894,8 +894,8 @@ const List<Color> _nightArt = [
 
 Color _mix(Color a, Color b, double k) => Color.lerp(a, b, k)!;
 
-// The machine grey's tone bounds a derived palette keeps (RetroDesktopThemeData.from): the period's light platinum by
-// day, its graphite by night.
+// The machine grey's tone bounds a derived palette keeps (RetroDesktopThemeData.from): the period's light platinum in
+// light mode, its graphite in dark mode.
 
 Color _turn(Color c, double? hue, double saturation) {
   if (hue == null) return c;
@@ -906,7 +906,7 @@ Color _turn(Color c, double? hue, double saturation) {
       .toColor();
 }
 
-/// One preset, designed for day and for night.
+/// One preset, designed for light and for dark mode.
 class _Palette {
   _Palette(_Seed d, _Seed n)
     : day = _colors(d, false),
@@ -987,7 +987,8 @@ class _Palette {
 const _plumShade = Color(0xFF0C0A32);
 const _black = Color(0xFF000000);
 
-// The classic preset: desktop greys and a confident indigo by day, graphite with the indigo lit as a lamp by night.
+// The classic preset: desktop greys and a confident indigo in light mode, graphite with the indigo lit as a lamp in
+// dark mode.
 final _Palette _classic = _Palette(
   const _Seed(
     desk: Color(0xFF5E62A3),

@@ -70,7 +70,7 @@ StudioDecoration _litFace(
         focus: _litRing(c, states),
       );
 
-// The graphite key's focus light: by day its deep cast shadow lies under
+// The graphite key's focus light: in light mode its deep cast shadow lies under
 // its lower edge, so the amber is deepened to read over it.
 Color _litRing(StudioColors c, Set<WidgetState> states) {
   final ring = _ring(c, states);

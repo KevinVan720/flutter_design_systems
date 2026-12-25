@@ -12,15 +12,15 @@ enum Light {
   low,
 }
 
-/// Whether the app shows itself by day or by night.
+/// Whether the app shows itself in light or dark mode.
 enum Appearance {
   /// As the device is set.
   system,
 
-  /// Always by day.
+  /// Always in light mode.
   light,
 
-  /// Always by night.
+  /// Always in dark mode.
   dark,
 }
 
@@ -206,7 +206,7 @@ class Garden extends ChangeNotifier {
   /// The rooms, in the order the reader set.
   List<String> get rooms => List.unmodifiable(_rooms);
 
-  /// Whether the app shows itself by day or by night.
+  /// Whether the app shows itself in light or dark mode.
   Appearance get appearance => _appearance;
   Appearance _appearance = Appearance.system;
   set appearance(Appearance value) {

@@ -8,7 +8,7 @@ import 'face.dart';
 /// How Frosted says "chosen" in a bar (the chosen segment, tab, toggle,
 /// navigation and sidebar item, a menu's checked row): the bar's own glass
 /// lit under the choice, level with it. In light mode a near-white wash, in
-/// dark mode the night glass lit a few steps. Not a second pane laid on the
+/// dark mode the dark glass lit a few steps. Not a second pane laid on the
 /// bar: no rim, no light along its top edge, no shadow under it.
 /// Plumbing of the components.
 class FrostedChosenPlate extends StatelessWidget {

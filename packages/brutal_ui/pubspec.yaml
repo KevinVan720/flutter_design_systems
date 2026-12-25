@@ -13,13 +13,13 @@ topics:
   - theme
   - neobrutalism
 screenshots:
-  - description: "Brutal on a 1024 × 768 desktop by day: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow."
+  - description: "Brutal on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow."
     path: screenshots/desktop_light.webp
-  - description: "Brutal on a 375 × 812 phone by day: the book list in ruled rows with flat colour tags, above the bar of places."
+  - description: "Brutal on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places."
     path: screenshots/phone_light.webp
-  - description: "Brutal on a 1024 × 768 desktop by night: the same list and form on a near-black page, rules and shadows kept."
+  - description: "Brutal on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept."
     path: screenshots/desktop_dark.webp
-  - description: "Brutal on a 375 × 812 phone by night: the book list and the bar of places on a near-black page."
+  - description: "Brutal on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page."
     path: screenshots/phone_dark.webp
 
 environment:

@@ -116,7 +116,7 @@ class CivicScreen extends StatelessWidget {
       skipLinkLabel: skipLinkLabel,
       body: content,
     );
-    // The bar's band is ink by day and by night: the status bar over it
+    // The bar's band is ink in light and dark mode: the status bar over it
     // takes light glyphs.
     return bar == null
         ? page

@@ -96,7 +96,7 @@ void main() {
     expect(TermThemeData.dark().box, TermBoxSet.light);
     expect(TermThemeData.dark(box: rounded).box, rounded);
     expect(TermThemeData.light(box: rounded).box, rounded);
-    expect(TermThemeData.from(TermPalette.night, box: rounded).box, rounded);
+    expect(TermThemeData.from(TermPalette.dark, box: rounded).box, rounded);
     final square = TermThemeData.dark();
     final round = square.copyWith(box: rounded);
     expect(round == square, isFalse);

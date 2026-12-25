@@ -4,7 +4,7 @@
 // galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id (`buttons`,
 // `fields`, `choices`...) or a screen by its name (`overview`, `home`, `shop`, `basket`, `orders`, `settings`), or a
 // scene of one (`/#/scene/product`, `filter`, `checkout`, `remove`, `order`, `search`, `searchEmpty`, `paymentFailed`,
-// `emptyBasket`); `theme=dark` at night, `dir=rtl` right to left,
+// `emptyBasket`); `theme=dark` in dark mode, `dir=rtl` right to left,
 // `text=200` the words at twice the size, `density=comfortable|compact` that density. `?slow=8` runs every
 // animation eight times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:appliance_ui/appliance_ui.dart';

@@ -23,7 +23,7 @@ export 'package:ui_core/ui_core.dart'
 
 /// Points on two number scales (weight by height, time by distance), drawn
 /// in Frosted's light: each a luminous dot in its series' hue (round the
-/// category hues; by night the pastel mark) in a soft halo, over a grid
+/// category hues; in dark mode the pastel mark) in a soft halo, over a grid
 /// barely there, with no axis line and the labels floating. The x scale is
 /// rounded out so no dot sits on the edge; the y scale fits the data (it
 /// need not reach zero). A legend names the series when there are two or

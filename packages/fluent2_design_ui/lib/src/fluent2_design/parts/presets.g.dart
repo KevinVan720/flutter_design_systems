@@ -2,7 +2,7 @@
 // designer's palette code (MIT, microsoft/fluentui).
 // The values: each kept preset's brand ramp and its light and dark alias colours, then the shared palette.
 // flint's brand inks are set by hand: a ramp with no hue marks a choice by weight, so they are its strongest inks.
-// statusDangerForeground1 by night is Fluent's own (cranberry tint30, #DC626D) in every preset, as webDarkTheme and
+// statusDangerForeground1 in dark mode is Fluent's own (cranberry tint30, #DC626D) in every preset, as webDarkTheme and
 // teamsDarkTheme set it: the generator's second floor pass had moved it to tint40 (#EEACB2) for 4.5:1 on #292929.
 
 import 'package:flutter/painting.dart' show Color;

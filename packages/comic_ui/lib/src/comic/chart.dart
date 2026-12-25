@@ -637,7 +637,7 @@ class _ComicChartState extends State<ComicChart> {
                               side:
                                   look.side ??
                                   BorderSide(
-                                    color: look.sideColor ?? c.nightLine,
+                                    color: look.sideColor ?? c.darkModeLine,
                                     width: t.borderWidth(2),
                                   ),
                             ),

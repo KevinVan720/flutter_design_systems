@@ -274,9 +274,9 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
                 _motion.value,
                 widget.color ?? look.foregroundColor ?? c.primaryText,
                 look.backgroundColor ?? c.track,
-                // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
-                // inactive track is navy, and a black contour would sink it into the night ground.
-                look.side?.color ?? look.sideColor ?? c.nightLine,
+                // The line's colour, cream in dark mode: the hero burst keeps black because its fill is lit, but this
+                // star's inactive track is navy, and a black contour would sink it into the dark ground.
+                look.side?.color ?? look.sideColor ?? c.darkModeLine,
                 t.borderWidth(1.5),
               ),
             ),
@@ -471,7 +471,7 @@ class _ComicLinearProgressIndicatorState
                     side:
                         look.side ??
                         BorderSide(
-                          color: look.sideColor ?? c.nightLine,
+                          color: look.sideColor ?? c.darkModeLine,
                           width: t.borderWidth(2),
                         ),
                   ),
@@ -672,7 +672,7 @@ class ComicBadge extends StatelessWidget {
         rim = comicBorderSide(
           t,
           comicStyleOf([style, t.components.badgeStyle], const {}),
-          t.colors.nightLine,
+          t.colors.darkModeLine,
           2,
         );
     return Semantics(

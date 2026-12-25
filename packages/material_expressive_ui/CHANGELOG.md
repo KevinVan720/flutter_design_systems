@@ -1,14 +1,25 @@
 ## 5.3.0
 
+### Added
+
+- `ExpressiveThemeData.radioRowTheme`: the radio inside an `ExpressiveRadioRow`, over `radioTheme`, for a chosen row an
+  app fills in the radio's own colour. Without it the radio in a row looks as it does alone.
+
+### Fixed
+
 - `ExpressiveNavigationDrawer`, beside a page or raised over it, always leaves a phone at least 56 of the page, to
   press on. Long labels, or larger text, made it as wide as the phone. An expanded `ExpressiveNavigationRail` does the
   same.
 - A popover keeps clear of the on-screen keyboard, and a sheet rises over it on a phone on its side too. They were
   partly behind it. Where the window is too short (a phone on its side with its keyboard up), the title, the content
   and the buttons of a dialog scroll together, with the text being typed in view. The field was squeezed away between
-  them, or they ran past the edge. Asks for ui_core ^3.12.0.
+  them, or they ran past the edge. Asks for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- A destination's `iconColor` (`navigationItemTheme`, `ExpressiveNavItem.style`) colours its icon. It was named among
+  the settings a destination reads and did nothing.
+- In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale
+  grey on grey in dark mode, and the radio of a chosen row was the row's own colour.
 
 ## 5.2.6
 

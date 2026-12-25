@@ -1053,7 +1053,7 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
       final isToday = _sameDay(today, day);
       final change = widget.onChanged;
       // Today's figure is in the days' ink at their weight, its ring marking
-      // it (as Material's today): in the ink it read bolder by night than
+      // it (as Material's today): in the ink it read bolder in dark mode than
       // the chosen day's dark word on its pill.
       final ink = chosen ? t.colorScheme.onButton : t.colorScheme.textSecondary;
       Widget draw(Set<WidgetState> states) {
@@ -1568,8 +1568,8 @@ class _PickerCardState extends State<_PickerCard> {
     radius: BorderRadius.circular(
       t.corner(RawCorner.extraLarge, FrostedChromeMetrics.sheetWideRadius),
     ),
-    // The dialog's rim: the lit hairline by day, lit from above by
-    // night (law 2).
+    // The dialog's rim: the lit hairline in light mode, lit from above in
+    // dark mode (law 2).
     edge: frostedLitEdge(t, t.glass.sheetEdge),
     ring: frostedSlabRing(t),
     litFromAbove: t.isDark,

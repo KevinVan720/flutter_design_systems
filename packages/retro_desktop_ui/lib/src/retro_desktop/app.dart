@@ -95,8 +95,8 @@ class RetroDesktopHost extends StatelessWidget {
             final ink = _deskInk(colors);
             return RetroDesktopDesk(
               // Words and icons straight on the desk, with no window round them, take whichever of the window's two
-              // extremes reads on it (by day the classic desk's indigo is too deep for the ink, so the paper's white);
-              // every window, panel and row sets its own again.
+              // extremes reads on it (in light mode the classic desk's indigo is too deep for the ink, so the paper's
+              // white); every window, panel and row sets its own again.
               child: DefaultTextStyle.merge(
                 style: TextStyle(color: ink),
                 child: IconTheme.merge(

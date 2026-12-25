@@ -389,9 +389,9 @@ class GlossListTile extends StatelessWidget {
           : c.textSecondary;
       final chevron = showChevron ?? (onTap != null && trailing == null);
       final light = c.brightness == Brightness.light;
-      // The floor under the row darkens as a finger presses it by day; by
-      // night, where a darker dip hardly shows on the dark glass, it lights
-      // instead, as the glaze under a pointer does.
+      // The floor under the row darkens as a finger presses it in light mode;
+      // in dark mode, where a darker dip hardly shows on the dark glass, it
+      // lights instead, as the glaze under a pointer does.
       final floor = pressed
           ? (light ? const Color(0x14183048) : const Color(0x14FFFFFF))
           : const Color(0x00000000);

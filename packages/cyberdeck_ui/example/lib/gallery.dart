@@ -1,16 +1,16 @@
-// The gallery: run it with `flutter run -t lib/gallery.dart`. Shelf, a
-// reading list set in Cyberdeck: the look's Overview, then Books, Add book
-// and Settings, moved between by the look's own navigation (the bar at a
-// phone's foot, the rail from 600, the side column from 1024). The
-// Overview ends in the index of every part's page. A link opens it as the
-// looks' galleries share: `/#/<page>?theme=dark&dir=rtl&lang=ar&text=200`,
-// where the page is a part's page by its id (`buttons`, `fields`, `states`...)
-// or a screen by its name (`overview`, `books`, `add`, `settings`), or a
-// scene of one (`/#/scene/book`, `delete`, `undo`, `addInvalid`);
-// `theme=dark` at night and `theme=light` by day (else the device's),
-// `dir=rtl` or `lang=ar` Arabic right to left, `text=200` the words at twice
-// the size, `palette=neon` a palette. `?slow=8` runs every animation eight
-// times slower; `?a11y=1` turns the semantics on from the start.
+// The gallery: run it with `flutter run -t lib/gallery.dart`. Shelf, a reading
+// list set in Cyberdeck: the look's Overview, then Books, Add book and
+// Settings, moved between by the look's own navigation (the bar at a phone's
+// foot, the rail from 600, the side column from 1024). The Overview ends in the
+// index of every part's page. A link opens it as the looks' galleries share:
+// `/#/<page>?theme=dark&dir=rtl&lang=ar&text=200`, where the page is a part's
+// page by its id (`buttons`, `fields`, `states`...) or a screen by its name
+// (`overview`, `books`, `add`, `settings`), or a scene of one (`/#/scene/book`,
+// `delete`, `undo`, `addInvalid`); `theme=dark` in dark mode and `theme=light`
+// in light mode (else the device's), `dir=rtl` or `lang=ar` Arabic right to
+// left, `text=200` the words at twice the size, `palette=neon` a palette.
+// `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
+// semantics on from the start.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:flutter/scheduler.dart' show timeDilation;
 

@@ -38,9 +38,9 @@ part of '../checks.dart';
 /// it is part of, a key drawn on past the box of the tab over it) holds nothing
 /// in. A visible box its own painter draws reaches the edge of the box that
 /// paints it where its painting runs on unbroken to that edge (a ball's rim
-/// shaded toward the page, darker by night or lighter by day), and a label
-/// drawn over that rim is read there as over the rest of the visible box; a
-/// soft shadow inside that box, fading into the page, is not the visible box.
+/// shaded toward the page, darker in dark mode or lighter in light mode), and a
+/// label drawn over that rim is read there as over the rest of the visible box;
+/// a soft shadow inside that box, fading into the page, is not the visible box.
 /// One it draws only a little off what is round it, out to every edge of its
 /// box (a plate a few levels off its page, or outlined in a tone near it), is
 /// that box, not the stronger foreground drawn on it (a chevron, an avatar's
@@ -462,14 +462,14 @@ extension on _LabelReader {
   }
 
   // [read], the face its own painter draws in [box] as its pixels show it
-  // ([_face]: where they stand well off what is round it), with a rim it
-  // shades or lights toward that colour (a clay ball's shade at its end and
-  // foot by night, its lit start by day): in some row (or column) every
+  // ([_face]: where they stand well off what is round it), with a rim it shades
+  // or lights toward that colour (a clay ball's shade at its end and foot in
+  // dark mode, its lit start in light mode): in some row (or column) every
   // pixel from [read]'s edge out to the edge of the box it is painted in
   // ([_paintedIn]) stands off what is round it, so the face runs on to that
-  // box's edge there. A soft shadow a painter casts inside its box, faded
-  // into what is round it before the box's edge, is not the face. With the
-  // colour round that box.
+  // box's edge there. A soft shadow a painter casts inside its box, faded into
+  // what is round it before the box's edge, is not the face. With the colour
+  // round that box.
   ({Rect rect, int round}) _withRim(
     RenderBox control,
     RenderBox box,

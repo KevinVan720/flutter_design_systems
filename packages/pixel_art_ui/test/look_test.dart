@@ -58,7 +58,7 @@ void main() {
   });
 
   test('at night the fill, the warning and the danger differ in hue', () {
-    final c = PixelColors.night();
+    final c = PixelColors.dark();
     double hue(Color color) => HSVColor.fromColor(color).hue;
     double apart(double a, double b) {
       final d = (a - b).abs() % 360;

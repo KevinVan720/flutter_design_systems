@@ -7,7 +7,7 @@ import 'package:comic_ui/comic_ui.dart';
 
 void main() => runApp(const BooksApp());
 
-/// The app, in Comic's own colours by day or by night, as the device is.
+/// The app, in Comic's own colours in light or dark mode, as the device is.
 class BooksApp extends StatelessWidget {
   const BooksApp({super.key});
 

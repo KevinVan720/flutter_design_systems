@@ -385,7 +385,7 @@ class CarbonDecorationPainter extends CustomPainter {
 /// A part's plane: [child] on the plane [decoration] says. A new [decoration] (a press,
 /// a hover, a choice) moves on [spring] ([CarbonMotion.state] when null);
 /// at once under Reduce Motion, and at once when the theme moved with it (a
-/// new palette, day to night), so the part keeps the page's timing.
+/// new palette, light to dark), so the part keeps the page's timing.
 ///
 /// ```dart
 /// CarbonFrame(decoration: CarbonDecoration(fill: colors.layer01), child: Padding(padding: const EdgeInsets.all(16), child: content))

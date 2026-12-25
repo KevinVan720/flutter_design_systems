@@ -1,6 +1,6 @@
-// Every preset, by day and by night: on every kind of button (the act, the plain key, the text key, the icon key and the
-// round act) the words, or the glyph, read apart from the face they stand on, as painted. A check on the example's own
-// presets, not a rule of the package: an app's colours are drawn as it gives them.
+// Every preset, in light and dark mode: on every kind of button (the act, the plain key, the text key, the icon key and
+// the round act) the words, or the glyph, read apart from the face they stand on, as painted. A check on the example's
+// own presets, not a rule of the package: an app's colours are drawn as it gives them.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;

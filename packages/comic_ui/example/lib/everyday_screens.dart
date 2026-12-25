@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'gallery.dart';
 
-/// Opens the example app at [page], by day or night, in [direction].
+/// Opens the example app at [page], in light or dark mode, in [direction].
 Widget _at(String page, Brightness brightness, TextDirection direction) =>
     GalleryApp(page: page, brightness: brightness, direction: direction);
 

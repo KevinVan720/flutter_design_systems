@@ -1,11 +1,13 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../theme/colors.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
@@ -19,16 +21,23 @@ import 'common.dart';
 /// {@category Feedback}
 class StreamlineToaster extends StatelessWidget {
   /// Shows toasts over [child].
-  const StreamlineToaster({super.key, required this.child});
+  const StreamlineToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
+
+  /// Its style over [StreamlineThemeData.toastStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   Widget build(BuildContext context) => RawToaster(
     padding: const EdgeInsets.all(16),
     constraints: const BoxConstraints(maxWidth: 440),
-    toastBuilder: (context, details) => _Toast(details),
+    toastBuilder: (context, details) => dressed(context, [
+      style,
+      StreamlineTheme.of(context).toastStyle,
+    ], (_) => _Toast(details)),
     child: child,
   );
 }
@@ -41,9 +50,9 @@ class _Toast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final outer = StreamlineTheme.of(context);
-    // The panel is dark glass by day and by night: its words and keys are
-    // the night's.
-    final theme = outer.copyWith(colors: const StreamlineColors.night());
+    // The panel is dark glass in light and dark mode: its words and keys are
+    // the dark theme's.
+    final theme = outer.copyWith(colors: const StreamlineColors.dark());
     final m = Metal(theme);
     final c = theme.colors;
     final t = details.toast;

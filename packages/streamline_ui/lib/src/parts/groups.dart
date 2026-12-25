@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'inputs.dart';
@@ -163,6 +166,7 @@ Widget _legend(
   Iterable<String> labels,
   double width,
   double beside,
+  RawStyleOf look,
 ) {
   final type = Metal.of(context).theme.textTheme;
   final locale = Localizations.maybeLocaleOf(context);
@@ -172,7 +176,7 @@ Widget _legend(
   final style = legendAt(type.legend, scale);
   return (
     height: math.max(
-      _height,
+      heightOf(context, look, _height),
       legendHeight(context, words, style, room) + legendRoom,
     ),
     scale: scale,
@@ -224,6 +228,7 @@ class StreamlineButtonGroup extends StatelessWidget {
     this.iconsOnly = false,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The keys, in reading order.
@@ -239,11 +244,25 @@ class StreamlineButtonGroup extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.buttonGroupStyle]: `backgroundColor`
+  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
+  /// `minimumSize`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).buttonGroupStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final c = m.colors;
     final theme = m.theme;
+    final look = RawStyleOf([style, theme.buttonGroupStyle], const {});
     final n = items.length;
     final icons = iconsOnly;
     final locale = Localizations.maybeLocaleOf(context);
@@ -268,12 +287,13 @@ class StreamlineButtonGroup extends StatelessWidget {
               : math.min(natural, box.maxWidth);
           final side = w < natural ? _tightSide : _side;
           final fit = icons
-              ? (height: _height, scale: 1.0)
+              ? (height: heightOf(context, look, _height), scale: 1.0)
               : _fit(
                   context,
                   items.map((i) => i.label),
                   (w - _post * (n - 1) - 2 * _rim) / n,
                   2 * side + glyph,
+                  look,
                 );
           return SizedBox(
             width: w,
@@ -357,6 +377,7 @@ class StreamlineSplitButton extends StatelessWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = false;
 
   /// A key in the accent, the screen's leading action, with a menu of
@@ -368,6 +389,7 @@ class StreamlineSplitButton extends StatelessWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = true;
 
   final bool _primary;
@@ -389,12 +411,26 @@ class StreamlineSplitButton extends StatelessWidget {
 
   static const double _toggle = 46;
 
+  /// Its style over [StreamlineThemeData.splitButtonStyle]: `backgroundColor`
+  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
+  /// `minimumSize`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).splitButtonStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final c = m.colors;
     final theme = m.theme;
     final locale = Localizations.maybeLocaleOf(context);
+    final look = RawStyleOf([style, theme.splitButtonStyle], const {});
     final beside = 2 * _side + (icon != null ? 26 : 0);
     final main = widestLabel(
       context,
@@ -422,7 +458,13 @@ class StreamlineSplitButton extends StatelessWidget {
           final w = math.min(main + other + 2 * _rim, box.maxWidth);
           return SizedBox(
             width: w,
-            height: _fit(context, [label], w - other - 2 * _rim, beside).height,
+            height: _fit(
+              context,
+              [label],
+              w - other - 2 * _rim,
+              beside,
+              look,
+            ).height,
             child: _SharedBezel(
               kind: StreamlineSplitButton,
               child: Row(
@@ -474,15 +516,17 @@ class StreamlineSplitButton extends StatelessWidget {
             states.contains(WidgetState.hovered),
         icon: action.leading,
       ),
-      surfaceBuilder: (context, info, items) => StreamlineMenuSurface(
-        animation: info.animation,
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: items,
+      surfaceBuilder: (context, info, items) => AppContent(
+        child: StreamlineMenuSurface(
+          animation: info.animation,
+          child: Padding(
+            padding: const EdgeInsets.all(8),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
             ),
           ),
         ),
@@ -502,8 +546,8 @@ class StreamlineSplitButton extends StatelessWidget {
 
 /// A link: words printed in the accent with a printed underline, as in a
 /// timetable's small print. A mouse brings the lamp's reflection, under the
-/// pointer; pressing deepens the ink by day and lights it by night; keyboard
-/// focus lights the lamp behind the words.
+/// pointer; pressing deepens the ink in light mode and lights it in dark mode;
+/// keyboard focus lights the lamp behind the words.
 ///
 /// ```dart
 /// StreamlineLink(
@@ -522,6 +566,7 @@ class StreamlineLink extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// What it opens; null turns it off.
@@ -539,13 +584,22 @@ class StreamlineLink extends StatelessWidget {
   /// What a screen reader says, when not the words.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.linkStyle]: `foregroundColor` and
+  /// `textStyle` (its words), `mouseCursor`, and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawButton(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).linkStyle], _build);
+
+  Widget _build(BuildContext context) => RawButton(
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
     semanticLabel: semanticLabel,
     role: RawButtonRole.link,
+    mouseCursor: cursorOf([style, StreamlineTheme.of(context).linkStyle]),
     // A finger's reach round the words, which the lamp lights.
     minimumSize: const Size(40, 40),
     builder: (context, states, _) {
@@ -567,7 +621,8 @@ class StreamlineLink extends StatelessWidget {
         builder: (context, v) {
           final ink = off
               ? c.inkSoft
-              // Lit by the lamp behind at night, against its light by day.
+              // Lit by the lamp behind in dark mode, against its light in light
+              // mode.
               : Color.lerp(
                   c.accent,
                   m.night ? c.lamp : const Color(0xFF000000),
@@ -722,6 +777,7 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
     this.errorText,
     this.selectAllLabel,
     this.direction = Axis.vertical,
+    this.style,
   });
 
   /// The choices, in order.
@@ -754,8 +810,19 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
   /// A column, or a row that wraps.
   final Axis direction;
 
+  /// Its style over [StreamlineThemeData.checkboxGroupStyle]: `foregroundColor`
+  /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
+  /// when on), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => FieldFrame(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).checkboxGroupStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => FieldFrame(
     label: legendText,
     helperText: helperText,
     errorText: errorText,
@@ -846,6 +913,7 @@ class StreamlineRadioGroup<T> extends StatelessWidget {
     this.errorText,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.style,
   });
 
   /// The choices, in order.
@@ -878,8 +946,19 @@ class StreamlineRadioGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group when it has no [legendText].
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.radioGroupStyle]: `foregroundColor`
+  /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
+  /// when on), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).radioGroupStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final change = onChanged;
     final radios = [
       for (final o in options)

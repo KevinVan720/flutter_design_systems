@@ -395,7 +395,7 @@ class RetroDesktopSkeleton extends StatelessWidget {
     final t = RetroDesktopTheme.of(context);
     T? slot<T>(WidgetStateProperty<T?>? Function(RetroDesktopStyle) get) =>
         RetroDesktopStyle.first([style, t.progressTheme], get, const {});
-    // By night the checkerboard is of the light bevel: the shadow ink is lost
+    // In dark mode the checkerboard is of the light bevel: the shadow ink is lost
     // on a dark ground.
     final ink =
         slot((s) => s.backgroundColor) ??

@@ -59,7 +59,7 @@ date, a y/N question answered, and settings with Terminal's palette and Shelf's 
 
 ## Colour
 
-Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen with a cyan accent, and
+Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen with a cyan accent, and
 `TermThemeData.light()`, paper.
 
 - **Your own palette.** Give `TermApp(palette:)` a `RawNamedPalette` of your own, such as `const RawNamedPalette(id:
@@ -71,7 +71,7 @@ Terminal ships one palette, its own: `TermThemeData.dark()`, the night screen wi
 ## Make it yours
 
 - **Light and dark.** `TermApp(brightness:)` (or `TermHost`'s) left null follows the device; `Brightness.light`
-  (paper) or `Brightness.dark` (night) pins it.
+  (paper) or `Brightness.dark` pins it.
 - **Your own colours.** `TermThemeData.dark(accent:)` or `.light(accent:)` takes your brand's colour, drawn as given.
 - **The grid.** Every width is whole cells and every height whole lines: a 15 px font on a 9 by 24 cell.
 - **Frames and corners.** A frame's corners are box-drawing cells, so there is no radius to set (ui_core's

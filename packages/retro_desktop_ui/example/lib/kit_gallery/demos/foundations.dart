@@ -200,7 +200,7 @@ class _Palettes extends StatelessWidget {
                     decoration: BoxDecoration(
                       border: Border.all(color: c.outline),
                     ),
-                    // A hairline between the swatches, so like ones (the night's desk, window and paper) stay apart.
+                    // A hairline between the swatches, so like ones (dark mode's desk, window and paper) stay apart.
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [

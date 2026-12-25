@@ -334,7 +334,7 @@ class _BarPainter extends CustomPainter {
     } else {
       // A third of the track, its ends fading into it, sliding from one
       // bar's width before the start to past the end. The fill fades out
-      // over the track already drawn (the track is see-through by day, so
+      // over the track already drawn (the track is see-through in light mode, so
       // it is never laid twice).
       final w = size.width / 3;
       final phase = moving ? slide.value : 0.5;

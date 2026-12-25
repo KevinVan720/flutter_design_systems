@@ -691,13 +691,14 @@ final class CivicThemeData with Diagnosticable {
     final ink = dark ? const Color(0xFFF1F3F5) : const Color(0xFF0C1116);
     final secondary = dark ? const Color(0xFFB8C0C7) : const Color(0xFF474F57);
     final page = dark ? const Color(0xFF151B20) : const Color(0xFFFFFFFF);
-    // The ground pages stand on: a cool blue-grey by day, the deepest slate
-    // by night; cards, fields and lists stand on it in the page's colour.
+    // The ground pages stand on: a cool blue-grey in light mode, the deepest
+    // slate in dark mode; cards, fields and lists stand on it in the page's
+    // colour.
     final scaffoldBackground = dark
         ? const Color(0xFF0B0F12)
         : const Color(0xFFECF0F4);
-    // Civic's own tones: deep by day and light by night, plain to read on the
-    // page and its ground.
+    // Civic's own tones: deep in light mode and light in dark mode, plain to
+    // read on the page and its ground.
     final act =
         action ?? (dark ? const Color(0xFF7DB8F2) : const Color(0xFF0F4C81));
     final onAct = _onColor(act);
@@ -707,9 +708,9 @@ final class CivicThemeData with Diagnosticable {
         success ?? (dark ? const Color(0xFF7FD6A2) : const Color(0xFF045D33));
     const onPlate = Color(0xFF0C1116);
     final plate = focus ?? const Color(0xFFFFD21F);
-    // A solid button's face: by day the action itself; by night Civic's own
-    // light blue (and red) for words deepen on a face to carry white words,
-    // an app's colour stands as given.
+    // A solid button's face: in light mode the action itself; in dark mode
+    // Civic's own light blue (and red) for words deepen on a face to carry
+    // white words, an app's colour stands as given.
     final (buttonFill, onButtonFill, buttonEdge) = !dark
         ? (act, onAct, _edgeOf(act, dark))
         : action == null
@@ -767,8 +768,8 @@ final class CivicThemeData with Diagnosticable {
       destructiveEdge: destructiveEdge,
       border: dark ? const Color(0xFFC9D0D6) : const Color(0xFF0C1116),
       rule: dark ? const Color(0xFF3F484F) : const Color(0xFFB4B8BC),
-      // By night a floating surface's hairline is lighter than the rows' rule,
-      // so it carries the surface on the dark ground.
+      // In dark mode a floating surface's hairline is lighter than the rows'
+      // rule, so it carries the surface on the dark ground.
       floatingEdge: dark ? const Color(0xFF667077) : const Color(0xFFB4B8BC),
       focus: plate,
       onFocus: onPlate,
@@ -818,9 +819,9 @@ final class CivicThemeData with Diagnosticable {
   /// The solid edge under a button of [c]: darker in light mode, deeper in dark mode.
   static Color _edgeOf(Color c, bool dark) {
     final hsl = HSLColor.fromColor(c);
-    // By night a light face stands on a deep, quieter edge: darker than the
+    // In dark mode a light face stands on a deep, quieter edge: darker than the
     // face and less saturated, never a brighter line under it, yet apart
-    // from the night page, so the base still reads.
+    // from the dark page, so the base still reads.
     return hsl
         .withLightness((hsl.lightness * (dark ? 0.55 : 0.68)).clamp(0, 1))
         .withSaturation((hsl.saturation * (dark ? 0.7 : 1)).clamp(0, 1))
@@ -1273,7 +1274,7 @@ final class CivicThemeData with Diagnosticable {
   /// the dividers: [CivicRadioDivider], [CivicMenuDivider] and [CivicSectionBreak]'s component theme.
   final CivicStyle? dividerStyle;
 
-  /// Whether this is the night theme.
+  /// Whether this is the dark theme.
   bool get isDark => brightness == Brightness.dark;
 
   /// [tone]'s background and words.
@@ -2335,7 +2336,7 @@ class CivicTheme extends StatelessWidget {
 ///
 /// ```dart
 /// AnimatedCivicTheme(
-///   data: night ? CivicThemeData.dark() : CivicThemeData.light(),
+///   data: dark ? CivicThemeData.dark() : CivicThemeData.light(),
 ///   child: page,
 /// )
 /// ```

@@ -4,10 +4,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart' show legendOn, radiusOf;
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 enum _Kind { key, primary, chrome, text }
@@ -51,6 +54,7 @@ class StreamlineButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.key;
 
   /// A catalin key in the accent: the screen's leading action.
@@ -66,6 +70,7 @@ class StreamlineButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.primary;
 
   /// A chrome-plated key with its legend engraved in the plate.
@@ -81,6 +86,7 @@ class StreamlineButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.chrome;
 
   /// A flush enamel plate with its legend in the accent: a quiet action.
@@ -96,6 +102,7 @@ class StreamlineButton extends StatelessWidget {
     this.autofocus = false,
     this.semanticLabel,
     this.statesController,
+    this.style,
   }) : _kind = _Kind.text;
 
   final _Kind _kind;
@@ -131,8 +138,39 @@ class StreamlineButton extends StatelessWidget {
   /// Reports and drives the button's states.
   final WidgetStatesController? statesController;
 
+  /// This button's style, over the theme's for its kind
+  /// ([StreamlineThemeData.buttonStyle],
+  /// [StreamlineThemeData.primaryButtonStyle],
+  /// [StreamlineThemeData.chromeButtonStyle],
+  /// [StreamlineThemeData.textButtonStyle]): the catalin it is cast in
+  /// (`backgroundColor`; chrome is metal and takes none), its legend
+  /// (`foregroundColor`, `textStyle`), its icon (`iconColor`, `iconSize`),
+  /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own
+  /// light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  ///
+  /// ```dart
+  /// StreamlineButton(
+  ///   style: const StreamlineStyle(
+  ///     backgroundColor: WidgetStatePropertyAll(Color(0xFF2F6B5A)),
+  ///   ),
+  ///   onPressed: start,
+  ///   child: const Text('Start'),
+  /// )
+  /// ```
+  final StreamlineStyle? style;
+
   @override
   Widget build(BuildContext context) {
+    final theme = StreamlineTheme.of(context);
+    final layers = [
+      style,
+      switch (_kind) {
+        _Kind.key => theme.buttonStyle,
+        _Kind.primary => theme.primaryButtonStyle,
+        _Kind.chrome => theme.chromeButtonStyle,
+        _Kind.text => theme.textButtonStyle,
+      },
+    ];
     final key = RawButton(
       onPressed: onPressed,
       onLongPress: onLongPress,
@@ -140,9 +178,11 @@ class StreamlineButton extends StatelessWidget {
       autofocus: autofocus,
       semanticLabel: semanticLabel,
       statesController: statesController,
+      mouseCursor: cursorOf(layers),
       builder: (context, states, _) => _Key(
         kind: _kind,
         states: states,
+        look: RawStyleOf(layers, states),
         icon: icon,
         destructive: isDestructiveAction,
         small: small,
@@ -154,12 +194,11 @@ class StreamlineButton extends StatelessWidget {
   }
 }
 
-RRect _shape(Size s) => rr(Offset.zero & s, keyCorner(s.height));
-
 class _Key extends StatelessWidget {
   const _Key({
     required this.kind,
     required this.states,
+    required this.look,
     required this.icon,
     required this.destructive,
     required this.small,
@@ -168,6 +207,7 @@ class _Key extends StatelessWidget {
 
   final _Kind kind;
   final Set<WidgetState> states;
+  final RawStyleOf look;
   final Widget? icon;
   final bool destructive;
   final bool small;
@@ -189,34 +229,65 @@ class _Key extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final m = Metal.of(context);
+    final m = Metal.of(
+      context,
+      look.effects(StreamlineTheme.of(context).effects),
+    );
     final theme = m.theme;
     final c = theme.colors;
+    final dir = Directionality.of(context);
     final seated = streamlineSeated(context, StreamlineButton);
-    final (base, ink) = switch (kind) {
+    final cast = kind == _Kind.chrome ? null : look.backgroundColor;
+    final (ownBase, ownInk) = switch (kind) {
       _Kind.key || _Kind.primary when destructive => (c.stop, c.stopLegend),
       _Kind.primary => (c.accent, c.onAccent),
       _Kind.key => (c.neutral, c.onNeutral),
       _Kind.chrome => (c.neutral, destructive ? c.error : c.engraved),
       _Kind.text => (c.enamel, destructive ? c.error : c.accent),
     };
+    final base = cast ?? ownBase;
+    final ink =
+        look.foregroundColor ?? (cast == null ? ownInk : legendOn(c, cast));
     // A key that takes no press: its legend sinks toward its face, so it
-    // reads as unavailable by day as by night.
+    // reads as unavailable in light mode as in dark mode.
     final off = states.contains(WidgetState.disabled);
-    final style = kind == _Kind.chrome
-        ? m.engraved(size: small ? 12.5 : null)
-        : theme.textTheme.legend.copyWith(
-            color: off ? Color.lerp(ink, base, m.night ? 0 : 0.55)! : ink,
-            fontSize: small ? 12.5 : null,
-          );
-    final height = small ? 36.0 : 46.0;
+    final style =
+        (kind == _Kind.chrome
+                ? m
+                      .engraved(size: small ? 12.5 : null)
+                      .copyWith(color: look.foregroundColor)
+                : theme.textTheme.legend.copyWith(
+                    color: off
+                        ? Color.lerp(ink, base, m.night ? 0 : 0.55)!
+                        : ink,
+                    fontSize: small ? 12.5 : null,
+                  ))
+            .merge(look.textStyle);
+    final least = look.minimumSize;
+    final height = least?.height ?? theme.density.height(small ? 36 : 46);
+    final radius = radiusOf(look, dir);
+    RRect shape(Size s) => rr(Offset.zero & s, radius ?? keyCorner(s.height));
+    final room =
+        look.padding(dir) ??
+        theme.density.padding(
+          EdgeInsets.symmetric(
+            horizontal: kind == _Kind.text
+                ? (small ? 12 : 18)
+                : (small ? 16 : 22),
+            vertical: legendRoom / 2,
+          ),
+        );
+    final ends = room.horizontal / 2;
     final row = Row(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[
           IconTheme.merge(
-            data: IconThemeData(color: style.color, size: small ? 16 : 18),
+            data: IconThemeData(
+              color: off ? style.color : look.iconColor ?? style.color,
+              size: look.iconSize ?? (small ? 16 : 18),
+            ),
             child: icon!,
           ),
           const Gap(8),
@@ -227,18 +298,21 @@ class _Key extends StatelessWidget {
     );
     final (MetalPaint paint, double Function(PV) travel) = switch (kind) {
       _Kind.chrome => (
-        (cv, s, v) => m.chromeKey(cv, _shape(s), v),
+        (cv, s, v) => m.chromeKey(cv, shape(s), v),
         Metal.plateTravel,
       ),
       _Kind.text => (
-        (cv, s, v) => m.flush(cv, _shape(s), v),
+        (cv, s, v) {
+          if (cast != null) cv.rrect(shape(s), Ink(cast));
+          m.flush(cv, shape(s), v, ground: cast);
+        },
         (v) => 1.2 * v.press,
       ),
       _ => (
         (cv, s, v) {
           final face = m.frame(
             cv,
-            _shape(s),
+            shape(s),
             small ? 3 : 3.6,
             seated,
             focus: v.focus,
@@ -253,7 +327,7 @@ class _Key extends StatelessWidget {
     // centred in that height and fills any width it is given, as a column's
     // or a pair's.
     return ConstrainedBox(
-      constraints: BoxConstraints(minWidth: small ? 36 : 48),
+      constraints: BoxConstraints(minWidth: least?.width ?? (small ? 36 : 48)),
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: small ? 0 : 1),
         child: ConstrainedBox(
@@ -265,9 +339,9 @@ class _Key extends StatelessWidget {
             // The ends narrow to 10 (a small key's 8) before the legend
             // takes a second line.
             child: _Ends(
-              most: kind == _Kind.text ? (small ? 12 : 18) : (small ? 16 : 22),
-              least: small ? 8 : 10,
-              vertical: legendRoom / 2,
+              most: ends,
+              least: math.min(ends, small ? 8 : 10),
+              vertical: room.vertical / 2,
               child: kind == _Kind.chrome
                   ? _AboveHorizon(letters: _foot(context), child: row)
                   : Center(widthFactor: 1, heightFactor: 1, child: row),
@@ -377,6 +451,7 @@ class StreamlineIconButton extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.statesController,
+    this.style,
   });
 
   /// The icon, usually a [StreamlineIcon].
@@ -409,15 +484,18 @@ class StreamlineIconButton extends StatelessWidget {
   /// Reports and drives the button's states.
   final WidgetStatesController? statesController;
 
+  /// This key's style, over [StreamlineThemeData.iconButtonStyle]: the
+  /// catalin it is cast in (`backgroundColor`), its icon (`iconColor`, else
+  /// `foregroundColor`, and `iconSize`), `borderRadius`, its side
+  /// (`minimumSize`'s height), `mouseCursor`, and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
   Widget build(BuildContext context) {
-    final m = Metal.of(context);
-    final c = m.colors;
-    final size = small ? 36.0 : 44.0;
-    final base = primary ? c.accent : c.neutral;
-    final ink = flat
-        ? (primary ? c.accent : c.ink)
-        : (primary ? c.onAccent : c.onNeutral);
+    final theme = StreamlineTheme.of(context);
+    final c = theme.colors;
+    final layers = [style, theme.iconButtonStyle];
     return RawButton(
       onPressed: onPressed,
       onLongPress: onLongPress,
@@ -426,18 +504,42 @@ class StreamlineIconButton extends StatelessWidget {
       semanticLabel: semanticLabel,
       statesController: statesController,
       minimumSize: const Size.square(48),
+      mouseCursor: cursorOf(layers),
       builder: (context, states, _) {
+        final look = RawStyleOf(layers, states);
+        final m = Metal.of(context, look.effects(theme.effects));
+        final size =
+            look.minimumSize?.height ??
+            theme.density.height(small ? 36 : 44, least: 24);
+        final cast = look.backgroundColor;
+        final base = cast ?? (primary ? c.accent : c.neutral);
+        final ink =
+            look.iconColor ??
+            look.foregroundColor ??
+            (cast != null
+                ? legendOn(c, cast)
+                : flat
+                ? (primary ? c.accent : c.ink)
+                : (primary ? c.onAccent : c.onNeutral));
+        final radius = radiusOf(look, Directionality.of(context));
+        RRect shape(Size s) => radius == null
+            ? stadium(Offset.zero & s)
+            : rr(Offset.zero & s, radius);
+        final glyph = look.iconSize ?? size * 0.48;
         final seated = streamlineSeated(context, StreamlineIconButton);
         return SizedBox.square(
           dimension: size,
           child: MetalPart(
             states: states,
             paint: flat
-                ? (cv, s, v) => m.flush(cv, stadium(Offset.zero & s), v)
+                ? (cv, s, v) {
+                    if (cast != null) cv.rrect(shape(s), Ink(cast));
+                    m.flush(cv, shape(s), v, ground: cast);
+                  }
                 : (cv, s, v) {
                     final face = m.frame(
                       cv,
-                      stadium(Offset.zero & s),
+                      shape(s),
                       3.2,
                       seated,
                       focus: v.focus,
@@ -447,8 +549,8 @@ class StreamlineIconButton extends StatelessWidget {
             travel: (v) => (flat ? 1.2 : 1.6) * v.press,
             child: Center(
               child: KeyIcon(
-                size: size * 0.48,
-                most: size * 0.6,
+                size: glyph,
+                most: math.max(glyph, size * 0.6),
                 color: ink,
                 child: icon,
               ),

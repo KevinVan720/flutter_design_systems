@@ -59,9 +59,9 @@ void main() {
 
   test('a brand colour is drawn as given', () {
     for (final (palette, b, brand) in [
-      (TermPalette.night, Brightness.dark, const Color(0xFF0A7D4F)),
+      (TermPalette.dark, Brightness.dark, const Color(0xFF0A7D4F)),
       (TermPalette.paper, Brightness.light, const Color(0xFF7DD3FC)),
-      (TermPalette.night, Brightness.dark, const Color(0xFF6CCFD8)),
+      (TermPalette.dark, Brightness.dark, const Color(0xFF6CCFD8)),
     ]) {
       final t = TermThemeData.from(palette, brightness: b, accent: brand);
       expect(t.accent, brand);
@@ -72,7 +72,7 @@ void main() {
   test(
     "another palette's colours are drawn as given, its frame derived from them",
     () {
-      final palette = TermPalette.night.copyWith(
+      final palette = TermPalette.dark.copyWith(
         background: const Color(0xFF20242A),
         cyan: const Color(0xFF2B8A94),
       );

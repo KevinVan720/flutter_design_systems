@@ -2,7 +2,7 @@
 
 - Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   sheet scroll together, with the text being typed in view. The field was squeezed away between them. The command
-  palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core ^3.12.0.
+  palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.3.1

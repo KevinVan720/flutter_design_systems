@@ -55,9 +55,9 @@ enum KitPapersMoment {
 }
 
 /// What the example around the app gives it: the one way back to the
-/// gallery, and day or night. Without it (in a test) neither shows.
+/// gallery, and light or dark. Without it (in a test) neither shows.
 class KitPapersHost extends InheritedWidget {
-  /// Gives the app below it the way back and the night switch.
+  /// Gives the app below it the way back and the dark mode switch.
   const KitPapersHost({
     super.key,
     required this.onGallery,
@@ -69,10 +69,10 @@ class KitPapersHost extends InheritedWidget {
   /// Leaves the app for the gallery.
   final VoidCallback onGallery;
 
-  /// Whether it is night.
+  /// Whether it is dark mode.
   final bool night;
 
-  /// Changes day or night.
+  /// Changes light or dark.
   final ValueChanged<bool> onNight;
 
   /// The nearest host, or null.

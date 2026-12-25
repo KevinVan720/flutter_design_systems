@@ -6,7 +6,7 @@ import 'package:hologram_ui/hologram_ui.dart';
 
 Widget _app(Widget child, {HologramMerges merges = const HologramMerges()}) =>
     HologramApp(
-      theme: HologramThemeData.night().copyWith(merges: merges),
+      theme: HologramThemeData.dark().copyWith(merges: merges),
       home: Center(child: SizedBox(width: 480, child: child)),
     );
 
@@ -158,7 +158,7 @@ void main() {
       m.copyWith(fallback: HologramMerge.separate).of(null),
       HologramMerge.separate,
     );
-    final a = HologramThemeData.night();
+    final a = HologramThemeData.dark();
     final b = a.copyWith(merges: m);
     expect(b.merges, m);
     expect(a.merges, const HologramMerges());

@@ -548,13 +548,13 @@ class FolioWords {
   /// A header.
   String get appearance => _pick('Appearance', 'المظهر');
 
-  /// Day or night.
+  /// Light or dark.
   String get light => _pick('Light', 'الإضاءة');
 
-  /// Day.
+  /// Light.
   String get day => _pick('Day', 'نهار');
 
-  /// Night.
+  /// Dark.
   String get night => _pick('Night', 'ليل');
 
   /// The system's.

@@ -155,7 +155,7 @@ void main() {
     await tester.pumpWidget(const CyberdeckApp(home: Text('home')));
     expect(
       _theme(tester, find.text('home')).colors.background,
-      CyberdeckColors.night.background,
+      CyberdeckColors.dark.background,
     );
 
     tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;

@@ -12,6 +12,11 @@
   list, one with a `Flexible` list and a shrink-wrapped list, and reads whether each is laid out without an error,
   builds no more rows than a screen holds, and scrolls to its last row, with the on-screen keyboard down and up.
 
+### Changed
+
+- `DesignContrastCheck.sweep` and `DesignToneCheck` say "light mode" and "dark mode" in their reports, not "day" and
+  "night".
+
 ## 2.4.0
 
 ### Added

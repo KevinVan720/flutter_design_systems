@@ -470,9 +470,9 @@ class _XYChart extends StatelessWidget {
       for (var i = 0; i < series.length; i++)
         lone && kind == _Kind.bar ? t.hues.iris : t.hue(i),
     ];
-    // A series in its hue's ink by day; by night in its pastel mark, as the
-    // ink is lifted toward white for words there and every series read the
-    // same near-white.
+    // A series in its hue's ink in light mode; in dark mode in its pastel mark,
+    // as the ink is lifted toward white for words there and every series read
+    // the same near-white.
     Color seriesInk(FrostedHue hue) => t.isDark ? hue.a : hue.foreground;
     final inks = <Color?>[
       for (final (i, s) in series.indexed)
@@ -1446,7 +1446,7 @@ class _PiePainter extends CustomPainter {
     }
     // The slices in a layer of their own, so the gaps between them can be
     // cut through to whatever lies under (law 5: a gap is never painted in
-    // the ground's colour; by night the painted surface read as black
+    // the ground's colour; in dark mode the painted surface read as black
     // strokes).
     canvas.saveLayer(Rect.fromCircle(center: c, radius: r + 8), Paint());
     var start = -math.pi / 2;

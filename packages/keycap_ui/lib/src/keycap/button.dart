@@ -761,7 +761,7 @@ class KeycapLegendKey extends StatelessWidget {
                         textAlign: TextAlign.end,
                         maxLines: 1,
                         // A quarter of the way to the key's top: quieter than
-                        // the legend, still clear on the key by night.
+                        // the legend, still clear on the key in dark mode.
                         style: theme.textTheme.figure.copyWith(
                           color: Color.lerp(face.legend, face.top, 0.25),
                         ),

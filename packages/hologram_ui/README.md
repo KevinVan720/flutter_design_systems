@@ -2,15 +2,16 @@
 
 Flutter controls drawn as projected light: every surface is a pane of light rising from its own bottom edge, the
 emitter, with a thin lit edge, a soft bloom that fades past its shape, faint raster lines and, at full projection, light
-pooled under it and a little instability. Words stay crisp on top. Night is the native room; day is a lit studio with the same light.
+pooled under it and a little instability. Words stay crisp on top. Dark mode is the native room; light mode is a lit
+studio with the same light.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop by day: Stint's Today with the running timer, the week's hours as columns of light and today's plan.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone by day: the running timer card with its lit Stop key, the week's columns of light and the tab bar below.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_light.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in light mode: Stint's Today with the running timer, the week's hours as columns of light and today's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_light.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in light mode: the running timer card with its lit Stop key, the week's columns of light and the tab bar below.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop by night, its native room: the same Today drawn in light, lit edges over faint planes and scan lines.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone by night: the timer, the week's columns of light and today's plan, lit edges over the dark room.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Hologram on a 1024 × 768 desktop in dark mode, its native room: the same Today drawn in light, lit edges over faint planes and scan lines.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hologram_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hologram on a 375 × 812 phone in dark mode: the timer, the week's columns of light and today's plan, lit edges over the dark room.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hologram/) · [Try it in
@@ -33,8 +34,8 @@ import 'package:hologram_ui/hologram_ui.dart';
 void main() => runApp(
   HologramApp(
     title: 'Hello',
-    theme: HologramThemeData.day(),
-    darkTheme: HologramThemeData.night(),
+    theme: HologramThemeData.light(),
+    darkTheme: HologramThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: HologramButton.primary(
@@ -56,7 +57,7 @@ subtree or one part (`HologramMergeScope`), or by kind in the theme. An app's ow
 `HologramMaterialize` of its animation, and a dialog inside builds with it:
 
 ```dart
-HologramThemeData.night().copyWith(
+HologramThemeData.dark().copyWith(
   merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
 );
 
@@ -70,16 +71,31 @@ HologramMaterialize(animation: animation, child: HologramDialog(title: const Tex
 a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 
+Two more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
+much of its plane a part shows at rest: at 0 only its outline is left, and a hover, a press and a choice still light it.
+
 ```dart
 HologramApp(effects: HologramEffects.fullProjection, home: ...)
+
+HologramThemeData.dark(effects: const HologramEffects(pitch: 6, fill: 0))
 ```
+
+Effects can also be for one kind of part or for one part alone, in its style:
+
+```dart
+theme.copyWith(cardStyle: const HologramEffects(fill: 0).asStyle());
+
+HologramButton(style: HologramEffects.plain.asStyle(), onPressed: save, child: const Text('Save'))
+```
+
+`HologramThemeData.density` sets how compact the controls stand: `HologramDensity.compact` for a screen read with a mouse.
 
 ## Your own light
 
-One default palette, cyan by night and by day. A hue and a chroma of your own give a whole palette that still reads:
+One default palette, cyan in dark and light mode. A hue and a chroma of your own give a whole palette that still reads:
 
 ```dart
-HologramThemeData.night(hue: 150, chroma: 0.12)
+HologramThemeData.dark(hue: 150, chroma: 0.12)
 ```
 
 ## Tap targets
@@ -92,7 +108,7 @@ spacing. For a platform's guideline put ui_core's `RawTapTargetScope` round the 
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: HologramApp(theme: HologramThemeData.day(), home: const Today()),
+  child: HologramApp(theme: HologramThemeData.light(), home: const Today()),
 )
 ```
 

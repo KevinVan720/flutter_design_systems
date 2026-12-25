@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart' show hologramGlyphSize;
 import 'editing.dart';
@@ -430,10 +431,12 @@ class _HologramTextFieldState extends State<HologramTextField> {
             if (_focus.hasFocus && !disabled) WidgetState.focused,
           },
           color: look.sideColor,
+          effects: look.effects,
           radius: theme.controlRadius,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: min?.height ?? theme.controlHeight,
+              minHeight:
+                  min?.height ?? theme.density.height(theme.controlHeight),
             ),
             // The words keep their padding above and below; a key at either
             // end may reach into it, so its tap target grows without making

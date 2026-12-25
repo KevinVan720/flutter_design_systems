@@ -1180,11 +1180,11 @@ final Map<String, DocExample> _examples = {
   'StudioGlyph': (context) => const StudioGlyph(RawGlyph.close, size: 16),
   'AnimatedStudioTheme': (context) {
     const page = Text('Night Desk');
-    Widget room({required bool night}) => AnimatedStudioTheme(
-      data: night ? StudioThemeData.dark() : StudioThemeData.light(),
+    Widget room({required bool dark}) => AnimatedStudioTheme(
+      data: dark ? StudioThemeData.dark() : StudioThemeData.light(),
       child: page,
     );
-    return room(night: true);
+    return room(dark: true);
   },
   // entry.dart
   'StudioSearchField': (context) => StudioSearchField(

@@ -555,7 +555,7 @@ class _RingPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = groove
-        // By night the channel's foot catches more light than the page,
+        // In dark mode the channel's foot catches more light than the page,
         // so the ring reads on a dark page too.
         ..shader = ui.Gradient.linear(ring.topCenter, ring.bottomCenter, [
           Color.lerp(c.well, c.wellShade, light ? 0.35 : 0.5)!,
@@ -569,7 +569,7 @@ class _RingPainter extends CustomPainter {
     // outside the sweep and paint a bright nub); the head is drawn whole.
     final start = t * math.pi * 2 - math.pi / 2;
     const sweep = math.pi * 0.62;
-    // By night the gel's lit top, so the drop stands out of the dark ring.
+    // In dark mode the gel's lit top, so the drop stands out of the dark ring.
     final drop = light ? c.jade : c.jadeTop;
     final width = groove * 0.82;
     canvas.drawArc(

@@ -412,7 +412,7 @@ void main() {
           .first;
       expect(
         tester.getSize(key).height,
-        HologramThemeData.night().controlHeight,
+        HologramThemeData.dark().controlHeight,
       );
       await tester.tap(find.text('7'));
       expect(page, 6);
@@ -716,7 +716,7 @@ void main() {
     for (final (style, want) in [(null, themed), (ink(own), own)]) {
       await tester.pumpWidget(
         HologramApp(
-          theme: HologramThemeData.night().copyWith(
+          theme: HologramThemeData.dark().copyWith(
             appBarStyle: ink(themed),
             breadcrumbStyle: ink(themed),
           ),

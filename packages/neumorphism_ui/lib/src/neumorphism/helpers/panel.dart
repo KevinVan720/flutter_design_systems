@@ -523,8 +523,8 @@ class _MenuPlaceScope extends InheritedWidget {
   bool updateShouldNotify(_MenuPlaceScope old) => old.keys != keys;
 }
 
-/// A row's lip by night: the wall's light taken [lift] times as far from the wall, so a sink on the dark panel shows its
-/// edge as it does by day.
+/// A row's lip in dark mode: the wall's light taken [lift] times as far from the wall, so a sink on the dark panel
+/// shows its edge as it does in light mode.
 Color _nightRowLip(NeumorphicColors c, double lift) =>
     Color.lerp(c.background, c.highlight, lift)!;
 
@@ -565,8 +565,8 @@ class NeumorphicPanelRowRaise extends CustomPainter {
     // The keys' place sinks the same, a little deeper and darker.
     final deep = focus || shadingOnly;
     const clear = Color(0x00000000);
-    // By night the wall's light and shade sit close to the dark panel: the row's lip lifts and its shade deepens
-    // further than by day, so the sink reads as the day's does.
+    // In dark mode the wall's light and shade sit close to the dark panel: the row's lip lifts and its shade deepens
+    // further than in light mode, so the sink reads as light mode's does.
     final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
@@ -631,7 +631,8 @@ class NeumorphicPanelRowRelief extends CustomPainter {
           colors.pigment.withValues(alpha: .08),
           colors.background,
         );
-    // By night a row held lifts its lip and deepens its shade further than by day (as the pointer's row does).
+    // In dark mode a row held lifts its lip and deepens its shade further than in light mode (as the pointer's row
+    // does).
     final night = colors.dark;
     neumorphicPaintPressed(
       canvas,

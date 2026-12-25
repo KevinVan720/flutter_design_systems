@@ -49,7 +49,7 @@ device). A widget test that draws text in Plex (a golden, say) calls `setUpAll(c
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three places in `CarbonScaffold.branches`, a
 list of books that opens each book beside it on a wide window and on its own page on a phone, a removal asked in a
-modal with Undo in a toast, a form in a `RawForm`, and settings for day or night and two interactive colours.
+modal with Undo in a toast, a form in a `RawForm`, and settings for light or dark and two interactive colours.
 `example/lib/gallery.dart` has a page for every group of parts.
 
 ## What's inside
@@ -75,7 +75,7 @@ wheel picker, pull to refresh) are drawn from Carbon's tokens, as Carbon would h
 `CarbonColors` holds Carbon's colour tokens under their Carbon names (`background`, `layer01`..`layer03`,
 `field01`, `borderSubtle01`, `textPrimary`, `interactive`, `focus`, `supportError` and the rest, with their hover,
 active and selected states). The four themes are `CarbonThemeData.white()`, `.g10()`, `.g90()` and `.g100()`; White
-by day and Gray 100 by night unless the app says otherwise.
+in light mode and Gray 100 in dark mode unless the app says otherwise.
 
 - **Layers.** A `CarbonLayer` raises the level for what it holds, as Carbon's `<Layer>` does, and `CarbonCard`,
   `CarbonListGroup`, modals and menus raise it themselves; a part takes its fill, field and border from the level it

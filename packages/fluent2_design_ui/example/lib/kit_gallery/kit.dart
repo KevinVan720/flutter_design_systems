@@ -105,7 +105,7 @@ Locale get kitLocale => kitShownDirection == TextDirection.rtl
 List<LocalizationsDelegate<Object?>> kitFlutterLocalizations = const [];
 
 /// Fluent 2's own palette as a palette choice names it: the lapis theme's
-/// brand fill and ground by day and by night, for [Fluent2PaletteSwatch].
+/// brand fill and ground in light and dark mode, for [Fluent2PaletteSwatch].
 final RawNamedPalette kitLapis = RawNamedPalette(
   id: 'lapis',
   label: 'Lapis',

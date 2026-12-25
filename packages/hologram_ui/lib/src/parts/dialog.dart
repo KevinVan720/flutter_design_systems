@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../app.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -112,6 +113,7 @@ class HologramDialog extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.panelRadius + 4),
         build:
             HologramMerge.resolve(context, kind: HologramDialog) ==
@@ -238,7 +240,7 @@ class HologramScrim extends StatelessWidget {
   Widget build(BuildContext context) => FadeTransition(
     opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
     child: ColoredBox(
-      color: theme.colors.room.withValues(alpha: theme.isNight ? 0.72 : 0.6),
+      color: theme.colors.room.withValues(alpha: theme.isDark ? 0.72 : 0.6),
       child: const SizedBox.expand(),
     ),
   );

@@ -7,22 +7,22 @@ import 'oklch.dart';
 
 /// Hologram's colours: one hue of light in a room.
 ///
-/// By night the room is near black and every surface is light of one hue,
-/// added over it. By day the room is a pale table and light is what is
+/// In dark mode the room is near black and every surface is light of one hue,
+/// added over it. In light mode the room is a pale table and light is what is
 /// brighter or more vivid than it: planes a luminous film, dense light a
 /// vivid body with dark words on it, lines with a deep core. Status keeps fixed
 /// meanings (success green, warning amber, danger red), and a status hue that
 /// would sit on the light's own steps away from it.
 ///
-/// [HologramColors.night] and [HologramColors.day] build a palette from a hue
+/// [HologramColors.dark] and [HologramColors.light] build a palette from a hue
 /// and a chroma; the default is the cyan of the package. Any colour can be
-/// replaced with [copyWith]. By day, [dayStyle] chooses how dense light is
-/// drawn: a vivid body with dark words ([HologramDayStyle.vivid]), or the
-/// hue's deep ink with white words ([HologramDayStyle.ink], the Classic
-/// look).
+/// replaced with [copyWith]. In light mode, [lightModeStyle] chooses how dense
+/// light is drawn: a vivid body with dark words
+/// ([HologramLightModeStyle.vivid]), or the hue's deep ink with white words
+/// ([HologramLightModeStyle.ink], the Classic look).
 ///
 /// ```dart
-/// HologramThemeData.night(colors: HologramColors.night(hue: 293, chroma: .14))
+/// HologramThemeData.dark(colors: HologramColors.dark(hue: 293, chroma: .14))
 /// ```
 ///
 /// {@category Theme}
@@ -47,20 +47,24 @@ class HologramColors with Diagnosticable {
     required this.successCore,
     required this.warningCore,
     required this.dangerCore,
-    this.dayStyle = defaultDayStyle,
-  });
+    HologramLightModeStyle? lightModeStyle,
+    @Deprecated(
+      'Use lightModeStyle. This was deprecated after hologram_ui 5.1.3.',
+    )
+    HologramLightModeStyle? dayStyle,
+  }) : lightModeStyle = lightModeStyle ?? dayStyle ?? defaultLightModeStyle;
 
-  /// The palette by night: light of [hue] (OKLCH degrees) at [chroma] in a
+  /// The palette in dark mode: light of [hue] (OKLCH degrees) at [chroma] in a
   /// near-black room. [lightness] is the light's OKLCH lightness; when null
   /// it is 0.84, stepped down (to 0.76 at most) for a hue sRGB cannot hold
   /// at that chroma, so blues and violets keep their colour.
-  factory HologramColors.night({
+  factory HologramColors.dark({
     double hue = defaultHue,
     double chroma = defaultChroma,
     double? lightness,
   }) {
     final h = hue;
-    final lightL = lightness ?? hologramNightLightness(hue, chroma);
+    final lightL = lightness ?? hologramDarkLightness(hue, chroma);
     final s = _statusHues(h);
     return HologramColors(
       brightness: Brightness.dark,
@@ -75,7 +79,7 @@ class HologramColors with Diagnosticable {
       info: s.info == h
           ? hologramOklch(lightL, chroma, h)
           : hologramOklch(
-              hologramNightLightness(s.info, chroma),
+              hologramDarkLightness(s.info, chroma),
               chroma,
               s.info,
             ),
@@ -89,27 +93,27 @@ class HologramColors with Diagnosticable {
     );
   }
 
-  /// The palette by day: a pale table, planes a luminous film of [hue],
-  /// dense light its vivid body with dark words on it. Not the night
+  /// The palette in light mode: a pale table, planes a luminous film of [hue],
+  /// dense light its vivid body with dark words on it. Not dark mode
   /// inverted: thin light would wash out in a lit room, so edges and the
   /// emitter keep a deep core.
   ///
-  /// With [style] [HologramDayStyle.ink], dense light is the hue's deep ink
-  /// with white words on it, as a projection drawn on paper: [core] and the
+  /// With [style] [HologramLightModeStyle.ink], dense light is the hue's deep
+  /// ink with white words on it, as a projection drawn on paper: [core] and the
   /// status cores are then the pale tint of a plane's film.
-  factory HologramColors.day({
+  factory HologramColors.light({
     double hue = defaultHue,
     double chroma = defaultChroma,
-    HologramDayStyle style = defaultDayStyle,
+    HologramLightModeStyle style = defaultLightModeStyle,
   }) {
     final h = hue;
     final s = _statusHues(h);
     final inkC = _min(chroma + 0.02, 0.15);
-    if (style == HologramDayStyle.ink) {
+    if (style == HologramLightModeStyle.ink) {
       final film = chroma * 0.75 < 0.02 ? 0.02 : chroma * 0.75;
       return HologramColors(
         brightness: Brightness.light,
-        dayStyle: style,
+        lightModeStyle: style,
         room: hologramOklch(0.925, 0.013, h),
         panel: hologramOklch(0.965, 0.010, h),
         light: hologramOklch(0.47, inkC, h),
@@ -150,19 +154,49 @@ class HologramColors with Diagnosticable {
     );
   }
 
+  /// The old name of [HologramColors.dark].
+  @Deprecated(
+    'Use HologramColors.dark. This was deprecated after hologram_ui 5.1.3.',
+  )
+  factory HologramColors.night({double hue, double chroma, double? lightness}) =
+      HologramColors.dark;
+
+  /// The old name of [HologramColors.light].
+  @Deprecated(
+    'Use HologramColors.light. This was deprecated after hologram_ui 5.1.3.',
+  )
+  factory HologramColors.day({
+    double hue,
+    double chroma,
+    HologramLightModeStyle style,
+  }) = HologramColors.light;
+
   /// The package's hue: cyan, OKLCH 212°.
   static const double defaultHue = 212;
 
   /// The package's chroma.
   static const double defaultChroma = 0.115;
 
-  /// How the package draws dense light by day.
-  static const HologramDayStyle defaultDayStyle = HologramDayStyle.vivid;
+  /// How the package draws dense light in light mode.
+  static const HologramLightModeStyle defaultLightModeStyle =
+      HologramLightModeStyle.vivid;
 
-  /// How dense light is drawn by day; night ignores it.
-  final HologramDayStyle dayStyle;
+  /// The old name of [defaultLightModeStyle].
+  @Deprecated(
+    'Use defaultLightModeStyle. This was deprecated after hologram_ui 5.1.3.',
+  )
+  static const HologramLightModeStyle defaultDayStyle = defaultLightModeStyle;
 
-  /// Day or night.
+  /// How dense light is drawn in light mode; dark mode ignores it.
+  final HologramLightModeStyle lightModeStyle;
+
+  /// The old name of [lightModeStyle].
+  @Deprecated(
+    'Use lightModeStyle. This was deprecated after hologram_ui 5.1.3.',
+  )
+  HologramLightModeStyle get dayStyle => lightModeStyle;
+
+  /// Light or dark.
   final Brightness brightness;
 
   /// The room: the ground under every page.
@@ -172,13 +206,13 @@ class HologramColors with Diagnosticable {
   /// dialog or a sheet stands on it so the page does not show through.
   final Color panel;
 
-  /// The light. By night every surface's fill, edge and bloom; by day the
-  /// ink of its lines and the solid primary.
+  /// The light. In dark mode every surface's fill, edge and bloom; in light
+  /// mode the ink of its lines and the solid primary.
   final Color light;
 
-  /// By night the light's hot core, where light piles up; by day its vivid
-  /// body: dense light (the primary, a checked box, a switch's track), and
-  /// the tint of a plane's film and its halo.
+  /// In dark mode the light's hot core, where light piles up; in light mode its
+  /// vivid body: dense light (the primary, a checked box, a switch's track),
+  /// and the tint of a plane's film and its halo.
   final Color core;
 
   /// Words and glyphs.
@@ -190,8 +224,8 @@ class HologramColors with Diagnosticable {
   /// The least words: a hint, a caption, a turned-off label.
   final Color inkFaint;
 
-  /// Words and marks on dense light by day, dark on its vivid body (by
-  /// night, [ink]).
+  /// Words and marks on dense light in light mode, dark on its vivid body (in
+  /// dark mode, [ink]).
   final Color onSolid;
 
   /// Information: the palette's own light.
@@ -218,11 +252,15 @@ class HologramColors with Diagnosticable {
   /// [danger]'s core.
   final Color dangerCore;
 
-  /// Whether this is the night palette.
-  bool get isNight => brightness == Brightness.dark;
+  /// Whether this is the dark palette.
+  bool get isDark => brightness == Brightness.dark;
+
+  /// The old name of [isDark].
+  @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.3.')
+  bool get isNight => isDark;
 
   /// A thin rule between rows.
-  Color get rule => light.withValues(alpha: isNight ? 0.16 : 0.22);
+  Color get rule => light.withValues(alpha: isDark ? 0.16 : 0.22);
 
   /// The light of a tone: [light] for none.
   Color toneLight(HologramTone? tone) => switch (tone) {
@@ -233,9 +271,16 @@ class HologramColors with Diagnosticable {
     HologramTone.danger => danger,
   };
 
-  /// Whether dense light is drawn by day in the deep ink of [light], with
-  /// [onSolid] words on it ([HologramDayStyle.ink]).
-  bool get inkByDay => !isNight && dayStyle == HologramDayStyle.ink;
+  /// Whether dense light is drawn in light mode in the deep ink of [light],
+  /// with [onSolid] words on it ([HologramLightModeStyle.ink]).
+  bool get inkInLightMode =>
+      !isDark && lightModeStyle == HologramLightModeStyle.ink;
+
+  /// The old name of [inkInLightMode].
+  @Deprecated(
+    'Use inkInLightMode. This was deprecated after hologram_ui 5.1.3.',
+  )
+  bool get inkByDay => inkInLightMode;
 
   /// The core of a tone: [core] for none.
   Color toneCore(HologramTone? tone) => switch (tone) {
@@ -265,7 +310,11 @@ class HologramColors with Diagnosticable {
     Color? successCore,
     Color? warningCore,
     Color? dangerCore,
-    HologramDayStyle? dayStyle,
+    HologramLightModeStyle? lightModeStyle,
+    @Deprecated(
+      'Use lightModeStyle. This was deprecated after hologram_ui 5.1.3.',
+    )
+    HologramLightModeStyle? dayStyle,
   }) => HologramColors(
     brightness: brightness ?? this.brightness,
     room: room ?? this.room,
@@ -284,7 +333,7 @@ class HologramColors with Diagnosticable {
     successCore: successCore ?? this.successCore,
     warningCore: warningCore ?? this.warningCore,
     dangerCore: dangerCore ?? this.dangerCore,
-    dayStyle: dayStyle ?? this.dayStyle,
+    lightModeStyle: lightModeStyle ?? dayStyle ?? this.lightModeStyle,
   );
 
   /// Between [a] and [b].
@@ -309,7 +358,7 @@ class HologramColors with Diagnosticable {
       successCore: c(a.successCore, b.successCore),
       warningCore: c(a.warningCore, b.warningCore),
       dangerCore: c(a.dangerCore, b.dangerCore),
-      dayStyle: t < 0.5 ? a.dayStyle : b.dayStyle,
+      lightModeStyle: t < 0.5 ? a.lightModeStyle : b.lightModeStyle,
     );
   }
 
@@ -333,7 +382,7 @@ class HologramColors with Diagnosticable {
       other.successCore == successCore &&
       other.warningCore == warningCore &&
       other.dangerCore == dangerCore &&
-      other.dayStyle == dayStyle;
+      other.lightModeStyle == lightModeStyle;
 
   @override
   int get hashCode => Object.hash(
@@ -354,7 +403,7 @@ class HologramColors with Diagnosticable {
     successCore,
     warningCore,
     dangerCore,
-    dayStyle,
+    lightModeStyle,
   );
 
   @override
@@ -366,20 +415,20 @@ class HologramColors with Diagnosticable {
       ..add(ColorProperty('light', light))
       ..add(ColorProperty('ink', ink))
       ..add(
-        EnumProperty<HologramDayStyle>(
-          'dayStyle',
-          dayStyle,
-          defaultValue: defaultDayStyle,
+        EnumProperty<HologramLightModeStyle>(
+          'lightModeStyle',
+          lightModeStyle,
+          defaultValue: defaultLightModeStyle,
         ),
       );
   }
 }
 
-/// How Hologram draws dense light by day: the primary action, a checked
+/// How Hologram draws dense light in light mode: the primary action, a checked
 /// box, a switch's track, a slider's value.
 ///
 /// {@category Theme}
-enum HologramDayStyle {
+enum HologramLightModeStyle {
   /// Light brighter than the table: a vivid body of the hue with dark words
   /// on it, light knobs, planes a luminous film.
   vivid,
@@ -388,6 +437,14 @@ enum HologramDayStyle {
   /// knobs, planes a pale film, as a projection drawn on paper.
   ink,
 }
+
+/// The old name of [HologramLightModeStyle].
+///
+/// {@category Theme}
+@Deprecated(
+  'Use HologramLightModeStyle. This was deprecated after hologram_ui 5.1.3.',
+)
+typedef HologramDayStyle = HologramLightModeStyle;
 
 /// A status a part can speak in: its light takes the tone's colour.
 ///

@@ -118,7 +118,7 @@ class CivicPopover extends StatelessWidget {
       final so = RawStyleOf([style, t.popoverStyle], const {});
       final heading = title;
       final ink = so.foregroundColor ?? t.textPrimary;
-      // By night what floats stands on the raised band, and what it holds
+      // In dark mode what floats stands on the raised band, and what it holds
       // takes that band for its page.
       final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
       // Its width: an app's, else [width]; never past the room it has.
@@ -319,7 +319,7 @@ class CivicTour extends StatelessWidget {
       barrierBuilder: (context, hole, radius) => RawTourBarrier(
         hole: hole,
         radius: radius,
-        // The dialog's scrim: by night black and deeper.
+        // The dialog's scrim: in dark mode black and deeper.
         color: t.isDark
             ? const Color(0xFF000000).withValues(alpha: 0.85)
             : const Color(0xFF0C1116).withValues(alpha: 0.6),
@@ -350,7 +350,7 @@ class CivicTour extends StatelessWidget {
 // The widest a tour's card stands.
 const double _tourWidth = 320;
 
-// A step's card: the popover's floating panel (the page's surface, by night
+// A step's card: the popover's floating panel (the page's surface, in dark mode
 // the raised band, on a hairline and the soft shadow) holding the step's
 // place, its title and words, and its controls.
 class _TourCard extends StatelessWidget {
@@ -365,7 +365,7 @@ class _TourCard extends StatelessWidget {
     final text = context.civicText;
     final words = RawWidgetsLocalizations.of(context);
     final so = RawStyleOf([t.popoverStyle], const {});
-    // By night what floats stands on the raised band.
+    // In dark mode what floats stands on the raised band.
     final face = t.isDark ? t.surface : t.background;
     final content = Column(
       mainAxisSize: MainAxisSize.min,

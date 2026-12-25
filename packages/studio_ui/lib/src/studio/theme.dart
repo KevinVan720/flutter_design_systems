@@ -18,7 +18,7 @@ import 'parts/fonts.dart';
 // its own, which keeps the set it lights hue-free.
 const double _hueFreeChroma = 10;
 
-// The tone of that light itself, where it shows through the dark by day.
+// The tone of that light itself, where it shows through the dark in light mode.
 const double _hueFreeLightTone = 90;
 
 /// How one part of Studio looks, as Material's `ButtonStyle` is: every slot a
@@ -528,7 +528,8 @@ class StudioColors with Diagnosticable {
   final Color? _keyDangerLegend;
 
   /// An unlit lamp's edge: the bezel round its dark glass, an unlit star's outline. The colour given, else in dark mode
-  /// [lampOff] a third of the way to [legend] (the look's own night stores the edge 1.0 drew), in light mode [lampOff].
+  /// [lampOff] a third of the way to [legend] (the look's own dark mode stores the edge 1.0 drew), in light mode
+  /// [lampOff].
   Color get lampEdge =>
       _lampEdge ??
       (brightness == Brightness.dark
@@ -555,7 +556,7 @@ class StudioColors with Diagnosticable {
   /// (Amber means on: the main key is not filled with it; its legend and
   /// its lamp are lit.)
   Color get litKey => brightness == Brightness.dark
-      // By night a pale graphite cap, the brightest key on the bar, so the
+      // In dark mode a pale graphite cap, the brightest key on the bar, so the
       // main key leads (a black cap sank into the dark bar).
       ? const Color(0xFF4A4D53)
       : const Color(0xFF3A3D42);
@@ -1211,7 +1212,7 @@ class StudioThemeData with Diagnosticable {
 
   // The panels, bars and keys anodised in [finish]: its hue, at most half
   // its chroma and no more than a tint, at each metal's own tone (raised by
-  // [lift]), so every word keeps its contrast. By night the tint eases to a
+  // [lift]), so every word keeps its contrast. In dark mode the tint eases to a
   // charcoal's.
   static StudioColors _anodise(StudioColors c, Color finish, double lift) {
     final f = RawHct.fromColor(finish);
@@ -1736,7 +1737,7 @@ class _InheritedStudioTheme extends InheritedTheme
 /// Reduce Motion.
 ///
 /// ```dart
-/// AnimatedStudioTheme(data: night ? StudioThemeData.dark() : StudioThemeData.light(), child: page)
+/// AnimatedStudioTheme(data: dark ? StudioThemeData.dark() : StudioThemeData.light(), child: page)
 /// ```
 class AnimatedStudioTheme extends ImplicitlyAnimatedWidget {
   /// Animates to [data] whenever it changes.

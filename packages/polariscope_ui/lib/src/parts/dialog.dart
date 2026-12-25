@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'field_room.dart';
 
 /// A dialog: a plate set down over the page. Its title, its words and its
@@ -36,6 +38,7 @@ class PolariscopeDialog extends StatelessWidget {
     this.content,
     this.actions = const [],
     this.maxWidth = 400,
+    this.style,
   });
 
   /// Its title, usually a [Text].
@@ -51,8 +54,21 @@ class PolariscopeDialog extends StatelessWidget {
   /// a wide form takes more; the window still bounds it.
   final double maxWidth;
 
+  /// Its style over [PolariscopeThemeData.dialogStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).dialogStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return ConstrainedBox(
@@ -64,7 +80,12 @@ class PolariscopeDialog extends StatelessWidget {
           plate: true,
         ),
         child: RawScrollingBody(
-          padding: const EdgeInsets.all(22),
+          padding:
+              RawStyleOf([
+                style,
+                theme.dialogStyle,
+              ], const {}).padding(Directionality.of(context)) ??
+              const EdgeInsets.all(22),
           minChildHeight: polariscopeFieldRoom(context),
           top: Column(
             mainAxisSize: MainAxisSize.min,
@@ -91,13 +112,15 @@ class PolariscopeDialog extends StatelessWidget {
                       alignment: WrapAlignment.end,
                       spacing: 10,
                       runSpacing: 10,
-                      children: actions,
+                      children: AppContent.all(actions),
                     ),
                   ),
                 ),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body.copyWith(color: c.inkSoft),
-            child: content ?? const SizedBox.shrink(),
+            child: content == null
+                ? const SizedBox.shrink()
+                : AppContent(child: content!),
           ),
         ),
       ),

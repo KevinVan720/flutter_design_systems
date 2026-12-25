@@ -503,7 +503,7 @@ class ShelfLocalizations {
   /// Day brightness segment.
   String get themeDay => isArabic ? 'نهاري' : 'Day';
 
-  /// Night brightness segment.
+  /// Dark brightness segment.
   String get themeNight => isArabic ? 'ليلي' : 'Night';
 
   /// Language field label.

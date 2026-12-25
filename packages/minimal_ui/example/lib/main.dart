@@ -152,8 +152,8 @@ MinimalThemeData _shelfGreen(Brightness brightness) => MinimalThemeData.from(
   brightness: brightness,
 );
 
-/// A palette as a palette choice names it: its theme's accent and ground by
-/// day and by night, for [MinimalPaletteSwatch].
+/// A palette as a palette choice names it: its theme's accent and ground in
+/// light and dark mode, for [MinimalPaletteSwatch].
 RawNamedPalette _named(
   String id,
   String label,
@@ -179,7 +179,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The app: Minimal over the navigator, its theme by day and by night
+    // The app: Minimal over the navigator, its theme in light and dark mode
     // (blending between them and between palettes), its push for the pages
     // the app pushes, and the toasts.
     builder: (context, _) => MinimalApp(

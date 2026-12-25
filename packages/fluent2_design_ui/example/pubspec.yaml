@@ -1,5 +1,5 @@
 name: fluent2_design_ui_example
-description: Fluent 2 examples, a first app and a gallery of every component by day and by night.
+description: Fluent 2 examples, a first app and a gallery of every component in light and dark mode.
 publish_to: none
 
 environment:

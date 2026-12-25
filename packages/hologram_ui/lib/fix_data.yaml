@@ -19,3 +19,172 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'hologramLoadFonts'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: 'night'
+      inClass: 'HologramThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: 'day'
+      inClass: 'HologramThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: 'night'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: 'day'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'isDark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'isNight'
+      inClass: 'HologramThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'isDark'
+  - title: "Rename to 'isDark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'isNight'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'rename'
+        newName: 'isDark'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'night'
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'inkInLightMode'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'inkByDay'
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'rename'
+        newName: 'inkInLightMode'
+  - title: "Rename to 'inkInLightMode'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'inkByDay'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'rename'
+        newName: 'inkInLightMode'
+  - title: "Rename to 'lightModeStyle'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      getter: 'dayStyle'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'rename'
+        newName: 'lightModeStyle'
+  - title: "Rename to 'defaultLightModeStyle'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      field: 'defaultDayStyle'
+      inClass: 'HologramColors'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'defaultLightModeStyle'
+  - title: "Rename to 'HologramLightModeStyle'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      typedef: 'HologramDayStyle'
+    changes:
+      - kind: 'rename'
+        newName: 'HologramLightModeStyle'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: ''
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'night'
+        newName: 'dark'
+  - title: "Rename to 'inkInLightMode'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: ''
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkByDay'
+        newName: 'inkInLightMode'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      method: 'copyWith'
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'night'
+        newName: 'dark'
+  - title: "Rename to 'inkInLightMode'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      method: 'copyWith'
+      inClass: 'HologramLight'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'inkByDay'
+        newName: 'inkInLightMode'
+  - title: "Rename to 'lightModeStyle'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      constructor: ''
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dayStyle'
+        newName: 'lightModeStyle'
+  - title: "Rename to 'lightModeStyle'"
+    date: 2026-12-25
+    element:
+      uris: ['hologram_ui.dart']
+      method: 'copyWith'
+      inClass: 'HologramColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'dayStyle'
+        newName: 'lightModeStyle'

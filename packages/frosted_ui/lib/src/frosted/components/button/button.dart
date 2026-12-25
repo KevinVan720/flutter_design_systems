@@ -38,8 +38,8 @@ enum FrostedButtonSize {
   small,
 }
 
-// The light over a glass act shaded on another glass, by day: from above,
-// fading out before its foot.
+// The light over a glass act shaded on another glass, in light mode: from
+// above, fading out before its foot.
 const LinearGradient _shadedLight = LinearGradient(
   begin: Alignment.topCenter,
   end: Alignment.bottomCenter,
@@ -291,7 +291,7 @@ class FrostedButton extends StatelessWidget {
                 .at(FrostedChromeMetrics.buttonWideFontSize)
                 .c(ink)
           : t.textTheme.labelLarge.c(ink);
-      // The ink act's word reads at its neighbours' weight by night.
+      // The ink act's word reads at its neighbours' weight in dark mode.
       final own = s.resolveTextStyle(plain);
       final words = _face == _Face.ink
           ? s.resolveTextStyle(frostedInkWord(t, plain))
@@ -307,8 +307,8 @@ class FrostedButton extends StatelessWidget {
       );
       final plainWords = frostedPlainText(child);
       // A pill that hugs its word keeps the width the word takes at its own
-      // weight: the heavier night cut set wider, and a caption beside the act
-      // that fit by day wrapped by night.
+      // weight: the heavier dark-mode cut set wider, and a caption beside the
+      // act that fit in light mode wrapped in dark mode.
       if (!expand && words.fontWeight != own.fontWeight && plainWords != null) {
         word = _SetAsWide(text: plainWords, style: own, child: word);
       }
@@ -340,7 +340,7 @@ class FrostedButton extends StatelessWidget {
               inset: inset,
               round: round,
               height: height,
-              // The heavier night word's reach past the width it is set
+              // The heavier dark-mode word's reach past the width it is set
               // at, either side: the spill's floor keeps it off the ends.
               overhang:
                   !expand &&
@@ -356,14 +356,13 @@ class FrostedButton extends StatelessWidget {
       // vanished on a light sheet and left the face 2 smaller than the ink
       // beside it. The glass reaches the box's edge; its rim lies inside.
       final (edge, edges) = s.edgeOf(null, FrostedStrokes.regular);
-      // A lesser act is a capsule of glass; on another glass it is
-      // shaded a step. By day the light falls on it from above, brighter
-      // along its top under its sheen (a flat step of grey read duller
-      // than the glass it stands on). No light ring round it: on a white
-      // slab it would melt into the slab, and the pill would read a size
-      // smaller than the act beside it. By night dark glass over a dark page
-      // reads as the page: a light step (the ink's share) parts the capsule
-      // from it.
+      // A lesser act is a capsule of glass; on another glass it is shaded a
+      // step. In light mode the light falls on it from above, brighter along
+      // its top under its sheen (a flat step of grey read duller than the glass
+      // it stands on). No light ring round it: on a white slab it would melt
+      // into the slab, and the pill would read a size smaller than the act
+      // beside it. In dark mode dark glass over a dark page reads as the page:
+      // a light step (the ink's share) parts the capsule from it.
       Widget pane({Widget? child}) => shaded
           ? FrostedGlass(
               material: FrostedMaterial.paint,
@@ -374,8 +373,8 @@ class FrostedButton extends StatelessWidget {
                   fill ??
                   t.colorScheme.textPrimary.withValues(
                     alpha: t.isDark
-                        ? FrostedChromeMetrics.glassStepNight
-                        : FrostedChromeMetrics.glassStepDay,
+                        ? FrostedChromeMetrics.glassStepDark
+                        : FrostedChromeMetrics.glassStepLight,
                   ),
               gradients: fill == null && !t.isDark
                   ? const [_shadedLight]
@@ -396,7 +395,7 @@ class FrostedButton extends StatelessWidget {
                   fill ??
                   (t.isDark
                       ? t.colorScheme.textPrimary.withValues(
-                          alpha: FrostedChromeMetrics.glassStepNight,
+                          alpha: FrostedChromeMetrics.glassStepDark,
                         )
                       : null),
               overlayColor: s.overlay,

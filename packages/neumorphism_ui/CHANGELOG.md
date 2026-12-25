@@ -4,6 +4,14 @@
 
 - `NeumorphicLocalizations.chooseDates`: the date range dialog's title. It comes in every language ui_core speaks; words
   of your own say their `chooseDate` until they give it.
+- Where `NeumorphicThemeData.relief` is turned below a fifth, a fine outline takes its place on buttons, fields,
+  switches, cards and the rest, and at 0 still shows where each one is. They disappeared into the page before.
+  `NeumorphicReliefDepth.outline` carries it for a part of your own.
+- `NeumorphicColors.accentMark`, set with `copyWith(pigmentMark:)`: the accent where it is a mark of its own on the
+  material, with no words on it (a chosen icon, a switch's slot, a slider's fill, a radio's dot, a dial's scale and
+  point, a rating, a progress bar, a chart's series). For an accent that sinks into the wall there. Without it they are
+  drawn in the accent, as before.
+- The example's Hairline preset: a tenth of the relief, and a fine line round every part in its place.
 
 ### Fixed
 
@@ -18,9 +26,14 @@
   twice.
 - A popover opened low on the page keeps clear of the on-screen keyboard and scrolls where the room is short. The
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.12.0.
+  ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
+  navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
+  always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
+- In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's
+  and a slider's marks sank into the wall.
 
 ## 5.5.2
 

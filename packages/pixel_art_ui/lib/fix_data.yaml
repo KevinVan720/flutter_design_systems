@@ -11,3 +11,40 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'PixelSegmentedButton'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['pixel_art_ui.dart']
+      constructor: 'night'
+      inClass: 'PixelThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['pixel_art_ui.dart']
+      constructor: 'day'
+      inClass: 'PixelThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['pixel_art_ui.dart']
+      constructor: 'night'
+      inClass: 'PixelColors'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['pixel_art_ui.dart']
+      constructor: 'day'
+      inClass: 'PixelColors'
+    changes:
+      - kind: 'rename'
+        newName: 'light'

@@ -448,7 +448,7 @@ void main() {
         await press(tester, key(apply).last);
       }
 
-      await pick(en.appearance, en.appearanceName(Appearance.night), en.apply);
+      await pick(en.appearance, en.appearanceName(Appearance.dark), en.apply);
       await pick(en.density, en.compact, en.apply);
       await pick(en.languageLabel, 'العربية', en.apply);
       const ar = StintWords(StintLanguage.ar);
@@ -556,7 +556,7 @@ void main() {
   ) async {
     window(tester, 390);
     for (final accent in sitePalettes.map((p) => p.id)) {
-      for (final appearance in [Appearance.day, Appearance.night]) {
+      for (final appearance in [Appearance.light, Appearance.dark]) {
         await launch(
           tester,
           StintLaunch(accent: accent, appearance: appearance),

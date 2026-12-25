@@ -1,12 +1,36 @@
 ## 5.2.0
 
+### Added
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`,
+  `chromeButtonStyle`, `cardStyle`, `textFieldStyle`, `chipStyle` and so on): a `StreamlineStyle` with the catalin, the
+  enamel or the dial, the words, corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `StreamlineSelect.menuStyle`, `StreamlineMultiSelect.menuStyle` and `StreamlineCombobox.menuStyle`: the style of the
+  list they open.
+- `StreamlineFinish.asStyle()` and `StreamlineEffects.asStyle()`: the polish of the chrome, or all of the light, of one
+  part or of one kind of part. They could only be set for the whole app.
+- `StreamlineColors.chrome`: the metal of bezels, trims and chrome keys in a colour of your own: copper, brass, plain
+  steel. Without it chrome is silver in light mode and blue steel in dark mode, as before.
+- `StreamlineThemeData.density`: lower and narrower controls, `StreamlineDensity.standard` by default.
+- `StreamlineThemeData.motion`: how long a key takes down and back.
+- `StreamlineTextTheme.from` takes a `fontFamily`, and `copyWith(colors:)` keeps it.
+- The example's presets (`example/lib/presets/streamline_presets.dart`), as code to copy: Vivid, Quiet, Plain and
+  Brushed.
+
+### Deprecated
+
+- `StreamlineThemeData.day` and `.night`, and `StreamlineColors.day` and `.night`, are `.light` and `.dark`, as in the
+  other looks; `StreamlineColors.isDay` is `isLight`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
 - An extended `StreamlineNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. On a
   phone 320 wide it left 48.
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
   the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
   they ran past the edge. The command palette stands over the on-screen keyboard, its last rows in reach. They were
-  behind it. Asks for ui_core ^3.12.0.
+  behind it. Asks for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.1.2

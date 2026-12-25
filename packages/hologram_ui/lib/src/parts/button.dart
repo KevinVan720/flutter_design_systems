@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -14,12 +15,12 @@ enum _Kind { standard, primary, text }
 
 /// A button: a lit edge over a faint plane, its words solid above the light.
 ///
-/// [HologramButton.primary] is the screen's main action, the densest light
-/// (by day a vivid body with dark words); [HologramButton.text] has no light
-/// at rest, only on
-/// hover, press and focus. A destructive action ([isDestructiveAction])
-/// speaks in danger. A press sends one scan pulse up from the emitter; the
-/// keyboard's focus burns the button's bottom edge into a bar.
+/// [HologramButton.primary] is the screen's main action, the densest light (in
+/// light mode a vivid body with dark words); [HologramButton.text] has no light
+/// at rest, only on hover, press and focus. A destructive action
+/// ([isDestructiveAction]) speaks in danger. A press sends one scan pulse up
+/// from the emitter; the keyboard's focus burns the button's bottom edge into a
+/// bar.
 ///
 /// ```dart
 /// HologramButton.primary(onPressed: save, child: const Text('Save'))
@@ -130,7 +131,7 @@ class HologramButton extends StatelessWidget {
         final tone = isDestructiveAction ? HologramTone.danger : null;
         final primary = _kind == _Kind.primary;
         final rest = switch (_kind) {
-          _Kind.primary => c.isNight ? c.ink : c.onSolid,
+          _Kind.primary => c.isDark ? c.ink : c.onSolid,
           _Kind.standard => c.ink,
           _Kind.text => isDestructiveAction ? c.danger : c.light,
         };
@@ -139,7 +140,7 @@ class HologramButton extends StatelessWidget {
             hologramWords(
               theme,
               states,
-              primary && !c.isNight && states.contains(WidgetState.disabled)
+              primary && !c.isDark && states.contains(WidgetState.disabled)
                   ? c.inkFaint
                   : rest,
             );
@@ -148,9 +149,11 @@ class HologramButton extends StatelessWidget {
             look.padding(dir) ??
             // The vertical room lets a key grow with large text, so its
             // words never touch its edge.
-            EdgeInsets.symmetric(
-              horizontal: _kind == _Kind.text ? 12 : 18,
-              vertical: 6,
+            theme.density.padding(
+              EdgeInsets.symmetric(
+                horizontal: _kind == _Kind.text ? 12 : 18,
+                vertical: 6,
+              ),
             );
         final min = look.minimumSize;
         return RawTapTargetPadding(
@@ -163,11 +166,13 @@ class HologramButton extends StatelessWidget {
             states: states,
             tone: tone,
             color: look.sideColor,
+            effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: min?.width ?? 64),
               child: RawControlBox(
-                minHeight: min?.height ?? theme.controlHeight,
+                minHeight:
+                    min?.height ?? theme.density.height(theme.controlHeight),
                 child: Padding(
                   padding: padding,
                   child: HologramLabel(
@@ -273,7 +278,7 @@ class HologramIconButton extends StatelessWidget {
         final size = look.iconSize ?? hologramGlyphSize(context, 20);
         // The key grows with its glyph at large text.
         final side = math.max(
-          look.minimumSize?.height ?? theme.controlHeight,
+          look.minimumSize?.height ?? theme.density.height(theme.controlHeight),
           size + 16,
         );
         return RawTapTargetPadding(
@@ -283,6 +288,7 @@ class HologramIconButton extends StatelessWidget {
                 : HologramSurfaceKind.segment,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: hologramRadiusOf(look, side / 2),
             child: SizedBox.square(
               dimension: side,

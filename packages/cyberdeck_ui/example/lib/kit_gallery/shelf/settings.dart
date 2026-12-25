@@ -1,4 +1,4 @@
-/// Settings: night or day, language, palette, decorative effects, reading
+/// Settings: dark or light, language, palette, decorative effects, reading
 /// goal and reminders. From the wide desk breakpoint (1200), the sections stand
 /// in two rows of two readable columns aligned to the page title: Appearance
 /// beside Effects, then Reading beside Shelf data, so their indices read in order.

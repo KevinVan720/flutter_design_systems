@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/fonts.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'button.dart';
 import 'card.dart';
 import 'common.dart';
@@ -74,6 +77,7 @@ class StreamlineCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.autofocus = false,
+    this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
        months = 1,
@@ -90,6 +94,7 @@ class StreamlineCalendar extends StatefulWidget {
     this.selectableDayPredicate,
     this.months = 1,
     this.autofocus = false,
+    this.style,
   }) : selectedDate = null,
        onDateChanged = null,
        _range = true;
@@ -127,6 +132,12 @@ class StreamlineCalendar extends StatefulWidget {
   final bool autofocus;
 
   final bool _range;
+
+  /// Its style over [StreamlineThemeData.calendarStyle]: `backgroundColor` (the
+  /// catalin of the chosen day), `foregroundColor` and `textStyle` (its words),
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineCalendar> createState() => _CalendarState();
@@ -228,7 +239,12 @@ class _CalendarState extends State<StreamlineCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).calendarStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final face = CalendarFace(
       controller: _controller,
       range: widget._range,
@@ -240,7 +256,7 @@ class _CalendarState extends State<StreamlineCalendar> {
     if (streamlineSeated(context, StreamlineCalendar)) return face;
     return StreamlineCard(
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-      child: face,
+      child: AppContent.own(context, face),
     );
   }
 }

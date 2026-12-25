@@ -1379,10 +1379,9 @@ class _ActionSheet<T> extends StatelessWidget {
   }
 }
 
-// [words] at their nearest tone, their hue kept, that reads at 4.5:1 on
-// the light where words stand on [face] (from its crown's fall to its
-// middle): by night a coloured word on the moonlit pearl. Words that read are
-// kept.
+// [words] at their nearest tone, their hue kept, that reads at 4.5:1 on the
+// light where words stand on [face] (from its crown's fall to its middle): in
+// dark mode a coloured word on the moonlit pearl. Words that read are kept.
 Color _readableOn(GlossSurfaceDecoration face, Color words) =>
     words == const GlossColors.dark().jadeText
     ? const Color(0xff7ff8c7)
@@ -1501,8 +1500,8 @@ class _Toast extends StatelessWidget {
                         const SizedBox(width: GlossSpacing.small),
                         GlossButton.text(
                           onPressed: details.runAction,
-                          // Jade on the pearl, as light as it must be by
-                          // night to read there.
+                          // Jade on the pearl, as light as it must be in
+                          // dark mode to read there.
                           style: GlossStyle(
                             foregroundColor: WidgetStatePropertyAll(
                               _readableOn(face, c.jadeText),

@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -105,6 +106,7 @@ class HologramBanner extends StatelessWidget {
         kind: HologramSurfaceKind.plane,
         tone: tone,
         color: look.sideColor,
+        effects: look.effects,
         radius: theme.controlRadius,
         child: Padding(
           padding:
@@ -259,6 +261,11 @@ class _HologramSkeletonState extends State<HologramSkeleton>
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      widget.style,
+      theme.skeletonStyle,
+    ], build);
+    if (own != null) return own;
     final c = theme.colors;
     final look = RawStyleOf([widget.style, theme.skeletonStyle], const {});
     final body = theme.textTheme.body;
@@ -271,7 +278,7 @@ class _HologramSkeletonState extends State<HologramSkeleton>
         running: _scan.isAnimating,
         plane:
             look.backgroundColor ??
-            c.light.withValues(alpha: c.isNight ? 0.09 : 0.12),
+            c.light.withValues(alpha: c.isDark ? 0.09 : 0.12),
         line: look.foregroundColor ?? c.light,
         radius: widget.circle
             ? height / 2
@@ -419,6 +426,7 @@ class HologramStatusView extends StatelessWidget {
               child: HologramSurface(
                 kind: HologramSurfaceKind.control,
                 tone: kind,
+                effects: look.effects,
                 radius: ring / 2,
                 child: Center(
                   child: IconTheme.merge(
@@ -569,8 +577,8 @@ class _HologramSpinnerState extends State<HologramSpinner>
             running: _turn.isAnimating,
             fraction: details.fraction,
             light: light,
-            core: c.isNight ? c.toneCore(widget.tone) : light,
-            track: light.withValues(alpha: c.isNight ? 0.16 : 0.22),
+            core: c.isDark ? c.toneCore(widget.tone) : light,
+            track: light.withValues(alpha: c.isDark ? 0.16 : 0.22),
           ),
         ),
       ),

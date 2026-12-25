@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -136,6 +137,7 @@ class HologramMenuBar extends StatelessWidget {
         child: HologramSurface(
           kind: HologramSurfaceKind.header,
           color: rest.sideColor,
+          effects: rest.effects,
           child: Padding(
             padding: const EdgeInsets.fromLTRB(6, 4, 6, 5),
             // The bar fills its width; its menus start at the start.
@@ -169,9 +171,10 @@ class HologramMenuBar extends StatelessWidget {
             kind: HologramSurfaceKind.segment,
             states: {...states, if (open) WidgetState.selected},
             color: look.sideColor,
+            effects: look.effects,
             radius: 7,
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 32),
+              constraints: BoxConstraints(minHeight: theme.density.height(32)),
               child: Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
@@ -382,6 +385,7 @@ Widget _paletteWindow(BuildContext context, RawStyle? style, Widget child) {
     child: HologramSurface(
       kind: HologramSurfaceKind.float,
       color: look.sideColor,
+      effects: look.effects,
       radius: hologramRadiusOf(look, theme.panelRadius + 2),
       build:
           HologramMerge.resolve(context, kind: HologramCommandPalette) ==

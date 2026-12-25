@@ -7,13 +7,13 @@ import '../theme/colors.dart';
 import '../theme/oklch.dart';
 import '../theme/theme.dart';
 
-// Light drawn in plain paint, for the marks the shader's rounded shapes do
-// not cover: a chart's lines and dots, a ring's arcs, a dial's ticks. It
-// speaks the material's vocabulary (a faint plane crossed by the scan raster
-// and brightest at its emitter, a bright edge, a soft bloom, a hot core by
-// night; a pale film, ink lines and a pale halo by day) in a handful of
-// draws: path strokes with round ends, path fills with a five-stop gradient,
-// and filled circles. None of it is exported.
+// Light drawn in plain paint, for the marks the shader's rounded shapes do not
+// cover: a chart's lines and dots, a ring's arcs, a dial's ticks. It speaks the
+// material's vocabulary (a faint plane crossed by the scan raster and brightest
+// at its emitter, a bright edge, a soft bloom, a hot core in dark mode; a pale
+// film, ink lines and a pale halo in light mode) in a handful of draws: path
+// strokes with round ends, path fills with a five-stop gradient, and filled
+// circles. None of it is exported.
 
 /// An sRGB colour as OKLCH: lightness 0 to 1, chroma, hue in degrees.
 (double, double, double) hologramOklchOf(Color color) {
@@ -45,15 +45,15 @@ List<Color> hologramSeriesColors(HologramColors colors) {
     for (final turn in _seriesTurns)
       turn == 0
           ? colors.light
-          : _atHue(colors.isNight, l, math.max(c, 0.09), (h + turn) % 360),
+          : _atHue(colors.isDark, l, math.max(c, 0.09), (h + turn) % 360),
   ];
 }
 
 Color _atHue(bool night, double l, double c, double h) =>
-    hologramOklch(night ? hologramNightLightness(h, c) : l, c, h);
+    hologramOklch(night ? hologramDarkLightness(h, c) : l, c, h);
 
-/// The core of light of [color]: its hot white by night; by day its vivid
-/// body, as the palette's core is for its light.
+/// The core of light of [color]: its hot white in dark mode; in light mode its
+/// vivid body, as the palette's core is for its light.
 Color hologramCoreOf(Color color, {required bool night}) {
   final (_, c, h) = hologramOklchOf(color);
   return night
@@ -76,15 +76,19 @@ class HologramPen {
   /// pixels, as the shader's are.
   final double devicePixelRatio;
 
-  bool get _night => theme.isNight;
+  bool get _night => theme.isDark;
 
   double get _bloom => theme.effects.bloom.clamp(0.0, 2.0);
 
   double get _raster => theme.effects.raster.clamp(0.0, 2.0);
 
-  /// The raster's pitch in logical pixels: 3, in whole device pixels.
+  /// The raster's pitch in logical pixels ([HologramEffects.pitch]), in
+  /// whole device pixels.
   double get pitch {
-    final px = math.max(2.0, (3 * devicePixelRatio).roundToDouble());
+    final px = math.max(
+      2.0,
+      (theme.effects.pitch * devicePixelRatio).roundToDouble(),
+    );
     return px / devicePixelRatio;
   }
 
@@ -98,9 +102,9 @@ class HologramPen {
   static Color _alpha(Color c, double a) =>
       c.withValues(alpha: a.clamp(0.0, 1.0));
 
-  /// A line of light along [path] in [color]: by night a bright core in a
-  /// soft bloom; by day a deep core with a bright rim of its vivid body and
-  /// a haze round it, as a lit tube shows on a lit table. [strength] dims
+  /// A line of light along [path] in [color]: in dark mode a bright core in a
+  /// soft bloom; in light mode a deep core with a bright rim of its vivid body
+  /// and a haze round it, as a lit tube shows on a lit table. [strength] dims
   /// it (a track at rest), [hot] burns it (a picked line).
   void line(
     Canvas canvas,
@@ -169,11 +173,11 @@ class HologramPen {
 
   /// A plane of light filling [path] in [color], rising from an emitter at
   /// [emitterY] (brightest there, about 40 % dimmer at [farY]) and crossed by
-  /// the scan raster on the page's rows: by night added light, by day a
-  /// luminous film of the light's vivid body. [fill] is the plane's density,
-  /// as a surface's (by day, the film's); [body] by day lays the vivid body
-  /// over the film (0.5 and over: dense light). [edge] strokes its outline as
-  /// a lit edge, [bloom] haloes it.
+  /// the scan raster on the page's rows: in dark mode added light, in light
+  /// mode a luminous film of the light's vivid body. [fill] is the plane's
+  /// density, as a surface's (in light mode, the film's); [body] in light mode
+  /// lays the vivid body over the film (0.5 and over: dense light). [edge]
+  /// strokes its outline as a lit edge, [bloom] haloes it.
   void plane(
     Canvas canvas,
     Path path,
@@ -228,9 +232,9 @@ class HologramPen {
           ], rise),
       );
       if (body > 0) {
-        // The vivid body (or, ink by day, the deep ink), paler toward its
-        // far side.
-        final solid = theme.colors.inkByDay ? color : vivid;
+        // The vivid body (or, ink in light mode, the deep ink), paler toward
+        // its far side.
+        final solid = theme.colors.inkInLightMode ? color : vivid;
         canvas.drawPath(
           path,
           Paint()
@@ -286,7 +290,8 @@ class HologramPen {
   }
 
   /// A dot of light at [centre]: a marker on a line, a scatter's point. Hot
-  /// when picked: larger, its core white by night, its vivid body by day.
+  /// when picked: larger, its core white in dark mode, its vivid body in light
+  /// mode.
   void dot(
     Canvas canvas,
     Offset centre,

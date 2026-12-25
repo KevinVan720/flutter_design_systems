@@ -38,7 +38,7 @@ enum TaskSort { due, priority, title }
 /// How Tasks shows on a wide window.
 enum TaskLayout { list, table }
 
-enum Appearance { system, day, night }
+enum Appearance { system, light, dark }
 
 /// The seed colours the Material and Cupertino reference editions offer
 /// beside their own; a look's edition offers its look's named palettes

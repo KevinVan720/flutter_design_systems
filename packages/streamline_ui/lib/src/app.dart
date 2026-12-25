@@ -19,7 +19,7 @@ import 'theme/theme.dart';
 ///
 /// {@category Theme}
 class StreamlineHost extends StatelessWidget {
-  /// Hosts [child] in [theme] by day and [darkTheme] by night.
+  /// Hosts [child] in [theme] in light mode and [darkTheme] in dark mode.
   const StreamlineHost({
     super.key,
     required this.child,
@@ -32,13 +32,13 @@ class StreamlineHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The day theme; Streamline's own when null.
+  /// The light theme; Streamline's own when null.
   final StreamlineThemeData? theme;
 
-  /// The night theme; Streamline's own when null.
+  /// The dark theme; Streamline's own when null.
   final StreamlineThemeData? darkTheme;
 
-  /// Night or day; the platform's when null.
+  /// Dark or light; the platform's when null.
   final Brightness? brightness;
 
   /// The material's strength over the theme's own, when given.
@@ -48,8 +48,8 @@ class StreamlineHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     var data = wanted == Brightness.dark
-        ? darkTheme ?? StreamlineThemeData.night()
-        : theme ?? StreamlineThemeData.day();
+        ? darkTheme ?? StreamlineThemeData.dark()
+        : theme ?? StreamlineThemeData.light();
     final dial = effects;
     if (dial != null) data = data.copyWith(effects: dial);
     final themed = StreamlineTheme(
@@ -94,8 +94,8 @@ class StreamlineHost extends StatelessWidget {
 /// void main() => runApp(
 ///   StreamlineApp(
 ///     title: 'Stint',
-///     theme: StreamlineThemeData.day(),
-///     darkTheme: StreamlineThemeData.night(),
+///     theme: StreamlineThemeData.light(),
+///     darkTheme: StreamlineThemeData.dark(),
 ///     home: const Today(),
 ///   ),
 /// );
@@ -183,13 +183,13 @@ class StreamlineApp extends StatefulWidget {
   /// The app's name for the platform.
   final String title;
 
-  /// The day theme.
+  /// The light theme.
   final StreamlineThemeData? theme;
 
-  /// The night theme.
+  /// The dark theme.
   final StreamlineThemeData? darkTheme;
 
-  /// Night or day; the platform's when null.
+  /// Dark or light; the platform's when null.
   final Brightness? brightness;
 
   /// The material's strength over the themes' own.
@@ -246,8 +246,8 @@ class _StreamlineAppState extends State<StreamlineApp> {
     final data =
         (wanted == Brightness.dark ? widget.darkTheme : widget.theme) ??
         (wanted == Brightness.dark
-            ? StreamlineThemeData.night()
-            : StreamlineThemeData.day());
+            ? StreamlineThemeData.dark()
+            : StreamlineThemeData.light());
     final color = data.colors.accent;
     final config = widget.routerConfig;
     return config != null

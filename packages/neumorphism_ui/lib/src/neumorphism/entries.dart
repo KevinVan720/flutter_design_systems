@@ -2102,7 +2102,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                         shape: BoxShape.circle,
                                         color:
                                             look.foregroundColor ??
-                                            t.colors.pigment,
+                                            t.colors.mark,
                                         boxShadow: [
                                           if (selected &&
                                               !NeumorphicFlatScope.of(context))
@@ -3043,8 +3043,8 @@ class _StarPainter extends CustomPainter {
     star.close();
     final box = Offset.zero & size;
     final d = (size.shortestSide / 24).clamp(.5, 1.5);
-    // An empty star's floor is the quiet ink, the look's ink for a mark with no words, by day and by night: in the well's
-    // own colour by day its shadow alone would show it, and five stars read as four.
+    // An empty star's floor is the quiet ink, the look's ink for a mark with no words, in light and dark mode: in the
+    // well's own colour in light mode its shadow alone would show it, and five stars read as four.
     final floor = colors.quiet;
     if (fill < 1) {
       neumorphicPaintPressed(
@@ -3091,14 +3091,14 @@ class _StarPainter extends CustomPainter {
         colors,
         light: (const Offset(-1.2, -1.2) * d, 2.4 * d),
         dark: (const Offset(1.4, 1.4) * d, 3 * d),
-        lightColor: Color.lerp(colors.highlight, colors.pigmentHi, .35),
+        lightColor: Color.lerp(colors.highlight, colors.markHi, .35),
         surface: LinearGradient(
           begin: colors.light,
           end: -colors.light,
           colors: [
-            tone ?? colors.pigmentHi,
-            tone ?? colors.pigment,
-            tone ?? colors.pigmentDk,
+            tone ?? colors.markHi,
+            tone ?? colors.mark,
+            tone ?? colors.markDk,
           ],
           stops: const [0, .55, 1],
         ).createShader(box),

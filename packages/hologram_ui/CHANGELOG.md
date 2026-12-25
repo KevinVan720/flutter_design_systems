@@ -1,14 +1,34 @@
 ## 5.2.0
 
+### Added
+
+- `HologramEffects.pitch`: how far apart the scan lines stand, 3 by default; 6 is a coarse raster. The lines are whole
+  device pixels on every screen.
+- `HologramEffects.fill`: how much of its plane a part shows at rest. At 0 a part is its outline alone; the main action,
+  a hover, a press and a choice keep their light.
+- `HologramEffects.asStyle` and `HologramEffects.slot` give one kind of part, or one part, effects of its own.
+- `HologramSparkline.style`, over the theme's `chartStyle`.
+- `HologramThemeData.density`: how compact controls and rows stand, as in the other looks.
+
+### Deprecated
+
+- `HologramThemeData.night` and `.day`, and `HologramColors.night` and `.day`, are `.dark` and `.light`, as in the
+  other looks; `isNight` is `isDark`; `HologramLight.night` is `dark`; `inkByDay` is `inkInLightMode`;
+  `HologramDayStyle`, `dayStyle` and `defaultDayStyle` are `HologramLightModeStyle`, `lightModeStyle` and
+  `defaultLightModeStyle`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
 - An extended `HologramNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
   text it grew to 372: on a phone 360 wide it covered the page, and at 320 it ran off the screen.
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. Where
   the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them. The
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
-  ^3.12.0.
+  ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- LICENSE lists the files this package ships. It listed Pixel's.
 
 ## 5.1.3
 

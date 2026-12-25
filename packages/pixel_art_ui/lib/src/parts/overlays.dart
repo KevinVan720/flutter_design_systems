@@ -95,7 +95,7 @@ class PixelPopoverWindow extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelInsetsFor(Directionality.of(context), 6, 6, 6, 6);
-    final drop = theme.effects.light ? 2 : 0;
+    final drop = look.relief(theme.relief).drop;
     final inside = Padding(
       padding: EdgeInsets.fromLTRB(
         room.left * u,
@@ -114,7 +114,7 @@ class PixelPopoverWindow extends StatelessWidget {
         if (h <= 0) return;
         canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.medium,
@@ -849,7 +849,7 @@ class PixelSheet extends StatelessWidget {
         // The frame's foot runs past the screen's.
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.large,
@@ -963,7 +963,7 @@ class _PanelHeading extends StatelessWidget {
     final titleStyle = look.text(theme.textTheme.title);
     // The close key's middle on the title's first line: whichever is the
     // shorter stands down by half the difference.
-    final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
+    final key = pixelKeyFace(context, theme);
     final line = pixelLineArt(context, titleStyle);
     final grid = PixelGrid.of(context);
     return Row(
@@ -1147,7 +1147,7 @@ class PixelSideSheet extends StatelessWidget {
       child: PixelPaint(
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.large,
@@ -1326,7 +1326,7 @@ class PixelActionSheet extends StatelessWidget {
     final look = PixelStyleOf([style, theme.actionSheetStyle], const {});
     final heading = title;
     final says = message;
-    final drop = theme.effects.light ? 2 : 0;
+    final drop = look.relief(theme.relief).drop;
     return SafeArea(
       top: false,
       child: Padding(
@@ -1340,7 +1340,7 @@ class PixelActionSheet extends StatelessWidget {
               PixelPaint(
                 painter: (canvas) => canvas.window(
                   colors: c,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   ramp: look.ramp(c.surface),
                   edge: look.sideColor,
                   corner: PixelCorners.medium,

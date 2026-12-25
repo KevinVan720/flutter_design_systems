@@ -71,11 +71,11 @@ class _RowFrame extends StatelessWidget {
     Widget draw(Set<WidgetState> states) {
       // Held, a row shows the press as the appearance's buttons do: Platinum a
       // darker fill, Chisel a sunken two-step bevel over the row, its words
-      // unmoved. A chosen row keeps the highlight. By night graphite's steps
+      // unmoved. A chosen row keeps the highlight. In dark mode graphite's steps
       // sit close together, so the held fill steps away from what the row
       // stands on: on the window's lighter grey, past the buttons' pressed
       // grey toward the bevel's shade; on a list box's dark paper, the light
-      // grey. Either reads as the day's does.
+      // grey. Either reads as light mode's does.
       final held = states.contains(WidgetState.pressed) && !selected;
       Color nightHeld() {
         final ground = RetroDesktopRowGround.of(context) ?? c.platinumLight;

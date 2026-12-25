@@ -11,9 +11,9 @@ import 'data.dart';
 import 'roomtone.dart';
 import 'words.dart';
 
-/// A show's tile: its initials in a readout's words on its glass (pale and
-/// lit from behind by day, dark by night), as a channel's label on a desk
-/// (amber stays for what is on). No pictures: the show's mark is its name.
+/// A show's tile: its initials in a readout's words on its glass (pale and lit
+/// from behind in light mode, dark in dark mode), as a channel's label on a
+/// desk (amber stays for what is on). No pictures: the show's mark is its name.
 class RoomtoneCover extends StatelessWidget {
   /// The tile of [show], [size] square.
   const RoomtoneCover({super.key, required this.show, this.size = 44});
@@ -37,7 +37,7 @@ class RoomtoneCover extends StatelessWidget {
       child: SizedBox.square(
         dimension: size,
         child: StudioSurface(
-          // By night a smoked tile, so it parts from the dark glass.
+          // In dark mode a smoked tile, so it parts from the dark glass.
           decoration: theme.colors.readoutDecoration.copyWith(
             radius: size >= 80 ? theme.radiusDisplay : theme.radiusSmall,
             fill: theme.colors.brightness == Brightness.dark

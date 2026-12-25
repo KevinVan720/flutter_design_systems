@@ -796,7 +796,7 @@ void paintApplianceSurface(
   // drawn round any of them.
   final leak = decoration.focus.a > 0 && raised > 0;
   final window = decoration.lift < -0.4;
-  // The lamp's own light, warmed through the plastic, by day and by night.
+  // The lamp's own light, warmed through the plastic, in light and dark mode.
   final focusLight = decoration.focus.a <= 0
       ? null
       : applianceFocusLight(
@@ -979,7 +979,7 @@ void _paintShapedFace(
   }
   // Focused, a raised key's light leaks softly from under it onto the
   // housing, as on a rounded face.
-  // The lamp's own light, warmed through the plastic, by day and by night.
+  // The lamp's own light, warmed through the plastic, in light and dark mode.
   final focusLight = decoration.focus.a <= 0
       ? null
       : applianceFocusLight(

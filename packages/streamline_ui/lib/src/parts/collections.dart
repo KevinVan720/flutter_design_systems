@@ -5,12 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
 import '../theme/fonts.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'card.dart';
 import 'common.dart';
 
@@ -64,6 +66,7 @@ class StreamlineTable extends StatelessWidget {
     required this.columns,
     required this.rows,
     this.semanticLabel,
+    this.style,
   });
 
   /// The columns.
@@ -75,8 +78,21 @@ class StreamlineTable extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.tableStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).tableStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     Widget row(List<double> widths, List<Widget> cells, {bool head = false}) =>
         Semantics(
@@ -140,7 +156,10 @@ class StreamlineTable extends StatelessWidget {
                 painter: i == 0 ? null : _RowRule(m),
                 child: row(widths, [
                   for (final (j, cell) in cells.indexed)
-                    _Cell(numeric: columns[j].numeric, child: cell),
+                    _Cell(
+                      numeric: columns[j].numeric,
+                      child: AppContent.orWords(cell),
+                    ),
                 ]),
               ),
           ],
@@ -208,6 +227,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
     this.flexOf,
     this.selectAllLabel,
     this.emptyLabel,
+    this.style,
   });
 
   /// The rows, columns, sorting, page and choice.
@@ -241,8 +261,21 @@ class StreamlineDataTable<R> extends StatelessWidget {
 
   static const double _latchRoom = 52;
 
+  /// Its style over [StreamlineThemeData.dataTableStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).dataTableStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     return _Sheet(
       kind: StreamlineDataTable,
@@ -310,7 +343,7 @@ class StreamlineDataTable<R> extends StatelessWidget {
           _Heading<R>(column: column, sort: sort, states: states),
       cellBuilder: (context, row, column) => _Cell(
         numeric: column.numeric,
-        child: cellBuilder(context, row, column),
+        child: AppContent.orWords(cellBuilder(context, row, column)),
       ),
       rowBuilder: (context, row, cells) => _LedgerRow(
         states: row.states,
@@ -459,7 +492,10 @@ class _Sheet extends StatelessWidget {
     final shares = columns.fold<int>(0, (n, c) => n + c.flex);
     Widget framed(Widget sheet) => seated
         ? sheet
-        : StreamlineCard(padding: const EdgeInsets.all(8), child: sheet);
+        : StreamlineCard(
+            padding: const EdgeInsets.all(8),
+            child: AppContent.own(context, sheet),
+          );
     return LayoutBuilder(
       builder: (context, box) {
         // On the page the card keeps 8 px round the ledger.
@@ -490,9 +526,15 @@ class _Sheet extends StatelessWidget {
         }
         return StreamlineCard(
           padding: const EdgeInsets.all(4),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(math.max(0, shapes.card - 4)),
-            child: _SlidesUnder(padding: const EdgeInsets.all(4), child: held),
+          child: AppContent.own(
+            context,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(math.max(0, shapes.card - 4)),
+              child: _SlidesUnder(
+                padding: const EdgeInsets.all(4),
+                child: held,
+              ),
+            ),
           ),
         );
       },

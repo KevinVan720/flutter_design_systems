@@ -564,8 +564,8 @@ void main() {
 
     test('its words stand at 4.5:1 on the custard, and the error', () {
       for (final c in const [
-        StreamlineColors.day(),
-        StreamlineColors.night(),
+        StreamlineColors.light(),
+        StreamlineColors.dark(),
       ]) {
         expect(_ratio(c.onNeutral, c.neutral), greaterThanOrEqualTo(4.5));
         for (final ground in [c.page, c.enamel]) {

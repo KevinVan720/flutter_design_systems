@@ -102,16 +102,21 @@ abstract final class HologramGlyph {
   static const RawGlyph image = RawGlyph('hologram.image');
 }
 
+/// How compact Hologram's controls stand: ui_core's density.
+///
+/// {@category Theme}
+typedef HologramDensity = RawDensity;
+
 /// Hologram's theme: its colours, effects, type, motion and part styles.
 ///
-/// [HologramThemeData.night] is the projection in a dark room, the look's
-/// home; [HologramThemeData.day] the same light drawn on a lit table. Each
+/// [HologramThemeData.dark] is the projection in a dark room, the look's
+/// home; [HologramThemeData.light] the same light drawn on a lit table. Each
 /// takes a hue and a chroma for an app's own light, or whole [HologramColors].
 ///
 /// ```dart
 /// HologramApp(
-///   theme: HologramThemeData.day(),
-///   darkTheme: HologramThemeData.night(),
+///   theme: HologramThemeData.light(),
+///   darkTheme: HologramThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -126,6 +131,7 @@ class HologramThemeData with Diagnosticable {
     this.effects = HologramEffects.calm,
     this.motion = HologramMotion.standard,
     this.controlHeight = 40,
+    this.density = HologramDensity.standard,
     this.controlRadius = 10,
     this.panelRadius = 14,
     this.tapTargets = defaultTapTargets,
@@ -224,14 +230,14 @@ class HologramThemeData with Diagnosticable {
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
   /// default), or [colors] whole.
-  factory HologramThemeData.night({
+  factory HologramThemeData.dark({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
     double chroma = HologramColors.defaultChroma,
     HologramEffects effects = HologramEffects.calm,
     RawTypeface? typeface,
   }) {
-    final c = colors ?? HologramColors.night(hue: hue, chroma: chroma);
+    final c = colors ?? HologramColors.dark(hue: hue, chroma: chroma);
     return HologramThemeData(
       colors: c,
       textTheme: HologramTextTheme.from(c, typeface: typeface),
@@ -242,20 +248,44 @@ class HologramThemeData with Diagnosticable {
   /// The projection drawn on a lit table: lines in [hue]'s deep ink, planes
   /// a pale film, and dense light (the main action, a checked box, a
   /// switch's track) a vivid body with dark words on it.
-  factory HologramThemeData.day({
+  factory HologramThemeData.light({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
     double chroma = HologramColors.defaultChroma,
     HologramEffects effects = HologramEffects.calm,
     RawTypeface? typeface,
   }) {
-    final c = colors ?? HologramColors.day(hue: hue, chroma: chroma);
+    final c = colors ?? HologramColors.light(hue: hue, chroma: chroma);
     return HologramThemeData(
       colors: c,
       textTheme: HologramTextTheme.from(c, typeface: typeface),
       effects: effects,
     );
   }
+
+  /// The old name of [HologramThemeData.dark].
+  @Deprecated(
+    'Use HologramThemeData.dark. This was deprecated after hologram_ui 5.1.3.',
+  )
+  factory HologramThemeData.night({
+    HologramColors? colors,
+    double hue,
+    double chroma,
+    HologramEffects effects,
+    RawTypeface? typeface,
+  }) = HologramThemeData.dark;
+
+  /// The old name of [HologramThemeData.light].
+  @Deprecated(
+    'Use HologramThemeData.light. This was deprecated after hologram_ui 5.1.3.',
+  )
+  factory HologramThemeData.day({
+    HologramColors? colors,
+    double hue,
+    double chroma,
+    HologramEffects effects,
+    RawTypeface? typeface,
+  }) = HologramThemeData.light;
 
   /// The colours.
   final HologramColors colors;
@@ -271,6 +301,12 @@ class HologramThemeData with Diagnosticable {
 
   /// A control's height: a button, a field, a select (40).
   final double controlHeight;
+
+  /// How compact the controls and the rows stand, over [controlHeight]: a
+  /// step down takes 4 from a height and 2 from the room at either side.
+  /// [HologramDensity.compact] suits a screen read with a mouse. A size or a
+  /// padding in a part's style is taken as it is, and tap targets stay.
+  final HologramDensity density;
 
   /// A control's corner radius (10).
   final double controlRadius;
@@ -309,7 +345,7 @@ class HologramThemeData with Diagnosticable {
   /// [HologramMergeScope] stands over it.
   ///
   /// ```dart
-  /// HologramThemeData.night().copyWith(
+  /// HologramThemeData.dark().copyWith(
   ///   merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
   /// )
   /// ```
@@ -618,8 +654,12 @@ class HologramThemeData with Diagnosticable {
   /// A swipe row's overrides (HologramSwipeActions.style).
   final RawStyle? swipeActionsStyle;
 
-  /// Whether this is the night theme.
-  bool get isNight => colors.isNight;
+  /// Whether this is the dark theme.
+  bool get isDark => colors.isDark;
+
+  /// The old name of [isDark].
+  @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.3.')
+  bool get isNight => isDark;
 
   /// A copy with the values given changed.
   HologramThemeData copyWith({
@@ -628,6 +668,7 @@ class HologramThemeData with Diagnosticable {
     HologramEffects? effects,
     HologramMotion? motion,
     double? controlHeight,
+    HologramDensity? density,
     double? controlRadius,
     double? panelRadius,
     RawTapTargets? tapTargets,
@@ -728,6 +769,7 @@ class HologramThemeData with Diagnosticable {
     effects: effects ?? this.effects,
     motion: motion ?? this.motion,
     controlHeight: controlHeight ?? this.controlHeight,
+    density: density ?? this.density,
     controlRadius: controlRadius ?? this.controlRadius,
     panelRadius: panelRadius ?? this.panelRadius,
     tapTargets: tapTargets ?? this.tapTargets,
@@ -841,6 +883,7 @@ class HologramThemeData with Diagnosticable {
       effects: HologramEffects.lerp(a.effects, b.effects, t),
       motion: near.motion,
       controlHeight: l(a.controlHeight, b.controlHeight),
+      density: RawDensity.lerp(a.density, b.density, t),
       controlRadius: l(a.controlRadius, b.controlRadius),
       panelRadius: l(a.panelRadius, b.panelRadius),
       tapTargets: near.tapTargets,
@@ -946,6 +989,7 @@ class HologramThemeData with Diagnosticable {
       other.effects == effects &&
       other.motion == motion &&
       other.controlHeight == controlHeight &&
+      other.density == density &&
       other.controlRadius == controlRadius &&
       other.panelRadius == panelRadius &&
       other.tapTargets == tapTargets &&
@@ -1048,6 +1092,7 @@ class HologramThemeData with Diagnosticable {
     effects,
     motion,
     controlHeight,
+    density,
     controlRadius,
     panelRadius,
     tapTargets,
@@ -1151,6 +1196,13 @@ class HologramThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<HologramColors>('colors', colors))
       ..add(DiagnosticsProperty<HologramEffects>('effects', effects))
       ..add(DoubleProperty('controlHeight', controlHeight, defaultValue: 40))
+      ..add(
+        DiagnosticsProperty<HologramDensity>(
+          'density',
+          density,
+          defaultValue: RawDensity.standard,
+        ),
+      )
       ..add(DoubleProperty('controlRadius', controlRadius, defaultValue: 10))
       ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14))
       ..add(
@@ -1177,9 +1229,9 @@ class HologramTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  static final HologramThemeData _fallback = HologramThemeData.night();
+  static final HologramThemeData _fallback = HologramThemeData.dark();
 
-  /// The theme above [context], or the night theme when there is none.
+  /// The theme above [context], or the dark theme when there is none.
   static HologramThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -1199,7 +1251,7 @@ class HologramTheme extends StatelessWidget {
     Widget under = DefaultSelectionStyle(
       cursorColor: colors.light,
       selectionColor: colors.light.withValues(
-        alpha: colors.isNight ? 0.34 : 0.24,
+        alpha: colors.isDark ? 0.34 : 0.24,
       ),
       child: IconTheme(
         data: IconThemeData(color: colors.ink, size: 20),
@@ -1244,7 +1296,7 @@ class _InheritedHologramTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [HologramTheme] that moves to a new [data] (night to day, one hue to
+/// [HologramTheme] that moves to a new [data] (dark to light, one hue to
 /// another) in [HologramMotion.travel]; at once under Reduce Motion.
 ///
 /// {@category Theme}

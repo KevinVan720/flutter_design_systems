@@ -2,15 +2,15 @@
 
 Civic is a design system for Flutter in the manner of public services: one thing per page, large type, a heavy yellow
 focus, errors said in words and answers checked before they are sent, across a full set of navigation, questions,
-lists, messages and charts, by day and by night, in Civic's blue or the app's own colour.
+lists, messages and charts, in light and dark mode, in Civic's blue or the app's own colour.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop by day: side navigation, the book list with each status tag at the end of its row, beside the open book's form in large type.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone by day: the book list in large type, each status tag under its title, above the bar of destinations.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in light mode: side navigation, the book list with each status tag at its row's end, beside the open book's form in large type.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="25.2%" alt="Civic on a 375 × 812 phone in light mode: the book list in large type, each status tag under its title, above the bar of destinations.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop by night: the same list and form on a dark page, the fields' edges drawn light.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone by night: the book list and the bar of destinations on a dark page.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Civic on a 1024 × 768 desktop in dark mode: the same list and form on a dark page, the fields' edges drawn light.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Civic on a 375 × 812 phone in dark mode: the book list and the bar of destinations on a dark page.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in
@@ -59,7 +59,7 @@ a date, a dialog answered, and settings with Civic's palette and two of the app'
 
 ## Colour
 
-Civic ships one palette, its own, by day and by night: a deep public-service blue for action on white cards over a
+Civic ships one palette, its own, in light and dark mode: a deep public-service blue for action on white cards over a
 cool blue-grey page (`CivicThemeData.light()` and `.dark()`).
 
 - **Your service's colour.** `CivicThemeData.from(action:, brightness:)` builds Civic round your action colour
@@ -102,7 +102,7 @@ final app = CivicApp(
 - **One part, or one subtree.** Every part takes a `CivicStyle`, each property resolved per `WidgetState`.
 - **Your own content.** Titles, labels, captions, messages and a tab's label are widgets.
 - **Presets.** Five from the example, each a style with no colours of its own over a theme in any palette, and its own
-  colours by day and by night.
+  colours in light and dark mode.
 
 ## Good to know
 
@@ -119,7 +119,7 @@ final app = CivicApp(
 - **Pages and rows.** A pushed page's `CivicTopBar.autoLeading` is its way back (from 1024 wide it hangs in the
   gutter, so the title keeps the column's line).
 - **Forms.** Civic's fields are not `FormField`s, and no `Form` reaches them.
-- **Keyboard and focus.** The focus is yellow over a dark bar, by day and by night.
+- **Keyboard and focus.** The focus is yellow over a dark bar, in light and dark mode.
 - **Touch and motion.** Targets are at least 40 for a finger and 24 for a pointer (ui_core's minimums).
 - **Languages and right to left.** Give `CivicApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it
   brings Civic's own words (Back, Close) and its dates' order, month words and digits in ui_core's 30 languages, the

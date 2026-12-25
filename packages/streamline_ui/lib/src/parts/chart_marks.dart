@@ -268,7 +268,7 @@ void chartDial(Canvas c, Metal m, Rect r, double w, PV v, bool seated) {
 void _footLight(Canvas c, Metal m, RRect face, double focus) {
   if (focus <= 0) return;
   // At full strength only under the printed names, which stay readable over
-  // the rest: by day the lamp's deep core, by night the accent.
+  // the rest: in light mode the lamp's deep core, in dark mode the accent.
   final light = m.night ? m.accent : m.focusLamp;
   final bright = m.night ? 0.55 : 0.8;
   final lamp = Rect.fromLTRB(

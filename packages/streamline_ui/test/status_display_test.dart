@@ -63,8 +63,8 @@ void main() {
         'the dial, the page and the enamel, ${night ? 'by night' : 'by day'}',
         () {
           final c = night
-              ? const StreamlineColors.night()
-              : const StreamlineColors.day();
+              ? const StreamlineColors.dark()
+              : const StreamlineColors.light();
           for (final tone in StreamlineTone.values) {
             final t = toneColors(c, tone);
             expect(
@@ -211,7 +211,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      final c = const StreamlineColors.day();
+      final c = const StreamlineColors.light();
       final change = tester.widget<Text>(find.textContaining('12 min'));
       expect(change.style?.color, toneColors(c, StreamlineTone.success).ink);
     });

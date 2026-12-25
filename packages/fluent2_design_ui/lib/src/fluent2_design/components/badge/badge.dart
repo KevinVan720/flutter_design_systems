@@ -168,10 +168,10 @@ final class Fluent2BadgeColors with Diagnosticable {
             c.neutralBackground1,
           ),
           // Fluent's neutralBackground5 in its third ink. On a tinted ground
-          // by day the well's step under the page's ground, so the badge
+          // in light mode the well's step under the page's ground, so the badge
           // shows there as on a card (solid: a badge is worn over other
           // parts), its words a step darker than the third ink to read
-          // there; by night a step over the ground and a card.
+          // there; in dark mode a step over the ground and a card.
           Fluent2BadgeColor.informative =>
             !fluent2OnTintedBackground(t)
                 ? (c.neutralBackground5, c.neutralForeground3)
@@ -236,7 +236,7 @@ final class Fluent2BadgeColors with Diagnosticable {
             c.neutralBackground1,
             c.transparentStroke,
           ),
-          // By night Fluent's neutralBackground2 rather than its near-black
+          // In dark mode Fluent's neutralBackground2 rather than its near-black
           // fourth step, so it sits as deep as the other tints.
           Fluent2BadgeColor.informative => (
             t.brightness == Brightness.dark

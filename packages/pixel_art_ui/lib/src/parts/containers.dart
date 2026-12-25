@@ -74,7 +74,7 @@ class PixelCard extends StatelessWidget {
     final u = grid.unit;
     final look = PixelStyleOf([style, theme.cardStyle], states);
     final ramp = look.ramp(c.surface);
-    final drop = look.band(theme.effects.light ? 2 : 0);
+    final drop = look.band(look.relief(theme.relief).drop);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         (left: padding, top: padding, right: padding, bottom: padding);
@@ -91,7 +91,7 @@ class PixelCard extends StatelessWidget {
           canvas
             ..window(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               ramp: ramp,
               corner: corner,
               raised: false,
@@ -106,7 +106,7 @@ class PixelCard extends StatelessWidget {
         }
         canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: ramp,
           corner: corner,
           raised: drop > 0,
@@ -257,7 +257,7 @@ class PixelListTile extends StatelessWidget {
         if (selected) {
           final r = fill;
           canvas.shape(s, pressed ? r.shade : r.face);
-          if (theme.effects.bevels) {
+          if (look.relief(theme.relief).bevels) {
             final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
             canvas
               ..runs(light, r.light)
@@ -462,7 +462,7 @@ class PixelAvatar extends StatelessWidget {
           painter: (canvas) {
             final s = PixelShape.box(n, n, corner);
             canvas.shape(s, r.face);
-            if (theme.effects.bevels) {
+            if (look.relief(theme.relief).bevels) {
               final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
               canvas
                 ..runs(light, r.light)

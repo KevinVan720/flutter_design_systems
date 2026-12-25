@@ -318,8 +318,8 @@ class _FrostedCircularProgressIndicatorState
     Widget ring(double sweep) => CustomPaint(
       size: Size.square(widget.size),
       painter: _ArcPainter(
-        // The groove: lit glass, white light by day, the night glass's
-        // own by night.
+        // The groove: lit glass, white light in light mode, the dark glass's
+        // own in dark mode.
         track: t.isDark ? const Color(0x24FFFFFF) : const Color(0xCCFFFFFF),
         arc: t.hues.iris.band.colors,
         sweep: sweep,

@@ -13,13 +13,13 @@ topics:
   - theme
   - comic
 screenshots:
-  - description: "Comic on a 1024 × 768 desktop by day: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint."
+  - description: "Comic on a 1024 × 768 desktop in light mode: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint."
     path: screenshots/desktop_light.webp
-  - description: "Comic on a 375 × 812 phone by day: the book list with coloured status tags in inked rows, above the tab bar."
+  - description: "Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar."
     path: screenshots/phone_light.webp
-  - description: "Comic on a 1024 × 768 desktop by night: the same list and form in the night issue's dark inks."
+  - description: "Comic on a 1024 × 768 desktop in dark mode: the same list and form in the dark issue's inks."
     path: screenshots/desktop_dark.webp
-  - description: "Comic on a 375 × 812 phone by night: the book list and the tab bar in dark inks."
+  - description: "Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks."
     path: screenshots/phone_dark.webp
 
 environment:

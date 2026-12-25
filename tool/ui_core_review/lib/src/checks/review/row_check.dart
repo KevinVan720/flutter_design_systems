@@ -416,7 +416,7 @@ class _RowReader extends _DrawnReader {
   double get _ratio => check.pixelRatio;
 
   // A face the look paints itself is read to every pixel a person tells
-  // from the ground, as its outline is: by night a raised face's black
+  // from the ground, as its outline is: in dark mode a raised face's black
   // bottom and right edges (#050507 on #2e2f36) stand off at 1.5 to 1,
   // though their channels are near the ground's.
   @override

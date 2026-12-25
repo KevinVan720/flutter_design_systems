@@ -3,7 +3,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'field.dart';
 
 /// The menu over selected text (Cut, Copy, Paste, Select all): a row of
@@ -18,6 +21,7 @@ class PolariscopeTextSelectionMenu extends StatelessWidget {
     super.key,
     required this.anchors,
     required this.buttonItems,
+    this.style,
   });
 
   /// Where the selection is.
@@ -36,8 +40,21 @@ class PolariscopeTextSelectionMenu extends StatelessWidget {
     buttonItems: editableTextState.contextMenuButtonItems,
   );
 
+  /// Its style over [PolariscopeThemeData.textContextMenuStyle]:
+  /// `backgroundColor` (its plate), `foregroundColor` and `textStyle` (its
+  /// words), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawTextSelectionMenu(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).textContextMenuStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) => RawTextSelectionMenu(
     anchors: anchors,
     buttonItems: buttonItems,
     builder: (context, menu) {

@@ -1205,7 +1205,7 @@ class CarbonSplitView extends StatelessWidget {
               focused ||
               states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.dragged);
-          // The keys' focus in the theme's `focus` (white at night), as
+          // The keys' focus in the theme's `focus` (white in dark mode), as
           // every focus outline; a pointer's in `interactive`.
           final ink = focused ? c.focus : c.interactive;
           final across = axis == Axis.horizontal;

@@ -29,7 +29,7 @@ void _bevel(
   PixelCanvas canvas,
   PixelShape s,
   PixelRamp r,
-  PixelEffects effects, {
+  PixelRelief effects, {
   int dx = 0,
   int dy = 0,
   bool sunk = false,
@@ -152,7 +152,7 @@ class PixelCheckbox extends StatelessWidget {
                       ? Color.lerp(r.face, r.light, 0.5)!
                       : r.face,
                 );
-                _bevel(canvas, s, r, theme.effects, sunk: pressed);
+                _bevel(canvas, s, r, look.relief(theme.relief), sunk: pressed);
                 canvas.runs(s.outline(), r.edge);
                 if (value == null) {
                   canvas.rect(2, 4, 6, 2, mark);
@@ -163,7 +163,7 @@ class PixelCheckbox extends StatelessWidget {
               }
               canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: PixelCorners.small,
                 hovered: hovered,
                 disabled: disabled,
@@ -382,12 +382,13 @@ class PixelSwitchFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final effects = theme.effects;
+    final look = PixelStyleOf([style, theme.switchStyle], states);
+    final effects = look.relief(theme.relief);
     final disabled = states.contains(WidgetState.disabled);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
     final on = frame >= 2;
-    final fill = PixelStyleOf([style, theme.switchStyle], states).ramp(c.fill);
+    final fill = look.ramp(c.fill);
     const tw = 22, th = 12;
     return PixelPaint(
       size: (tw, th),
@@ -530,7 +531,7 @@ class PixelChip extends StatelessWidget {
         final u = grid.unit;
         final room =
             look.artPadding(grid, Directionality.of(context)) ??
-            pixelInsetsFor(Directionality.of(context), 6, 2, 6, 2);
+            pixelRoom(theme, (left: 6, top: 2, right: 6, bottom: 2));
         final glyph = icon;
         return RawTapTargetPadding(
           child: PixelFocusMark(
@@ -557,7 +558,7 @@ class PixelChip extends StatelessWidget {
                       ? Color.lerp(r.face, r.light, 0.5)!
                       : r.face,
                 );
-                _bevel(canvas, s, r, theme.effects, sunk: pressed);
+                _bevel(canvas, s, r, look.relief(theme.relief), sunk: pressed);
                 canvas.runs(s.outline(), r.edge);
               },
               child: Padding(
@@ -619,6 +620,7 @@ Widget _gem(
 }) {
   final theme = PixelTheme.of(context);
   final c = theme.colors;
+  final look = PixelStyleOf(layers, states);
   final disabled = states.contains(WidgetState.disabled);
   final error = states.contains(WidgetState.error);
   return PixelPaint(
@@ -626,7 +628,7 @@ Widget _gem(
     painter: (canvas) {
       canvas.well(
         colors: c,
-        effects: theme.effects,
+        effects: look.relief(theme.relief),
         corner: PixelCorners.large,
         hovered: states.contains(WidgetState.hovered),
         disabled: disabled,
@@ -634,14 +636,14 @@ Widget _gem(
         fill: states.contains(WidgetState.pressed) ? c.well.band : null,
       );
       if (!chosen) return;
-      final r = PixelStyleOf(layers, states).ramp(error ? c.danger : c.fill);
+      final r = look.ramp(error ? c.danger : c.fill);
       canvas.shape(
         PixelShape.box(4, 4, PixelCorners.small),
         disabled ? c.textFaint : r.face,
         dx: 3,
         dy: 3,
       );
-      if (!disabled && theme.effects.bevels) {
+      if (!disabled && look.relief(theme.relief).bevels) {
         canvas
           ..startRect(4, 3, 1, 1, r.light)
           ..startRect(3, 4, 1, 1, r.light);

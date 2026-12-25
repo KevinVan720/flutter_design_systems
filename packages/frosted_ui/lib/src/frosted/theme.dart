@@ -36,9 +36,9 @@ export 'knobs.dart';
 /// Pages never write raw numbers, hex colours or TextStyles; everything
 /// routes through this file's names.
 ///
-/// The look's own theme is `opal` ([FrostedThemeData.opal]), in light and
-/// dark mode (its values written in `_Source` at the end of this file, its night
-/// in `_Night`); [FrostedThemeData.from] dresses the same roles from any
+/// The look's own theme is `opal` ([FrostedThemeData.opal]), in light and dark
+/// mode (its values written in `_Source` at the end of this file, its dark
+/// tones in `_Night`); [FrostedThemeData.from] dresses the same roles from any
 /// colour, on the platinum tokens in `internal/themes/`.
 
 /// The spacing scale: the 4 point grid and the half steps Frosted pads its
@@ -551,7 +551,7 @@ final class FrostedHue {
     edge: edge,
   );
 
-  /// This hue lit from within on a dark background, the designed night's rule:
+  /// This hue lit from within on a dark background, dark mode's own rule:
   /// the marks and the deep text colour kept (the marks are pastel and glow on the
   /// dark; the deep text colour reads on them), the fill, the small solid and the
   /// hairline a step stronger ([glow], the hairline half that) so a tinted
@@ -1034,24 +1034,37 @@ final class FrostedLights {
   static const List<double> backdropShares = [0.95, 0.85, 0.85];
 
   /// How much more strongly the backdrop draws its glows than [strength]
-  /// says: in light mode, and by [night].
-  static double backdropBoost({required bool night}) => night ? 1.1 : 1.35;
+  /// says: in light mode, and in dark mode.
+  static double backdropBoost({
+    bool? dark,
+    @Deprecated('Use dark. This was deprecated after frosted_ui 5.6.0.')
+    bool? night,
+  }) {
+    assert(dark != null || night != null, 'backdropBoost needs `dark`');
+    return dark ?? night! ? 1.1 : 1.35;
+  }
 
   /// How much of a glow reaches into another's peak: its tail there.
   static const double _crossing = 0.25;
 
   /// [background] under each glow at its peak, as the page's glows and the
-  /// backdrop draw it (whichever is deeper), and under that peak with
-  /// another glow's tail crossing it: the deepest colours a word on the page
-  /// can stand on, and what the text colours are held to. [night] is the backdrop's
-  /// night drawing.
-  List<Color> peaksOver(Color background, {bool night = false}) {
+  /// backdrop draw it (whichever is deeper), and under that peak with another
+  /// glow's tail crossing it: the deepest colours a word on the page can stand
+  /// on, and what the text colours are held to. [dark] is the backdrop's dark
+  /// drawing.
+  List<Color> peaksOver(
+    Color background, {
+    bool dark = false,
+    @Deprecated('Use dark. This was deprecated after frosted_ui 5.6.0.')
+    bool? night,
+  }) {
+    final inDark = night ?? dark;
     final washes = [lilac, rose, peach];
     Color at(int i, double share) {
       final w = washes[i];
       final most = math.max(
         peaks[i],
-        backdropShares[i] * backdropBoost(night: night),
+        backdropShares[i] * backdropBoost(dark: inDark),
       );
       return w.withValues(alpha: math.min(1.0, w.a * most * strength) * share);
     }
@@ -1226,15 +1239,15 @@ final class FrostedChartColors {
   ]);
 }
 
-/// The light Frosted lays on its marks and its objects: the sheens and inset lights of a band
-/// and a tube, the rules and beads of a statement and a visit strip, the
-/// specular bands, hazes and rims of the cards and the mosaic's panes, the
-/// debit card's blue, the frost of a frozen card and the glass pill on a card.
-/// [day] is opal's in light mode (white at its alphas, the text colour at its alphas);
-/// [night] is the dark appearance's, designed for light through dark glass: the
-/// sheens dimmed so a pastel mark glows instead of chalking, the text colour's
-/// hairlines turned to white at the same weight, the cards and the frost
-/// smoked.
+/// The light Frosted lays on its marks and its objects: the sheens and inset
+/// lights of a band and a tube, the rules and beads of a statement and a visit
+/// strip, the specular bands, hazes and rims of the cards and the mosaic's
+/// panes, the debit card's blue, the frost of a frozen card and the glass pill
+/// on a card. [light] is opal's in light mode (white at its alphas, the text
+/// colour at its alphas); [dark] is the dark appearance's, designed for light
+/// through dark glass: the sheens dimmed so a pastel mark glows instead of
+/// chalking, the text colour's hairlines turned to white at the same weight,
+/// the cards and the frost smoked.
 @immutable
 final class FrostedSheens {
   /// The sheens, rims and tints of the glass.
@@ -1281,7 +1294,7 @@ final class FrostedSheens {
     required this.pillEdge,
   });
 
-  /// These sheens on another night: the halo round a bead in the canvas
+  /// These sheens on another dark page: the halo round a bead in the canvas
   /// [background], a merchant's card in the [glass], the statement's bead the
   /// solid [bead], a struck-out figure in the [text], each at this set's
   /// alpha; the white lights and the smoked cards kept.
@@ -1455,8 +1468,20 @@ final class FrostedSheens {
   /// The hairline outside the glass pill on a card.
   final Color pillEdge;
 
+  /// The old name of [light].
+  @Deprecated(
+    'Use FrostedSheens.light. This was deprecated after frosted_ui 5.6.0.',
+  )
+  static const FrostedSheens day = light;
+
+  /// The old name of [dark].
+  @Deprecated(
+    'Use FrostedSheens.dark. This was deprecated after frosted_ui 5.6.0.',
+  )
+  static const FrostedSheens night = dark;
+
   /// Opal's in light mode: white at its alphas, the text colour at its alphas.
-  static const FrostedSheens day = FrostedSheens(
+  static const FrostedSheens light = FrostedSheens(
     bandSheen: Color(0x66FFFFFF),
     bandLight: Color(0x73FFFFFF),
     bandShade: Color(0x0D15152D),
@@ -1502,7 +1527,7 @@ final class FrostedSheens {
   /// The dark appearance's, designed (see [FrostedSheens]): sheens at about
   /// half, hairlines in white at Frosted's weights, the debit card and the
   /// frost a smoked blue glass, the pill a dark glass.
-  static const FrostedSheens night = FrostedSheens(
+  static const FrostedSheens dark = FrostedSheens(
     bandSheen: Color(0x38FFFFFF),
     bandLight: Color(0x4DFFFFFF),
     bandShade: Color(0x4D000000),
@@ -2117,11 +2142,11 @@ class FrostedThemeData with Diagnosticable {
   /// name, and Frosted's own roles by the rules below (the same rules for
   /// every token record, so any of them can dress the system). The record's
   /// light and dark are both designed, so both appearances are its own; the
-  /// dark one is dressed by the night's rules (`_Night`), not inverted:
+  /// dark one is dressed by dark mode's rules (`_Night`), not inverted:
   ///
-  /// - the glass is the set's `surface` at 62% (the high glass at 78%), at
-  ///   night the surface a step toward `surfaceAlt`, rimmed in white (at
-  ///   night 18%, a line of light) and edged in the set's `border`; the tint
+  /// - the glass is the set's `surface` at 62% (the high glass at 78%), in
+  ///   dark mode the surface a step toward `surfaceAlt`, rimmed in white (in
+  ///   dark mode 18%, a line of light) and edged in the set's `border`; the tint
   ///   is the page text colour at 4.5%, the rule between rows
   /// ([FrostedColorScheme.border])
   ///   the record's `border` at 60%; a field's
@@ -2149,7 +2174,7 @@ class FrostedThemeData with Diagnosticable {
   /// - the rim of light is the five pastel stops of the categories at 0, 2,
   ///   3, 5 and 7; the pearl (a card) is the accent's palest tint in light mode and
   ///   in dark mode a smoked pearl, the well deepened 18% toward the accent with
-  ///   the night's blush and glow; its text the page's text colours; its rim the
+  ///   dark mode's blush and glow; its text the page's text colours; its rim the
   ///   same stops; an avatar's pearl the
   ///   subtle tints of the accent, `danger` and `warning` (in dark mode the
   ///   well lit 30% toward their glow);
@@ -2158,13 +2183,13 @@ class FrostedThemeData with Diagnosticable {
   ///   16% to nothing;
   /// - the bars, the sheet, the menu and the sidebar are the `surface`
   ///   (the sheet eased 3% toward the background at its foot), edged in the
-  ///   `border`; the toast is `surfaceInverse` with `textInverse` words by
-  ///   day and a raised dark glass with the page text colour in dark mode, so the act
+  ///   `border`; the toast is `surfaceInverse` with `textInverse` words in
+  ///   light mode and a raised dark glass with the page text colour in dark mode, so the act
   ///   stays the one light surface; their shadows are the set's `shadowLg` (a
   ///   tile's and the bar's `shadowMd`); the cards' own shadows are the
   ///   text colour's shade in light mode and black in dark mode;
-  /// - the sheens ([FrostedSheens]) are opal's in light mode and the night's at
-  ///   night, its halo, merchant card, bead and struck figure on the set's
+  /// - the sheens ([FrostedSheens]) are opal's in light mode and dark mode's in
+  ///   dark mode, its halo, merchant card, bead and struck figure on the set's
   ///   own canvas, glass, well and text colour ([FrostedSheens.on]);
   /// - the corners are the record's, but the small corner rounds no
   ///   further than the card's (a pill small corner would clip a
@@ -2194,18 +2219,17 @@ class FrostedThemeData with Diagnosticable {
   ///
   /// The surfaces a record names stand in as the bundled Bricolage Grotesque
   /// (the display slots) and DM Sans (the text slots); a record's mono is
-  /// Bricolage with tabular figures.
-  // Opal's strengths for its lines by day (`_Source`), as alphas of the ink,
-  // the darkest a token preset's day line may be:
-  // the strong hairline and the grabber, a divider, a sheet's, a menu's and
-  // a track's edge.
+  /// Bricolage with tabular figures. Opal's strengths for its lines in light
+  /// mode (`_Source`), as alphas of the ink, the darkest a token preset's day
+  /// line may be: the strong hairline and the grabber, a divider, a sheet's, a
+  /// menu's and a track's edge.
   static const double _dayStrong = 0x24 / 0xFF;
   static const double _dayLine = 0x12 / 0xFF;
   static const double _daySheetEdge = 0x0D / 0xFF;
   static const double _dayMenuEdge = 0x0F / 0xFF;
   static const double _dayTrackEdge = 0x0A / 0xFF;
-  // A knob's shade by day: one soft shade under it, falling below, as faint
-  // as a field's inner shade.
+  // A knob's shade in light mode: one soft shade under it, falling below, as
+  // faint as a field's inner shade.
   static const double _dayKnob = 0.07;
 
   factory FrostedThemeData._fromTokens(
@@ -2258,7 +2282,7 @@ class FrostedThemeData with Diagnosticable {
         .withHue(degrees % 360)
         .withSaturation(math.max(accent.saturation, 0.55))
         .toColor();
-    // The night's light: a hue at the saturated middle of its lightness, so
+    // Dark mode's light: a hue at the saturated middle of its lightness, so
     // a wash glows on a dark canvas instead of hazing it (a grey stays grey).
     Color glow(Color color, double lightness) {
       final h = HSLColor.fromColor(color);
@@ -2268,10 +2292,10 @@ class FrostedThemeData with Diagnosticable {
       return h.withSaturation(s).withLightness(lightness).toColor();
     }
 
-    // The page's washes by day and by night. By night each glows at the
+    // The page's washes in light and dark mode. In dark mode each glows at the
     // saturated middle of its lightness, at half strength.
-    FrostedLights lightsOf(FrostedTokenColors k, {required bool night}) {
-      if (night) {
+    FrostedLights lightsOf(FrostedTokenColors k, {required bool dark}) {
+      if (dark) {
         return FrostedLights(
           lilac: glow(k.accent, 0.6),
           rose: glow(k.danger, 0.53),
@@ -2287,8 +2311,8 @@ class FrostedThemeData with Diagnosticable {
       );
     }
 
-    // A hue of the spectrum: the day's pastel, turned on the light set; at
-    // night the same pastel lit from within.
+    // A hue of the spectrum: light mode's pastel, turned on the light set; in
+    // dark mode the same pastel lit from within.
     FrostedHue hue(double degrees) {
       final day = FrostedHue.turned(
         degrees,
@@ -2358,17 +2382,17 @@ class FrostedThemeData with Diagnosticable {
     ];
     // The act's top: the act eased 10% toward white.
     final actTop = Color.lerp(act, white, 0.1)!;
-    // A shadow is the ink's own shade by day and black at night.
+    // A shadow is the ink's own shade in light mode and black in dark mode.
     const black = Color(0xFF000000);
     final shade = dark ? black : Color.lerp(c.textPrimary, c.accent, 0.3)!;
-    // Night glass: the tile a step toward the well, so it holds the washes
-    // behind it as the day's does, rimmed along the top in white.
+    // Dark glass: the tile a step toward the well, so it holds the washes
+    // behind it as light mode's does, rimmed along the top in white.
     final glassBase = dark
         ? Color.lerp(c.surface, c.surfaceAlt, 0.4)!
         : c.surface;
     final glass = a(glassBase, 0.62);
     final glassHi = a(glassBase, 0.78);
-    final lights = lightsOf(c, night: dark);
+    final lights = lightsOf(c, dark: dark);
     final secondary = c.textSecondary;
     final tertiary = c.textTertiary;
     // The status inks stand apart from each other and from the quiet ink, so
@@ -2385,8 +2409,8 @@ class FrostedThemeData with Diagnosticable {
       c.danger,
     ]);
     final sheetBottom = Color.lerp(c.surface, c.background, 0.3)!;
-    // The card's pearl: the accent's palest tint by day; at night a smoked
-    // pearl, the well deepened toward the accent, so the page's own pale
+    // The card's pearl: the accent's palest tint in light mode; in dark mode a
+    // smoked pearl, the well deepened toward the accent, so the page's own pale
     // words read on it as they do on the glass.
     final pearlFrom = dark
         ? a(Color.lerp(c.surfaceAlt, c.accent, 0.18)!, 0.92)
@@ -2398,14 +2422,14 @@ class FrostedThemeData with Diagnosticable {
         ? a(glow(c.danger, 0.6), 0.28)
         : a(Color.lerp(c.danger, white, 0.6)!, 0.55);
     final sheens = dark
-        ? FrostedSheens.night.on(
+        ? FrostedSheens.dark.on(
             background: c.background,
             glass: glassBase,
             bead: c.surfaceAlt,
             text: c.textPrimary,
           )
-        : FrostedSheens.day;
-    // The night's toast: a raised dark glass, so the act stays the one light
+        : FrostedSheens.light;
+    // Dark mode's toast: a raised dark glass, so the act stays the one light
     // face on the page.
     final toastTop = dark
         ? Color.lerp(c.surfaceAlt, white, 0.03)!
@@ -2422,10 +2446,10 @@ class FrostedThemeData with Diagnosticable {
       surface: c.surface,
       surfaceAlt: c.surfaceAlt,
       surfaceInverse: c.surfaceInverse,
-      // By day no line on glass is darker than Opal's own (the ink at Opal's
-      // strengths): a palette's opaque greys would stand as dark edges on
-      // light glass, so each takes the lighter of the two. By night its own
-      // lines, which are light.
+      // In light mode no line on glass is darker than Opal's own (the ink at
+      // Opal's strengths): a palette's opaque greys would stand as dark edges
+      // on light glass, so each takes the lighter of the two. In dark mode its
+      // own lines, which are light.
       borderStrong: dark ? c.borderStrong : thin(c.borderStrong, _dayStrong),
       textPrimary: c.textPrimary,
       textSecondary: secondary,
@@ -2449,7 +2473,7 @@ class FrostedThemeData with Diagnosticable {
       wash: a(c.textPrimary, 0.045),
       glass: glass,
       glassHi: glassHi,
-      // By day a pane's edge is the lit hairline, never a dark line.
+      // In light mode a pane's edge is the lit hairline, never a dark line.
       glassEdge: dark ? c.border : _Source.litEdge,
       glassRim: a(white, dark ? 0.18 : 0.9),
       well: a(glassBase, 0.82),
@@ -2573,8 +2597,8 @@ class FrostedThemeData with Diagnosticable {
       raisedShadow: [_css(2, 6, -2, a(shade, dark ? 0.4 : 0.18))],
       pearlShadow: [_css(18, 36, -22, a(shade, dark ? 0.6 : 0.4))],
       ticketShadow: [_css(6, 16, -12, a(shade, dark ? 0.5 : 0.45))],
-      // By day a knob stands off its track on a broad faint shade, no line
-      // round it: its foot never reads as a dark edge on the glass.
+      // In light mode a knob stands off its track on a broad faint shade, no
+      // line round it: its foot never reads as a dark edge on the glass.
       knobShadow: dark
           ? [
               _css(1, 3, 0, a(black, 0.22)),
@@ -2784,17 +2808,16 @@ class FrostedThemeData with Diagnosticable {
       _preset('opal', brightness);
 
   /// A theme dressed from a few colours, as Material's `ColorScheme.fromSeed`
-  /// is: [accent] wears the act (every button, chip and toggle that is on),
-  /// and [success], [danger] and [warning] money in, over and a warning,
-  /// each the quartz palette's when null. Every role is then dressed the
-  /// way the presets are (`FrostedThemeData._fromTokens`): the spectrum
-  /// turned round the wheel from [accent], the glows of light its tints.
-  /// The colours are used as given; the act's words, as Material pairs a
-  /// primary and its on-primary, are white or the day's text colour, whichever reads
-  /// better on [accent]. Only colour changes: the type is Opal's, the look's
-  /// own
-  /// (its surfaces, sizes, weights and tracking), each style in this theme's
-  /// text colours, so a seeded theme sets every word as the default does.
+  /// is: [accent] wears the act (every button, chip and toggle that is on), and
+  /// [success], [danger] and [warning] money in, over and a warning, each the
+  /// quartz palette's when null. Every role is then dressed the way the presets
+  /// are (`FrostedThemeData._fromTokens`): the spectrum turned round the wheel
+  /// from [accent], the glows of light its tints. The colours are used as
+  /// given; the act's words, as Material pairs a primary and its on-primary,
+  /// are white or light mode's text colour, whichever reads better on [accent].
+  /// Only colour changes: the type is Opal's, the look's own (its surfaces,
+  /// sizes, weights and tracking), each style in this theme's text colours, so
+  /// a seeded theme sets every word as the default does.
   ///
   /// ```dart
   /// final theme = FrostedThemeData.from(accent: const Color(0xFF0A7CFF));
@@ -2810,7 +2833,7 @@ class FrostedThemeData with Diagnosticable {
   }) {
     const base = frostedPlatinumTokens;
     const white = Color(0xFFFFFFFF);
-    // The words on a fill: white or the day's ink, whichever reads better.
+    // The words on a fill: white or light mode's ink, whichever reads better.
     final darkInk = base.light.textPrimary.withValues(alpha: 1);
     Color on(Color fill) =>
         contrast(white, fill) >= contrast(darkInk, fill) ? white : darkInk;
@@ -3056,7 +3079,7 @@ class FrostedThemeData with Diagnosticable {
     final moneyIn = dark ? _Night.moneyIn : _Source.moneyIn;
     final warn = dark ? _Night.warn : _Source.warn;
     final over = dark ? _Night.over : _Source.over;
-    // White words or the day's ink on a tone's fill, whichever reads
+    // White words or light mode's ink on a tone's fill, whichever reads
     // better.
     Color on(Color fill) =>
         contrast(_Source.white, fill) >= contrast(_Source.ink, fill)
@@ -3110,7 +3133,7 @@ class FrostedThemeData with Diagnosticable {
       wash: dark ? _Night.wash : _Source.wash,
       glass: dark ? _Night.glass : _Source.glass,
       glassHi: dark ? _Night.glassHi : _Source.glassHi,
-      // By day a pane's edge is the lit hairline, never a dark line.
+      // In light mode a pane's edge is the lit hairline, never a dark line.
       glassEdge: dark ? _Night.edge : _Source.litEdge,
       glassRim: dark ? _Night.rim : _Source.rim,
       well: dark ? _Night.well : _Source.well,
@@ -3147,7 +3170,7 @@ class FrostedThemeData with Diagnosticable {
       utilTrack: dark ? _Night.utilTrack : _Source.utilTrack,
       avatarStops: dark ? _Night.avatarStops : _Source.avatarStops,
       charts: dark ? _Night.charts : _Source.charts,
-      sheens: dark ? FrostedSheens.night : FrostedSheens.day,
+      sheens: dark ? FrostedSheens.dark : FrostedSheens.light,
       topFrost: dark ? _Night.topFrost : _Source.topFrost,
       barFill: dark ? _Night.barFill : _Source.barFill,
       barFade: dark ? _Night.canvas : _Source.canvas,
@@ -6428,7 +6451,7 @@ extension FrostedTextStyle on TextStyle {
 /// Amounts in rows, stats and card numbers are tabular; the hero money keeps
 /// proportional numerals.
 ///
-/// Night is written in `_Night` on the same idea, light through dark glass.
+/// Dark mode is written in `_Night` on the same idea, light through dark glass.
 abstract final class _Source {
   static const Color canvas = Color(0xFFF3F3F7);
   static const Color surface = Color(0xFFFAFAFC);
@@ -6748,18 +6771,18 @@ abstract final class _Source {
 }
 
 /// Opal in dark mode: light through glass, written as its own appearance rather
-/// than inverted from the day:
+/// than inverted from light mode:
 ///
 /// - a deep canvas, a blue-black with violet in it (#0E0D15), under the same
 ///   three glows lit from within: lilac, rose and peach turned to the
 ///   saturated middle of their hues, so in dark mode they glow rather than haze;
-/// - tiles of frosted dark glass (a violet-grey at the day glass's 62%, 78%
+/// - tiles of frosted dark glass (a violet-grey at the light glass's 62%, 78%
 ///   for a control) edged in white at 7% and rimmed along the top with a
 ///   line of light (white at 18%), so a tile reads by its edge and the light
-///   it holds, as the day's does;
-/// - the text colours pale and cool on the same ladder as the day's, the quietest
+///   it holds, as light mode's does;
+/// - the text colours pale and cool on the same ladder as light mode's, the quietest
 ///   for a glyph and the hung cents only;
-/// - the spectrum's marks the day's own pastels, which glow on the dark;
+/// - the spectrum's marks light mode's own pastels, which glow on the dark;
 ///   their tints a step stronger so a pane is highlighted from within, their text colours
 ///   lifted toward the page's light text colour;
 /// - the one act a pale pearl pill with the text colour's words, the only light

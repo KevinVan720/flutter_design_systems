@@ -196,7 +196,7 @@ class ApplianceColors with Diagnosticable {
     focus: Color(0xFFAC3A02),
     lampOff: Color(0xFFC9C4BB),
     // Crimson, a step from Material's error red, so the orange signal's words
-    // stay apart, as by night.
+    // stay apart, as in dark mode.
     danger: Color(0xFFB51A36),
     onDanger: Color(0xFFFFFFFF),
     display: Color(0xFFD9DCCB),
@@ -274,7 +274,7 @@ class ApplianceColors with Diagnosticable {
     return colors;
   }
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The housing's grained plastic at the top of a bar or a page.
@@ -364,8 +364,8 @@ class ApplianceColors with Diagnosticable {
   /// pale LCD, in dark mode smoked glass.
   final Color display;
 
-  /// A display's figures: dark segments on the day's LCD, a highlighted legend on
-  /// the night's glass.
+  /// A display's figures: dark segments on light mode's LCD, a highlighted legend on
+  /// dark mode's glass.
   final Color onDisplay;
 
   /// Brushed aluminium in the light.
@@ -508,7 +508,7 @@ class ApplianceColors with Diagnosticable {
     displaySignal,
   ];
 
-  /// Between [a] and [b] by [t]: day turning to night.
+  /// Between [a] and [b] by [t]: light turning to dark.
   static ApplianceColors lerp(ApplianceColors a, ApplianceColors b, double t) {
     if (identical(a, b)) return a;
     final x = a._all;
@@ -612,11 +612,11 @@ ApplianceColors _signalled(ApplianceColors base, Color signal) {
       hsl.withLightness((hsl.lightness + by).clamp(0.0, 1.0)).toColor();
   final hue = RawHct.fromColor(signal);
   Color toneOf(Color own) => hue.withTone(RawHct.fromColor(own).tone).toColor();
-  // A signal in a lamp's own hue (a green brand, a red one) would read as
-  // the ready lamp or the danger lamp: that lamp turns to 40° from the
-  // signal, the side it already stood, at its own tone. Measured on the
-  // signal as given against the day's lamps, so day and night agree; warm's
-  // orange stands 31° from red, so 30° is the least apart.
+  // A signal in a lamp's own hue (a green brand, a red one) would read as the
+  // ready lamp or the danger lamp: that lamp turns to 40° from the signal, the
+  // side it already stood, at its own tone. Measured on the signal as given
+  // against light mode's lamps, so light and dark mode agree; warm's orange stands
+  // 31° from red, so 30° is the least apart.
   final asked = hsl.hue;
   Color apart(Color lamp, Color dayLamp) {
     final d = (HSLColor.fromColor(dayLamp).hue - asked + 540) % 360 - 180;
@@ -1294,7 +1294,7 @@ class ApplianceThemeData with Diagnosticable {
   /// [ApplianceReorderableList]'s rows.
   final ApplianceStyle? reorderableListStyle;
 
-  /// Day or night.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
   /// A key's height at this density.
@@ -1690,10 +1690,10 @@ class _InheritedApplianceTheme extends InheritedTheme
 }
 
 /// [ApplianceTheme] that moves to a new [data] as a space's light changes
-/// (day to night), on the lamp's spring; at once under Reduce Motion.
+/// (light to dark), on the lamp's spring; at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedApplianceTheme(data: night ? ApplianceThemeData.dark() : ApplianceThemeData.light(), child: page)
+/// AnimatedApplianceTheme(data: dark ? ApplianceThemeData.dark() : ApplianceThemeData.light(), child: page)
 /// ```
 class AnimatedApplianceTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.
@@ -1721,7 +1721,7 @@ class AnimatedApplianceTheme extends StatefulWidget {
 
 class _AnimatedApplianceThemeState extends State<AnimatedApplianceTheme>
     with SingleTickerProviderStateMixin {
-  // The whole panel's light changing (day to night): slower than a lamp, as
+  // The whole panel's light changing (light to dark): slower than a lamp, as
   // a room's light is, settled in about 380 ms.
   static const double _fadeStiffness = 300;
 

@@ -1,5 +1,15 @@
 ## 5.7.0
 
+### Deprecated
+
+- `FrostedSheens.day` and `.night` are `.light` and `.dark`; `night:` of `FrostedLights.backdropBoost` and `peaksOver`
+  is `dark:`. `FrostedBackdrop.night` stays: it is a night sky, not the backdrop for dark mode.
+- `FrostedChromeMetrics.glassStepDay`, `glassStepNight`, `openingStepDay` and `openingStepOffDay` are
+  `glassStepLight`, `glassStepDark`, `openingStepLight` and `openingStepOffLight`; `FrostedClearPatch.day` and
+  `.night` are `.light` and `.dark`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
 - `FrostedNavigationDrawer` is 240 wide where its parent sets no width, and always leaves a phone at least 56 of the
   page. It took all the width there was, and straight in a `Row` it threw an error. A width its parent sets stays.
 - A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. A
@@ -7,7 +17,7 @@
   the title, the content and the buttons of a dialog or a sheet scroll together, with the text being typed in view. The
   field was squeezed away between them. A popover's content scrolls where the room over the keyboard is short. It ran
   past the edge. On small phones and phones on their side the command palette's last rows are in reach over the
-  on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
+  on-screen keyboard. They were behind it. Asks for ui_core ^3.13.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
 

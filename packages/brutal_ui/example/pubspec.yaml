@@ -1,5 +1,5 @@
 name: brutal_ui_example
-description: Brutal examples, a first app and a gallery of every component by day and by night.
+description: Brutal examples, a first app and a gallery of every component in light and dark mode.
 publish_to: none
 
 environment:

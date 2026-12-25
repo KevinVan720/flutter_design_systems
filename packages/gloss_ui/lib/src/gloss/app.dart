@@ -583,7 +583,7 @@ class GlossHost extends StatelessWidget {
         GlossThemeData.jade(wanted);
     final tight = density;
     final data = tight == null ? chosen : chosen.copyWith(density: tight);
-    // Day to night, one palette to another: the app moves to the new theme
+    // Light to dark, one palette to another: the app moves to the new theme
     // (at once under Reduce Motion), as MaterialApp's theme does.
     return AnimatedGlossTheme(
       data: data,

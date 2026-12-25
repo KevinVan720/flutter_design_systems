@@ -284,7 +284,7 @@ enum ClayTint {
   rose,
 }
 
-// The six pastels by day: soft, light enough for dark words.
+// The six pastels in light mode: soft, light enough for dark words.
 const _dayTints = {
   ClayTint.peach: Color(0xFFFFD9C6),
   ClayTint.butter: Color(0xFFFFE9A6),
@@ -294,7 +294,7 @@ const _dayTints = {
   ClayTint.rose: Color(0xFFFFD4E1),
 };
 
-// The six pastels by night: deep and saturated, for light words.
+// The six pastels in dark mode: deep and saturated, for light words.
 const _nightTints = {
   ClayTint.peach: Color(0xFF8E4A33),
   ClayTint.butter: Color(0xFF7A6118),
@@ -421,7 +421,7 @@ class ClayColors with Diagnosticable {
       _wellAccentInk = null,
       _tagInks = const {ClayTagTone.danger: Color(0xFFFFD3D8)};
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The pale background every part floats above, and the page's colour.
@@ -470,9 +470,9 @@ class ClayColors with Diagnosticable {
   /// A done or healthy state's words and glyphs.
   final Color success;
 
-  /// The glow a focused part takes, seen against the clay and the wells it
-  /// sits in: a light, the accent's own by day and its pale ink by night. A
-  /// dark colour here falls as a deeper tinted shadow instead.
+  /// The glow a focused part takes, seen against the clay and the wells it sits
+  /// in: a light, the accent's own in light mode and its pale ink in dark mode.
+  /// A dark colour here falls as a deeper tinted shadow instead.
   final Color focus;
 
   /// A toast's clay: the text colour, for a message that floats over
@@ -498,14 +498,14 @@ class ClayColors with Diagnosticable {
   final ClayTint paletteTint;
 
   /// Secondary words on a chosen row's warm plate; [textSecondary] unless
-  /// given. Clay's night palette gives a lighter lilac so they read on the
+  /// given. Clay's dark palette gives a lighter lilac so they read on the
   /// plate; a palette of an app's own takes [textSecondary] as it is.
   Color get chosenTextSecondary => _chosenInkSecondary ?? textSecondary;
 
   final Color? _chosenInkSecondary;
 
   /// Secondary words on risen clay (a time picker's colon on its pill);
-  /// [textSecondary] unless given. Clay's night palette gives a lighter lilac.
+  /// [textSecondary] unless given. Clay's dark palette gives a lighter lilac.
   Color get risenTextSecondary => _risenInkSecondary ?? textSecondary;
 
   final Color? _risenInkSecondary;
@@ -548,7 +548,7 @@ class ClayColors with Diagnosticable {
 
   /// A ball rolled along a groove (a switch's, a slider's): white clay in
   /// light mode; in dark mode a pale lilac clay, so it stands apart from its groove,
-  /// off or on, as the day's white ball does (dark clay on a dark groove
+  /// off or on, as light mode's white ball does (dark clay on a dark groove
   /// all but vanished, and lay darker than an off track).
   Color get knob =>
       brightness == Brightness.dark ? Color.lerp(clay, text, 0.85)! : clay;
@@ -1977,7 +1977,7 @@ class ClayThemeData with Diagnosticable {
   /// Every field message's style.
   final ClayStyle? fieldMessageStyle;
 
-  /// Day or night.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
   /// A control's height at this [density].
@@ -2617,7 +2617,7 @@ class _InheritedClayTheme extends InheritedTheme
 }
 
 /// [ClayTheme] that moves to each new [data] over [duration], as
-/// `AnimatedTheme` does: day to night, one accent to another. Under Reduce
+/// `AnimatedTheme` does: light to dark, one accent to another. Under Reduce
 /// Motion it changes at once.
 class AnimatedClayTheme extends ImplicitlyAnimatedWidget {
   /// [child] under a theme that moves to [data].

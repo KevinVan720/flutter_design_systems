@@ -57,7 +57,7 @@ class _Groove extends StatelessWidget {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     // Halfway to an off control's groove, as the progress bar's: its length
-    // reads by day and by night.
+    // reads in light and dark mode.
     final groove = clayStyledDecoration(
       ClaySurfaceDecoration.well(
         c,

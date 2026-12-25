@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -98,6 +99,7 @@ class HologramSlider extends StatelessWidget {
               states: quiet,
               rtl: rtl,
               color: look.sideColor,
+              effects: look.effects,
               knob: knob,
             ),
           );
@@ -113,6 +115,7 @@ class HologramSlider extends StatelessWidget {
               if (details.enabled) WidgetState.selected,
             },
             color: look.sideColor,
+            effects: look.effects,
             radius: knob / 2,
             child: const SizedBox.square(dimension: knob),
           );

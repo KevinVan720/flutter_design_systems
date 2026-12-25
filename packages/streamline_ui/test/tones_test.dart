@@ -19,8 +19,8 @@ void main() {
           },
         );
     const DesignToneCheck(label: 'Streamline').check([
-      set(Brightness.light, const StreamlineColors.day()),
-      set(Brightness.dark, const StreamlineColors.night()),
+      set(Brightness.light, const StreamlineColors.light()),
+      set(Brightness.dark, const StreamlineColors.dark()),
     ]).verify();
   });
 }

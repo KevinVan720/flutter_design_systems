@@ -76,7 +76,7 @@ const indigo = RawNamedPalette(
 
 Every value Lacquer draws is open.
 
-- **Night and day.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
+- **Dark and light mode.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
   `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring.
 - **Your own lacquer and typefaces.** `LacquerThemeData.from(brightness:, ground:, metal:, lacquer:, text:, display:)`
   builds a theme from a brand's colours (see Colour) and its typefaces.
@@ -97,8 +97,8 @@ Every value Lacquer draws is open.
 - **Words and pictures.** Every label, title and message takes a widget.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:lacquer_ui/lacquer_parts.dart`, the shared helpers (the plate, the trim, the frames' painters).
-- **Presets.** `example/lib/presets/lacquer_presets.dart` builds five from the public API, as code to copy: Salon,
-  Lapis study, Brand house, Cinnabar nacre and Deco office.
+- **Presets.** `example/lib/presets/lacquer_presets.dart` builds six from the public API, as code to copy: Salon,
+  Lapis study, Brand house, Cinnabar nacre, Deco office and Silver.
 
 ## Surfaces
 

@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'charts.dart';
 import 'common.dart';
 import 'groups.dart';
@@ -24,7 +26,12 @@ import 'lists.dart';
 /// {@category Containers}
 class PolariscopeSectionHeader extends StatelessWidget {
   /// A header reading [text].
-  const PolariscopeSectionHeader(this.text, {super.key, this.trailing});
+  const PolariscopeSectionHeader(
+    this.text, {
+    super.key,
+    this.trailing,
+    this.style,
+  });
 
   /// Its words.
   final String text;
@@ -32,8 +39,18 @@ class PolariscopeSectionHeader extends StatelessWidget {
   /// An action at the end (a link, a text button).
   final Widget? trailing;
 
+  /// Its style over [PolariscopeThemeData.sectionHeaderStyle]:
+  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).sectionHeaderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final end = trailing;
@@ -57,7 +74,7 @@ class PolariscopeSectionHeader extends StatelessWidget {
               ),
             ),
           ),
-          if (end != null) ...[const Gap(12), end],
+          if (end != null) ...[const Gap(12), AppContent.orWords(end)],
         ],
       ),
     );
@@ -86,6 +103,7 @@ class PolariscopeListGroup extends StatelessWidget {
     this.header,
     this.footer,
     this.dividerIndent = 16,
+    this.style,
   });
 
   /// The rows, usually [PolariscopeListTile]s.
@@ -100,8 +118,21 @@ class PolariscopeListGroup extends StatelessWidget {
   /// How far in from the start the hairlines between rows begin.
   final double dividerIndent;
 
+  /// Its style over [PolariscopeThemeData.listGroupStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).listGroupStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final head = header;
@@ -192,6 +223,7 @@ class PolariscopeDisclosure extends StatelessWidget {
     this.onExpansionChanged,
     this.enabled = true,
     this.maintainState = false,
+    this.style,
   });
 
   /// The heading, usually a [Text].
@@ -224,8 +256,21 @@ class PolariscopeDisclosure extends StatelessWidget {
   /// Whether the body stays built while closed.
   final bool maintainState;
 
+  /// Its style over [PolariscopeThemeData.disclosureStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, `padding` and `minimumSize` (of its heading), and its own
+  /// light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).disclosureStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final scope = _AccordionScope.maybeOf(context);
     if (scope != null) {
       return _DisclosureBody(disclosure: this, onFocusRect: scope.onFocusRect);
@@ -278,6 +323,7 @@ class _DisclosureBody extends StatelessWidget {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final d = disclosure;
+    final look = RawStyleOf([d.style, theme.disclosureStyle], const {});
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     return RawDisclosure(
       value: d.value,
@@ -312,12 +358,18 @@ class _DisclosureBody extends StatelessWidget {
               context,
               focusedIn(states),
               ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 52),
+                constraints: BoxConstraints(
+                  minHeight: heightOf(context, look, 52),
+                ),
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      theme.density.padding(
+                        const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 10,
+                        ),
+                      ),
                   child: IconTheme.merge(
                     data: IconThemeData(
                       color: off ? c.inkFaint : c.inkSoft,
@@ -325,7 +377,10 @@ class _DisclosureBody extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
-                        if (lead != null) ...[lead, const Gap(12)],
+                        if (lead != null) ...[
+                          AppContent.orWords(lead),
+                          const Gap(12),
+                        ],
                         Expanded(
                           child: relieved(
                             d.title,
@@ -339,7 +394,7 @@ class _DisclosureBody extends StatelessWidget {
                         if (trail != null) ...[
                           const Gap(12),
                           relieved(
-                            trail,
+                            AppContent.orWords(trail),
                             theme.textTheme.small.copyWith(color: c.inkSoft),
                             maxLines: 1,
                           ),
@@ -382,7 +437,7 @@ class _DisclosureBody extends StatelessWidget {
           ),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body.copyWith(color: c.inkSoft),
-            child: d.child,
+            child: AppContent(child: d.child),
           ),
         ),
       ),
@@ -413,6 +468,7 @@ class PolariscopeAccordion<T> extends StatefulWidget {
     this.onExpansionChanged,
     this.multiple = false,
     this.collapsible = true,
+    this.style,
   });
 
   /// The disclosures, each given a [PolariscopeDisclosure.value].
@@ -433,6 +489,12 @@ class PolariscopeAccordion<T> extends StatefulWidget {
   /// Whether the last open one can close.
   final bool collapsible;
 
+  /// Its style over [PolariscopeThemeData.accordionStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeAccordion<T>> createState() => _AccordionState<T>();
 }
@@ -445,7 +507,14 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).accordionStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return RawAccordion<T>(
@@ -493,6 +562,7 @@ class PolariscopeAvatar extends StatelessWidget {
     this.child,
     this.size = 40,
     this.semanticLabel,
+    this.style,
   });
 
   /// Up to three characters (two letters, or a count such as `+12`), shown
@@ -508,8 +578,20 @@ class PolariscopeAvatar extends StatelessWidget {
   /// Who it is, for a screen reader.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.avatarStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).avatarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final picture = child;
@@ -645,7 +727,7 @@ class PolariscopeAvatarGroup extends StatelessWidget {
 /// {@category Display}
 class PolariscopeKbd extends StatelessWidget {
   /// A cap reading [label].
-  const PolariscopeKbd(this.label, {super.key, this.semanticLabel});
+  const PolariscopeKbd(this.label, {super.key, this.semanticLabel, this.style});
 
   /// What the cap reads.
   final String label;
@@ -653,8 +735,20 @@ class PolariscopeKbd extends StatelessWidget {
   /// What a screen reader hears ("Control").
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.kbdStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).kbdStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return Semantics(
@@ -713,6 +807,7 @@ class PolariscopeDescriptionList extends StatelessWidget {
     this.stacked,
     this.termFlex = 2,
     this.detailsFlex = 3,
+    this.style,
   });
 
   /// The terms and descriptions.
@@ -728,8 +823,18 @@ class PolariscopeDescriptionList extends StatelessWidget {
   /// The description column's share of the width, side by side.
   final int detailsFlex;
 
+  /// Its style over [PolariscopeThemeData.descriptionListStyle]:
+  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).descriptionListStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final termStyle = theme.textTheme.small.copyWith(
@@ -836,13 +941,24 @@ class PolariscopeTimelineEntry {
 /// {@category Display}
 class PolariscopeTimeline extends StatelessWidget {
   /// A timeline of [entries], first at the top.
-  const PolariscopeTimeline({super.key, required this.entries});
+  const PolariscopeTimeline({super.key, required this.entries, this.style});
 
   /// The entries.
   final List<PolariscopeTimelineEntry> entries;
 
+  /// Its style over [PolariscopeThemeData.timelineStyle]: `backgroundColor`
+  /// (the ink of its marks), `foregroundColor` and `textStyle` (its words),
+  /// `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).timelineStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     const d = 16.0;
@@ -1022,6 +1138,7 @@ class PolariscopeMedia extends StatelessWidget {
     this.caption,
     this.placeholderIcon = PolariscopeIcons.grid,
     this.semanticLabel,
+    this.style,
   });
 
   /// The picture, usually an [Image] with `fit: BoxFit.cover`.
@@ -1039,11 +1156,27 @@ class PolariscopeMedia extends StatelessWidget {
   /// What the picture shows, for a screen reader.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.mediaStyle]: `backgroundColor` (its
+  /// plate), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).mediaStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final r = theme.shapes.plate;
+    final r = radiusOf(
+      RawStyleOf([style, theme.mediaStyle], const {}),
+      theme.shapes.plate,
+      Directionality.of(context),
+    );
     const inset = 5.0;
     final picture = child;
     Widget frame = Moulding(
@@ -1061,7 +1194,7 @@ class PolariscopeMedia extends StatelessWidget {
                 ),
               )
             : ClipRRect(
-                borderRadius: BorderRadius.circular(r - inset),
+                borderRadius: BorderRadius.circular(math.max(0, r - inset)),
                 child: picture,
               ),
       ),
@@ -1119,6 +1252,7 @@ class PolariscopeStat extends StatelessWidget {
     this.footnote,
     this.history,
     this.historySummary,
+    this.style,
   });
 
   /// What it counts.
@@ -1148,8 +1282,16 @@ class PolariscopeStat extends StatelessWidget {
   /// What the line says, for a screen reader.
   final String? historySummary;
 
+  /// Its style over [PolariscopeThemeData.statStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawStat(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, PolariscopeTheme.of(context).statStyle], _build);
+
+  Widget _build(BuildContext context) => RawStat(
     label: label,
     value: value,
     change: change,
@@ -1276,6 +1418,7 @@ class PolariscopeChatBubble extends StatelessWidget {
     this.status,
     this.onRetry,
     this.alwaysUse24HourFormat,
+    this.style,
   });
 
   /// Whose message it is.
@@ -1302,8 +1445,19 @@ class PolariscopeChatBubble extends StatelessWidget {
   /// Whether times read 24-hour; the platform's way when null.
   final bool? alwaysUse24HourFormat;
 
+  /// Its style over [PolariscopeThemeData.chatBubbleStyle]: `backgroundColor`
+  /// (the ink of the reader's own words), `foregroundColor` and `textStyle`
+  /// (its words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawChatMessage(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).chatBubbleStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawChatMessage(
     side: side,
     text: text,
     position: position,
@@ -1442,6 +1596,7 @@ class PolariscopeScrollArea extends StatefulWidget {
     this.alwaysShown = false,
     this.focusable = true,
     this.semanticLabel,
+    this.style,
   });
 
   /// The controller of the scroll view in [child].
@@ -1461,6 +1616,10 @@ class PolariscopeScrollArea extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.scrollAreaStyle]: its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeScrollArea> createState() => _ScrollAreaState();
@@ -1490,7 +1649,12 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).scrollAreaStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     const thick = 12.0;
     return FocusWithin(
       builder: (context, keyboard) => RawScrollArea(
@@ -1525,7 +1689,7 @@ class _ScrollAreaState extends State<PolariscopeScrollArea> {
             ),
           );
         },
-        child: widget.child,
+        child: AppContent(child: widget.child),
       ),
     );
   }

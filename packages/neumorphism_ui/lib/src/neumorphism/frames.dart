@@ -234,8 +234,8 @@ void neumorphicPaintRaised(
   } else if (!flat && elevation.depth > 0) {
     Color strength(Color color) =>
         color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
-    // By night the light side stays close to the surface, a innerHighlight and not a halo: it never reaches further than the dark
-    // side's own offset.
+    // In dark mode the light side stays close to the surface, a innerHighlight and not a halo: it never reaches further
+    // than the dark side's own offset.
     final lit = c.dark && lightColor == null
         ? (light.$1 * .4, light.$2 * .45)
         : light;
@@ -259,6 +259,31 @@ void neumorphicPaintRaised(
     _facePaint(c.background, _formed(box, c, elevation, surface, base)),
   );
   if (!flat && innerHighlight) _paintEdges(canvas, shape, box, c);
+  if (!flat) _paintOutline(canvas, shape, c, elevation, base);
+}
+
+/// The fine line round a surface whose relief is turned low ([NeumorphicReliefDepth.outline]), in the quiet ink a flat
+/// control's outline has. A surface of a colour of its own ([own]) shows without it.
+void _paintOutline(
+  Canvas canvas,
+  Path shape,
+  NeumorphicColors c,
+  NeumorphicReliefDepth elevation,
+  Color? own,
+) {
+  if (elevation.outline <= 0 || neumorphicIsColourSurface(own, c)) return;
+  // A pixel wide, all of it inside the edge: half of one on each side of it would be half as dark.
+  canvas
+    ..save()
+    ..clipPath(shape)
+    ..drawPath(
+      shape,
+      neumorphicStrokePaint(
+        c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+        2,
+      ),
+    )
+    ..restore();
 }
 
 void _paintEdges(
@@ -325,7 +350,10 @@ void neumorphicPaintPressed(
     canvas.restore();
     return;
   }
-  if (elevation.depth == 0) return;
+  if (elevation.depth == 0) {
+    _paintOutline(canvas, shape, c, elevation, tone ?? base);
+    return;
+  }
   Color strength(Color color) =>
       color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
   // A coloured surface keeps its colour: its light and shade inside are its own lighter and darker tones, never the
@@ -361,6 +389,7 @@ void neumorphicPaintPressed(
     pad: pad,
   );
   canvas.restore();
+  _paintOutline(canvas, shape, c, elevation, tone ?? base);
 }
 
 /// A coloured surface's own lighter and darker tones, for the light and shade inside it: the pigment's own when the surface
@@ -543,13 +572,13 @@ void neumorphicPaintFocusLift(
   canvas.clipPath(_outside(shape, box, Offset.zero, 40 * d + 16));
   final shade = c.shadowDeep;
   final white = const Color(0xFFFFFFFF);
-  // The lit side: the day's white, and at night the wall lit toward its ink, without the pigment's hue.
+  // The lit side: light mode's white, and in dark mode the wall lit toward its ink, without the pigment's hue.
   final lit = c.dark ? Color.lerp(c.background, c.text, .7)! : white;
   // A small part (a checkbox's box) rises a little less, so its lit copy never reads as a second box beside it.
   final near = (math.min(box.width, box.height) * .22)
       .clamp(least, math.max(least, 9 * depth * math.sqrt(reach)))
       .toDouble();
-  // At night the light round a long part (a stepper's groove, a wide button) stays close to its edge, with only a
+  // In dark mode the light round a long part (a stepper's groove, a wide button) stays close to its edge, with only a
   // breath of the wide light: a wide soft light read as a glow beside its keys, and a light thrown further as a second
   // pill above it. It is blurred as every relief light is, so it falls off over several pixels: never a hard copy of
   // the outline, with a notch where that copy ends. A round or small part keeps its longer throw, which a clear focus needs,
@@ -590,8 +619,8 @@ void neumorphicPaintFocusLift(
   canvas.restore();
 }
 
-/// How far toward the wall's light a socket's lip lifts at rest by night (1 is the light as given): a box or a radio
-/// found by its edge reads by night as by day.
+/// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
+/// radio found by its edge reads in dark mode as in light mode.
 const double _nightSocketLip = 2.4;
 
 /// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
@@ -694,11 +723,11 @@ class _CastPainter extends CustomPainter {
         : neumorphicLinearGradient(box, 145, [fill!, fill!]);
     if (depression == 0 && boundary && draw == NeumorphicDraw.groove) {
       // A control found by its edge, with no line to find it by: a tighter, darker inset, so the well's rim reads
-      // as an edge at a glance, day and night.
+      // as an edge at a glance, light and dark mode.
       // Focus deepens it: a longer, softer, darker inset (it stays a hollow, never raised: a raised field read as a
       // slab), and the caret does the rest.
-      // By night the wall's light and shade both sit close to the dark wall: the socket's lip lifts further and its
-      // shade goes deeper than by day, so its edge (and each state's change of it) reads as the day's does.
+      // In dark mode the wall's light and shade both sit close to the dark wall: the socket's lip lifts further and its
+      // shade goes deeper than in light mode, so its edge (and each state's change of it) reads as light mode's does.
       final f = focus;
       neumorphicPaintPressed(
         canvas,

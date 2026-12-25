@@ -20,7 +20,7 @@ import 'theme/theme.dart';
 ///
 /// {@category Theme}
 class PolariscopeHost extends StatelessWidget {
-  /// Hosts [child] in [theme] by day and [darkTheme] by night.
+  /// Hosts [child] in [theme] in light mode and [darkTheme] in dark mode.
   const PolariscopeHost({
     super.key,
     required this.child,
@@ -33,13 +33,13 @@ class PolariscopeHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The day theme; Polariscope's own when null.
+  /// The light theme; Polariscope's own when null.
   final PolariscopeThemeData? theme;
 
-  /// The night theme; Polariscope's own when null.
+  /// The dark theme; Polariscope's own when null.
   final PolariscopeThemeData? darkTheme;
 
-  /// Night or day; the platform's when null.
+  /// Dark or light; the platform's when null.
   final Brightness? brightness;
 
   /// The material's strength over the theme's own, when given.
@@ -49,8 +49,8 @@ class PolariscopeHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     var data = wanted == Brightness.dark
-        ? darkTheme ?? PolariscopeThemeData.night()
-        : theme ?? PolariscopeThemeData.day();
+        ? darkTheme ?? PolariscopeThemeData.dark()
+        : theme ?? PolariscopeThemeData.light();
     final dial = effects;
     if (dial != null) data = data.copyWith(effects: dial);
     final themed = PolariscopeTheme(
@@ -105,8 +105,8 @@ class PolariscopeHost extends StatelessWidget {
 /// void main() => runApp(
 ///   PolariscopeApp(
 ///     title: 'Stint',
-///     theme: PolariscopeThemeData.day(),
-///     darkTheme: PolariscopeThemeData.night(),
+///     theme: PolariscopeThemeData.light(),
+///     darkTheme: PolariscopeThemeData.dark(),
 ///     home: const Today(),
 ///   ),
 /// );
@@ -194,13 +194,13 @@ class PolariscopeApp extends StatefulWidget {
   /// The app's name for the platform.
   final String title;
 
-  /// The day theme.
+  /// The light theme.
   final PolariscopeThemeData? theme;
 
-  /// The night theme.
+  /// The dark theme.
   final PolariscopeThemeData? darkTheme;
 
-  /// Night or day; the platform's when null.
+  /// Dark or light; the platform's when null.
   final Brightness? brightness;
 
   /// The material's strength over the themes' own.
@@ -266,8 +266,8 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
     final data =
         (wanted == Brightness.dark ? widget.darkTheme : widget.theme) ??
         (wanted == Brightness.dark
-            ? PolariscopeThemeData.night()
-            : PolariscopeThemeData.day());
+            ? PolariscopeThemeData.dark()
+            : PolariscopeThemeData.light());
     final color = data.colors.key;
     final config = widget.routerConfig;
     return config != null

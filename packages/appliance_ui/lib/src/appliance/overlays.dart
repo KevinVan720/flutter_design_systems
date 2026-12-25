@@ -717,8 +717,8 @@ class _Toast extends StatelessWidget {
     final glass = layered.backgroundColor ?? c.display;
     final legend = layered.foregroundColor ?? c.onDisplay;
     final words = RawWidgetsLocalizations.of(context);
-    // The lamp and the action light in the signal: bright on the night's
-    // glass, its words' deep ink on the day's LCD.
+    // The lamp and the action light in the signal: bright on dark mode's
+    // glass, its words' deep ink on light mode's LCD.
     final lcd = glass.computeLuminance() > 0.4;
     final glow = lcd ? c.signal : c.signalTop;
     final action = lcd ? c.signalText : c.signalTop;

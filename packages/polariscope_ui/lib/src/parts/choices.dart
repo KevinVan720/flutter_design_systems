@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'feedback.dart' show PolariscopeBadge;
 
@@ -72,6 +74,7 @@ class PolariscopeSegmentedButton<T> extends StatefulWidget {
     required this.onChanged,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The choices, in order.
@@ -88,6 +91,13 @@ class PolariscopeSegmentedButton<T> extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.segmentedStyle]: `backgroundColor`
+  /// (the ink of the chosen one), `foregroundColor` (the words, and the chosen
+  /// ones for [WidgetState.selected]), `textStyle`, `borderRadius`,
+  /// `minimumSize`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeSegmentedButton<T>> createState() => _SegmentedState<T>();
@@ -108,12 +118,21 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).segmentedStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final n = widget.options.length;
     final enabled = widget.onChanged != null;
     final radius = theme.shapes.control;
+    final look = RawStyleOf([widget.style, theme.segmentedStyle], const {});
+    final h = heightOf(context, look, 40);
     final label = theme.textTheme.label;
     final hasIcon = widget.options.any((o) => o.icon != null);
     final segment = widestLabel(
@@ -129,7 +148,6 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
             ? constraints.maxWidth
             : constraints.constrainWidth(segment * n);
         final sw = w / n;
-        const h = 40.0;
         Rect at(int i) {
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final x = rtl ? w - (i + 1) * sw : i * sw;
@@ -302,6 +320,7 @@ class PolariscopeTabBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.semanticLabel,
+    this.style,
   });
 
   /// The tabs.
@@ -315,6 +334,13 @@ class PolariscopeTabBar extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.tabsStyle]: `backgroundColor` (the
+  /// ink of the chosen tab), `foregroundColor` (the words, and the chosen ones
+  /// for [WidgetState.selected]), `textStyle`, `borderRadius`, `padding` (of
+  /// each tab), `minimumSize`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeTabBar> createState() => _TabBarState();
@@ -356,13 +382,24 @@ class _TabBarState extends State<PolariscopeTabBar>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).tabsStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final radius = theme.shapes.control;
+    final look = RawStyleOf([widget.style, theme.tabsStyle], const {});
+    final room =
+        look.padding(Directionality.of(context)) ??
+        theme.density.padding(const EdgeInsets.symmetric(horizontal: 16));
     return FocusWithin(
       builder: (context, keyboard) => SizedBox(
-        height: 44,
+        height: heightOf(context, look, 44),
         child: Moulding(
           kind: PolariscopeTabBar,
           mould: Mould(ground: groundOf(context), radius: radius),
@@ -394,7 +431,7 @@ class _TabBarState extends State<PolariscopeTabBar>
                   ? c.onKey
                   : Color.lerp(c.inkSoft, c.ink, on)!;
               Widget face = Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: room,
                 // A name wider than its tab (large text) shrinks to fit it
                 // rather than lose its end, as a navigation bar's do.
                 child: Center(
@@ -464,6 +501,7 @@ class PolariscopeNavigationBar extends StatefulWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.style,
   });
 
   /// The places.
@@ -474,6 +512,13 @@ class PolariscopeNavigationBar extends StatefulWidget {
 
   /// Called with the place chosen.
   final ValueChanged<int> onDestinationSelected;
+
+  /// Its style over [PolariscopeThemeData.navigationStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
+  /// and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeNavigationBar> createState() => _NavigationBarState();
@@ -494,7 +539,15 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).navigationStyle],
+    _build,
+    ground: DressedGround.plate,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final n = widget.destinations.length;
@@ -669,6 +722,7 @@ class PolariscopeChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.style,
   });
 
   /// Its words.
@@ -686,18 +740,43 @@ class PolariscopeChip extends StatelessWidget {
   /// An icon before the words.
   final Widget? icon;
 
+  /// Its style over [PolariscopeThemeData.chipStyle]: `backgroundColor` (its
+  /// ink when on), `foregroundColor`, `textStyle`, `borderRadius`, `padding`,
+  /// `minimumSize`, `mouseCursor`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).chipStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final on = selected ?? false;
     final toggle = onSelected;
+    final layers = [style, PolariscopeTheme.of(context).chipStyle];
     return RawButton(
       onPressed: toggle == null ? null : () => toggle(!on),
       selected: on,
       semanticSelected: selected,
       semanticLabel: label,
+      mouseCursor: cursorOf(layers),
       builder: (context, states, _) {
         final theme = PolariscopeTheme.of(context);
         final c = theme.colors;
+        final look = RawStyleOf(layers, states);
+        final dir = Directionality.of(context);
+        final h = heightOf(context, look, 32);
+        final radius = radiusOf(look, h / 2, dir);
+        final ends =
+            look.padding(dir) ??
+            theme.density.padding(const EdgeInsets.symmetric(horizontal: 12));
+        final startEnd = dir == TextDirection.rtl
+            ? (ends.right, ends.left)
+            : (ends.left, ends.right);
         final off = disabledIn(states) && onDeleted == null;
         final printed = on && !off;
         final ink = off ? c.annealedInk : (printed ? c.onKey : c.ink);
@@ -707,8 +786,8 @@ class PolariscopeChip extends StatelessWidget {
         final v = 4 * grow.clamp(1.0, 2.0);
         Widget face = Padding(
           padding: EdgeInsetsDirectional.only(
-            start: 12,
-            end: onDeleted == null ? 12 : 0,
+            start: startEnd.$1,
+            end: onDeleted == null ? startEnd.$2 : 0,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -738,7 +817,12 @@ class PolariscopeChip extends StatelessWidget {
                 ),
               ),
               if (onDeleted != null)
-                _ChipDelete(onPressed: onDeleted!, color: ink, label: label),
+                _ChipDelete(
+                  onPressed: onDeleted!,
+                  color: ink,
+                  label: label,
+                  height: h,
+                ),
             ],
           ),
         );
@@ -746,19 +830,22 @@ class PolariscopeChip extends StatelessWidget {
         // At least 32 tall; it grows with its label at large text.
         return RawTapTargetPadding(
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 32),
+            constraints: BoxConstraints(
+              minHeight: h,
+              minWidth: look.minimumSize?.width ?? 0,
+            ),
             child: Moulding(
               kind: PolariscopeChip,
               mould: Mould(
                 ground: off ? c.annealed : groundOf(context),
-                radius: 16,
+                radius: radius,
                 annealed: off,
               ),
               pressed: pressedIn(states),
               focused: focusedIn(states),
               enabled: !off,
               child: on && !off
-                  ? PrintedFace(radius: 16, inset: 0, child: face)
+                  ? PrintedFace(radius: radius, inset: 0, child: face)
                   : face,
             ),
           ),
@@ -773,11 +860,15 @@ class _ChipDelete extends StatelessWidget {
     required this.onPressed,
     required this.color,
     required this.label,
+    required this.height,
   });
 
   final VoidCallback onPressed;
   final Color color;
   final String label;
+
+  /// The chip's own height.
+  final double height;
 
   @override
   Widget build(BuildContext context) {
@@ -791,7 +882,7 @@ class _ChipDelete extends StatelessWidget {
       // Polariscope's floor without the chip growing.
       builder: (context, states, _) => RawTapTargetPadding(
         child: SizedBox(
-          height: 32,
+          height: height,
           child: Padding(
             padding: const EdgeInsetsDirectional.only(start: 2, end: 4),
             child: SizedBox(

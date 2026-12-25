@@ -5,9 +5,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
@@ -53,6 +56,7 @@ class StreamlineHeatmap extends StatelessWidget {
     this.semanticSummary,
     this.onActiveCellChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The values, by row, then column; null where one is missing.
@@ -88,8 +92,18 @@ class StreamlineHeatmap extends StatelessWidget {
   /// when null.
   final String? emptyLabel;
 
+  /// Its style over [StreamlineThemeData.heatmapStyle]: `backgroundColor` (the
+  /// glass of its cells), `foregroundColor` and `textStyle` (its words), and
+  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).heatmapStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineHeatmap);
     final l = RawWidgetsLocalizations.of(context);

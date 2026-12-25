@@ -61,8 +61,8 @@ class ClayProgressBar extends StatelessWidget {
     final fill = color ?? layered.backgroundColor ?? c.accent;
     final v = value.clamp(0.0, 1.0);
     final size = layered.sizeOf(Size(double.infinity, height));
-    // The groove halfway to an off control's: its length reads by day and
-    // by night.
+    // The groove halfway to an off control's: its length reads in light and
+    // dark mode.
     final groove = clayStyledDecoration(
       ClaySurfaceDecoration.well(
         c,

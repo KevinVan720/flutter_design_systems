@@ -179,7 +179,8 @@ class FrostedDialog extends StatelessWidget {
       t.corner(RawCorner.extraLarge, FrostedChromeMetrics.sheetWideRadius),
     );
     final fill = s.fill;
-    // By day the lit hairline round the glass, never a dark line (law 2).
+    // In light mode the lit hairline round the glass, never a dark line (law
+    // 2).
     final (edge, edges) = s.edgeOf(
       frostedLitEdge(t, t.glass.sheetEdge),
       FrostedStrokes.regular,
@@ -205,7 +206,7 @@ class FrostedDialog extends StatelessWidget {
             edge: edge,
             edges: edges,
             ring: frostedSlabRing(t),
-            // By night its rim is lit from above, not a stroke (law 2).
+            // In dark mode its rim is lit from above, not a stroke (law 2).
             litFromAbove: t.isDark,
             sheen: t.glass.rim,
             shadows: s.lift(t.shadows.dialog),

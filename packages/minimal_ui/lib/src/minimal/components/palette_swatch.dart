@@ -8,8 +8,8 @@ import '../theme.dart';
 
 /// A palette an app offers (a [RawNamedPalette]: its name and its accent
 /// and background in light and dark mode) as a palette choice shows it beside the palette's name: a tile of the
-/// palette's background with its accent as a dot in the middle, as they show by
-/// day or in dark mode.
+/// palette's background with its accent as a dot in the middle, as they show in
+/// light mode or in dark mode.
 ///
 /// The tile is edged in a hairline of [MinimalThemeData.mutedForeground],
 /// the quiet text colour: 4:1 or more against every background a choice stands on (the

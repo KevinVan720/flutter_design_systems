@@ -1229,7 +1229,7 @@ class ComicPlated extends StatelessWidget {
     return CustomPaint(
       painter: _PrintPainter(
         shape.copyWith(side: BorderSide.none),
-        t.print.plate ?? t.colors.nightLine,
+        t.print.plate ?? t.colors.darkModeLine,
         step,
         direction,
       ),
@@ -1486,7 +1486,7 @@ class _ScreenScope extends InheritedWidget {
 Color _printInk(ComicThemeData t, Color background) {
   double on(Color color) => RawPalette.contrastRatio(color, background);
   return [
-    t.colors.nightLine,
+    t.colors.darkModeLine,
     t.colors.onCaption,
     t.colors.text,
     t.focus.color,

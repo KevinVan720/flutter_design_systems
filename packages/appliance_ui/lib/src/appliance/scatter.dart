@@ -20,14 +20,13 @@ export 'package:ui_core/ui_core.dart'
         RawChartValueFormat;
 
 /// Points on two number scales (weight by height, time by distance), as an
-/// energy monitor's display plots them: behind the window's glass (a pale
-/// LCD by day, smoked glass at night), the first series' points lit in the
-/// display's figure colour, the second's in the ready lamp's green, any
-/// further series' as rings of the figure colour, over the scale printed
-/// faint on the glass with a solid baseline. The x scale is rounded out so
-/// no point sits on the edge; the y scale fits the data (it need not reach
-/// zero). A legend names the series on the panel when there are two or
-/// more.
+/// energy monitor's display plots them: behind the window's glass (a pale LCD
+/// in light mode, smoked glass in dark mode), the first series' points lit in
+/// the display's figure colour, the second's in the ready lamp's green, any
+/// further series' as rings of the figure colour, over the scale printed faint
+/// on the glass with a solid baseline. The x scale is rounded out so no point
+/// sits on the edge; the y scale fits the data (it need not reach zero). A
+/// legend names the series on the panel when there are two or more.
 ///
 /// A mouse picks the nearest point in both directions, a finger scrubs, a
 /// tap holds; the cursor rule and a ring mark the picked point in the

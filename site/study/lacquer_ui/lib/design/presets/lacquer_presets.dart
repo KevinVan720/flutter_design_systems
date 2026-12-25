@@ -2,7 +2,7 @@
 import 'package:lacquer_ui/lacquer_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// A preset: its [theme] by day or by night.
+/// A preset: its [theme] in light or dark mode.
 class LacquerPreset {
   /// A preset called [name].
   const LacquerPreset({
@@ -21,7 +21,7 @@ class LacquerPreset {
   /// What it is, in a line.
   final String description;
 
-  /// The preset whole, by day or by night.
+  /// The preset whole, in light or dark mode.
   final LacquerThemeData Function(Brightness brightness) theme;
 }
 
@@ -61,8 +61,8 @@ const lacquerPresets = <LacquerPreset>[
   ),
 ];
 
-/// Salon: a grand room. Oxblood lacquer and gold on warm ebony by night,
-/// on parchment by day; a Greek key round every panel and the rich trim;
+/// Salon: a grand room. Oxblood lacquer and gold on warm ebony in dark mode,
+/// on parchment in light mode; a Greek key round every panel and the rich trim;
 /// titles in Playfair Display; everything a size up (52 controls, 26
 /// choices, a 58 by 32 switch), a gold rim of 2 round each choice and the
 /// deepest setback the look allows.

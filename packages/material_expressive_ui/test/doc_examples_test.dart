@@ -1161,9 +1161,9 @@ final Map<String, DocExample> _examples = {
   },
   'ExpressiveThemeData.baseline': (context) {
     final day = ExpressiveThemeData.baseline();
-    final highNight = ExpressiveThemeData.baseline(Brightness.dark, 1);
+    final highDark = ExpressiveThemeData.baseline(Brightness.dark, 1);
     return ExpressiveTheme(
-      data: highNight,
+      data: highDark,
       child: ExpressiveTheme(
         data: day,
         child: const ExpressiveFilledButton(child: Text('Save')),

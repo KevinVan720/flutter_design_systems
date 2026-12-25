@@ -941,9 +941,7 @@ class NeumorphicToaster extends StatelessWidget {
                         child: SizedBox(
                           height: 2,
                           child: ColoredBox(
-                            color: c.pigment.withValues(
-                              alpha: v.paused ? .4 : .8,
-                            ),
+                            color: c.mark.withValues(alpha: v.paused ? .4 : .8),
                           ),
                         ),
                       ),

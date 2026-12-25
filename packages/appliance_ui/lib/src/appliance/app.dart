@@ -51,7 +51,7 @@ class ApplianceHost extends StatelessWidget {
   /// The theme in dark mode; null builds [palette]'s.
   final ApplianceThemeData? dark;
 
-  /// Day or night; a preview frame's, else the platform's, when null.
+  /// Light or dark; a preview frame's, else the platform's, when null.
   final Brightness? brightness;
 
   /// The density of both brightnesses, at every window width; null keeps

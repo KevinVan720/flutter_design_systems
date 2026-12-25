@@ -198,7 +198,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-/// Studio's presets, each by day and by night.
+/// Studio's presets, each in light and dark mode.
 class _Presets extends StatelessWidget {
   const _Presets();
 
@@ -295,7 +295,8 @@ class _PresetTile extends StatelessWidget {
                   ),
                   const SizedBox(width: StudioSpacing.small),
                   // The readout glass and its figures: lit glass under dark
-                  // figures by day, figures glowing on dark glass by night.
+                  // figures in light mode, figures glowing on dark glass in
+                  // dark mode.
                   StudioSurface(
                     decoration: c.readoutDecoration.copyWith(
                       radius: theme.radiusKey,

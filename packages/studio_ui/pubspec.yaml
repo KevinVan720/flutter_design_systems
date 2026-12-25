@@ -13,13 +13,13 @@ topics:
   - theme
   - skeuomorphism
 screenshots:
-  - description: "Studio on a 1024 × 768 desktop by day: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save."
+  - description: "Studio on a 1024 × 768 desktop in light mode: a podcast's episodes on a pane of glass beside the open episode's form, on brushed silver, an amber-lit Save."
     path: screenshots/desktop_light.webp
-  - description: "Studio on a 375 × 812 phone by day: the episodes list with status tags on brushed silver, above a bank of keys for the destinations."
+  - description: "Studio on a 375 × 812 phone in light mode: the episodes list with status tags on brushed silver, above a bank of keys for the destinations."
     path: screenshots/phone_light.webp
-  - description: "Studio on a 1024 × 768 desktop by night: the same episodes and form on graphite metal, amber lamps lit."
+  - description: "Studio on a 1024 × 768 desktop in dark mode: the same episodes and form on graphite metal, amber lamps lit."
     path: screenshots/desktop_dark.webp
-  - description: "Studio on a 375 × 812 phone by night: the episodes list and the bank of keys on graphite metal."
+  - description: "Studio on a 375 × 812 phone in dark mode: the episodes list and the bank of keys on graphite metal."
     path: screenshots/phone_dark.webp
 
 environment:

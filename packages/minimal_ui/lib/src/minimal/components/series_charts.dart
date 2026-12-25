@@ -1249,7 +1249,7 @@ class _MinimalPieChartState extends State<MinimalPieChart> {
             values: const [],
             colours: const [],
             thickness: widget.thickness,
-            // The empty ring is a placeholder's grey: by night the strong
+            // The empty ring is a placeholder's grey: in dark mode the strong
             // hairline's, as the skeleton and a progress track take.
             track:
                 so.sideColor ??

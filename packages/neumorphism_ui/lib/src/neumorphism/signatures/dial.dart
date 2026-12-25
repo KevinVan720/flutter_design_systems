@@ -65,6 +65,7 @@ class _DialPainter extends CustomPainter {
     this.notch,
     required this.bead,
     required this.beadR,
+    required this.elevation,
   });
   final NeumorphicColors c;
   final bool flat, large;
@@ -73,6 +74,7 @@ class _DialPainter extends CustomPainter {
   final Offset gradFrom, gradTo;
   final double? notch;
   final double bead, beadR;
+  final NeumorphicReliefDepth elevation;
 
   @override
   void paint(Canvas canvas, Size s) {
@@ -94,6 +96,7 @@ class _DialPainter extends CustomPainter {
       dark: (Offset(u(16, 28), u(16, 28)), u(36, 64)),
       darkColor: c.shadowDeep,
       flat: flat,
+      elevation: elevation,
     );
     if (flat) {
       canvas.drawOval(body.deflate(.5), neumorphicStrokePaint(c.quiet, 1));
@@ -105,6 +108,7 @@ class _DialPainter extends CustomPainter {
       light: (Offset(-u(8, 12), -u(8, 12)), u(16, 26)),
       dark: (Offset(u(9, 14), u(9, 14)), u(18, 28)),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawOval(moat, neumorphicStrokePaint(c.quiet, 1));
 
@@ -120,7 +124,7 @@ class _DialPainter extends CustomPainter {
         _ => (184.0, 191.0),
       };
       final color = t.on
-          ? c.pigment
+          ? c.mark
           : t.rank == 2
           ? c.text
           : c.quiet;
@@ -140,12 +144,12 @@ class _DialPainter extends CustomPainter {
       if (!flat) {
         canvas.drawPath(
           arc,
-          neumorphicStrokePaint(c.pigment.withValues(alpha: .10), 30 * k),
+          neumorphicStrokePaint(c.mark.withValues(alpha: .10), 30 * k),
         );
       }
       canvas.drawPath(
         arc,
-        neumorphicStrokePaint(c.pigment, 14 * k)
+        neumorphicStrokePaint(c.mark, 14 * k)
           ..shader = _gradient(
             gradFrom.scale(k, k) + (mid - Offset(s.width / 2, s.width / 2)),
             gradTo.scale(k, k) + (mid - Offset(s.width / 2, s.width / 2)),
@@ -170,6 +174,7 @@ class _DialPainter extends CustomPainter {
       dark: (Offset(u(9, 14), u(9, 14)), u(20, 32)),
       darkColor: c.shadowDeep,
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawOval(collar, neumorphicStrokePaint(c.quiet, 1));
     // Each flute's shade stands past its lit stroke, away from the light: clockwise under a light at the top left.
@@ -204,6 +209,7 @@ class _DialPainter extends CustomPainter {
         const [0, .46, 1],
       ),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawOval(dome, neumorphicStrokePaint(c.quiet, 1));
 
@@ -223,14 +229,15 @@ class _DialPainter extends CustomPainter {
           c.domeMid,
         ]),
         flat: flat,
+        elevation: elevation,
       );
       if (flat) canvas.drawOval(box, neumorphicStrokePaint(c.quiet, 1));
-      canvas.drawCircle(b, beadR / 3, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(b, beadR / 3, neumorphicFillPaint(c.mark));
     }
   }
 
   Shader _gradient(Offset a, Offset b) => LinearGradient(
-    colors: [c.pigmentHi, c.pigment],
+    colors: [c.markHi, c.mark],
   ).createShader(Rect.fromPoints(a, b), textDirection: TextDirection.ltr);
 
   @override
@@ -242,6 +249,7 @@ class _DialPainter extends CustomPainter {
       o.notch != notch ||
       o.bead != bead ||
       o.beadR != beadR ||
+      o.elevation != elevation ||
       o.gradFrom != gradFrom ||
       o.gradTo != gradTo ||
       o.ticks.length != ticks.length ||
@@ -424,7 +432,8 @@ class NeumorphicDial extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// `fixedSize`, `textStyle`, `iconSize` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   // A picture with things placed on it (its keys at its foot): one item for ui_core's keyline check, at its box.
@@ -685,6 +694,7 @@ class NeumorphicDial extends StatelessWidget {
                   notch: now == null ? null : _ang(now!, lo, hi),
                   bead: _ang(v, lo, hi),
                   beadR: 12,
+                  elevation: neumorphicElevation(t, look, ofPieces: true),
                 ),
               ),
             ),
@@ -913,7 +923,8 @@ class NeumorphicSpanDial extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// `fixedSize`, `textStyle` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
@@ -1065,6 +1076,7 @@ class NeumorphicSpanDial extends StatelessWidget {
                   gradTo: const Offset(330, 160),
                   bead: deg,
                   beadR: 9,
+                  elevation: neumorphicElevation(t, look, ofPieces: true),
                 ),
               ),
             ),
@@ -1136,7 +1148,15 @@ class NeumorphicSpanDial extends StatelessWidget {
 }
 
 class _MiniPainter extends CustomPainter {
-  _MiniPainter(this.c, this.flat, this.to, this.tick, this.live);
+  _MiniPainter(
+    this.c,
+    this.flat,
+    this.to,
+    this.tick,
+    this.live,
+    this.elevation,
+  );
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat, live;
   final double to;
@@ -1152,13 +1172,14 @@ class _MiniPainter extends CustomPainter {
       light: (const Offset(-5, -5), 11),
       dark: (const Offset(5, 5), 11),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) {
       canvas.drawOval(Offset.zero & s, neumorphicStrokePaint(c.quiet, 1));
     }
     canvas.drawPath(
       neumorphicDialArc(mid.dx, mid.dy, 49 * k, -135, to),
-      neumorphicStrokePaint(live ? c.pigment : c.textSecondary, 8 * k),
+      neumorphicStrokePaint(live ? c.mark : c.textSecondary, 8 * k),
     );
     if (tick != null) {
       canvas.drawLine(
@@ -1183,6 +1204,7 @@ class _MiniPainter extends CustomPainter {
         const [0, .5, 1],
       ),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawOval(dome, neumorphicStrokePaint(c.quiet, 1));
   }
@@ -1193,7 +1215,8 @@ class _MiniPainter extends CustomPainter {
       o.flat != flat ||
       o.to != to ||
       o.tick != tick ||
-      o.live != live;
+      o.live != live ||
+      o.elevation != elevation;
 }
 
 /// The small dial, by itself: a moat, an arc in it to what's set, a text colour tick at the reading, a dome with the figure. 104 by default. [live]: the arc
@@ -1241,7 +1264,8 @@ class NeumorphicMiniDial extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// `fixedSize`, `textStyle` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => _instrument(context, _build);
@@ -1292,6 +1316,7 @@ class NeumorphicMiniDial extends StatelessWidget {
                             _ang(value, min, hi),
                             now == null ? null : _ang(now!, min, hi),
                             live,
+                            neumorphicElevation(t, look, ofPieces: true),
                           ),
                         ),
                       ),
@@ -1413,7 +1438,8 @@ class NeumorphicGauge extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// `fixedSize`, `textStyle`, `iconSize` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   // Its name and note stand under its small dial and grow with the text in full; the dial holds its own face.
@@ -1542,7 +1568,8 @@ class NeumorphicGauge extends StatelessWidget {
 }
 
 class _KnobPainter extends CustomPainter {
-  _KnobPainter(this.c, this.flat, this.value);
+  _KnobPainter(this.c, this.flat, this.value, this.elevation);
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat;
   final double value;
@@ -1556,7 +1583,7 @@ class _KnobPainter extends CustomPainter {
       canvas.drawLine(
         neumorphicDialPoint(mid.dx, mid.dy, 52 * k, a),
         neumorphicDialPoint(mid.dx, mid.dy, 57 * k, a),
-        neumorphicStrokePaint(on ? c.pigment : c.quiet, 2),
+        neumorphicStrokePaint(on ? c.mark : c.quiet, 2),
       );
     }
     final cap = Rect.fromCircle(center: mid, radius: s.width * .34);
@@ -1574,17 +1601,21 @@ class _KnobPainter extends CustomPainter {
         const [0, .5, 1],
       ),
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawOval(cap, neumorphicStrokePaint(c.quiet, 1));
     final a = -135 + 270 * value;
     // The pointer stands on the cap, 4 in from its rim: at .3 of the width it straddled the rim, half on the cap.
     final at = neumorphicDialPoint(mid.dx, mid.dy, cap.width / 2 - 3.5 - 4, a);
-    canvas.drawCircle(at, 3.5, neumorphicFillPaint(c.pigment));
+    canvas.drawCircle(at, 3.5, neumorphicFillPaint(c.mark));
   }
 
   @override
   bool shouldRepaint(_KnobPainter o) =>
-      o.c != c || o.flat != flat || o.value != value;
+      o.c != c ||
+      o.flat != flat ||
+      o.value != value ||
+      o.elevation != elevation;
 }
 
 /// A round knob, 76: a level you turn, on a scale of ticks that light as it goes.
@@ -1651,7 +1682,8 @@ class NeumorphicKnob extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
-  /// Reads only `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Reads only `minimumSize`, `maximumSize`, `fixedSize` and `depth`, and its
+  /// relief ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1671,6 +1703,7 @@ class NeumorphicKnob extends StatelessWidget {
             c,
             NeumorphicFlatScope.of(context),
             shown.clamp(0, 1).toDouble(),
+            neumorphicElevation(t, look, ofPieces: true),
           ),
           foregroundPainter:
               states.contains(WidgetState.focused) ||
@@ -1812,8 +1845,9 @@ class NeumorphicKnobRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1898,7 +1932,8 @@ class NeumorphicHeroBand extends StatelessWidget {
   /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
   ///
   /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// `fixedSize`, `textStyle` and `depth`, and its relief
+  /// ([NeumorphicReliefStyle.slot]).
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

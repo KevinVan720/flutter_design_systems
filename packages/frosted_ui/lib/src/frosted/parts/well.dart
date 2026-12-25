@@ -346,13 +346,12 @@ class FrostedWell extends StatelessWidget {
     final side = s.side;
     // .inp { background: rgba(255,255,255,.82);
     //   box-shadow: inset 0 0 0 1px rgba(21,21,45,.08) }
-    // A field is recessed glass: a step darker than what holds it, shaded
-    // along its top inside edge.
-    // By day the well wears one even lit rim all round, never a dark line;
-    // by night its edge is the night glass's rim. Wrong, the glass takes the
-    // danger's tint and the rim stays the glass's. Holding focus, its frost clears as every part's does
-    // (FrostedFocusRing: more of the colour behind, its rim a little
-    // brighter).
+    // A field is recessed glass: a step darker than what holds it, shaded along
+    // its top inside edge. In light mode the well wears one even lit rim all
+    // round, never a dark line; in dark mode its edge is the dark glass's rim.
+    // Wrong, the glass takes the danger's tint and the rim stays the glass's.
+    // Holding focus, its frost clears as every part's does (FrostedFocusRing:
+    // more of the colour behind, its rim a little brighter).
     final day = !t.isDark;
     final well = FrostedGlass(
       material: s.fill == null ? FrostedMaterial.well : FrostedMaterial.paint,

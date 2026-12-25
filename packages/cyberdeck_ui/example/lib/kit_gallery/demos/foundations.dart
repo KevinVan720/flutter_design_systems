@@ -1,4 +1,4 @@
-// Foundations: the inks of the palette by night and by day, the type, and
+// Foundations: the inks of the palette in dark and light mode, the type, and
 // the cut at each step.
 import 'package:ui_core/ui_core.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';

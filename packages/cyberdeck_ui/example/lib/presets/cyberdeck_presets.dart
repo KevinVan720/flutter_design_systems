@@ -1,12 +1,12 @@
-// Five ways to make Cyberdeck an app's own, written with the look's public
-// API only (README "Make it yours"). Each preset is a style and a palette: its
+// Five ways to make Cyberdeck an app's own, written with the look's public API
+// only (README "Make it yours"). Each preset is a style and a palette: its
 // style sets everything but the colours (cuts, edges, HUD layers, lettering,
-// selection, focus and the parts' sizes) on whatever colours it is given, and its palette gives
-// its own colours by day and by night, so a style can be worn in any palette.
-// Each keeps Cyberdeck's laws: square corners or straight 45° cuts on a
-// symmetric set of corners, single solid lines, HUD marks of straight lines.
-// Between them every cut, edge, grid, selection, lettering and focus option
-// that keeps those laws shows. Copy the one nearest your brand and
+// selection, focus and the parts' sizes) on whatever colours it is given, and
+// its palette gives its own colours in light and dark mode, so a style can be
+// worn in any palette. Each keeps Cyberdeck's laws: square corners or straight
+// 45° cuts on a symmetric set of corners, single solid lines, HUD marks of
+// straight lines. Between them every cut, edge, grid, selection, lettering and
+// focus option that keeps those laws shows. Copy the one nearest your brand and
 // change what you like; none is part of the package's API.
 import 'package:ui_core/ui_core.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
@@ -35,7 +35,7 @@ class CyberdeckPreset {
   /// layers, lettering, density, motion, selection and focus.
   final CyberdeckThemeData Function(CyberdeckColors colors) style;
 
-  /// Its own colours by day or by night.
+  /// Its own colours in light or dark mode.
   final CyberdeckColors Function(Brightness brightness) palette;
 
   /// The preset whole: its [style] in its [palette].
@@ -190,9 +190,9 @@ CyberdeckThemeData blueprintStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
 );
 
-/// Blueprint's colours, part of what it is: white lines on blueprint blue by
-/// night, blue lines on a whiteprint by day, one ink for the fill and the
-/// line.
+/// Blueprint's colours, part of what it is: white lines on blueprint blue in
+/// dark mode, blue lines on a whiteprint in light mode, one ink for the fill
+/// and the line.
 CyberdeckColors blueprintPalette(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final ink = night ? const Color(0xFFA8D8FF) : const Color(0xFF1F5FBF);
@@ -294,7 +294,7 @@ CyberdeckThemeData neonLineStyle(CyberdeckColors colors) => CyberdeckThemeData(
   ),
 );
 
-/// Neon line's magenta and violet inks, on a violet black by night.
+/// Neon line's magenta and violet inks, on a violet black in dark mode.
 CyberdeckColors neonLinePalette(Brightness brightness) {
   final night = brightness == Brightness.dark;
   final inks = CyberdeckColors.from(
