@@ -112,10 +112,6 @@ class ComicSheet extends StatelessWidget {
       look,
       RawCorner.large,
     )).copyWith(side: rim);
-    final body = SingleChildScrollView(
-      padding: const EdgeInsets.all(ComicSpace.gap),
-      child: child,
-    );
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(ComicSpace.close),
@@ -130,76 +126,73 @@ class ComicSheet extends StatelessWidget {
                   EdgeInsets.all(rim.width + 6),
             ),
             child: LayoutBuilder(
-              builder: (context, box) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null || onClose != null || showClose)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        8,
-                        8,
-                        8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: title == null
-                                ? const SizedBox.shrink()
-                                : Semantics(
-                                    header: true,
-                                    namesRoute: true,
-                                    child: comicText(
-                                      title!,
-                                      comicDisplayFor(
-                                        (comicTextOf(title) ?? ''),
-                                        t.type.panel,
-                                        locale: Localizations.maybeLocaleOf(
-                                          context,
+              builder: (context, box) => RawScrollingBody(
+                minChildHeight: comicFieldRoom(context),
+                expand: box.hasTightHeight,
+                top: title != null || onClose != null || showClose
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          16,
+                          8,
+                          8,
+                          8,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: title == null
+                                  ? const SizedBox.shrink()
+                                  : Semantics(
+                                      header: true,
+                                      namesRoute: true,
+                                      child: comicText(
+                                        title!,
+                                        comicDisplayFor(
+                                          (comicTextOf(title) ?? ''),
+                                          t.type.panel,
+                                          locale: Localizations.maybeLocaleOf(
+                                            context,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                          ),
-                          if (onClose != null || showClose)
-                            ComicIconButton(
-                              const ComicGlyph(RawGlyph.close),
-                              semanticLabel:
-                                  closeLabel ??
-                                  RawWidgetsLocalizations.of(context)
-                                      .closeButtonLabel,
-                              onPressed:
-                                  onClose ??
-                                  () => Navigator.of(context).maybePop(),
                             ),
-                        ],
-                      ),
-                    ),
-                  if (box.hasBoundedHeight)
-                    Flexible(
-                      fit: box.hasTightHeight ? FlexFit.tight : FlexFit.loose,
-                      child: body,
-                    )
-                  else
-                    body,
-                  if (actions.isNotEmpty)
-                    ComicRuled(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          ComicSpace.gap,
-                          ComicSpace.near,
-                          ComicSpace.gap,
-                          ComicSpace.gap,
+                            if (onClose != null || showClose)
+                              ComicIconButton(
+                                const ComicGlyph(RawGlyph.close),
+                                semanticLabel:
+                                    closeLabel ??
+                                    RawWidgetsLocalizations.of(context)
+                                        .closeButtonLabel,
+                                onPressed:
+                                    onClose ??
+                                    () => Navigator.of(context).maybePop(),
+                              ),
+                          ],
                         ),
-                        child: ComicColumn(
-                          gap: 8,
-                          skipEmpty: true,
-                          children: actions,
+                      )
+                    : null,
+                bottom: actions.isEmpty
+                    ? null
+                    : ComicRuled(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            ComicSpace.gap,
+                            ComicSpace.near,
+                            ComicSpace.gap,
+                            ComicSpace.gap,
+                          ),
+                          child: ComicColumn(
+                            gap: 8,
+                            skipEmpty: true,
+                            children: actions,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(ComicSpace.gap),
+                  child: child,
+                ),
               ),
             ),
           ),
