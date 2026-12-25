@@ -629,36 +629,35 @@ class _SidePanel extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsets.only(top: padding.top, bottom: padding.bottom),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                margin,
-                CivicSpacing.s16,
-                margin,
-                0,
-              ),
-              child: _Head(title: title, close: close, so: so),
+        child: RawScrollingBody(
+          minChildHeight: civicFieldRoom(context),
+          expand: true,
+          top: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              margin,
+              CivicSpacing.s16,
+              margin,
+              0,
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding:
-                    so.padding(Directionality.of(context)) ??
-                    const EdgeInsets.fromLTRB(
-                      margin,
-                      CivicSpacing.s16,
-                      margin,
-                      CivicSpacing.s24,
-                    ),
-                child: DefaultTextStyle(
-                  style: context.civicText.body.copyWith(color: t.textPrimary),
-                  child: child,
+            child: _Head(title: title, close: close, so: so),
+          ),
+          bottom: actions.isEmpty
+              ? null
+              : _Foot(actions: actions, margin: margin),
+          child: Padding(
+            padding:
+                so.padding(Directionality.of(context)) ??
+                const EdgeInsets.fromLTRB(
+                  margin,
+                  CivicSpacing.s16,
+                  margin,
+                  CivicSpacing.s24,
                 ),
-              ),
+            child: DefaultTextStyle(
+              style: context.civicText.body.copyWith(color: t.textPrimary),
+              child: child,
             ),
-            if (actions.isNotEmpty) _Foot(actions: actions, margin: margin),
-          ],
+          ),
         ),
       ),
     );
