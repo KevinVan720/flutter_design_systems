@@ -94,6 +94,7 @@ Every value Keycap draws is open.
   keyboard's letters are) or `.bottomStart` (as its modifiers are).
 - **Finish.** `finish:` sets the plastic on every cap's top: `KeycapFinish.smooth` (the default), `.pbt` (a fine matte
   grain), `.abs` (a gloss across the top) or any `KeycapFinish(sheen:, grain:)`.
+- **Wells.** `wellDepth:` sets how deep the fields, the cards and the slots are cut into the case, 2 px by default.
 - **Backlight.** `backlight:` lights `KeycapBacklight.accent` (the accent key's foot in dark mode, the default), `.off`,
   `.under` (every key's foot) or `.legends` (through every legend), in the colourway's light or any `color`, at any
   `strength`.
@@ -144,7 +145,7 @@ Every value Keycap draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the
 5.0.0 changelog shows.
 

@@ -10,6 +10,7 @@ import '../../localizations.dart';
 import '../../parts/cap.dart';
 import '../../parts/face.dart';
 import '../../parts/panel.dart';
+import '../../parts/solid.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../move/move.dart';
@@ -151,7 +152,7 @@ class FrostedDataTable<R> extends StatelessWidget {
           radius: BorderRadius.circular(
             t.corner(RawCorner.large, FrostedCorners.r18),
           ),
-          color: t.glass.fill,
+          color: frostedWash(context, t.glass.fill),
           ring: t.glass.edge,
           clipChild: true,
           child: viewport(
@@ -516,13 +517,17 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
                   const SizedBox(width: FrostedSpacing.s6),
                 ],
                 Expanded(
-                  child: Text(
-                    labelOf(item.row.node),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: item.selected
-                        ? t.textTheme.link.semibold.c(t.colorScheme.textPrimary)
-                        : t.textTheme.link.c(t.colorScheme.textPrimary),
+                  child: RawWholeLetters(
+                    child: Text(
+                      labelOf(item.row.node),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: item.selected
+                          ? t.textTheme.link.semibold.c(
+                              t.colorScheme.textPrimary,
+                            )
+                          : t.textTheme.link.c(t.colorScheme.textPrimary),
+                    ),
                   ),
                 ),
               ],
