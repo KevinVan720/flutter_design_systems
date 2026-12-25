@@ -286,7 +286,7 @@ void main() {
       CyberdeckEffects.plain.debugFillProperties(builder);
       expect(builder.properties.length, 8);
 
-      final tFull = CyberdeckThemeData.night();
+      final tFull = CyberdeckThemeData.dark();
       final tQuiet = tFull.copyWith(effects: CyberdeckEffects.quiet);
       expect(tFull.effects, CyberdeckEffects.full);
       expect(tQuiet.effects, CyberdeckEffects.quiet);
@@ -311,7 +311,7 @@ void main() {
             home: Directionality(
               textDirection: dir,
               child: CyberdeckTheme(
-                data: CyberdeckThemeData.night(),
+                data: CyberdeckThemeData.dark(),
                 child: const Center(
                   child: SizedBox(
                     width: 400,

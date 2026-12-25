@@ -450,7 +450,7 @@ class _HeatPainter extends CustomPainter {
       }
     }
     // The picked cell's inner frame in the words' colour on the focus
-    // block, so it stands apart from the fullest steps by day too.
+    // block, so it stands apart from the fullest steps in light mode too.
     if (d.active case final a? when d.valueAt(a) != null) {
       final inner = d.cellRect(a).deflate(gap / 2 + 3);
       if (!inner.isEmpty) {

@@ -2,16 +2,16 @@
 
 Cyberdeck is a design system for Flutter cut like a cyberdeck: every part a flat box with its corners cut off at 45°,
 sized to the part, condensed capitals for words, a chosen thing inverted to a block of the fill colour and the
-keyboard's focus as small pips at the cut corners, across navigation, forms, lists, overlays and charts, night first,
-each night with its day.
+keyboard's focus as small pips at the cut corners, across navigation, forms, lists, overlays and charts, dark first,
+each dark theme with its light one.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop by day: a side column of places, the book list beside the open book's form, boxes cut at 45°, a yellow Save on a pale background.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone by day: the book list with cut-corner status tags on a pale background, above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop in light mode: places at the side, the book list beside the book's form, boxes cut at 45°, a yellow Save on a pale background.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone in light mode: the book list with cut-corner status tags on a pale background, above a navigation bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop by night: the same list and form on near-black, their edges lit in yellow and cyan.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone by night: the book list and the navigation bar on near-black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop in dark mode: the same list and form on near-black, their edges lit in yellow and cyan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone in dark mode: the book list and the navigation bar on near-black.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [Try it in
@@ -39,8 +39,8 @@ void main() => runApp(
 );
 ```
 
-`CyberdeckApp` is the whole app: Cyberdeck's theme by night and by day, its page change, its words and each language's
-reading direction, with no other import.
+`CyberdeckApp` is the whole app: Cyberdeck's theme in dark and light mode, its page change, its words and each
+language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures, in one file: three destinations, a book list
 that opens each book beside it on a wide window and on its own page on a phone, a form that checks its answers and
@@ -60,8 +60,8 @@ takes a date, a dialog answered, and settings with Cyberdeck's palette and Shelf
 ## Colour
 
 Cyberdeck ships one palette, its own, acid: an acid-yellow `fill` for the main action and whatever is chosen, a cyan
-`line` for outlines and focus, a magenta `mark` for charts and counts, on near-black by night and on pale paper by
-day.
+`line` for outlines and focus, a magenta `mark` for charts and counts, on near-black in dark mode and on pale paper in
+light mode.
 
 - **Your own palette.** Give `CyberdeckApp(palette:)` a `RawNamedPalette` of your own, such as `const
   RawNamedPalette(id: 'neon', label: 'Neon', swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
@@ -74,7 +74,7 @@ day.
 
 Every value Cyberdeck draws is open.
 
-- **Night and day.** `CyberdeckApp(brightness:)` left null follows the device; `Brightness.dark` or `Brightness.light`
+- **Dark and light mode.** `CyberdeckApp(brightness:)` left null follows the device; `Brightness.dark` or `Brightness.light`
   pins it.
 - **Your own colours.** `CyberdeckThemeData.from(brightness:, fill:, line:)` builds a theme on a brand's colours, used
   as given; `colors.copyWith(...)` sets any other, the background and the surfaces included.
@@ -127,7 +127,7 @@ Every value Cyberdeck draws is open.
   ui_core's words, dates and digits and Flutter's widget words in 30 languages, each read in its own direction.
 - **Reading the theme.** Under the app or the host, `context.cyberdeckTheme` (or `CyberdeckTheme.of(context)`) is the
   theme in force: `colors` holds the colours (`fill`, `line`, `mark`, `text` and the rest) and `colors.brightness` says
-  night or day; `textTheme` holds the type (`title`, `heading`, `body`, `mono`, `caption` and the rest) for an app's
+  dark or light; `textTheme` holds the type (`title`, `heading`, `body`, `mono`, `caption` and the rest) for an app's
   own widgets, and `effects` the HUD layers.
 
 ## Platforms and requirements

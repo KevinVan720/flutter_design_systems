@@ -378,7 +378,7 @@ class CyberdeckSpinner extends StatefulWidget {
   /// Outer square side in logical pixels.
   final double size;
 
-  /// Segment text colour; defaults to [CyberdeckColors.fill] in night or
+  /// Segment text colour; defaults to [CyberdeckColors.fill] in dark or
   /// [CyberdeckColors.fillEdge] in light mode.
   final Color? color;
 

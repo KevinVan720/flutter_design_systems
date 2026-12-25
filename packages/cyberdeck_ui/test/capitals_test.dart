@@ -28,7 +28,7 @@ Future<void> _show(WidgetTester tester, Locale locale, Widget child) async {
         pageBuilder: (context, _, _) => builder(context),
       ),
       home: CyberdeckTheme(
-        data: CyberdeckThemeData.night(),
+        data: CyberdeckThemeData.dark(),
         child: SingleChildScrollView(child: child),
       ),
     ),

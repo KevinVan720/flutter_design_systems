@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 WidgetStateProperty<T> _all<T>(T v) => WidgetStatePropertyAll<T>(v);
 
-final _night = CyberdeckThemeData.night();
+final _night = CyberdeckThemeData.dark();
 
 const _round = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(12)),

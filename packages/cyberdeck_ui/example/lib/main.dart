@@ -1,9 +1,9 @@
 // Shelf: a reading list in Cyberdeck, one file to copy as the start of an
-// app. CyberdeckApp is the whole app, with no Material (night, day or the
+// app. CyberdeckApp is the whole app, with no Material (dark, light or the
 // platform's, in Cyberdeck's palette or one of the app's own); CyberdeckScaffold.branches holds
 // three places; the list pushes a book's page, which asks before it deletes
 // it and offers an undo; the form says what is missing; settings choose
-// night or day and the palette. Run the gallery of every part with
+// dark or light and the palette. Run the gallery of every part with
 // `flutter run -t lib/gallery.dart`.
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -13,7 +13,7 @@ void main() => runApp(const ShelfApp());
 
 /// A palette of the app's own, beside Cyberdeck's: its first swatch the
 /// fill ink (the primary action, a selection), its second the line ink
-/// (outlines, the focus), its third the mark ink, by day and by night.
+/// (outlines, the focus), its third the mark ink, in light and dark mode.
 const RawNamedPalette neon = RawNamedPalette(
   id: 'neon',
   label: 'Neon',
@@ -83,7 +83,7 @@ class Book {
   final String notes;
 }
 
-/// The app: night or day, the palette and the shelf, above three places.
+/// The app: dark or light, the palette and the shelf, above three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
   const ShelfApp({super.key});
@@ -93,7 +93,7 @@ class ShelfApp extends StatefulWidget {
 }
 
 class _ShelfAppState extends State<ShelfApp> {
-  // Null follows the device, by night or by day.
+  // Null follows the device, in dark or light mode.
   Brightness? brightness;
   RawNamedPalette palette = CyberdeckThemeData.defaultPalette;
   int place = 0;

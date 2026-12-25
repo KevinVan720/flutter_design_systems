@@ -600,10 +600,8 @@ void main() {
           await tester.pumpWidget(
             MaterialApp(
               home: CyberdeckHost(
-                theme: CyberdeckThemeData.day(density: RawDensity.compact),
-                darkTheme: CyberdeckThemeData.night(
-                  density: RawDensity.compact,
-                ),
+                theme: CyberdeckThemeData.light(density: RawDensity.compact),
+                darkTheme: CyberdeckThemeData.dark(density: RawDensity.compact),
                 child: Center(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

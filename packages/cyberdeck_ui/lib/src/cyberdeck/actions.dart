@@ -447,7 +447,7 @@ class CyberdeckSplitButton extends StatelessWidget {
             ? c.onFill
             : c.text;
         // The menu half under the pointer takes the line's ink, as a field's:
-        // seen at night too.
+        // seen in dark mode too.
         final edge = off
             ? c.rule
             : (isMain || open || pressed)

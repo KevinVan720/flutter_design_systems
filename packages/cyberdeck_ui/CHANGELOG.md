@@ -1,3 +1,11 @@
+## next
+
+### Deprecated
+
+- `CyberdeckThemeData.night` and `.day`, and `CyberdeckColors.night` and `.day`, are `.dark` and `.light`, as in the
+  other looks. The old names still work.
+- `dart fix --apply` renames them.
+
 ## 5.5.0
 
 ### Added

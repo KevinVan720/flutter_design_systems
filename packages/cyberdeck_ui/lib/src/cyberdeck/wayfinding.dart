@@ -268,7 +268,7 @@ class CyberdeckPagination extends StatelessWidget {
                             stated: cyberdeckTouchedFill(c, states, rest),
                           ),
                     // Under the pointer or held, the cut box takes the
-                    // line's ink, as a field's: seen at night too, where a
+                    // line's ink, as a field's: seen in dark mode too, where a
                     // grey wash barely lifts the chip.
                     edge: cyberdeckStateEdge(
                       layered,

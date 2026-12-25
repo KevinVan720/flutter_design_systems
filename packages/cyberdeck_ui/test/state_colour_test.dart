@@ -28,7 +28,7 @@ class _Row {
 }
 
 Widget _host(bool night, RawStyle? s, Widget child) {
-  final base = night ? CyberdeckThemeData.night() : CyberdeckThemeData.day();
+  final base = night ? CyberdeckThemeData.dark() : CyberdeckThemeData.light();
   final theme = s == null
       ? base
       : base.copyWith(
