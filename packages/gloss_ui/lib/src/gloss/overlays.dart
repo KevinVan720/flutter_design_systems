@@ -1124,73 +1124,71 @@ class _SidePanel extends StatelessWidget {
         ground: GlossGround.glaze,
         child: Padding(
           padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              SizedBox(
-                height: 64,
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsetsDirectional.only(
-                          start: GlossSpacing.large,
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Semantics(
-                            header: true,
-                            child: glossContent(
-                              title ?? const Text(''),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.title,
-                            ),
+          child: RawScrollingBody(
+            minChildHeight: glossFieldRoom(context),
+            expand: true,
+            top: SizedBox(
+              height: 64,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        start: GlossSpacing.large,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Semantics(
+                          header: true,
+                          child: glossContent(
+                            title ?? const Text(''),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.title,
                           ),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        end: GlossSpacing.regular,
-                      ),
-                      child: GlossIconButton(
-                        onPressed: info.close,
-                        tooltip: words.closeButtonLabel,
-                        icon: const GlossRoleIcon(LucideIcons.x, size: 18),
-                        style: const GlossStyle(
-                          fixedSize: WidgetStatePropertyAll(Size(32, 32)),
-                        ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      end: GlossSpacing.regular,
+                    ),
+                    child: GlossIconButton(
+                      onPressed: info.close,
+                      tooltip: words.closeButtonLabel,
+                      icon: const GlossRoleIcon(LucideIcons.x, size: 18),
+                      style: const GlossStyle(
+                        fixedSize: WidgetStatePropertyAll(Size(32, 32)),
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    GlossSpacing.large,
-                    GlossSpacing.tight,
-                    GlossSpacing.large,
-                    GlossSpacing.large,
+            ),
+            bottom: footer == null
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      GlossSpacing.large,
+                      GlossSpacing.small,
+                      GlossSpacing.large,
+                      GlossSpacing.large,
+                    ),
+                    child: Builder(builder: footer!),
                   ),
-                  child: DefaultTextStyle.merge(
-                    style: theme.textTheme.body,
-                    child: Builder(builder: builder),
-                  ),
-                ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                GlossSpacing.large,
+                GlossSpacing.tight,
+                GlossSpacing.large,
+                GlossSpacing.large,
               ),
-              if (footer != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    GlossSpacing.large,
-                    GlossSpacing.small,
-                    GlossSpacing.large,
-                    GlossSpacing.large,
-                  ),
-                  child: Builder(builder: footer!),
-                ),
-            ],
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body,
+                child: Builder(builder: builder),
+              ),
+            ),
           ),
         ),
       ),
