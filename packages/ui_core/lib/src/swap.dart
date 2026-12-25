@@ -118,7 +118,7 @@ class RawSwap<T> extends StatefulWidget {
     required this.transitionBuilder,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
     this.sizeMotion,
-    this.alignment = AlignmentDirectional.centerStart,
+    this.alignment,
     this.sizeStep = Size.zero,
     this.clipBehavior = Clip.hardEdge,
   });
@@ -140,8 +140,12 @@ class RawSwap<T> extends StatefulWidget {
   /// ([RawMotionPolicy.springOf]); null: as [motion].
   final RawMotion? sizeMotion;
 
-  /// Where the pieces stand in the box while it moves.
-  final AlignmentGeometry alignment;
+  /// Where the pieces stand in the box while it moves; null: where the old
+  /// one stood. A box that grows from its middle, such as a word in a button
+  /// with room to spare, then holds them in its middle, one at the end of a
+  /// row at its end, any other at its start; up and down in the middle, and at
+  /// the top where the box moves in steps ([sizeStep]).
+  final AlignmentGeometry? alignment;
 
   /// The steps the box moves in, for a design system on a grid of cells: a
   /// moving width and height are rounded up to whole steps. A side of 0
@@ -174,7 +178,13 @@ class RawSwap<T> extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment))
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<Size>(
           'sizeStep',
@@ -398,7 +408,7 @@ class _SwapBox extends MultiChildRenderObjectWidget {
 
   /// The spring the size runs on; null: the size is taken at once.
   final SpringDescription? spring;
-  final AlignmentGeometry alignment;
+  final AlignmentGeometry? alignment;
   final TextDirection? textDirection;
   final Size step;
   final Clip clipBehavior;
@@ -455,11 +465,12 @@ class _RenderSwap extends RenderBox
   set change(int value) {
     if (value == _change) return;
     _change = value;
+    if (childCount < 2 && !_moving) _lookRound();
     markNeedsLayout();
   }
 
-  AlignmentGeometry _alignment;
-  set alignment(AlignmentGeometry value) {
+  AlignmentGeometry? _alignment;
+  set alignment(AlignmentGeometry? value) {
     if (value == _alignment) return;
     _alignment = value;
     markNeedsLayout();
@@ -496,6 +507,77 @@ class _RenderSwap extends RenderBox
 
   bool get _moving => width.isAnimating || height.isAnimating;
 
+  // The boxes round this one as a change found them at rest, each with its
+  // width and with this box's left edge in it, and the width this one had.
+  final List<(RenderBox, double, double)> _around = [];
+  double _widthThen = 0;
+
+  // How much of what the box grows by goes to its left, 0 to 1; null while
+  // that isn't known.
+  double? _toLeft;
+
+  // Where a piece stands with no [alignment] given and nothing known.
+  Alignment get _resting =>
+      (_alignment ??
+              (_step.height > 0
+                  ? AlignmentDirectional.topStart
+                  : AlignmentDirectional.centerStart))
+          .resolve(_textDirection);
+
+  void _lookRound() {
+    _around.clear();
+    if (_alignment != null || !hasSize) return;
+    _widthThen = size.width;
+    var left = 0.0;
+    RenderBox box = this;
+    while (true) {
+      final parent = box.parent;
+      if (parent is! RenderBox || !parent.hasSize) break;
+      if (box.parentData case final BoxParentData slot) left += slot.offset.dx;
+      _around.add((parent, parent.size.width, left));
+      box = parent;
+    }
+  }
+
+  // With no [alignment] given, the pieces stand where the old one stood. How
+  // the box moves shows only once all round it is laid out: from where it is
+  // now in the nearest box that kept its width. Scrolling and a pressed
+  // button's scale are no part of that.
+  void _keepInPlace() {
+    final grown = size.width - _widthThen;
+    if (grown.abs() > 0.01) {
+      var left = 0.0;
+      RenderBox box = this;
+      for (final (parent, width, before) in _around) {
+        if (box.parent != parent) break;
+        if (box.parentData case final BoxParentData slot) {
+          left += slot.offset.dx;
+        }
+        if ((parent.size.width - width).abs() < 0.01) {
+          _toLeft = clampDouble((before - left) / grown, 0, 1);
+          break;
+        }
+        box = parent;
+      }
+    }
+    final toLeft = _toLeft;
+    if (toLeft == null) return;
+    // The old piece stands still; on a grid of cells the others stand whole
+    // steps from it.
+    final old = grown * toLeft;
+    final step = childCount > 1 ? _step.width : 0.0;
+    for (
+      RenderBox? child = firstChild;
+      child != null;
+      child = childAfter(child)
+    ) {
+      final slot = child.parentData! as _SwapSlot;
+      var x = (size.width - child.size.width) * toLeft;
+      if (step > 0) x = old + ((x - old) / step).roundToDouble() * step;
+      slot.offset = Offset(x, slot.offset.dy);
+    }
+  }
+
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! _SwapSlot) child.parentData = _SwapSlot();
@@ -512,6 +594,7 @@ class _RenderSwap extends RenderBox
   void detach() {
     width.removeListener(_ticked);
     height.removeListener(_ticked);
+    _around.clear();
     super.detach();
   }
 
@@ -568,8 +651,7 @@ class _RenderSwap extends RenderBox
     if (at == null) return null;
     final box = getDryLayout(constraints);
     final own = child.getDryLayout(constraints);
-    return at +
-        _alignment.resolve(_textDirection).alongOffset(box - own as Offset).dy;
+    return at + _resting.alongOffset(box - own as Offset).dy;
   }
 
   @override
@@ -670,7 +752,7 @@ class _RenderSwap extends RenderBox
     _setOut(current.size);
     _laying = false;
     size = constraints.constrain(_moving ? _now : current.size);
-    final alignment = _alignment.resolve(_textDirection);
+    final alignment = _resting;
     _cutWidth = _cutHeight = false;
     for (
       RenderBox? child = firstChild;
@@ -696,6 +778,7 @@ class _RenderSwap extends RenderBox
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    if (_around.isNotEmpty) _keepInPlace();
     if ((_cutWidth || _cutHeight) && _clipBehavior != Clip.none) {
       // Only along the side a piece is too long for: one that glides, or
       // throws a shadow, over the other side is whole there.

@@ -225,6 +225,42 @@ class _Tests {
       await tester.pump();
       expect(tester.hasRunningAnimations, isFalse);
     });
+
+    // A button with room to spare, and one that hugs its word.
+    final places = <String, Widget Function(Widget)>{
+      'with room to spare': (swap) =>
+          SizedBox(width: 300, child: Center(child: swap)),
+      'that hugs it': (swap) => SizedBox(
+        width: 300,
+        child: Align(alignment: AlignmentDirectional.centerStart, child: swap),
+      ),
+    };
+    for (final MapEntry(key: place, value: around) in places.entries) {
+      for (final locale in [_en, _ar]) {
+        testWidgets('swap: the old word keeps its place in a button $place, '
+            '${locale.languageCode}', (tester) async {
+          Widget at(String word) => page(
+            locale: locale,
+            around(build(word, (context, word) => Text(word, style: _style))),
+          );
+          // The old piece's place, whatever its look does to it on its way.
+          final old = find.ancestor(
+            of: find.text('Send'),
+            matching: find.byType(ExcludeFocus),
+          );
+          double left() => tester.getTopLeft(old.first).dx;
+          await tester.pumpWidget(at('Send'));
+          await tester.pumpAndSettle();
+          final before = left();
+          await tester.pumpWidget(at('Sending it now'));
+          while (find.text('Send').evaluate().isNotEmpty) {
+            expect(left(), closeTo(before, 1));
+            await tester.pump(const Duration(milliseconds: 16));
+          }
+          await tester.pumpAndSettle();
+        });
+      }
+    }
   }
 
   void rows(
