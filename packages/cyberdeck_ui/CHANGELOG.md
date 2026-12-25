@@ -10,6 +10,8 @@
   they ran past the edge. A popover's content scrolls where the room over the keyboard is short. It ran past the edge.
   On a phone on its side the command palette's last row is in reach over the on-screen keyboard. Asks for ui_core
   ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.4.0
 

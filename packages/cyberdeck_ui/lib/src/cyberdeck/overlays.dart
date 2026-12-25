@@ -1020,47 +1020,59 @@ class CyberdeckSideSheet extends StatelessWidget {
                 CyberdeckSpacing.large,
                 CyberdeckSpacing.regular + media.padding.bottom,
               ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null || onClose != null)
-                Row(
-                  children: [
-                    Expanded(
-                      child: switch (title) {
-                        null => const SizedBox.shrink(),
-                        final words => Semantics(
-                          header: true,
-                          child: cyberdeckText(
-                            context,
-                            words,
-                            caps: true,
-                            inherit: false,
-                            style: _overlayTitle(context, theme, layered),
+          child: RawScrollingBody(
+            minChildHeight: cyberdeckFieldRoom(context),
+            childMayScroll: true,
+            expand: true,
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title != null || onClose != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: switch (title) {
+                          null => const SizedBox.shrink(),
+                          final words => Semantics(
+                            header: true,
+                            child: cyberdeckText(
+                              context,
+                              words,
+                              caps: true,
+                              inherit: false,
+                              style: _overlayTitle(context, theme, layered),
+                            ),
                           ),
-                        ),
-                      },
-                    ),
-                    if (onClose != null)
-                      CyberdeckIconButton(
-                        icon: cyberdeckGlyph(context, RawGlyph.close),
-                        semanticLabel: words.closeButtonLabel,
-                        onPressed: onClose,
+                        },
                       ),
-                  ],
-                ),
-              const SizedBox(height: CyberdeckSpacing.small),
-              Expanded(child: child),
-              if (footer.isNotEmpty) ...[
-                const SizedBox(height: CyberdeckSpacing.regular),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: CyberdeckSpacing.small,
-                  runSpacing: CyberdeckSpacing.small,
-                  children: footer,
-                ),
+                      if (onClose != null)
+                        CyberdeckIconButton(
+                          icon: cyberdeckGlyph(context, RawGlyph.close),
+                          semanticLabel: words.closeButtonLabel,
+                          onPressed: onClose,
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: CyberdeckSpacing.small),
               ],
-            ],
+            ),
+            bottom: footer.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: CyberdeckSpacing.regular),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: CyberdeckSpacing.small,
+                        runSpacing: CyberdeckSpacing.small,
+                        children: footer,
+                      ),
+                    ],
+                  ),
+            child: child,
           ),
         ),
       ),
