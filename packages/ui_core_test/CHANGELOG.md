@@ -1,3 +1,14 @@
+## next
+
+### Added
+
+- `DesignFontFamilyCheck`: whether an app's own font families reach the text of a screen as the app names them. A
+  `TextStyle` made with `package:` keeps that package when another style is laid over it, and puts it before the new
+  style's family and fallbacks, so under a design system whose text styles are made so an app's `Inter` becomes
+  `packages/my_design/Inter` and the text is drawn in another font: `the text "Oat loaf" is set in
+  packages/my_design/Inter, not in Inter`. `families` names the ones the screen's own styles give; one that no text is
+  set in is a problem too.
+
 ## 2.4.0
 
 ### Added

@@ -50,6 +50,7 @@ part 'checks/face_inset_check.dart';
 part 'checks/field_nodes_check.dart';
 part 'checks/field_semantics_check.dart';
 part 'checks/field_words_check.dart';
+part 'checks/font_family_check.dart';
 part 'checks/font_manifest.dart';
 part 'checks/list_side_check.dart';
 part 'checks/node_check.dart';
