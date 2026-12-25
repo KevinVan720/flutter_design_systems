@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:backlit_ui/backlit_ui.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 class PlayMessage extends StatefulWidget {
   const PlayMessage({super.key});
@@ -57,8 +56,9 @@ class _PlayMessageState extends State<PlayMessage> {
                 icon: BacklitSwap(
                   value: player != null,
                   alignment: Alignment.center,
-                  builder: (context, playing) =>
-                      Icon(playing ? LucideIcons.pause : LucideIcons.play),
+                  builder: (context, playing) => BacklitIcon(
+                    playing ? BacklitIcons.pause : BacklitIcons.play,
+                  ),
                 ),
                 semanticLabel: player != null ? 'Pause' : 'Play',
                 onPressed: playOrPause,

@@ -11,5 +11,5 @@
     "cellHeight": "How high a row is; the columns share the width.",
     "highlighted": "The cell that stands out while none is picked, such as this hour."
   },
-  "keyboardNote": "The higher the value, the brighter the cell. The picked cell has a line round it, and a missing value is an empty outline."
+  "keyboardNote": "The higher the value, the more light the cell has. The picked cell has a line round it, and a missing value is an empty outline."
 }

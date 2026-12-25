@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:backlit_ui/backlit_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawWorkState;
 
 class WatchUpload extends StatefulWidget {
   const WatchUpload({super.key});
@@ -11,13 +10,13 @@ class WatchUpload extends StatefulWidget {
 
 class _WatchUploadState extends State<WatchUpload> {
   Timer? upload;
-  RawWorkState chapter = RawWorkState.failed;
+  BacklitWorkState chapter = BacklitWorkState.failed;
 
   void tryAgain() {
-    setState(() => chapter = RawWorkState.working);
+    setState(() => chapter = BacklitWorkState.working);
     upload = Timer(
       const Duration(seconds: 2),
-      () => setState(() => chapter = RawWorkState.done),
+      () => setState(() => chapter = BacklitWorkState.done),
     );
   }
 
@@ -37,7 +36,7 @@ class _WatchUploadState extends State<WatchUpload> {
         spacing: 12,
         children: [
           const BacklitListTile(
-            leading: BacklitWorkMark(state: RawWorkState.done),
+            leading: BacklitWorkMark(state: BacklitWorkState.done),
             title: Text('cover.jpg'),
           ),
           BacklitListTile(
@@ -45,14 +44,14 @@ class _WatchUploadState extends State<WatchUpload> {
             title: const Text('chapter.pdf'),
           ),
           const BacklitListTile(
-            leading: BacklitWorkMark(state: RawWorkState.waiting),
+            leading: BacklitWorkMark(state: BacklitWorkState.waiting),
             title: Text('index.pdf'),
           ),
           // Lines up with the rows.
           Padding(
             padding: const EdgeInsetsDirectional.only(start: 14),
             child: BacklitButton(
-              onPressed: chapter == RawWorkState.failed ? tryAgain : null,
+              onPressed: chapter == BacklitWorkState.failed ? tryAgain : null,
               child: const Text('Try again'),
             ),
           ),

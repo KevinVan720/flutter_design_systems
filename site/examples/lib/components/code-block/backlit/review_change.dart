@@ -1,5 +1,4 @@
 import 'package:backlit_ui/backlit_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
 class ReviewChange extends StatelessWidget {
   const ReviewChange({super.key});
@@ -10,10 +9,16 @@ class ReviewChange extends StatelessWidget {
     child: SingleChildScrollView(
       child: BacklitCodeBlock.lines(
         const [
-          RawCodeLine('void main() {', number: 1),
-          RawCodeLine("  print('Hello');", change: RawLineChange.removed),
-          RawCodeLine("  print('Good morning');", change: RawLineChange.added),
-          RawCodeLine('}'),
+          BacklitCodeLine('void main() {', number: 1),
+          BacklitCodeLine(
+            "  print('Hello');",
+            change: BacklitLineChange.removed,
+          ),
+          BacklitCodeLine(
+            "  print('Good morning');",
+            change: BacklitLineChange.added,
+          ),
+          BacklitCodeLine('}'),
         ],
         label: 'main.dart',
         lineNumbers: true,
