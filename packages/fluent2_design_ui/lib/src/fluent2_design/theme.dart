@@ -1329,8 +1329,8 @@ final class Fluent2ThemeData with Diagnosticable {
       foreground: colors.neutralForeground3,
       solid: colors.neutralBackground5,
       onSolid: colors.neutralForeground1,
-      // Fluent's `neutralBackground3`; on a tinted ground by day its step
-      // from white laid over the ground (4% ink), so a neutral message bar
+      // Fluent's `neutralBackground3`; on a tinted ground in light mode its
+      // step from white laid over the ground (4% ink), so a neutral message bar
       // stays a filled bar there rather than an empty frame.
       tint:
           tintedBackground &&
