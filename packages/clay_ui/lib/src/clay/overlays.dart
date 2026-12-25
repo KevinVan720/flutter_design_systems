@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'shared/corners.dart';
+import 'shared/field_room.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'shared/glyph_slot.dart';
@@ -114,6 +115,7 @@ class ClayDialog extends StatelessWidget {
         const BoxConstraints.tightFor(width: maxWidth),
       ),
       actionSpacing: ClaySpacing.medium,
+      minContentHeight: clayFieldRoom(context),
       stackedActionSpacing: ClaySpacing.medium,
       titleBuilder: (context, _) {
         final words = claySlot(
@@ -413,91 +415,93 @@ class _Sheet extends StatelessWidget {
         : ClaySpacing.pageMargin(size.width);
     final words = RawWidgetsLocalizations.of(context);
     final radius = theme.shapeScheme.corners.extraLarge;
-    final panel = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        // The grip: a short groove pressed into the slab's top.
-        Padding(
-          padding: const EdgeInsets.only(
-            top: ClaySpacing.small + 2,
-            bottom: ClaySpacing.tight,
-          ),
-          child: Center(
-            child: SizedBox(
-              width: 44,
-              height: 6,
-              child: ClaySurface(
-                decoration: ClaySurfaceDecoration.well(c, radius: 3),
+    final panel = RawScrollingBody(
+      controller: scrollController,
+      minChildHeight: clayFieldRoom(context),
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The grip: a short groove pressed into the slab's top.
+          Padding(
+            padding: const EdgeInsets.only(
+              top: ClaySpacing.small + 2,
+              bottom: ClaySpacing.tight,
+            ),
+            child: Center(
+              child: SizedBox(
+                width: 44,
+                height: 6,
+                child: ClaySurface(
+                  decoration: ClaySurfaceDecoration.well(c, radius: 3),
+                ),
               ),
             ),
           ),
-        ),
-        SizedBox(
-          height: 56,
-          child: Row(
-            children: [
-              Expanded(
-                child: Padding(
-                  padding: EdgeInsetsDirectional.only(start: side),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        title ?? '',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.title.copyWith(color: c.text),
+          SizedBox(
+            height: 56,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.only(start: side),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.title.copyWith(color: c.text),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: framed ? ClaySpacing.regular : side,
-                ),
-                child: ClayIconButton(
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  tooltip: words.closeButtonLabel,
-                  icon: clayGlyph(context, RawGlyph.close, size: 18),
-                  style: const ClayStyle(
-                    minimumSize: WidgetStatePropertyAll(Size(36, 36)),
+                Padding(
+                  padding: EdgeInsetsDirectional.only(
+                    end: framed ? ClaySpacing.regular : side,
+                  ),
+                  child: ClayIconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    tooltip: words.closeButtonLabel,
+                    icon: clayGlyph(context, RawGlyph.close, size: 18),
+                    style: const ClayStyle(
+                      minimumSize: WidgetStatePropertyAll(Size(36, 36)),
+                    ),
                   ),
                 ),
+              ],
+            ),
+          ),
+        ],
+      ),
+      bottom: footer != null
+          ? Padding(
+              padding: EdgeInsets.fromLTRB(
+                side,
+                ClaySpacing.small,
+                side,
+                ClaySpacing.large + (framed ? 0 : pad.bottom),
               ),
-            ],
-          ),
+              child: Builder(builder: footer!),
+            )
+          : null,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          side,
+          ClaySpacing.small,
+          side,
+          footer != null
+              ? ClaySpacing.regular
+              : ClaySpacing.large + (framed ? 0 : pad.bottom),
         ),
-        Flexible(
-          child: SingleChildScrollView(
-            controller: scrollController,
-            padding: EdgeInsets.fromLTRB(
-              side,
-              ClaySpacing.small,
-              side,
-              footer != null
-                  ? ClaySpacing.regular
-                  : ClaySpacing.large + (framed ? 0 : pad.bottom),
-            ),
-            child: DefaultTextStyle.merge(
-              style: theme.textTheme.body.copyWith(color: c.text),
-              child: Builder(builder: builder),
-            ),
-          ),
+        child: DefaultTextStyle.merge(
+          style: theme.textTheme.body.copyWith(color: c.text),
+          child: Builder(builder: builder),
         ),
-        if (footer != null)
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              ClaySpacing.small,
-              side,
-              ClaySpacing.large + (framed ? 0 : pad.bottom),
-            ),
-            child: Builder(builder: footer!),
-          ),
-      ],
+      ),
     );
     final sheet = ClaySurface(
       decoration: ClaySurfaceDecoration.floating(
