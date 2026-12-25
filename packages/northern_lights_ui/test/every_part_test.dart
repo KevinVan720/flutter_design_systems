@@ -165,6 +165,8 @@ void main() {
       final opener = FocusManager.instance.primaryFocus!;
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await _wait(tester);
+      // Where it opens: a list of commands has no other stop than its field.
+      final first = FocusManager.instance.primaryFocus!;
       final inside = <FocusNode>{};
       var before = await _seen(tester);
       for (var i = 0; i < 8; i++) {
@@ -173,6 +175,7 @@ void main() {
         final focus = FocusManager.instance.primaryFocus!;
         expect(focus, isNot(opener), reason: '$name: Tab left it');
         if (focus is FocusScopeNode || !inside.add(focus)) break;
+        if (focus == first) break;
         final now = await _seen(tester);
         expect(
           _changed(before, now, focus.rect.inflate(16)),

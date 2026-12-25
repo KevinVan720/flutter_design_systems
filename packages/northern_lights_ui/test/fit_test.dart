@@ -108,6 +108,45 @@ void main() {
     );
   }
 
+  for (final MapEntry(key: name, value: build) in everyPart.entries) {
+    testWidgets('the $name is drawn whole, its words in their middle', (
+      tester,
+    ) async {
+      const faces = {AuroraSurface};
+      for (final (scale, direction) in const [
+        (1.0, TextDirection.ltr),
+        (1.5, TextDirection.rtl),
+      ]) {
+        await _show(
+          tester,
+          _page(build()),
+          window: const Size(402, 900),
+          scale: scale,
+          direction: direction,
+        );
+        final label = '$name, text $scale, ${direction.name}';
+        for (final check in [
+          // A ruler's numbers stand under its marks.
+          if (name != 'ruler') DesignLabelCheck(label: label, faces: faces),
+          DesignFaceInsetCheck(label: label, faces: faces),
+          DesignClipCheck(label: label, faces: faces),
+          DesignShadowClipCheck(label: label),
+          DesignTooltipNodeCheck(label: label),
+          if (const {
+            'slider',
+            'range slider',
+            'reorderable list',
+            'split view',
+          }.contains(name))
+            DesignDragCursorCheck(label: label),
+        ]) {
+          expect(await tester.runDesignCheck(check), hasNoDesignProblems);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   for (final MapEntry(key: name, value: open) in everyOpened.entries) {
     testWidgets('the $name stands whole on small windows', (tester) async {
       for (final (window, keyboard) in _windows) {
