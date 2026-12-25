@@ -17,6 +17,7 @@ class CivicTimelineEntry {
     required this.title,
     required this.date,
     this.child,
+    this.mark,
   });
 
   /// What happened: Application received, Permit approved.
@@ -27,6 +28,10 @@ class CivicTimelineEntry {
 
   /// What more there is to say or do.
   final Widget? child;
+
+  /// A mark of your own on the line in the dot's place, such as a
+  /// `CivicWorkMark`; null: the dot.
+  final Widget? mark;
 }
 
 /// A record's history, newest first: each event's title in bold, its date
@@ -75,6 +80,8 @@ class CivicTimeline extends StatelessWidget {
     final direction = Directionality.of(context);
     final so = RawStyleOf([style, t.timelineStyle], const {});
     final titles = text.label.merge(so.textStyle);
+    final markCentre = MediaQuery.textScalerOf(context)
+        .scale((titles.fontSize ?? 0) * (titles.height ?? 1) / 2);
     return civicSized(
       so,
       Semantics(
@@ -91,40 +98,45 @@ class CivicTimeline extends StatelessWidget {
                 child: CustomPaint(
                   painter: _Gutter(
                     last: i == entries.length - 1,
+                    hasMark: entry.mark != null,
+                    nextHasMark:
+                        i + 1 < entries.length && entries[i + 1].mark != null,
                     rule: so.sideColor ?? t.rule,
                     mark: so.backgroundColor ?? t.action,
                     direction: direction,
                     // The mark sits on the title's first line.
-                    markCentre: MediaQuery.textScalerOf(
-                      context,
-                    ).scale((titles.fontSize ?? 0) * (titles.height ?? 1) / 2),
+                    markCentre: markCentre,
                   ),
-                  child: Padding(
-                    // An app's padding is an entry's room past the gutter.
-                    padding: const EdgeInsetsDirectional.only(start: _gutter)
-                        .add(
-                          so.padding(direction) ??
-                              EdgeInsetsDirectional.only(
-                                bottom: i == entries.length - 1
-                                    ? 0
-                                    : CivicSpacing.s32,
-                              ),
-                        ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(entry.title, style: titles),
-                        const SizedBox(height: CivicSpacing.s4),
-                        Text(entry.date, style: text.caption),
-                        if (entry.child case final child?) ...[
-                          const SizedBox(height: CivicSpacing.s8),
-                          DefaultTextStyle.merge(
-                            style: text.body,
-                            child: child,
+                  child: _marked(
+                    entry.mark,
+                    markCentre,
+                    Padding(
+                      // An app's padding is an entry's room past the gutter.
+                      padding: const EdgeInsetsDirectional.only(start: _gutter)
+                          .add(
+                            so.padding(direction) ??
+                                EdgeInsetsDirectional.only(
+                                  bottom: i == entries.length - 1
+                                      ? 0
+                                      : CivicSpacing.s32,
+                                ),
                           ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(entry.title, style: titles),
+                          const SizedBox(height: CivicSpacing.s4),
+                          Text(entry.date, style: text.caption),
+                          if (entry.child case final child?) ...[
+                            const SizedBox(height: CivicSpacing.s8),
+                            DefaultTextStyle.merge(
+                              style: text.body,
+                              child: child,
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -134,6 +146,27 @@ class CivicTimeline extends StatelessWidget {
       ),
     );
   }
+
+  // An entry with the app's own mark in the dot's place, whatever its size.
+  static Widget _marked(Widget? mark, double centre, Widget entry) =>
+      mark == null
+      ? entry
+      : Stack(
+          children: [
+            entry,
+            PositionedDirectional(
+              start: 0,
+              top: 0,
+              width: _Gutter._mark,
+              height: centre * 2,
+              child: OverflowBox(
+                maxWidth: double.infinity,
+                maxHeight: double.infinity,
+                child: mark,
+              ),
+            ),
+          ],
+        );
 
   /// The space at the start for the rule and the marks.
   static const double _gutter = CivicSpacing.s40;
@@ -152,6 +185,8 @@ class CivicTimeline extends StatelessWidget {
 class _Gutter extends CustomPainter {
   _Gutter({
     required this.last,
+    required this.hasMark,
+    required this.nextHasMark,
     required this.rule,
     required this.mark,
     required this.direction,
@@ -159,12 +194,18 @@ class _Gutter extends CustomPainter {
   });
 
   final bool last;
+
+  /// Whether the app's own mark stands here, and at the next entry: the rule
+  /// leaves it room.
+  final bool hasMark;
+  final bool nextHasMark;
   final Color rule;
   final Color mark;
   final TextDirection direction;
   final double markCentre;
 
   static const double _mark = CivicSpacing.s16;
+  static const double _room = CivicSpacing.s16;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -175,13 +216,14 @@ class _Gutter extends CustomPainter {
       canvas.drawRect(
         Rect.fromLTRB(
           x - CivicMetrics.edge / 2,
-          markCentre,
+          markCentre + (hasMark ? _room : 0),
           x + CivicMetrics.edge / 2,
-          size.height + markCentre,
+          size.height + markCentre - (nextHasMark ? _room : 0),
         ),
         Paint()..color = rule,
       );
     }
+    if (hasMark) return;
     final box = Rect.fromCenter(
       center: Offset(x, markCentre),
       width: _mark,
@@ -193,6 +235,8 @@ class _Gutter extends CustomPainter {
   @override
   bool shouldRepaint(_Gutter old) =>
       old.last != last ||
+      old.hasMark != hasMark ||
+      old.nextHasMark != nextHasMark ||
       old.rule != rule ||
       old.mark != mark ||
       old.direction != direction ||
