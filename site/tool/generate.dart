@@ -188,6 +188,27 @@ String html(String source) => markdown.markdownToHtml(
   inlineSyntaxes: [],
   extensionSet: markdown.ExtensionSet.gitHubFlavored,
 );
+
+/// What a look's page says of the look itself, where it has something to
+/// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.
+String? lookWords(String id) {
+  final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
+  return file.existsSync() ? file.readAsStringSync().trim() : null;
+}
+
+/// [lookWords] as the page shows them: a section for each heading, their Dart
+/// in the colours of the other samples.
+String lookWordsHtml(String id) {
+  final dart = RegExp(r'^```dart\n(.*?)^```$', multiLine: true, dotAll: true);
+  return [
+    for (final section in (lookWords(id) ?? '').split(
+      RegExp(r'^(?=## )', multiLine: true),
+    ))
+      if (section.isNotEmpty)
+        '<section class="look-facts look-words">${html(section.replaceAllMapped(dart, (match) => '<pre tabindex="0"><code>${highlight.parse(match[1]!.trimRight(), language: 'dart').toHtml()}</code></pre>'))}</section>',
+  ].join('\n');
+}
+
 String titleCase(String slug) =>
     slug.split('-').map((w) => w[0].toUpperCase() + w.substring(1)).join();
 String sourcePath(String look, String component, String example) =>

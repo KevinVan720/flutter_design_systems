@@ -288,6 +288,7 @@ void renderDirectories() {
       <p class="lead">$lead</p>${e.value['note'] == null ? '' : '\n      <p class="look-note">${escape(e.value['note'])}</p>'}</div>
       <div class="look-bar"><div class="look-pick">${lookPicker('look-directory', selected: id)}</div></div>
       ${actions(['<a class="primary-link" data-follow-look href="../../stint/?look=$id">${studyPackages.containsKey(id) ? 'Try Stint' : 'Explore Stint'} <span aria-hidden="true">→</span></a>', '<div class="look-links">${external('https://pub.dev/packages/$package', 'On pub.dev')}${reference == null ? external('$repository/tree/main/packages/$package', 'Source on GitHub') : ''}</div>'])}
+      ${lookWordsHtml(id)}
       ${reference == null ? lookFacts(id, e.value) : ''}
       <section class="directory-section"><h2>Components in $name</h2>${componentDirectory('../../', look: id)}</section>''',
     );
@@ -388,8 +389,12 @@ String lookFacts(String id, Json look) {
   final palettes = [
     for (final p in look['paletteOptions'] as List) p['name'] as String,
   ];
-  final palettesNote = presets
-      ? '$name ships its default palette. These five additional palettes use the package’s public API.'
+  // Palettes that are the package's own leave nothing to copy into the app.
+  final shipped = look['shipsPalettes'] == true;
+  final palettesNote = shipped
+      ? 'All ${numberWord(palettes.length).toLowerCase()} come with the package.'
+      : presets
+      ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
   // A picture of every style side by side, by day and by night, where a look has one.
   final picture = look['stylesPicture'] as Map?;
@@ -409,12 +414,12 @@ $stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'S
 <p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
-<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>
+${shipped ? '' : '<details><summary>Download the Dart recipes</summary><ul>$recipeLinks</ul>$fontDownloads</details>'}
 ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
-<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details></section>
-<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>''';
+${shipped ? '' : '<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details>'}</section>
+${parts.isEmpty ? '' : '<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>'}''';
 }
 
 void renderStint() {
