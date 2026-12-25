@@ -9,6 +9,8 @@
   typefaces by its bare name takes the registered one: `packages/comic_ui/Bangers`.
 - Right-to-left words in Comic's lettering stand in its text typeface, as its documentation says: the name was built
   with the package twice, and an app's typeface of another package had none to fall back to.
+- A row's `trailing` widget and what a `ComicPanelSwitcher` holds keep their state. Each began again, the first as the
+  row found its place, the second as its panel stood: a field in it lost its text and its focus.
 
 ## 5.5.0
 
