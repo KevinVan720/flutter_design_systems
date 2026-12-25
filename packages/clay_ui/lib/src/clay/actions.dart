@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -833,7 +834,12 @@ class ClayLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    // Set in a sentence (a WidgetSpan of a paragraph), it is a run of its
+    // words: the sentence scales it with the reader's text size, and it stands
+    // no taller than the line, where a touch target would open a gap.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       role: RawButtonRole.link,
@@ -849,61 +855,59 @@ class ClayLink extends StatelessWidget {
                 : pressed
                 ? Color.lerp(c.accentText, c.text, 0.35)!
                 : c.accentText);
-        return clayTapTarget(
-          context,
-          layered,
-          child: AnimatedClaySurface(
-            // Under the keys the words' clay puffs into a low mound, its rim
-            // catching the focus glow; at rest the words lie bare.
-            decoration:
-                clayStyledDecoration(
-                  clayMound(c, {
-                    if (!disabled && states.contains(WidgetState.focused))
-                      WidgetState.focused,
-                  }, radius: clayCornerBetween(theme, 8)),
-                  theme,
-                  layered,
-                  RawCorner.small,
-                ).copyWith(
-                  focus: !disabled && states.contains(WidgetState.focused)
-                      ? 1
-                      : 0,
-                  focusColor: c.focus,
-                ),
-            child: ClayPressDepth(
-              pressed: pressed,
-              builder: (depth) => Transform.translate(
-                offset: Offset(0, depth),
-                child: Padding(
-                  padding:
-                      layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: ClaySpacing.tight,
-                        vertical: 2,
-                      ),
-                  child: claySlot(
-                    label,
-                    theme.textTheme.body
-                        .copyWith(
-                          color: ink,
-                          decoration: disabled
-                              ? null
-                              : TextDecoration.underline,
-                          decorationColor: ink.withValues(
-                            alpha: pressed || hovered ? 1 : 0.45,
-                          ),
-                          decorationThickness: pressed || hovered ? 2 : 1.4,
-                        )
-                        .merge(layered.textStyle),
-                    (w, s) => Text(w, style: s),
-                  ),
+        final face = AnimatedClaySurface(
+          // Under the keys the words' clay puffs into a low mound, its rim
+          // catching the focus glow; at rest the words lie bare.
+          decoration:
+              clayStyledDecoration(
+                clayMound(c, {
+                  if (!disabled && states.contains(WidgetState.focused))
+                    WidgetState.focused,
+                }, radius: clayCornerBetween(theme, 8)),
+                theme,
+                layered,
+                RawCorner.small,
+              ).copyWith(
+                focus: !disabled && states.contains(WidgetState.focused)
+                    ? 1
+                    : 0,
+                focusColor: c.focus,
+              ),
+          child: ClayPressDepth(
+            pressed: pressed,
+            builder: (depth) => Transform.translate(
+              offset: Offset(0, depth),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    (inSentence
+                        ? EdgeInsets.zero
+                        : const EdgeInsets.symmetric(
+                            horizontal: ClaySpacing.tight,
+                            vertical: 2,
+                          )),
+                child: claySlot(
+                  label,
+                  theme.textTheme.body
+                      .copyWith(
+                        color: ink,
+                        decoration: disabled ? null : TextDecoration.underline,
+                        decorationColor: ink.withValues(
+                          alpha: pressed || hovered ? 1 : 0.45,
+                        ),
+                        decorationThickness: pressed || hovered ? 2 : 1.4,
+                      )
+                      .merge(layered.textStyle),
+                  (w, s) => Text(w, style: s),
                 ),
               ),
             ),
           ),
         );
+        return inSentence ? face : clayTapTarget(context, layered, child: face);
       },
     );
+    return inSentence ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override

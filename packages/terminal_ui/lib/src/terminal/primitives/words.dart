@@ -29,6 +29,12 @@ Widget? termResolveHint(BuildContext context, Widget? label) =>
     ? Text(TermLocalizations.of(context).closeKeyHint)
     : label;
 
+/// [word], one of ui_core's, as Terminal's own words stand: lower case in English, as it is in any other language.
+String termSmall(BuildContext context, String word) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    ? word.toLowerCase()
+    : word;
+
 /// The plain text of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
 /// What a part reads out, matches typing against, or measures in cells.
 String? termTextOf(Widget? widget) => switch (widget) {
@@ -142,8 +148,11 @@ class _RenderCellSnap extends RenderShiftedBox {
     markNeedsLayout();
   }
 
-  double _snap(double v, double unit) =>
-      unit <= 0 ? v : (v / unit - 1e-6).ceil().clamp(0, 1 << 20) * unit;
+  // Text reports its width rounded up to a whole pixel: under a pixel over is
+  // no cell more.
+  double _snap(double v, double unit) => unit <= 0
+      ? v
+      : ((v - 0.99) / unit).ceil().clamp(v > 0 ? 1 : 0, 1 << 20) * unit;
 
   Size _sized(Size child, BoxConstraints constraints) => constraints.constrain(
     Size(

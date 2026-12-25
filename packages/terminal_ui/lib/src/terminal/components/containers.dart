@@ -163,7 +163,8 @@ class _TermDisclosureState extends State<TermDisclosure> {
         child: RawButton(
           onPressed: details.toggle,
           semanticLabel: words,
-          excludeSemantics: true,
+          // A title that is more than words says itself.
+          excludeSemantics: words != null,
           mouseCursor: termMouseCursor([
             widget.style,
             theme.components.disclosure,
@@ -198,15 +199,17 @@ class _TermDisclosureState extends State<TermDisclosure> {
                       width: grid.cols(2),
                       // Closed, it points along the line; open, down at
                       // what it shows.
-                      child: Text(
-                        open
-                            ? context.termGlyphs.expanded
-                            : Directionality.of(context) == TextDirection.rtl
-                            ? context.termGlyphs.collapsedRtl
-                            : context.termGlyphs.collapsed,
-                        style: theme.textStyle
-                            .merge(rest.textStyle)
-                            .copyWith(color: own.sideColor ?? theme.accent),
+                      child: ExcludeSemantics(
+                        child: Text(
+                          open
+                              ? context.termGlyphs.expanded
+                              : Directionality.of(context) == TextDirection.rtl
+                              ? context.termGlyphs.collapsedRtl
+                              : context.termGlyphs.collapsed,
+                          style: theme.textStyle
+                              .merge(rest.textStyle)
+                              .copyWith(color: own.sideColor ?? theme.accent),
+                        ),
                       ),
                     ),
                     Flexible(
@@ -1833,6 +1836,7 @@ class TermTimelineEntry {
     this.time,
     this.detail,
     this.tone = TermTone.neutral,
+    this.mark,
   });
 
   /// What happened.
@@ -1846,6 +1850,10 @@ class TermTimelineEntry {
 
   /// Its mark: the tone's glyph in its text colour.
   final TermTone tone;
+
+  /// A mark of one cell in place of the [tone]'s: a `TermWorkMark`. What it
+  /// says is read with the entry.
+  final Widget? mark;
 }
 
 /// What happened, in order: the time dim at the start, each entry's mark
@@ -1891,10 +1899,8 @@ class TermTimeline extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (i, e) in entries.indexed)
-              Semantics(
-                container: true,
-                label: [?e.time, ?termTextOf(e.title), ?e.detail].join(', '),
-                excludeSemantics: true,
+              _entrySemantics(
+                e,
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1913,16 +1919,18 @@ class TermTimeline extends StatelessWidget {
                           children: [
                             SizedBox(
                               height: grid.lineHeight,
-                              child: Text(
-                                e.tone.glyphOf(context.termGlyphs),
-                                style: theme.boldStyle
-                                    .merge(own.textStyle)
-                                    .copyWith(
-                                      color: e.tone == TermTone.neutral
-                                          ? theme.foreground
-                                          : e.tone.colorIn(theme),
-                                    ),
-                              ),
+                              child:
+                                  e.mark ??
+                                  Text(
+                                    e.tone.glyphOf(context.termGlyphs),
+                                    style: theme.boldStyle
+                                        .merge(own.textStyle)
+                                        .copyWith(
+                                          color: e.tone == TermTone.neutral
+                                              ? theme.foreground
+                                              : e.tone.colorIn(theme),
+                                        ),
+                                  ),
                             ),
                             if (i < entries.length - 1)
                               Expanded(
@@ -1981,6 +1989,17 @@ class TermTimeline extends StatelessWidget {
     );
   }
 }
+
+// One node an entry: its words, or with a mark the mark's among its words.
+Widget _entrySemantics(TermTimelineEntry e, {required Widget child}) =>
+    e.mark != null
+    ? MergeSemantics(child: child)
+    : Semantics(
+        container: true,
+        label: [?e.time, ?termTextOf(e.title), ?e.detail].join(', '),
+        excludeSemantics: true,
+        child: child,
+      );
 
 const _avatarSlots = [
   TermAnsi.red,
