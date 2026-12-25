@@ -1,6 +1,13 @@
 # Sound bars
 
-Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. Use them for a voice message, a memo or a podcast; use a slider when the shape of the sound says nothing. The part plays and records nothing itself.
+Sound bars draw how loud a recording is from moment to moment, fill up as it plays, and take the reader to any place in it. The part plays and records nothing itself.
+
+**Use them** for a voice message, a memo or a podcast.
+
+**Use instead:**
+
+- [Slider](../slider/) for a value people set, such as the volume.
+- [Linear progress](../linear-progress/) for how much of a task is left.
 
 ## Play a voice message
 

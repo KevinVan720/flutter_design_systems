@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [Banner](../banner/) for a message that stays.
 - [Dialog](../dialog/) for a question that has to be answered.
+- [Swap](../swap/) for an answer of a word or two, where it was made.
 
 ## Confirm a save
 

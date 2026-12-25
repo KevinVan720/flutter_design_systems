@@ -1,6 +1,14 @@
 # Swap
 
-A swap changes a word, an icon or another small piece where it stands, and its width follows. Use it to answer an action where it was made, such as Copy that turns into Copied; use a toast when the answer needs more words or an Undo.
+A swap changes a word, an icon or another small piece where it stands, and its width follows.
+
+**Use it** for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text.
+
+**Use instead:**
+
+- [Toast or snackbar](../toast/) for an answer that needs more words, or an Undo.
+- [Counter](../counter/) for a number that goes up and down.
+- [Work mark](../work-mark/) for the state of a piece of work.
 
 ## Follow a maker
 
