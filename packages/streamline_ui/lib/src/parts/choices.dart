@@ -3,12 +3,15 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
 import '../theme/fonts.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'status.dart' show StreamlineBadge;
 
@@ -53,7 +56,11 @@ class _PianoKey extends StatelessWidget {
     this.badge,
     required this.first,
     required this.last,
+    required this.size,
   });
+
+  /// The size of its legend.
+  final double size;
 
   final Set<WidgetState> states;
   final bool on;
@@ -88,7 +95,7 @@ class _PianoKey extends StatelessWidget {
       ),
       // Held down, the legend is lit from behind through the shaded key.
       builder: (context, v) {
-        final style = m.pianoLegend(v.on.clamp(0.0, 1.0), size: 12.5);
+        final style = m.pianoLegend(v.on.clamp(0.0, 1.0), size: size);
         return Center(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -164,9 +171,13 @@ class _BankPainter extends CustomPainter {
 const double _bankHeight = 60;
 
 // The bank grows with its legends at large text.
-double _bankHeightOf(BuildContext context) =>
-    _bankHeight +
-    math.max(0, MediaQuery.textScalerOf(context).scale(12.5) - 12.5) * 1.3;
+double _bankHeightOf(BuildContext context, double size) =>
+    StreamlineTheme.of(context).density.height(_bankHeight, least: 24) +
+    math.max(0, MediaQuery.textScalerOf(context).scale(size) - 12.5) * 1.3;
+
+/// The size of a bank's legends: its style's, else Streamline's.
+double _legendSize(List<StreamlineStyle?> layers) =>
+    RawStyleOf(layers, const {}).textStyle?.fontSize ?? 12.5;
 
 /// [StreamlineSegmentedButton] under the name it had before 5.0.0.
 ///
@@ -204,6 +215,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
     required this.onChanged,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The choices, in order.
@@ -222,8 +234,24 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.segmentedStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).segmentedStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
+    final size = _legendSize([
+      style,
+      StreamlineTheme.of(context).segmentedStyle,
+    ]);
     final m = Metal.of(context);
     final theme = m.theme;
     final locale = Localizations.maybeLocaleOf(context);
@@ -236,7 +264,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
             ? theme.textTheme.caps(o.label, locale)
             : o.label,
       ),
-      m.engraved(size: 12.5),
+      m.engraved(size: size),
       28 + (hasIcon ? 22 : 0),
     );
     final index = options.indexWhere((o) => o.value == value);
@@ -248,7 +276,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
             : math.min(key * n + 4 * (n - 1) + 12, constraints.maxWidth);
         return SizedBox(
           width: w,
-          height: _bankHeightOf(context),
+          height: _bankHeightOf(context, size),
           child: _Bank(
             kind: StreamlineSegmentedButton,
             child: RawSegmentedButton<T>(
@@ -278,6 +306,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
                   icon: o.icon,
                   first: i == 0,
                   last: i == n - 1,
+                  size: size,
                 );
               },
             ),
@@ -317,6 +346,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
     this.emptySelectionAllowed = true,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The choices, in order.
@@ -341,8 +371,24 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.toggleGroupStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).toggleGroupStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
+    final size = _legendSize([
+      style,
+      StreamlineTheme.of(context).toggleGroupStyle,
+    ]);
     final m = Metal.of(context);
     final theme = m.theme;
     final locale = Localizations.maybeLocaleOf(context);
@@ -355,7 +401,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
             ? theme.textTheme.caps(o.label, locale)
             : o.label,
       ),
-      m.engraved(size: 12.5),
+      m.engraved(size: size),
       28 + (hasIcon ? 22 : 0),
     );
     // In a toolbar each key is as wide as its own words, so more of the bar
@@ -371,7 +417,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
             : math.min(natural, constraints.maxWidth);
         return SizedBox(
           width: w,
-          height: _bankHeightOf(context),
+          height: _bankHeightOf(context, size),
           child: _Bank(
             kind: StreamlineToggleGroup,
             child: RawSegmentedButton<T>(
@@ -406,6 +452,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
                   icon: o.icon,
                   first: i == 0,
                   last: i == n - 1,
+                  size: size,
                 );
               },
             ),
@@ -468,6 +515,7 @@ class StreamlineTabBar extends StatefulWidget {
     required this.selectedIndex,
     required this.onChanged,
     this.semanticLabel,
+    this.style,
   });
 
   /// The tabs, in order.
@@ -481,6 +529,11 @@ class StreamlineTabBar extends StatefulWidget {
 
   /// What a screen reader calls the bar.
   final String? semanticLabel;
+
+  /// Its style over [StreamlineThemeData.tabsStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineTabBar> createState() => _TabBarState();
@@ -520,10 +573,21 @@ class _TabBarState extends State<StreamlineTabBar>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, StreamlineTheme.of(context).tabsStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
+    final size = _legendSize([
+      widget.style,
+      StreamlineTheme.of(context).tabsStyle,
+    ]);
     final n = widget.tabs.length;
     return SizedBox(
-      height: _bankHeightOf(context),
+      height: _bankHeightOf(context, size),
       child: _Bank(
         kind: StreamlineTabBar,
         child: RawTabBar(
@@ -556,6 +620,7 @@ class _TabBarState extends State<StreamlineTabBar>
                 badge: t.badge,
                 first: i == 0,
                 last: i == n - 1,
+                size: size,
               ),
             );
           },
@@ -587,6 +652,7 @@ class StreamlineChip extends StatelessWidget {
     this.onSelected,
     this.onDeleted,
     this.icon,
+    this.style,
   });
 
   /// Its name.
@@ -604,8 +670,21 @@ class StreamlineChip extends StatelessWidget {
   /// An icon before the name, for a chip that is not a choice.
   final Widget? icon;
 
+  /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the
+  /// catalin of its face), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).chipStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final on = selected ?? false;
     final toggle = onSelected;
     final delete = onDeleted;
@@ -616,13 +695,18 @@ class StreamlineChip extends StatelessWidget {
     // finger needs where one reaches it.
     final floor = RawTapTargets.of(context).sizeOn();
     final both = toggle != null && delete != null;
-    final height = both ? math.max(36.0, floor.height) : 36.0;
+    final layers = [style, StreamlineTheme.of(context).chipStyle];
+    final look = RawStyleOf(layers, const {});
+    final own = heightOf(context, look, 36);
+    final corner = radiusOf(look, Directionality.of(context));
+    final height = both ? math.max(own, floor.height) : own;
     final words = RawWidgetsLocalizations.of(context);
     return RawTapTargetPadding(
       child: RawButton(
         onPressed: removes
             ? delete
             : (toggle == null ? null : () => toggle(!on)),
+        mouseCursor: cursorOf(layers),
         selected: on,
         semanticSelected: selected,
         semanticLabel: removes ? '${words.deleteButtonTooltip} $label' : label,
@@ -635,7 +719,7 @@ class StreamlineChip extends StatelessWidget {
           final jewel = selected != null;
           final style = theme.textTheme.label.copyWith(
             color: c.onNeutral,
-            fontSize: 13.5,
+            fontSize: look.textStyle?.fontSize ?? 13.5,
           );
           return ConstrainedBox(
             constraints: BoxConstraints(minHeight: height),
@@ -648,7 +732,9 @@ class StreamlineChip extends StatelessWidget {
               paint: (cv, s, v) {
                 final face = m.frame(
                   cv,
-                  stadium(Offset.zero & s),
+                  corner == null
+                      ? stadium(Offset.zero & s)
+                      : rr(Offset.zero & s, math.min(corner, s.height / 2)),
                   3,
                   seated,
                   focus: v.focus,
@@ -665,12 +751,23 @@ class StreamlineChip extends StatelessWidget {
                 }
               },
               child: Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  jewel ? 30 : 16,
-                  6,
-                  both ? 0 : (removes ? 10 : 16),
-                  6,
-                ),
+                padding:
+                    switch (look.padding(Directionality.of(context))) {
+                      // Its jewel keeps its room before the words.
+                      final own? =>
+                        own +
+                            EdgeInsets.only(
+                              left: jewel && !rtl ? 14 : 0,
+                              right: jewel && rtl ? 14 : 0,
+                            ),
+                      null => null,
+                    } ??
+                    EdgeInsetsDirectional.fromSTEB(
+                      jewel ? 30 : 16,
+                      6,
+                      both ? 0 : (removes ? 10 : 16),
+                      6,
+                    ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [

@@ -1,10 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'rim_scroll.dart';
 
@@ -42,6 +47,7 @@ class StreamlineToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
     this.overflowBuilder,
     this.framed = true,
+    this.style,
   });
 
   /// The keys, with [StreamlineToolbarDivider]s between groups.
@@ -62,9 +68,28 @@ class StreamlineToolbar extends StatelessWidget {
   /// surface they are on.
   final bool framed;
 
+  /// Its style over [StreamlineThemeData.toolbarStyle]: `backgroundColor` (its
+  /// enamel), `borderRadius`, `padding`, and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).toolbarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final overflow = overflowBuilder;
+    final look = RawStyleOf([
+      style,
+      StreamlineTheme.of(context).toolbarStyle,
+    ], const {});
+    final dir = Directionality.of(context);
+    final radius = radiusOf(look, dir) ?? _radius;
+    final room = look.padding(dir) ?? const EdgeInsets.all(4);
     // The keys sit 7 in from the plate's edge: the bezel's 3, then 4 of
     // enamel. A line that scrolls runs out to the bezel, and its keys slide
     // under it.
@@ -72,32 +97,32 @@ class StreamlineToolbar extends StatelessWidget {
         ? Padding(
             padding: EdgeInsets.all(framed ? 3 : 0),
             child: RimScroll(
-              radius: framed ? _radius - 3 : 0,
+              radius: framed ? math.max(0, radius - 3) : 0,
               clip: framed,
               child: ScrollConfiguration(
                 behavior: ScrollConfiguration.of(context)
                     .copyWith(scrollbars: false),
                 child: SingleChildScrollView(
                   scrollDirection: direction,
-                  padding: EdgeInsets.all(framed ? 4 : 0),
+                  padding: framed ? room : EdgeInsets.zero,
                   child: Flex(
                     direction: direction,
                     mainAxisSize: MainAxisSize.min,
                     spacing: 4,
-                    children: children,
+                    children: AppContent.all(children),
                   ),
                 ),
               ),
             ),
           )
         : Padding(
-            padding: EdgeInsets.all(framed ? 7 : 0),
+            padding: framed ? room + const EdgeInsets.all(3) : EdgeInsets.zero,
             child: RawToolbarOverflow(
               direction: direction,
               spacing: 4,
               overflowBuilder: overflow,
               isSeparator: (i) => children[i] is StreamlineToolbarDivider,
-              children: children,
+              children: AppContent.all(children),
             ),
           );
     return RawToolbar(
@@ -106,7 +131,7 @@ class StreamlineToolbar extends StatelessWidget {
       child: InToolbar(
         child: framed
             ? InkPaint(
-                painter: _PlatePainter(Metal.of(context)),
+                painter: _PlatePainter(Metal.of(context), radius),
                 child: StreamlineSeat(child: line),
               )
             : line,
@@ -127,16 +152,16 @@ class StreamlineToolbar extends StatelessWidget {
 }
 
 class _PlatePainter extends CustomPainter {
-  _PlatePainter(this.m);
+  _PlatePainter(this.m, this.radius);
 
   final Metal m;
+  final double radius;
 
   @override
-  void paint(Canvas c, Size s) =>
-      m.panel(c, rr(Offset.zero & s, StreamlineToolbar._radius), 3);
+  void paint(Canvas c, Size s) => m.panel(c, rr(Offset.zero & s, radius), 3);
 
   @override
-  bool shouldRepaint(_PlatePainter old) => old.m != m;
+  bool shouldRepaint(_PlatePainter old) => old.m != m || old.radius != radius;
 }
 
 /// A line engraved across a [StreamlineToolbar] between groups of keys.
@@ -218,6 +243,7 @@ class StreamlineFloatingActionButton extends StatelessWidget {
     this.label,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(semanticLabel != null || label != null);
 
   /// Its icon.
@@ -240,13 +266,27 @@ class StreamlineFloatingActionButton extends StatelessWidget {
 
   static const double _size = 60;
 
+  /// Its style over [StreamlineThemeData.fabStyle]: `backgroundColor` (the
+  /// catalin of its face), `foregroundColor` and `textStyle` (its words),
+  /// `mouseCursor`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawToasterKeepClear(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).fabStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) => RawToasterKeepClear(
     child: RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel ?? wordsOf(label),
+      mouseCursor: cursorOf([style, StreamlineTheme.of(context).fabStyle]),
       builder: (context, states, _) {
         final m = Metal.of(context);
         final theme = m.theme;

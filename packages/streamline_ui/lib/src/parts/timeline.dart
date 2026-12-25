@@ -2,9 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../theme/fonts.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'status.dart';
 
 /// Where an entry of a [StreamlineTimeline] stands.
@@ -81,13 +84,23 @@ class StreamlineTimelineEntry {
 /// {@category Lists}
 class StreamlineTimeline extends StatelessWidget {
   /// A timeline of [entries], the first at the top.
-  const StreamlineTimeline({super.key, required this.entries});
+  const StreamlineTimeline({super.key, required this.entries, this.style});
 
   /// The entries.
   final List<StreamlineTimelineEntry> entries;
 
+  /// Its style over [StreamlineThemeData.timelineStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).timelineStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     // A list of what has happened needs no word for it on each entry.
     final mixed = entries.any((e) => e.status != StreamlineTimelineStatus.done);
     return Column(
@@ -208,7 +221,10 @@ class _Entry extends StatelessWidget {
               ),
             ),
             if (entry.child case final child?)
-              Padding(padding: const EdgeInsets.only(top: 10), child: child),
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: AppContent(child: child),
+              ),
           ],
         ),
       ),

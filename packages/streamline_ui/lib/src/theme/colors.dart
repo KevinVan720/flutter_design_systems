@@ -37,6 +37,7 @@ class StreamlineColors with Diagnosticable {
     required this.teal,
     required this.cream,
     required this.red,
+    this.chrome,
   });
 
   /// Cream enamel, cherry and custard catalin, a warm lamp.
@@ -64,7 +65,8 @@ class StreamlineColors with Diagnosticable {
       scrim = const Color(0x7A132452),
       teal = const Color(0xFF86B8AA),
       cream = const Color(0xFFF4D791),
-      red = const Color(0xFFE8361C);
+      red = const Color(0xFFE8361C),
+      chrome = null;
 
   /// The Space night: navy enamel, orange and brass catalin, pale gold lamps.
   const StreamlineColors.night()
@@ -91,7 +93,8 @@ class StreamlineColors with Diagnosticable {
       scrim = const Color(0xC00A0D18),
       teal = const Color(0xFF86B8AA),
       cream = const Color(0xFFF4D791),
-      red = const Color(0xFFE8361C);
+      red = const Color(0xFFE8361C),
+      chrome = null;
 
   /// A palette from a few colours, the rest Streamline's own for
   /// [brightness]. The ink on [accent] is the darker or the lighter of
@@ -198,6 +201,12 @@ class StreamlineColors with Diagnosticable {
   /// Signal red, for ornament and chart series.
   final Color red;
 
+  /// The metal of bezels, trims and chrome keys: its hue and its depth of
+  /// colour, over chrome's own light and dark. Copper, brass, or a grey for
+  /// steel without a tint. Null for Streamline's: silver by day, blue steel
+  /// by Space night.
+  final Color? chrome;
+
   /// Whether this is the day palette's brightness.
   bool get isDay => brightness == Brightness.light;
 
@@ -241,6 +250,7 @@ class StreamlineColors with Diagnosticable {
     Color? teal,
     Color? cream,
     Color? red,
+    Color? chrome,
   }) => StreamlineColors(
     brightness: brightness ?? this.brightness,
     page: page ?? this.page,
@@ -266,6 +276,7 @@ class StreamlineColors with Diagnosticable {
     teal: teal ?? this.teal,
     cream: cream ?? this.cream,
     red: red ?? this.red,
+    chrome: chrome ?? this.chrome,
   );
 
   /// Between [a] and [b]; the brightness switches half way.
@@ -300,10 +311,14 @@ class StreamlineColors with Diagnosticable {
       teal: l(a.teal, b.teal),
       cream: l(a.cream, b.cream),
       red: l(a.red, b.red),
+      // The look's own metal is no one colour to pass through.
+      chrome: a.chrome == null || b.chrome == null
+          ? (t < 0.5 ? a : b).chrome
+          : l(a.chrome!, b.chrome!),
     );
   }
 
-  List<Object> get _props => [
+  List<Object?> get _props => [
     brightness,
     page,
     enamel,
@@ -328,6 +343,7 @@ class StreamlineColors with Diagnosticable {
     teal,
     cream,
     red,
+    chrome,
   ];
 
   @override
@@ -345,7 +361,8 @@ class StreamlineColors with Diagnosticable {
       ..add(ColorProperty('page', page))
       ..add(ColorProperty('enamel', enamel))
       ..add(ColorProperty('accent', accent))
-      ..add(ColorProperty('ink', ink));
+      ..add(ColorProperty('ink', ink))
+      ..add(ColorProperty('chrome', chrome, defaultValue: null));
   }
 }
 

@@ -4,11 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 /// A list row: a flush enamel plate. Pressed, it sinks; chosen
@@ -35,6 +38,7 @@ class StreamlineListTile extends StatelessWidget {
     this.onTap,
     this.selected = false,
     this.enabled = true,
+    this.style,
   });
 
   /// The row's main words.
@@ -58,18 +62,38 @@ class StreamlineListTile extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
+  /// Its style over [StreamlineThemeData.listRowStyle]: `backgroundColor` (the
+  /// tint of its plate when chosen), `foregroundColor` and `textStyle` (its
+  /// words), `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its
+  /// own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).listRowStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
+    final layers = [style, theme.listRowStyle];
+    final look = RawStyleOf(layers, const {});
     final content = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 58),
+      constraints: BoxConstraints(minHeight: heightOf(context, look, 58)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        padding:
+            look.padding(Directionality.of(context)) ??
+            theme.density.padding(
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            ),
         child: Row(
           children: [
-            if (leading != null) ...[leading!, const Gap(14)],
+            if (leading != null) ...[
+              AppContent.orWords(leading!),
+              const Gap(14),
+            ],
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -98,7 +122,7 @@ class StreamlineListTile extends StatelessWidget {
               const Gap(12),
               IconTheme.merge(
                 data: IconThemeData(color: c.inkSoft, size: 20),
-                child: trailing!,
+                child: AppContent.orWords(trailing!),
               ),
             ],
           ],
@@ -111,6 +135,7 @@ class StreamlineListTile extends StatelessWidget {
     }
     return RawButton(
       onPressed: enabled ? tap : null,
+      mouseCursor: cursorOf(layers),
       selected: selected,
       semanticSelected: selected ? true : null,
       // A control at the row's end (a "more" key) keeps a node of its own,
@@ -192,7 +217,12 @@ class _SocketPainter extends CustomPainter {
 /// {@category Lists}
 class StreamlineDivider extends StatelessWidget {
   /// A divider, [indent] in from the start and [endIndent] from the end.
-  const StreamlineDivider({super.key, this.indent = 0, this.endIndent = 0});
+  const StreamlineDivider({
+    super.key,
+    this.indent = 0,
+    this.endIndent = 0,
+    this.style,
+  });
 
   /// Room before the line.
   final double indent;
@@ -200,8 +230,17 @@ class StreamlineDivider extends StatelessWidget {
   /// Room after the line.
   final double endIndent;
 
+  /// Its style over [StreamlineThemeData.dividerStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).dividerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => Padding(
     padding: EdgeInsetsDirectional.only(start: indent, end: endIndent),
     child: SizedBox(
       height: 2,
@@ -250,6 +289,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
     this.longPressToDrag = true,
     this.shrinkWrap = true,
     this.controller,
+    this.style,
   });
 
   /// The rows' items, in order.
@@ -276,8 +316,18 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
   /// Its scroll controller.
   final ScrollController? controller;
 
+  /// Its style over [StreamlineThemeData.reorderableListStyle]:
+  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).reorderableListStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -312,7 +362,10 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
                   children: [
                     Expanded(
                       child:
-                          itemBuilder?.call(context, item) ??
+                          switch (itemBuilder?.call(context, item)) {
+                            final own? => AppContent.orWords(own),
+                            null => null,
+                          } ??
                           Text(
                             labelOf(item),
                             style: theme.textTheme.body.copyWith(color: c.ink),
@@ -424,6 +477,7 @@ class StreamlineSwipeActions extends StatelessWidget {
     this.fullSwipe = true,
     this.controller,
     this.onOpenChanged,
+    this.style,
   });
 
   /// The row.
@@ -444,8 +498,21 @@ class StreamlineSwipeActions extends StatelessWidget {
   /// Called as the actions show or hide.
   final ValueChanged<bool>? onOpenChanged;
 
+  /// Its style over [StreamlineThemeData.swipeActionsStyle]: `backgroundColor`
+  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).swipeActionsStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -519,7 +586,7 @@ class StreamlineSwipeActions extends StatelessWidget {
           ),
         );
       },
-      child: child,
+      child: AppContent(child: child),
     );
   }
 
@@ -573,6 +640,7 @@ class StreamlineSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.trailing,
+    this.style,
   });
 
   /// The section's name.
@@ -581,8 +649,18 @@ class StreamlineSectionHeader extends StatelessWidget {
   /// An action at its end, such as a [StreamlineLink].
   final Widget? trailing;
 
+  /// Its style over [StreamlineThemeData.sectionHeaderStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).sectionHeaderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final shown = theme.textTheme.caps(
@@ -607,7 +685,10 @@ class StreamlineSectionHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (trailing case final t?) ...[const Gap(12), t],
+            if (trailing case final t?) ...[
+              const Gap(12),
+              AppContent.orWords(t),
+            ],
           ],
         ),
       ),
@@ -642,6 +723,7 @@ class StreamlineListGroup extends StatelessWidget {
     required this.children,
     this.header,
     this.footer,
+    this.style,
   });
 
   /// The rows, usually [StreamlineListTile]s.
@@ -653,30 +735,49 @@ class StreamlineListGroup extends StatelessWidget {
   /// A note below the panel.
   final Widget? footer;
 
+  /// Its style over [StreamlineThemeData.listGroupStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).listGroupStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
+    // Its header and its footer stand on the page, not on the plate.
+    final page = pageThemeOf(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ?header,
+        if (header case final h?) AppContent(child: h),
         InkPaint(
           painter: _GroupPainter(m, theme.shapes.card),
           child: StreamlineSeat(
             child: Padding(
               padding: const EdgeInsets.all(6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, row) in children.indexed) ...[
-                    if (i > 0)
-                      const StreamlineDivider(indent: 12, endIndent: 12),
-                    row,
+              child: AppContent.partWords(
+                context,
+                RawStyleOf([style, theme.listGroupStyle], const {}),
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final (i, row) in children.indexed) ...[
+                      if (i > 0)
+                        const StreamlineDivider(indent: 12, endIndent: 12),
+                      row,
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),
@@ -685,10 +786,8 @@ class StreamlineListGroup extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: DefaultTextStyle.merge(
-              style: theme.textTheme.small.copyWith(
-                color: theme.colors.inkSoft,
-              ),
-              child: f,
+              style: page.textTheme.small.copyWith(color: page.colors.inkSoft),
+              child: AppContent(child: f),
             ),
           ),
       ],
@@ -742,6 +841,7 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
     this.iconOf,
     this.onActivate,
     this.semanticLabel,
+    this.style,
   });
 
   /// The nodes, and which are open and selected. The caller makes it, keeps
@@ -760,8 +860,18 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.treeViewStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawTree<T>(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).treeViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawTree<T>(
     controller: controller,
     labelOf: labelOf,
     onActivate: onActivate,
@@ -796,7 +906,9 @@ class _TreeRow<T extends Object> extends StatelessWidget {
     final reduce = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final icon = this.icon;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 44),
+      constraints: BoxConstraints(
+        minHeight: theme.density.height(44, least: 24),
+      ),
       child: MetalPart(
         states: item.states,
         on: item.selected ? 1 : 0,

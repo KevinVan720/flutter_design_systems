@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart' show streamlineFieldSpacing;
 
@@ -25,22 +27,44 @@ class StreamlineCard extends StatelessWidget {
   const StreamlineCard({
     super.key,
     required this.child,
-    this.padding = const EdgeInsets.fromLTRB(22, 18, 22, 20),
+    this._padding,
+    this.style,
   });
 
   /// What the card holds.
   final Widget child;
 
   /// Room between the bezel and [child].
-  final EdgeInsetsGeometry padding;
+  EdgeInsetsGeometry get padding =>
+      _padding ?? const EdgeInsets.fromLTRB(22, 18, 22, 20);
+
+  final EdgeInsetsGeometry? _padding;
+
+  /// Its style over [StreamlineThemeData.cardStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).cardStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
+    final look = RawStyleOf([style, m.theme.cardStyle], const {});
     return InkPaint(
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
-        child: Padding(padding: padding, child: child),
+        child: Padding(
+          padding:
+              _padding ?? look.padding(Directionality.of(context)) ?? padding,
+          child: AppContent.inked(context, look, child),
+        ),
       ),
     );
   }
@@ -74,6 +98,7 @@ class StreamlineDialog extends StatelessWidget {
     this.content,
     this.actions = const [],
     this.maxWidth = 440,
+    this.style,
   });
 
   /// Its heading.
@@ -89,8 +114,21 @@ class StreamlineDialog extends StatelessWidget {
   /// a wide form takes more; the window still bounds it.
   final double maxWidth;
 
+  /// Its style over [StreamlineThemeData.dialogStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).dialogStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -100,7 +138,12 @@ class StreamlineDialog extends StatelessWidget {
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
           child: Padding(
-            padding: const EdgeInsets.all(32),
+            padding:
+                RawStyleOf([
+                  style,
+                  theme.dialogStyle,
+                ], const {}).padding(Directionality.of(context)) ??
+                const EdgeInsets.all(32),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -128,7 +171,7 @@ class StreamlineDialog extends StatelessWidget {
                     child: SingleChildScrollView(
                       child: DefaultTextStyle.merge(
                         style: theme.textTheme.body.copyWith(color: c.ink),
-                        child: content!,
+                        child: AppContent(child: content!),
                       ),
                     ),
                   ),
@@ -140,7 +183,7 @@ class StreamlineDialog extends StatelessWidget {
                     alignment: MainAxisAlignment.end,
                     overflowAlignment: OverflowBarAlignment.end,
                     overflowDirection: VerticalDirection.up,
-                    children: actions,
+                    children: AppContent.all(actions),
                   ),
                 ],
               ],
@@ -273,13 +316,22 @@ class _Rise extends StatelessWidget {
 /// {@category Feedback}
 class StreamlineProgressBar extends StatefulWidget {
   /// A strip at [value], 0 to 1, or chasing when null.
-  const StreamlineProgressBar({super.key, this.value, this.semanticLabel});
+  const StreamlineProgressBar({
+    super.key,
+    this.value,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// How far the work is, 0 to 1; null when it is not known.
   final double? value;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [StreamlineThemeData.progressStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineProgressBar> createState() => _ProgressState();
@@ -325,7 +377,12 @@ class _ProgressState extends State<StreamlineProgressBar>
   }
 
   @override
-  Widget build(BuildContext context) => RawProgress(
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).progressStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawProgress(
     value: widget.value,
     semanticLabel: widget.semanticLabel,
     builder: (context, details) {

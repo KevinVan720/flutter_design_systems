@@ -3,11 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'dates.dart';
@@ -60,7 +63,9 @@ class _Dial extends StatelessWidget {
     final seated = streamlineSeated(context, kind);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final window = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: fieldHeight),
+      constraints: BoxConstraints(
+        minHeight: m.theme.density.height(fieldHeight, least: 24),
+      ),
       child: MetalPart(
         states: enabled ? states : const {WidgetState.disabled},
         // With a key on it, the key answers the mouse, not the glass.
@@ -81,15 +86,17 @@ class _Dial extends StatelessWidget {
             children: [
               Expanded(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: air),
+                  padding: EdgeInsets.symmetric(vertical: airOf(m.theme, air)),
                   child: child,
                 ),
               ),
               const Gap(8),
               if (open case final open?)
-                DropKey(
-                  v: PV(press: open ? 1 : v.press, enabled: v.enabled),
-                  glyph: glyph,
+                AppContent.lit(
+                  child: DropKey(
+                    v: PV(press: open ? 1 : v.press, enabled: v.enabled),
+                    glyph: glyph,
+                  ),
                 )
               else
                 StreamlineIcon(glyph, size: 20, color: m.colors.inkSoft),
@@ -171,35 +178,38 @@ Widget _plate(
   RawPopoverInfo info,
   Widget child, {
   Widget? foot,
-}) => StreamlineMenuSurface(
-  animation: info.animation,
-  child: ConstrainedBox(
-    constraints: BoxConstraints(
-      maxWidth: info.maxSize.width,
-      maxHeight: info.maxSize.height,
-    ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Flexible(
-          child: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(14, 12, 14, foot == null ? 14 : 10),
-            child: child,
-          ),
-        ),
-        if (foot != null)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
-            child: SizedBox(
-              width: 7 * CalendarFace.cellOf(context),
-              child: Align(
-                alignment: AlignmentDirectional.centerEnd,
-                heightFactor: 1,
-                child: foot,
-              ),
+}) => AppContent(
+  // The plate is a menu's, not the window's: in the app's own theme.
+  child: StreamlineMenuSurface(
+    animation: info.animation,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: info.maxSize.width,
+        maxHeight: info.maxSize.height,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.fromLTRB(14, 12, 14, foot == null ? 14 : 10),
+              child: child,
             ),
           ),
-      ],
+          if (foot != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
+              child: SizedBox(
+                width: 7 * CalendarFace.cellOf(context),
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  heightFactor: 1,
+                  child: foot,
+                ),
+              ),
+            ),
+        ],
+      ),
     ),
   ),
 );
@@ -274,6 +284,7 @@ class StreamlineDatePicker extends StatelessWidget {
     this.selectableDayPredicate,
     this.clearable = false,
     this.focusNode,
+    this.style,
   });
 
   /// The chosen day.
@@ -312,8 +323,21 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The focus node.
   final FocusNode? focusNode;
 
+  /// Its style over [StreamlineThemeData.datePickerStyle]: `backgroundColor`
+  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
@@ -399,6 +423,7 @@ class StreamlineDateRangePicker extends StatelessWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.focusNode,
+    this.style,
   });
 
   /// The chosen span.
@@ -434,8 +459,19 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// The focus node.
   final FocusNode? focusNode;
 
+  /// Its style over [StreamlineThemeData.datePickerStyle]: as
+  /// [StreamlineDatePicker.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
@@ -625,6 +661,7 @@ class StreamlineTimePicker extends StatelessWidget {
     this.minuteStep = 1,
     this.alwaysUse24HourFormat,
     this.focusNode,
+    this.style,
   }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
 
   /// The chosen time.
@@ -654,8 +691,19 @@ class StreamlineTimePicker extends StatelessWidget {
   /// The focus node.
   final FocusNode? focusNode;
 
+  /// Its style over [StreamlineThemeData.timeFieldStyle]: as
+  /// [StreamlineTimeField.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).timeFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final h24 =
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
@@ -778,6 +826,7 @@ class StreamlineDateTimePicker extends StatelessWidget {
     this.minuteStep = 1,
     this.alwaysUse24HourFormat,
     this.focusNode,
+    this.style,
   }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
 
   /// The chosen moment.
@@ -824,8 +873,19 @@ class StreamlineDateTimePicker extends StatelessWidget {
     minute: 0,
   );
 
+  /// Its style over [StreamlineThemeData.datePickerStyle]: as
+  /// [StreamlineDatePicker.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final h24 =
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
@@ -979,7 +1039,7 @@ class _Segment extends StatelessWidget {
         // As high as the window, for a finger.
         padding: EdgeInsets.symmetric(
           horizontal: _Typing.of(context) ? 4 : 0,
-          vertical: fieldAir,
+          vertical: airOf(m.theme),
         ),
         child: Text(
           segment.text,
@@ -1101,6 +1161,7 @@ class StreamlineTimeField extends StatelessWidget {
     this.showSeconds = false,
     this.alwaysUse24HourFormat,
     this.semanticLabel,
+    this.style,
   });
 
   /// The time.
@@ -1128,8 +1189,21 @@ class StreamlineTimeField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.timeFieldStyle]: `backgroundColor`
+  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => FieldFrame(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).timeFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) => FieldFrame(
     label: label,
     helperText: helperText,
     errorText: errorText,
@@ -1176,6 +1250,7 @@ class StreamlineDateField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.semanticLabel,
+    this.style,
   });
 
   /// The date.
@@ -1203,8 +1278,19 @@ class StreamlineDateField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.timeFieldStyle]: as
+  /// [StreamlineTimeField.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => FieldFrame(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).timeFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) => FieldFrame(
     label: label,
     helperText: helperText,
     errorText: errorText,
