@@ -1,3 +1,8 @@
+## 5.2.2
+
+- An extended `PixelNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
+  text it ran off the screen.
+
 ## 5.2.1
 
 - `PixelListTile.trailing` stands under the title, whole, where it leaves the title no room for its longest word: a long
