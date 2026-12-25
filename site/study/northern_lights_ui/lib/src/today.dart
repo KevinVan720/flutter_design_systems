@@ -149,11 +149,14 @@ extension _Today on _WorkspaceState {
           key: const ValueKey('today-timer-title'),
           style: type.title,
         ),
-        if (active)
-          Text(
-            '${c.projectName(task.project)}${w.dot}${w.since(timer.start)}',
-            style: type.secondary,
-          ),
+        // The card keeps its lines when the timer stops, so that the page
+        // below stays where it is.
+        Text(
+          active
+              ? '${c.projectName(task.project)}${w.dot}${w.since(timer.start)}'
+              : '',
+          style: type.secondary,
+        ),
       ],
     );
 
@@ -193,22 +196,18 @@ extension _Today on _WorkspaceState {
               initialData: c.repository.now(),
               builder: (_, time) => clock(time.data!),
             ),
-          if (active)
-            StreamBuilder<DateTime>(
-              stream: c.ticks(const Duration(minutes: 1)),
-              initialData: c.repository.now(),
-              builder: (_, time) => switch (c.estimateAt(time.data!)) {
-                final spent? => Padding(
-                  padding: const EdgeInsets.only(top: 10),
-                  child: Text(
-                    w.spentOfEstimate(spent.spent, spent.estimate),
-                    style: type.secondary.copyWith(color: colors.ink),
-                  ),
-                ),
-                null => const SizedBox.shrink(),
-              },
-            ),
-          SizedBox(height: active ? (wide ? 56 : 48) : 8),
+          const SizedBox(height: 10),
+          StreamBuilder<DateTime>(
+            stream: c.ticks(const Duration(minutes: 1)),
+            initialData: c.repository.now(),
+            builder: (_, time) => Text(switch (active
+                ? c.estimateAt(time.data!)
+                : null) {
+              final spent? => w.spentOfEstimate(spent.spent, spent.estimate),
+              null => '',
+            }, style: type.secondary.copyWith(color: colors.ink)),
+          ),
+          SizedBox(height: wide ? 56 : 48),
           if (!wide)
             buttons.length == 1
                 ? buttons.single

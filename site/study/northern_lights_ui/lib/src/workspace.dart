@@ -322,6 +322,7 @@ class _Section extends StatelessWidget {
             // Large text takes a line each.
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
               children: [
                 Semantics(
