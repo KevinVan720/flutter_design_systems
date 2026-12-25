@@ -338,6 +338,35 @@ void main() {
     }
   });
 
+  testWidgets('a first line stands in the middle of a field for several, and '
+      'at the top of a taller one', (tester) async {
+    Future<(Rect, Rect)> shown({double? height}) async {
+      await tester.pumpWidget(
+        AuroraApp(
+          home: Center(
+            child: SizedBox(
+              width: 300,
+              height: height,
+              child: const AuroraTextField(minLines: 1, maxLines: 4),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (
+        tester.getRect(find.byType(AuroraTextField)),
+        tester.getRect(find.byType(EditableText)),
+      );
+    }
+
+    final (field, line) = await shown();
+    expect(line.center.dy, moreOrLessEquals(field.center.dy, epsilon: 0.5));
+    final (tall, first) = await shown(height: 200);
+    expect(tall.height, 200);
+    expect(first.top - tall.top, lessThan(16));
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.mobile());
+
   testWidgets('a field lights the place of its caret', (tester) async {
     final text = TextEditingController(text: 'A');
     addTearDown(text.dispose);

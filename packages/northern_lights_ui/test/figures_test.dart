@@ -37,7 +37,7 @@ void main() {
   });
 
   for (final platform in [TargetPlatform.macOS, TargetPlatform.iOS]) {
-    testWidgets('an hour of one figure begins where a field\'s words do on '
+    testWidgets('an hour begins where a field\'s words do on '
         '${platform.name}', (tester) async {
       final text = TextEditingController(text: 'Words');
       addTearDown(text.dispose);
@@ -67,12 +67,16 @@ void main() {
         );
       }
 
-      final (one, colon) = await shown(9);
-      final words = tester.getRect(find.byType(EditableText));
-      expect(one.left, moreOrLessEquals(words.left, epsilon: 2));
-      expect(colon.left - one.right, lessThan(4));
       final (two, _) = await shown(12);
+      final words = tester.getRect(find.byType(EditableText));
       expect(two.left, moreOrLessEquals(words.left, epsilon: 2));
+      // Under a finger an hour of one figure stands in the middle of the room
+      // it is tapped in; under a pointer it stands at its colon.
+      if (platform == TargetPlatform.macOS) {
+        final (one, colon) = await shown(9);
+        expect(one.left, moreOrLessEquals(words.left, epsilon: 2));
+        expect(colon.left - one.right, lessThan(4));
+      }
       await tester.pumpWidget(const SizedBox());
     }, variant: TargetPlatformVariant.only(platform));
   }

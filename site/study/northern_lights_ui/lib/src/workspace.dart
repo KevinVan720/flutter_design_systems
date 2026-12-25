@@ -504,7 +504,6 @@ class _Section extends StatelessWidget {
                     words,
                     style: theme.textTheme.secondary.copyWith(
                       color: over ? theme.colors.warning : null,
-                      fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
               ],

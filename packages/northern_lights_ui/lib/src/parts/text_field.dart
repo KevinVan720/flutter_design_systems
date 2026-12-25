@@ -339,59 +339,69 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
         oneLine ? child : Padding(padding: tall, child: child);
+    final row = Padding(
+      padding: EdgeInsets.only(left: room.left, right: room.right),
+      child: Row(
+        crossAxisAlignment: oneLine
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          if (widget.leading case final lead?) ...[
+            beside(IconTheme.merge(data: glyphs, child: lead)),
+            const SizedBox(width: 10),
+          ],
+          if (widget.prefixText case final before?) ...[
+            beside(Text(_apart(before), style: quiet)),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Padding(
+              padding: tall,
+              child: auroraEntry(
+                details,
+                part,
+                words,
+                hintText: widget.hintText,
+                oneLine: oneLine,
+              ),
+            ),
+          ),
+          if (widget.suffixText case final after?) ...[
+            const SizedBox(width: 6),
+            beside(Text(_apart(after), style: quiet)),
+          ],
+          if (widget.trailing case final end?) ...[
+            SizedBox(width: end is AuroraFieldButton ? 4 : 10),
+            if (end is AuroraFieldButton)
+              end
+            else
+              beside(IconTheme.merge(data: glyphs, child: end)),
+          ],
+        ],
+      ),
+    );
+    final size = BoxConstraints(
+      minWidth: least?.width ?? 0,
+      minHeight: least?.height ?? part.height + (part.isTouch ? 2 : 4),
+    );
     return AuroraTouch(
       child: AuroraSurface(
         states: states,
         effects: part.effects,
         caret: _caret,
         face: auroraWellFace(part),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? part.height + (part.isTouch ? 2 : 4),
-          ),
-          child: Padding(
-            padding: EdgeInsets.only(left: room.left, right: room.right),
-            child: Row(
-              crossAxisAlignment: oneLine
-                  ? CrossAxisAlignment.center
-                  : CrossAxisAlignment.start,
-              children: [
-                if (widget.leading case final lead?) ...[
-                  beside(IconTheme.merge(data: glyphs, child: lead)),
-                  const SizedBox(width: 10),
-                ],
-                if (widget.prefixText case final before?) ...[
-                  beside(Text(_apart(before), style: quiet)),
-                  const SizedBox(width: 6),
-                ],
-                Expanded(
-                  child: Padding(
-                    padding: tall,
-                    child: auroraEntry(
-                      details,
-                      part,
-                      words,
-                      hintText: widget.hintText,
-                      oneLine: oneLine,
-                    ),
-                  ),
+        // Several lines begin at the top of a field an app makes taller; a first
+        // line alone stands in the middle, as in a field for one line.
+        child: oneLine
+            ? ConstrainedBox(constraints: size, child: row)
+            : Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: ConstrainedBox(
+                  constraints: size,
+                  child: Align(heightFactor: 1, child: row),
                 ),
-                if (widget.suffixText case final after?) ...[
-                  const SizedBox(width: 6),
-                  beside(Text(_apart(after), style: quiet)),
-                ],
-                if (widget.trailing case final end?) ...[
-                  SizedBox(width: end is AuroraFieldButton ? 4 : 10),
-                  if (end is AuroraFieldButton)
-                    end
-                  else
-                    beside(IconTheme.merge(data: glyphs, child: end)),
-                ],
-              ],
-            ),
-          ),
-        ),
+              ),
       ),
     );
   }

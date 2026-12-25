@@ -101,12 +101,7 @@ class AuroraStat extends StatelessWidget {
           RawStatSentiment.negative => c.danger,
           RawStatSentiment.neutral => c.inkMuted,
         };
-        final figure = part.text(
-          text.headline.copyWith(
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-          part.ink(c.ink),
-        );
+        final figure = part.text(text.headline, part.ink(c.ink));
         return Padding(
           padding: part.padding(EdgeInsets.zero),
           child: Column(
