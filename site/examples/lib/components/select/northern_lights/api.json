@@ -1,0 +1,12 @@
+{
+  "widget": "AuroraSelect",
+  "parameters": {
+    "items": "The choices: each an `AuroraSelectItem` with a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns the field off.",
+    "labelText": "The field's name, over it.",
+    "hintText": "Words in the field while nothing is chosen.",
+    "errorText": "An error under the field, and a red line round it."
+  },
+  "keyboardNote": "The list opens over or under the field; the chosen row has a check."
+}

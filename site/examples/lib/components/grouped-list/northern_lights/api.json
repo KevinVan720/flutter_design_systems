@@ -1,0 +1,9 @@
+{
+  "widget": "AuroraListGroup",
+  "parameters": {
+    "children": "The rows, usually `AuroraListTile`s.",
+    "header": "The section's name, over the panel.",
+    "footer": "A note under the panel.",
+    "divided": "Whether hairlines stand between the rows."
+  }
+}

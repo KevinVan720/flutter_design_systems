@@ -1,0 +1,13 @@
+{
+  "widget": "AuroraHeatmap",
+  "parameters": {
+    "values": "The grid of values, a row at a time; null: no value.",
+    "rowLabels": "The rows' names.",
+    "columnLabels": "The columns' names.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "min": "The scale's low end; null: the smallest value.",
+    "max": "The scale's high end; null: the largest value.",
+    "valueFormat": "How a value is written in the readout."
+  },
+  "keyboardNote": "Cells are steps of grey; the picked cell is lit. A missing value is an empty outline."
+}

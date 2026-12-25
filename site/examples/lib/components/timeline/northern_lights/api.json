@@ -1,0 +1,6 @@
+{
+  "widget": "AuroraTimeline",
+  "parameters": {
+    "entries": "The entries."
+  }
+}

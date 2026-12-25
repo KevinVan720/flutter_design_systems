@@ -1952,6 +1952,90 @@
       "moonstone": "neumorphic_presets.dart#moonstoneStyle"
     }
   },
+  "northern_lights": {
+    "name": "Northern Lights",
+    "group": "distinctive",
+    "package": "northern_lights_ui",
+    "swatch": "#df48e8",
+    "fontLoader": "loadNorthernLights",
+    "theme": "AuroraThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "quiet": "Quiet",
+      "line": "Line",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "boreal",
+        "name": "Boreal",
+        "day": [
+          "#ffae3b",
+          "#ff4674",
+          "#df48e8",
+          "#8657ff"
+        ],
+        "night": [
+          "#ffae3b",
+          "#ff4674",
+          "#df48e8",
+          "#8657ff"
+        ]
+      },
+      {
+        "id": "storm",
+        "name": "Storm",
+        "day": [
+          "#ffbf47",
+          "#ff4356",
+          "#ff52a8",
+          "#a052ff"
+        ],
+        "night": [
+          "#ffbf47",
+          "#ff4356",
+          "#ff52a8",
+          "#a052ff"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#9ce2ff",
+          "#9d66ff",
+          "#bd76ff",
+          "#665dff"
+        ],
+        "night": [
+          "#9ce2ff",
+          "#9d66ff",
+          "#bd76ff",
+          "#665dff"
+        ]
+      },
+      {
+        "id": "moon",
+        "name": "Moon",
+        "day": [
+          "#ffffff",
+          "#d8dbe1",
+          "#b4b8c0",
+          "#8b9099"
+        ],
+        "night": [
+          "#ffffff",
+          "#d8dbe1",
+          "#b4b8c0",
+          "#8b9099"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "pixel_art": {
     "name": "Pixel",
     "group": "themed",

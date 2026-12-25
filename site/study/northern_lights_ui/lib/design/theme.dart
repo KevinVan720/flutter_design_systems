@@ -49,5 +49,7 @@ List<Color> siteSwatches(
   Brightness brightness,
 ) {
   final theme = siteTheme(style, palette, brightness);
-  return [theme.lights.colors.first, theme.colors.panel, theme.colors.ground];
+  return style == 'plain'
+      ? [theme.colors.ink, theme.colors.panel, theme.colors.ground]
+      : theme.lights.colors.take(4).toList();
 }

@@ -33,6 +33,7 @@ import 'package:stint_material_expressive/design/theme.dart'
 import 'package:stint_material/stint_material.dart' as material;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
+import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -82,6 +83,11 @@ final looks =
         swatches: pixel_art.siteSwatches,
         palettes: pixel_art.sitePalettes,
         styles: pixel_art.siteStyles,
+      ),
+      'northern_lights': (
+        swatches: northern_lights.siteSwatches,
+        palettes: northern_lights.sitePalettes,
+        styles: northern_lights.siteStyles,
       ),
       'polariscope': (
         swatches: polariscope.siteSwatches,

@@ -1,0 +1,10 @@
+{
+  "widget": "AuroraTextField",
+  "parameters": {
+    "trailing": "The unit after the number: here `kg`.",
+    "leading": "An icon or words before the text.",
+    "labelText": "The field's name, over it.",
+    "keyboardType": "The keyboard a phone shows: numbers with a decimal point.",
+    "onChanged": "Called with the text as it changes."
+  }
+}
