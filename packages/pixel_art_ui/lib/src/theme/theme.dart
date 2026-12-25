@@ -25,8 +25,8 @@ typedef PixelDensity = RawDensity;
 ///
 /// ```dart
 /// PixelApp(
-///   theme: PixelThemeData.day(),
-///   darkTheme: PixelThemeData.night(),
+///   theme: PixelThemeData.light(),
+///   darkTheme: PixelThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -34,7 +34,7 @@ typedef PixelDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class PixelThemeData with Diagnosticable {
-  /// A theme of the given parts; Pixel's own by day where one is null.
+  /// A theme of the given parts; Pixel's own in light mode where one is null.
   PixelThemeData({
     PixelColors? colors,
     PixelTextTheme? textTheme,
@@ -119,7 +119,7 @@ class PixelThemeData with Diagnosticable {
     this.menuBarStyle,
     this.commandPaletteStyle,
     this.sectionHeaderStyle,
-  }) : colors = colors ?? PixelColors.day(),
+  }) : colors = colors ?? PixelColors.light(),
        textTheme = textTheme ?? PixelTextTheme.standard(),
        relief = relief ?? effects,
        glyphs = glyphs ?? pixelGlyphs,
@@ -210,13 +210,25 @@ class PixelThemeData with Diagnosticable {
       sectionHeaderStyle = reference.sectionHeaderStyle,
       _reference = reference;
 
-  /// Pixel by day: indigo ink on parchment.
-  factory PixelThemeData.day({PixelEffects effects = PixelEffects.full}) =>
-      PixelThemeData(colors: PixelColors.day(), effects: effects);
+  /// Pixel in light mode: indigo ink on parchment.
+  factory PixelThemeData.light({PixelEffects effects = PixelEffects.full}) =>
+      PixelThemeData(colors: PixelColors.light(), effects: effects);
 
-  /// Pixel by night: pale ink on a deep blue night.
-  factory PixelThemeData.night({PixelEffects effects = PixelEffects.full}) =>
-      PixelThemeData(colors: PixelColors.night(), effects: effects);
+  /// Pixel in dark mode: pale ink on a deep blue night.
+  factory PixelThemeData.dark({PixelEffects effects = PixelEffects.full}) =>
+      PixelThemeData(colors: PixelColors.dark(), effects: effects);
+
+  /// The old name of [PixelThemeData.light].
+  @Deprecated(
+    'Use PixelThemeData.light. This was deprecated after pixel_art_ui 5.2.0.',
+  )
+  factory PixelThemeData.day({PixelEffects effects}) = PixelThemeData.light;
+
+  /// The old name of [PixelThemeData.dark].
+  @Deprecated(
+    'Use PixelThemeData.dark. This was deprecated after pixel_art_ui 5.2.0.',
+  )
+  factory PixelThemeData.night({PixelEffects effects}) = PixelThemeData.dark;
 
   /// A theme from a few colours, as [PixelColors.from] makes them.
   factory PixelThemeData.from({
@@ -519,7 +531,7 @@ class PixelThemeData with Diagnosticable {
 
   final PixelThemeData? _reference;
 
-  /// Whether it is a day or a night theme.
+  /// Whether it is a light or a dark theme.
   Brightness get brightness => colors.brightness;
 
   /// The theme as given, before [PixelTheme.of] made its type for the view.
@@ -1462,8 +1474,8 @@ class PixelTheme extends StatelessWidget {
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
 
-  /// The theme in [context], its type made for the view; Pixel's by day when
-  /// none is given.
+  /// The theme in [context], its type made for the view; Pixel's in light mode
+  /// when none is given.
   static PixelThemeData of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_PixelThemeScope>()
@@ -1471,7 +1483,7 @@ class PixelTheme extends StatelessWidget {
       _fallback(context);
 
   static PixelThemeData _fallback(BuildContext context) {
-    final base = PixelThemeData.day();
+    final base = PixelThemeData.light();
     return PixelThemeData._resolved(
       base,
       base.textTheme.resolve(

@@ -188,8 +188,8 @@ class PixelColors with Diagnosticable {
     required this.info,
   });
 
-  /// Pixel's palette by day: indigo ink on parchment, a blue fill.
-  factory PixelColors.day() => PixelColors.from(
+  /// Pixel's palette in light mode: indigo ink on parchment, a blue fill.
+  factory PixelColors.light() => PixelColors.from(
     brightness: Brightness.light,
     background: const Color(0xFFEFE6CF),
     surface: const Color(0xFFFBF6E8),
@@ -201,8 +201,8 @@ class PixelColors with Diagnosticable {
     focus: const Color(0xFFE8452C),
   );
 
-  /// Pixel's palette by night: a deep blue night, pale ink, a gold fill.
-  factory PixelColors.night() => PixelColors.from(
+  /// Pixel's palette in dark mode: a deep blue night, pale ink, a gold fill.
+  factory PixelColors.dark() => PixelColors.from(
     brightness: Brightness.dark,
     background: const Color(0xFF0E1030),
     surface: const Color(0xFF262F78),
@@ -213,6 +213,18 @@ class PixelColors with Diagnosticable {
     onFill: const Color(0xFF2A1405),
     focus: const Color(0xFFFFE066),
   );
+
+  /// The old name of [PixelColors.light].
+  @Deprecated(
+    'Use PixelColors.light. This was deprecated after pixel_art_ui 5.2.0.',
+  )
+  factory PixelColors.day() = PixelColors.light;
+
+  /// The old name of [PixelColors.dark].
+  @Deprecated(
+    'Use PixelColors.dark. This was deprecated after pixel_art_ui 5.2.0.',
+  )
+  factory PixelColors.night() = PixelColors.dark;
 
   /// A palette from a few colours: [fill] for the main action, and the
   /// ground, windows, ink and words when given (else Pixel's own for
@@ -320,7 +332,7 @@ class PixelColors with Diagnosticable {
     );
   }
 
-  /// Whether the palette is a day or a night one.
+  /// Whether the palette is a light or a dark one.
   final Brightness brightness;
 
   /// The ground under everything.
@@ -371,10 +383,11 @@ class PixelColors with Diagnosticable {
   /// Information.
   final PixelRamp info;
 
-  /// Whether it is a night palette.
+  /// Whether it is a dark palette.
   bool get isDark => brightness == Brightness.dark;
 
-  /// Danger's words on the ground: its light by night, its shade by day.
+  /// Danger's words on the ground: its light in dark mode, its shade in light
+  /// mode.
   Color get dangerText => isDark ? danger.light : danger.shade;
 
   /// A link's words on the ground.

@@ -52,7 +52,7 @@ void main() {
     addTearDown(tester.view.reset);
     const names = ['Today', 'Tasks', 'Projects', 'Time', 'Settings'];
     Widget app(double pixel) {
-      final theme = PixelThemeData.day().copyWith(pixelSize: pixel);
+      final theme = PixelThemeData.light().copyWith(pixelSize: pixel);
       return PixelApp(
         debugShowCheckedModeBanner: false,
         theme: theme,

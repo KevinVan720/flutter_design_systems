@@ -158,7 +158,7 @@ void main() {
   ) async {
     await tester.pumpWidget(
       _app(
-        PixelThemeData.day().copyWith(pixelSize: 4),
+        PixelThemeData.light().copyWith(pixelSize: 4),
         PixelCalendar(
           selectedDate: DateTime(2026, 11, 12),
           firstDate: DateTime(2026),
@@ -200,7 +200,7 @@ void main() {
         tester,
       ) async {
         setView(tester, 2);
-        final theme = PixelThemeData.day();
+        final theme = PixelThemeData.light();
         final asItIs = await _picture(tester, theme, build(null));
         final app = await _picture(
           tester,
@@ -233,7 +233,7 @@ void main() {
 
     testWidgets('each piece is on its own', (tester) async {
       setView(tester, 2);
-      final theme = PixelThemeData.day();
+      final theme = PixelThemeData.light();
       final (button, _) = _parts['button']!;
       final (card, _) = _parts['card']!;
       Future<Uint8List> of(PixelRelief relief, Widget part) =>
@@ -279,7 +279,7 @@ void main() {
           expect(
             await _picture(
               tester,
-              PixelThemeData.day(effects: named),
+              PixelThemeData.light(effects: named),
               build(null),
             ),
             equals(
@@ -305,7 +305,7 @@ void main() {
         own.copyWith(effects: PixelEffects.plain, relief: flat).relief,
         flat,
       );
-      expect(PixelThemeData.day().relief, PixelEffects.full);
+      expect(PixelThemeData.light().relief, PixelEffects.full);
     });
   });
 
@@ -377,7 +377,7 @@ void main() {
   });
 
   testWidgets('marked words read in the dark', (tester) async {
-    final theme = PixelThemeData.night();
+    final theme = PixelThemeData.dark();
     await tester.pumpWidget(_app(theme, const PixelTextField(autofocus: true)));
     await tester.pump();
     final field = tester.widget<EditableText>(find.byType(EditableText));
@@ -412,8 +412,8 @@ void main() {
       }
     }
     // Pixel's own keep the words they have.
-    expect(PixelColors.day().warning.onFace, const Color(0xFF2A1404));
-    expect(PixelColors.day().danger.onFace, const Color(0xFFFFFFFF));
-    expect(PixelColors.night().danger.onFace, const Color(0xFF0A0A14));
+    expect(PixelColors.light().warning.onFace, const Color(0xFF2A1404));
+    expect(PixelColors.light().danger.onFace, const Color(0xFFFFFFFF));
+    expect(PixelColors.dark().danger.onFace, const Color(0xFF0A0A14));
   });
 }

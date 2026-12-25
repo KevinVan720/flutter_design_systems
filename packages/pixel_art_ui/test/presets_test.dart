@@ -25,8 +25,8 @@ void main() {
   test('every preset builds in light and in dark mode, each its own', () {
     for (final b in Brightness.values) {
       final own = b == Brightness.dark
-          ? PixelThemeData.night()
-          : PixelThemeData.day();
+          ? PixelThemeData.dark()
+          : PixelThemeData.light();
       expect(pixelPresets.first.theme(b), own);
       final seen = {own};
       for (final p in pixelPresets.skip(1)) {

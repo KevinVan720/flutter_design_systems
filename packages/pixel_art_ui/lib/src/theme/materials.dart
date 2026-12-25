@@ -183,7 +183,7 @@ extension PixelMaterials on PixelCanvas {
     };
     shape(s, face, dx: x, dy: y + sink);
     if (effects.light && state != PixelKeyState.pressed) {
-      // The light from the top. By night it is a near step of the face, so
+      // The light from the top. In dark mode it is a near step of the face, so
       // the dither reads as a tone, not as grain, on a small screen.
       final ink = colors.isDark ? Color.lerp(r.face, r.light, 0.4)! : r.light;
       final rows = lightDepth == null || lightDepth > s.height

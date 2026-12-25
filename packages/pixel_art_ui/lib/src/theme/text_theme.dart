@@ -122,7 +122,7 @@ class PixelTextTheme with Diagnosticable {
   /// these, then to the platform's fonts.
   ///
   /// ```dart
-  /// PixelThemeData.day().copyWith(
+  /// PixelThemeData.light().copyWith(
   ///   textTheme: PixelTextTheme.standard().apply(
   ///     fontFamilyFallback: const ['Noto Sans JP'],
   ///   ),

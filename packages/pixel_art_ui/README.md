@@ -33,8 +33,8 @@ import 'package:pixel_art_ui/pixel_art_ui.dart';
 void main() => runApp(
   PixelApp(
     title: 'Hello',
-    theme: PixelThemeData.day(),
-    darkTheme: PixelThemeData.night(),
+    theme: PixelThemeData.light(),
+    darkTheme: PixelThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: PixelButton(
@@ -85,7 +85,7 @@ over that much round its face; the rest keep their drawn size and spacing. For a
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: PixelApp(theme: PixelThemeData.day(), home: const Today()),
+  child: PixelApp(theme: PixelThemeData.light(), home: const Today()),
 )
 ```
 
@@ -116,8 +116,8 @@ final type = PixelTextTheme.standard().apply(
 );
 
 PixelApp(
-  theme: PixelThemeData.day().copyWith(textTheme: type),
-  darkTheme: PixelThemeData.night().copyWith(textTheme: type),
+  theme: PixelThemeData.light().copyWith(textTheme: type),
+  darkTheme: PixelThemeData.dark().copyWith(textTheme: type),
   home: const Home(),
 )
 ```

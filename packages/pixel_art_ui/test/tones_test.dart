@@ -18,8 +18,8 @@ void main() {
       },
     );
     const DesignToneCheck(label: 'Pixel').check([
-      set(Brightness.light, PixelColors.day()),
-      set(Brightness.dark, PixelColors.night()),
+      set(Brightness.light, PixelColors.light()),
+      set(Brightness.dark, PixelColors.dark()),
     ]).verify();
   });
 }

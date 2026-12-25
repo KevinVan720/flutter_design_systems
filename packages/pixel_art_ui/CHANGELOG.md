@@ -1,3 +1,11 @@
+## next
+
+### Deprecated
+
+- `PixelThemeData.day` and `.night`, and `PixelColors.day` and `.night`, are `.light` and `.dark`, as in the other
+  looks. The old names still work.
+- `dart fix --apply` renames them.
+
 ## 5.3.0
 
 ### Added

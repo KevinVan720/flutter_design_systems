@@ -303,7 +303,7 @@ void main() {
     });
 
     test('its colour is how far the reading is from the best band', () {
-      final c = PixelColors.day();
+      final c = PixelColors.light();
       PixelRamp at(double v) =>
           PixelMeter(value: v, low: 0.5, high: 0.8, optimum: 0.2).rampOf(c);
       expect(at(0.3), c.success);

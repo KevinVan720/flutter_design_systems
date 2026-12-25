@@ -90,8 +90,8 @@ PixelThemeData pixelStyle(PixelColors colors) => PixelThemeData(colors: colors);
 
 /// The look's own colours.
 PixelColors pixelColors(Brightness brightness) => brightness == Brightness.dark
-    ? PixelThemeData.night().colors
-    : PixelThemeData.day().colors;
+    ? PixelThemeData.dark().colors
+    : PixelThemeData.light().colors;
 
 /// Quiet: keys keep their bands and bevels; windows are flat.
 PixelThemeData quietStyle(PixelColors colors) =>

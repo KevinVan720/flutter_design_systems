@@ -494,7 +494,7 @@ void main() {
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: PixelTheme(
-            data: PixelThemeData.day(),
+            data: PixelThemeData.light(),
             child: Align(alignment: Alignment.topLeft, child: child),
           ),
         ),
@@ -511,7 +511,7 @@ void main() {
             builder: (context) {
               outer = PixelTheme.of(context).textTheme.body.fontSize!;
               return PixelTheme(
-                data: PixelThemeData.day(),
+                data: PixelThemeData.light(),
                 child: Builder(
                   builder: (context) {
                     inner = PixelTheme.of(context).textTheme.body.fontSize!;

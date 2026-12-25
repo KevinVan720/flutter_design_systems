@@ -378,7 +378,7 @@ class PixelRating extends StatelessWidget {
                     _starEdges[lit],
                     1,
                     y,
-                    // By night a status ramp's edge is as dark as the page:
+                    // In dark mode a status ramp's edge is as dark as the page:
                     // the star keeps the outline of an unlit one.
                     off
                         ? (c.isDark ? c.textFaint : c.textMuted)
