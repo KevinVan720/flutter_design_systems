@@ -275,6 +275,11 @@ class StudioApp extends StatefulWidget {
 }
 
 class _StudioAppState extends State<StudioApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -306,9 +311,12 @@ class _StudioAppState extends State<StudioApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       density: widget.density,
-      child: builder == null
-          ? app
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? app
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

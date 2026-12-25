@@ -267,6 +267,10 @@ class StreamlineScaffold extends StatelessWidget {
         StreamlineTheme.of(context).navigationStyle,
       ],
       (context) => FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: switch (details.mode) {
           RawNavigationMode.bar => _BottomBar(
             places: details.destinations,
@@ -291,7 +295,13 @@ class StreamlineScaffold extends StatelessWidget {
       ground: DressedGround.plate,
       oneInk: true,
     ),
-    body: FocusTraversalGroup(child: body),
+    body: FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: body,
+    ),
   );
 }
 

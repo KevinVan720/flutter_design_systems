@@ -26,7 +26,8 @@ export 'cyberdeck/heatmap.dart';
 export 'cyberdeck/inputs.dart';
 export 'cyberdeck/lists.dart';
 export 'cyberdeck/navigation.dart' hide CyberdeckTabSurface;
-export 'cyberdeck/overlays.dart' hide cyberdeckMenuRowColors, cyberdeckMenuSide;
+export 'cyberdeck/overlays.dart'
+    hide cyberdeckMenuRowColors, cyberdeckMenuSide, cyberdeckRaise;
 export 'cyberdeck/page_transitions.dart';
 export 'cyberdeck/pickers.dart';
 export 'cyberdeck/ruler_picker.dart';

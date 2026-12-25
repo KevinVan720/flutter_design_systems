@@ -330,7 +330,10 @@ class PolariscopeDataTable<R> extends StatelessWidget {
           }) +
           (selectable ? 40 : 0),
       child: FocusTraversalGroup(
-        policy: WidgetOrderTraversalPolicy(),
+        policy: WidgetOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) => Calm(

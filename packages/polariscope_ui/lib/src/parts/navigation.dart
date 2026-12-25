@@ -1504,7 +1504,7 @@ Future<void> showPolariscopeCommandPalette(
               data: theme,
               child: RawAboveKeyboard(
                 child: SafeArea(
-                  child: Align(
+                  child: RawSteadyAlign(
                     alignment: const Alignment(0, -0.6),
                     child: Padding(
                       padding: const EdgeInsets.all(16),

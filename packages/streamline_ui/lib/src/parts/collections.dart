@@ -291,7 +291,10 @@ class StreamlineDataTable<R> extends StatelessWidget {
       lead: selectable ? _latchRoom : 0,
       builder: (context, widths) => FocusTraversalGroup(
         // Tab runs through the latch and the headings, then the rows.
-        policy: WidgetOrderTraversalPolicy(),
+        policy: WidgetOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: ListenableBuilder(
           listenable: controller,
           builder: (context, _) => _ledger(context, m, widths),

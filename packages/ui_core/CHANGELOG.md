@@ -11,6 +11,11 @@
   label.
 - `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
   less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
+- `RawSteadyAlign`: a child stands where its `alignment` puts it as it opens, and its top stays there while its height
+  changes, for a palette's route of your own.
+- `rawFocusInView`: a `requestFocusCallback` for an app's `FocusTraversalPolicy` that scrolls to the control Tab goes
+  to, whichever way that is. Flutter's own scrolls only the way the key goes, so after a turn of the wheel the focus
+  could go to a control above the view and stay out of sight.
 
 ### Fixed
 
@@ -20,6 +25,10 @@
   It was given more, and part of it was behind the keyboard.
 - A side sheet (`RawSideSheetRoute`) stands on the on-screen keyboard while it is up, or on the shell's bar if that is
   higher, and its panel hears of no keyboard, as a bottom sheet's. Its lower part was behind the keyboard.
+- The field of `showRawCommandPalette` stays where it opened as the list gets shorter. The panel was placed by its
+  middle, so the line being typed moved down.
+- The parts with a traversal group of their own (a calendar, a date field, a table, a tree, a toolbar, a radio group)
+  hand on the `requestFocusCallback` of the group round them. Tab out of one used Flutter's own.
 
 ## 3.12.0
 

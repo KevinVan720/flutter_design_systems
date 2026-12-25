@@ -399,7 +399,13 @@ class Fluent2SegmentedButton<T> extends StatelessWidget {
           const SingleActivator(LogicalKeyboardKey.arrowLeft): () =>
               _move(rtl ? 1 : -1),
         },
-        child: FocusTraversalGroup(child: Fluent2OneChoice(child: sized)),
+        child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
+          child: Fluent2OneChoice(child: sized),
+        ),
       ),
     );
   }

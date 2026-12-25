@@ -1304,6 +1304,10 @@ class _ExpressiveFabMenuState extends State<ExpressiveFabMenu>
             .roundToDouble() /
         dpr;
     Widget items() => FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       // A key among the items: the keys' item is the lit one. Escape
       // closes the menu, as Back does.
       child: Focus(

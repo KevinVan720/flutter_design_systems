@@ -428,7 +428,7 @@ Future<void> showHologramCommandPalette(
               animation: details.animation,
               child: RawAboveKeyboard(
                 child: SafeArea(
-                  child: Align(
+                  child: RawSteadyAlign(
                     alignment: const Alignment(0, -0.6),
                     child: Padding(
                       padding: const EdgeInsets.all(20),

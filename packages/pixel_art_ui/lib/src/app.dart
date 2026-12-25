@@ -207,6 +207,11 @@ class PixelApp extends StatefulWidget {
 }
 
 class _PixelAppState extends State<PixelApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     ...RawWidgetsLocalizations.delegates,
@@ -219,9 +224,12 @@ class _PixelAppState extends State<PixelApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       effects: widget.effects,
-      child: builder == null
-          ? child ?? const SizedBox()
-          : builder(context, child),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox()
+            : builder(context, child),
+      ),
     );
   }
 

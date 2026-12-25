@@ -34,6 +34,10 @@
   always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
 - In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's
   and a slider's marks sank into the wall.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.5.2
 

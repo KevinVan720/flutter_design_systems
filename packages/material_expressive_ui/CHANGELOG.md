@@ -20,6 +20,9 @@
   the settings a destination reads and did nothing.
 - In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale
   grey on grey in dark mode, and the radio of a chosen row was the row's own colour.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.2.6
 

@@ -9,6 +9,10 @@
   the window is too short its title, its content and its buttons scroll together.
 - The example's Charcoal preset (`example/lib/presets/sketch_presets.dart`): charcoal on toned paper, white chalk on
   black paper in dark mode.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.3.2
 

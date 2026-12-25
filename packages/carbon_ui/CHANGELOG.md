@@ -11,6 +11,10 @@
   in rem, and its words go on to the next line where the row has no more room. They were cut at 320 even with room
   beside them. `CarbonSplitButton`, `CarbonTag`, `CarbonChip`, the menus, the steps' names, a definition's note and
   `CarbonFileUpload`'s rows grow the same way.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.4.1
 

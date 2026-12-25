@@ -2302,6 +2302,10 @@ class _MenuPopupState extends State<_MenuPopup>
         ),
       },
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: _MenuPlacement(
           anchor: widget.anchor,
           position: widget.position,

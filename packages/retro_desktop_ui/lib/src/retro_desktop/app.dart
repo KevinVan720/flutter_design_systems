@@ -8,7 +8,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawNamedPalette, RawPlatformScope, RawWidgetsLocalizations;
+    show
+        RawNamedPalette,
+        RawPlatformScope,
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
@@ -640,6 +644,11 @@ class RetroDesktopApp extends StatefulWidget {
 }
 
 class _RetroDesktopAppState extends State<RetroDesktopApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   @override
@@ -680,9 +689,12 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
       platform: widget.platform,
       density: widget.density,
       duration: widget.duration,
-      child: own == null
-          ? page
-          : Builder(builder: (context) => own(context, page)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: own == null
+            ? page
+            : Builder(builder: (context) => own(context, page)),
+      ),
     );
   }
 

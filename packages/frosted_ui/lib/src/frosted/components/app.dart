@@ -437,6 +437,11 @@ class FrostedApp extends StatefulWidget {
 }
 
 class _FrostedAppState extends State<FrostedApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -475,7 +480,7 @@ class _FrostedAppState extends State<FrostedApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

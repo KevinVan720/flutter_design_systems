@@ -1864,6 +1864,10 @@ class FrostedChoices<T> extends StatelessWidget {
       label: semanticLabel,
       explicitChildNodes: true,
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         // The chips stand 8 apart, their targets taking the room between
         // them (ui_core's chip group), so a run reads as one group.
         child: FrostedOneChoice(

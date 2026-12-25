@@ -12,7 +12,7 @@ import 'actions.dart' show CyberdeckKbd;
 import 'button.dart';
 import 'cut.dart';
 import 'label.dart';
-import 'overlays.dart' show showCyberdeckDialog;
+import 'overlays.dart' show cyberdeckRaise;
 import 'text_field.dart';
 import 'theme.dart';
 import 'touched.dart';
@@ -1060,8 +1060,9 @@ Future<RawCommand?> showCyberdeckCommandPalette({
   required List<RawCommand> commands,
   String? hintText,
   CyberdeckStyle? style,
-}) => showCyberdeckDialog<RawCommand>(
+}) => cyberdeckRaise<RawCommand>(
   context: context,
+  steady: true,
   builder: (dialogContext) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 480),
     child: CyberdeckCommandPalette(

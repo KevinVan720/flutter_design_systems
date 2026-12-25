@@ -551,7 +551,7 @@ Future<void> showTermCommandPalette({
       pageBuilder: (routeContext, _, _) => themes.wrap(
         RawAboveKeyboard(
           child: SafeArea(
-            child: Align(
+            child: RawSteadyAlign(
               alignment: const Alignment(0, -0.5),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),

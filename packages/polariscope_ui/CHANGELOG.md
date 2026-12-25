@@ -28,6 +28,10 @@
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
   ^3.13.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.1.1
 

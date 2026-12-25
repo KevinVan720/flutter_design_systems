@@ -21,6 +21,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 import 'scrolling_body.dart';
+import 'steady_align.dart';
 
 /// A command in a palette.
 ///
@@ -558,7 +559,9 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
 /// Opens [palette] in a modal route over a barrier; [surfaceBuilder]
 /// paints the panel around it. A command runs after the route has closed
 /// and focus is back where it was. The panel stands above the on-screen
-/// keyboard, its list giving up the height.
+/// keyboard, its list giving up the height. [alignment] places it as it
+/// opens; its field then stays where it is while the list gets shorter
+/// ([RawSteadyAlign]).
 ///
 /// The barrier is [barrierColor], or [barrierBuilder]'s painting (a design
 /// system's own screen, as its other modals wear) when given.
@@ -589,7 +592,7 @@ Future<void> showRawCommandPalette({
         final body = palette((c) => Navigator.of(context).pop(c));
         return RawAboveKeyboard(
           child: SafeArea(
-            child: Align(
+            child: RawSteadyAlign(
               alignment: alignment,
               child: Semantics(
                 scopesRoute: true,

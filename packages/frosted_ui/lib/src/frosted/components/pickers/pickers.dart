@@ -1202,6 +1202,10 @@ class _FrostedDatePickerState extends State<FrostedDatePicker> {
           container: true,
           explicitChildNodes: true,
           child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(
+              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                  ?.requestFocusCallback,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

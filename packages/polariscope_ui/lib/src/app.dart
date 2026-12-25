@@ -232,6 +232,11 @@ class PolariscopeApp extends StatefulWidget {
 }
 
 class _PolariscopeAppState extends State<PolariscopeApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final RestingWindows _windows = RestingWindows();
 
   @override
@@ -253,9 +258,12 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       effects: widget.effects,
-      child: builder == null
-          ? child ?? const SizedBox()
-          : builder(context, child),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox()
+            : builder(context, child),
+      ),
     );
   }
 

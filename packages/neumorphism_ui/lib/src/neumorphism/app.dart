@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawShapeScheme, RawWidgetsLocalizations;
+    show RawShapeScheme, RawWidgetsLocalizations, rawFocusInView;
 
 import 'app_host.dart';
 import 'knobs.dart' show NeumorphicDensity;
@@ -436,6 +436,11 @@ class NeumorphicApp extends StatefulWidget {
 }
 
 class _NeumorphicAppState extends State<NeumorphicApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -471,9 +476,12 @@ class _NeumorphicAppState extends State<NeumorphicApp> {
       brightness: widget.brightness,
       density: widget.density,
       shapeScheme: widget.shapeScheme,
-      child: ScrollConfiguration(
-        behavior: widget.scrollBehavior ?? const NeumorphicScrollBehavior(),
-        child: app,
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: ScrollConfiguration(
+          behavior: widget.scrollBehavior ?? const NeumorphicScrollBehavior(),
+          child: app,
+        ),
       ),
     );
   }

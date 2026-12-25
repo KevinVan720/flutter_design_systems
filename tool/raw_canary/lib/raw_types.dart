@@ -335,6 +335,7 @@ const List<Type> rawTypes = [
   RawStatValuePart,
   RawStateTones,
   RawStatusBarScrollToTop,
+  RawSteadyAlign,
   RawStyle,
   RawStyleOf,
   RawStyleSlot,

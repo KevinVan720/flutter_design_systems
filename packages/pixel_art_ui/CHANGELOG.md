@@ -33,6 +33,10 @@
   alone, and a screen reader still hears the names.
 - `PixelColors.from`: a status colour the app gives has words that read on it. A dark `warning` kept its dark words, and
   a pale `danger` its white ones.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
+- Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
+  go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
+  keeps it.
 
 ## 5.2.1
 
