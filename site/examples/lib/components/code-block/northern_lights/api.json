@@ -4,7 +4,7 @@
     "lines": "The lines, each with its number and whether it was added or removed.",
     "label": "The name of the file, above the code.",
     "lineNumbers": "Whether to show the numbers of the lines.",
-    "wrap": "Whether long lines wrap. By default the block scrolls sideways.",
+    "wrap": "Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.",
     "copyable": "Whether to show the copy button.",
     "onCopy": "Called after the code was copied."
   },

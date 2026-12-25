@@ -8,5 +8,5 @@
     "height": "The height of the chart.",
     "onActivePointChanged": "Called with the picked point as the pointer or the arrow keys move."
   },
-  "keyboardNote": "Point at the chart to pick a point: light rises under it and its value shows beside it. The arrow keys move from point to point."
+  "keyboardNote": "Point at the chart to pick a point: the line lights up there and its value shows beside it. The arrow keys move from point to point."
 }

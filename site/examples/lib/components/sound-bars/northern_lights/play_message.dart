@@ -55,7 +55,6 @@ class _PlayMessageState extends State<PlayMessage> {
               AuroraIconButton(
                 icon: AuroraSwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) => AuroraIcon(
                     playing ? AuroraIcons.pause : AuroraIcons.play,
                   ),
