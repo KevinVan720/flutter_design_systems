@@ -46,6 +46,9 @@ class SmallParts {
     this.codeBlock,
     this.soundBars,
     this.recording,
+    this.timeline,
+    this.surfaces = const {},
+    this.textField,
   });
 
   /// The design system's app round `child`, in `brightness` and `locale`: one
@@ -102,6 +105,17 @@ class SmallParts {
 
   /// Its part on [RawSoundBars.recording], at `level`.
   final Widget Function(double level)? recording;
+
+  /// Its timeline, where its entries take a mark for work ([workMark]): one
+  /// entry for each title, the mark beside it.
+  final Widget Function(List<(String title, Widget mark)> entries)? timeline;
+
+  /// What its rows and swaps hold, by name, round `child`: a card, a panel, a
+  /// row of a list. Tested with [animatedRows] and [swap] and a [textField].
+  final Map<String, Widget Function(Widget child)> surfaces;
+
+  /// Its text field, which keeps its own text and focus.
+  final Widget Function()? textField;
 }
 
 /// Defines the tests of [parts], to call from a test's `main`.
@@ -117,6 +131,10 @@ void testSmallParts(SmallParts parts, {Future<void> Function()? loadFonts}) {
   if (parts.arrivingText != null) t.arriving(parts.arrivingText!);
   if (parts.followEnd != null) t.follow(parts.followEnd!);
   if (parts.workMark != null) t.mark(parts.workMark!);
+  if (parts.timeline != null) t.timeline(parts.timeline!, parts.workMark!);
+  for (final MapEntry(key: name, value: surface) in parts.surfaces.entries) {
+    t.kept(name, surface);
+  }
   if (parts.codeBlock != null) t.code(parts.codeBlock!);
   if (parts.soundBars != null) t.sound(parts.soundBars!);
   t.together();
@@ -458,6 +476,120 @@ class _Tests {
     });
   }
 
+  // What a surface holds goes on as the surface comes and moves: a tree that
+  // has another shape once nothing fades any more begins it all again.
+  void kept(String name, Widget Function(Widget child) surface) {
+    for (final still in [false, true]) {
+      final how = still ? ', Reduce Motion' : '';
+      final begun = <String>[];
+      setUp(begun.clear);
+      Widget held(BuildContext context, String item) => SizedBox(
+        width: 360,
+        child: surface(
+          _Begins(
+            () => begun.add(item),
+            child: item == 'new' && parts.textField != null
+                ? parts.textField!()
+                : Text(item),
+          ),
+        ),
+      );
+      Future<void> type(WidgetTester tester) async {
+        if (parts.textField == null) return;
+        await tester.enterText(find.byType(EditableText), 'Typed');
+      }
+
+      void expectKept(WidgetTester tester, String when) {
+        expect(
+          begun.where((item) => item == 'new'),
+          hasLength(1),
+          reason: 'what the $name holds began again $when',
+        );
+        if (parts.textField == null) return;
+        final field = tester.state<EditableTextState>(
+          find.byType(EditableText),
+        );
+        expect(field.textEditingValue.text, 'Typed', reason: when);
+        expect(field.widget.focusNode.hasFocus, isTrue, reason: when);
+      }
+
+      if (parts.animatedRows case final rows?) {
+        testWidgets('$name: what it holds goes on as its row comes and moves'
+            '$how', (tester) async {
+          Widget at(List<String> items) =>
+              page(still: still, rows(items, held));
+          await tester.pumpWidget(at(['one']));
+          await _pass(tester);
+          await tester.pumpWidget(at(['one', 'new']));
+          await tester.pump(const Duration(milliseconds: 50));
+          await type(tester);
+          await _pass(tester);
+          expectKept(tester, 'as its row came');
+          await tester.pumpWidget(at(['two', 'new', 'one']));
+          await _pass(tester);
+          expectKept(tester, 'as its row moved');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+      if (parts.swap case final swap?) {
+        testWidgets('$name: what it holds goes on as it takes a place$how', (
+          tester,
+        ) async {
+          Widget at(String value) => page(still: still, swap(value, held));
+          await tester.pumpWidget(at('one'));
+          await _pass(tester);
+          await tester.pumpWidget(at('new'));
+          await tester.pump(const Duration(milliseconds: 50));
+          await type(tester);
+          await _pass(tester);
+          expectKept(tester, 'as it came');
+          await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+  }
+
+  void timeline(
+    Widget Function(List<(String, Widget)>) build,
+    Widget Function(RawWorkState, double) mark,
+  ) {
+    for (final locale in [_en, _ar]) {
+      testWidgets('timeline: the marks keep clear of the words in large text, '
+          '${locale.languageCode}', (tester) async {
+        final marks = [GlobalKey(), GlobalKey()];
+        final gaps = <double>[];
+        for (final scale in [1.0, 2.0]) {
+          await tester.pumpWidget(
+            page(
+              locale: locale,
+              scale: scale,
+              build([
+                for (final (i, title) in ['First', 'Second'].indexed)
+                  (
+                    title,
+                    KeyedSubtree(
+                      key: marks[i],
+                      child: mark(RawWorkState.waiting, 20),
+                    ),
+                  ),
+              ]),
+            ),
+          );
+          await tester.pump(const Duration(seconds: 1));
+          final first = tester.getRect(find.byKey(marks.first));
+          final second = tester.getRect(find.byKey(marks.last));
+          final words = tester.getRect(find.text('First'));
+          gaps.add(
+            locale == _ar ? first.left - words.right : words.left - first.right,
+          );
+          expect(second.top, greaterThan(first.bottom));
+        }
+        expect(gaps.first, greaterThan(0));
+        expect(gaps.last, greaterThan(gaps.first - 1));
+      });
+    }
+  }
+
   void mark(Widget Function(RawWorkState, double) build) {
     final part = GlobalKey(), shot = GlobalKey();
     Widget at(
@@ -466,12 +598,14 @@ class _Tests {
       Brightness brightness, {
       Locale locale = _en,
       bool still = false,
+      double scale = 1,
     }) => RepaintBoundary(
       key: shot,
       child: page(
         brightness: brightness,
         locale: locale,
         still: still,
+        scale: scale,
         inRow(KeyedSubtree(key: part, child: build(state, size))),
       ),
     );
@@ -509,6 +643,23 @@ class _Tests {
         });
       }
     }
+
+    testWidgets('work mark: what is drawn grows with the text', (tester) async {
+      for (final state in RawWorkState.values) {
+        final inked = <int>[];
+        for (final scale in [1.0, 2.0]) {
+          await tester.pumpWidget(const SizedBox());
+          await tester.pumpWidget(
+            at(state, 16, Brightness.light, still: true, scale: scale),
+          );
+          await tester.pump(const Duration(milliseconds: 600));
+          // The first grey is the page's, beside the mark.
+          final greys = await _greys(tester, shot, part);
+          inked.add(greys.where((g) => (g - greys.first).abs() > .15).length);
+        }
+        expect(inked.last / inked.first, greaterThan(2.5), reason: state.name);
+      }
+    });
 
     testWidgets('work mark: says its state in the language of the app', (
       tester,
@@ -750,6 +901,34 @@ double _advance(WidgetTester tester, String word) {
         line.textScaler.scale(_sizeAt(line.text, word));
   }
   fail('"$word" is not drawn as text');
+}
+
+// Two seconds, frame by frame: a caret that blinks never settles.
+Future<void> _pass(WidgetTester tester) async {
+  for (var i = 0; i < 80; i++) {
+    await tester.pump(const Duration(milliseconds: 25));
+  }
+}
+
+class _Begins extends StatefulWidget {
+  const _Begins(this.onBegin, {required this.child});
+
+  final VoidCallback onBegin;
+  final Widget child;
+
+  @override
+  State<_Begins> createState() => _BeginsState();
+}
+
+class _BeginsState extends State<_Begins> {
+  @override
+  void initState() {
+    super.initState();
+    widget.onBegin();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 // How light each pixel in [part]'s box is, 0 black to 1 white, of what [shot]
