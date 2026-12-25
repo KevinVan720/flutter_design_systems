@@ -835,9 +835,14 @@ class KeycapTextTheme with Diagnosticable {
   /// ```
   factory KeycapTextTheme.from(KeycapColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? rubik;
-    final family = type.family ?? keycapFontFamily;
-    final package = type.family == null ? keycapFontPackage : type.package;
-    final fallback = type.fallback;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: type.family ?? keycapFontFamily,
+      package: type.family == null ? keycapFontPackage : type.package,
+      fontFamilyFallback: type.fallback.isEmpty ? null : type.fallback,
+    );
     TextStyle style(
       double size,
       double height,
@@ -846,9 +851,8 @@ class KeycapTextTheme with Diagnosticable {
       double tracking = 0,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      package: package,
-      fontFamilyFallback: fallback.isEmpty ? null : fallback,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       leadingDistribution: TextLeadingDistribution.even,

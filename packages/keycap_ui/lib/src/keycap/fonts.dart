@@ -5,7 +5,7 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Keycap's surface, or null when the app does. Every
-/// Keycap text style passes it as `TextStyle.package`.
+/// Keycap text style names its family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? keycapFontPackage = 'keycap_ui';
 
