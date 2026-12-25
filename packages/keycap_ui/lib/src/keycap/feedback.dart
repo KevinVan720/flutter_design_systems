@@ -579,7 +579,7 @@ class KeycapSkeleton extends StatelessWidget {
             builder: (context, t) {
               final breath = (1 - math.cos(t * 2 * math.pi)) / 2;
               // The floor deepens and comes back, never past the case's
-              // colour (by night a pressed well is lighter than the case),
+              // colour (in dark mode a pressed well is lighter than the case),
               // and the well's edge holds its shape while it does.
               final deep = Color.alphaBlend(c.wellShade, floor);
               final shade = Color.lerp(floor, deep, breath * 0.8);

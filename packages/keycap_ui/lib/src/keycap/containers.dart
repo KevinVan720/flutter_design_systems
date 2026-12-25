@@ -40,7 +40,7 @@ export 'package:ui_core/ui_core.dart' show RawSwipeAction;
 export 'package:ui_core/ui_core.dart' show RawTreeController;
 
 /// A row's background in a well (or a page, [KeycapWell.isPage]) for [states]:
-/// a shade off its ground while pressed (by night the page's pressed shade
+/// a shade off its ground while pressed (in dark mode the page's pressed shade
 /// wherever the row lies: the well's own is too near the case to see), a
 /// plate of modifier plastic while [selected].
 Color _rowFloor(

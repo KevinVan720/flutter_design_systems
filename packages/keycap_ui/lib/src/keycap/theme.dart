@@ -149,7 +149,7 @@ Color? keycapGivenBack(KeycapCapColors cap) => cap._back;
 /// plastic laid over the keyboard: a dialog, a sheet, a menu). The roles
 /// never swap: a key's colour says what kind of key it is.
 ///
-/// [KeycapColors.light] is the classic colourway in daylight: light cool-grey
+/// [KeycapColors.light] is the classic colourway in light mode: light cool-grey
 /// alphas, slate modifiers, a cobalt accent on a cool slate case.
 /// [KeycapColors.dark] is the same keyboard in a dark colourway, the accent
 /// faintly backlit. [KeycapColors.from] recolours the accent (and the alphas
@@ -194,7 +194,7 @@ class KeycapColors with Diagnosticable {
     this._toastAction,
   });
 
-  /// The classic colourway in daylight: light cool-grey alphas, slate
+  /// The classic colourway in light mode: light cool-grey alphas, slate
   /// modifiers, a cobalt accent, on a cool slate case whose wells are cut a
   /// shade darker.
   static const KeycapColors light = KeycapColors(
@@ -263,7 +263,7 @@ class KeycapColors with Diagnosticable {
     wellPressed: Color(0xFF22252B),
     wellShade: Color(0x80000000),
     wellLip: Color(0x0FFFFFFF),
-    // By night a page stays sunk, a shade under the case (a lighter page
+    // In dark mode a page stays sunk, a shade under the case (a lighter page
     // reads as a raised card in the dark), and lighter than a small well.
     page: Color(0xFF181A1F),
     pagePressed: Color(0xFF292C33),
@@ -304,8 +304,8 @@ class KeycapColors with Diagnosticable {
     info: Color(0xFF4AA5AF),
     hairline: Color(0x14FFFFFF),
     // A third of white: the edge of a key, a well or a panel stands 3:1 from
-    // the case, so a checkbox, a switch's slot and a field read by night as
-    // they do by day.
+    // the case, so a checkbox, a switch's slot and a field read in dark mode as
+    // they do in light mode.
     edge: Color(0x5CFFFFFF),
     focus: Color(0xFF8DA7F2),
     shadow: Color(0xFF000000),
@@ -715,14 +715,14 @@ KeycapColors _cased(KeycapColors colors, Color ground) {
   );
 }
 
-// The tone an accent's words and focus take: dark on the light case by day,
-// light on the dark case by night.
+// The tone an accent's words and focus take: dark on the light case in light
+// mode, light on the dark case in dark mode.
 double _inkTone(Brightness brightness) =>
     brightness == Brightness.dark ? 75 : 35;
 
 // [base] with its accent key moulded in [accent] as given, its legend white
 // or the classic ink, whichever stands further from it; its words, its focus
-// and, by night, a latched key's legend in its hue at a set tone.
+// and, in dark mode, a latched key's legend in its hue at a set tone.
 KeycapColors _keyed(KeycapColors base, Color accent) {
   final night = base.brightness == Brightness.dark;
   final hue = RawHct.fromColor(accent);
@@ -1829,7 +1829,7 @@ class KeycapThemeData with Diagnosticable {
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
-  /// The classic colourway in daylight.
+  /// The classic colourway in light mode.
   factory KeycapThemeData.light({RawDensity? density}) =>
       KeycapThemeData(colors: KeycapColors.light, density: density);
 
@@ -2663,11 +2663,11 @@ class _InheritedKeycapTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [KeycapTheme] that moves to a new [data] as the room's light changes (day
-/// to night) on a calm spring; at once under Reduce Motion.
+/// [KeycapTheme] that moves to a new [data] as the room's light changes (light
+/// to dark) on a calm spring; at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedKeycapTheme(data: night ? KeycapThemeData.dark() : KeycapThemeData.light(), child: page)
+/// AnimatedKeycapTheme(data: dark ? KeycapThemeData.dark() : KeycapThemeData.light(), child: page)
 /// ```
 class AnimatedKeycapTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.

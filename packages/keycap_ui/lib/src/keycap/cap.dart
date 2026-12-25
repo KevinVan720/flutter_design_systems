@@ -768,7 +768,7 @@ class _CapPainter extends CustomPainter {
         canvas.clipPath(outline(cut.deflate(1)));
       }
     }
-    // The backlight, under a lit cap by night: a soft spill on the case
+    // The backlight, under a lit cap in dark mode: a soft spill on the case
     // under the cap's shadow.
     if (f.backlight.a > 0 && f.glow == KeycapGlow.halo) {
       draw(
@@ -1861,7 +1861,8 @@ KeycapCapDecoration keycapKeyDecoration(
     backlight: under ? lit : c.backlight.withValues(alpha: 0),
     glow: light.glow,
     // A lit legend glows in the light's hue near white, by its strength,
-    // wherever the light shows: by day the colourway's own light shows not.
+    // wherever the light shows: in light mode the colourway's own light shows
+    // not.
     legend: backlit && lights && lit.a > 0
         ? Color.lerp(
             own.legend,

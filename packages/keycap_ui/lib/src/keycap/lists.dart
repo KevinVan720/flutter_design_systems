@@ -542,8 +542,8 @@ class KeycapListTile extends StatelessWidget {
               c.modifier.top,
               c.brightness == Brightness.light ? 0.30 : 0.75,
             )!;
-      // By night a held row takes the page's pressed shade wherever it lies:
-      // the well's own is 7 levels off the case, too near it to see.
+      // In dark mode a held row takes the page's pressed shade wherever it
+      // lies: the well's own is 7 levels off the case, too near it to see.
       final down = (page || c.brightness == Brightness.dark)
           ? c.pagePressed
           : c.wellPressed;

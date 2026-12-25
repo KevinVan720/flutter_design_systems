@@ -1,5 +1,5 @@
 name: keycap_ui_example
-description: Keycap examples, a first app and a gallery of every component by day and by night.
+description: Keycap examples, a first app and a gallery of every component in light and dark mode.
 publish_to: none
 
 environment:
