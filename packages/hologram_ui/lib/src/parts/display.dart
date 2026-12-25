@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'actions.dart' show HologramLink;
 import 'common.dart';
@@ -70,6 +71,7 @@ class HologramBadge extends StatelessWidget {
           states: const {WidgetState.selected},
           tone: tone,
           color: look.sideColor,
+          effects: look.effects,
           radius: 4,
           raised: over,
         ),
@@ -80,6 +82,7 @@ class HologramBadge extends StatelessWidget {
         kind: HologramSurfaceKind.indicator,
         tone: tone,
         color: look.sideColor,
+        effects: look.effects,
         radius: 999,
         raised: over,
         child: ConstrainedBox(
@@ -207,6 +210,7 @@ class HologramAvatar extends StatelessWidget {
         : HologramSurface(
             kind: HologramSurfaceKind.control,
             color: color ?? look.sideColor,
+            effects: look.effects,
             radius: size / 2,
             child: Center(
               child: Padding(
@@ -433,6 +437,7 @@ class HologramMedia extends StatelessWidget {
         ? HologramSurface(
             kind: HologramSurfaceKind.plane,
             color: look.sideColor,
+            effects: look.effects,
             radius: radius,
             child: Center(
               child: IconTheme.merge(
@@ -457,12 +462,13 @@ class HologramMedia extends StatelessWidget {
                   child: HologramSurface(
                     kind: HologramSurfaceKind.control,
                     color: look.sideColor,
+                    effects: look.effects,
                     radius: radius,
                     light: HologramLight.of(
                       HologramSurfaceKind.control,
                       const {},
                       colors: c,
-                      effects: theme.effects,
+                      effects: look.effects ?? theme.effects,
                     ).copyWith(fill: 0, bloom: 0),
                   ),
                 ),
@@ -844,6 +850,7 @@ class HologramFloatingButton extends StatelessWidget {
             kind: HologramSurfaceKind.primary,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: words == null ? side / 2 : 18,
             raised: true,
             child: SizedBox(
@@ -986,7 +993,7 @@ class HologramChatBubble extends StatelessWidget {
                 HologramSurfaceKind.segment,
                 states,
                 colors: c,
-                effects: theme.effects,
+                effects: look.effects ?? theme.effects,
                 radius: 16,
               )
             : null;
@@ -994,6 +1001,7 @@ class HologramChatBubble extends StatelessWidget {
           kind: out ? HologramSurfaceKind.segment : HologramSurfaceKind.control,
           states: states,
           color: look.sideColor,
+          effects: look.effects,
           light: sent?.copyWith(
             light: d.isFailed ? null : look.sideColor,
             fill: sent.fill * 2.2,

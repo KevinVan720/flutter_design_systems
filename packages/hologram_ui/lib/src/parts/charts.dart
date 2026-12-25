@@ -7,8 +7,10 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/oklch.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'light_paint.dart';
 
 /// How a chart takes touches and clicks: a tap that picks, a drag that
@@ -406,6 +408,8 @@ class _Plot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.chartStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.chartStyle], const {});
@@ -1376,6 +1380,7 @@ class HologramSparkline extends StatelessWidget {
     this.color,
     this.area = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// Its values, oldest first.
@@ -1397,9 +1402,15 @@ class HologramSparkline extends StatelessWidget {
   /// What a screen reader says for it; nothing when null.
   final String? semanticLabel;
 
+  /// Its style over [HologramThemeData.chartStyle]: its own light
+  /// ([HologramEffects.asStyle]).
+  final RawStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.chartStyle], build);
+    if (own != null) return own;
     final ink = color ?? theme.colors.light;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final picture = SizedBox(
@@ -1557,10 +1568,18 @@ class HologramDonutChart extends StatelessWidget {
   final RawStyle? style;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    // No wider than the room it is given.
-    builder: (context, box) => _build(context, box.maxWidth),
-  );
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      style,
+      theme.donutChartStyle,
+    ], build);
+    if (own != null) return own;
+    return LayoutBuilder(
+      // No wider than the room it is given.
+      builder: (context, box) => _build(context, box.maxWidth),
+    );
+  }
 
   Widget _build(BuildContext context, double room) {
     final theme = HologramTheme.of(context);
@@ -1855,6 +1874,8 @@ class HologramGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.gaugeStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final t = theme.textTheme;
     final look = RawStyleOf([style, theme.gaugeStyle], const {});
@@ -2099,6 +2120,8 @@ class HologramHeatmap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.heatmapStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.heatmapStyle], const {});
@@ -2434,6 +2457,7 @@ class HologramStat extends StatelessWidget {
             kind: HologramSurfaceKind.plane,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: theme.panelRadius,
             child: Padding(
               padding:

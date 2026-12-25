@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -60,7 +61,10 @@ double _cell(BuildContext context) {
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,
   )..layout();
-  final cell = math.max(theme.controlHeight, (line.height + 16).ceilToDouble());
+  final cell = math.max(
+    theme.density.height(theme.controlHeight),
+    (line.height + 16).ceilToDouble(),
+  );
   line.dispose();
   return cell;
 }
@@ -480,6 +484,7 @@ class _Day extends StatelessWidget {
                 kind: kind,
                 states: lit,
                 color: look.sideColor,
+                effects: look.effects,
                 radius: radius,
                 child: Center(
                   child: Text(
@@ -605,13 +610,23 @@ class _PickerWell extends StatelessWidget {
             if (isError) WidgetState.error,
           },
           color: look.sideColor,
+          effects: look.effects,
           radius: hologramRadiusOf(look, theme.controlRadius),
           child: RawControlBox(
-            minHeight: look.minimumSize?.height ?? theme.controlHeight,
+            minHeight:
+                look.minimumSize?.height ??
+                theme.density.height(theme.controlHeight),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
-                  const EdgeInsetsDirectional.fromSTEB(14, 8, 10, 8),
+                  theme.density.padding(
+                    const EdgeInsetsDirectional.fromSTEB(
+                      14,
+                      8,
+                      10,
+                      8,
+                    ).resolve(Directionality.of(context)),
+                  ),
               child: Row(
                 children: [
                   // A value takes the lines it needs, so a date never loses
@@ -1004,9 +1019,11 @@ Widget _timeWell(
     kind: HologramSurfaceKind.control,
     states: {...states, if (isError) WidgetState.error},
     color: look.sideColor,
+    effects: look.effects,
     radius: hologramRadiusOf(look, theme.controlRadius),
     child: RawControlBox(
-      minHeight: look.minimumSize?.height ?? theme.controlHeight,
+      minHeight:
+          look.minimumSize?.height ?? theme.density.height(theme.controlHeight),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -1046,8 +1063,8 @@ Widget _timeSegment(
   );
   return ConstrainedBox(
     constraints: BoxConstraints(
-      minWidth: theme.controlHeight,
-      minHeight: theme.controlHeight,
+      minWidth: theme.density.height(theme.controlHeight),
+      minHeight: theme.density.height(theme.controlHeight),
     ),
     child: Center(
       widthFactor: 1,
@@ -1055,6 +1072,7 @@ Widget _timeSegment(
           ? HologramSurface(
               kind: HologramSurfaceKind.segment,
               states: const {WidgetState.selected},
+              effects: look.effects,
               radius: 6,
               child: words,
             )

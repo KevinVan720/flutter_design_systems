@@ -198,6 +198,9 @@ class HologramLight with Diagnosticable {
     final u = _Amounts.from(_base)..merge(role.night);
     if (day) u.merge(role.day);
     final isPrimary = kind == HologramSurfaceKind.primary;
+    u.pitch = effects.pitch;
+    // The planes at rest; what a state adds, it adds whole.
+    if (!isPrimary && kind != HologramSurfaceKind.knob) u.fill *= effects.fill;
     final selected = states.contains(WidgetState.selected);
     final hovered = states.contains(WidgetState.hovered);
     final pressed = states.contains(WidgetState.pressed);
@@ -270,7 +273,7 @@ class HologramLight with Diagnosticable {
       u.edge *= 0.5;
       u.bloom = 0;
       u.base = 0;
-      u.pitch *= 2;
+      u.pitch += 3;
       u.raster = math.min(0.85, u.raster * 1.35 + 0.15);
       u.beam *= 0.5;
     }

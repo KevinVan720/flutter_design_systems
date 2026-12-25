@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -125,6 +126,11 @@ class _HologramRangeSliderState extends State<HologramRangeSlider> {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      widget.style,
+      theme.rangeSliderStyle,
+    ], build);
+    if (own != null) return own;
     final layers = [widget.style, theme.rangeSliderStyle];
     const knob = _knob;
     return SizedBox(
@@ -171,6 +177,7 @@ class _HologramRangeSliderState extends State<HologramRangeSlider> {
                   states: quiet,
                   rtl: rtl,
                   color: look.sideColor,
+                  effects: look.effects,
                   knob: knob,
                 ),
               );
@@ -188,6 +195,7 @@ class _HologramRangeSliderState extends State<HologramRangeSlider> {
                       WidgetState.selected,
                   },
                   color: look.sideColor,
+                  effects: look.effects,
                   radius: knob / 2,
                   child: const SizedBox.square(dimension: knob),
                 ),
@@ -278,6 +286,8 @@ class HologramRating extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.ratingStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.ratingStyle];
     final interactive = !readOnly && onChanged != null;
@@ -483,6 +493,8 @@ class HologramMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.meterStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final look = RawStyleOf([style, theme.meterStyle], const {});
     final ink = look.sideColor ?? c.toneLight(tone);
@@ -662,6 +674,7 @@ class HologramCarousel extends StatelessWidget {
             kind: HologramSurfaceKind.plane,
             states: {if (controls.focused) WidgetState.focused},
             color: look.sideColor,
+            effects: look.effects,
             radius: radius,
             child: Padding(
               padding: const EdgeInsets.all(6),
@@ -694,6 +707,7 @@ class HologramCarousel extends StatelessWidget {
                           // The words count from 0: "Slide 1 of 3" first.
                           label: words.carouselSlideLabel(i, controls.count),
                           onPressed: () => controls.goToPage(i),
+                          effects: look.effects,
                         ),
                     ],
                   ),
@@ -736,9 +750,15 @@ class HologramCarousel extends StatelessWidget {
 // A slide's pip: a small mark of light, lit while its slide shows, in a
 // finger's room (40 square).
 class _Pip extends StatelessWidget {
-  const _Pip({required this.on, required this.label, required this.onPressed});
+  const _Pip({
+    required this.on,
+    required this.label,
+    required this.onPressed,
+    this.effects,
+  });
 
   final bool on;
+  final HologramEffects? effects;
   final String label;
   final VoidCallback onPressed;
 
@@ -765,6 +785,7 @@ class _Pip extends StatelessWidget {
             // Held, a pip lights as the current one does, a little
             // short of its length: the slide moves on the release.
             states: {...states, if (on || held) WidgetState.selected},
+            effects: effects,
             radius: 3,
             child: SizedBox(
               // Hot, a pip draws longer, but short of the current

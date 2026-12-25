@@ -70,9 +70,24 @@ HologramMaterialize(animation: animation, child: HologramDialog(title: const Tex
 a faint ghost of each edge, a jitter on error and a dimmed raster row on press, more parallax); `HologramEffects.plain` turns them down to a flat panel with a
 lit edge. Reduce Motion stops every motion, and at rest nothing draws a frame.
 
+Two more change the drawing itself. `pitch` is how far apart the scan lines stand: 3 is fine, 6 is coarse. `fill` is how
+much of its plane a part shows at rest: at 0 only its outline is left, and a hover, a press and a choice still light it.
+
 ```dart
 HologramApp(effects: HologramEffects.fullProjection, home: ...)
+
+HologramThemeData.night(effects: const HologramEffects(pitch: 6, fill: 0))
 ```
+
+Effects can also be for one kind of part or for one part alone, in its style:
+
+```dart
+theme.copyWith(cardStyle: const HologramEffects(fill: 0).asStyle());
+
+HologramButton(style: HologramEffects.plain.asStyle(), onPressed: save, child: const Text('Save'))
+```
+
+`HologramThemeData.density` sets how compact the controls stand: `HologramDensity.compact` for a screen read with a mouse.
 
 ## Your own light
 

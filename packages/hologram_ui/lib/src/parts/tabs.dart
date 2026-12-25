@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -127,6 +128,7 @@ class _HologramTabsState extends State<HologramTabs>
             kind: HologramSurfaceKind.tab,
             states: {WidgetState.selected, if (!enabled) WidgetState.disabled},
             color: look.sideColor,
+            effects: look.effects,
             radius: 8,
           );
         },
@@ -142,13 +144,16 @@ class _HologramTabsState extends State<HologramTabs>
               kind: HologramSurfaceKind.quiet,
               states: states,
               color: look.sideColor,
+              effects: look.effects,
               radius: 8,
               child: RawControlBox(
-                minHeight: 44,
+                minHeight: theme.density.height(44),
                 child: Padding(
                   padding:
                       look.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(horizontal: 16),
+                      theme.density.padding(
+                        const EdgeInsets.symmetric(horizontal: 16),
+                      ),
                   child: HologramLabel(
                     label: tab.labelWidget ?? Text(tab.label),
                     icon: tab.icon,
