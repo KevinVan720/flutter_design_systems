@@ -438,7 +438,7 @@ class BacklitThemeData with Diagnosticable {
   /// Every [BacklitSelect]'s field.
   final BacklitStyle? selectStyle;
 
-  /// Every menu's look: an [BacklitMenu]'s and an [BacklitSelect]'s.
+  /// Every menu's look: a [BacklitMenu]'s and a [BacklitSelect]'s.
   final BacklitStyle? menuStyle;
 
   /// Every [BacklitTabBar]'s look.
@@ -596,7 +596,7 @@ class BacklitThemeData with Diagnosticable {
   /// card.
   final BacklitStyle? popoverStyle;
 
-  /// Every sheet's look: an [BacklitSheet]'s, an [BacklitSideSheet]'s and an
+  /// Every sheet's look: a [BacklitSheet]'s, a [BacklitSideSheet]'s and an
   /// [BacklitActionSheet]'s.
   final BacklitStyle? sheetStyle;
 
@@ -772,8 +772,9 @@ class BacklitThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// The line of keyboard focus.
-  Color get focusLine => lamps.focusLine(colors.brightness);
+  /// The line of keyboard focus: in the lamps' colour, without light in ink.
+  Color get focusLine =>
+      effects.light == 0 ? colors.ink : lamps.focusLine(colors.brightness);
 
   List<Object?> get _all => [
     colors,

@@ -767,7 +767,7 @@ Color _lineInk(BacklitPart part, int index, int count) {
   }
   // A line is thin: on a light wall the lamp's colour alone would be faint.
   final light = backlitSeries(part, index, count, steps: 3)[1];
-  return c.isDark ? light : Color.lerp(light, c.ink, 0.45)!;
+  return c.isDark ? light : Color.lerp(light, c.ink, 0.3)!;
 }
 
 // The strokes of a series' line: the first is whole.

@@ -8,7 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 
 /// A word or two about something: its kind, how it stands. It is not pressed;
-/// a choice is an `BacklitChip`.
+/// a choice is a `BacklitChip`.
 ///
 /// A tag says what it means in words. [active] it has a lamp behind it, for
 /// what goes on now; a [tone] colours its words.

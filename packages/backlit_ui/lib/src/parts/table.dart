@@ -31,7 +31,7 @@ class BacklitTableColumn {
 }
 
 /// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is an `BacklitDataTable`.
+/// whose rows are chosen, is a `BacklitDataTable`.
 ///
 /// Where the columns have no room, the table goes sideways; no word breaks.
 ///

@@ -143,7 +143,6 @@ extension _Time on _WorkspaceState {
               daily: c.dailyMinutes(week),
               week: week,
               height: 168,
-              lit: false,
             ),
           ],
         ],

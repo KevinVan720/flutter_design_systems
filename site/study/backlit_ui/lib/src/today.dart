@@ -547,7 +547,6 @@ class _WeekChart extends StatelessWidget {
     required this.daily,
     required this.week,
     this.height,
-    this.lit = true,
   });
   final StintWords words;
 
@@ -557,8 +556,6 @@ class _WeekChart extends StatelessWidget {
   /// How tall the openings are; none is as tall as what stands beside it.
   final double? height;
 
-  /// Whether what they are full of shines.
-  final bool lit;
   final List<int> daily;
 
   static const double _width = 28;
@@ -571,10 +568,14 @@ class _WeekChart extends StatelessWidget {
     final slots = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final minutes in daily)
+        for (final (i, minutes) in daily.indexed)
           Expanded(
             child: Center(
               child: BacklitSurface(
+                // The days behind are dimmer than the one that runs.
+                effects: addDays(week, i) == studyToday
+                    ? null
+                    : BacklitEffects(light: theme.effects.light! * 0.3),
                 face: BacklitFace.opening(
                   fill: c.open,
                   radius: 11,

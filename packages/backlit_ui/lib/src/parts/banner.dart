@@ -102,7 +102,7 @@ class BacklitBanner extends StatelessWidget {
           lamps: _lamps(tone),
           lamp: part.isPlain || tone == BacklitTone.neutral
               ? null
-              : const BacklitLamp(power: 0.2, gap: 10),
+              : const BacklitLamp(power: 0.13, gap: 10),
           edge: part.isPlain && tone == BacklitTone.danger ? c.danger : null,
         ),
         child: Padding(

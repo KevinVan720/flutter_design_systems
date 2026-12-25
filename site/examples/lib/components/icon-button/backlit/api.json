@@ -1,0 +1,9 @@
+{
+  "widget": "BacklitIconButton",
+  "parameters": {
+    "icon": "The icon: usually a `BacklitIcon`.",
+    "semanticLabel": "What it does, for a screen reader.",
+    "onPressed": "Called when it is pressed; null turns it off.",
+    "isSelected": "Whether a toggle is on: it has a lamp behind it. Null when it is no toggle."
+  }
+}

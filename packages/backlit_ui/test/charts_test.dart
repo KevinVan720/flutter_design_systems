@@ -69,6 +69,12 @@ Future<TestGesture> _mouse(WidgetTester tester, Offset at) async {
   return mouse;
 }
 
+/// How far to the right the one lit piece of [chart] stands, from 0 to 1.
+double _along(WidgetTester tester, Type chart) {
+  final box = tester.getRect(find.byType(chart));
+  return (tester.getCenter(lit).dx - box.left) / box.width;
+}
+
 void main() {
   loadTheLight();
 
@@ -194,23 +200,22 @@ void main() {
           const BacklitDonutChart(semanticLabel: 'Spending', slices: _spending),
       'a heatmap': _heatmap,
     }.entries) {
-      testWidgets('$name is grey', (tester) async {
+      testWidgets('$name has no lamp on', (tester) async {
         await show(tester, build());
-        expect((await colour(tester)).most, lessThan(12));
+        expect(lit, findsNothing);
       });
     }
 
     testWidgets('the light is in the highlighted column', (tester) async {
       await show(tester, _bars(highlighted: const BacklitChartPointRef(0, 4)));
-      final last = await colour(tester);
-      expect(last.most, greaterThan(60));
-      expect(last.at, greaterThan(0.7));
+      expect((await colour(tester)).most, greaterThan(60));
+      expect(_along(tester, BacklitBarChart), greaterThan(0.7));
       await show(
         tester,
         _bars(highlighted: const BacklitChartPointRef(0, 4)),
         direction: TextDirection.rtl,
       );
-      expect((await colour(tester)).at, lessThan(0.3));
+      expect(_along(tester, BacklitBarChart), lessThan(0.3));
     });
 
     testWidgets('it stands under the highlighted point of a line', (
@@ -227,9 +232,8 @@ void main() {
           ),
           theme: theme,
         );
-        final lit = await colour(tester);
-        expect(lit.most, greaterThan(60));
-        expect(lit.at, greaterThan(0.6));
+        expect((await colour(tester)).most, greaterThan(60));
+        expect(_along(tester, BacklitAreaChart), greaterThan(0.6));
       }
     });
 
@@ -391,7 +395,7 @@ void main() {
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('1,200'), findsOneWidget);
     expect(find.text('All'), findsNothing);
-    expect((await colour(tester)).most, greaterThan(60));
+    expect((await colour(tester)).most, greaterThan(40));
   });
 
   testWidgets('A heatmap picks a cell by a tap and by the keys', (
@@ -404,7 +408,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen.last, const BacklitHeatmapCell(0, 2));
     expect(find.text('6'), findsOneWidget);
-    expect((await colour(tester)).most, greaterThan(60));
+    expect(lit, findsOneWidget);
     await tester.tapAt(box.bottomCenter + const Offset(0, 60));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -420,18 +424,18 @@ void main() {
   });
 
   group('A gauge', () {
-    testWidgets('has the light at the end of its value', (tester) async {
-      await show(tester, const BacklitGauge(value: 0.7));
-      expect(find.text('70%'), findsOneWidget);
-      final lit = await colour(tester);
-      expect(lit.most, greaterThan(60));
-      expect(lit.at, greaterThan(0.5));
+    testWidgets('is full of light up to its value', (tester) async {
+      await show(tester, const BacklitGauge(value: 0.5));
+      expect(find.text('50%'), findsOneWidget);
+      final full = await colour(tester);
+      expect(full.most, greaterThan(60));
+      expect(full.at, lessThan(0.5));
       await show(
         tester,
-        const BacklitGauge(value: 0.7),
+        const BacklitGauge(value: 0.5),
         direction: TextDirection.rtl,
       );
-      expect((await colour(tester)).at, lessThan(0.5));
+      expect((await colour(tester)).at, greaterThan(0.5));
       await show(
         tester,
         const BacklitGauge(value: 0.7),

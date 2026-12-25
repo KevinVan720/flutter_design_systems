@@ -253,6 +253,8 @@ class _BacklitSurfaceState extends State<BacklitSurface>
       colors: theme.colors,
       line: face.lamps == BacklitLamps.danger
           ? theme.colors.danger
+          : _motion!.goal.effects.light == 0
+          ? theme.colors.ink
           : theme.focusLine,
       over: widget.over,
       opacity: widget.opacity,
@@ -794,7 +796,9 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     _throw(n, offset, _look.over!, _whole);
     n
       ..noOutline(_soft)
-      ..brought = _brought * math.min(_motion.light, 1)
+      ..brought =
+          (_face.touch == 0 ? _brought : _broughtByAButton) *
+          math.min(_motion.light, 1)
       ..view(_none);
     _drawRound(canvas, n, _drawnAt(offset), reach);
   }
@@ -831,8 +835,10 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   // How softly light ends at an edge.
   static const double _soft = 20;
 
-  // How much of the wall a floating piece brings.
+  // How much of the wall a floating piece brings: a panel most of it, a button
+  // little, so that the words beside it stay clear.
   static const double _brought = 0.8;
+  static const double _broughtByAButton = 0.3;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

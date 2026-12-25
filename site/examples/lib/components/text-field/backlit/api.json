@@ -1,0 +1,12 @@
+{
+  "widget": "BacklitTextField",
+  "parameters": {
+    "labelText": "The field's name, over it.",
+    "hintText": "Words in an empty field.",
+    "onChanged": "Called with the text as it changes.",
+    "controller": "The text; null keeps its own.",
+    "helperText": "Help under the field.",
+    "errorText": "An error under the field, and a red line round it."
+  },
+  "keyboardNote": "While you write, the light stands under the caret and moves along with it."
+}

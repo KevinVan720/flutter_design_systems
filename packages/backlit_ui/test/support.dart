@@ -37,9 +37,13 @@ Future<void> show(
         child: Center(
           child: RepaintBoundary(
             key: _shot,
-            child: SizedBox(
-              width: width,
-              child: Center(heightFactor: 1, child: child),
+            // Its light lies on the wall, so the wall is in the picture.
+            child: BacklitWall(
+              isBounded: false,
+              child: SizedBox(
+                width: width,
+                child: Center(heightFactor: 1, child: child),
+              ),
             ),
           ),
         ),
@@ -76,6 +80,13 @@ Future<({int most, double at})> colour(WidgetTester tester) async {
   }
   return (most: most, at: sum == 0 ? 0.0 : moment / sum / width);
 }
+
+/// The pieces of [show]'s page with a lamp on, or with light in them.
+Finder get lit => find.byWidgetPredicate(
+  (w) =>
+      w is BacklitSurface &&
+      ((w.face.lamp?.power ?? 0) > 0 || w.face.level > 0),
+);
 
 /// Builds [parts] dark and light, with the light and without, from both
 /// sides, at the usual and at twice the text size, on a wide and a narrow

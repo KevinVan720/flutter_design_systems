@@ -106,7 +106,7 @@ void main() {
       return painter.width;
     }
 
-    await _show(tester, const BacklitCodeBlock(code: 'iiii'));
+    await _show(tester, BacklitCodeBlock('iiii'));
     expect(_drawn(tester, 'iiii').family, 'packages/backlit_ui/Overpass Mono');
     expect(widthOf('iiii'), widthOf('WWWW'));
     expect(widthOf('→│─┐'), widthOf('WWWW'));

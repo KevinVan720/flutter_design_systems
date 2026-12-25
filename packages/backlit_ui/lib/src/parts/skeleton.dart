@@ -138,8 +138,8 @@ class _BacklitSkeletonState extends State<BacklitSkeleton> {
       child: CustomPaint(
         painter: _BlockPainter(
           wave: _wave,
-          low: Color.lerp(c.panel, base, 0.55)!,
-          high: base,
+          low: base,
+          high: _crest(part, base),
           radius:
               part.look.borderRadius?.resolve(part.direction).topLeft.x ??
               switch (widget._kind) {
@@ -156,6 +156,22 @@ class _BacklitSkeletonState extends State<BacklitSkeleton> {
         ? ExcludeSemantics(child: block)
         : Semantics(label: label, child: block);
   }
+}
+
+// The wave is a little light that goes along in the opening; without light, a
+// little of the panel's colour.
+Color _crest(BacklitPart part, Color base) {
+  final c = part.colors;
+  if (part.isPlain) return Color.lerp(base, c.panel, 0.5)!;
+  final light = part.effects.light!.clamp(0.0, 1.0);
+  final lamp = part.theme.lamps.upper;
+  return c.isDark
+      ? Color.lerp(base, lamp, 0.03 + 0.09 * light)!
+      : Color.lerp(
+          base,
+          Color.lerp(lamp, const Color(0xFFFFFFFF), 0.6),
+          0.1 + 0.2 * light,
+        )!;
 }
 
 // One clock for every skeleton, so that one wave goes through them all. It
@@ -200,7 +216,8 @@ class _BlockPainter extends CustomPainter {
 
   Color _tone(double x) {
     final at = wave.value + (mirrored ? x : -x) / _length;
-    return Color.lerp(low, high, 0.5 + 0.5 * math.cos(2 * math.pi * at))!;
+    final near = 0.5 + 0.5 * math.cos(2 * math.pi * at);
+    return Color.lerp(low, high, near * near)!;
   }
 
   @override
@@ -213,7 +230,7 @@ class _BlockPainter extends CustomPainter {
       ),
       Paint()
         ..shader = LinearGradient(
-          colors: [for (var i = 0; i <= 4; i++) _tone(size.width * i / 4)],
+          colors: [for (var i = 0; i <= 8; i++) _tone(size.width * i / 8)],
         ).createShader(box),
     );
   }

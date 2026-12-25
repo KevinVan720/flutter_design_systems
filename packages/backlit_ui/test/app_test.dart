@@ -155,7 +155,7 @@ void main() {
       return found!;
     }
 
-    expect(drawn('look').fontFamily, 'packages/backlit_ui/Albert Sans');
+    expect(drawn('look').fontFamily, 'packages/backlit_ui/Hanken Grotesk');
     for (final words in ['text', 'button', 'chip', 'hint']) {
       expect(drawn(words).fontFamily, 'Inter', reason: words);
       expect(drawn(words).fontFamilyFallback, ['Noto Sans'], reason: words);

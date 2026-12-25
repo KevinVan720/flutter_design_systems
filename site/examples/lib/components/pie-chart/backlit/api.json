@@ -1,0 +1,12 @@
+{
+  "widget": "BacklitDonutChart",
+  "parameters": {
+    "slices": "The parts: each a `BacklitPieSlice` with a label and a value.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "center": "What stands in the hole.",
+    "size": "The ring's diameter.",
+    "valueFormat": "How a value is written in the readout.",
+    "onActiveSliceChanged": "Receives the picked slice."
+  },
+  "keyboardNote": "The parts are full of light; while one is picked, the others step back."
+}

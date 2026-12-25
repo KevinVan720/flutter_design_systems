@@ -13,7 +13,7 @@ import 'scroll_area.dart';
 // What the charts share. Not exported.
 
 /// What series [index] of [count] is drawn with: the upper lamp's colour, then
-/// the lower one's, each further series darker. Not exported.
+/// the lower one's, each further series darker.
 List<Color> backlitSeries(
   BacklitPart part,
   int index,
@@ -23,8 +23,10 @@ List<Color> backlitSeries(
 }) {
   final c = part.colors, lamps = part.theme.lamps;
   // The upper lamp's colour, then the lower one's, each next one darker, so
-  // that they are told apart without their colours too.
-  final mix = math.min(0.3 * index, 0.7 * index / math.max(1, count - 1));
+  // that they are told apart without their colours too: on a dark wall towards
+  // the opening, on a light one towards the ink.
+  final mix = math.min(0.24 * index, 0.55 * index / math.max(1, count - 1));
+  final dark = c.isDark ? c.open : c.ink;
   return [
     for (final color in backlitFilling(
       c,
@@ -34,7 +36,7 @@ List<Color> backlitSeries(
       part.effects,
       steps: steps,
     ))
-      Color.lerp(color, c.open, math.min(0.78, mix + less))!,
+      Color.lerp(Color.lerp(color, dark, mix), c.open, less)!,
   ];
 }
 

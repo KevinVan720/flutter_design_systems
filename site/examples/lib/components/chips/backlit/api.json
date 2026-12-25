@@ -1,0 +1,9 @@
+{
+  "widget": "BacklitChip",
+  "parameters": {
+    "label": "The chip's words.",
+    "selected": "Whether the chip is on: it is lit.",
+    "onSelected": "Receives the next value of a filter chip.",
+    "icon": "An icon before the label."
+  }
+}

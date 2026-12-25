@@ -109,20 +109,22 @@ extension _Tasks on _WorkspaceState {
       (width) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            spacing: 8,
-            children: [
-              Expanded(
-                child: BacklitSearchField(
-                  controller: search,
-                  hintText: w.titleOrId,
-                  semanticLabel: w.search,
-                  onChanged: (v) => c.filter((f) => f.search = v),
-                ),
-              ),
-              _filterButton(wide: wide, count: filters),
-            ],
-          ),
+          // Large text gives the button a line of its own.
+          if (large) ...[
+            _searchField(),
+            const SizedBox(height: 14),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: _filterButton(wide: wide, count: filters),
+            ),
+          ] else
+            Row(
+              spacing: 12,
+              children: [
+                Expanded(child: _searchField()),
+                _filterButton(wide: wide, count: filters),
+              ],
+            ),
           const SizedBox(height: 14),
           Wrap(
             alignment: WrapAlignment.spaceBetween,
@@ -131,8 +133,8 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 14,
             children: [
               RawChipGroup(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: 10,
+                runSpacing: 10,
                 children: [
                   for (final status in TaskStatus.values)
                     BacklitChip(
@@ -252,6 +254,13 @@ extension _Tasks on _WorkspaceState {
           ),
         ),
     ],
+  );
+
+  Widget _searchField() => BacklitSearchField(
+    controller: search,
+    hintText: w.titleOrId,
+    semanticLabel: w.search,
+    onChanged: (v) => c.filter((f) => f.search = v),
   );
 
   /// The filters open under their button on a wide window, beside the list
@@ -407,7 +416,7 @@ extension _Tasks on _WorkspaceState {
             ),
       selected: chosen && !c.selecting,
       style: const BacklitStyle(
-        padding: WidgetStatePropertyAll(EdgeInsetsDirectional.only(start: 10)),
+        padding: WidgetStatePropertyAll(EdgeInsetsDirectional.only(start: _row, end: 4)),
       ),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );

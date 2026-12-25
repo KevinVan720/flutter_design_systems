@@ -5,6 +5,7 @@ import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart' as appliance;
+import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
@@ -39,6 +40,7 @@ final editionDesigns =
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,
       ),
+      'backlit': (palettes: backlit.sitePalettes, styles: backlit.siteStyles),
       'brutal': (palettes: brutal.sitePalettes, styles: brutal.siteStyles),
       'carbon': (palettes: carbon.sitePalettes, styles: carbon.siteStyles),
       'liquid_glass': (

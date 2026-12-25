@@ -22,17 +22,17 @@ void main() {
   });
 
   group('A meter', () {
-    testWidgets('has the light at the end of its value', (tester) async {
-      await show(tester, const BacklitMeter(value: 0.8));
-      final lit = await colour(tester);
-      expect(lit.most, greaterThan(60));
-      expect(lit.at, greaterThan(0.5));
+    testWidgets('is full of light up to its value', (tester) async {
+      await show(tester, const BacklitMeter(value: 0.5));
+      final full = await colour(tester);
+      expect(full.most, greaterThan(60));
+      expect(full.at, lessThan(0.5));
       await show(
         tester,
-        const BacklitMeter(value: 0.8),
+        const BacklitMeter(value: 0.5),
         direction: TextDirection.rtl,
       );
-      expect((await colour(tester)).at, lessThan(0.5));
+      expect((await colour(tester)).at, greaterThan(0.5));
       await show(
         tester,
         const BacklitMeter(value: 0.8),

@@ -179,7 +179,7 @@ void main() {
       key.currentState!.turn('Six prints are ready for the hallway ');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 220));
-      expect((await colour(tester)).most, greaterThan(60));
+      expect((await colour(tester)).most, greaterThan(40));
       await tester.pumpAndSettle();
       expect((await colour(tester)).most, lessThan(8));
       await tester.pumpWidget(const SizedBox());

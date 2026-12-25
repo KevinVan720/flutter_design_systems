@@ -58,16 +58,20 @@ Shader backlitSweep(
   List<Color> colors,
   double start,
   double sweep,
-) => ui.Gradient.sweep(
-  middle,
-  colors,
-  [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)],
-  TileMode.clamp,
-  0,
-  math.max(sweep, 0.001),
-  // It begins a little before the line's round end does.
-  (Matrix4.translationValues(middle.dx, middle.dy, 0)
-        ..rotateZ(start)
-        ..translateByDouble(-middle.dx, -middle.dy, 0, 1))
-      .storage,
-);
+) {
+  // The first and the last colour meet halfway round the rest of the circle,
+  // out of the way of the line's round ends.
+  final rest = math.max(0.0, 2 * math.pi - sweep) / 2;
+  return ui.Gradient.sweep(
+    middle,
+    colors,
+    [for (var i = 0; i < colors.length; i++) i / (colors.length - 1)],
+    TileMode.clamp,
+    rest,
+    rest + math.max(sweep, 0.001),
+    (Matrix4.translationValues(middle.dx, middle.dy, 0)
+          ..rotateZ(start - rest)
+          ..translateByDouble(-middle.dx, -middle.dy, 0, 1))
+        .storage,
+  );
+}

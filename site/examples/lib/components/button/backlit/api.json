@@ -1,0 +1,12 @@
+{
+  "widget": "BacklitButton",
+  "parameters": {
+    "onPressed": "Called when it is pressed; null turns it off.",
+    "child": "The label: usually a `Text`.",
+    "icon": "An icon before the label: usually a `BacklitIcon`.",
+    "onLongPress": "Called when it is held.",
+    "isDestructiveAction": "Whether the action destroys something: red words.",
+    "loading": "Whether work goes on: the light runs round its edge, and it takes no press."
+  },
+  "keyboardNote": "`BacklitButton.primary` has a lamp behind it; `BacklitButton.text` shows no panel at rest."
+}

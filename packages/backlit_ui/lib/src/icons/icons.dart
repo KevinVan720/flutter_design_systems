@@ -300,7 +300,7 @@ final RawGlyphs backlitGlyphs = RawGlyphs({
         BacklitIcon(BacklitIconData(value.path, filled: value.filled)),
 });
 
-/// Draws an [BacklitIconData] in the [IconTheme]'s size and colour.
+/// Draws a [BacklitIconData] in the [IconTheme]'s size and colour.
 ///
 /// {@category Icons}
 class BacklitIcon extends StatelessWidget {
