@@ -3,9 +3,12 @@
 library;
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/physics.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'motion.dart';
@@ -43,7 +46,9 @@ typedef RawFollowEndBuilder = Widget Function(
 ///
 /// ## Following
 ///
-/// While it follows, what is added is brought into view on [motion]. The
+/// While it follows, what is added is brought into view on [motion], and
+/// faster than that once the end is about a line ahead: the newest line stays
+/// in view however much comes at once. The
 /// reader lets go of the end with the wheel, a finger, a key, the scroll bar,
 /// or by dragging over the text with a mouse; what comes in then moves
 /// nothing on the screen. A finger that rests on the list holds it still.
@@ -120,9 +125,14 @@ class RawFollowEnd extends StatefulWidget {
 
 class _RawFollowEndState extends State<RawFollowEnd>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _offset = AnimationController.unbounded(
-    vsync: this,
-  )..addListener(_scroll);
+  late final Ticker _ticker = createTicker(_tick);
+
+  // The last tick, and how fast the spring goes.
+  Duration _last = Duration.zero;
+  double _speed = 0;
+
+  // Whether it travels back from where the reader was, at its own pace.
+  bool _returning = false;
 
   bool _following = true;
 
@@ -141,6 +151,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
   // Close enough to the end to follow it again.
   static const double _near = 24;
 
+  // How far the end may run ahead of the spring, about half a line, and the
+  // time in which what is beyond that shrinks to a third.
+  static const double _slack = 12;
+  static const double _catchUp = 0.025;
+
   ScrollPosition? get _position =>
       widget.controller.hasClients ? widget.controller.position : null;
 
@@ -152,7 +167,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   @override
   void dispose() {
-    _offset.dispose();
+    _ticker.dispose();
     super.dispose();
   }
 
@@ -171,14 +186,43 @@ class _RawFollowEndState extends State<RawFollowEnd>
     _scrolling = false;
   }
 
-  // A frame on the way to the end.
-  void _scroll() {
+  // A frame on the way to the end, wherever that is by now: rows may come in
+  // on every frame, and nothing starts anew for them.
+  void _tick(Duration elapsed) {
     final position = _position;
-    if (position == null || !_following) return;
-    _jump(
-      position,
-      _offset.value.clamp(position.minScrollExtent, position.maxScrollExtent),
+    if (position == null || !_following) return _stop();
+    final seconds = (elapsed - _last).inMicroseconds / 1e6;
+    _last = elapsed;
+    final end = position.maxScrollExtent;
+    final policy = RawMotionPolicy.of(context);
+    if (policy.reduceMotion) {
+      _stop();
+      return _jump(position, end);
+    }
+    final spring = SpringSimulation(
+      policy.springOf(widget.motion),
+      position.pixels,
+      end,
+      _speed,
     );
+    _speed = spring.dx(seconds);
+    var left = end - spring.x(seconds);
+    if (left <= _near * 2 || elapsed > const Duration(milliseconds: 600)) {
+      _returning = false;
+    }
+    if (!_returning && left > _slack) {
+      left = _slack + (left - _slack) * math.exp(-seconds / _catchUp);
+    }
+    if (left < 0.5 && (left <= 0 || _speed.abs() < 8)) {
+      _stop();
+      left = 0;
+    }
+    _jump(position, math.max(position.minScrollExtent, end - left));
+  }
+
+  void _stop() {
+    _ticker.stop();
+    _returning = false;
   }
 
   // Brings the end into view, if the reader is there.
@@ -203,28 +247,23 @@ class _RawFollowEndState extends State<RawFollowEnd>
         policy.reduceMotion ||
         widget.motion == RawMotion.none) {
       _settled = true;
-      _offset.stop();
+      _stop();
       _jump(position, end);
       return;
     }
+    if (_ticker.isActive) return;
     // From far off the last screenful alone is travelled.
-    final from = left > position.viewportDimension
-        ? end - position.viewportDimension
-        : position.pixels;
-    final velocity = _offset.isAnimating ? _offset.velocity : 0.0;
-    _offset.animateWith(
-      rawSpringSimulation(
-        policy.springOf(widget.motion),
-        from: from,
-        to: end,
-        velocity: velocity,
-        tolerance: const Tolerance(distance: 0.5, velocity: 8),
-      ),
-    );
+    if (left > position.viewportDimension) {
+      _jump(position, end - position.viewportDimension);
+    }
+    _speed = 0;
+    _last = Duration.zero;
+    _ticker.start();
   }
 
   void _toEnd() {
     _dragged = false;
+    _returning = true;
     _setFollowing(true);
     _follow();
   }
@@ -243,7 +282,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
       return false;
     }
     if (notification is ScrollUpdateNotification) {
-      _offset.stop();
+      _stop();
       _dragged = false;
       final left = notification.metrics.extentAfter;
       final delta = notification.scrollDelta ?? 0;
@@ -256,7 +295,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
     _pointers.add(event.pointer);
     _pressedAt = event.kind == PointerDeviceKind.mouse ? event.position : null;
     _dragged = false;
-    _offset.stop();
+    _stop();
   }
 
   void _onMove(PointerMoveEvent event) {

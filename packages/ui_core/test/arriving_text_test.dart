@@ -284,4 +284,29 @@ void main() {
     await tester.pumpAndSettle();
     expect(_Dot.painted, greaterThan(0));
   });
+
+  testWidgets('a new colour reaches words at rest and on their way', (
+    tester,
+  ) async {
+    Color? ink() => paragraph(tester).text.style?.color;
+    Widget styled(String words, Color ink) => _host(
+      RawArrivingText(
+        TextSpan(text: words),
+        done: false,
+        style: TextStyle(color: ink),
+        painter: _Painter(seen),
+      ),
+    );
+    const day = Color(0xFF111111), night = Color(0xFFEEEEEE);
+    await tester.pumpWidget(styled('one ', day));
+    expect(ink(), day);
+    await tester.pumpWidget(styled('one ', night));
+    expect(ink(), night);
+    await tester.pumpWidget(styled('one two three ', night));
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pumpWidget(styled('one two three ', day));
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(ink(), day);
+    await tester.pumpAndSettle();
+  });
 }

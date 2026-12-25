@@ -587,8 +587,37 @@ class _RenderSwap extends RenderBox
       return;
     }
     if (target == from && !changed) return;
+    if (!changed) {
+      _grow(width, target.width - from.width, target.width, spring);
+      _grow(height, target.height - from.height, target.height, spring);
+      return;
+    }
     _run(width, target.width, spring);
     _run(height, target.height, spring);
+  }
+
+  // The piece in force has grown by [by] on the way: the box takes that at
+  // once, as at rest, and goes on with what it had left. Set out anew for it,
+  // a piece that keeps growing would never be caught up with.
+  static void _grow(
+    AnimationController side,
+    double by,
+    double to,
+    SpringDescription spring,
+  ) {
+    if (!side.isAnimating) {
+      side.value = to;
+    } else if (by != 0) {
+      side.animateWith(
+        rawSpringSimulation(
+          spring,
+          from: side.value + by,
+          to: to,
+          velocity: side.velocity,
+          tolerance: _within,
+        ),
+      );
+    }
   }
 
   static void _run(

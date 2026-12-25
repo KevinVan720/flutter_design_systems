@@ -145,4 +145,54 @@ void main() {
     await tester.pump();
     expect(left(), 0);
   });
+
+  // Rows that come in on every frame, the text of an answer say.
+  for (final frame in [16, 8]) {
+    testWidgets('the end stays in view while it grows on every frame of '
+        '$frame ms', (tester) async {
+      Widget growing(double height) => _host(
+        SizedBox(
+          width: 200,
+          height: 200,
+          child: RawFollowEnd(
+            controller: scroll,
+            motion: const RawMotion.spring(dampingRatio: .95, stiffness: 120),
+            builder: (context, details, child) => child,
+            child: ListView(
+              controller: scroll,
+              children: [SizedBox(height: height)],
+            ),
+          ),
+        ),
+      );
+      var height = 300.0;
+      await tester.pumpWidget(growing(height));
+      await tester.pump();
+      // 400 pixels a second: some twenty lines.
+      for (var ms = 0; ms < 3000; ms += frame) {
+        height += .4 * frame;
+        await tester.pumpWidget(growing(height));
+        await tester.pump(Duration(milliseconds: frame));
+        expect(left(), lessThan(48), reason: 'after $ms ms');
+      }
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+    });
+  }
+
+  testWidgets('a mouse wheel lets go of an end that runs ahead', (
+    tester,
+  ) async {
+    await tester.pumpWidget(list(20));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(list(24));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 32));
+    await wheel(tester, -120);
+    final at = scroll.offset;
+    await tester.pumpWidget(list(28));
+    await tester.pumpAndSettle();
+    expect(scroll.offset, at);
+    expect(told, [false]);
+  });
 }

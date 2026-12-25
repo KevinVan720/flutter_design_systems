@@ -226,4 +226,26 @@ void main() {
     expect(cut.left, lessThan(at.dx - 1000));
     expect(cut.right, greaterThan(at.dx + 1000));
   });
+
+  testWidgets('a piece that keeps growing on the way is caught up with', (
+    tester,
+  ) async {
+    Widget sized(String value, double height) => _swap(
+      value,
+      builder: (context, value) =>
+          SizedBox(width: 100, height: value == 'text' ? height : 20),
+    );
+    await tester.pumpWidget(sized('bars', 0));
+    await tester.pumpWidget(sized('text', 60));
+    var height = 60.0;
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pumpWidget(sized('text', height += 6));
+    }
+    expect(
+      tester.getSize(find.byType(RawSwap<String>)).height,
+      moreOrLessEquals(height, epsilon: 1),
+    );
+    await tester.pumpAndSettle();
+  });
 }
