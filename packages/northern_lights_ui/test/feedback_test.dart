@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:northern_lights_ui/src/parts/meter.dart';
-import 'package:northern_lights_ui/src/parts/skeleton.dart';
 import 'package:ui_core/ui_core.dart' show RawMotionMode, RawMotionScope;
 
 import 'support.dart';

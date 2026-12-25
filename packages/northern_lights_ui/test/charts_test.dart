@@ -3,12 +3,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:northern_lights_ui/src/parts/charts.dart';
-import 'package:northern_lights_ui/src/parts/donut_chart.dart';
-import 'package:northern_lights_ui/src/parts/gauge.dart';
-import 'package:northern_lights_ui/src/parts/heatmap.dart';
-import 'package:northern_lights_ui/src/parts/sparkline.dart';
-import 'package:northern_lights_ui/src/parts/stat.dart';
 
 import 'support.dart';
 

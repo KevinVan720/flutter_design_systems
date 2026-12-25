@@ -41,7 +41,7 @@ export 'src/parts/donut_chart.dart';
 export 'src/parts/field.dart' show AuroraField;
 export 'src/parts/file_upload.dart';
 export 'src/parts/floating_action_button.dart';
-export 'src/parts/gauge.dart';
+export 'src/parts/gauge.dart' show AuroraGauge;
 export 'src/parts/groups.dart'
     show AuroraButtonGroup, AuroraButtonGroupItem, AuroraToggleGroup;
 export 'src/parts/heatmap.dart';
