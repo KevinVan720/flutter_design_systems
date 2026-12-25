@@ -11,8 +11,8 @@ import 'theme/colors.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
-/// An app in Northern Lights: a [WidgetsApp] with the look's theme by day and
-/// by night, its pages, its toasts and ui_core's words in the reader's
+/// An app in Northern Lights: a [WidgetsApp] with the look's light and dark
+/// themes, its pages, its toasts and ui_core's words in the reader's
 /// language.
 ///
 /// ```dart
@@ -103,13 +103,13 @@ class AuroraApp extends StatefulWidget {
   /// The app's name, for the system.
   final String title;
 
-  /// The theme by day; [AuroraThemeData.light] when null.
+  /// The light theme; [AuroraThemeData.light] when null.
   final AuroraThemeData? theme;
 
-  /// The theme by night; [AuroraThemeData.dark] when null.
+  /// The dark theme; [AuroraThemeData.dark] when null.
   final AuroraThemeData? darkTheme;
 
-  /// Day or night; the system's when null.
+  /// Light or dark; the system's when null.
   final Brightness? brightness;
 
   /// The levers of the light in both themes, in place of their own.

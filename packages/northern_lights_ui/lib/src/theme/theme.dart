@@ -67,9 +67,26 @@ class AuroraThemeData with Diagnosticable {
     this.progressStyle,
     this.navigationStyle,
     this.avatarStyle,
+    this.floatingActionButtonStyle,
+    this.linkStyle,
+    this.toggleStyle,
+    this.toolbarStyle,
+    this.appBarStyle,
+    this.paginationStyle,
+    this.pageDotsStyle,
+    this.stepStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.sheetStyle,
+    this.bannerStyle,
+    this.commandPaletteStyle,
+    this.calendarStyle,
+    this.pickerStyle,
+    this.ratingStyle,
+    this.fileUploadStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
-  /// The look by night, its home.
+  /// The dark look, where the colours are light.
   factory AuroraThemeData.dark({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
@@ -94,6 +111,23 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? progressStyle,
     AuroraStyle? navigationStyle,
     AuroraStyle? avatarStyle,
+    AuroraStyle? floatingActionButtonStyle,
+    AuroraStyle? linkStyle,
+    AuroraStyle? toggleStyle,
+    AuroraStyle? toolbarStyle,
+    AuroraStyle? appBarStyle,
+    AuroraStyle? paginationStyle,
+    AuroraStyle? pageDotsStyle,
+    AuroraStyle? stepStyle,
+    AuroraStyle? tooltipStyle,
+    AuroraStyle? popoverStyle,
+    AuroraStyle? sheetStyle,
+    AuroraStyle? bannerStyle,
+    AuroraStyle? commandPaletteStyle,
+    AuroraStyle? calendarStyle,
+    AuroraStyle? pickerStyle,
+    AuroraStyle? ratingStyle,
+    AuroraStyle? fileUploadStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.dark,
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
@@ -119,9 +153,26 @@ class AuroraThemeData with Diagnosticable {
     progressStyle: progressStyle,
     navigationStyle: navigationStyle,
     avatarStyle: avatarStyle,
+    floatingActionButtonStyle: floatingActionButtonStyle,
+    linkStyle: linkStyle,
+    toggleStyle: toggleStyle,
+    toolbarStyle: toolbarStyle,
+    appBarStyle: appBarStyle,
+    paginationStyle: paginationStyle,
+    pageDotsStyle: pageDotsStyle,
+    stepStyle: stepStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    sheetStyle: sheetStyle,
+    bannerStyle: bannerStyle,
+    commandPaletteStyle: commandPaletteStyle,
+    calendarStyle: calendarStyle,
+    pickerStyle: pickerStyle,
+    ratingStyle: ratingStyle,
+    fileUploadStyle: fileUploadStyle,
   );
 
-  /// The look by day: colours lie on white as pigment.
+  /// The light look: the colours lie on white as pigment.
   factory AuroraThemeData.light({
     AuroraLights lights = AuroraLights.boreal,
     AuroraEffects effects = AuroraEffects.full,
@@ -146,6 +197,23 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? progressStyle,
     AuroraStyle? navigationStyle,
     AuroraStyle? avatarStyle,
+    AuroraStyle? floatingActionButtonStyle,
+    AuroraStyle? linkStyle,
+    AuroraStyle? toggleStyle,
+    AuroraStyle? toolbarStyle,
+    AuroraStyle? appBarStyle,
+    AuroraStyle? paginationStyle,
+    AuroraStyle? pageDotsStyle,
+    AuroraStyle? stepStyle,
+    AuroraStyle? tooltipStyle,
+    AuroraStyle? popoverStyle,
+    AuroraStyle? sheetStyle,
+    AuroraStyle? bannerStyle,
+    AuroraStyle? commandPaletteStyle,
+    AuroraStyle? calendarStyle,
+    AuroraStyle? pickerStyle,
+    AuroraStyle? ratingStyle,
+    AuroraStyle? fileUploadStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.light,
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
@@ -171,6 +239,23 @@ class AuroraThemeData with Diagnosticable {
     progressStyle: progressStyle,
     navigationStyle: navigationStyle,
     avatarStyle: avatarStyle,
+    floatingActionButtonStyle: floatingActionButtonStyle,
+    linkStyle: linkStyle,
+    toggleStyle: toggleStyle,
+    toolbarStyle: toolbarStyle,
+    appBarStyle: appBarStyle,
+    paginationStyle: paginationStyle,
+    pageDotsStyle: pageDotsStyle,
+    stepStyle: stepStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    sheetStyle: sheetStyle,
+    bannerStyle: bannerStyle,
+    commandPaletteStyle: commandPaletteStyle,
+    calendarStyle: calendarStyle,
+    pickerStyle: pickerStyle,
+    ratingStyle: ratingStyle,
+    fileUploadStyle: fileUploadStyle,
   );
 
   /// The greys and inks.
@@ -245,8 +330,62 @@ class AuroraThemeData with Diagnosticable {
   /// Every [AuroraAvatar]'s look.
   final AuroraStyle? avatarStyle;
 
-  /// Whether this is the look by night.
-  bool get isNight => colors.isNight;
+  /// Every [AuroraFloatingActionButton]'s look.
+  final AuroraStyle? floatingActionButtonStyle;
+
+  /// Every [AuroraLink]'s and [AuroraBreadcrumb]'s words.
+  final AuroraStyle? linkStyle;
+
+  /// Every [AuroraToggleGroup]'s look.
+  final AuroraStyle? toggleStyle;
+
+  /// Every [AuroraToolbar]'s bar.
+  final AuroraStyle? toolbarStyle;
+
+  /// Every [AuroraAppBar]'s bar.
+  final AuroraStyle? appBarStyle;
+
+  /// Every [AuroraPagination]'s look.
+  final AuroraStyle? paginationStyle;
+
+  /// Every [AuroraPageDots]' look.
+  final AuroraStyle? pageDotsStyle;
+
+  /// Every [AuroraStepProgress]' look.
+  final AuroraStyle? stepStyle;
+
+  /// Every [AuroraTooltip]'s look.
+  final AuroraStyle? tooltipStyle;
+
+  /// Every [AuroraPopover]'s, [AuroraHoverCard]'s and [AuroraTour]'s
+  /// card.
+  final AuroraStyle? popoverStyle;
+
+  /// Every sheet's look: an [AuroraSheet]'s, an [AuroraSideSheet]'s and an
+  /// [AuroraActionSheet]'s.
+  final AuroraStyle? sheetStyle;
+
+  /// Every [AuroraBanner]'s look.
+  final AuroraStyle? bannerStyle;
+
+  /// Every [AuroraCommandPalette]'s look.
+  final AuroraStyle? commandPaletteStyle;
+
+  /// Every [AuroraCalendar]'s look, in the date pickers too.
+  final AuroraStyle? calendarStyle;
+
+  /// Every [AuroraRulerPicker]'s, [AuroraDialPicker]'s and
+  /// [AuroraWheelPicker]'s look.
+  final AuroraStyle? pickerStyle;
+
+  /// Every [AuroraRating]'s look.
+  final AuroraStyle? ratingStyle;
+
+  /// Every [AuroraFileUpload]'s look.
+  final AuroraStyle? fileUploadStyle;
+
+  /// Whether this is the dark look.
+  bool get isDark => colors.isDark;
 
   /// A copy with the values given changed.
   AuroraThemeData copyWith({
@@ -274,6 +413,23 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? progressStyle,
     AuroraStyle? navigationStyle,
     AuroraStyle? avatarStyle,
+    AuroraStyle? floatingActionButtonStyle,
+    AuroraStyle? linkStyle,
+    AuroraStyle? toggleStyle,
+    AuroraStyle? toolbarStyle,
+    AuroraStyle? appBarStyle,
+    AuroraStyle? paginationStyle,
+    AuroraStyle? pageDotsStyle,
+    AuroraStyle? stepStyle,
+    AuroraStyle? tooltipStyle,
+    AuroraStyle? popoverStyle,
+    AuroraStyle? sheetStyle,
+    AuroraStyle? bannerStyle,
+    AuroraStyle? commandPaletteStyle,
+    AuroraStyle? calendarStyle,
+    AuroraStyle? pickerStyle,
+    AuroraStyle? ratingStyle,
+    AuroraStyle? fileUploadStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -299,6 +455,23 @@ class AuroraThemeData with Diagnosticable {
     progressStyle: progressStyle ?? this.progressStyle,
     navigationStyle: navigationStyle ?? this.navigationStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
+    floatingActionButtonStyle: floatingActionButtonStyle ?? this.floatingActionButtonStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    stepStyle: stepStyle ?? this.stepStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    bannerStyle: bannerStyle ?? this.bannerStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    pickerStyle: pickerStyle ?? this.pickerStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
   List<Object?> get _all => [
@@ -326,6 +499,23 @@ class AuroraThemeData with Diagnosticable {
     progressStyle,
     navigationStyle,
     avatarStyle,
+    floatingActionButtonStyle,
+    linkStyle,
+    toggleStyle,
+    toolbarStyle,
+    appBarStyle,
+    paginationStyle,
+    pageDotsStyle,
+    stepStyle,
+    tooltipStyle,
+    popoverStyle,
+    sheetStyle,
+    bannerStyle,
+    commandPaletteStyle,
+    calendarStyle,
+    pickerStyle,
+    ratingStyle,
+    fileUploadStyle,
   ];
 
   @override
@@ -370,7 +560,7 @@ class AuroraTheme extends StatelessWidget {
 
   static final AuroraThemeData _fallback = AuroraThemeData.dark();
 
-  /// The theme above [context], or the one by night when there is none.
+  /// The theme above [context], or the dark one when there is none.
   static AuroraThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 

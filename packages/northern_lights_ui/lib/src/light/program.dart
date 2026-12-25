@@ -52,7 +52,7 @@ abstract final class AuroraProgram {
   /// Whether [warmUp] has finished.
   static bool get isWarm => _warm;
 
-  /// Loads the program and draws it once off screen, by night and by day, so
+  /// Loads the program and draws it once off screen, dark and light, so
   /// the backend builds its pipeline now. Completes normally when the asset
   /// is unavailable.
   static Future<void> warmUp() => _warming ??= _warmUp();
@@ -64,7 +64,7 @@ abstract final class AuroraProgram {
         final shader = program.fragmentShader();
         final numbers = AuroraNumbers()
           ..box(8, 8, 7, 7)
-          ..shape(4, 1, 1, day: false)
+          ..shape(4, 1, 1, light: false)
           ..fill(0.1, 0.1, 0.1, 1)
           ..edge(0.05, 0.5, 1.6, 0.5)
           ..touch(0, 0, 0.5, 34)
@@ -90,7 +90,7 @@ abstract final class AuroraProgram {
         numbers.write(shader);
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
         numbers
-          ..shape(4, 1, 1, day: true)
+          ..shape(4, 1, 1, light: true)
           ..write(shader);
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
         final picture = recorder.endRecording();
@@ -147,9 +147,13 @@ class AuroraNumbers {
   /// The piece's middle and half size.
   void box(double x, double y, double w, double h) => _four(0, x, y, w, h);
 
-  /// Its corner radius, the device's pixels, its opacity, night or day.
-  void shape(double radius, double dpr, double opacity, {required bool day}) =>
-      _four(4, radius, dpr, opacity, day ? 1 : 0);
+  /// Its corner radius, the device's pixels, its opacity, dark or light.
+  void shape(
+    double radius,
+    double dpr,
+    double opacity, {
+    required bool light,
+  }) => _four(4, radius, dpr, opacity, light ? 1 : 0);
 
   /// Its face, and the amount of light.
   void fill(double r, double g, double b, double light) =>

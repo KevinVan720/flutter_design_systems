@@ -18,14 +18,14 @@ void main() {
     Widget child, {
     AuroraEffects effects = AuroraEffects.full,
     RawMotionMode motion = RawMotionMode.full,
-    bool day = false,
+    bool light = false,
   }) => tester.pumpWidget(
     Directionality(
       textDirection: TextDirection.ltr,
       child: RawMotionScope(
         mode: motion,
         child: AuroraTheme(
-          data: day
+          data: light
               ? AuroraThemeData.light(effects: effects)
               : AuroraThemeData.dark(effects: effects),
           child: ColoredBox(
@@ -286,11 +286,11 @@ void main() {
         (await pixels(tester)).getUint8((19 * 90 + 45) * 4);
     await pump(tester, box(const Color(0xFF262626)));
     expect(await middle(), 0x26);
-    await pump(tester, box(const Color(0xFFFFFFFF)), day: true);
+    await pump(tester, box(const Color(0xFFFFFFFF)), light: true);
     await tester.pump();
     expect(await middle(), 0xFF);
     // Under one theme it moves there.
-    await pump(tester, box(const Color(0xFF808080)), day: true);
+    await pump(tester, box(const Color(0xFF808080)), light: true);
     await tester.pump(const Duration(milliseconds: 16));
     expect(await middle(), greaterThan(0x80));
   });

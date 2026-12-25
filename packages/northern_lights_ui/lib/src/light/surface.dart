@@ -270,7 +270,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
     return _Piece(
       motion: _motion!,
       lights: widget.face.lights ?? theme.lights,
-      isDay: !theme.colors.isNight,
+      isLight: !theme.colors.isDark,
       radius: widget.face.radius,
       lift: widget.face.lift,
       seed: widget.seed,
@@ -287,7 +287,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   const _Piece({
     required this.motion,
     required this.lights,
-    required this.isDay,
+    required this.isLight,
     required this.radius,
     required this.lift,
     required this.seed,
@@ -300,7 +300,7 @@ class _Piece extends SingleChildRenderObjectWidget {
 
   final AuroraMotion motion;
   final AuroraLights lights;
-  final bool isDay;
+  final bool isLight;
   final double radius;
   final double lift;
   final double? seed;
@@ -328,7 +328,7 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   final AuroraMotion _motion;
   AuroraLights _lights = AuroraLights.boreal;
-  bool _isDay = false;
+  bool _isLight = false;
   double _radius = 0;
   double _lift = 0;
   double? _seed;
@@ -345,7 +345,7 @@ class RenderAuroraSurface extends RenderProxyBox {
       markNeedsPaint();
     }
     if (piece.lights == _lights &&
-        piece.isDay == _isDay &&
+        piece.isLight == _isLight &&
         piece.radius == _radius &&
         piece.lift == _lift &&
         piece.seed == _seed &&
@@ -355,7 +355,7 @@ class RenderAuroraSurface extends RenderProxyBox {
       return;
     }
     _lights = piece.lights;
-    _isDay = piece.isDay;
+    _isLight = piece.isLight;
     _radius = piece.radius;
     _lift = piece.lift;
     if (piece.seed != _seed) _own = null;
@@ -480,7 +480,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   double get _corner => math.min(_radius, size.shortestSide / 2);
 
   void _paintShadow(Canvas canvas) {
-    final a = _alpha * (_isDay ? 0.18 : 0.6);
+    final a = _alpha * (_isLight ? 0.18 : 0.6);
     if (a <= 0) return;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -545,10 +545,10 @@ class RenderAuroraSurface extends RenderProxyBox {
       } else if (m.hairline > 0.001) {
         // White over the grey by just the share that adds the hairline to it.
         final grey = (m.red + m.green + m.blue) / 3;
-        final share = _isDay
+        final share = _isLight
             ? m.hairline
             : m.hairline / math.max(1 - grey, 0.05);
-        _stroke(canvas, box.deflate(0.5), 1, _isDay ? 0.05 : 1, a * share);
+        _stroke(canvas, box.deflate(0.5), 1, _isLight ? 0.05 : 1, a * share);
       }
     }
     if (m.busy > 0.003) _paintRunner(canvas, box, _whole * m.busy);
@@ -559,7 +559,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     final m = _motion;
     if (m.line * alpha <= 0.001) return;
     // For Increase Contrast the line is twice as wide and as strong as the ink.
-    final ink = _strong ? (_isDay ? 0.07 : 0.93) : (_isDay ? 0.45 : 0.66);
+    final ink = _strong ? (_isLight ? 0.07 : 0.93) : (_isLight ? 0.45 : 0.66);
     // On a face of the ink's own shade the line would not show, and an edge
     // with a colour keeps it: the line stands round the piece instead.
     final same =
@@ -650,7 +650,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     final seed = _own ??= _seed ?? _placeSeed();
     n
       ..box(rect.center.dx, rect.center.dy, w / 2, h / 2)
-      ..shape(r, _dpr, _alpha, day: _isDay)
+      ..shape(r, _dpr, _alpha, light: _isLight)
       ..fill(m.red, m.green, m.blue, m.light)
       ..edge(m.hairline, m.line, auroraFocusLine, m.open)
       ..touch(

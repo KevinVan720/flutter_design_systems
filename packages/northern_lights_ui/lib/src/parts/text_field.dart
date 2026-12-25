@@ -415,7 +415,7 @@ AuroraFace auroraWellFace(AuroraPart part) {
   }
   return own.copyWith(
     line: 0,
-    hairline: focused ? (c.isNight ? 0.34 : 0.62) : null,
+    hairline: focused ? (c.isDark ? 0.34 : 0.62) : null,
     lights: part.isError ? AuroraLights.danger : null,
     flare: focused ? const AuroraFlare(width: 1, maxWidth: 240) : null,
     // What is wrong has a red line round it: light would read as in use.

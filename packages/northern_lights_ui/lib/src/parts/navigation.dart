@@ -176,8 +176,8 @@ class AuroraScaffold extends StatelessWidget {
                 context,
                 layers,
                 radius: 17,
-                // By day the bar is white, and a white piece would not show.
-                fill: c.isNight ? null : c.tray,
+                // In the light look the bar is white, and a white piece would not show.
+                fill: c.isDark ? null : c.tray,
                 flare: const AuroraFlare(
                   strength: 0.62,
                   width: 0.5,

@@ -64,9 +64,9 @@ class AuroraPart {
   /// Wrong.
   bool get isError => states.contains(WidgetState.error);
 
-  /// The grey of a raised piece under a pointer. By day, with no light to say
-  /// it, it stands out from the page's own grey.
-  Color get raisedOver => isPlain && !colors.isNight
+  /// The grey of a raised piece under a pointer. In the light look, with no
+  /// light to say it, it stands out from the page's own grey.
+  Color get raisedOver => isPlain && !colors.isDark
       ? Color.lerp(colors.raisedOver, colors.chosen, 0.4)!
       : colors.raisedOver;
 

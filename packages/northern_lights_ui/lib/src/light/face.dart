@@ -175,8 +175,8 @@ class AuroraFace with Diagnosticable {
   /// The grey. Its opacity is drawn too.
   final Color fill;
 
-  /// How much the 1 px line on its edge stands out from [fill]: lighter by
-  /// night, darker by day.
+  /// How much the 1 px line on its edge stands out from [fill]: lighter in
+  /// the dark look, darker in the light one.
   final double hairline;
 
   /// The corner radius; half the shorter side at most.

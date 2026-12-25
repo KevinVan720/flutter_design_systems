@@ -6,8 +6,8 @@ import 'package:flutter/painting.dart' show ColorProperty;
 /// Northern Lights' greys, inks and its one warning colour.
 ///
 /// The greys are neutral, without a tint: a coloured grey takes the life out
-/// of the light that stands on it. By night the page is the darkest and each
-/// step up is a little lighter; by day the page is a pale grey and pieces are
+/// of the light that stands on it. In the dark look the page is the darkest and each
+/// step up is a little lighter; in the light one the page is a pale grey and pieces are
 /// white, so that colours lie on them as pigment.
 ///
 /// ```dart
@@ -47,7 +47,7 @@ class AuroraColors with Diagnosticable {
     required this.scrim,
   });
 
-  /// The greys by night.
+  /// The greys of the dark look.
   static const AuroraColors dark = AuroraColors(
     brightness: Brightness.dark,
     ground: Color(0xFF111111),
@@ -75,7 +75,7 @@ class AuroraColors with Diagnosticable {
     scrim: Color(0x8C000000),
   );
 
-  /// The greys by day.
+  /// The greys of the light look.
   static const AuroraColors light = AuroraColors(
     brightness: Brightness.light,
     ground: Color(0xFFF3F3F2),
@@ -103,7 +103,7 @@ class AuroraColors with Diagnosticable {
     scrim: Color(0x47000000),
   );
 
-  /// Night or day.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The page.
@@ -131,11 +131,11 @@ class AuroraColors with Diagnosticable {
   final Color tray;
 
   /// The face of what is lit from below: the main button, a checked box, a
-  /// switch that is on. Dark by night, so that the colours show.
+  /// switch that is on. Dark in the dark look, so that the colours show.
   final Color lit;
 
   /// What is chosen, where there is no light: a face a step brighter than
-  /// its neighbours by night, a step darker by day.
+  /// its neighbours in the dark look, a step darker in the light one.
   final Color chosen;
 
   /// [chosen] under a pointer or a press.
@@ -178,8 +178,8 @@ class AuroraColors with Diagnosticable {
   /// What dims the page under a dialog.
   final Color scrim;
 
-  /// Whether these are the greys by night.
-  bool get isNight => brightness == Brightness.dark;
+  /// Whether these are the greys of the dark look.
+  bool get isDark => brightness == Brightness.dark;
 
   /// A copy with the colours given changed.
   AuroraColors copyWith({

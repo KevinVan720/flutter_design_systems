@@ -7,7 +7,7 @@
 // opening: under the pointer, along the ring a press sends out, round a piece
 // that works. A piece that is on, chosen, main or running has a flare as
 // well: a line of light on its lower (or upper) edge that the colours rise
-// from. By night the colours are light and add up; by day they lie on white
+// from. In the dark look the colours are light and add up; in the light one they lie on white
 // as pigment.
 //
 // Coordinates are the canvas's logical pixels on every backend. The draw is
@@ -21,7 +21,7 @@ const int PATCHES = 14;
 const int RAYS = 9;
 
 uniform vec4 uBox;    // centre x, y, half width, half height
-uniform vec4 uShape;  // corner radius, device pixels per logical, opacity, day (0 or 1)
+uniform vec4 uShape;  // corner radius, device pixels per logical, opacity, light look (0 or 1)
 uniform vec4 uFill;   // the face's colour, the amount of light
 uniform vec4 uEdge;   // hairline, focus line, its width, how far the whole edge is open
 uniform vec4 uTouch;  // the opening under the pointer: x, y from the centre, amount, radius
@@ -202,7 +202,7 @@ void main() {
   float gain = uFill.a;
   vec3 col = uFill.rgb;
   if (uShape.w < 0.5) {
-    // Night: light, added in linear light and rolled off before it burns out.
+    // Dark look: light, added in linear light and rolled off before it burns out.
     vec3 acc = body * 0.17 + flare * 0.36 + vec3(sheen * 0.016 * fall(i / 12.0))
         + mix(vec3(1.0, 0.95, 0.94), flare / max(wf, 0.001) * 1.25, 0.30) * band * 0.78
         + vec3(1.0, 0.93, 0.92) * core * 0.17;
@@ -210,7 +210,7 @@ void main() {
     col = sqrt(col * col + (1.0 - exp(-acc * gain * 1.25)));
     col += uEdge.x * edge;
   } else {
-    // Day: pigment on white, a thin dark line where it is brightest by night.
+    // Light look: pigment on white, a thin dark line where the dark look is brightest.
     body = body * 0.5 + flare;
     wb = wb * 0.5 + wf;
     vec3 c = wb > 0.0005 ? body / wb : vec3(1.0);
@@ -222,7 +222,7 @@ void main() {
     col = mix(col, vec3(0.05), edge * uEdge.x * (1.0 - clamp(wr * 1.6 * gain, 0.0, 0.8)));
   }
   if (uEdge.y > 0.001) {
-    // A light grey line (a dark one by day); light that is stronger stays.
+    // A light grey line (a dark one in the light look); light that is stronger stays.
     col = mix(col, uShape.w < 0.5 ? max(col, vec3(0.66)) : min(col, vec3(0.45)),
         uEdge.y * clamp((uEdge.z - i) * dpr + 0.5, 0.0, 1.0));
   }

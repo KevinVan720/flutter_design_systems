@@ -63,7 +63,7 @@ class AuroraEffects with Diagnosticable {
   );
 
   /// Half of it: lower, slower and without the pale arc. For a page people
-  /// read or work in all day.
+  /// read or work in for hours.
   static const AuroraEffects quiet = AuroraEffects(
     light: 0.5,
     reach: 0.7,
