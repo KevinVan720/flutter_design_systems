@@ -41,7 +41,8 @@ class ClayWorkMark extends StatelessWidget {
   /// What a screen reader hears; null: the state in words; empty: nothing.
   final String? semanticLabel;
 
-  /// This mark's style: `fill` the ball at work and the pegs, `edge` the cup.
+  /// This mark's style, over [ClayThemeData.workMarkStyle]: `fill` the ball at
+  /// work and the pegs, `edge` the cup.
   ///
   /// Reads only `fill`, `edge` and `motion`.
   final ClayStyle? style;
@@ -50,11 +51,17 @@ class ClayWorkMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      ClayTheme.of(context).workMarkStyle,
+    ], const {});
     return RawWorkMark(
       state: state,
       semanticLabel: semanticLabel,
-      motion: style?.motion ?? theme.motion.panel,
+      motion:
+          style?.motion ??
+          ClayTheme.of(context).workMarkStyle?.motion ??
+          theme.motion.panel,
       turnTime: const Duration(milliseconds: 1400),
       builder: (context, details) => CustomPaint(
         size: Size.square(MediaQuery.textScalerOf(context).scale(size)),

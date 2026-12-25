@@ -17,7 +17,8 @@ import '../../theme.dart';
 /// a longer list is a `ListView`'s.
 ///
 /// ```dart
-/// FrostedAnimatedRows<String>(items: tasks, itemBuilder: (context, task) => Text(task), spacing: 8)
+/// FrostedAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
+/// Text(task), spacing: 8)
 /// ```
 class FrostedAnimatedRows<T> extends StatelessWidget {
   /// Rows of [items], first at the top.
@@ -43,7 +44,7 @@ class FrostedAnimatedRows<T> extends StatelessWidget {
   /// The room between two rows.
   final double spacing;
 
-  /// This part's style.
+  /// This part's style, over the theme's `components.animatedRows`.
   ///
   /// Reads only `motion`.
   final FrostedStyle? style;
@@ -58,6 +59,7 @@ class FrostedAnimatedRows<T> extends StatelessWidget {
       spacing: spacing,
       motion:
           style?.motion ??
+          context.frostedTheme.components.animatedRows.motion ??
           RawMotion.timed(duration: motion.slow, curve: motion.curve),
       transitionBuilder: (context, details, child) => FrostedGlide(
         presence: details.presence,

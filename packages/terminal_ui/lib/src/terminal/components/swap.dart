@@ -17,7 +17,8 @@ import '../theme.dart';
 /// `Semantics(liveRegion: true)` round one a reader must hear at once.
 ///
 /// ```dart
-/// TermSwap<bool>(value: copied, builder: (context, copied) => Text(copied ? 'copied' : 'copy'))
+/// TermSwap<bool>(value: copied, builder: (context, copied) => Text(copied ?
+/// 'copied' : 'copy'))
 /// ```
 class TermSwap<T> extends StatelessWidget {
   /// Shows [builder]'s piece for [value].
@@ -40,7 +41,8 @@ class TermSwap<T> extends StatelessWidget {
   /// other line for line.
   final AlignmentGeometry alignment;
 
-  /// This part's style.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.swap].
   ///
   /// Reads only `motion`.
   final TermStyle? style;
@@ -52,7 +54,10 @@ class TermSwap<T> extends StatelessWidget {
       value: value,
       builder: builder,
       alignment: alignment,
-      motion: style?.motion ?? termTypingOf(context),
+      motion:
+          style?.motion ??
+          TermTheme.of(context).components.swap?.motion ??
+          termTypingOf(context),
       sizeStep: Size(grid.cellWidth, grid.lineHeight),
       transitionBuilder: (context, details, child) => TermTyped(
         presence: details.presence,

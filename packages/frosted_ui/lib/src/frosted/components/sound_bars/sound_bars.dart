@@ -16,7 +16,8 @@ import '../../theme.dart';
 /// when [onSeek] is given; a screen reader hears the time and the length.
 ///
 /// ```dart
-/// FrostedSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
+/// FrostedSoundBars(levels: const [.2, .7, .4], position: const
+/// Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class FrostedSoundBars extends StatelessWidget {
   /// Sound of [levels], heard as far as [position].
@@ -60,15 +61,20 @@ class FrostedSoundBars extends StatelessWidget {
   /// What a screen reader calls it.
   final String semanticLabel;
 
-  /// This part's style: `foreground` the bars still to come.
+  /// This part's style, over the theme's `components.soundBars`: `fill` the
+  /// bars
+  /// heard, `foreground` those still to come.
   ///
-  /// Reads only `foreground`.
+  /// Reads only `fill` and `foreground`.
   final FrostedStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      context.frostedTheme.components.soundBars,
+    ], const {});
     Widget paint(BuildContext context, RawSoundBarsDetails details) =>
         CustomPaint(
           size: Size.infinite,
@@ -77,7 +83,7 @@ class FrostedSoundBars extends StatelessWidget {
             waiting:
                 own.foregroundColor ??
                 t.colorScheme.textPrimary.withValues(alpha: .4),
-            heard: t.colorScheme.accent,
+            heard: own.backgroundColor ?? t.colorScheme.accent,
             focus: t.colorScheme.accent,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),

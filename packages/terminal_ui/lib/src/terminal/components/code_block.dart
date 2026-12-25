@@ -9,7 +9,8 @@ import 'pane.dart';
 import 'swap.dart';
 
 /// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([TermCodeBlock.lines]). It stands in a pane, its name in the frame and a copy button
+/// ([TermCodeBlock.lines]). It stands in a pane, its name in the frame and a
+/// copy button
 /// under it.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
@@ -74,7 +75,8 @@ class TermCodeBlock extends StatelessWidget {
   /// The copy button's word for a moment after a copy.
   final String copiedLabel;
 
-  /// This part's style: `fill` the panel, `textStyle` the code.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.codeBlock]: `fill` the panel, `textStyle` the code.
   ///
   /// Reads only `fill` and `textStyle`.
   final TermStyle? style;
@@ -83,7 +85,10 @@ class TermCodeBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      TermTheme.of(context).components.codeBlock,
+    ], const {});
     final label = this.label;
     return RawCodeBlock(
       lines: lines,

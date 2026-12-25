@@ -9,7 +9,8 @@ import '../button/button.dart';
 import '../swap/swap.dart';
 
 /// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([FrostedCodeBlock.lines]). It stands on a pane sunk into the glass, its name and a copy
+/// ([FrostedCodeBlock.lines]). It stands on a pane sunk into the glass, its
+/// name and a copy
 /// button over it.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
@@ -74,7 +75,8 @@ class FrostedCodeBlock extends StatelessWidget {
   /// The copy button's word for a moment after a copy.
   final String copiedLabel;
 
-  /// This part's style: `fill` the panel, `textStyle` the code.
+  /// This part's style, over the theme's `components.codeBlock`: `fill` the
+  /// panel, `textStyle` the code.
   ///
   /// Reads only `fill` and `textStyle`.
   final FrostedStyle? style;
@@ -83,7 +85,10 @@ class FrostedCodeBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final colors = t.colorScheme;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      context.frostedTheme.components.codeBlock,
+    ], const {});
     final label = this.label;
     return RawCodeBlock(
       lines: lines,

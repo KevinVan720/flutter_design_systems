@@ -17,7 +17,8 @@ import 'theme.dart';
 /// its new end at once.
 ///
 /// ```dart
-/// ClayFollowEnd(controller: scroll, newCount: unread, child: ListView(controller: scroll, children: messages))
+/// ClayFollowEnd(controller: scroll, newCount: unread, child:
+/// ListView(controller: scroll, children: messages))
 /// ```
 class ClayFollowEnd extends StatelessWidget {
   /// Follows the end of [child], scrolled by [controller].
@@ -51,7 +52,7 @@ class ClayFollowEnd extends StatelessWidget {
   /// The words on the button for a count of new rows.
   final String Function(int count) newLabel;
 
-  /// This part's style.
+  /// This part's style, over [ClayThemeData.followEndStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
@@ -64,7 +65,10 @@ class ClayFollowEnd extends StatelessWidget {
     return RawFollowEnd(
       controller: controller,
       onFollowingChanged: onFollowingChanged,
-      motion: style?.motion ?? motion.panel,
+      motion:
+          style?.motion ??
+          ClayTheme.of(context).followEndStyle?.motion ??
+          motion.panel,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
@@ -76,7 +80,10 @@ class ClayFollowEnd extends StatelessWidget {
             child: Center(
               child: RawSwap<bool>(
                 value: details.isFollowing,
-                motion: style?.motion ?? motion.panel,
+                motion:
+                    style?.motion ??
+                    ClayTheme.of(context).followEndStyle?.motion ??
+                    motion.panel,
                 sizeMotion: RawMotion.none,
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,

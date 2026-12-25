@@ -9,7 +9,8 @@ import 'swap.dart';
 import 'theme.dart';
 
 /// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([ClayCodeBlock.lines]). It lies in a tray pressed into the page, its name and a copy
+/// ([ClayCodeBlock.lines]). It lies in a tray pressed into the page, its name
+/// and a copy
 /// button over it.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
@@ -74,7 +75,8 @@ class ClayCodeBlock extends StatelessWidget {
   /// The copy button's word for a moment after a copy.
   final String copiedLabel;
 
-  /// This part's style: `fill` the panel, `textStyle` the code.
+  /// This part's style, over [ClayThemeData.codeBlockStyle]: `fill` the panel,
+  /// `textStyle` the code.
   ///
   /// Reads only `fill` and `textStyle`.
   final ClayStyle? style;
@@ -83,7 +85,10 @@ class ClayCodeBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      ClayTheme.of(context).codeBlockStyle,
+    ], const {});
     final label = this.label;
     return RawCodeBlock(
       lines: lines,

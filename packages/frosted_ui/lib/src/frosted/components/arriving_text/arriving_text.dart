@@ -47,7 +47,7 @@ class FrostedArrivingText extends StatelessWidget {
   /// The text's own style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style.
+  /// This part's style, over the theme's `components.arrivingText`.
   ///
   /// Reads only `motion`.
   final FrostedStyle? style;
@@ -61,6 +61,7 @@ class FrostedArrivingText extends StatelessWidget {
       style: textStyle,
       motion:
           style?.motion ??
+          context.frostedTheme.components.arrivingText.motion ??
           RawMotion.timed(duration: motion.slow, curve: motion.curve),
       painter: const _Clearing(),
     );

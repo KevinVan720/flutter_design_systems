@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../primitives/typed.dart';
 import '../style.dart';
+import '../theme.dart';
 
 /// A number that moves to its new value: a balance, a score, the items in a
 /// basket. It counts there through the numbers between, a frame at a
@@ -33,7 +34,8 @@ class TermCounter extends StatelessWidget {
   /// The digits' style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.counter].
   ///
   /// Reads only `motion`.
   final TermStyle? style;
@@ -43,7 +45,10 @@ class TermCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final motion = style?.motion ?? termTypingOf(context);
+    final motion =
+        style?.motion ??
+        TermTheme.of(context).components.counter?.motion ??
+        termTypingOf(context);
     final whole = value is int;
     String write(num value) => format?.call(value) ?? '$value';
     return Semantics(

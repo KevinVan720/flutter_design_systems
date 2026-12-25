@@ -18,7 +18,8 @@ import '../icon-button/round_button.dart';
 /// its new end at once.
 ///
 /// ```dart
-/// FrostedFollowEnd(controller: scroll, newCount: unread, child: ListView(controller: scroll, children: messages))
+/// FrostedFollowEnd(controller: scroll, newCount: unread, child:
+/// ListView(controller: scroll, children: messages))
 /// ```
 class FrostedFollowEnd extends StatelessWidget {
   /// Follows the end of [child], scrolled by [controller].
@@ -52,7 +53,7 @@ class FrostedFollowEnd extends StatelessWidget {
   /// The words on the button for a count of new rows.
   final String Function(int count) newLabel;
 
-  /// This part's style.
+  /// This part's style, over the theme's `components.followEnd`.
   ///
   /// Reads only `motion`.
   final FrostedStyle? style;
@@ -66,7 +67,10 @@ class FrostedFollowEnd extends StatelessWidget {
     return RawFollowEnd(
       controller: controller,
       onFollowingChanged: onFollowingChanged,
-      motion: style?.motion ?? glide,
+      motion:
+          style?.motion ??
+          context.frostedTheme.components.followEnd.motion ??
+          glide,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
@@ -78,7 +82,10 @@ class FrostedFollowEnd extends StatelessWidget {
             child: Center(
               child: RawSwap<bool>(
                 value: details.isFollowing,
-                motion: style?.motion ?? glide,
+                motion:
+                    style?.motion ??
+                    context.frostedTheme.components.followEnd.motion ??
+                    glide,
                 sizeMotion: RawMotion.none,
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,

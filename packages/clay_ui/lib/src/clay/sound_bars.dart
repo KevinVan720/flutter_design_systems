@@ -7,7 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([ClaySoundBars.recording]). Slots pressed into the page; a peg swells up
+/// recorded ([ClaySoundBars.recording]). Slots pressed into the page; a peg
+/// swells up
 /// in each as it is heard.
 ///
 /// It plays and records nothing itself: give it the [levels] and where the
@@ -16,7 +17,8 @@ import 'theme.dart';
 /// when [onSeek] is given; a screen reader hears the time and the length.
 ///
 /// ```dart
-/// ClaySoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
+/// ClaySoundBars(levels: const [.2, .7, .4], position: const Duration(seconds:
+/// 4), duration: const Duration(seconds: 21))
 /// ```
 class ClaySoundBars extends StatelessWidget {
   /// Sound of [levels], heard as far as [position].
@@ -60,7 +62,8 @@ class ClaySoundBars extends StatelessWidget {
   /// What a screen reader calls it.
   final String semanticLabel;
 
-  /// This part's style: `fill` the pegs, `edge` the slots.
+  /// This part's style, over [ClayThemeData.soundBarsStyle]: `fill` the pegs,
+  /// `edge` the slots.
   ///
   /// Reads only `fill` and `edge`.
   final ClayStyle? style;
@@ -68,7 +71,10 @@ class ClaySoundBars extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = ClayTheme.of(context).colors;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      ClayTheme.of(context).soundBarsStyle,
+    ], const {});
     Widget paint(BuildContext context, RawSoundBarsDetails details) =>
         CustomPaint(
           size: Size.infinite,

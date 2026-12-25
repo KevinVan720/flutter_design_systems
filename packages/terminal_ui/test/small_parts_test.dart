@@ -216,4 +216,95 @@ void main() {
     }
     expect(find.text('two'), findsNothing);
   });
+
+  testWidgets("the theme's slots reach the small parts", (tester) async {
+    const pace = RawMotion.spring(dampingRatio: 1, stiffness: 77);
+    const mine = RawMotion.spring(dampingRatio: 1, stiffness: 88);
+    const ink = Color(0xFF12AB34), pale = Color(0xFFAB1234);
+    const moved = TermStyle(motion: pace);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    Widget app(TermStyle? own) => TermApp(
+      theme: TermThemeData.dark().copyWith(
+        components: const TermComponentThemes(
+          animatedRows: moved,
+          arrivingText: moved,
+          followEnd: moved,
+          swap: moved,
+          workMark: moved,
+          counter: moved,
+          codeBlock: TermStyle(
+            textStyle: WidgetStatePropertyAll(TextStyle(color: pale)),
+          ),
+          soundBars: TermStyle(
+            backgroundColor: WidgetStatePropertyAll(ink),
+            foregroundColor: WidgetStatePropertyAll(pale),
+          ),
+        ),
+      ),
+      home: SingleChildScrollView(
+        child: Column(
+          children: [
+            TermSwap<int>(
+              value: 1,
+              style: own,
+              builder: (context, value) => const SizedBox(),
+            ),
+            TermAnimatedRows<int>(
+              items: const [1],
+              style: own,
+              itemBuilder: (context, item) => const SizedBox(),
+            ),
+            TermArrivingText('a', done: true, style: own),
+            TermCounter(value: 1, style: own),
+            SizedBox(
+              height: 40,
+              child: TermFollowEnd(
+                controller: scroll,
+                style: own,
+                child: ListView(controller: scroll),
+              ),
+            ),
+            TermWorkMark(state: RawWorkState.working, style: own),
+            TermCodeBlock('let a = 1;'),
+            const TermSoundBars(
+              levels: [.4, .8],
+              position: Duration(seconds: 1),
+              duration: Duration(seconds: 2),
+            ),
+          ],
+        ),
+      ),
+    );
+    for (final (own, want) in [
+      (null, pace),
+      (const TermStyle(motion: mine), mine),
+    ]) {
+      await tester.pumpWidget(app(own));
+      await tester.pump();
+      T part<T extends Widget>() =>
+          tester.widget<T>(find.byWidgetPredicate((w) => w is T).first);
+      expect(part<RawSwap<int>>().motion, want);
+      expect(part<RawAnimatedRows<int>>().motion, want);
+      expect(part<RawArrivingText>().motion, want);
+      expect(part<RawFollowEnd>().motion, want);
+      expect(part<RawWorkMark>().motion, want);
+    }
+    expect(
+      tester.widget<RawCodeBlock>(find.byType(RawCodeBlock)).textStyle.color,
+      pale,
+    );
+    final painted = <int>{};
+    expect(
+      find.byType(TermSoundBars),
+      paints..everything((method, args) {
+        painted.addAll(
+          args.whereType<Paint>().map((paint) => paint.color.toARGB32()),
+        );
+        return true;
+      }),
+    );
+    expect(painted, containsAll([ink.toARGB32(), pale.toARGB32()]));
+    await tester.pumpWidget(const SizedBox());
+  });
 }

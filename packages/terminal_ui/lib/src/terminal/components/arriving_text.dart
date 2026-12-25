@@ -51,7 +51,8 @@ class TermArrivingText extends StatelessWidget {
   /// The text's own style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.arrivingText].
   ///
   /// Reads only `motion`.
   final TermStyle? style;
@@ -64,7 +65,10 @@ class TermArrivingText extends StatelessWidget {
       span,
       done: done,
       style: textStyle,
-      motion: style?.motion ?? termTypingOf(context),
+      motion:
+          style?.motion ??
+          TermTheme.of(context).components.arrivingText?.motion ??
+          termTypingOf(context),
       oneByOne: true,
       painter: _Typing(
         // One cursor in a text of many paragraphs: in the one being written.

@@ -38,7 +38,9 @@ class TermWorkMark extends StatelessWidget {
   /// What a screen reader hears; null: the state in words; empty: nothing.
   final String? semanticLabel;
 
-  /// This mark's style: `foreground` the glyph's colour in every state.
+  /// This mark's style, over the theme's
+  /// [TermComponentThemes.workMark]: `foreground` the glyph's colour in every
+  /// state.
   ///
   /// Reads only `foreground` and `motion`.
   final TermStyle? style;
@@ -47,7 +49,10 @@ class TermWorkMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      TermTheme.of(context).components.workMark,
+    ], const {});
     final spinner = theme.spinner;
     return RawWorkMark(
       state: state,
@@ -55,6 +60,7 @@ class TermWorkMark extends StatelessWidget {
       turnTime: spinner.interval * spinner.frames.length,
       motion:
           style?.motion ??
+          TermTheme.of(context).components.workMark?.motion ??
           (rawReduceMotionOf(context)
               ? RawMotion.none
               : RawMotion.timed(

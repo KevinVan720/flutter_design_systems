@@ -17,7 +17,8 @@ import '../../theme.dart';
 /// `Semantics(liveRegion: true)` round one a reader must hear at once.
 ///
 /// ```dart
-/// FrostedSwap<bool>(value: copied, builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'))
+/// FrostedSwap<bool>(value: copied, builder: (context, copied) => Text(copied ?
+/// 'Copied' : 'Copy'))
 /// ```
 class FrostedSwap<T> extends StatelessWidget {
   /// Shows [builder]'s piece for [value].
@@ -38,7 +39,7 @@ class FrostedSwap<T> extends StatelessWidget {
   /// Where the pieces stand while the size moves.
   final AlignmentGeometry alignment;
 
-  /// This part's style.
+  /// This part's style, over the theme's `components.swap`.
   ///
   /// Reads only `motion`.
   final FrostedStyle? style;
@@ -52,6 +53,7 @@ class FrostedSwap<T> extends StatelessWidget {
       alignment: alignment,
       motion:
           style?.motion ??
+          context.frostedTheme.components.swap.motion ??
           RawMotion.timed(
             duration: motion.base,
             curve: motion.curve,

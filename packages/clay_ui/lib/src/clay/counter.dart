@@ -33,7 +33,7 @@ class ClayCounter extends StatelessWidget {
   /// The digits' style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style.
+  /// This part's style, over [ClayThemeData.counterStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
@@ -43,7 +43,10 @@ class ClayCounter extends StatelessWidget {
     value: value,
     format: format,
     style: textStyle,
-    motion: style?.motion ?? ClayTheme.of(context).motion.panel,
+    motion:
+        style?.motion ??
+        ClayTheme.of(context).counterStyle?.motion ??
+        ClayTheme.of(context).motion.panel,
     transitionBuilder: (context, details, isUp, child) =>
         ClaySettle(presence: details.presence, child: child),
   );

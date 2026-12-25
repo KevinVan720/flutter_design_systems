@@ -18,7 +18,8 @@ import '../theme.dart';
 /// a longer list is a `ListView`'s.
 ///
 /// ```dart
-/// TermAnimatedRows<String>(items: tasks, itemBuilder: (context, task) => Text(task))
+/// TermAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
+/// Text(task))
 /// ```
 class TermAnimatedRows<T> extends StatelessWidget {
   /// Rows of [items], first at the top.
@@ -44,7 +45,8 @@ class TermAnimatedRows<T> extends StatelessWidget {
   /// The room between two rows, in whole lines to stay on the grid.
   final double spacing;
 
-  /// This part's style.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.animatedRows].
   ///
   /// Reads only `motion`.
   final TermStyle? style;
@@ -58,9 +60,13 @@ class TermAnimatedRows<T> extends StatelessWidget {
       keyOf: keyOf,
       spacing: spacing,
       step: context.termGrid.lineHeight,
-      motion: style?.motion ?? termTypingOf(context),
+      motion:
+          style?.motion ??
+          TermTheme.of(context).components.animatedRows?.motion ??
+          termTypingOf(context),
       moveMotion:
           style?.motion ??
+          TermTheme.of(context).components.animatedRows?.motion ??
           RawMotion.spring(
             dampingRatio: move.dampingRatio,
             stiffness: move.stiffness,

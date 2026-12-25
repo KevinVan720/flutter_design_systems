@@ -17,7 +17,8 @@ import 'theme.dart';
 /// a longer list is a `ListView`'s.
 ///
 /// ```dart
-/// ClayAnimatedRows<String>(items: tasks, itemBuilder: (context, task) => Text(task), spacing: 12)
+/// ClayAnimatedRows<String>(items: tasks, itemBuilder: (context, task) =>
+/// Text(task), spacing: 12)
 /// ```
 class ClayAnimatedRows<T> extends StatelessWidget {
   /// Rows of [items], first at the top.
@@ -43,7 +44,7 @@ class ClayAnimatedRows<T> extends StatelessWidget {
   /// The room between two rows.
   final double spacing;
 
-  /// This part's style.
+  /// This part's style, over [ClayThemeData.animatedRowsStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
@@ -54,7 +55,10 @@ class ClayAnimatedRows<T> extends StatelessWidget {
     itemBuilder: itemBuilder,
     keyOf: keyOf,
     spacing: spacing,
-    motion: style?.motion ?? ClayTheme.of(context).motion.panel,
+    motion:
+        style?.motion ??
+        ClayTheme.of(context).animatedRowsStyle?.motion ??
+        ClayTheme.of(context).motion.panel,
     // The room first, then the row in it.
     extentCurve: const Interval(0, 0.6, curve: Curves.easeInOut),
     transitionBuilder: (context, details, child) =>

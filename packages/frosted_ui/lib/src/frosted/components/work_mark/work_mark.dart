@@ -41,7 +41,8 @@ class FrostedWorkMark extends StatelessWidget {
   /// What a screen reader hears; null: the state in words; empty: nothing.
   final String? semanticLabel;
 
-  /// This mark's style: `foreground` the ring of a wait and a pause, over the theme's.
+  /// This mark's style, over the theme's `components.workMark`: `foreground`
+  /// the ring of a wait and a pause.
   ///
   /// Reads only `foreground` and `motion`.
   final FrostedStyle? style;
@@ -50,13 +51,17 @@ class FrostedWorkMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.frostedTheme;
     final colors = t.colorScheme;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      context.frostedTheme.components.workMark,
+    ], const {});
     return RawWorkMark(
       state: state,
       semanticLabel: semanticLabel,
       turnTime: const Duration(milliseconds: 1100),
       motion:
           style?.motion ??
+          context.frostedTheme.components.workMark.motion ??
           RawMotion.timed(duration: t.motion.slow, curve: t.motion.curve),
       builder: (context, details) => CustomPaint(
         size: Size.square(MediaQuery.textScalerOf(context).scale(size)),

@@ -47,7 +47,7 @@ class ClayArrivingText extends StatelessWidget {
   /// The text's own style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style.
+  /// This part's style, over [ClayThemeData.arrivingTextStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
@@ -57,7 +57,10 @@ class ClayArrivingText extends StatelessWidget {
     span,
     done: done,
     style: textStyle,
-    motion: style?.motion ?? ClayTheme.of(context).motion.panel,
+    motion:
+        style?.motion ??
+        ClayTheme.of(context).arrivingTextStyle?.motion ??
+        ClayTheme.of(context).motion.panel,
     painter: const _Swelling(),
   );
 

@@ -8,7 +8,8 @@ import '../style.dart';
 import '../theme.dart';
 
 /// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([TermSoundBars.recording]). Block cells, `▁▂▃▄▅▆▇█`, lit a cell at a
+/// recorded ([TermSoundBars.recording]). Block cells, `▁▂▃▄▅▆▇█`, lit a cell at
+/// a
 /// time as they are heard.
 ///
 /// It plays and records nothing itself: give it the [levels] and where the
@@ -17,7 +18,8 @@ import '../theme.dart';
 /// when [onSeek] is given; a screen reader hears the time and the length.
 ///
 /// ```dart
-/// TermSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
+/// TermSoundBars(levels: const [.2, .7, .4], position: const Duration(seconds:
+/// 4), duration: const Duration(seconds: 21))
 /// ```
 class TermSoundBars extends StatelessWidget {
   /// Sound of [levels], heard as far as [position].
@@ -61,7 +63,9 @@ class TermSoundBars extends StatelessWidget {
   /// What a screen reader calls it.
   final String semanticLabel;
 
-  /// This part's style: `fill` the cells heard, `foreground` those still to come.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.soundBars]: `fill` the cells heard, `foreground`
+  /// those still to come.
   ///
   /// Reads only `fill` and `foreground`.
   final TermStyle? style;
@@ -70,7 +74,10 @@ class TermSoundBars extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
-    final own = RawStyleOf([style], const {});
+    final own = RawStyleOf([
+      style,
+      TermTheme.of(context).components.soundBars,
+    ], const {});
     Widget paint(BuildContext context, RawSoundBarsDetails details) =>
         CustomPaint(
           size: Size.infinite,

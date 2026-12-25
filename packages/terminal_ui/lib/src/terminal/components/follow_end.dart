@@ -18,7 +18,8 @@ import 'button.dart';
 /// its new end at once.
 ///
 /// ```dart
-/// TermFollowEnd(controller: scroll, newCount: unread, child: ListView(controller: scroll, children: messages))
+/// TermFollowEnd(controller: scroll, newCount: unread, child:
+/// ListView(controller: scroll, children: messages))
 /// ```
 class TermFollowEnd extends StatelessWidget {
   /// Follows the end of [child], scrolled by [controller].
@@ -52,7 +53,8 @@ class TermFollowEnd extends StatelessWidget {
   /// The words on the button for a count of new rows.
   final String Function(int count) newLabel;
 
-  /// This part's style.
+  /// This part's style, over the theme's
+  /// [TermComponentThemes.followEnd].
   ///
   /// Reads only `motion`.
   final TermStyle? style;
@@ -65,7 +67,10 @@ class TermFollowEnd extends StatelessWidget {
     return RawFollowEnd(
       controller: controller,
       onFollowingChanged: onFollowingChanged,
-      motion: style?.motion ?? RawMotion.none,
+      motion:
+          style?.motion ??
+          TermTheme.of(context).components.followEnd?.motion ??
+          RawMotion.none,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
@@ -77,7 +82,10 @@ class TermFollowEnd extends StatelessWidget {
             child: Center(
               child: RawSwap<bool>(
                 value: details.isFollowing,
-                motion: style?.motion ?? termTypingOf(context),
+                motion:
+                    style?.motion ??
+                    TermTheme.of(context).components.followEnd?.motion ??
+                    termTypingOf(context),
                 sizeMotion: RawMotion.none,
                 alignment: Alignment.bottomCenter,
                 clipBehavior: Clip.none,

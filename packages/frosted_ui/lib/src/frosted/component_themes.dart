@@ -104,6 +104,13 @@ class FrostedComponentThemes with Diagnosticable {
     this.calendar = const FrostedStyle(),
     this.progress = const FrostedStyle(),
     this.skeleton = const FrostedStyle(),
+    this.animatedRows = const FrostedStyle(),
+    this.arrivingText = const FrostedStyle(),
+    this.codeBlock = const FrostedStyle(),
+    this.followEnd = const FrostedStyle(),
+    this.soundBars = const FrostedStyle(),
+    this.swap = const FrostedStyle(),
+    this.workMark = const FrostedStyle(),
     this.rating = const FrostedStyle(),
     this.fileUpload = const FrostedStyle(),
     this.statusView = const FrostedStyle(),
@@ -302,6 +309,27 @@ class FrostedComponentThemes with Diagnosticable {
   /// Skeletons.
   final FrostedStyle skeleton;
 
+  /// Rows that come, go and move over.
+  final FrostedStyle animatedRows;
+
+  /// Text that arrives in pieces.
+  final FrostedStyle arrivingText;
+
+  /// Code blocks.
+  final FrostedStyle codeBlock;
+
+  /// Lists that stay at their newest row.
+  final FrostedStyle followEnd;
+
+  /// Sound as bars.
+  final FrostedStyle soundBars;
+
+  /// Pieces that change in place.
+  final FrostedStyle swap;
+
+  /// Marks for work.
+  final FrostedStyle workMark;
+
   /// Ratings.
   final FrostedStyle rating;
 
@@ -448,6 +476,13 @@ class FrostedComponentThemes with Diagnosticable {
     'calendar',
     'progress',
     'skeleton',
+    'animatedRows',
+    'arrivingText',
+    'codeBlock',
+    'followEnd',
+    'soundBars',
+    'swap',
+    'workMark',
     'rating',
     'fileUpload',
     'statusView',
@@ -536,6 +571,13 @@ class FrostedComponentThemes with Diagnosticable {
     calendar,
     progress,
     skeleton,
+    animatedRows,
+    arrivingText,
+    codeBlock,
+    followEnd,
+    soundBars,
+    swap,
+    workMark,
     rating,
     fileUpload,
     statusView,
@@ -625,6 +667,13 @@ class FrostedComponentThemes with Diagnosticable {
     FrostedStyle? calendar,
     FrostedStyle? progress,
     FrostedStyle? skeleton,
+    FrostedStyle? animatedRows,
+    FrostedStyle? arrivingText,
+    FrostedStyle? codeBlock,
+    FrostedStyle? followEnd,
+    FrostedStyle? soundBars,
+    FrostedStyle? swap,
+    FrostedStyle? workMark,
     FrostedStyle? rating,
     FrostedStyle? fileUpload,
     FrostedStyle? statusView,
@@ -711,6 +760,13 @@ class FrostedComponentThemes with Diagnosticable {
     calendar: calendar ?? this.calendar,
     progress: progress ?? this.progress,
     skeleton: skeleton ?? this.skeleton,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    codeBlock: codeBlock ?? this.codeBlock,
+    followEnd: followEnd ?? this.followEnd,
+    soundBars: soundBars ?? this.soundBars,
+    swap: swap ?? this.swap,
+    workMark: workMark ?? this.workMark,
     rating: rating ?? this.rating,
     fileUpload: fileUpload ?? this.fileUpload,
     statusView: statusView ?? this.statusView,
@@ -809,6 +865,13 @@ class FrostedComponentThemes with Diagnosticable {
       calendar: l(a.calendar, b.calendar),
       progress: l(a.progress, b.progress),
       skeleton: l(a.skeleton, b.skeleton),
+      animatedRows: l(a.animatedRows, b.animatedRows),
+      arrivingText: l(a.arrivingText, b.arrivingText),
+      codeBlock: l(a.codeBlock, b.codeBlock),
+      followEnd: l(a.followEnd, b.followEnd),
+      soundBars: l(a.soundBars, b.soundBars),
+      swap: l(a.swap, b.swap),
+      workMark: l(a.workMark, b.workMark),
       rating: l(a.rating, b.rating),
       fileUpload: l(a.fileUpload, b.fileUpload),
       statusView: l(a.statusView, b.statusView),

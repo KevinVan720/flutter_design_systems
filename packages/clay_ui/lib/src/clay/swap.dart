@@ -17,7 +17,8 @@ import 'theme.dart';
 /// `Semantics(liveRegion: true)` round one a reader must hear at once.
 ///
 /// ```dart
-/// ClaySwap<bool>(value: copied, builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'))
+/// ClaySwap<bool>(value: copied, builder: (context, copied) => Text(copied ?
+/// 'Copied' : 'Copy'))
 /// ```
 class ClaySwap<T> extends StatelessWidget {
   /// Shows [builder]'s piece for [value].
@@ -38,7 +39,7 @@ class ClaySwap<T> extends StatelessWidget {
   /// Where the pieces stand while the size moves.
   final AlignmentGeometry alignment;
 
-  /// This part's style.
+  /// This part's style, over [ClayThemeData.swapStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
@@ -48,7 +49,10 @@ class ClaySwap<T> extends StatelessWidget {
     value: value,
     builder: builder,
     alignment: alignment,
-    motion: style?.motion ?? ClayTheme.of(context).motion.panel,
+    motion:
+        style?.motion ??
+        ClayTheme.of(context).swapStyle?.motion ??
+        ClayTheme.of(context).motion.panel,
     // A raised piece keeps its shadow.
     clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
