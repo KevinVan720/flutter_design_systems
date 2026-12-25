@@ -79,9 +79,11 @@ guideline put ui_core's `RawTapTargetScope` round the app, and the parts keep to
 |---|---|
 | Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
 | Actions | button, icon button, floating action button, button group, toggle group, split button, link |
-| Forms | text field, search, password, number, one-time code and tag fields, select, combobox, checkbox, checkbox group, radio group, switch, slider, range slider, rating, segmented button, chip, file upload, colour picker, and pickers for a date, a range of dates and a time |
-| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
-| Overlays | dialog, sheets, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
+| Forms | text field, search, password, number, one-time code and tag fields, select, combobox, checkbox, checkbox group, radio group, switch, slider, range slider, rating, segmented button, chip, file upload, colour picker, dial, wheel and ruler pickers |
+| Dates and times | calendar, date field, time field, and pickers for a date, a range of dates, and a date with its time |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, description list, reorderable list, swipe actions, refresh indicator, tree, timeline, chat bubble |
+| Containers | scroll area, split view, carousel, media, avatar, avatar group, tag, divider, keyboard key |
+| Overlays | dialog, sheet, side sheet, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
 | Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
 | Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
 | Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
