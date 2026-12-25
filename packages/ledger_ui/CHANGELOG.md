@@ -1,3 +1,11 @@
+## 5.4.2
+
+### Fixed
+
+- A dialog rises over the on-screen keyboard. It stayed behind it, its lower field and its buttons out of reach. On
+  small phones and phones on their side the command palette's last rows are in reach over the on-screen keyboard. They
+  were behind it. Asks for ui_core ^3.12.0.
+
 ## 5.4.1
 
 ### Fixed
