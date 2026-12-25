@@ -219,6 +219,8 @@ void main() {
       vec4 Q = uY[k];
       if (Q.a <= 0.0) break;
       float d = (x - X.x) / X.y;
+      // Too far to one side to be seen.
+      if (abs(d) > 3.2) continue;
       float a = t >= 0.0 ? rise(t / X.z) : exp(t / soft);
       if (hung > 0.08) {
         a *= 1.0 - 0.26 * hung;

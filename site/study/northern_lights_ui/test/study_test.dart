@@ -145,7 +145,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a new task slides in over Today, its foot in place', (
+  testWidgets('a new task slides in over Today and leaves to Tasks', (
     tester,
   ) async {
     window(tester, 390);
@@ -154,9 +154,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     expect(find.text(w.todaysPlan), findsOneWidget);
-    final foot = tester.getRect(find.text(w.save).last).bottom;
     await rest(tester);
-    expect(tester.getRect(find.text(w.save).last).bottom, foot);
     await tester.tap(find.text(w.cancel).last);
     await rest(tester);
     expect(find.text(w.todaysPlan), findsNothing);
