@@ -6,6 +6,7 @@ import '../icons/icons.dart';
 import '../light/face.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
+import '../theme/text_theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'kit.dart';
@@ -21,8 +22,8 @@ import 'swap.dart';
 /// lines taken away. Colouring the language is the app's, through
 /// [RawCodeLine.span].
 ///
-/// The code is set in the system's fixed-width font. The web has none to
-/// lend: an app there names a font of its own in [style].
+/// The code is set in Geist Mono, which comes with the package; a family
+/// named in [style] takes its place.
 ///
 /// ```dart
 /// AuroraCodeBlock('flutter pub add northern_lights_ui', label: 'Terminal')
@@ -107,8 +108,8 @@ class AuroraCodeBlock extends StatelessWidget {
       copiedLabel: copiedWord,
       textStyle: part.text(
         const TextStyle(
-          fontFamily: 'monospace',
-          fontFamilyFallback: ['Menlo', 'Consolas', 'Roboto Mono'],
+          fontFamily: 'packages/$auroraFontPackage/$auroraCodeFontFamily',
+          fontFamilyFallback: ['monospace', 'Menlo', 'Consolas'],
           fontSize: 13,
           height: 20 / 13,
           letterSpacing: 0,

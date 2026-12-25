@@ -4,14 +4,17 @@ import 'package:ui_core/ui_core.dart';
 
 import 'colors.dart';
 
-/// The package that bundles Albert Sans.
+/// The package that bundles Albert Sans and Geist Mono.
 const String auroraFontPackage = 'northern_lights_ui';
 
 /// Albert Sans' family name.
 const String auroraFontFamily = 'Albert Sans';
 
-/// Loads Albert Sans, the typeface Northern Lights bundles, into a widget
-/// test.
+/// Geist Mono's family name.
+const String auroraCodeFontFamily = 'Geist Mono';
+
+/// Loads the typefaces Northern Lights bundles, Albert Sans and Geist Mono,
+/// into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts.
 /// `flutter_test` doesn't, and draws text in its test font until a test loads
@@ -25,6 +28,9 @@ const String auroraFontFamily = 'Albert Sans';
 Future<void> auroraLoadFonts() => rawLoadFonts({
   'packages/$auroraFontPackage/$auroraFontFamily': [
     'packages/$auroraFontPackage/assets/fonts/AlbertSans.ttf',
+  ],
+  'packages/$auroraFontPackage/$auroraCodeFontFamily': [
+    'packages/$auroraFontPackage/assets/fonts/GeistMono.ttf',
   ],
 });
 
@@ -58,6 +64,13 @@ class AuroraTextTheme with Diagnosticable {
     capHeight: 0.7,
   );
 
+  /// Geist Mono, bundled: a fixed-width face for code, Latin only.
+  static const RawTypeface geistMono = RawTypeface(
+    family: auroraCodeFontFamily,
+    package: auroraFontPackage,
+    capHeight: 0.71,
+  );
+
   /// The type in [colors]' inks, set in [typeface] (Albert Sans when null).
   factory AuroraTextTheme.from(AuroraColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? albertSans;
@@ -71,8 +84,9 @@ class AuroraTextTheme with Diagnosticable {
       List<FontFeature>? features,
     }) => TextStyle(
       inherit: false,
-      fontFamily: type.family,
-      package: type.package,
+      // The whole name instead of a package, which a part's own family would
+      // take over with the style.
+      fontFamily: type.fontFamily,
       fontFamilyFallback: type.fallback,
       fontSize: size,
       height: line / size,

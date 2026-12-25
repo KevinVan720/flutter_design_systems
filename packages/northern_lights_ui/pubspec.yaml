@@ -39,3 +39,6 @@ flutter:
     - family: Albert Sans
       fonts:
         - asset: assets/fonts/AlbertSans.ttf
+    - family: Geist Mono
+      fonts:
+        - asset: assets/fonts/GeistMono.ttf
