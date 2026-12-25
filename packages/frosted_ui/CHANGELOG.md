@@ -1,3 +1,11 @@
+## 5.5.3
+
+### Fixed
+
+- `FrostedThemeData.opaqueMaterials` reaches every part. The rail, tables, tabs, toggle groups, a split button, toolbars,
+  the wheel pickers' band, page numbers, the menu bar and keyboard keys let the page through and now stand on the solid
+  colour too. The same colour is used when the platform asks for high contrast, so their words read there as well.
+
 ## 5.5.2
 
 ### Fixed

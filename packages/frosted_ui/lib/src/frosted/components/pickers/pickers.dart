@@ -31,6 +31,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/act_row.dart';
 import '../../parts/ink_on.dart';
 import '../../parts/shared_words.dart';
+import '../../parts/solid.dart';
 import '../../parts/words.dart';
 
 // ---------------------------------------------------------------------------
@@ -254,7 +255,7 @@ class _WheelBand extends StatelessWidget {
               ),
             ),
             shape: cut,
-            color: s.fill ?? t.glass.fillHigh,
+            color: s.fill ?? frostedWash(context, t.glass.fillHigh),
             edge: edge,
             edges: edges,
             sheen: t.glass.rim,
