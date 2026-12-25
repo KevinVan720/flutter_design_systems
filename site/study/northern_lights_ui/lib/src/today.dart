@@ -86,11 +86,32 @@ extension _Today on _WorkspaceState {
             // The digits read left to right in every language.
             child: Directionality(
               textDirection: TextDirection.ltr,
-              child: Text(
-                value,
-                key: const ValueKey('today-timer-digits'),
-                maxLines: 1,
-                style: clockStyle,
+              child: Transform.translate(
+                // The first digit's own room, so that it stands in line with
+                // the words above it.
+                offset: Offset(
+                  Directionality.of(context) == TextDirection.ltr
+                      ? -clockStyle.fontSize! * 0.055
+                      : clockStyle.fontSize! * 0.055,
+                  0,
+                ),
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final (i, digits) in value.split(':').indexed) ...[
+                        if (i > 0)
+                          TextSpan(
+                            text: ':',
+                            style: TextStyle(color: colors.inkFaint),
+                          ),
+                        TextSpan(text: digits),
+                      ],
+                    ],
+                  ),
+                  key: const ValueKey('today-timer-digits'),
+                  maxLines: 1,
+                  style: clockStyle,
+                ),
               ),
             ),
           ),
@@ -207,8 +228,8 @@ extension _Today on _WorkspaceState {
               null => '',
             }, style: type.secondary.copyWith(color: colors.ink)),
           ),
-          SizedBox(height: wide ? 56 : 48),
-          if (!wide)
+          if (!wide) ...[
+            const SizedBox(height: 18),
             buttons.length == 1
                 ? buttons.single
                 : StintPair(
@@ -217,6 +238,9 @@ extension _Today on _WorkspaceState {
                     spacing: 8,
                     runSpacing: 8,
                   ),
+          ],
+          // Room for the light under everything that is read or pressed.
+          const SizedBox(height: 56),
         ],
       ),
     );
@@ -309,7 +333,8 @@ extension _Today on _WorkspaceState {
             leading: AuroraAvatar(
               key: ValueKey('today-team-lead-${p.id}'),
               initials: _initials(w.text(p.name)),
-              active: c.currentTask(p.id) != null,
+              // Only the timer that runs here is lit: everybody has a task.
+              active: p.id == 'maya' && c.data.timer != null,
             ),
             title: Text(w.text(p.name)),
             subtitle: Text(switch (c.currentTask(p.id)) {

@@ -376,6 +376,8 @@ class _EditorState extends State<_Editor> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
+              // In line with the form's two columns.
+              spacing: 12,
               children: [
                 Expanded(child: Text(name, style: type.secondary)),
                 Expanded(child: Text(value, style: type.body)),

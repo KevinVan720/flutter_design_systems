@@ -62,13 +62,13 @@ extension _Tasks on _WorkspaceState {
       count: w.number(result.length),
       actions: [
         if (phone)
-          AuroraIconButton.primary(
+          AuroraIconButton(
             icon: const AuroraIcon(AuroraIcons.add),
             semanticLabel: w.newTask,
             onPressed: create,
           )
         else
-          AuroraButton.primary(
+          AuroraButton(
             icon: const AuroraIcon(AuroraIcons.add),
             onPressed: create,
             child: Text(w.newTask),
