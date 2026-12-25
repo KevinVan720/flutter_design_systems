@@ -129,7 +129,9 @@ class FrostedCodeBlock extends StatelessWidget {
             color: colors.border,
             width: FrostedStrokes.hairline,
           ),
-          borderRadius: BorderRadius.circular(FrostedSpacing.s14),
+          borderRadius: BorderRadius.circular(
+            t.corner(RawCorner.medium, FrostedCorners.r14),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
