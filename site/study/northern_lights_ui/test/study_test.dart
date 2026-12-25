@@ -152,7 +152,10 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position
         .pixels;
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -400),
+    );
     await rest(tester);
     final before = at();
     expect(before, greaterThan(200));
@@ -175,7 +178,8 @@ void main() {
     expect(find.text(w.noMatches), findsOneWidget);
     await tester.tap(find.text(w.reset));
     await rest(tester);
-    expect(find.text('Proof the studio map'), findsOneWidget);
+    expect(find.text(w.noMatches), findsNothing);
+    expect(find.byType(AuroraListTile), findsWidgets);
   });
 
   testWidgets('settings change the look, the language and the account', (

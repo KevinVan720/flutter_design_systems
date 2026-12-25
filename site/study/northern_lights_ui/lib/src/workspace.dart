@@ -220,7 +220,8 @@ class _WorkspaceState extends State<_Workspace> {
 
   double get margin => phone ? 14 : 24;
 
-  /// A page: its title and what is done on it, over [body].
+  /// A page: its title and what is done on it, over [body] and, where there
+  /// are many, [rows]: a sliver that builds those in view.
   Widget screen(
     String title,
     Widget Function(double width) body, {
@@ -228,23 +229,37 @@ class _WorkspaceState extends State<_Workspace> {
     String? count,
     List<Widget> actions = const [],
     double measure = _measure,
+    Widget? rows,
   }) => LayoutBuilder(
     builder: (context, box) {
       final width = math.min(box.maxWidth - 2 * margin, measure);
       final pad = MediaQuery.paddingOf(context);
-      return ListView(
+      final side = (box.maxWidth - width) / 2;
+      final foot = pad.bottom + 32;
+      return CustomScrollView(
         // Each page keeps its own place.
         key: PageStorageKey(c.place),
-        padding: EdgeInsets.fromLTRB(
-          (box.maxWidth - width) / 2,
-          pad.top + (phone ? 20 : 26),
-          (box.maxWidth - width) / 2,
-          pad.bottom + 32,
-        ),
-        children: [
-          _Head(title: title, over: over, count: count, actions: actions),
-          SizedBox(height: phone ? 16 : 20),
-          body(width),
+        slivers: [
+          SliverPadding(
+            padding: EdgeInsets.fromLTRB(
+              side,
+              pad.top + (phone ? 20 : 26),
+              side,
+              rows == null ? foot : 0,
+            ),
+            sliver: SliverList.list(
+              children: [
+                _Head(title: title, over: over, count: count, actions: actions),
+                SizedBox(height: phone ? 16 : 20),
+                body(width),
+              ],
+            ),
+          ),
+          if (rows != null)
+            SliverPadding(
+              padding: EdgeInsets.fromLTRB(side, 0, side, foot),
+              sliver: rows,
+            ),
         ],
       );
     },

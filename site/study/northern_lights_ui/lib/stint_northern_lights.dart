@@ -125,9 +125,7 @@ bool _touch(BuildContext context) =>
 
 // A button in one row with a field is as tall as the field.
 AuroraStyle _besideField(BuildContext context) => AuroraStyle(
-  minimumSize: WidgetStatePropertyAll(
-    Size(44, _touch(context) ? 46 : 42),
-  ),
+  minimumSize: WidgetStatePropertyAll(Size(44, _touch(context) ? 46 : 42)),
 );
 
 class _Workspace extends StatefulWidget {
