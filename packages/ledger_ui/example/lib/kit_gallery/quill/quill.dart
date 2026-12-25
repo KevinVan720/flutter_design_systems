@@ -169,7 +169,7 @@ class QuillApp extends StatefulWidget {
   final QuillPage initialPage;
   final QuillAppearance initialAppearance;
 
-  /// The book it is drawn in, by day and by night; null: the gallery's own
+  /// The book it is drawn in, in light and dark mode; null: the gallery's own
   /// ([kitTheme]).
   final LedgerThemeData Function(Brightness brightness)? theme;
 
@@ -195,7 +195,7 @@ class QuillApp extends StatefulWidget {
   final LedgerDensity? initialDensity;
 
   /// The package's parts, for the Overview's index: each part's name and
-  /// its page, by day or by night.
+  /// its page, in light or dark mode.
   final List<QuillPart> parts;
 
   @override

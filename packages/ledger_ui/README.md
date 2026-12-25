@@ -59,7 +59,7 @@ motion, the scroll bars and the toasts.
 
 ## Colour
 
-Ledger's own book, Quire, is a green seal on warm paper in light mode and cream writing on a dark paper by lamplight
+Ledger's own book, Quire, is a green seal on warm paper in light mode and cream writing on a dark paper in dark mode
 (`LedgerThemeData.light()` and `.dark()`, the default).
 
 ## Make it yours

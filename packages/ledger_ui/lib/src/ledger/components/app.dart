@@ -189,7 +189,7 @@ class LedgerApp extends StatefulWidget {
   /// (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
-  /// The theme in dark mode; null is Ledger's own book by lamplight,
+  /// The theme in dark mode; null is Ledger's own dark book,
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 

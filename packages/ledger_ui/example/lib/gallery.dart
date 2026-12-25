@@ -1,14 +1,14 @@
-// Ledger's gallery (flutter run -t lib/gallery.dart): Quill, a household ledger built on Ledger: the look's Overview, then Home, the Register, a new entry and Settings,
-// moved between by the look's own navigation (the tab bar on a phone, the rail on a tablet, the side bar from 1024).
-// The Overview ends in the index of every part's page. A link opens it as the looks' galleries share:
-// `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id (`inputs`, `choices`, `commit`...),
-// as the index opens it, or a screen by its name (`overview`, `home`, `settings`; `/#/screen/register` for the
-// Register, whose name a part's page shares); `theme=dark` at night, `dir=rtl` right to left, `text=200` the words at
-// twice the size. The older `?page=`, `?part=<id>`, `?dark=1`, `?rtl=1` and
-// `?text=2` still read. `?density=comfortable|compact` sets that density; Settings changes them afterwards.
-// `state=error` opens the Register unable to load (its error state and Try again).
-// `?slow=8` runs every animation eight times slower, to see one mid-way;
-// `?a11y=1` turns the semantics on from the start, as a screen reader would.
+// Ledger's gallery (flutter run -t lib/gallery.dart): Quill, a household ledger built on Ledger: the look's Overview,
+// then Home, the Register, a new entry and Settings, moved between by the look's own navigation (the tab bar on a
+// phone, the rail on a tablet, the side bar from 1024). The Overview ends in the index of every part's page. A link
+// opens it as the looks' galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by
+// its id (`inputs`, `choices`, `commit`...), as the index opens it, or a screen by its name (`overview`, `home`,
+// `settings`; `/#/screen/register` for the Register, whose name a part's page shares); `theme=dark` in dark mode,
+// `dir=rtl` right to left, `text=200` the words at twice the size. The older `?page=`, `?part=<id>`, `?dark=1`,
+// `?rtl=1` and `?text=2` still read. `?density=comfortable|compact` sets that density; Settings changes them
+// afterwards. `state=error` opens the Register unable to load (its error state and Try again). `?slow=8` runs every
+// animation eight times slower, to see one mid-way; `?a11y=1` turns the semantics on from the start, as a screen reader
+// would.
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:ledger_ui/ledger_ui.dart';
 

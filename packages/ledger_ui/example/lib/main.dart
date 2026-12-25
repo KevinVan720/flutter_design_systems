@@ -1,10 +1,10 @@
-// Shelf, a reading list built on Ledger: one app you can copy. LedgerApp
-// (by day, by night or as the device is, in Ledger's own book or the app's
-// own colours), LedgerAppShell with three places (a tab bar along a
-// phone's foot, a rail from 600 wide, the side bar from 1024), each keeping
-// its own pages; the list of books with a pushed page for each, a form that
-// checks its answers, a dialog popped with its answer, and the settings.
-// Ledger's gallery, every part on a page of its own, is lib/gallery.dart:
+// Shelf, a reading list built on Ledger: one app you can copy. LedgerApp (in
+// light mode, in dark mode or as the device is, in Ledger's own book or the
+// app's own colours), LedgerAppShell with three places (a tab bar along a
+// phone's foot, a rail from 600 wide, the side bar from 1024), each keeping its
+// own pages; the list of books with a pushed page for each, a form that checks
+// its answers, a dialog popped with its answer, and the settings. Ledger's
+// gallery, every part on a page of its own, is lib/gallery.dart:
 // `flutter run -t lib/gallery.dart`.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -508,8 +508,8 @@ class _BookFormState extends State<BookForm> {
   );
 }
 
-/// The palettes Settings offers: Ledger's own book, and the app's own
-/// Harbour (a Prussian seal on buff paper, by day and by lamplight), which
+/// The palettes Settings offers: Ledger's own book, and the app's own Harbour
+/// (a Prussian seal on buff paper, in light and dark mode), which
 /// [LedgerThemeData.fromPalette] builds from its swatches.
 const List<RawNamedPalette> shelfPalettes = [
   LedgerThemeData.defaultPalette,

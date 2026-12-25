@@ -20,10 +20,10 @@ import 'style.dart';
 /// colours or TextStyles; everything routes through this file's names.
 ///
 /// Ledger's own book is [LedgerThemeData.light] in light mode and
-/// [LedgerThemeData.dark] by lamplight: its paper and text colour (its colours
+/// [LedgerThemeData.dark] in dark mode: its paper and text colour (its colours
 /// written in `_Source` at the end of this file under the stylesheet names
 /// they came from, with the role mapping and the choices behind it in its
-/// header; its dark appearance, the same book by lamplight, in `_Night`).
+/// header; its dark appearance, the same book in dark mode, in `_Night`).
 /// An app's own colours come through [LedgerThemeData.from], which draws
 /// every role from a paper, a text colour and an accent.
 ///
@@ -921,7 +921,7 @@ final class LedgerThemeData with Diagnosticable {
   static const String monoFontFamily = 'PlexMono';
 
   /// Ledger's own palette, Quire, as a palette picker shows it: the seal's
-  /// green and the warm paper, in light mode and by lamplight. The theme it names
+  /// green and the warm paper, in light and dark mode. The theme it names
   /// is [LedgerThemeData.light] and [LedgerThemeData.dark]; an app that
   /// offers more palettes lists this one beside its own and builds each with
   /// [LedgerThemeData.fromPalette].
@@ -1760,8 +1760,8 @@ final class LedgerThemeData with Diagnosticable {
     density ?? LedgerDensity.adaptivePlatformDensity,
   )._shaped(shapeScheme);
 
-  /// The same book by lamplight: a warm umber paper, cream text colour and a jade
-  /// seal, designed rather than inverted. [density] defaults to the
+  /// The same book in dark mode: a warm umber paper, cream text colour and a
+  /// jade seal, designed rather than inverted. [density] defaults to the
   /// platform's.
   factory LedgerThemeData.dark({
     LedgerDensity? density,
@@ -1857,19 +1857,19 @@ final class LedgerThemeData with Diagnosticable {
     final b = brightness ?? (night ? Brightness.dark : Brightness.light);
     final dark = b == Brightness.dark;
     if (dark && !night) {
-      // A day book by lamplight: the night of the same paper.
+      // A light book in dark mode: the dark tones of the same paper.
       final tones = RawNeutralTones.of(paper);
       paper = nightPaper ?? tones.tone(_nightPaperTone);
       ink = nightInk ?? tones.tone(_nightInkTone);
       accent = nightAccent ?? accent;
     } else if (!dark && night) {
-      // A night book by day.
+      // A dark book in light mode.
       paper = RawNeutralTones.of(paper).tone(_dayPaperTone);
       ink = RawNeutralTones.of(ink).tone(_dayInkTone);
     }
     final base = dark ? _nightInks : _dayInks;
-    // The raised paper: by day half way to white, as the quire's paper-hi
-    // stands off its paper; by lamplight a step toward the ink.
+    // The raised paper: in light mode half way to white, as the quire's
+    // paper-hi stands off its paper; in dark mode a step toward the ink.
     final hi = dark
         ? Color.lerp(paper, ink, .06)!
         : Color.lerp(paper, const Color(0xFFFFFFFF), .5)!;
@@ -1890,7 +1890,7 @@ final class LedgerThemeData with Diagnosticable {
       paperLo: lo,
       ink: ink,
       // The second ink a quarter of the way to the paper, the third half
-      // way, as Ledger's stand: the second stays the darker by day.
+      // way, as Ledger's stand: the second stays the darker in light mode.
       ink2: words(Color.lerp(ink, paper, .25)!),
       ink3: words(Color.lerp(ink, paper, .5)!),
       ink4: Color.lerp(ink, paper, .62)!,
@@ -1924,8 +1924,8 @@ final class LedgerThemeData with Diagnosticable {
     return _build(id, b, inks, faces: faces);
   }
 
-  // The tones a book turned to its other side takes, as Ledger's day
-  // and night papers and inks stand (CIE L*, 0 black to 100 white).
+  // The tones a book turned to its other side takes, as Ledger's light
+  // and dark mode papers and inks stand (CIE L*, 0 black to 100 white).
   static const double _nightPaperTone = 9;
   static const double _nightInkTone = 92;
   static const double _dayPaperTone = 94;
@@ -1978,7 +1978,7 @@ final class LedgerThemeData with Diagnosticable {
     onGreen: _Night.onSeal,
     onRed: _Night.onSeal,
     scrim: _Night.scrim,
-    // The toast: at night a raised slip of the paper, so the page's one
+    // The toast: in dark mode a raised slip of the paper, so the page's one
     // bright face stays the act.
     toastFill: _Night.slip,
     toastInk: _Night.ink,
@@ -2022,7 +2022,7 @@ final class LedgerThemeData with Diagnosticable {
     final toastFill = i.toastFill;
     final toastInk = i.toastInk;
     final toastActionInk = i.toastAction;
-    // Shadows keep their geometry; on the night paper they fall in black,
+    // Shadows keep their geometry; on the dark paper they fall in black,
     // twice as deep.
     Color shade(Color c) =>
         dark ? black.withValues(alpha: (c.a * 2).clamp(0, 1).toDouble()) : c;
@@ -2038,7 +2038,7 @@ final class LedgerThemeData with Diagnosticable {
     final paperShadow = _ownDepth(shadows(_Source.paperShadow));
     // The vermilion as words: the nearest tone of it that reads 4.5:1 on
     // every paper it is written on, its wash too (the raw --red is 4.2:1 on
-    // the day paper). Its fills, rings and seals keep the raw one.
+    // the light paper). Its fills, rings and seals keep the raw one.
     final overWords = RawPalette.readableTone(
       red,
       on: [background, surface, surfaceAlt, redWash],
@@ -2380,7 +2380,7 @@ class LedgerScrollBehavior extends ScrollBehavior {
 ///
 /// ```dart
 /// AnimatedLedgerTheme(
-///   data: night ? LedgerThemeData.dark() : LedgerThemeData.light(),
+///   data: dark ? LedgerThemeData.dark() : LedgerThemeData.light(),
 ///   child: page,
 /// )
 /// ```
@@ -2490,7 +2490,7 @@ extension LedgerTextStyle on TextStyle {
 /// paper, and the primary action and the Move disc cast no shadow: both are
 /// green printed on the page.
 ///
-/// Dark is designed in `_Night`: the same book kept by lamplight rather than
+/// Dark is designed in `_Night`: the same book kept in dark mode rather than
 /// the text colour and the paper swapped. The tests hold every appearance to the
 /// contrast bars.
 abstract final class _Source {
@@ -2584,13 +2584,13 @@ abstract final class _Source {
 ///
 /// - the papers stay paper: a warm umber (#1A1815), the raised slip a
 ///   step lighter (#22201C), the sunken paper a step deeper (#13120F), so
-///   the warmth of the day's cream survives (the old derived dark stood on
+///   the warmth of light mode's cream survives (the old derived dark stood on
 ///   the text colour's cool blue-black);
-/// - the colours are the day's cream turned to text colour, warm and on the day's
+/// - the colours are light mode's cream turned to text colour, warm and on light mode's
 ///   ladder: the text colour 14:1 on the paper, the second 8:1, the third 5.8:1 (it
 ///   sets the meta lines' text), the faint 2.6:1 (leaders, rings and
 ///   chevrons only, as in light mode);
-/// - the rules keep the day's alphas (14%, 8%) in the dark-mode text colour;
+/// - the rules keep light mode's alphas (14%, 8%) in the dark-mode text colour;
 /// - the green seal is a jade (#6FAA8C) that reads 6:1 as a word and a mark
 ///   on every paper and carries the dark-mode paper's colour on the primary action
 ///   (7:1), one green for the action, the seal and money in, as in light mode; the
@@ -2598,9 +2598,9 @@ abstract final class _Source {
 ///   16% over the paper;
 /// - the toast is a raised slip of the paper (#2E2B26) ringed in the text colour at
 ///   16%, with the text colour's text and the jade's action, so the action stays the
-///   page's one bright surface; the avatar keeps the day's relation (the text colour's
+///   page's one bright surface; the avatar keeps light mode's relation (the text colour's
 ///   disc, the paper's initials);
-/// - shadows fall in black at twice the day's alpha, and the action's and the
+/// - shadows fall in black at twice light mode's alpha, and the action's and the
 ///   Move disc's green drops become black drops at the same geometry.
 abstract final class _Night {
   static const Color paper = Color(0xFF1A1815);
@@ -2635,7 +2635,7 @@ abstract final class _Night {
 // no further than a memo slip's drop (an offset of 18, a blur of 30.32, a
 // spread of 1, at 22%), one over the page no further than a dialog's fall (40,
 // 68.42, 1, at 55%), three layers at most. Ledger's own shadows (light, dark,
-// from and fromPalette, whose night doubles a shade's strength) are derived
+// from and fromPalette, whose dark mode doubles a shade's strength) are derived
 // within them; a theme given its own shadows draws them as given.
 List<BoxShadow> _ownDepth(List<BoxShadow> shadows, {bool over = false}) {
   final (reach, blur, alpha) = over ? (40.0, 68.42, .55) : (18.0, 30.32, .22);
