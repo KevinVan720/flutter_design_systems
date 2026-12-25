@@ -1,3 +1,12 @@
+## 5.3.4
+
+### Fixed
+
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  dialog or a sheet scroll together, with the text being typed in view. They ran past the edge. A popover's content
+  scrolls where the room over the keyboard is short. It ran past the edge. The command palette stands over the
+  on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core ^3.12.0.
+
 ## 5.3.3
 
 ### Fixed
