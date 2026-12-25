@@ -1,3 +1,10 @@
+## 5.5.0
+
+### Added
+
+- `CyberdeckThemeData.lineGlow`: how strongly the edges glow under `lineStyle: CyberdeckLineStyle.glow`. 1 by default, as
+  before; 2 is a wide neon tube, 0 the bare line. `CyberdeckCutBorder.glow` sets it for one outline.
+
 ## 5.4.0
 
 ### Added
