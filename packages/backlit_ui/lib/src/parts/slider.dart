@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
+import '../light/lamps.dart';
 import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -186,6 +187,8 @@ class BacklitGroove extends StatelessWidget {
     this.inset = 0,
     this.thickness = 8,
     this.follows = false,
+    this.lamps,
+    this.ink,
   });
 
   /// The part it belongs to.
@@ -205,6 +208,12 @@ class BacklitGroove extends StatelessWidget {
 
   /// Whether the value keeps up with a finger.
   final bool follows;
+
+  /// The light in it; null for the theme's own.
+  final BacklitLamps? lamps;
+
+  /// The colour it is full of without light; null for the theme's own.
+  final Color? ink;
 
   @override
   Widget build(BuildContext context) => Center(
@@ -227,6 +236,8 @@ class BacklitGroove extends StatelessWidget {
                     touch: 0,
                     level: from > 0 ? 0 : level,
                     follows: follows,
+                    lamps: lamps,
+                    value: ink,
                   ),
                 )
                 .copyWith(line: 0),

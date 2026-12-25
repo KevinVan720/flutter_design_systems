@@ -4,12 +4,16 @@ import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
 import '../light/surface.dart';
+import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The lamp behind a panel that stands for something running.
-const BacklitLamp backlitRunningLamp = BacklitLamp(power: 0.24, gap: 15);
+/// The lamp behind a panel that stands for something running. On a dark wall it
+/// has less power than a button's, so that the largest thing on a page doesn't
+/// shine the most.
+BacklitLamp backlitRunningLamp(BacklitColors colors) =>
+    BacklitLamp(power: colors.isDark ? 0.16 : 0.24, gap: 15);
 
 /// A panel that hangs in front of the page, for the one thing on it that stands
 /// apart. The other sections of a page stand on the wall itself, without a card.
@@ -95,7 +99,7 @@ class BacklitCard extends StatelessWidget {
           radius: 26,
           gap: 15,
           touch: onTap == null ? 0 : 1,
-          lamp: running && !part.isPlain ? backlitRunningLamp : null,
+          lamp: running && !part.isPlain ? backlitRunningLamp(c) : null,
           edge: running && part.isPlain ? c.ink : null,
         ),
       ),

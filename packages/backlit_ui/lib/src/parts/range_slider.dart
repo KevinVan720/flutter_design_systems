@@ -7,6 +7,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart' show BacklitGroove, backlitKnob;
 
+/// Where the two knobs of a [BacklitRangeSlider] stand: its `start` and its
+/// `end`.
+///
+/// {@category Inputs}
+typedef BacklitRangeValues = RawRangeValues;
+
 /// A slider with two knobs, for the part between them.
 ///
 /// ```dart
@@ -40,10 +46,10 @@ class BacklitRangeSlider extends StatelessWidget {
   }) : assert(min < max, 'min is below max');
 
   /// Where the two knobs stand.
-  final RawRangeValues values;
+  final BacklitRangeValues values;
 
   /// Called with both as one moves; null turns the slider off.
-  final ValueChanged<RawRangeValues>? onChanged;
+  final ValueChanged<BacklitRangeValues>? onChanged;
 
   /// The least value.
   final double min;
@@ -67,10 +73,10 @@ class BacklitRangeSlider extends StatelessWidget {
   final String Function(double value)? semanticFormatterCallback;
 
   /// Called as a drag begins.
-  final ValueChanged<RawRangeValues>? onChangeStart;
+  final ValueChanged<BacklitRangeValues>? onChangeStart;
 
   /// Called as a drag ends.
-  final ValueChanged<RawRangeValues>? onChangeEnd;
+  final ValueChanged<BacklitRangeValues>? onChangeEnd;
 
   /// Its look over [BacklitThemeData.sliderStyle]: the light, the bar's and the
   /// knobs' colours.
@@ -135,7 +141,7 @@ class BacklitRangeSlider extends StatelessWidget {
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
-      ..add(DiagnosticsProperty<RawRangeValues>('values', values))
+      ..add(DiagnosticsProperty<BacklitRangeValues>('values', values))
       ..add(DoubleProperty('min', min, defaultValue: 0.0))
       ..add(DoubleProperty('max', max, defaultValue: 1.0))
       ..add(IntProperty('divisions', divisions, defaultValue: null))

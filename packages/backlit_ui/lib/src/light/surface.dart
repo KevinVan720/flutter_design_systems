@@ -591,7 +591,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
             ),
         );
         if (face.isOpening && m.on > 0.002) {
-          final value = _look.colors.value;
+          final value = face.value ?? _look.colors.value;
           canvas.drawRRect(
             RRect.fromRectAndRadius(_filled(rect), corner),
             Paint()..color = value.withValues(alpha: value.a * a * m.on),

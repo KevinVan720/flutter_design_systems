@@ -93,6 +93,14 @@ class BacklitThemeData with Diagnosticable {
     this.meterStyle,
     this.chartStyle,
     this.statStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
   }) : glyphs = glyphs ?? backlitGlyphs;
 
   /// The dark look: light on a dark wall.
@@ -160,6 +168,14 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? meterStyle,
     BacklitStyle? chartStyle,
     BacklitStyle? statStyle,
+    BacklitStyle? swapStyle,
+    BacklitStyle? animatedRowsStyle,
+    BacklitStyle? counterStyle,
+    BacklitStyle? arrivingTextStyle,
+    BacklitStyle? followEndStyle,
+    BacklitStyle? workMarkStyle,
+    BacklitStyle? codeBlockStyle,
+    BacklitStyle? soundBarsStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.dark,
     textTheme: BacklitTextTheme.from(BacklitColors.dark, typeface: typeface),
@@ -225,6 +241,14 @@ class BacklitThemeData with Diagnosticable {
     meterStyle: meterStyle,
     chartStyle: chartStyle,
     statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
   );
 
   /// The light look: light on a pale wall, where it is a tint.
@@ -292,6 +316,14 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? meterStyle,
     BacklitStyle? chartStyle,
     BacklitStyle? statStyle,
+    BacklitStyle? swapStyle,
+    BacklitStyle? animatedRowsStyle,
+    BacklitStyle? counterStyle,
+    BacklitStyle? arrivingTextStyle,
+    BacklitStyle? followEndStyle,
+    BacklitStyle? workMarkStyle,
+    BacklitStyle? codeBlockStyle,
+    BacklitStyle? soundBarsStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.light,
     textTheme: BacklitTextTheme.from(BacklitColors.light, typeface: typeface),
@@ -357,6 +389,14 @@ class BacklitThemeData with Diagnosticable {
     meterStyle: meterStyle,
     chartStyle: chartStyle,
     statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
   );
 
   /// The walls, panels, openings and inks.
@@ -430,6 +470,30 @@ class BacklitThemeData with Diagnosticable {
 
   /// Every [BacklitAvatar]'s look.
   final BacklitStyle? avatarStyle;
+
+  /// How every [BacklitSwap] moves: its [RawStyle.motion].
+  final BacklitStyle? swapStyle;
+
+  /// How the rows of every [BacklitAnimatedRows] move: its [RawStyle.motion].
+  final BacklitStyle? animatedRowsStyle;
+
+  /// How the digits of every [BacklitCounter] move: its [RawStyle.motion].
+  final BacklitStyle? counterStyle;
+
+  /// Every [BacklitArrivingText]'s look.
+  final BacklitStyle? arrivingTextStyle;
+
+  /// The look of every [BacklitFollowEnd]'s button.
+  final BacklitStyle? followEndStyle;
+
+  /// Every [BacklitWorkMark]'s look.
+  final BacklitStyle? workMarkStyle;
+
+  /// Every [BacklitCodeBlock]'s look.
+  final BacklitStyle? codeBlockStyle;
+
+  /// Every [BacklitSoundBars]' look.
+  final BacklitStyle? soundBarsStyle;
 
   /// Every [BacklitDisclosure]'s and [BacklitAccordion]'s look.
   final BacklitStyle? disclosureStyle;
@@ -624,6 +688,14 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? meterStyle,
     BacklitStyle? chartStyle,
     BacklitStyle? statStyle,
+    BacklitStyle? swapStyle,
+    BacklitStyle? animatedRowsStyle,
+    BacklitStyle? counterStyle,
+    BacklitStyle? arrivingTextStyle,
+    BacklitStyle? followEndStyle,
+    BacklitStyle? workMarkStyle,
+    BacklitStyle? codeBlockStyle,
+    BacklitStyle? soundBarsStyle,
   }) => BacklitThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -672,6 +744,14 @@ class BacklitThemeData with Diagnosticable {
     meterStyle: meterStyle ?? this.meterStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     statStyle: statStyle ?? this.statStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -760,6 +840,14 @@ class BacklitThemeData with Diagnosticable {
     meterStyle,
     chartStyle,
     statStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
   ];
 
   @override

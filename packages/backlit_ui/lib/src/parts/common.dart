@@ -271,6 +271,25 @@ Widget? backlitFoot(List<Widget> actions, {double gap = 26}) => actions.isEmpty
         ),
       );
 
+/// [layers] of a part as the one style of a part inside it, without the face
+/// and the corner: the nearest value wins, and of the light value by value.
+BacklitStyle backlitInnerStyle(List<BacklitStyle?> layers) {
+  final whole = backlitItemStyle(RawStyle.layered(layers))!;
+  return whole.copyWith(
+    slots: {
+      ...whole.slots,
+      BacklitEffects.slot: WidgetStateProperty.resolveWith((states) {
+        BacklitEffects? light;
+        for (final layer in layers.reversed) {
+          final given = layer?.slots[BacklitEffects.slot]?.resolve(states);
+          if (given is BacklitEffects) light = light?.merge(given) ?? given;
+        }
+        return light;
+      }),
+    },
+  );
+}
+
 /// [style] without its face and its corner, which are the whole part's: for
 /// the rows and items on it.
 BacklitStyle? backlitItemStyle(BacklitStyle? style) => style?.copyWith(

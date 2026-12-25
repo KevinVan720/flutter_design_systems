@@ -95,7 +95,7 @@ class BacklitCommandPalette extends StatelessWidget {
     final layers = [style, theme.commandPaletteStyle];
     final part = BacklitPart(context, layers, const {});
     final c = part.colors;
-    final row = backlitItemStyle(style ?? theme.commandPaletteStyle);
+    final row = backlitInnerStyle(layers);
     final raws = [for (final command in commands) command._raw];
     final chosen = onSelected;
     final icons = commands.any((command) => command.icon != null);

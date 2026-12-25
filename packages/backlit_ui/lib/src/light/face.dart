@@ -63,6 +63,7 @@ class BacklitFace with Diagnosticable {
     this.edge,
   }) : isOpening = false,
        level = 0,
+       value = null,
        isUpward = false,
        follows = false,
        hasBothLamps = true;
@@ -80,6 +81,7 @@ class BacklitFace with Diagnosticable {
     this.lamps,
     this.edge,
     this.level = 0,
+    this.value,
     this.isUpward = false,
     this.follows = false,
     this.hasBothLamps = false,
@@ -122,6 +124,9 @@ class BacklitFace with Diagnosticable {
   /// line.
   final double level;
 
+  /// The colour it is full of without light; [BacklitColors.value] when null.
+  final Color? value;
+
   /// Whether [level] rises from the bottom, as a chart's bar does.
   final bool isUpward;
 
@@ -148,6 +153,7 @@ class BacklitFace with Diagnosticable {
     BacklitLamps? lamps,
     Color? edge,
     double? level,
+    Color? value,
   }) => isOpening
       ? BacklitFace.opening(
           fill: fill ?? this.fill,
@@ -160,6 +166,7 @@ class BacklitFace with Diagnosticable {
           lamps: lamps ?? this.lamps,
           edge: edge ?? this.edge,
           level: level ?? this.level,
+          value: value ?? this.value,
           isUpward: isUpward,
           follows: follows,
           hasBothLamps: hasBothLamps,
@@ -186,6 +193,7 @@ class BacklitFace with Diagnosticable {
           touch: 0,
           edge: edge,
           level: level,
+          value: value,
           isUpward: isUpward,
           follows: follows,
           hasBothLamps: hasBothLamps,
@@ -219,6 +227,7 @@ class BacklitFace with Diagnosticable {
       touch: lerpDouble(a.touch, b.touch, t),
       line: lerpDouble(a.line, b.line, t),
       level: lerpDouble(a.level, b.level, t),
+      value: Color.lerp(a.value ?? b.value, b.value ?? a.value, t),
     );
   }
 
@@ -236,6 +245,7 @@ class BacklitFace with Diagnosticable {
       other.lamps == lamps &&
       other.edge == edge &&
       other.level == level &&
+      other.value == value &&
       other.isUpward == isUpward &&
       other.follows == follows &&
       other.hasBothLamps == hasBothLamps;
@@ -253,6 +263,7 @@ class BacklitFace with Diagnosticable {
     lamps,
     edge,
     level,
+    value,
     isUpward,
     follows,
     hasBothLamps,
@@ -273,6 +284,7 @@ class BacklitFace with Diagnosticable {
       ..add(ColorProperty('fill', fill))
       ..add(DoubleProperty('radius', radius))
       ..add(DiagnosticsProperty<BacklitLamp>('lamp', lamp, defaultValue: null))
-      ..add(DoubleProperty('level', level, defaultValue: 0.0));
+      ..add(DoubleProperty('level', level, defaultValue: 0.0))
+      ..add(ColorProperty('value', value, defaultValue: null));
   }
 }

@@ -116,9 +116,7 @@ class BacklitListTile extends StatelessWidget {
     return part.surface(
       isWall: true,
       BacklitFace(
-        fill: selected || (part.isPlain && part.isPressed)
-            ? part.raised
-            : c.panel,
+        fill: selected || part.isPlain ? part.raised : c.panel,
         radius: 18,
         gap: 8,
         opacity: selected || here ? 1 : 0,
