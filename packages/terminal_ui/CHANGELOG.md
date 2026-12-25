@@ -7,6 +7,7 @@
   dialog or a sheet scroll together, with the text being typed in view. The field was squeezed away between them, or
   they ran past the edge. On small phones and phones on their side the command palette's last rows are in reach over
   the on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
+- A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
 
 ## 5.4.1
 
