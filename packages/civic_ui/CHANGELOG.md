@@ -1,3 +1,10 @@
+## 5.4.2
+
+### Fixed
+
+- `showCivicSideSheet` leaves a phone a strip of the page 56 wide, to press on to close it, as the other sheets do. It
+  covered the whole screen. At twice the text a title may take one line more.
+
 ## 5.4.1
 
 ### Fixed

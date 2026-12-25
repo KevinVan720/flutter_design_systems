@@ -107,9 +107,9 @@ Future<T?> showCivicBottomSheet<T>({
 /// [edge] start) on a sheet the screen's height: the page's surface over a
 /// hairline and the soft shadow, its [title] at the top with a Close button
 /// at its end, the content scrolling under it, [actions] at its foot over a
-/// hairline. [width] wide from 600 (at most the screen less 56); below 600
-/// it takes the screen's width, so its text keeps their length at any text
-/// size.
+/// hairline. [width] wide from 600; below 600 as wide as the screen lets it,
+/// so its text keeps its length at any text size. At any width a strip of the
+/// page 56 wide stays beside it to press on.
 /// ui_core's [RawSideSheetRoute], Civic's painting.
 ///
 /// It slides on Civic's panel spring (under Reduce Motion it fades); a drag
@@ -157,7 +157,6 @@ Future<T?> showCivicSideSheet<T>({
       ),
       edge: edge,
       width: phone ? double.infinity : width,
-      minGap: phone ? 0 : 56,
       barrierDismissible: isDismissible,
       barrierColor: _scrim(t),
       semanticLabel: semanticLabel ?? civicTextOf(title),
