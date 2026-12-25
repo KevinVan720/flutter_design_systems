@@ -129,11 +129,13 @@ class BacklitPart {
     return given;
   }
 
-  /// A piece with [own] as this part's face.
+  /// A piece with [own] as this part's face; one that floats is [over] a
+  /// colour.
   Widget surface(
     BacklitFace own, {
     bool busy = false,
     bool isWall = false,
+    Color? over,
     Widget? child,
   }) => BacklitSurface(
     face: face(own),
@@ -141,6 +143,7 @@ class BacklitPart {
     effects: effects,
     busy: busy,
     isWall: isWall,
+    over: over,
     child: child,
   );
 }
@@ -249,3 +252,30 @@ class BacklitOnRaised extends InheritedWidget {
 
 /// The tallest a piece's round ends are: a taller piece keeps this corner.
 const double backlitRound = 23;
+
+/// The least height a dialog's or a sheet's content scrolls in by itself: a
+/// field with its name, at the reader's text size.
+double backlitFieldRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(46) + 40;
+
+/// The buttons at the foot of a dialog or a sheet; null when there are none.
+Widget? backlitFoot(List<Widget> actions, {double gap = 26}) => actions.isEmpty
+    ? null
+    : Padding(
+        padding: EdgeInsets.only(top: gap),
+        child: Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 14,
+          runSpacing: 14,
+          children: actions,
+        ),
+      );
+
+/// [style] without its face and its corner, which are the whole part's: for
+/// the rows and items on it.
+BacklitStyle? backlitItemStyle(BacklitStyle? style) => style?.copyWith(
+  backgroundColor: const WidgetStatePropertyAll(null),
+  borderRadius: const WidgetStatePropertyAll(null),
+  padding: const WidgetStatePropertyAll(null),
+  minimumSize: const WidgetStatePropertyAll(null),
+);

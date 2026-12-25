@@ -20,7 +20,7 @@ import 'common.dart';
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitChip extends StatelessWidget {
   /// A chip that says [label].
   const BacklitChip({

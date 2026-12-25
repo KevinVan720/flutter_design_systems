@@ -60,49 +60,27 @@ class BacklitDialog extends StatelessWidget {
           lamp: part.isPlain ? null : const BacklitLamp(power: 0.26, gap: 28),
           edge: part.isPlain ? backlitPlainEdge(part) : null,
         ),
-        child: Padding(
+        child: RawScrollingBody(
           padding: part.padding(const EdgeInsets.all(28)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // The words scroll where there is no room for them; the
-              // buttons stay.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: DefaultTextStyle(
-                          style: part.text(type.title, part.ink(c.ink)),
-                          child: title,
-                        ),
-                      ),
-                      if (content case final words?) ...[
-                        const SizedBox(height: 8),
-                        DefaultTextStyle(
-                          style: type.body.copyWith(color: c.inkMuted),
-                          child: words,
-                        ),
-                      ],
-                    ],
+          minChildHeight: backlitFieldRoom(context),
+          childMayScroll: true,
+          top: Semantics(
+            header: true,
+            child: DefaultTextStyle(
+              style: part.text(type.title, part.ink(c.ink)),
+              child: title,
+            ),
+          ),
+          bottom: backlitFoot(actions),
+          child: content == null
+              ? const SizedBox(width: double.infinity)
+              : Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: DefaultTextStyle(
+                    style: type.body.copyWith(color: c.inkMuted),
+                    child: content!,
                   ),
                 ),
-              ),
-              if (actions.isNotEmpty) ...[
-                const SizedBox(height: 26),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 14,
-                  runSpacing: 14,
-                  children: actions,
-                ),
-              ],
-            ],
-          ),
         ),
       ),
     );
@@ -180,11 +158,13 @@ Future<T?> showBacklitDialog<T>({
         data: theme,
         child: _DialogScope(
           animation: details.animation,
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: Builder(builder: builder),
+          child: RawAboveKeyboard(
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: Builder(builder: builder),
+                ),
               ),
             ),
           ),

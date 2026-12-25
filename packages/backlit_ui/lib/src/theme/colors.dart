@@ -39,6 +39,8 @@ class BacklitColors with Diagnosticable {
     required this.onLight,
     required this.onValue,
     required this.danger,
+    required this.success,
+    required this.warning,
     required this.rule,
     required this.veil,
     required this.scrim,
@@ -64,6 +66,8 @@ class BacklitColors with Diagnosticable {
     onLight: Color(0xFF1D0F07),
     onValue: Color(0xFF1B1A1D),
     danger: Color(0xFFFF9C8C),
+    success: Color(0xFF9BDDB4),
+    warning: Color(0xFFF2C879),
     rule: Color(0x12FFFFFF),
     veil: Color(0x57000000),
     scrim: Color(0x99000000),
@@ -88,7 +92,9 @@ class BacklitColors with Diagnosticable {
     onEclipse: Color(0xFFFFFFFF),
     onLight: Color(0xFF1D0F07),
     onValue: Color(0xFFFFFFFF),
-    danger: Color(0xFFB3261A),
+    danger: Color(0xFFA11F14),
+    success: Color(0xFF17603A),
+    warning: Color(0xFF6E4700),
     rule: Color(0x171B191C),
     veil: Color(0x1A000000),
     scrim: Color(0x8F000000),
@@ -149,6 +155,12 @@ class BacklitColors with Diagnosticable {
   /// something.
   final Color danger;
 
+  /// What went well: an icon, a tag or a state in words.
+  final Color success;
+
+  /// What needs a look before it goes wrong.
+  final Color warning;
+
   /// A line between rows.
   final Color rule;
 
@@ -181,6 +193,8 @@ class BacklitColors with Diagnosticable {
     Color? onLight,
     Color? onValue,
     Color? danger,
+    Color? success,
+    Color? warning,
     Color? rule,
     Color? veil,
     Color? scrim,
@@ -203,6 +217,8 @@ class BacklitColors with Diagnosticable {
     onLight: onLight ?? this.onLight,
     onValue: onValue ?? this.onValue,
     danger: danger ?? this.danger,
+    success: success ?? this.success,
+    warning: warning ?? this.warning,
     rule: rule ?? this.rule,
     veil: veil ?? this.veil,
     scrim: scrim ?? this.scrim,
@@ -226,6 +242,8 @@ class BacklitColors with Diagnosticable {
     onLight,
     onValue,
     danger,
+    success,
+    warning,
     rule,
     veil,
     scrim,
@@ -254,6 +272,8 @@ class BacklitColors with Diagnosticable {
       onLight: c(a.onLight, b.onLight),
       onValue: c(a.onValue, b.onValue),
       danger: c(a.danger, b.danger),
+      success: c(a.success, b.success),
+      warning: c(a.warning, b.warning),
       rule: c(a.rule, b.rule),
       veil: c(a.veil, b.veil),
       scrim: c(a.scrim, b.scrim),
@@ -278,4 +298,29 @@ class BacklitColors with Diagnosticable {
       ..add(ColorProperty('panel', panel))
       ..add(ColorProperty('ink', ink));
   }
+}
+
+/// What a banner, a badge or a tag says about its words.
+///
+/// {@category Theme}
+enum BacklitTone {
+  /// Nothing more: the greys and the ink.
+  neutral,
+
+  /// It went well.
+  success,
+
+  /// It needs a look.
+  warning,
+
+  /// It is wrong, or destroys something.
+  danger;
+
+  /// Its colour among [colors]; the ink for [neutral].
+  Color of(BacklitColors colors) => switch (this) {
+    neutral => colors.ink,
+    success => colors.success,
+    warning => colors.warning,
+    danger => colors.danger,
+  };
 }

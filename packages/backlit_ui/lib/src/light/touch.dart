@@ -61,14 +61,20 @@ class _BacklitTouchState extends State<BacklitTouch> {
     super.dispose();
   }
 
+  // A part that a press takes away (a row picked up, a card closed) still
+  // hears the rest of that press.
+  void _follow(PointerEvent event, {bool? down}) {
+    if (mounted) _pointer._move(event.position, down: down);
+  }
+
   @override
   Widget build(BuildContext context) => Listener(
     behavior: HitTestBehavior.translucent,
-    onPointerHover: (e) => _pointer._move(e.position),
-    onPointerDown: (e) => _pointer._move(e.position, down: true),
-    onPointerMove: (e) => _pointer._move(e.position),
-    onPointerUp: (e) => _pointer._move(e.position, down: false),
-    onPointerCancel: (e) => _pointer._move(e.position, down: false),
+    onPointerHover: _follow,
+    onPointerDown: (event) => _follow(event, down: true),
+    onPointerMove: _follow,
+    onPointerUp: (event) => _follow(event, down: false),
+    onPointerCancel: (event) => _follow(event, down: false),
     child: _TouchScope(pointer: _pointer, child: widget.child),
   );
 }

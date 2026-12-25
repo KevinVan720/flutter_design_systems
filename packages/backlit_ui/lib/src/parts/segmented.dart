@@ -11,7 +11,7 @@ import 'lamp_row.dart';
 
 /// One choice of a [BacklitSegmentedButton].
 ///
-/// {@category Choices}
+/// {@category Inputs}
 @immutable
 class BacklitSegment<T> {
   /// The choice [value], shown as [label].
@@ -54,7 +54,7 @@ class BacklitSegment<T> {
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitSegmentedButton<T> extends StatelessWidget {
   /// The choices [segments], at [value].
   const BacklitSegmentedButton({

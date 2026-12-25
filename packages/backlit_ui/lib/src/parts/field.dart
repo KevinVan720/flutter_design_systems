@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
-import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 /// A control with its name over it, and a line of help or what is wrong under
@@ -13,7 +13,7 @@ import 'common.dart';
 /// anything else, such as a group of checkboxes. A control inside one with an
 /// [errorText] shows itself as wrong.
 ///
-/// {@category Fields}
+/// {@category Inputs}
 class BacklitField extends StatelessWidget {
   /// [child] with its words.
   const BacklitField({
@@ -25,7 +25,6 @@ class BacklitField extends StatelessWidget {
     this.enabled = true,
     this.focusNode,
     this.mergeSemantics,
-    this.style,
     required this.child,
   });
 
@@ -52,15 +51,11 @@ class BacklitField extends StatelessWidget {
   /// the control when null.
   final bool? mergeSemantics;
 
-  /// The style of the control in it.
-  final BacklitStyle? style;
-
   /// The control.
   final Widget child;
 
   @override
   Widget build(BuildContext context) => backlitField(
-    layers: [style],
     labelText: labelText,
     helperText: helperText,
     errorText: errorText,
@@ -84,7 +79,6 @@ class BacklitField extends StatelessWidget {
 
 /// [child] with a field's words, drawn as [layers] say.
 Widget backlitField({
-  required List<BacklitStyle?> layers,
   String? labelText,
   String? helperText,
   String? errorText,
@@ -102,14 +96,12 @@ Widget backlitField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) =>
-      _frame(BacklitPart(context, layers, const {}), parts),
+  builder: (context, parts) => _frame(BacklitTheme.of(context), parts),
   child: child,
 );
 
-Widget _frame(BacklitPart part, RawInputDecoratorDetails parts) {
-  final theme = part.theme;
-  final c = part.colors;
+Widget _frame(BacklitThemeData theme, RawInputDecoratorDetails parts) {
+  final c = theme.colors;
   final label = parts.label;
   final error = parts.errorText;
   final helper = parts.helperText;
@@ -151,7 +143,7 @@ Widget _frame(BacklitPart part, RawInputDecoratorDetails parts) {
                 Expanded(child: Text(error)),
               ],
             ),
-            style: quiet.copyWith(color: part.danger),
+            style: quiet.copyWith(color: c.danger),
           ),
         ),
       ] else if (helper != null && !parts.isError) ...[

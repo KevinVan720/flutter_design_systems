@@ -23,13 +23,16 @@ const RawMotion backlitOpeningMotion = RawMotion.timed(
 /// The lamp behind a menu.
 const BacklitLamp backlitMenuLamp = BacklitLamp(power: 0.24, gap: 22);
 
+/// The lamp behind a panel that comes beside another one, or by itself.
+const BacklitLamp backlitQuietLamp = BacklitLamp(power: 0.16, gap: 16);
+
 /// The line round a piece that floats over the page without light.
 Color backlitPlainEdge(BacklitPart part) =>
     part.colors.ink.withValues(alpha: 0.4);
 
 /// One choice of a [BacklitSelect].
 ///
-/// {@category Fields}
+/// {@category Inputs}
 @immutable
 class BacklitSelectItem<T> {
   /// The choice [value], shown as [label].
@@ -63,7 +66,7 @@ class BacklitSelectItem<T> {
 /// )
 /// ```
 ///
-/// {@category Fields}
+/// {@category Inputs}
 class BacklitSelect<T extends Object> extends StatelessWidget {
   /// The choices [items], at [value].
   const BacklitSelect({
@@ -157,8 +160,13 @@ class BacklitSelect<T extends Object> extends StatelessWidget {
         semanticValue: field.label,
         isError: error != null,
         mouseCursor: BacklitPart.cursor(layers, enabled: onChanged != null),
-        builder: (context, states, _) =>
-            _field(context, layers, field.label, states),
+        builder: (context, states, _) => backlitChoiceField(
+          context,
+          layers,
+          states,
+          shown: field.label,
+          hintText: hintText,
+        ),
       ),
       optionBuilder: (context, option, states) => BacklitMenuRow(
         label: Text(_label(option)),
@@ -168,7 +176,6 @@ class BacklitSelect<T extends Object> extends StatelessWidget {
       ),
     );
     return backlitField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -176,56 +183,6 @@ class BacklitSelect<T extends Object> extends StatelessWidget {
       enabled: onChanged != null,
       focusNode: focusNode,
       child: select,
-    );
-  }
-
-  Widget _field(
-    BuildContext context,
-    List<BacklitStyle?> layers,
-    String? shown,
-    Set<WidgetState> states,
-  ) {
-    final part = BacklitPart(context, layers, states);
-    final c = part.colors;
-    final least = part.look.minimumSize;
-    return BacklitPressable(
-      child: BacklitSurface(
-        states: part.states,
-        effects: part.effects,
-        face: backlitWellFace(part),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: least?.width ?? 0,
-            minHeight: least?.height ?? backlitFieldHeight,
-          ),
-          child: Padding(
-            padding: part.padding(
-              const EdgeInsetsDirectional.fromSTEB(16, 12, 14, 12),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    shown ?? hintText ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: part.text(
-                      part.theme.textTheme.body,
-                      part.ink(shown == null ? c.inkFaint : c.ink),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                BacklitIcon(
-                  BacklitIcons.chevronDown,
-                  size: 18,
-                  color: part.iconInk(c.inkMuted),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
     );
   }
 
@@ -250,12 +207,16 @@ class BacklitMenuPanel extends StatelessWidget {
   const BacklitMenuPanel({
     super.key,
     this.animation,
+    this.lit = true,
     this.style,
     required this.child,
   });
 
   /// How open it is.
   final Animation<double>? animation;
+
+  /// Whether its lamp is a menu's; quieter when it isn't.
+  final bool lit;
 
   /// Its look over [BacklitThemeData.menuStyle].
   final BacklitStyle? style;
@@ -276,7 +237,7 @@ class BacklitMenuPanel extends StatelessWidget {
         fill: part.colors.panel,
         radius: 20,
         touch: 0,
-        lamp: part.isPlain ? null : backlitMenuLamp,
+        lamp: part.isPlain ? null : (lit ? backlitMenuLamp : backlitQuietLamp),
         edge: part.isPlain ? backlitPlainEdge(part) : null,
       ),
       child: child,
@@ -451,33 +412,13 @@ class BacklitMenu extends StatelessWidget {
         maxWidth: 320,
       ),
       anchorBuilder: builder,
-      overlayBuilder: (context, info) => BacklitMenuPanel(
-        animation: info.animation,
-        style: style,
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            minWidth: 200,
-            maxWidth: 320,
-            maxHeight: info.maxSize.height,
-          ),
-          child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(7),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final entry in entries)
-                    if (entry.divider)
-                      const _MenuLine()
-                    else
-                      _row(context, entry, info, icons: icons),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+      overlayBuilder: (context, info) => backlitMenuList(info, [
+        for (final entry in entries)
+          if (entry.divider)
+            const BacklitMenuLine()
+          else
+            _row(context, entry, info, icons: icons),
+      ], style: style),
     );
   }
 
@@ -498,15 +439,8 @@ class BacklitMenu extends StatelessWidget {
       checked: entry.checked,
       semanticLabel: entry.label,
       excludeSemantics: true,
-      builder: (context, states, _) => BacklitMenuRow(
-        label: entry.labelWidget ?? Text(entry.label),
-        states: states,
-        chosen: entry.checked ?? false,
-        leading: entry.leading ?? (icons ? const SizedBox(width: 18) : null),
-        trailing: entry.shortcut == null ? null : Text(entry.shortcut!),
-        isDestructiveAction: entry.isDestructiveAction,
-        style: style,
-      ),
+      builder: (context, states, _) =>
+          backlitMenuEntryRow(entry, states, icons: icons, style: style),
     );
   }
 
@@ -522,8 +456,61 @@ class BacklitMenu extends StatelessWidget {
   }
 }
 
-class _MenuLine extends StatelessWidget {
-  const _MenuLine();
+/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
+/// With [icons] a row without an icon keeps its room, so that the words line
+/// up. Not exported.
+Widget backlitMenuEntryRow(
+  BacklitMenuEntry entry,
+  Set<WidgetState> states, {
+  required bool icons,
+  BacklitStyle? style,
+}) => BacklitMenuRow(
+  label: entry.labelWidget ?? Text(entry.label),
+  states: states,
+  chosen: entry.checked ?? false,
+  leading: entry.leading ?? (icons ? const SizedBox(width: 18) : null),
+  trailing: entry.isSubmenu
+      ? const BacklitIcon(BacklitIcons.chevronEnd, size: 16)
+      : entry.shortcut == null
+      ? null
+      : Text(entry.shortcut!),
+  isDestructiveAction: entry.isDestructiveAction,
+  style: style,
+);
+
+/// The panel the rows of a menu stand on. Not exported.
+Widget backlitMenuList(
+  RawPopoverInfo info,
+  List<Widget> rows, {
+  BacklitStyle? style,
+  bool lit = true,
+}) => BacklitMenuPanel(
+  animation: info.animation,
+  lit: lit,
+  style: style,
+  child: ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: 200,
+      maxWidth: 320,
+      maxHeight: info.maxSize.height,
+    ),
+    child: IntrinsicWidth(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(7),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: rows,
+        ),
+      ),
+    ),
+  ),
+);
+
+/// A line between two groups of a menu's rows. Not exported.
+class BacklitMenuLine extends StatelessWidget {
+  /// The line.
+  const BacklitMenuLine({super.key});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -531,6 +518,57 @@ class _MenuLine extends StatelessWidget {
     child: SizedBox(
       height: 1,
       child: ColoredBox(color: BacklitTheme.of(context).colors.rule),
+    ),
+  );
+}
+
+/// The closed field of a select or a date: what is chosen, and [icon]. Not
+/// exported.
+Widget backlitChoiceField(
+  BuildContext context,
+  List<BacklitStyle?> layers,
+  Set<WidgetState> states, {
+  required String? shown,
+  required String? hintText,
+  BacklitIconData icon = BacklitIcons.chevronDown,
+}) {
+  final part = BacklitPart(context, layers, states);
+  final c = part.colors;
+  final least = part.look.minimumSize;
+  return BacklitPressable(
+    child: BacklitSurface(
+      states: part.states,
+      effects: part.effects,
+      face: backlitWellFace(part),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: least?.width ?? 0,
+          minHeight: least?.height ?? backlitFieldHeight,
+        ),
+        child: Padding(
+          padding: part.padding(
+            const EdgeInsetsDirectional.fromSTEB(16, 12, 14, 12),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  shown ?? hintText ?? '',
+                  // What is chosen is read whole.
+                  maxLines: shown == null ? 1 : null,
+                  overflow: shown == null ? TextOverflow.ellipsis : null,
+                  style: part.text(
+                    part.theme.textTheme.body,
+                    part.ink(shown == null ? c.inkFaint : c.ink),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              BacklitIcon(icon, size: 18, color: part.iconInk(c.inkMuted)),
+            ],
+          ),
+        ),
+      ),
     ),
   );
 }

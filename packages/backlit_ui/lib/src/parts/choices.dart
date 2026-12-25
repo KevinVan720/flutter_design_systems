@@ -141,7 +141,7 @@ Widget _labelled(
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitCheckbox extends StatelessWidget {
   /// A checkbox at [value].
   const BacklitCheckbox({
@@ -259,7 +259,7 @@ class BacklitCheckbox extends StatelessWidget {
 ///
 /// [BacklitRadioGroup] gives a whole group its arrows and its name.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitRadio<T> extends StatelessWidget {
   /// The choice [value] of a group at [groupValue].
   const BacklitRadio({
@@ -342,7 +342,7 @@ class BacklitRadio<T> extends StatelessWidget {
 /// A group of choices of which one holds: [BacklitRadio]s with their words,
 /// one stop for the keyboard, with the arrows moving in it.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitRadioGroup<T> extends StatelessWidget {
   /// The choices [options], at [groupValue].
   const BacklitRadioGroup({
@@ -424,7 +424,6 @@ class BacklitRadioGroup<T> extends StatelessWidget {
       ),
     );
     return backlitField(
-      layers: [style, BacklitTheme.of(context).radioStyle],
       labelText: legendText,
       helperText: helperText,
       errorText: errorText,
@@ -527,7 +526,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 
 /// A switch: a long opening with a knob in it, full of light when it is on.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitSwitch extends StatelessWidget {
   /// A switch at [value].
   const BacklitSwitch({

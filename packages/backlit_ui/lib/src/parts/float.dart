@@ -11,13 +11,14 @@ import 'common.dart';
 /// shaders would have to be built at the first opening. It is a wall for what
 /// stands on it. Not exported.
 class BacklitFloat extends StatefulWidget {
-  /// Opens [child] on a piece with [face].
+  /// Opens [child] on a panel with [face].
   const BacklitFloat({
     super.key,
     required this.part,
     required this.face,
     required this.animation,
     this.dimmed = const Color(0x00000000),
+    this.overhang = EdgeInsets.zero,
     required this.child,
   });
 
@@ -32,6 +33,9 @@ class BacklitFloat extends StatefulWidget {
 
   /// What dims the page under it: its light falls on the dimmed page.
   final Color dimmed;
+
+  /// How far it is drawn past [child], off the screen.
+  final EdgeInsets overhang;
 
   /// What is on it.
   final Widget child;
@@ -84,6 +88,7 @@ class _BacklitFloatState extends State<BacklitFloat> {
       effects: widget.part.effects,
       isWall: true,
       over: Color.alphaBlend(widget.dimmed, widget.part.colors.wall),
+      overhang: widget.overhang,
       opacity: animation?.drive(CurveTween(curve: const Interval(0, 0.45))),
       child: animation == null
           ? widget.child

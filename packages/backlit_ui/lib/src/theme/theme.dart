@@ -70,6 +70,29 @@ class BacklitThemeData with Diagnosticable {
     this.pickerStyle,
     this.ratingStyle,
     this.fileUploadStyle,
+    this.disclosureStyle,
+    this.listGroupStyle,
+    this.sectionHeaderStyle,
+    this.badgeStyle,
+    this.tagStyle,
+    this.mediaStyle,
+    this.descriptionListStyle,
+    this.timelineStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.treeStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.refreshIndicatorStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.carouselStyle,
+    this.chatBubbleStyle,
+    this.statusViewStyle,
+    this.skeletonStyle,
+    this.meterStyle,
+    this.chartStyle,
+    this.statStyle,
   }) : glyphs = glyphs ?? backlitGlyphs;
 
   /// The dark look: light on a dark wall.
@@ -114,6 +137,29 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? pickerStyle,
     BacklitStyle? ratingStyle,
     BacklitStyle? fileUploadStyle,
+    BacklitStyle? disclosureStyle,
+    BacklitStyle? listGroupStyle,
+    BacklitStyle? sectionHeaderStyle,
+    BacklitStyle? badgeStyle,
+    BacklitStyle? tagStyle,
+    BacklitStyle? mediaStyle,
+    BacklitStyle? descriptionListStyle,
+    BacklitStyle? timelineStyle,
+    BacklitStyle? tableStyle,
+    BacklitStyle? dataTableStyle,
+    BacklitStyle? treeStyle,
+    BacklitStyle? reorderableListStyle,
+    BacklitStyle? swipeActionsStyle,
+    BacklitStyle? refreshIndicatorStyle,
+    BacklitStyle? scrollAreaStyle,
+    BacklitStyle? splitViewStyle,
+    BacklitStyle? carouselStyle,
+    BacklitStyle? chatBubbleStyle,
+    BacklitStyle? statusViewStyle,
+    BacklitStyle? skeletonStyle,
+    BacklitStyle? meterStyle,
+    BacklitStyle? chartStyle,
+    BacklitStyle? statStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.dark,
     textTheme: BacklitTextTheme.from(BacklitColors.dark, typeface: typeface),
@@ -156,6 +202,29 @@ class BacklitThemeData with Diagnosticable {
     pickerStyle: pickerStyle,
     ratingStyle: ratingStyle,
     fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
   );
 
   /// The light look: light on a pale wall, where it is a tint.
@@ -200,6 +269,29 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? pickerStyle,
     BacklitStyle? ratingStyle,
     BacklitStyle? fileUploadStyle,
+    BacklitStyle? disclosureStyle,
+    BacklitStyle? listGroupStyle,
+    BacklitStyle? sectionHeaderStyle,
+    BacklitStyle? badgeStyle,
+    BacklitStyle? tagStyle,
+    BacklitStyle? mediaStyle,
+    BacklitStyle? descriptionListStyle,
+    BacklitStyle? timelineStyle,
+    BacklitStyle? tableStyle,
+    BacklitStyle? dataTableStyle,
+    BacklitStyle? treeStyle,
+    BacklitStyle? reorderableListStyle,
+    BacklitStyle? swipeActionsStyle,
+    BacklitStyle? refreshIndicatorStyle,
+    BacklitStyle? scrollAreaStyle,
+    BacklitStyle? splitViewStyle,
+    BacklitStyle? carouselStyle,
+    BacklitStyle? chatBubbleStyle,
+    BacklitStyle? statusViewStyle,
+    BacklitStyle? skeletonStyle,
+    BacklitStyle? meterStyle,
+    BacklitStyle? chartStyle,
+    BacklitStyle? statStyle,
   }) => BacklitThemeData(
     colors: BacklitColors.light,
     textTheme: BacklitTextTheme.from(BacklitColors.light, typeface: typeface),
@@ -242,6 +334,29 @@ class BacklitThemeData with Diagnosticable {
     pickerStyle: pickerStyle,
     ratingStyle: ratingStyle,
     fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
   );
 
   /// The walls, panels, openings and inks.
@@ -315,6 +430,76 @@ class BacklitThemeData with Diagnosticable {
 
   /// Every [BacklitAvatar]'s look.
   final BacklitStyle? avatarStyle;
+
+  /// Every [BacklitDisclosure]'s and [BacklitAccordion]'s look.
+  final BacklitStyle? disclosureStyle;
+
+  /// Every [BacklitListGroup]'s look.
+  final BacklitStyle? listGroupStyle;
+
+  /// Every [BacklitSectionHeader]'s words.
+  final BacklitStyle? sectionHeaderStyle;
+
+  /// Every [BacklitBadge]'s look.
+  final BacklitStyle? badgeStyle;
+
+  /// Every [BacklitTag]'s look.
+  final BacklitStyle? tagStyle;
+
+  /// Every [BacklitMedia]'s frame.
+  final BacklitStyle? mediaStyle;
+
+  /// Every [BacklitDescriptionList]'s words.
+  final BacklitStyle? descriptionListStyle;
+
+  /// Every [BacklitTimeline]'s look.
+  final BacklitStyle? timelineStyle;
+
+  /// Every [BacklitTable]'s look.
+  final BacklitStyle? tableStyle;
+
+  /// Every [BacklitDataTable]'s look.
+  final BacklitStyle? dataTableStyle;
+
+  /// Every [BacklitTree]'s rows.
+  final BacklitStyle? treeStyle;
+
+  /// Every [BacklitReorderableList]'s look.
+  final BacklitStyle? reorderableListStyle;
+
+  /// Every [BacklitSwipeActions]' look.
+  final BacklitStyle? swipeActionsStyle;
+
+  /// Every [BacklitRefreshIndicator]'s look.
+  final BacklitStyle? refreshIndicatorStyle;
+
+  /// Every [BacklitScrollArea]'s bar.
+  final BacklitStyle? scrollAreaStyle;
+
+  /// Every [BacklitSplitView]'s divider.
+  final BacklitStyle? splitViewStyle;
+
+  /// Every [BacklitCarousel]'s look.
+  final BacklitStyle? carouselStyle;
+
+  /// Every [BacklitChatBubble]'s look.
+  final BacklitStyle? chatBubbleStyle;
+
+  /// Every [BacklitStatusView]'s look.
+  final BacklitStyle? statusViewStyle;
+
+  /// Every [BacklitSkeleton]'s look.
+  final BacklitStyle? skeletonStyle;
+
+  /// Every [BacklitMeter]'s look.
+  final BacklitStyle? meterStyle;
+
+  /// Every chart's look, and a [BacklitGauge]'s, a [BacklitHeatmap]'s and
+  /// a [BacklitSparkline]'s.
+  final BacklitStyle? chartStyle;
+
+  /// Every [BacklitStat]'s look.
+  final BacklitStyle? statStyle;
 
   /// Every [BacklitFloatingActionButton]'s look.
   final BacklitStyle? floatingActionButtonStyle;
@@ -416,6 +601,29 @@ class BacklitThemeData with Diagnosticable {
     BacklitStyle? pickerStyle,
     BacklitStyle? ratingStyle,
     BacklitStyle? fileUploadStyle,
+    BacklitStyle? disclosureStyle,
+    BacklitStyle? listGroupStyle,
+    BacklitStyle? sectionHeaderStyle,
+    BacklitStyle? badgeStyle,
+    BacklitStyle? tagStyle,
+    BacklitStyle? mediaStyle,
+    BacklitStyle? descriptionListStyle,
+    BacklitStyle? timelineStyle,
+    BacklitStyle? tableStyle,
+    BacklitStyle? dataTableStyle,
+    BacklitStyle? treeStyle,
+    BacklitStyle? reorderableListStyle,
+    BacklitStyle? swipeActionsStyle,
+    BacklitStyle? refreshIndicatorStyle,
+    BacklitStyle? scrollAreaStyle,
+    BacklitStyle? splitViewStyle,
+    BacklitStyle? carouselStyle,
+    BacklitStyle? chatBubbleStyle,
+    BacklitStyle? statusViewStyle,
+    BacklitStyle? skeletonStyle,
+    BacklitStyle? meterStyle,
+    BacklitStyle? chartStyle,
+    BacklitStyle? statStyle,
   }) => BacklitThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -441,6 +649,29 @@ class BacklitThemeData with Diagnosticable {
     progressStyle: progressStyle ?? this.progressStyle,
     navigationStyle: navigationStyle ?? this.navigationStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    statStyle: statStyle ?? this.statStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -506,6 +737,29 @@ class BacklitThemeData with Diagnosticable {
     pickerStyle,
     ratingStyle,
     fileUploadStyle,
+    disclosureStyle,
+    listGroupStyle,
+    sectionHeaderStyle,
+    badgeStyle,
+    tagStyle,
+    mediaStyle,
+    descriptionListStyle,
+    timelineStyle,
+    tableStyle,
+    dataTableStyle,
+    treeStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    refreshIndicatorStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    carouselStyle,
+    chatBubbleStyle,
+    statusViewStyle,
+    skeletonStyle,
+    meterStyle,
+    chartStyle,
+    statStyle,
   ];
 
   @override

@@ -11,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'well.dart' show BacklitFieldButton;
 
 /// A text field: an opening in the wall, with light round its rim while it has
 /// the caret.
@@ -28,7 +29,7 @@ import 'field.dart';
 /// )
 /// ```
 ///
-/// {@category Fields}
+/// {@category Inputs}
 class BacklitTextField extends StatefulWidget {
   /// A field for a line of text, or for more with [maxLines].
   const BacklitTextField({
@@ -284,7 +285,6 @@ class _BacklitTextFieldState extends State<BacklitTextField> {
     );
     final name = widget.semanticLabel;
     return backlitField(
-      layers: layers,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: errorText,
@@ -316,6 +316,14 @@ class _BacklitTextFieldState extends State<BacklitTextField> {
     );
     final glyphs = IconThemeData(color: part.iconInk(c.inkMuted), size: 18);
     final least = part.look.minimumSize;
+    final button = widget.trailing is BacklitFieldButton;
+    final room = part.padding(
+      EdgeInsetsDirectional.fromSTEB(16, 12, button ? 6 : 16, 12),
+    );
+    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    // Beside a line: in its middle. Beside several: at the first.
+    Widget beside(Widget child) =>
+        oneLine ? child : Padding(padding: tall, child: child);
     return BacklitTouch(
       child: BacklitSurface(
         states: states,
@@ -327,49 +335,42 @@ class _BacklitTextFieldState extends State<BacklitTextField> {
             minHeight: least?.height ?? backlitFieldHeight,
           ),
           child: Padding(
-            padding: part.padding(
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            ),
+            padding: EdgeInsets.only(left: room.left, right: room.right),
             child: Row(
               crossAxisAlignment: oneLine
                   ? CrossAxisAlignment.center
                   : CrossAxisAlignment.start,
               children: [
                 if (widget.leading case final lead?) ...[
-                  IconTheme.merge(data: glyphs, child: lead),
+                  beside(IconTheme.merge(data: glyphs, child: lead)),
                   const SizedBox(width: 10),
                 ],
                 if (widget.prefixText case final before?) ...[
-                  Text(_apart(before), style: quiet),
+                  beside(Text(_apart(before), style: quiet)),
                   const SizedBox(width: 6),
                 ],
                 Expanded(
-                  child: Stack(
-                    children: [
-                      if (details.isEmpty && widget.hintText != null)
-                        Positioned.fill(
-                          child: ExcludeSemantics(
-                            child: Text(
-                              widget.hintText!,
-                              style: words.copyWith(
-                                color: part.isDisabled ? c.inkOff : c.inkFaint,
-                              ),
-                              maxLines: oneLine ? 1 : null,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      details.editableText,
-                    ],
+                  child: Padding(
+                    padding: tall,
+                    child: backlitEntry(
+                      details,
+                      part,
+                      words,
+                      hintText: widget.hintText,
+                      oneLine: oneLine,
+                    ),
                   ),
                 ),
                 if (widget.suffixText case final after?) ...[
                   const SizedBox(width: 6),
-                  Text(_apart(after), style: quiet),
+                  beside(Text(_apart(after), style: quiet)),
                 ],
                 if (widget.trailing case final end?) ...[
-                  const SizedBox(width: 10),
-                  IconTheme.merge(data: glyphs, child: end),
+                  SizedBox(width: end is BacklitFieldButton ? 4 : 10),
+                  if (end is BacklitFieldButton)
+                    end
+                  else
+                    beside(IconTheme.merge(data: glyphs, child: end)),
                 ],
               ],
             ),
@@ -379,6 +380,34 @@ class _BacklitTextFieldState extends State<BacklitTextField> {
     );
   }
 }
+
+/// A field's text with the words that show while it is empty. Not exported.
+Widget backlitEntry(
+  RawTextFieldDetails details,
+  BacklitPart part,
+  TextStyle words, {
+  required String? hintText,
+  required bool oneLine,
+}) => Stack(
+  children: [
+    if (details.isEmpty && hintText != null)
+      Positioned.fill(
+        child: ExcludeSemantics(
+          child: Text(
+            hintText,
+            style: words.copyWith(
+              color: part.isDisabled
+                  ? part.colors.inkOff
+                  : part.colors.inkFaint,
+            ),
+            maxLines: oneLine ? 1 : null,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    details.editableText,
+  ],
+);
 
 // [words] in the direction of their own first letter, whatever the field's:
 // "https://" stays as written from right to left.

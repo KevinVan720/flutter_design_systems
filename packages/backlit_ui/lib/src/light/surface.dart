@@ -54,6 +54,7 @@ class BacklitSurface extends StatefulWidget {
     this.isWall = false,
     this.over,
     this.opacity,
+    this.overhang = EdgeInsets.zero,
     this.child,
   });
 
@@ -81,6 +82,10 @@ class BacklitSurface extends StatefulWidget {
   /// The opacity of the piece and its light, as a route opens; the child's is
   /// its own.
   final Animation<double>? opacity;
+
+  /// How far a piece that floats [over] the page is drawn past [child], off the
+  /// screen: a sheet's edge without its corners and its light.
+  final EdgeInsets overhang;
 
   /// What stands on it.
   final Widget? child;
@@ -251,6 +256,7 @@ class _BacklitSurfaceState extends State<BacklitSurface>
           : theme.focusLine,
       over: widget.over,
       opacity: widget.opacity,
+      overhang: widget.overhang,
       isVisible: Visibility.of(context),
       devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
@@ -275,6 +281,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.line,
     required this.over,
     required this.opacity,
+    required this.overhang,
     required this.isVisible,
     required this.devicePixelRatio,
     required this.highContrast,
@@ -287,6 +294,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   final Color line;
   final Color? over;
   final Animation<double>? opacity;
+  final EdgeInsets overhang;
   final bool isVisible;
   final double devicePixelRatio;
   final bool highContrast;
@@ -323,6 +331,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
       look.opacity?.addListener(lightMoved);
       markNeedsPaint();
     }
+    if (look.overhang != old.overhang) markNeedsLayout();
     if ((look.over == null) != (old.over == null) && attached) {
       _leaveWall();
       _findWall();
@@ -399,7 +408,13 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   double get _whole =>
       _motion.opacity * (_look.opacity?.value ?? 1).clamp(0.0, 1.0);
 
-  double get _corner => math.min(_face.radius, size.shortestSide / 2);
+  double get _corner => math.min(_face.radius, _drawnSize.shortestSide / 2);
+
+  // The box as it is drawn, from the piece's own top left.
+  Size get _drawnSize => _look.overhang.inflateSize(size);
+
+  Rect _drawnAt(Offset offset) =>
+      (offset - _look.overhang.topLeft) & _drawnSize;
 
   bool get _isReady => BacklitProgram.programOrNull != null;
 
@@ -502,7 +517,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
 
   @override
   Rect get paintBounds =>
-      (Offset.zero & size).inflate(_look.over == null ? 0 : reach);
+      _drawnAt(Offset.zero).inflate(_look.over == null ? 0 : reach);
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -524,7 +539,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
           halo.picture = _recordHalo();
           context.addLayer(halo);
         }
-        final layer = PictureLayer(offset & size);
+        final layer = PictureLayer(_drawnAt(offset));
         _picture.layer = layer;
         _offset = offset;
         layer.picture = _recordFace();
@@ -558,7 +573,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     final m = _motion;
     final face = _face;
     final a = _whole * m.alpha;
-    final rect = offset & size;
+    final rect = _drawnAt(offset);
     final corner = Radius.circular(_corner);
     final box = RRect.fromRectAndRadius(rect, corner);
     if (a > 0.002) {
@@ -674,7 +689,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     final n = _numbers;
     _lamps(n);
     n
-      ..box(rect.center.dx, rect.center.dy, size.width / 2, size.height / 2)
+      ..box(rect.center.dx, rect.center.dy, rect.width / 2, rect.height / 2)
       ..shape(_corner, _look.devicePixelRatio, opacity, inside: true)
       ..wall(m.red, m.green, m.blue, pale: !_look.colors.isDark)
       ..glow(m.power, math.min(_gap2, size.shortestSide * 0.35), 0, 1)
@@ -711,7 +726,8 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     final rest = face.isOpening ? gap : face.distance * m.goal.effects.gap!;
     // Pushed to the wall the light is narrower and brighter.
     final closer = math.pow(math.max(rest / gap, 1), 0.55).toDouble();
-    final rect = face.isOpening ? _filled(at & size) : at & size;
+    final whole = _drawnAt(at);
+    final rect = face.isOpening ? _filled(whole) : whole;
     final lit = face.isOpening;
     _lamps(n);
     n
@@ -780,7 +796,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
       ..noOutline(_soft)
       ..brought = _brought * math.min(_motion.light, 1)
       ..view(_none);
-    _drawRound(canvas, n, offset & size, reach);
+    _drawRound(canvas, n, _drawnAt(offset), reach);
   }
 
   // Four strips round the part of the piece that is surely covered.

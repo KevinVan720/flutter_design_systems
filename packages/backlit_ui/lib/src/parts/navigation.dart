@@ -157,37 +157,14 @@ class BacklitScaffold extends StatelessWidget {
         14,
         math.max(16, MediaQuery.paddingOf(context).bottom),
       ),
-      child: BacklitSurface(
-        isWall: true,
-        // It hangs over the strip of wall that the page goes out into.
-        over: c.wall,
-        face: BacklitFace(
-          fill: c.panel,
-          radius: 33,
-          touch: 0,
-          // Away, it leaves no light at the foot of the page.
-          lamp: showNavigation && !part.isPlain
-              ? const BacklitLamp(power: 0.1, gap: 16)
-              : null,
-          edge: part.isPlain ? backlitPlainEdge(part) : null,
-        ),
-        effects: part.effects,
-        child: Padding(
-          padding: const EdgeInsets.all(5),
-          child: details.group(
-            BacklitLampRow(
-              index: selectedIndex,
-              expand: true,
-              lamp: backlitChosenPanel(
-                context,
-                layers,
-                radius: 28,
-                lamp: const BacklitLamp(power: 0.24, gap: 7),
-              ),
-              children: details.destinations,
-            ),
-          ),
-        ),
+      child: _barPiece(
+        context,
+        layers,
+        details.destinations,
+        selectedIndex,
+        // Away, it leaves no light at the foot of the page.
+        away: !showNavigation,
+        group: details.group,
       ),
     );
     // The page goes out under the bar instead of being cut by it.
@@ -239,17 +216,12 @@ class BacklitScaffold extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   child: details.group(
-                    BacklitLampRow(
-                      index: selectedIndex,
-                      direction: Axis.vertical,
-                      expand: true,
-                      gap: 4,
-                      lamp: backlitChosenPanel(
-                        context,
-                        layers,
-                        radius: wide ? 22 : 24,
-                      ),
-                      children: details.destinations,
+                    _railPlaces(
+                      context,
+                      layers,
+                      details.destinations,
+                      selectedIndex,
+                      wide: wide,
                     ),
                   ),
                 ),
@@ -268,6 +240,257 @@ class BacklitScaffold extends StatelessWidget {
     properties
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
+      ..add(
+        DiagnosticsProperty<BacklitStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+// The panel of a bar at a phone's foot, with its places in a row.
+Widget _barPiece(
+  BuildContext context,
+  List<BacklitStyle?> layers,
+  List<Widget> places,
+  int selected, {
+  bool away = false,
+  Widget Function(Widget child)? group,
+}) {
+  final part = BacklitPart(context, layers, const {});
+  final c = part.colors;
+  final row = BacklitLampRow(
+    index: selected,
+    expand: true,
+    lamp: backlitChosenPanel(
+      context,
+      layers,
+      radius: 28,
+      lamp: const BacklitLamp(power: 0.24, gap: 7),
+    ),
+    children: places,
+  );
+  return BacklitSurface(
+    isWall: true,
+    // It hangs over the strip of wall that the page goes out into.
+    over: c.wall,
+    face: BacklitFace(
+      fill: c.panel,
+      radius: 33,
+      touch: 0,
+      lamp: away || part.isPlain
+          ? null
+          : const BacklitLamp(power: 0.1, gap: 16),
+      edge: part.isPlain ? backlitPlainEdge(part) : null,
+    ),
+    effects: part.effects,
+    child: Padding(
+      padding: const EdgeInsets.all(5),
+      child: group == null ? row : group(row),
+    ),
+  );
+}
+
+// The places of a rail or a sidebar, under each other.
+Widget _railPlaces(
+  BuildContext context,
+  List<BacklitStyle?> layers,
+  List<Widget> places,
+  int selected, {
+  required bool wide,
+}) => BacklitLampRow(
+  index: selected,
+  direction: Axis.vertical,
+  expand: true,
+  gap: 4,
+  lamp: backlitChosenPanel(context, layers, radius: wide ? 22 : 24),
+  children: places,
+);
+
+// The places as buttons, for a bar or a rail that stands by itself.
+List<Widget> _places(
+  List<BacklitStyle?> layers,
+  List<BacklitDestination> destinations,
+  int selected,
+  ValueChanged<int>? onSelected, {
+  required bool wide,
+}) => [
+  for (final (index, destination) in destinations.indexed)
+    RawButton(
+      onPressed: onSelected == null ? null : () => onSelected(index),
+      selected: index == selected,
+      semanticSelected: index == selected,
+      semanticLabel: destination.badge == null
+          ? destination.label
+          : '${destination.label}, ${destination.badge}',
+      excludeSemantics: true,
+      mouseCursor: BacklitPart.cursor(layers, enabled: onSelected != null),
+      builder: (context, states, _) => _Place(
+        destination: destination,
+        open: index == selected,
+        wide: wide,
+        states: states,
+        layers: layers,
+      ),
+    ),
+];
+
+/// An app's places in a row, for a phone's foot; the open one has a
+/// lamp behind it.
+///
+/// [BacklitScaffold] brings one by itself on a narrow window. Use this where an
+/// app lays out its own frame.
+///
+/// ```dart
+/// BacklitNavigationBar(
+///   destinations: const [
+///     BacklitDestination(icon: BacklitIcon(BacklitIcons.home), label: 'Today'),
+///     BacklitDestination(icon: BacklitIcon(BacklitIcons.check), label: 'Tasks'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (next) => setState(() => place = next),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class BacklitNavigationBar extends StatelessWidget {
+  /// A bar of [destinations] with the one at [selectedIndex] open.
+  const BacklitNavigationBar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.style,
+  });
+
+  /// The places, three to five of them.
+  final List<BacklitDestination> destinations;
+
+  /// The open one.
+  final int selectedIndex;
+
+  /// Called with the place that is pressed; null turns the bar off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Its look over [BacklitThemeData.navigationStyle].
+  final BacklitStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, BacklitTheme.of(context).navigationStyle];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: _barPiece(
+        context,
+        layers,
+        _places(
+          layers,
+          destinations,
+          selectedIndex,
+          onDestinationSelected,
+          wide: false,
+        ),
+        selectedIndex,
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(
+        DiagnosticsProperty<BacklitStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// An app's places under each other, for the side of a tablet or a desktop
+/// window; the open one has a lamp behind it.
+///
+/// [BacklitScaffold] brings one by itself on a wider window. Use this where an
+/// app lays out its own frame, or in a [BacklitSideSheet].
+///
+/// {@category Navigation}
+class BacklitNavigationRail extends StatelessWidget {
+  /// A rail of [destinations] with the one at [selectedIndex] open.
+  const BacklitNavigationRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.extended = false,
+    this.header,
+    this.footer,
+    this.style,
+  });
+
+  /// The places.
+  final List<BacklitDestination> destinations;
+
+  /// The open one.
+  final int selectedIndex;
+
+  /// Called with the place that is pressed; null turns the rail off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Whether the names stand beside the icons, as in a sidebar, rather than
+  /// under them.
+  final bool extended;
+
+  /// What stands over the places.
+  final Widget? header;
+
+  /// What stands at the rail's foot.
+  final Widget? footer;
+
+  /// Its look over [BacklitThemeData.navigationStyle].
+  final BacklitStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, BacklitTheme.of(context).navigationStyle];
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: SizedBox(
+        width: extended ? null : 72,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header case final top?) ...[top, const SizedBox(height: 22)],
+            Expanded(
+              child: SingleChildScrollView(
+                child: _railPlaces(
+                  context,
+                  layers,
+                  _places(
+                    layers,
+                    destinations,
+                    selectedIndex,
+                    onDestinationSelected,
+                    wide: extended,
+                  ),
+                  selectedIndex,
+                  wide: extended,
+                ),
+              ),
+            ),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(FlagProperty('extended', value: extended, ifTrue: 'extended'))
       ..add(
         DiagnosticsProperty<BacklitStyle>('style', style, defaultValue: null),
       );

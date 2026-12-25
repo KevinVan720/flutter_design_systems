@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -22,7 +24,7 @@ import 'common.dart';
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class BacklitSlider extends StatelessWidget {
   /// A slider at [value], from [min] to [max].
   const BacklitSlider({
@@ -110,7 +112,7 @@ class BacklitSlider extends StatelessWidget {
           thickness: 12,
           follows: true,
         ),
-        thumbBuilder: (context, details) => _knob(
+        thumbBuilder: (context, details) => backlitKnob(
           context,
           BacklitPart(context, layers, {
             ...details.states,
@@ -121,32 +123,6 @@ class BacklitSlider extends StatelessWidget {
         valueIndicatorBuilder: shown == null
             ? null
             : (context, details) => _Readout(shown),
-      ),
-    );
-  }
-
-  Widget _knob(BuildContext context, BacklitPart part) {
-    final c = part.colors;
-    final held = part.states.contains(WidgetState.dragged) || part.isPressed;
-    return Center(
-      child: BacklitSurface(
-        states: {
-          ...part.states,
-          if (held && !part.isDisabled) WidgetState.pressed,
-        },
-        face: BacklitFace(
-          // It stands over its groove: off, it is greyer, never half there.
-          fill: part.isDisabled
-              ? Color.lerp(c.knob, c.wall, 0.4)!
-              : part.look.iconColor ?? part.eclipse,
-          radius: 12,
-          gap: 7,
-          line: part.isFocused && !part.isDisabled ? 1 : 0,
-          lamp: part.isPlain || part.isDisabled ? null : backlitChosenLamp,
-          edge: part.isPlain && !part.isDisabled ? c.ink : null,
-        ),
-        effects: part.effects,
-        child: const SizedBox.square(dimension: 24),
       ),
     );
   }
@@ -206,6 +182,7 @@ class BacklitGroove extends StatelessWidget {
     super.key,
     required this.part,
     required this.fraction,
+    this.start = 0,
     this.inset = 0,
     this.thickness = 8,
     this.follows = false,
@@ -216,6 +193,9 @@ class BacklitGroove extends StatelessWidget {
 
   /// Where the value ends, 0 to 1.
   final double fraction;
+
+  /// Where it begins, 0 to 1.
+  final double start;
 
   /// How far the ends of the travel stand from the groove's ends.
   final double inset;
@@ -237,14 +217,15 @@ class BacklitGroove extends StatelessWidget {
           final level = wide <= 0 || fraction <= 0 && inset == 0
               ? 0.0
               : (at / wide).clamp(0.0, 1.0);
-          return BacklitSurface(
+          final from = start <= 0 ? 0.0 : inset + (wide - 2 * inset) * start;
+          final groove = BacklitSurface(
             face: part
                 .face(
                   BacklitFace.opening(
                     fill: part.colors.open,
                     radius: thickness / 2,
                     touch: 0,
-                    level: level,
+                    level: from > 0 ? 0 : level,
                     follows: follows,
                   ),
                 )
@@ -252,8 +233,63 @@ class BacklitGroove extends StatelessWidget {
             effects: part.effects,
             child: const SizedBox.expand(),
           );
+          if (from <= 0) return groove;
+          return Stack(
+            children: [
+              Positioned.fill(child: groove),
+              PositionedDirectional(
+                start: from,
+                width: math.max(0, at - from),
+                top: 0,
+                bottom: 0,
+                child: BacklitSurface(
+                  face: part
+                      .face(
+                        BacklitFace.opening(
+                          fill: part.colors.open,
+                          radius: thickness / 2,
+                          touch: 0,
+                          level: 1,
+                          follows: follows,
+                        ),
+                      )
+                      .copyWith(line: 0),
+                  effects: part.effects,
+                  child: const SizedBox.expand(),
+                ),
+              ),
+            ],
+          );
         },
       ),
+    ),
+  );
+}
+
+/// The knob of a slider: the darkest thing on its line, with a lamp behind it;
+/// a finger or a pointer that holds it pushes it to the wall. Not exported.
+Widget backlitKnob(BuildContext context, BacklitPart part) {
+  final c = part.colors;
+  final held = part.states.contains(WidgetState.dragged) || part.isPressed;
+  return Center(
+    child: BacklitSurface(
+      states: {
+        ...part.states,
+        if (held && !part.isDisabled) WidgetState.pressed,
+      },
+      face: BacklitFace(
+        // It stands over its groove: off, it is greyer, never half there.
+        fill: part.isDisabled
+            ? Color.lerp(c.knob, c.wall, 0.4)!
+            : part.look.iconColor ?? part.eclipse,
+        radius: 12,
+        gap: 7,
+        line: part.isFocused && !part.isDisabled ? 1 : 0,
+        lamp: part.isPlain || part.isDisabled ? null : backlitChosenLamp,
+        edge: part.isPlain && !part.isDisabled ? c.ink : null,
+      ),
+      effects: part.effects,
+      child: const SizedBox.square(dimension: 24),
     ),
   );
 }
