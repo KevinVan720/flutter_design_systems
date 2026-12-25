@@ -1,3 +1,10 @@
+## 5.5.1
+
+### Fixed
+
+- `ComicNavigationDrawer`, beside a page or raised with `showComicNavigationDrawer`, always leaves a phone at least 56
+  of the page, to press on. Raised it left 45 on a phone 320 wide, and beside a page 16.
+
 ## 5.5.0
 
 ### Added
