@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/device_box.dart';
 import '../grid/grid.dart';
-import '../theme/colors.dart';
 import '../theme/materials.dart';
 import '../theme/style.dart';
+import '../theme/theme.dart';
 
 /// A key's state from a part's widget states.
 PixelKeyState pixelKeyState(Set<WidgetState> states, {bool latched = false}) {
@@ -41,6 +41,35 @@ PixelInsets pixelInsetsFor(
 ) => direction == TextDirection.rtl
     ? (left: end, top: top, right: start, bottom: bottom)
     : (left: start, top: top, right: end, bottom: bottom);
+
+/// A control's [room] at the theme's density: a pixel more or less above and
+/// below for each step down, and on either side for each step across.
+PixelInsets pixelRoom(PixelThemeData theme, PixelInsets room) {
+  final x = theme.density.horizontal.round();
+  final y = theme.density.vertical.round();
+  if (x == 0 && y == 0) return room;
+  return (
+    left: math.max(0, room.left + x),
+    top: math.max(0, room.top + y),
+    right: math.max(0, room.right + x),
+    bottom: math.max(0, room.bottom + y),
+  );
+}
+
+/// A control's least height [art] at the theme's density.
+int pixelLeast(PixelThemeData theme, int art) =>
+    math.max(0, art + 2 * theme.density.vertical.round());
+
+/// A key's face over its band, in art pixels, with words in [style] (the
+/// theme's label when null) in it.
+int pixelKeyFace(
+  BuildContext context,
+  PixelThemeData theme, [
+  TextStyle? style,
+]) => pixelLeast(
+  theme,
+  math.max(18, pixelLineArt(context, style ?? theme.textTheme.label) + 6),
+);
 
 /// A part's words: [child] set in [style] and [color] in device pixels, on
 /// one line unless [maxLines] says otherwise.
@@ -108,22 +137,6 @@ class PixelGapY extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       SizedBox(height: PixelGrid.of(context).art(n));
-}
-
-/// The wash under chosen things that are not keys (a calendar's span, a
-/// wheel's band): the theme's selection colour, taken toward the background
-/// until the text on it reads at 4.5:1 at least.
-Color pixelSelectionWash(PixelColors colors) {
-  double contrast(Color a, Color b) {
-    final la = a.computeLuminance(), lb = b.computeLuminance();
-    return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
-  }
-
-  for (var t = 0.0; t < 1; t += 0.1) {
-    final wash = Color.lerp(colors.selection, colors.background, t)!;
-    if (contrast(colors.text, wash) >= 4.5) return wash;
-  }
-  return colors.background;
 }
 
 /// The height of one line of [style], in whole art pixels.

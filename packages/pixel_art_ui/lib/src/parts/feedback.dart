@@ -142,7 +142,7 @@ class PixelBanner extends StatelessWidget {
           canvas
             ..window(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               ramp: ramp,
               corner: look.cornerSteps(
                 PixelCorners.small,
@@ -152,7 +152,7 @@ class PixelBanner extends StatelessWidget {
               edge: look.sideColor,
             )
             ..startRect(2, 2, 3, canvas.height - 4, toneRamp.face);
-          if (theme.effects.bevels) {
+          if (look.relief(theme.relief).bevels) {
             canvas.startRect(2, 2, 1, canvas.height - 4, toneRamp.light);
           }
         },
@@ -472,7 +472,7 @@ class PixelStatusView extends StatelessWidget {
               size: (disc, disc),
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: PixelCorners.circle(disc),
               ),
               child: Center(

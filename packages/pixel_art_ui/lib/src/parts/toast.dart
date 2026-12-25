@@ -71,7 +71,7 @@ class _Toast extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelInsetsFor(Directionality.of(context), 8, 6, 4, 6);
-    final drop = theme.effects.light ? 2 : 0;
+    final drop = look.relief(theme.relief).drop;
     // Steps in: the window shows when the travel is a third done, whole.
     return AnimatedBuilder(
       animation: details.animation,
@@ -85,7 +85,7 @@ class _Toast extends StatelessWidget {
           child: PixelPaint(
             painter: (canvas) => canvas.window(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               ramp: look.ramp(c.surface),
               edge: look.sideColor,
               double: true,

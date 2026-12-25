@@ -60,6 +60,13 @@ abstract final class PixelStyleSlots {
     'pixel.ramp',
     lerp: PixelRamp.lerp,
   );
+
+  /// How far the part stands out, over [PixelThemeData.relief].
+  /// [PixelRelief.asStyle] sets it.
+  static const RawStyleSlot<PixelRelief> relief = RawStyleSlot<PixelRelief>(
+    'pixel.relief',
+    lerp: PixelRelief.lerp,
+  );
 }
 
 /// Room inside a part, in whole art pixels.
@@ -145,6 +152,10 @@ class PixelStyleOf extends RawStyleOf {
       RawCorner.full => PixelCorners.circle(height),
     };
   }
+
+  /// The part's relief: [PixelStyleSlots.relief] when given, else [fallback].
+  PixelRelief relief(PixelRelief fallback) =>
+      slot(PixelStyleSlots.relief) ?? fallback;
 
   /// The front band [fallback] art pixels high, scaled by [depth] to whole
   /// art pixels.

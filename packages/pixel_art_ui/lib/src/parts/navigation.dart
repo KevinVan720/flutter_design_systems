@@ -26,10 +26,7 @@ import 'text_field.dart';
 /// An app bar's band: as tall as a bar with keys, so a root page's bar and a
 /// pushed page's are one height. A side column's name stands in one as tall.
 double _barBand(BuildContext context, PixelThemeData theme) =>
-    PixelGrid.of(context).art(
-      math.max(18, pixelLineArt(context, theme.textTheme.label) + 6) +
-          theme.effects.band,
-    );
+    PixelGrid.of(context).art(pixelKeyFace(context, theme) + theme.relief.band);
 
 /// How far a bar's title stands up off its row's middle, in art pixels, so
 /// its capitals' middle is level with its keys' glyphs: a key centres its
@@ -46,8 +43,8 @@ int _titleLift(BuildContext context, PixelThemeData theme, TextStyle title) {
     (size / (face.em * PixelGrid.of(context).unit)).round(),
   );
   final line = pixelLineArt(context, title);
-  final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
-  final band = theme.effects.band;
+  final key = pixelKeyFace(context, theme);
+  final band = theme.relief.band;
   // Both middles below the row's middle, in half art pixels.
   final glyph = -(key + band) + 2 * ((key - 12) ~/ 2) + 11;
   final caps =
@@ -232,7 +229,7 @@ Widget _stackedPlace(
           canvas
             ..well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               corner: PixelCorners.small,
               x: x,
               y: 1,
@@ -260,15 +257,20 @@ Widget _stackedPlace(
               height: grid.art(13),
               child: Center(child: pixelTinted(d.icon, look.glyph(ink))),
             ),
-            const PixelGapY(4),
-            PixelText(
-              d.label,
-              fit: true,
-              textAlign: TextAlign.center,
-              style: look
-                  .text(theme.textTheme.caption)
-                  .copyWith(color: ink, fontSize: _PlaceNameSize.of(context)),
-            ),
+            if (_PlaceNames.shownIn(context)) ...[
+              const PixelGapY(4),
+              PixelText(
+                d.label,
+                fit: true,
+                textAlign: TextAlign.center,
+                style: look
+                    .text(theme.textTheme.caption)
+                    .copyWith(
+                      color: ink,
+                      fontSize: _PlaceNames.sizeIn(context),
+                    ),
+              ),
+            ],
           ],
         ),
       ),
@@ -306,7 +308,7 @@ Widget _rowPlace(
           canvas
             ..well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               corner: PixelCorners.small,
             )
             // A marker down the row's start, inside the frame.
@@ -347,17 +349,53 @@ Widget _rowPlace(
   );
 }
 
-// The one size a bar gives its places' names.
-class _PlaceNameSize extends InheritedWidget {
-  const _PlaceNameSize({required this.size, required super.child});
+// The one size a bar gives its places' names, and whether it shows them.
+class _PlaceNames extends InheritedWidget {
+  const _PlaceNames({
+    required this.size,
+    required this.shown,
+    required super.child,
+  });
 
   final double? size;
+  final bool shown;
 
-  static double? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_PlaceNameSize>()?.size;
+  static _PlaceNames? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PlaceNames>();
+
+  static double? sizeIn(BuildContext context) => _of(context)?.size;
+
+  static bool shownIn(BuildContext context) => _of(context)?.shown ?? true;
 
   @override
-  bool updateShouldNotify(_PlaceNameSize oldWidget) => size != oldWidget.size;
+  bool updateShouldNotify(_PlaceNames old) =>
+      size != old.size || shown != old.shown;
+}
+
+// How wide each of [words] is on a line, in art pixels.
+List<int> _wordWidths(
+  BuildContext context,
+  Iterable<String> words,
+  TextStyle style,
+  double size,
+) {
+  final grid = PixelGrid.of(context);
+  final base = DefaultTextStyle.of(context).style
+      .merge(style)
+      .copyWith(fontSize: size);
+  return [
+    for (final word in words)
+      () {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: base),
+          textDirection: Directionality.of(context),
+          maxLines: 1,
+        )..layout();
+        final width = grid.ceil(painter.width);
+        painter.dispose();
+        return width;
+      }(),
+  ];
 }
 
 // Each place's share of a bar (or a step's of a row), in art pixels: even,
@@ -376,20 +414,10 @@ List<int>? _placeShares(
 }) {
   final even = [for (var i = 0; i < count; i++) 1];
   if (size == null || names.length != count) return even;
-  final grid = PixelGrid.of(context);
-  final base = DefaultTextStyle.of(context).style
-      .merge(style)
-      .copyWith(fontSize: size);
-  final widths = <int>[];
-  for (final name in names) {
-    final painter = TextPainter(
-      text: TextSpan(text: name, style: base),
-      textDirection: Directionality.of(context),
-      maxLines: 1,
-    )..layout();
-    widths.add(grid.ceil(painter.width) + padding);
-    painter.dispose();
-  }
+  final widths = [
+    for (final width in _wordWidths(context, names, style, size))
+      width + padding,
+  ];
   if (widths.every((width) => width <= room ~/ count)) return even;
   final need = widths.fold(0, (sum, width) => sum + width);
   if (need > room) return null;
@@ -506,20 +534,30 @@ class PixelNavigationBar extends StatelessWidget {
                     style,
                     grid.art(room ~/ items.length),
                   );
-            return _PlaceNameSize(
+            final shares = _placeShares(
+              context,
+              names,
+              style,
+              size,
+              room,
+              items.length,
+            );
+            // Too narrow for them all on a line, a name wraps at its spaces;
+            // where a word would break, the glyphs stand alone.
+            final shown =
+                shares != null ||
+                _wordWidths(
+                  context,
+                  [for (final name in names) ...name.split(' ')],
+                  style,
+                  size!,
+                ).every((width) => width <= room ~/ items.length);
+            return _PlaceNames(
               size: size,
+              shown: shown,
               child: PixelFlexRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                flexes:
-                    _placeShares(
-                      context,
-                      names,
-                      style,
-                      size,
-                      room,
-                      items.length,
-                    ) ??
-                    [for (final _ in items) 1],
+                flexes: shares ?? [for (final _ in items) 1],
                 children: items,
               ),
             );
@@ -1112,7 +1150,7 @@ class _PageKey extends StatelessWidget {
       ...states,
       if (current) WidgetState.selected,
     });
-    final band = look.band(theme.effects.band);
+    final band = look.band(look.relief(theme.relief).band);
     final off = states.contains(WidgetState.disabled) && !current;
     final ramp = look.ramp(current ? c.fill : c.key);
     final state = off
@@ -1139,7 +1177,7 @@ class _PageKey extends StatelessWidget {
             ),
             ramp,
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             state: state,
             front: band,
           ),
@@ -2046,7 +2084,7 @@ Widget _paletteWindow(BuildContext context, PixelStyle? style, Widget child) {
     child: PixelPaint(
       painter: (canvas) => canvas.window(
         colors: c,
-        effects: theme.effects,
+        effects: look.relief(theme.relief),
         ramp: look.ramp(c.surface),
         edge: look.sideColor,
         corner: PixelCorners.medium,
@@ -2056,7 +2094,7 @@ Widget _paletteWindow(BuildContext context, PixelStyle? style, Widget child) {
           grid.art(5),
           grid.art(5),
           grid.art(5),
-          grid.art(5 + (theme.effects.light ? 2 : 0)),
+          grid.art(5 + (look.relief(theme.relief).drop)),
         ),
         child: child,
       ),

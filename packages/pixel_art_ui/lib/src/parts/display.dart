@@ -76,6 +76,7 @@ class PixelScrollArea extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final layers = [style, theme.scrollAreaStyle];
+    final relief = PixelStyleOf(layers, const {}).relief(theme.relief);
     return RawScrollArea(
       controller: controller,
       axis: axis,
@@ -95,11 +96,7 @@ class PixelScrollArea extends StatelessWidget {
       trackBuilder: (context, thumb) => PixelPaint(
         painter: (canvas) {
           if (!thumb.visible) return;
-          canvas.well(
-            colors: c,
-            effects: theme.effects,
-            corner: PixelCorners.small,
-          );
+          canvas.well(colors: c, effects: relief, corner: PixelCorners.small);
         },
       ),
       thumbBuilder: (context, thumb) {
@@ -125,7 +122,7 @@ class PixelScrollArea extends StatelessWidget {
                         ? Color.lerp(ramp.face, ramp.light, 0.5)!
                         : ramp.face),
             );
-            if (theme.effects.bevels && !held) {
+            if (look.relief(theme.relief).bevels && !held) {
               final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
               canvas
                 ..runs(light, ramp.light)
@@ -400,7 +397,7 @@ class PixelCarousel extends StatelessWidget {
             child: PixelPaint(
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: look.cornerSteps(
                   PixelCorners.medium,
                   height: canvas.height,
@@ -983,7 +980,7 @@ class PixelBadge extends StatelessWidget {
         ),
       );
       canvas.shape(s, ramp.face);
-      if (theme.effects.bevels && words != null) {
+      if (look.relief(theme.relief).bevels && words != null) {
         final (light, _) = s.erode().bevel(rtl: canvas.rtl);
         canvas.runs(light, ramp.light);
       }
@@ -1121,7 +1118,7 @@ class PixelMedia extends StatelessWidget {
             child: PixelPaint(
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: look.cornerSteps(
                   PixelCorners.medium,
                   height: canvas.height,

@@ -10,6 +10,7 @@ import '../grid/device_box.dart';
 import '../grid/grid.dart';
 import '../grid/shape.dart';
 import '../theme/materials.dart';
+import '../theme/selection.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -101,7 +102,7 @@ class PixelWheelPicker extends StatelessWidget {
       painter: (canvas) {
         canvas.well(
           colors: c,
-          effects: theme.effects,
+          effects: rest.relief(theme.relief),
           disabled: !enabled,
           fill: enabled ? rest.backgroundColor : null,
           edge: rest.sideColor,
@@ -590,7 +591,7 @@ class PixelRulerPicker extends StatelessWidget {
               child: PixelPaint(
                 painter: (canvas) => canvas.well(
                   colors: c,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   hovered: details.states.contains(WidgetState.hovered),
                   disabled: !enabled,
                   error: details.states.contains(WidgetState.error),
@@ -791,7 +792,9 @@ class PixelDialPicker extends StatelessWidget {
                       dx: o,
                       dy: o,
                     );
-                    if (enabled && theme.effects.bevels && !pressed) {
+                    if (enabled &&
+                        look.relief(theme.relief).bevels &&
+                        !pressed) {
                       final (light, shade) = knob.erode().bevel(
                         rtl: canvas.rtl,
                       );

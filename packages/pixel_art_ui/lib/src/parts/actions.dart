@@ -54,10 +54,10 @@ class _Segment extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final effects = theme.effects;
     final grid = PixelGrid.of(context);
     final u = grid.unit;
     final look = PixelStyleOf(layers, states);
+    final effects = look.relief(theme.relief);
     final band = look.band(effects.band);
     final state = pixelKeyState(states, latched: latched);
     final sink = pixelSink(state, band);
@@ -67,7 +67,7 @@ class _Segment extends StatelessWidget {
         : look.words(latched && ramp == null ? c.linkText : r.onFace);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
-        (left: pad, top: 3, right: pad, bottom: 3);
+        pixelRoom(theme, (left: pad, top: 3, right: pad, bottom: 3));
     // A segment's neighbours stand against it, so its target can't reach
     // past its face across the bar: a narrow one (a glyph alone) is as wide
     // as the reach itself, and the bar's height reaches above and below.
@@ -489,12 +489,11 @@ class PixelSegmentedButton<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final effects = theme.effects;
     final u = PixelGrid.of(context).unit;
     final layers = [style, theme.segmentedStyle];
-    final band = PixelStyleOf(layers, const {
-      WidgetState.selected,
-    }).band(effects.band);
+    final chosenLook = PixelStyleOf(layers, const {WidgetState.selected});
+    final effects = chosenLook.relief(theme.relief);
+    final band = chosenLook.band(effects.band);
     final byValue = {for (final o in options) o.value: o};
     final chosen = value;
     final change = onChanged;
@@ -929,7 +928,7 @@ class PixelKbd extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final u = grid.unit;
     final look = PixelStyleOf([style, theme.kbdStyle], const {});
-    final band = look.band(theme.effects.band);
+    final band = look.band(look.relief(theme.relief).band);
     final ramp = look.ramp(c.key);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
@@ -942,7 +941,7 @@ class PixelKbd extends StatelessWidget {
           painter: (canvas) => canvas.key(
             ramp,
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             front: band,
             corner: look.cornerSteps(
               PixelCorners.small,
@@ -1098,7 +1097,7 @@ class PixelToolbar extends StatelessWidget {
           ? PixelPaint(
               painter: (canvas) => canvas.window(
                 colors: theme.colors,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 ramp: look.ramp(theme.colors.surface),
                 corner: look.cornerSteps(
                   PixelCorners.medium,

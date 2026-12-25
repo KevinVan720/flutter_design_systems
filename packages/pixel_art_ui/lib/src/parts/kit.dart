@@ -46,7 +46,7 @@ extension PixelKit on PixelCanvas {
     PixelShape face,
     PixelRamp ramp, {
     required PixelColors colors,
-    required PixelEffects effects,
+    required PixelRelief effects,
     PixelKeyState state = PixelKeyState.rest,
     Color? edge,
     int? front,

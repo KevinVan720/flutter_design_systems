@@ -6,15 +6,22 @@ import '../grid/grid.dart';
 import '../grid/motion.dart';
 import '../icons/icons.dart';
 import 'colors.dart';
+import 'selection.dart';
 import 'style.dart';
 import 'text_theme.dart';
+
+/// How tight Pixel's controls stand: ui_core's density, in whole pixels.
+///
+/// {@category Theme}
+typedef PixelDensity = RawDensity;
 
 /// Pixel's theme: its [colors], its [textTheme], how much decoration shows
 /// ([effects]), its frame rate ([motion]) and the glyphs ui_core's parts
 /// draw ([glyphs]).
 ///
-/// The art grid is Pixel's own and not a setting: an art pixel is
-/// [PixelGrid.defaultArtPixel] logical pixels.
+/// Everything stands on one art grid whose pixel is [pixelSize] logical
+/// pixels: the lines, the corners' steps, the bands, the dither, the glyphs,
+/// the letters, the room inside a part and so its height.
 ///
 /// ```dart
 /// PixelApp(
@@ -31,7 +38,10 @@ class PixelThemeData with Diagnosticable {
   PixelThemeData({
     PixelColors? colors,
     PixelTextTheme? textTheme,
+    this.pixelSize = PixelGrid.defaultArtPixel,
     this.effects = PixelEffects.full,
+    PixelRelief? relief,
+    this.density = RawDensity.standard,
     this.motion = PixelMotion.standard,
     RawGlyphs? glyphs,
     this.buttonStyle,
@@ -111,12 +121,16 @@ class PixelThemeData with Diagnosticable {
     this.sectionHeaderStyle,
   }) : colors = colors ?? PixelColors.day(),
        textTheme = textTheme ?? PixelTextTheme.standard(),
+       relief = relief ?? effects,
        glyphs = glyphs ?? pixelGlyphs,
        _reference = null;
 
   PixelThemeData._resolved(PixelThemeData reference, this.textTheme)
     : colors = reference.colors,
+      pixelSize = reference.pixelSize,
       effects = reference.effects,
+      relief = reference.relief,
+      density = reference.density,
       motion = reference.motion,
       glyphs = reference.glyphs,
       buttonStyle = reference.buttonStyle,
@@ -244,8 +258,29 @@ class PixelThemeData with Diagnosticable {
   /// device's pixels and the reader's text size).
   final PixelTextTheme textTheme;
 
+  /// How large a pixel is, in logical pixels: 2 by default.
+  ///
+  /// The whole look scales with it, letters and heights too. For an app: 1.5
+  /// is fine, 2 Pixel's own, 3 chunky. For a title screen or a kiosk: 4.
+  ///
+  /// It goes to the nearest whole number of the screen's own pixels, so that
+  /// every pixel is as large as the next: 1.5 is drawn between 1.33 and 2,
+  /// as the screen allows.
+  final double pixelSize;
+
   /// How much decoration shows.
   final PixelEffects effects;
+
+  /// How far the parts stand out, piece by piece: the band under a key, the
+  /// bevels, the light in a window and the drop under it. [effects] unless
+  /// given; [PixelRelief.asStyle] sets it for one part.
+  final PixelRelief relief;
+
+  /// How much room stands round the words in a control: a step of
+  /// [PixelDensity.vertical] is one pixel more above and below, a step of
+  /// [PixelDensity.horizontal] one pixel more on either side. A
+  /// [RawStyle.padding] in a part's style is taken as it is.
+  final PixelDensity density;
 
   /// The frame rate.
   final PixelMotion motion;
@@ -490,11 +525,15 @@ class PixelThemeData with Diagnosticable {
   /// The theme as given, before [PixelTheme.of] made its type for the view.
   PixelThemeData get reference => _reference ?? this;
 
-  /// A copy with the given parts.
+  /// A copy with the given parts. New [effects] set the [relief] too, unless
+  /// it is given with them.
   PixelThemeData copyWith({
     PixelColors? colors,
     PixelTextTheme? textTheme,
+    double? pixelSize,
     PixelEffects? effects,
+    PixelRelief? relief,
+    PixelDensity? density,
     PixelMotion? motion,
     RawGlyphs? glyphs,
     PixelStyle? buttonStyle,
@@ -575,7 +614,10 @@ class PixelThemeData with Diagnosticable {
   }) => PixelThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? reference.textTheme,
+    pixelSize: pixelSize ?? this.pixelSize,
     effects: effects ?? this.effects,
+    relief: relief ?? (effects == null ? this.relief : null),
+    density: density ?? this.density,
     motion: motion ?? this.motion,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -664,7 +706,10 @@ class PixelThemeData with Diagnosticable {
       other is PixelThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
+      other.pixelSize == pixelSize &&
       other.effects == effects &&
+      other.relief == relief &&
+      other.density == density &&
       other.motion == motion &&
       other.glyphs == glyphs &&
       other.buttonStyle == buttonStyle &&
@@ -747,7 +792,10 @@ class PixelThemeData with Diagnosticable {
   int get hashCode => Object.hashAll([
     colors,
     textTheme,
+    pixelSize,
     effects,
+    relief,
+    density,
     motion,
     glyphs,
     buttonStyle,
@@ -832,7 +880,28 @@ class PixelThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<PixelColors>('colors', colors))
+      ..add(
+        DoubleProperty(
+          'pixelSize',
+          pixelSize,
+          defaultValue: PixelGrid.defaultArtPixel,
+        ),
+      )
       ..add(EnumProperty<PixelEffects>('effects', effects))
+      ..add(
+        DiagnosticsProperty<PixelRelief>(
+          'relief',
+          relief,
+          defaultValue: effects,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelDensity>(
+          'density',
+          density,
+          defaultValue: RawDensity.standard,
+        ),
+      )
       ..add(DiagnosticsProperty<PixelMotion>('motion', motion))
       ..add(
         DiagnosticsProperty<PixelStyle>(
@@ -1451,7 +1520,10 @@ class PixelTheme extends StatelessWidget {
     Widget child,
   ) {
     final media = MediaQuery.of(context);
-    final grid = PixelGrid(devicePixelRatio: media.devicePixelRatio);
+    final grid = PixelGrid(
+      artPixel: reference.pixelSize,
+      devicePixelRatio: media.devicePixelRatio,
+    );
     final locale = Localizations.maybeLocaleOf(context);
     final resolved = PixelThemeData._resolved(
       reference,
@@ -1469,7 +1541,7 @@ class PixelTheme extends StatelessWidget {
             data: IconThemeData(color: colors.text, size: grid.art(12)),
             child: DefaultSelectionStyle(
               cursorColor: colors.text,
-              selectionColor: colors.selection,
+              selectionColor: pixelSelectionWash(colors),
               child: DefaultTextStyle(
                 style: resolved.textTheme.body.copyWith(color: colors.text),
                 child: child,
