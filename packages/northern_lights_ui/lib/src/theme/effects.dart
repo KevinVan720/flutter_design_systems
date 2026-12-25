@@ -7,7 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 
 /// The levers of the light: how much of it there is, how deep and how high
-/// its colours go, how they fall off, how they drift, and the pale arc.
+/// its colours go, how they fall off, how they drift, and the
+/// curtain over what runs.
 ///
 /// The same object goes in three places, and the nearest one wins, value by
 /// value:
@@ -44,13 +45,13 @@ class AuroraEffects with Diagnosticable {
     this.rise,
     this.falloff,
     this.drift,
-    this.arc,
+    this.curtain,
   }) : assert(light == null || light >= 0),
        assert(reach == null || reach >= 0),
        assert(rise == null || rise >= 0),
        assert(falloff == null || falloff > 0),
        assert(drift == null || drift >= 0),
-       assert(arc == null || arc >= 0);
+       assert(curtain == null || curtain >= 0);
 
   /// The light as it was designed.
   static const AuroraEffects full = AuroraEffects(
@@ -59,22 +60,26 @@ class AuroraEffects with Diagnosticable {
     rise: 1,
     falloff: 2,
     drift: 1,
-    arc: 1,
+    curtain: 1,
   );
 
-  /// Half of it: lower, slower and without the pale arc. For a page people
-  /// read or work in for hours.
+  /// Half of it: lower, slower and without the curtain. For a page people read
+  /// or work in for hours.
   static const AuroraEffects quiet = AuroraEffects(
     light: 0.5,
     reach: 0.7,
     rise: 0.7,
     drift: 0.5,
-    arc: 0,
+    curtain: 0,
   );
 
   /// Only the bright line on the edge, with next to no colour behind the
   /// words. For dense pages and small parts.
-  static const AuroraEffects line = AuroraEffects(reach: 0, rise: 0, arc: 0);
+  static const AuroraEffects line = AuroraEffects(
+    reach: 0,
+    rise: 0,
+    curtain: 0,
+  );
 
   /// No light: neutral greys, and every state in its form without it.
   static const AuroraEffects plain = AuroraEffects(light: 0);
@@ -105,9 +110,9 @@ class AuroraEffects with Diagnosticable {
   /// frame is drawn for them.
   final double? drift;
 
-  /// How high the pale arc of a running panel stands, as a multiple of the
-  /// look's own; 0 leaves it out.
-  final double? arc;
+  /// How high the curtain of light over a running panel hangs, as a multiple of
+  /// the look's own; 0 leaves it out, and the colours rise from the edge.
+  final double? curtain;
 
   /// This as a part's style: [slot] set to this in every state.
   RawStyle asStyle() =>
@@ -122,7 +127,7 @@ class AuroraEffects with Diagnosticable {
           rise: other.rise ?? rise,
           falloff: other.falloff ?? falloff,
           drift: other.drift ?? drift,
-          arc: other.arc ?? arc,
+          curtain: other.curtain ?? curtain,
         );
 
   /// This with the values given changed.
@@ -132,14 +137,14 @@ class AuroraEffects with Diagnosticable {
     double? rise,
     double? falloff,
     double? drift,
-    double? arc,
+    double? curtain,
   }) => AuroraEffects(
     light: light ?? this.light,
     reach: reach ?? this.reach,
     rise: rise ?? this.rise,
     falloff: falloff ?? this.falloff,
     drift: drift ?? this.drift,
-    arc: arc ?? this.arc,
+    curtain: curtain ?? this.curtain,
   );
 
   /// Between [a] and [b].
@@ -154,7 +159,7 @@ class AuroraEffects with Diagnosticable {
       rise: l(a.rise, b.rise),
       falloff: l(a.falloff, b.falloff),
       drift: l(a.drift, b.drift),
-      arc: l(a.arc, b.arc),
+      curtain: l(a.curtain, b.curtain),
     );
   }
 
@@ -166,10 +171,10 @@ class AuroraEffects with Diagnosticable {
       other.rise == rise &&
       other.falloff == falloff &&
       other.drift == drift &&
-      other.arc == arc;
+      other.curtain == curtain;
 
   @override
-  int get hashCode => Object.hash(light, reach, rise, falloff, drift, arc);
+  int get hashCode => Object.hash(light, reach, rise, falloff, drift, curtain);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -180,7 +185,7 @@ class AuroraEffects with Diagnosticable {
       ..add(DoubleProperty('rise', rise, defaultValue: null))
       ..add(DoubleProperty('falloff', falloff, defaultValue: null))
       ..add(DoubleProperty('drift', drift, defaultValue: null))
-      ..add(DoubleProperty('arc', arc, defaultValue: null));
+      ..add(DoubleProperty('curtain', curtain, defaultValue: null));
   }
 }
 

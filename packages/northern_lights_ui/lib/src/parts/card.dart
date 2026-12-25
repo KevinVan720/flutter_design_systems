@@ -13,14 +13,14 @@ const AuroraFlare auroraRunningFlare = AuroraFlare(
   width: 0.90,
   height: 104,
   fold: 0.34,
-  arc: 26,
+  curtain: 26,
 );
 
 /// A section of a page on a quiet grey panel.
 ///
 /// With [running] it stands for something that goes on now, such as a timer:
-/// colours rise from its lower edge under a pale arc and drift slowly. One on
-/// a page. Without light it has a white edge, so give what runs words too.
+/// a curtain of colours hangs over its lower edge and drifts slowly. One on a
+/// page. Without light it has a white edge, so give what runs words too.
 ///
 /// With [onTap] the whole panel is pressed.
 ///

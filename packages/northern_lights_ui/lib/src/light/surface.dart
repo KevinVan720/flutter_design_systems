@@ -691,21 +691,28 @@ class RenderAuroraSurface extends RenderProxyBox {
         n
           ..head(m.head, m.busy, m.flare, below: true)
           ..hot((reversed ? -1 : 1) * w / 2, 16, 0, 0)
-          ..arc(10, 5.2);
+          ..hang(1, 0);
       } else {
         final share = shape.at.resolve(_direction).x;
         final most = shape.maxWidth;
         var half = w / 2;
         if (most != null) half = math.min(half, most / 2);
         half = math.max(10, half * shape.width);
-        // On a low piece the arc and its colours stay under the words.
-        final low = shape.arc > 0;
-        final arc = math.min(shape.arc, h * 0.17) * (effects.arc!) * m.flare;
+        // On a low piece the curtain and its colours stay under the words.
+        final low = shape.curtain > 0;
+        // A narrow panel's folds are closer, so its hem hangs lower.
+        final curtain =
+            math.min(shape.curtain, h * 0.17) *
+            math.pow(math.min(1, half / 522), 0.3) *
+            effects.curtain! *
+            m.flare;
         final high = shape.height ?? math.min(64, h * 0.62);
         final x =
             share * w / 2 +
             m.at +
-            (arc > 0 ? math.min(60, half * 0.1) * math.sin(m.phase * 0.42) : 0);
+            (curtain > 0
+                ? math.min(60, half * 0.1) * math.sin(m.phase * 0.42)
+                : 0);
         auroraRays(
           n,
           x,
@@ -725,15 +732,16 @@ class RenderAuroraSurface extends RenderProxyBox {
             x,
             half * 0.42,
             0.85 * shape.white,
-            arc * (1 + 0.10 * math.sin(m.phase * 0.8)),
+            curtain * (1 + 0.10 * math.sin(m.phase * 0.8)),
           )
-          ..arc(half * 0.40, 5.2);
+          // Two running panels show two moments of it.
+          ..hang(half, m.phase + seed * 7.3);
       }
     } else {
       n
         ..head(m.head, m.busy, 0, below: true)
         ..hot(0, 1, 0, 0)
-        ..arc(1, 1);
+        ..hang(1, 0);
     }
     n.write(shader);
     canvas.drawRect(
