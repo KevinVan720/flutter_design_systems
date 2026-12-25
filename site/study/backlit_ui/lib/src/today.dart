@@ -5,6 +5,7 @@ extension _Today on _WorkspaceState {
     w.greeting,
     over: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
+      KeyedSubtree(key: commandSpot, child: command),
       if (phone) ...[
         // The assistant has Settings' place in the bar.
         BacklitIconButton.plain(
@@ -28,8 +29,13 @@ extension _Today on _WorkspaceState {
   );
 
   Widget _todayBody(double width) {
-    final timer = _timerCard(width);
-    final plan = _plan(), people = _people();
+    final timer = KeyedSubtree(key: timerSpot, child: _timerCard(width));
+    final plan = KeyedSubtree(key: planSpot, child: _plan());
+    final people = _people();
+    Widget week({bool fills = false}) => KeyedSubtree(
+      key: weekSpot,
+      child: _week(fills: fills),
+    );
     final blocks = _blocks(), later = _later(), feed = _feed();
     Widget stack(List<Widget> sections) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -37,7 +43,7 @@ extension _Today on _WorkspaceState {
       children: sections,
     );
     if (width < 700 * em) {
-      return stack([timer, _week(), plan, people, blocks, later, feed]);
+      return stack([timer, week(), plan, people, blocks, later, feed]);
     }
     // The sections under the card and the bars begin on one line.
     final gutter = width >= 940 ? _gutter : 44.0;
@@ -52,7 +58,7 @@ extension _Today on _WorkspaceState {
     return stack([
       _Beside(
         first: timer,
-        second: _week(fills: true),
+        second: week(fills: true),
         share: 1.24 / 2.24,
         gap: gutter,
       ),
@@ -318,7 +324,12 @@ extension _Today on _WorkspaceState {
       title: w.hoursThisWeek,
       aside: w.duration(c.totalMinutes(monday)),
       fills: fills,
-      child: _WeekChart(words: w, daily: c.dailyMinutes(monday), fills: fills),
+      child: _WeekChart(
+        words: w,
+        daily: c.dailyMinutes(monday),
+        week: monday,
+        height: fills ? null : 180,
+      ),
     );
   }
 
@@ -529,18 +540,26 @@ class _Shown extends StatelessWidget {
   );
 }
 
-// The week as seven openings in the wall, full of light up to what was worked.
+// A week as seven openings in the wall, full of light up to what was worked.
 class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.words,
     required this.daily,
-    this.fills = false,
+    required this.week,
+    this.height,
+    this.lit = true,
   });
   final StintWords words;
-  final List<int> daily;
 
-  /// Whether it is as tall as what stands beside it.
-  final bool fills;
+  /// Its Monday.
+  final DateTime week;
+
+  /// How tall the openings are; none is as tall as what stands beside it.
+  final double? height;
+
+  /// Whether what they are full of shines.
+  final bool lit;
+  final List<int> daily;
 
   static const double _width = 28;
 
@@ -548,7 +567,6 @@ class _WeekChart extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BacklitTheme.of(context);
     final c = theme.colors;
-    final week = mondayOf(studyToday);
     final most = daily.fold(1, math.max) * 1.1;
     final slots = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -595,10 +613,10 @@ class _WeekChart extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (fills)
-          Expanded(child: slots)
+        if (height case final tall?)
+          SizedBox(height: tall, child: slots)
         else
-          SizedBox(height: 180, child: slots),
+          Expanded(child: slots),
         const SizedBox(height: 10),
         names,
       ],

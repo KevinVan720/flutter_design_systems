@@ -35,30 +35,46 @@ void main() {
     await rest(tester);
   }
 
-  for (final width in [390.0, 1440.0]) {
+  for (final width in [360.0, 800.0, 1440.0]) {
     for (final language in StintLanguage.values) {
       for (final scale in [1.0, 2.0]) {
         testWidgets('the pages fit at $width, ${language.name}, ${scale}x', (
           tester,
         ) async {
           window(tester, width);
-          for (final (place, detail) in [
-            (Place.today, false),
-            (Place.tasks, false),
-            (Place.tasks, true),
-            (Place.settings, false),
+          for (final page in [
+            'today',
+            'tasks',
+            'detail',
+            'comments',
+            'projects',
+            'project',
+            'team',
+            'time',
+            'report',
+            'settings',
           ]) {
             await launch(
               tester,
-              StintLaunch(
-                place: place,
-                detail: detail,
-                language: language,
-                scale: scale,
-                appearance: scale == 1 ? Appearance.day : Appearance.night,
+              StintLaunch.fromUri(
+                Uri(
+                  queryParameters: {
+                    'page': page,
+                    'lang': language.name,
+                    'scale': '$scale',
+                    'theme': scale == 1 ? 'light' : 'dark',
+                  },
+                ),
               ),
             );
-            expect(tester.takeException(), isNull, reason: '$place $detail');
+            final wrong = tester.takeException();
+            expect(
+              wrong,
+              isNull,
+              reason: wrong is FlutterError
+                  ? '$page\n${wrong.toStringDeep()}'
+                  : page,
+            );
           }
           await tester.pumpWidget(const SizedBox());
         });
@@ -136,7 +152,10 @@ void main() {
         .state<ScrollableState>(find.byType(Scrollable).first)
         .position
         .pixels;
-    await tester.drag(find.byType(ListView).first, const Offset(0, -400));
+    await tester.drag(
+      find.byType(CustomScrollView).first,
+      const Offset(0, -400),
+    );
     await rest(tester);
     final before = at();
     expect(before, greaterThan(200));
@@ -173,7 +192,8 @@ void main() {
     expect(find.text(w.noMatches), findsOneWidget);
     await tester.tap(find.text(w.reset));
     await rest(tester);
-    expect(find.text('Proof the studio map'), findsOneWidget);
+    expect(find.text(w.noMatches), findsNothing);
+    expect(find.byType(BacklitListTile), findsWidgets);
   });
 
   testWidgets('settings change the look, the language and the account', (

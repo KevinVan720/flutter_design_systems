@@ -11,7 +11,11 @@ import 'package:ui_core/ui_core.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
+part 'src/time.dart';
+part 'src/report.dart';
 part 'src/detail.dart';
+part 'src/viewer.dart';
 part 'src/settings.dart';
 
 /// Opens the standalone app and the documentation site's embed with the
@@ -81,17 +85,20 @@ class _StintBacklitState extends State<StintBacklit> {
           home: _Workspace(key: workspace, model: model),
           builder: (context, child) => StintTapTargets(
             settings: settings,
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.save(),
-              },
-              child: child!,
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.palette(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),
@@ -99,6 +106,14 @@ class _StintBacklitState extends State<StintBacklit> {
     },
   );
 }
+
+bool _touch(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch;
+
+// A button in one row with a field is as tall as the field.
+BacklitStyle _besideField(BuildContext context) => BacklitStyle(
+  minimumSize: WidgetStatePropertyAll(Size(44, _touch(context) ? 46 : 42)),
+);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});

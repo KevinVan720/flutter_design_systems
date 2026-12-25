@@ -124,32 +124,65 @@ extension _Settings on _WorkspaceState {
     );
     final about = _Section(
       title: w.about,
-      child: Text(
-        w.aboutDetail,
-        style: type.body.copyWith(color: theme.colors.inkMuted),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Text(
+            w.aboutDetail,
+            style: type.body.copyWith(color: theme.colors.inkMuted),
+          ),
+          BacklitButton(onPressed: takeTour, child: Text(w.takeTour)),
+        ],
+      ),
+    );
+    final shortcuts = _Section(
+      title: w.commands,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          for (final (label, key) in [
+            (w.findCommand, LogicalKeyboardKey.keyK),
+            (w.save, LogicalKeyboardKey.keyS),
+          ])
+            RawBesideOrUnder(
+              spacing: 12,
+              underSpacing: 6,
+              end: BacklitKbd(stintShortcut(context, key)),
+              child: Text(label, style: type.body),
+            ),
+        ],
       ),
     );
     // On a phone it opens from Today, so it has an arrow back.
     final fromToday =
         BacklitScaffold.modeFor(MediaQuery.sizeOf(context).width) ==
         RawNavigationMode.bar;
-    return screen(w.settings, back: fromToday ? () => go(Place.today) : null, (
-      width,
-    ) {
-      Widget column(List<Widget> sections) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: gap,
-        children: sections,
-      );
-      if (width < 700 * em) return column([prefs, target, account, about]);
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: width >= 940 ? _gutter : 44,
-        children: [
-          Expanded(flex: 124, child: column([prefs, target])),
-          Expanded(flex: 100, child: column([account, about])),
-        ],
-      );
-    }, over: w.teamName);
+    return screen(
+      w.settings,
+      actions: [command],
+      back: fromToday ? () => go(Place.today) : null,
+      (width) {
+        Widget column(List<Widget> sections) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: gap,
+          children: sections,
+        );
+        // A phone has no keyboard to press the shortcuts on.
+        if (width < 700 * em) {
+          return column([prefs, target, account, if (!phone) shortcuts, about]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: width >= 940 ? _gutter : 44,
+          children: [
+            Expanded(flex: 124, child: column([prefs, target])),
+            Expanded(flex: 100, child: column([account, shortcuts, about])),
+          ],
+        );
+      },
+      over: w.teamName,
+    );
   }
 }
