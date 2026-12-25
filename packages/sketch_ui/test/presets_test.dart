@@ -1,4 +1,4 @@
-// Sketch's five style presets (example/lib/presets): each builds, by night
+// Sketch's six style presets (example/lib/presets): each builds, by night
 // and by day, differs from Sketch's own past its colours (paper, pen, hatch,
 // the hand, sizes), keeps the look's laws, and is drawn on a strip of parts
 // by day and by night (goldens/presets), the presets sheet.
@@ -199,8 +199,8 @@ void main() {
   );
 
   test('every preset builds by night and by day, each its own', () {
-    expect(sketchPresets, hasLength(6));
-    expect(sketchPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(sketchPresets, hasLength(7));
+    expect(sketchPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = sketchPresets.first.theme(b);
       expect(own, SketchThemeData.of(b));
@@ -228,7 +228,7 @@ void main() {
       SketchPaperKind.grid,
       SketchPaperKind.dots,
     });
-    expect(all((t) => t.pen), hasLength(5));
+    expect(all((t) => t.pen), hasLength(6));
     expect(
       all((t) => t.effects.hatch.pattern),
       containsAll([

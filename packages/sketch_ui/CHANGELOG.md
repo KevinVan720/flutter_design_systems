@@ -1,3 +1,8 @@
+## 5.3.3
+
+- The example's Charcoal preset (`example/lib/presets/sketch_presets.dart`): charcoal on toned paper, white chalk on black
+  paper in dark mode.
+
 ## 5.3.1
 
 - `SketchAvatarGroup` keeps every face's initials whole. The faces overlap by 30%, as before, but less where the next
