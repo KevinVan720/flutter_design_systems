@@ -195,37 +195,50 @@ extension _Tasks on _WorkspaceState {
   );
 
   /// How many tasks are picked, and what can be done with them.
-  Widget _selection() => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 12,
-    runSpacing: 8,
+  Widget _selection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 4,
     children: [
-      Semantics(
-        liveRegion: true,
-        child: Text(
-          w.selected(c.selected.length),
-          style: theme.textTheme.bodyStrong,
-        ),
-      ),
-      BacklitToolbar(
-        semanticLabel: w.actions,
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
-          BacklitButton.text(
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              w.selected(c.selected.length),
+              style: theme.textTheme.bodyStrong,
+            ),
+          ),
+          BacklitToolbar(
+            semanticLabel: w.actions,
+            children: [
+              for (final act in _acts(c.selected))
+                BacklitTooltip(
+                  message: act.label,
+                  child: BacklitIconButton.plain(
+                    icon: BacklitIcon(act.icon),
+                    semanticLabel: act.label,
+                    onPressed: c.selected.isEmpty ? null : act.run,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      // On a line of its own: beside the actions it leaves them no room in a
+      // longer language.
+      _Outset(
+        start: 20,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: BacklitButton.text(
             onPressed: c.selectResults,
             child: Text(w.selectAll),
           ),
-          const BacklitToolbarDivider(),
-          for (final act in _acts(c.selected))
-            BacklitTooltip(
-              message: act.label,
-              child: BacklitIconButton.plain(
-                icon: BacklitIcon(act.icon),
-                semanticLabel: act.label,
-                onPressed: c.selected.isEmpty ? null : act.run,
-              ),
-            ),
-        ],
+        ),
       ),
     ],
   );

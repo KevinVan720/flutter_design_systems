@@ -164,7 +164,7 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.byType(BacklitSpinner), findsWidgets);
+    expect(find.byType(BacklitSkeleton), findsWidgets);
     await tester.pump(const Duration(seconds: 3));
     await rest(tester);
     expect(find.text('Proof the studio map'), findsOneWidget);
