@@ -1,4 +1,30 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+
+/// Whether some of [box] is in sight: not scrolled or clipped away. Not
+/// exported.
+bool auroraInView(RenderBox box) {
+  if (!box.attached || !box.hasSize) return false;
+  var rect = Offset.zero & box.size;
+  RenderObject child = box;
+  for (
+    RenderObject? parent = box.parent;
+    parent != null;
+    child = parent, parent = parent.parent
+  ) {
+    if (parent is RenderView) return rect.overlaps(Offset.zero & parent.size);
+    if (!parent.paintsChild(child)) return false;
+    final toParent = Matrix4.identity();
+    parent.applyPaintTransform(child, toParent);
+    rect = MatrixUtils.transformRect(toParent, rect);
+    final clip = parent.describeApproximatePaintClip(child);
+    if (clip != null) {
+      rect = rect.intersect(clip);
+      if (rect.isEmpty) return false;
+    }
+  }
+  return true;
+}
 
 /// Whether the page round a piece is the one in use: false under another
 /// page, a dialog or a sheet, so that nothing there moves by itself. Not

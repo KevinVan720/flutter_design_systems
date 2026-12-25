@@ -375,28 +375,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   bool get isShown => attached && (_picture?.attached ?? false);
 
   /// Whether some of it is in sight: drawn, and not scrolled or clipped away.
-  bool get isInView {
-    if (!isShown || !hasSize) return false;
-    var rect = Offset.zero & size;
-    RenderObject child = this;
-    for (
-      RenderObject? parent = this.parent;
-      parent != null;
-      child = parent, parent = parent.parent
-    ) {
-      if (parent is RenderView) return rect.overlaps(Offset.zero & parent.size);
-      if (!parent.paintsChild(child)) return false;
-      final toParent = Matrix4.identity();
-      parent.applyPaintTransform(child, toParent);
-      rect = MatrixUtils.transformRect(toParent, rect);
-      final clip = parent.describeApproximatePaintClip(child);
-      if (clip != null) {
-        rect = rect.intersect(clip);
-        if (rect.isEmpty) return false;
-      }
-    }
-    return true;
-  }
+  bool get isInView => isShown && auroraInView(this);
 
   // It keeps a picture of its own while its light can move.
   bool _apart = false;

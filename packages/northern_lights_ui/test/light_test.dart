@@ -191,15 +191,21 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 
-  for (final busy in [false, true]) {
-    final name = busy ? 'a busy piece' : 'a running piece';
-    final piece = AuroraSurface(
-      face: _lit,
-      running: !busy,
-      busy: busy,
-      child: const SizedBox(width: 90, height: 38),
-    );
+  Widget moving({required bool busy}) => AuroraSurface(
+    face: _lit,
+    running: !busy,
+    busy: busy,
+    child: const SizedBox(width: 90, height: 38),
+  );
 
+  for (final (name, piece) in [
+    ('a running piece', moving(busy: false)),
+    ('a busy piece', moving(busy: true)),
+    (
+      'an endless bar',
+      const SizedBox(width: 90, child: AuroraProgressBar(value: null)),
+    ),
+  ]) {
     testWidgets('$name stands still while it is scrolled away', (tester) async {
       final scroll = ScrollController();
       addTearDown(scroll.dispose);
@@ -240,7 +246,7 @@ void main() {
       );
       await tester.pump(const Duration(seconds: 1));
       expect(await framesInASecond(tester), greaterThan(10));
-      final context = tester.element(find.byType(AuroraSurface));
+      final context = tester.element(find.byWidget(piece));
       unawaited(
         showAuroraDialog<void>(
           context: context,

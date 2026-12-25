@@ -349,7 +349,7 @@ class AuroraMenuRow extends StatelessWidget {
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
       child: part.surface(
         AuroraFace(
-          fill: c.raisedOver,
+          fill: part.raisedOver,
           hairline: 0.05,
           radius: 12,
           opacity: here ? 1 : 0,

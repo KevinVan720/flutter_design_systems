@@ -271,7 +271,7 @@ AuroraFace auroraPrimaryFace(
 Color auroraRaised(AuroraPart part) {
   final c = part.colors;
   if (part.isPlain && part.isPressed && !part.isDisabled) return c.chosen;
-  return part.isOver ? c.raisedOver : c.raised;
+  return part.isOver ? part.raisedOver : c.raised;
 }
 
 /// A round button that holds one icon.
@@ -406,7 +406,7 @@ class AuroraIconButton extends StatelessWidget {
                   radius: auroraRound,
                 )
               : AuroraFace(
-                  fill: part.isOver ? c.raisedOver : c.raised,
+                  fill: part.isOver ? part.raisedOver : c.raised,
                   hairline: 0.10,
                   radius: auroraRound,
                   flare: const AuroraFlare(

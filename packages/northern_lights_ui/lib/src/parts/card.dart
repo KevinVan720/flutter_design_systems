@@ -87,7 +87,7 @@ class AuroraCard extends StatelessWidget {
     final c = part.colors;
     final Color fill;
     if (part.isOver) {
-      fill = part.isPlain && part.isPressed ? c.raisedOver : c.piece;
+      fill = part.isPlain && part.isPressed ? part.raisedOver : c.piece;
     } else {
       fill = c.panel;
     }

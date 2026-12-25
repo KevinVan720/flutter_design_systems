@@ -6,6 +6,7 @@ import '../light/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'row_layout.dart';
 
 /// A row of a list: something before it, a line or two of words and something
 /// after them.
@@ -115,7 +116,7 @@ class AuroraListTile extends StatelessWidget {
       face = AuroraFace(
         fill: part.isPlain
             ? (part.isOver ? c.chosenOver : c.chosen)
-            : (part.isOver ? c.raisedOver : c.raised),
+            : (part.isOver ? part.raisedOver : c.raised),
         radius: 13,
         flare: part.isPlain
             ? null
@@ -124,7 +125,7 @@ class AuroraListTile extends StatelessWidget {
     } else {
       final here = part.isOver || (part.isFocused && !part.isDisabled);
       face = AuroraFace(
-        fill: part.isPlain && part.isPressed ? c.raisedOver : c.piece,
+        fill: part.isPlain && part.isPressed ? part.raisedOver : c.piece,
         hairline: 0.05,
         radius: 13,
         opacity: here ? 1 : 0,
@@ -143,40 +144,32 @@ class AuroraListTile extends StatelessWidget {
           ),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(c.inkMuted), size: 18),
-            child: Row(
-              children: [
-                if (leading case final before?) ...[
-                  before,
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      DefaultTextStyle(
-                        style: part.text(type.bodyStrong, part.ink(c.ink)),
-                        child: title,
-                      ),
-                      if (subtitle case final second?)
-                        DefaultTextStyle(
-                          style: type.secondary.copyWith(color: quiet),
-                          child: second,
-                        ),
-                    ],
-                  ),
-                ),
-                if (trailing case final after?) ...[
-                  const SizedBox(width: 12),
+            child: AuroraRowLayout(
+              lead: leading,
+              words: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   DefaultTextStyle(
-                    style: type.secondary.copyWith(
-                      color: quiet,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                    child: after,
+                    style: part.text(type.bodyStrong, part.ink(c.ink)),
+                    child: title,
                   ),
+                  if (subtitle case final second?)
+                    DefaultTextStyle(
+                      style: type.secondary.copyWith(color: quiet),
+                      child: second,
+                    ),
                 ],
-              ],
+              ),
+              end: trailing == null
+                  ? null
+                  : DefaultTextStyle(
+                      style: type.secondary.copyWith(
+                        color: quiet,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      child: trailing!,
+                    ),
             ),
           ),
         ),

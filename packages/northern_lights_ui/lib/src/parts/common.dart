@@ -64,6 +64,12 @@ class AuroraPart {
   /// Wrong.
   bool get isError => states.contains(WidgetState.error);
 
+  /// The grey of a raised piece under a pointer. By day, with no light to say
+  /// it, it stands out from the page's own grey.
+  Color get raisedOver => isPlain && !colors.isNight
+      ? Color.lerp(colors.raisedOver, colors.chosen, 0.4)!
+      : colors.raisedOver;
+
   /// The height of a control: 38 for a pointer, 44 for a finger.
   double get height => isTouch ? 44 : 38;
 

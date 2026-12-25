@@ -2,7 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../light/drift.dart';
 import '../light/face.dart';
+import '../light/sight.dart';
 import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -55,7 +57,10 @@ class _AuroraProgressBarState extends State<AuroraProgressBar>
   late final AnimationController _run = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1500),
-  );
+  )..addListener(_ran);
+
+  // Whether a bar nobody knows the end of may run: not on a covered page.
+  bool _runs = false;
 
   @override
   void didChangeDependencies() {
@@ -70,17 +75,38 @@ class _AuroraProgressBarState extends State<AuroraProgressBar>
   }
 
   void _aim() {
-    final runs = widget.value == null && !rawReduceMotionOf(context);
-    if (runs == _run.isAnimating) return;
+    final runs =
+        widget.value == null &&
+        !rawReduceMotionOf(context) &&
+        AuroraSight.of(context);
+    if (runs == _runs) return;
+    _runs = runs;
     if (runs) {
+      AuroraDrift.add(_look);
       _run.repeat();
     } else {
+      AuroraDrift.remove(_look);
       _run.stop();
     }
   }
 
+  bool get _inView => switch (context.findRenderObject()) {
+    final RenderBox box => auroraInView(box),
+    _ => false,
+  };
+
+  // It rests while it is scrolled away, and goes on when it is back.
+  void _ran() {
+    if (!_inView) _run.stop();
+  }
+
+  void _look(double ms) {
+    if (!_run.isAnimating && _inView) _run.repeat();
+  }
+
   @override
   void dispose() {
+    AuroraDrift.remove(_look);
     _run.dispose();
     super.dispose();
   }
