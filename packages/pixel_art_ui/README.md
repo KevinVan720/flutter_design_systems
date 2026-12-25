@@ -72,6 +72,9 @@ theme.copyWith(cardStyle: PixelEffects.plain.asStyle());
 PixelButton(style: const PixelRelief(band: 4).asStyle(), onPressed: start, child: const Text('Start'))
 ```
 
+`example/lib/presets/pixel_presets.dart` builds four presets from these settings, as code to copy: Quiet, Plain, Chunky
+(a pixel of 3) and Handheld (the four greens of a handheld console's screen).
+
 ## Tap targets
 
 A finger's tap reaches 32 by 32 at the least, the height of Pixel's menu, navigation and menu bar rows, and a pointer's
