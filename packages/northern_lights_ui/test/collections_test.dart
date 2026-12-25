@@ -4,15 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:northern_lights_ui/src/parts/carousel.dart';
-import 'package:northern_lights_ui/src/parts/chat_bubble.dart';
-import 'package:northern_lights_ui/src/parts/data_table.dart';
-import 'package:northern_lights_ui/src/parts/refresh_indicator.dart';
-import 'package:northern_lights_ui/src/parts/reorderable_list.dart';
 import 'package:northern_lights_ui/src/parts/scroll_area.dart';
-import 'package:northern_lights_ui/src/parts/split_view.dart';
-import 'package:northern_lights_ui/src/parts/swipe_actions.dart';
-import 'package:northern_lights_ui/src/parts/tree.dart';
 
 import 'support.dart';
 

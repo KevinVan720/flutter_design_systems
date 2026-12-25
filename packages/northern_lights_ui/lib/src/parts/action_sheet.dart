@@ -6,6 +6,7 @@ import '../light/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'sheet.dart';
 
 /// One choice of an [AuroraActionSheet].
 ///
@@ -89,7 +90,9 @@ class AuroraActionSheet extends StatelessWidget {
     );
     return SafeArea(
       top: false,
-      minimum: const EdgeInsets.all(12),
+      minimum: AuroraSheetPlace.isOnBar(context)
+          ? const EdgeInsets.symmetric(horizontal: 14)
+          : const EdgeInsets.all(12),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: Column(
@@ -271,26 +274,28 @@ Future<void> showAuroraActionSheet({
           semanticLabel: semanticLabel,
           builder: (context, details) => AuroraTheme(
             data: theme,
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              heightFactor: 1,
-              child: AuroraActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                style: style,
-                actions: [
-                  for (final action in actions)
-                    AuroraSheetAction(
-                      action.label,
-                      icon: action.icon,
-                      isDestructiveAction: action.isDestructiveAction,
-                      onPressed: action.onPressed == null
-                          ? null
-                          : () => Navigator.of(context).pop(action),
-                    ),
-                ],
+            child: AuroraSheetPlace(
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                heightFactor: 1,
+                child: AuroraActionSheet(
+                  title: title,
+                  message: message,
+                  cancelLabel: cancelLabel,
+                  onCancel: details.close,
+                  style: style,
+                  actions: [
+                    for (final action in actions)
+                      AuroraSheetAction(
+                        action.label,
+                        icon: action.icon,
+                        isDestructiveAction: action.isDestructiveAction,
+                        onPressed: action.onPressed == null
+                            ? null
+                            : () => Navigator.of(context).pop(action),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

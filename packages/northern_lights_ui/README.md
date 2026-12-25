@@ -67,6 +67,24 @@ your own.
   a second one beside it takes the eye off both.
 - Mark a panel `running` only while something runs in it. Its colours drift, and they rest when it is out of sight.
 
+## Tap targets
+
+A finger's tap reaches 44 by 44, and the controls are drawn that tall for it; for a pointer they are 38 tall. What is
+drawn smaller (a checkbox, a page's dot, a field's button) takes a tap over that much round it. For a platform's own
+guideline put ui_core's `RawTapTargetScope` round the app, and the parts keep to it.
+
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
+| Actions | button, icon button, floating action button, button group, toggle group, split button, link |
+| Forms | text field, search, password, number, one-time code and tag fields, select, combobox, checkbox, checkbox group, radio group, switch, slider, range slider, rating, segmented button, chip, file upload, colour picker, and pickers for a date, a range of dates and a time |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
+| Overlays | dialog, sheets, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
+| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
+
 ## Platforms and requirements
 
 Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
