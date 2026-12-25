@@ -2476,11 +2476,16 @@ class _PanelWipeState extends State<_PanelWipe> {
       child: widget.child,
       builder: (context, child) {
         final share = _curve.value.clamp(0.0, 1.0);
-        if (share >= 1) return child!;
+        final whole = share >= 1;
+        // The same boxes while it comes and once it stands, so what the panel
+        // holds keeps its state; whole, they draw and clip nothing.
         return CustomPaint(
-          foregroundPainter: _WipeRule(share: share, rtl: rtl, ink: ink),
+          foregroundPainter: whole
+              ? null
+              : _WipeRule(share: share, rtl: rtl, ink: ink),
           child: ClipRect(
-            clipper: _WipeClip(share: share, rtl: rtl),
+            clipper: whole ? null : _WipeClip(share: share, rtl: rtl),
+            clipBehavior: whole ? Clip.none : Clip.hardEdge,
             child: child,
           ),
         );

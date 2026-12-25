@@ -1,3 +1,26 @@
+## next
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `ComicSwap` (a word or an icon changes where it stands),
+  `ComicAnimatedRows` (rows come, go and move over), `ComicCounter` (a number moves to its new value digit by digit),
+  `ComicArrivingText` (text that comes in pieces, what is there never moving), `ComicFollowEnd` (a list that stays at
+  its newest row until the reader scrolls away, with a way back), `ComicWorkMark` (waiting, working, needs you,
+  paused, done, failed), `ComicCodeBlock` (lines with numbers, additions, removals and copying) and `ComicSoundBars`
+  (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
+  Motion, says its own words in the app's language and has a slot in the theme.
+- `ComicTimelineEntry.mark` puts a mark of your own, such as a `ComicWorkMark`, on the line.
+  `ComicHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Recursive Mono, in its casual cut along, a typeface with letters all as wide, for
+  `ComicCodeBlock`: a browser has none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- What a `ComicPanelSwitcher` holds goes on once its panel stands: it began again, a field in it losing its text and its
+  focus. A row's trailing widget of the app's own keeps its state too.
+
 ## 5.5.0
 
 ### Added

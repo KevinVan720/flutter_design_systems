@@ -3,6 +3,7 @@ library;
 
 import 'package:ui_core/ui_core.dart' show RawCorner;
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 
 import 'press.dart';
@@ -60,6 +61,13 @@ class ComicLink extends StatelessWidget {
     final t = ComicTheme.of(context);
     final layers = [style, t.components.textButtonStyle];
     final base = comicStyleOf(layers, const {});
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    if (context.findAncestorRenderObjectOfType<RenderParagraph>() != null) {
+      return MediaQuery.withNoTextScaling(
+        child: _link(t, layers, base, inLine: true),
+      );
+    }
     // A link is words: given a whole column, they start on its edge, as every other line in it does, never centred in
     // their least target.
     return Align(
@@ -70,7 +78,12 @@ class ComicLink extends StatelessWidget {
     );
   }
 
-  Widget _link(ComicThemeData t, List<ComicStyle?> layers, ComicStyleOf base) {
+  Widget _link(
+    ComicThemeData t,
+    List<ComicStyle?> layers,
+    ComicStyleOf base, {
+    bool inLine = false,
+  }) {
     return ComicPressable(
       look: base,
       autofocus: autofocus,
@@ -79,7 +92,7 @@ class ComicLink extends StatelessWidget {
       button: false,
       onPressed: onPressed,
       focusNode: focusNode,
-      target: true,
+      target: !inLine,
       outline: comicPartShapes(t, base, RawCorner.small),
       overlay: base.overlayColor,
       builder: (context, states) {
@@ -93,9 +106,11 @@ class ComicLink extends StatelessWidget {
             ),
             padding:
                 look.padding(Directionality.of(context)) ??
-                t.density.padding(
-                  const EdgeInsets.symmetric(vertical: ComicSpace.near),
-                ),
+                (inLine
+                    ? EdgeInsets.zero
+                    : t.density.padding(
+                        const EdgeInsets.symmetric(vertical: ComicSpace.near),
+                      )),
             decoration: ShapeDecoration(
               color: look.backgroundColor,
               shape: (shape ?? const RoundedRectangleBorder()).copyWith(

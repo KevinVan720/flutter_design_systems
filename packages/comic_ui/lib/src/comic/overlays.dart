@@ -388,6 +388,7 @@ class ComicPopover extends StatelessWidget {
 
 /// A card that comes up while the pointer rests on [child], or the keyboard is on it, and goes when it leaves: more
 /// about a name, without a press. What it says must also be reachable some other way; touch gets it on a long press.
+/// For a tap to open it too, give [child]'s press the [controller]'s `open`.
 ///
 /// ```dart
 /// ComicHoverCard(card: Text('Inker, issue 12 on'), child: ComicLink(Text('Ada'), onPressed: open))
@@ -403,6 +404,7 @@ class ComicHoverCard extends StatelessWidget {
     this.align = RawPopoverAlign.start,
     this.width = 280,
     this.semanticLabel,
+    this.controller,
   });
 
   /// This hover card's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
@@ -430,8 +432,13 @@ class ComicHoverCard extends StatelessWidget {
   /// What a screen reader calls the card.
   final String? semanticLabel;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -475,7 +482,14 @@ class ComicHoverCard extends StatelessWidget {
         ),
       )
       ..add(DoubleProperty('width', width, defaultValue: 280))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
