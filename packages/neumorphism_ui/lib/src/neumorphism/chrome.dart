@@ -603,7 +603,7 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   /// An accessible name for this navigation region.
   final String? semanticLabel;
 
-  /// The preferred width in logical pixels.
+  /// The preferred width in logical pixels, at most the screen less 56, a strip of the page to press on.
   final double width;
   @override
   Widget build(BuildContext context) {
@@ -640,7 +640,7 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
       label:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
-        width: width,
+        width: math.min(width, math.max(0, MediaQuery.widthOf(context) - 56)),
         child: CustomPaint(
           painter: _RailPainter(
             t.colors,

@@ -1,3 +1,10 @@
+## 5.5.3
+
+### Fixed
+
+- `NeumorphicNavigationDrawer` always leaves a phone at least 56 of the page beside it, to press on. On a phone 320
+  wide it left 40.
+
 ## 5.5.2
 
 - The API reference on pub.dev is whole again. It broke off in 5.5.0 and 5.5.1, and most classes had no page.
