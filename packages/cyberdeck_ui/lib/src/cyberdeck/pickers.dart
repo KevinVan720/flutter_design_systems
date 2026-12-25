@@ -4,11 +4,14 @@
 /// and [CyberdeckColorPicker].
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'day_scroll.dart';
 import 'error_cap.dart';
 import 'error_field.dart';
 import 'label.dart';
@@ -137,14 +140,16 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
     );
     final dayBorder = cyberdeckBorder(theme, RawCorner.extraSmall);
     final words = RawWidgetsLocalizations.of(context);
+    final side = cyberdeckStateSide(layered, c.edge, theme.stroke);
     return DecoratedBox(
       decoration: ShapeDecoration(
         color: layered.backgroundColor ?? c.surface,
-        shape: frameBorder.copyWith(
-          side: cyberdeckStateSide(layered, c.edge, theme.stroke),
-        ),
+        shape: frameBorder.copyWith(side: side),
       ),
-      child: Padding(
+      child: _CalendarRoom.scrolling(
+        context,
+        frame: frameBorder,
+        rule: side.width,
         padding:
             layered.padding(dir) ??
             const EdgeInsets.all(CyberdeckSpacing.regular),
@@ -223,7 +228,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 : day.inMonth
                 ? c.text
                 : c.textFaint;
-            return RawTapTargetPadding(
+            final cell = RawTapTargetPadding(
               child: CyberdeckPips(
                 // While the grid holds the keyboard: the day it would move
                 // from is not marked at rest.
@@ -269,11 +274,61 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                 ),
               ),
             );
+            final opens =
+                _controller.selectedDate == null &&
+                    _controller.selectedRange == null
+                ? day.isToday
+                : _controller.mode == RawCalendarMode.range
+                ? day.isRangeStart
+                : day.selected;
+            return opens && day.inMonth
+                ? CyberdeckOpeningDay(child: cell)
+                : cell;
           },
         ),
       ),
     );
   }
+}
+
+// The height a calendar opened from a field has beside it. The month scrolls
+// inside its frame where it is taller; one on a page stands at its own height.
+class _CalendarRoom extends InheritedWidget {
+  const _CalendarRoom({required this.height, required super.child});
+
+  final double height;
+
+  // [child] in [padding], scrolling between the [rule]s of its [frame] round
+  // [context]'s calendar.
+  static Widget scrolling(
+    BuildContext context, {
+    required ShapeBorder frame,
+    required double rule,
+    required EdgeInsets padding,
+    required Widget child,
+  }) {
+    final room = context.dependOnInheritedWidgetOfExactType<_CalendarRoom>();
+    if (room == null) return Padding(padding: padding, child: child);
+    final inside = EdgeInsets.symmetric(
+      vertical: math.min(rule, math.min(padding.top, padding.bottom)),
+    );
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: room.height),
+      child: ClipPath(
+        clipper: ShapeBorderClipper(
+          shape: frame,
+          textDirection: Directionality.of(context),
+        ),
+        child: Padding(
+          padding: inside,
+          child: CyberdeckDayScroll(padding: padding - inside, child: child),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool updateShouldNotify(_CalendarRoom old) => height != old.height;
 }
 
 /// A cut date-picker field displaying the chosen day in the app's locale
@@ -363,8 +418,9 @@ class CyberdeckDatePicker extends StatelessWidget {
     final formatted = value == null ? null : words.formatMediumDate(value!);
     final picker = RawPopover(
       semanticLabel: named,
-      // A month never shrinks to the room under the field: it takes the
-      // side that holds it whole, above the field near the screen's foot.
+      // The month takes the side that holds it whole, above the field near
+      // the screen's foot; where neither does (a phone on its side), the
+      // roomier one, and scrolls there.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
@@ -522,17 +578,20 @@ class CyberdeckDatePicker extends StatelessWidget {
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
-        child: SizedBox(
-          width: 312,
-          child: CyberdeckCalendar(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedDate: value,
-            style: calendarStyle,
-            onChanged: (d) {
-              info.close();
-              onChanged?.call(d);
-            },
+        child: _CalendarRoom(
+          height: info.maxSize.height,
+          child: SizedBox(
+            width: 312,
+            child: CyberdeckCalendar(
+              firstDate: firstDate,
+              lastDate: lastDate,
+              selectedDate: value,
+              style: calendarStyle,
+              onChanged: (d) {
+                info.close();
+                onChanged?.call(d);
+              },
+            ),
           ),
         ),
       ),
@@ -631,8 +690,9 @@ class CyberdeckDateRangePicker extends StatelessWidget {
               '${words.formatMediumDate(value!.end!)}';
     final picker = RawPopover(
       semanticLabel: named,
-      // A month never shrinks to the room under the field: it takes the
-      // side that holds it whole, above the field near the screen's foot.
+      // The month takes the side that holds it whole, above the field near
+      // the screen's foot; where neither does (a phone on its side), the
+      // roomier one, and scrolls there.
       placement: const RawPopoverPlacement(
         matchAnchorWidth: false,
         maxWidth: 340,
@@ -787,18 +847,21 @@ class CyberdeckDateRangePicker extends StatelessWidget {
       ),
       overlayBuilder: (context, info) => CyberdeckTheme(
         data: theme,
-        child: SizedBox(
-          width: 312,
-          child: CyberdeckCalendar(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            mode: RawCalendarMode.range,
-            selectedRange: value,
-            style: calendarStyle,
-            onRangeChanged: (r) {
-              onChanged?.call(r);
-              if (r != null && r.isComplete) info.close();
-            },
+        child: _CalendarRoom(
+          height: info.maxSize.height,
+          child: SizedBox(
+            width: 312,
+            child: CyberdeckCalendar(
+              firstDate: firstDate,
+              lastDate: lastDate,
+              mode: RawCalendarMode.range,
+              selectedRange: value,
+              style: calendarStyle,
+              onRangeChanged: (r) {
+                onChanged?.call(r);
+                if (r != null && r.isComplete) info.close();
+              },
+            ),
           ),
         ),
       ),

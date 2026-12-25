@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -347,7 +348,7 @@ class _SketchCalendarState extends State<SketchCalendar> {
             layered,
             Size.square(math.min(dayHeight - 4, 40)),
           );
-          return SizedBox(
+          final cell = SizedBox(
             height: dayHeight,
             child: Stack(
               fit: StackFit.expand,
@@ -415,6 +416,12 @@ class _SketchCalendarState extends State<SketchCalendar> {
               ],
             ),
           );
+          final opens = _controller.selectedDate == null && range == null
+              ? day.isToday
+              : widget._range
+              ? day.isRangeStart
+              : chosen;
+          return opens && day.inMonth ? _OpeningDay(child: cell) : cell;
         },
       ),
     );
@@ -427,7 +434,9 @@ const _calendarPlacement = RawPopoverPlacement(
   margin: SketchSpacing.small,
   matchAnchorWidth: false,
   maxWidth: 760,
-  preferredExtent: 380,
+  // The side that holds the month whole, else the roomier one, where it
+  // scrolls.
+  fit: RawPopoverFit.whole,
 );
 
 // A calendar with a Clear key under it, at its end, while the field holds a
@@ -450,17 +459,110 @@ Widget _clearable(BuildContext context, Widget calendar, VoidCallback? clear) {
   );
 }
 
+// The sheet of paper [calendar] stands on, no taller than the room beside its
+// field: where the month is taller it scrolls, inside the pencil line, which
+// wobbles and so keeps a gap of its own.
 Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   builder: (context) => SketchPanelReveal(
     animation: info.animation,
     below: info.side != RawPopoverSide.above,
     child: SketchPanel(
       style: RawStyleOf([SketchTheme.of(context).popoverStyle], const {}),
-      padding: const EdgeInsets.all(SketchSpacing.medium),
-      child: calendar,
+      padding: const EdgeInsets.symmetric(
+        horizontal: SketchSpacing.medium,
+        vertical: SketchSpacing.tight,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: math.max(0, info.maxSize.height - 2 * SketchSpacing.tight),
+        ),
+        child: _DayScroll(
+          padding: const EdgeInsets.symmetric(
+            vertical: SketchSpacing.medium - SketchSpacing.tight,
+          ),
+          child: calendar,
+        ),
+      ),
     ),
   ),
 );
+
+// The scroll round a calendar beside its field: it opens with the
+// [_OpeningDay]'s week in view.
+class _DayScroll extends StatefulWidget {
+  const _DayScroll({required this.padding, required this.child});
+
+  final EdgeInsets padding;
+  final Widget child;
+
+  @override
+  State<_DayScroll> createState() => _DayScrollState();
+}
+
+class _DayScrollState extends State<_DayScroll> {
+  final ScrollController _controller = ScrollController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _open());
+  }
+
+  void _open() {
+    if (!mounted) return;
+    RenderBox? day;
+    void find(Element element) {
+      if (day != null) return;
+      if (element.widget is _OpeningDay) {
+        day = element.renderObject as RenderBox?;
+      } else {
+        element.visitChildElements(find);
+      }
+    }
+
+    context.visitChildElements(find);
+    final week = day;
+    if (week == null || !_controller.hasClients) return;
+    final position = _controller.position;
+    final viewport = RenderAbstractViewport.of(week);
+    final least = viewport.getOffsetToReveal(week, 1).offset;
+    if (least <= position.pixels) return;
+    // Half of the week after it shows too, that there is more.
+    _controller.jumpTo(
+      math.min(
+        math.min(
+          least + week.size.height / 2,
+          viewport.getOffsetToReveal(week, 0).offset,
+        ),
+        position.maxScrollExtent,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    controller: _controller,
+    primary: false,
+    padding: widget.padding,
+    child: widget.child,
+  );
+}
+
+// The day a calendar opens at: the chosen one, a range's start, else today.
+class _OpeningDay extends StatelessWidget {
+  const _OpeningDay({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
 
 /// A date field: a pencil box showing the chosen day as the app's locale
 /// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
