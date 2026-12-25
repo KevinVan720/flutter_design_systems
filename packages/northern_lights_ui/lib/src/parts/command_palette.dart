@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -202,8 +205,7 @@ Future<void> showAuroraCommandPalette(
             data: theme,
             child: RawAboveKeyboard(
               child: SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -0.6),
+                child: _PalettePlace(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Builder(
@@ -223,4 +225,37 @@ Future<void> showAuroraCommandPalette(
         ),
       );
   chosen?.onPressed?.call();
+}
+
+/// Where an open command list stands: in the middle across, a fifth of the
+/// room left over it, and there it stays as typing makes it shorter.
+class _PalettePlace extends SingleChildRenderObjectWidget {
+  const _PalettePlace({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPalettePlace();
+}
+
+class _RenderPalettePlace extends RenderShiftedBox {
+  _RenderPalettePlace() : super(null);
+
+  // As tall as the list has been, which it is before anything is typed.
+  double _tallest = 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final list = child;
+    if (list == null) return;
+    list.layout(constraints.loosen(), parentUsesSize: true);
+    _tallest = math.max(_tallest, list.size.height);
+    (list.parentData! as BoxParentData).offset = Offset(
+      (size.width - list.size.width) / 2,
+      math.max(0, size.height - _tallest) * 0.2,
+    );
+  }
 }

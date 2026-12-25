@@ -123,6 +123,7 @@ class AuroraScaffold extends StatelessWidget {
         mouseCursor: AuroraPart.cursor(layers),
         destinationBuilder: (context, _, details) => _Place(
           destination: destinations[details.index],
+          names: destinations.map((d) => d.label),
           open: details.index == selectedIndex,
           wide: details.mode == RawNavigationMode.sidebar,
           states: details.states,
@@ -321,6 +322,7 @@ List<Widget> _places(
       mouseCursor: AuroraPart.cursor(layers, enabled: onSelected != null),
       builder: (context, states, _) => _Place(
         destination: destination,
+        names: destinations.map((d) => d.label),
         open: index == selected,
         wide: wide,
         states: states,
@@ -496,6 +498,7 @@ class AuroraNavigationRail extends StatelessWidget {
 class _Place extends StatelessWidget {
   const _Place({
     required this.destination,
+    required this.names,
     required this.open,
     required this.wide,
     required this.states,
@@ -503,6 +506,10 @@ class _Place extends StatelessWidget {
   });
 
   final AuroraDestination destination;
+
+  /// Every place's name, which under the icons are all in one size.
+  final Iterable<String> names;
+
   final bool open, wide;
   final Set<WidgetState> states;
   final List<AuroraStyle?> layers;
@@ -528,7 +535,9 @@ class _Place extends StatelessWidget {
           reach: open ? 0 : 1,
           line: part.isFocused ? 1 : 0,
         ),
-        child: wide ? _row(part, type.label, ink) : _stack(part, ink),
+        child: wide
+            ? _row(part, type.label, ink)
+            : _stack(context, part, part.text(type.caption, ink)),
       ),
     );
   }
@@ -558,12 +567,31 @@ class _Place extends StatelessWidget {
     ),
   );
 
-  Widget _stack(AuroraPart part, Color ink) => ConstrainedBox(
+  double _widest(BuildContext context, TextStyle style) {
+    var most = 0.0;
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      most = math.max(most, text.width);
+      text.dispose();
+    }
+    return most.ceilToDouble();
+  }
+
+  Widget _stack(
+    BuildContext context,
+    AuroraPart part,
+    TextStyle style,
+  ) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 52),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 6),
       child: AuroraWords(
-        style: part.text(part.theme.textTheme.caption, ink),
+        style: style,
         textAlign: TextAlign.center,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -576,10 +604,14 @@ class _Place extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
-            // One line: a long name steps down rather than breaking.
+            // One line: where a long name has no room, all of them step down
+            // together, each being as wide as the longest.
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: Text(destination.label, maxLines: 1),
+              child: SizedBox(
+                width: _widest(context, style),
+                child: Text(destination.label, maxLines: 1, softWrap: false),
+              ),
             ),
           ],
         ),

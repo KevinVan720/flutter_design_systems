@@ -1,5 +1,6 @@
 // Every part at the widths, text sizes and directions an app meets, read by the
 // checks of ui_core_test, and every part that opens on small windows.
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 import 'package:ui_core/ui_core.dart';
@@ -614,4 +615,81 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     },
   );
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('the names under a bar\'s icons are one size at text $scale', (
+      tester,
+    ) async {
+      const names = ['Hoy', 'Tareas', 'Proyectos', 'Horas', 'Ajustes'];
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await tester.pumpWidget(
+        AuroraApp(
+          home: AuroraScaffold(
+            destinations: [
+              for (final name in names)
+                AuroraDestination(
+                  icon: const AuroraIcon(AuroraIcons.home),
+                  label: name,
+                ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: _any,
+            body: const SizedBox(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final tall = [
+        for (final name in names) tester.getRect(find.text(name)).height,
+      ];
+      expect(tall.toSet(), hasLength(1), reason: '$tall');
+      // As large as the longest has room for.
+      final longest = tester.getRect(find.text('Proyectos'));
+      if (scale == 2) expect(longest.width, greaterThan(60));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('the field of an open command list stays where it opened', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      AuroraApp(
+        home: Builder(
+          builder: (context) => Center(
+            child: AuroraButton(
+              onPressed: () => showAuroraCommandPalette(
+                context,
+                commands: [
+                  for (final name in ['Today', 'Tasks', 'Projects', 'Time'])
+                    AuroraCommand(label: name, onPressed: _none),
+                ],
+              ),
+              child: const Text('Open'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final field = find.byType(EditableText);
+    final at = tester.getTopLeft(field);
+    for (final typed in ['pro', 'none of them', '']) {
+      await tester.enterText(field, typed);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(field), at, reason: 'typed "$typed"');
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox());
+  });
 }
