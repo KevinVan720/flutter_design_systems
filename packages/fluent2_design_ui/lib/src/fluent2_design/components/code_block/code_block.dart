@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../icons.dart';
 import '../../theme.dart';
 import '../button/button.dart';
+import '../pressable/pressable.dart';
 import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
@@ -17,7 +18,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// package brings along: the web has none. The theme's
 /// [Fluent2ThemeData.monoTypeface], its slot and [style] set another.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -34,6 +36,7 @@ class Fluent2CodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -48,6 +51,7 @@ class Fluent2CodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -66,6 +70,10 @@ class Fluent2CodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -102,6 +110,7 @@ class Fluent2CodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: t.code.merge(own.textStyle),
@@ -113,66 +122,79 @@ class Fluent2CodeBlock extends StatelessWidget {
       signColor: (change) => change == RawLineChange.added
           ? t.colors.statusSuccessForeground1
           : t.colors.statusDangerForeground1,
-      builder: (context, details, child) => DecoratedBox(
-        decoration: BoxDecoration(
-          color: own.backgroundColor ?? t.colors.neutralBackground3,
-          borderRadius: BorderRadius.circular(t.radiusMedium),
-        ),
-        // The stroke runs over the changed lines' colour.
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            border: Border.all(color: own.sideColor ?? t.colors.neutralStroke2),
-            borderRadius: BorderRadius.circular(t.radiusMedium),
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(t.radiusMedium),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (label != null || copyable)
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: t.spacing.m,
-                      end: t.spacing.xs,
-                      top: t.spacing.xs,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            label ?? '',
-                            style: t.caption1.c(t.colors.neutralForeground2),
-                          ),
+      builder: (context, details, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              color: own.backgroundColor ?? t.colors.neutralBackground3,
+              borderRadius: BorderRadius.circular(t.radiusMedium),
+            ),
+            // The stroke runs over the changed lines' colour.
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(
+                  color: own.sideColor ?? t.colors.neutralStroke2,
+                ),
+                borderRadius: BorderRadius.circular(t.radiusMedium),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(t.radiusMedium),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (label != null || copyable)
+                      Padding(
+                        padding: EdgeInsetsDirectional.only(
+                          start: t.spacing.m,
+                          end: t.spacing.xs,
+                          top: t.spacing.xs,
                         ),
-                        if (copyable)
-                          Fluent2Button(
-                            appearance: Fluent2ButtonAppearance.subtle,
-                            size: Fluent2ButtonSize.small,
-                            icon: Fluent2Swap<bool>(
-                              value: details.copied,
-                              builder: (context, copied) => Icon(
-                                copied
-                                    ? Fluent2Icons.checkmark
-                                    : Fluent2Icons.copy,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                label ?? '',
+                                style: t.caption1.c(
+                                  t.colors.neutralForeground2,
+                                ),
                               ),
                             ),
-                            onPressed: details.copy,
-                            child: Fluent2Swap<bool>(
-                              value: details.copied,
-                              builder: (context, copied) =>
-                                  Text(copied ? copiedWord : copyWord),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                child,
-              ],
+                            if (copyable)
+                              Fluent2Button(
+                                appearance: Fluent2ButtonAppearance.subtle,
+                                size: Fluent2ButtonSize.small,
+                                icon: Fluent2Swap<bool>(
+                                  value: details.copied,
+                                  builder: (context, copied) => Icon(
+                                    copied
+                                        ? Fluent2Icons.checkmark
+                                        : Fluent2Icons.copy,
+                                  ),
+                                ),
+                                onPressed: details.copy,
+                                child: Fluent2Swap<bool>(
+                                  value: details.copied,
+                                  builder: (context, copied) =>
+                                      Text(copied ? copiedWord : copyWord),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    child,
+                  ],
+                ),
+              ),
             ),
           ),
-        ),
+          if (details.isFocused)
+            const Positioned.fill(
+              child: IgnorePointer(child: Fluent2FocusRing()),
+            ),
+        ],
       ),
     );
   }
@@ -185,6 +207,13 @@ class Fluent2CodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
       ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))

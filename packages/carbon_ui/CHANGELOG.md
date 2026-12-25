@@ -11,6 +11,13 @@
   Motion, says its own words in the app's language and has a slot in the theme.
 - `CarbonTimelineEntry.mark` puts a mark of your own on the line, such as a `CarbonWorkMark`.
 
+### Fixed
+
+- A button may be wider the larger the reader's text is, 320 at 100 % and 640 at 200 %, as Carbon's own, whose widths are
+  in rem, and its words go on to the next line where the row has no more room. They were cut at 320 even with room
+  beside them. `CarbonSplitButton`, `CarbonTag`, `CarbonChip`, the menus, the steps' names, a definition's note and
+  `CarbonFileUpload`'s rows grow the same way.
+
 ## 5.4.1
 
 - `CarbonListTile.value` stands under the title, whole, where it leaves the title no room for its longest word: a long

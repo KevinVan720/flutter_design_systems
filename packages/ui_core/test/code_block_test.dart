@@ -1,4 +1,5 @@
 // Lines of code: what a copy and a screen reader get.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -84,5 +85,166 @@ void main() {
     expect(details.copied, isTrue);
     await tester.pump(const Duration(seconds: 2));
     expect(details.copied, isFalse);
+  });
+
+  testWidgets('words that run from right to left start at the right', (
+    tester,
+  ) async {
+    const words = [
+      RawCodeLine('يقود كل ورشة مدرّس ضيف.', change: RawLineChange.removed),
+      RawCodeLine('يقودها مدرّس ضيف.', change: RawLineChange.added),
+      RawCodeLine('وفي الأمسية الأخيرة يُعرض ما صنعه الجميع.'),
+    ];
+    for (final wrap in [false, true]) {
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 600,
+            child: RawCodeBlock(
+              lines: words,
+              textStyle: const TextStyle(fontSize: 10),
+              textDirection: TextDirection.rtl,
+              lineNumbers: true,
+              wrap: wrap,
+              builder: (context, details, child) => child,
+            ),
+          ),
+        ),
+      );
+      final right = tester.getTopRight(find.byType(RawCodeBlock)).dx;
+      final sign = tester.getRect(find.text('+'));
+      final number = tester.getRect(find.text('1'));
+      expect(number.right, greaterThan(sign.right));
+      expect(number.right, lessThanOrEqualTo(right));
+      for (final line in words) {
+        final text = find.text(line.text);
+        expect(tester.getRect(text).right, sign.right - 20);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(of: text, matching: find.byType(RichText)),
+        );
+        // The full stop stands at the left end.
+        final stop = paragraph
+            .getBoxesForSelection(
+              TextSelection(
+                baseOffset: line.text.length - 1,
+                extentOffset: line.text.length,
+              ),
+            )
+            .first;
+        final start = paragraph
+            .getBoxesForSelection(
+              const TextSelection(baseOffset: 0, extentOffset: 1),
+            )
+            .first;
+        expect(stop.left, lessThan(start.left));
+      }
+    }
+  });
+
+  group('the keyboard', () {
+    late FocusNode before, after;
+    setUp(() {
+      before = FocusNode();
+      after = FocusNode();
+    });
+    tearDown(() {
+      before.dispose();
+      after.dispose();
+    });
+    Widget long(
+      String text, {
+      TextDirection? direction,
+      bool wrap = false,
+      bool still = false,
+    }) => _host(
+      still: still,
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        builder: (context, _) => Column(
+          children: [
+            Focus(focusNode: before, child: const SizedBox(height: 5)),
+            SizedBox(
+              width: 200,
+              child: RawCodeBlock(
+                lines: [RawCodeLine(text)],
+                textStyle: const TextStyle(fontSize: 10),
+                textDirection: direction,
+                wrap: wrap,
+                builder: (context, d, child) {
+                  details = d;
+                  return child;
+                },
+              ),
+            ),
+            Focus(focusNode: after, child: const SizedBox(height: 5)),
+          ],
+        ),
+      ),
+    );
+    ScrollPosition position(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(RawCodeBlock),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .position;
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    for (final still in [false, true]) {
+      testWidgets('scrolls lines wider than the block'
+          '${still ? ', Reduce Motion' : ''}', (tester) async {
+        await tester.pumpWidget(long('a' * 60, still: still));
+        before.requestFocus();
+        await tester.pump();
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(details.isFocused, isTrue);
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        expect(position(tester).pixels, 50);
+        await press(tester, LogicalKeyboardKey.end);
+        expect(position(tester).extentAfter, 0);
+        await press(tester, LogicalKeyboardKey.arrowRight);
+        expect(position(tester).extentAfter, 0);
+        await press(tester, LogicalKeyboardKey.arrowLeft);
+        expect(position(tester).extentAfter, 50);
+        await press(tester, LogicalKeyboardKey.home);
+        expect(position(tester).pixels, 0);
+        await press(tester, LogicalKeyboardKey.tab);
+        expect(details.isFocused, isFalse);
+        expect(after.hasPrimaryFocus, isTrue);
+      });
+    }
+
+    testWidgets('scrolls from right to left', (tester) async {
+      await tester.pumpWidget(long('a' * 60, direction: TextDirection.rtl));
+      before.requestFocus();
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.tab);
+      await press(tester, LogicalKeyboardKey.arrowLeft);
+      expect(position(tester).pixels, 50);
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(position(tester).pixels, 0);
+    });
+
+    testWidgets('goes past lines with nothing to scroll', (tester) async {
+      await tester.pumpWidget(long('a' * 60));
+      before.requestFocus();
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(details.isFocused, isTrue);
+      // It wraps now: the focus has nothing to do there.
+      await tester.pumpWidget(long('a' * 60, wrap: true));
+      await tester.pumpAndSettle();
+      expect(details.isFocused, isFalse);
+      await tester.pumpWidget(long('short'));
+      before.requestFocus();
+      await tester.pump();
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(details.isFocused, isFalse);
+      expect(after.hasPrimaryFocus, isTrue);
+    });
   });
 }

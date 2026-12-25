@@ -18,4 +18,4 @@ Add tickets and watch the two figures. Press several times quickly: the digits g
 - **Keyboard and focus.** A counter is a readout and takes no focus.
 - **Screen readers.** The new number is there at once and is read once, never the digits on their way.
 - **Motion.** With Reduce Motion the new number is there at once.
-- **Direction and type.** Digits keep their order in right-to-left text, and `format` writes them in the language's own.
+- **Direction and type.** A number with units stands as it does in a sentence of the reader's language, and `format` writes it with that language's digits.

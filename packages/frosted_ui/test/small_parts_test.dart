@@ -47,9 +47,42 @@ void main() {
         onSeek: onSeek,
       ),
       recording: FrostedSoundBars.recording,
+      timeline: (entries) => FrostedTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            FrostedTimelineEntry(title: Text(title), mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => FrostedCard(child: child),
+        'panel': (child) =>
+            FrostedSurface(material: FrostedMaterial.slab, child: child),
+        'list row': (child) => FrostedListTile(title: child),
+      },
+      textField: () => FrostedTextField(labelText: 'Name', onChanged: (_) {}),
     ),
     loadFonts: frostedLoadFonts,
   );
+
+  testWidgets('glass at rest fades nothing: it has no layer for it', (
+    tester,
+  ) async {
+    int fades() => tester.layers.whereType<OpacityLayer>().length;
+    Widget page(List<String> rows) => _app(
+      FrostedAnimatedRows<String>(
+        items: rows,
+        itemBuilder: (context, row) => FrostedCard(child: Text(row)),
+      ),
+    );
+    await tester.pumpWidget(page(const []));
+    await tester.pumpAndSettle();
+    final without = fades();
+    await tester.pumpWidget(page(const ['Card']));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(fades(), greaterThan(without));
+    await tester.pumpAndSettle();
+    expect(fades(), without);
+  });
 
   testWidgets('glass that comes and goes is never blurred under a fade', (
     tester,

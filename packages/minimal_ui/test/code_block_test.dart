@@ -131,13 +131,12 @@ void main() {
       tester,
     ) async {
       final code = [for (var i = 1; i <= 120; i++) 'line $i'].join('\n');
-      final numbers = [for (var i = 1; i <= 120; i++) '$i'].join('\n');
       await tester.pumpWidget(
         pageApp(
           scaled(MinimalCodeBlock(code, lineNumbers: true, copyable: false)),
         ),
       );
-      final column = tester.renderObject<RenderParagraph>(find.text(numbers));
+      final column = tester.renderObject<RenderParagraph>(find.text('120'));
       expect(
         column.getMaxIntrinsicWidth(double.infinity),
         lessThanOrEqualTo(column.size.width + 0.01),

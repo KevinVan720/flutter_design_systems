@@ -6,6 +6,7 @@ import '../component_themes.dart';
 import '../fonts.dart';
 import '../icons.dart';
 import '../parts/part_style.dart';
+import '../parts/state_container.dart';
 import '../spacing.dart';
 import '../theme.dart';
 import 'buttons.dart';
@@ -21,7 +22,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// package brings along: the web has none. [style] and the theme's slot set
 /// another.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -38,6 +40,7 @@ class ExpressiveCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -52,6 +55,7 @@ class ExpressiveCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -70,6 +74,10 @@ class ExpressiveCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -107,6 +115,7 @@ class ExpressiveCodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
@@ -124,60 +133,64 @@ class ExpressiveCodeBlock extends StatelessWidget {
       signColor: (change) => change == RawLineChange.added
           ? c.onPrimaryContainer
           : c.onErrorContainer,
-      builder: (context, details, child) => DecoratedBox(
-        decoration: ShapeDecoration(
-          color: own.background ?? c.surfaceContainerHigh,
-          shape: t.shapes.large.copyWith(side: own.side ?? BorderSide.none),
-        ),
-        child: ClipPath(
-          clipper: ShapeBorderClipper(
-            shape: t.shapes.large,
-            textDirection: Directionality.of(context),
+      builder: (context, details, child) => ExpressiveFocusRingBox(
+        focused: details.isFocused,
+        shape: t.shapes.large,
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
+            color: own.background ?? c.surfaceContainerHigh,
+            shape: t.shapes.large.copyWith(side: own.side ?? BorderSide.none),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (label != null || copyable)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(
-                    start: ExpressiveSpacing.s16,
-                    end: ExpressiveSpacing.s8,
-                    top: ExpressiveSpacing.s8,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          label ?? '',
-                          style: t.type.titleSmall.copyWith(
-                            color: c.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                      if (copyable)
-                        ExpressiveTextButton(
-                          size: ExpressiveButtonSize.extraSmall,
-                          icon: ExpressiveSwap<bool>(
-                            value: details.copied,
-                            builder: (context, copied) => ExpressiveIcon(
-                              copied
-                                  ? ExpressiveSymbols.check
-                                  : ExpressiveSymbols.contentCopy,
+          child: ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: t.shapes.large,
+              textDirection: Directionality.of(context),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (label != null || copyable)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ExpressiveSpacing.s16,
+                      end: ExpressiveSpacing.s8,
+                      top: ExpressiveSpacing.s8,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            label ?? '',
+                            style: t.type.titleSmall.copyWith(
+                              color: c.onSurfaceVariant,
                             ),
                           ),
-                          onPressed: details.copy,
-                          child: ExpressiveSwap<bool>(
-                            value: details.copied,
-                            builder: (context, copied) =>
-                                Text(copied ? copiedWord : copyWord),
-                          ),
                         ),
-                    ],
+                        if (copyable)
+                          ExpressiveTextButton(
+                            size: ExpressiveButtonSize.extraSmall,
+                            icon: ExpressiveSwap<bool>(
+                              value: details.copied,
+                              builder: (context, copied) => ExpressiveIcon(
+                                copied
+                                    ? ExpressiveSymbols.check
+                                    : ExpressiveSymbols.contentCopy,
+                              ),
+                            ),
+                            onPressed: details.copy,
+                            child: ExpressiveSwap<bool>(
+                              value: details.copied,
+                              builder: (context, copied) =>
+                                  Text(copied ? copiedWord : copyWord),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              child,
-            ],
+                child,
+              ],
+            ),
           ),
         ),
       ),
@@ -192,6 +205,13 @@ class ExpressiveCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
       ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))
