@@ -16,6 +16,9 @@ final presetSamples = setSamples({
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
+  if (recipeStyles[id]?.contains(style) ?? false) {
+    return recipeStyleSample(look, style, palette);
+  }
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -188,6 +191,51 @@ void main() => runApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
 ${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// The styles of Pixel, Polariscope and Streamline that are more than one of the
+// look's effects: each comes from the look's presets file, in its own colours
+// or in a palette's.
+const recipeStyles = {
+  'pixel_art': ['chunky', 'handheld'],
+  'polariscope': ['amber'],
+  'streamline': ['brushed'],
+};
+
+String recipeStyleSample(Json look, String style, String palette) {
+  final package = look['package'] as String;
+  final theme = look['theme'] as String;
+  final name = theme.replaceAll('ThemeData', '');
+  final word = '${name[0].toLowerCase()}${name.substring(1)}';
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  final own = switch (style) {
+    'chunky' => 'pixelColors',
+    'amber' => 'polariscopeColors',
+    _ => symbol.replaceFirst(RegExp(r'Style$'), 'Colors'),
+  };
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final worn = palette != 'preset' && palette != first;
+  final colors = worn
+      ? "palettes.${word}Palettes\n        .firstWhere((p) => p.id == '$palette')\n        .theme(brightness)\n        .colors,\n  "
+      : 'preset.${palette == first ? '${word}Colors' : own}(brightness)';
+  final imports = [
+    "import 'package:$package/$package.dart';",
+    if (worn) "import 'palettes.dart' as palettes;",
+    "import 'presets/$file' as preset;",
+  ].join('\n');
+  return '''$imports
+
+$theme themeFor(Brightness brightness) =>
+    preset.$symbol(${worn ? '\n      $colors  ' : colors});
+
+void main() => runApp(
+  ${name}App(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
   ),
 );''';
 }

@@ -439,6 +439,11 @@ extension _Today on _WorkspaceState {
         // Switch task is an outlined key beside it.
         final stop = LacquerButton.primary(
           key: const ValueKey('today-action-first'),
+          isDestructiveAction: switch (LacquerTheme.of(ctx)) {
+            LacquerThemeData(:final colors, :final ornament) =>
+              colors.brightness == Brightness.light &&
+                  ornament.inlay == LacquerInlay.silver,
+          },
           icon: const Icon(LucideIcons.square),
           onPressed: c.stopTimer,
           child: Text(w.stopTimer),
