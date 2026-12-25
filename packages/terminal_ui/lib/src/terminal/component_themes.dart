@@ -81,6 +81,14 @@ class TermComponentThemes with Diagnosticable {
     this.spinner,
     this.meter,
     this.skeleton,
+    this.animatedRows,
+    this.arrivingText,
+    this.codeBlock,
+    this.counter,
+    this.followEnd,
+    this.soundBars,
+    this.swap,
+    this.workMark,
     this.chart,
   });
 
@@ -261,6 +269,30 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermSkeleton], under each one's own `style:`. Reads fill (the shade).
   final TermStyle? skeleton;
 
+  /// The style of [TermAnimatedRows], under each one's own `style:`. Reads motion.
+  final TermStyle? animatedRows;
+
+  /// The style of [TermArrivingText], under each one's own `style:`. Reads motion.
+  final TermStyle? arrivingText;
+
+  /// The style of [TermCodeBlock], under each one's own `style:`. Reads fill (the panel), textStyle (the code).
+  final TermStyle? codeBlock;
+
+  /// The style of [TermCounter], under each one's own `style:`. Reads motion.
+  final TermStyle? counter;
+
+  /// The style of [TermFollowEnd], under each one's own `style:`. Reads motion.
+  final TermStyle? followEnd;
+
+  /// The style of [TermSoundBars], under each one's own `style:`. Reads fill (the cells heard), foreground (those still to come).
+  final TermStyle? soundBars;
+
+  /// The style of [TermSwap], under each one's own `style:`. Reads motion.
+  final TermStyle? swap;
+
+  /// The style of [TermWorkMark], under each one's own `style:`. Reads foreground (the sign), motion.
+  final TermStyle? workMark;
+
   /// The style of [TermSparkline], [TermBarChart], [TermLineChart] and [TermAreaChart], under each one's own `style:`. Reads foreground (the marks), edge (the axes).
   final TermStyle? chart;
 
@@ -324,6 +356,14 @@ class TermComponentThemes with Diagnosticable {
     TermStyle? spinner,
     TermStyle? meter,
     TermStyle? skeleton,
+    TermStyle? animatedRows,
+    TermStyle? arrivingText,
+    TermStyle? codeBlock,
+    TermStyle? counter,
+    TermStyle? followEnd,
+    TermStyle? soundBars,
+    TermStyle? swap,
+    TermStyle? workMark,
     TermStyle? chart,
   }) => TermComponentThemes(
     button: button ?? this.button,
@@ -384,6 +424,14 @@ class TermComponentThemes with Diagnosticable {
     spinner: spinner ?? this.spinner,
     meter: meter ?? this.meter,
     skeleton: skeleton ?? this.skeleton,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    codeBlock: codeBlock ?? this.codeBlock,
+    counter: counter ?? this.counter,
+    followEnd: followEnd ?? this.followEnd,
+    soundBars: soundBars ?? this.soundBars,
+    swap: swap ?? this.swap,
+    workMark: workMark ?? this.workMark,
     chart: chart ?? this.chart,
   );
 
@@ -454,6 +502,14 @@ class TermComponentThemes with Diagnosticable {
       spinner: s(a.spinner, b.spinner),
       meter: s(a.meter, b.meter),
       skeleton: s(a.skeleton, b.skeleton),
+      animatedRows: s(a.animatedRows, b.animatedRows),
+      arrivingText: s(a.arrivingText, b.arrivingText),
+      codeBlock: s(a.codeBlock, b.codeBlock),
+      counter: s(a.counter, b.counter),
+      followEnd: s(a.followEnd, b.followEnd),
+      soundBars: s(a.soundBars, b.soundBars),
+      swap: s(a.swap, b.swap),
+      workMark: s(a.workMark, b.workMark),
       chart: s(a.chart, b.chart),
     );
   }
@@ -519,6 +575,14 @@ class TermComponentThemes with Diagnosticable {
       other.spinner == spinner &&
       other.meter == meter &&
       other.skeleton == skeleton &&
+      other.animatedRows == animatedRows &&
+      other.arrivingText == arrivingText &&
+      other.codeBlock == codeBlock &&
+      other.counter == counter &&
+      other.followEnd == followEnd &&
+      other.soundBars == soundBars &&
+      other.swap == swap &&
+      other.workMark == workMark &&
       other.chart == chart;
 
   @override
@@ -581,6 +645,14 @@ class TermComponentThemes with Diagnosticable {
     spinner,
     meter,
     skeleton,
+    animatedRows,
+    arrivingText,
+    codeBlock,
+    counter,
+    followEnd,
+    soundBars,
+    swap,
+    workMark,
     chart,
   ]);
 
@@ -646,6 +718,14 @@ class TermComponentThemes with Diagnosticable {
       ('spinner', spinner),
       ('meter', meter),
       ('skeleton', skeleton),
+      ('animatedRows', animatedRows),
+      ('arrivingText', arrivingText),
+      ('codeBlock', codeBlock),
+      ('counter', counter),
+      ('followEnd', followEnd),
+      ('soundBars', soundBars),
+      ('swap', swap),
+      ('workMark', workMark),
       ('chart', chart),
     ]) {
       properties.add(

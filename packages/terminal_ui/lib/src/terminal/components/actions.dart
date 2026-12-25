@@ -6,6 +6,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -782,79 +783,84 @@ class TermLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = TermTheme.of(context);
+    final link = RawButton(
+      onPressed: onPressed,
+      role: RawButtonRole.link,
+      semanticLabel: termTextOf(label),
+      excludeSemantics: true,
+      mouseCursor: termMouseCursor([
+        style,
+        TermTheme.of(context).components.link,
+      ], enabled: onPressed != null),
+      builder: (context, states, _) => TermStateSprings(
+        pressed: states.contains(WidgetState.pressed),
+        focused: states.contains(WidgetState.focused),
+        builder: (context, press, focus) {
+          final own = RawStyleOf([style, theme.components.link], states);
+          // A link's words are the accent's already: under the pointer
+          // they take the text's own colour, the underline kept.
+          final ink = onPressed == null
+              ? theme.rule
+              : own.foregroundColor ??
+                    termHoverTextColor(
+                      theme,
+                      theme.accent,
+                      states,
+                      to: theme.foreground,
+                    );
+          final pressed = press > 0.5;
+          // The press: the words in inverse video of their ink. The
+          // cursor: a block of the accent reaching half a cell past them
+          // each side, into the spaces round a link in running text, so
+          // the two never read as one.
+          final words = pressed
+              ? theme.background
+              : termCursorTextColor(theme, ink, focus);
+          // An outline round the words: a cell of room inside it, unless
+          // the app gives its own.
+          final padding =
+              own.padding(Directionality.of(context)) ??
+              (termOutlined(own)
+                  ? EdgeInsets.symmetric(horizontal: context.termGrid.cellWidth)
+                  : null);
+          final words0 = termLabel(
+            context,
+            label,
+            style: theme.textStyle
+                .merge(own.textStyle)
+                .copyWith(
+                  color: words,
+                  decoration: TextDecoration.underline,
+                  decorationColor: words,
+                ),
+            iconSize: own.iconSize,
+          );
+          return TermCursorSpan(
+            focus: pressed ? 0 : focus,
+            child: termBackground(
+              own,
+              pressed ? own.backgroundColor ?? ink : const Color(0x00000000),
+              termSized(
+                own,
+                padding == null
+                    ? words0
+                    : Padding(padding: padding, child: words0),
+                alignment: AlignmentDirectional.center,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+    // Set in a sentence (a WidgetSpan of a paragraph), it is a run of its
+    // words: the sentence scales it with the reader's text size, and it stands
+    // no taller than the line, where a touch target would open a gap.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    if (inSentence) return MediaQuery.withNoTextScaling(child: link);
     return TermTapTarget(
       size: RawStyleOf([style, theme.components.link], const {}).tapTargetSize,
-      child: RawButton(
-        onPressed: onPressed,
-        role: RawButtonRole.link,
-        semanticLabel: termTextOf(label),
-        excludeSemantics: true,
-        mouseCursor: termMouseCursor([
-          style,
-          TermTheme.of(context).components.link,
-        ], enabled: onPressed != null),
-        builder: (context, states, _) => TermStateSprings(
-          pressed: states.contains(WidgetState.pressed),
-          focused: states.contains(WidgetState.focused),
-          builder: (context, press, focus) {
-            final own = RawStyleOf([style, theme.components.link], states);
-            // A link's words are the accent's already: under the pointer
-            // they take the text's own colour, the underline kept.
-            final ink = onPressed == null
-                ? theme.rule
-                : own.foregroundColor ??
-                      termHoverTextColor(
-                        theme,
-                        theme.accent,
-                        states,
-                        to: theme.foreground,
-                      );
-            final pressed = press > 0.5;
-            // The press: the words in inverse video of their ink. The
-            // cursor: a block of the accent reaching half a cell past them
-            // each side, into the spaces round a link in running text, so
-            // the two never read as one.
-            final words = pressed
-                ? theme.background
-                : termCursorTextColor(theme, ink, focus);
-            // An outline round the words: a cell of room inside it, unless
-            // the app gives its own.
-            final padding =
-                own.padding(Directionality.of(context)) ??
-                (termOutlined(own)
-                    ? EdgeInsets.symmetric(
-                        horizontal: context.termGrid.cellWidth,
-                      )
-                    : null);
-            final words0 = termLabel(
-              context,
-              label,
-              style: theme.textStyle
-                  .merge(own.textStyle)
-                  .copyWith(
-                    color: words,
-                    decoration: TextDecoration.underline,
-                    decorationColor: words,
-                  ),
-              iconSize: own.iconSize,
-            );
-            return TermCursorSpan(
-              focus: pressed ? 0 : focus,
-              child: termBackground(
-                own,
-                pressed ? own.backgroundColor ?? ink : const Color(0x00000000),
-                termSized(
-                  own,
-                  padding == null
-                      ? words0
-                      : Padding(padding: padding, child: words0),
-                  alignment: AlignmentDirectional.center,
-                ),
-              ),
-            );
-          },
-        ),
-      ),
+      child: link,
     );
   }
 

@@ -804,6 +804,7 @@ class ClayTimelineEntry {
     this.time,
     this.body,
     this.done = true,
+    this.mark,
   });
 
   /// What happened.
@@ -817,6 +818,10 @@ class ClayTimelineEntry {
 
   /// Whether it has happened: a coral ball; else a cup still to fill.
   final bool done;
+
+  /// A small mark in the ball's place, 20 across at the reader's normal text
+  /// size: a `ClayWorkMark`. [done] isn't shown then.
+  final Widget? mark;
 }
 
 /// Events down a soft groove: each a ball on the groove (coral once done, a
@@ -847,6 +852,10 @@ class ClayTimeline extends StatelessWidget {
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
     final fill = layered.backgroundColor ?? c.accent;
     final ball = layered.squareOf(20);
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final wide = entries.any((e) => e.mark != null)
+        ? math.max(ball, mark)
+        : ball;
     final pad = layered.padding(Directionality.of(context));
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -859,13 +868,13 @@ class ClayTimeline extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: math.max(32.0, ball + 12),
+                    width: math.max(32.0, wide + 12),
                     child: Stack(
                       alignment: Alignment.topCenter,
                       children: [
                         if (i < entries.length - 1)
                           Positioned(
-                            top: ball + 4,
+                            top: (e.mark == null ? ball : mark) + 4,
                             bottom: 0,
                             child: SizedBox(
                               width: 4,
@@ -882,35 +891,37 @@ class ClayTimeline extends StatelessWidget {
                           padding: const EdgeInsets.only(
                             top: ClaySpacing.hairline,
                           ),
-                          child: SizedBox.square(
-                            dimension: ball,
-                            child: ClaySurface(
-                              decoration: clayStyledDecoration(
-                                e.done
-                                    ? ClaySurfaceDecoration.raised(
-                                        c,
-                                        color: fill,
-                                        radius: ball / 2,
-                                      ).copyWith(elevation: 0.6)
-                                    : ClaySurfaceDecoration.well(
-                                        c,
-                                        color: c.track,
-                                        radius: ball / 2,
-                                      ),
-                                theme,
-                                layered,
-                                RawCorner.full,
+                          child:
+                              e.mark ??
+                              SizedBox.square(
+                                dimension: ball,
+                                child: ClaySurface(
+                                  decoration: clayStyledDecoration(
+                                    e.done
+                                        ? ClaySurfaceDecoration.raised(
+                                            c,
+                                            color: fill,
+                                            radius: ball / 2,
+                                          ).copyWith(elevation: 0.6)
+                                        : ClaySurfaceDecoration.well(
+                                            c,
+                                            color: c.track,
+                                            radius: ball / 2,
+                                          ),
+                                    theme,
+                                    layered,
+                                    RawCorner.full,
+                                  ),
+                                  child: e.done
+                                      ? clayGlyph(
+                                          context,
+                                          RawGlyph.check,
+                                          size: layered.iconSize ?? 12,
+                                          color: c.onColor(fill),
+                                        )
+                                      : null,
+                                ),
                               ),
-                              child: e.done
-                                  ? clayGlyph(
-                                      context,
-                                      RawGlyph.check,
-                                      size: layered.iconSize ?? 12,
-                                      color: c.onColor(fill),
-                                    )
-                                  : null,
-                            ),
-                          ),
                         ),
                       ],
                     ),

@@ -1,0 +1,138 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'button.dart';
+import 'shared/glyph_slot.dart';
+import 'shared/settle.dart';
+import 'theme.dart';
+
+/// Keeps a list at its end while rows come in there (a chat, a log, a live
+/// feed), and leaves it alone once its reader looks elsewhere; a button over
+/// its foot then goes back to the newest row, with the count of those that
+/// came since. The list gives way to each new row and settles.
+///
+/// The reader lets go with the wheel, a finger, a key, the scroll bar or by
+/// dragging over the text with a mouse. Under Reduce Motion the list stands at
+/// its new end at once.
+///
+/// ```dart
+/// ClayFollowEnd(controller: scroll, newCount: unread, child:
+/// ListView(controller: scroll, children: messages))
+/// ```
+class ClayFollowEnd extends StatelessWidget {
+  /// Follows the end of [child], scrolled by [controller].
+  const ClayFollowEnd({
+    super.key,
+    required this.controller,
+    required this.child,
+    this.newCount = 0,
+    this.onFollowingChanged,
+    this.semanticLabel = 'Go to the newest',
+    this.newLabel = _newLabel,
+    this.style,
+  });
+
+  /// The controller [child] scrolls on.
+  final ScrollController controller;
+
+  /// Any vertical scroll view on [controller], its newest row last.
+  final Widget child;
+
+  /// How many rows came since the reader let go of the end
+  /// ([onFollowingChanged]); 0 shows no count.
+  final int newCount;
+
+  /// Told when the list lets go of its end, and when it follows again.
+  final ValueChanged<bool>? onFollowingChanged;
+
+  /// What a screen reader calls the button.
+  final String semanticLabel;
+
+  /// The words on the button for a count of new rows.
+  final String Function(int count) newLabel;
+
+  /// This part's style, over [ClayThemeData.followEndStyle].
+  ///
+  /// Reads only `motion`.
+  final ClayStyle? style;
+
+  static String _newLabel(int count) => '$count new';
+
+  @override
+  Widget build(BuildContext context) {
+    final motion = ClayTheme.of(context).motion;
+    return RawFollowEnd(
+      controller: controller,
+      onFollowingChanged: onFollowingChanged,
+      motion:
+          style?.motion ??
+          ClayTheme.of(context).followEndStyle?.motion ??
+          motion.panel,
+      builder: (context, details, child) => Stack(
+        fit: StackFit.passthrough,
+        children: [
+          child,
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            bottom: ClaySpacing.medium,
+            child: Center(
+              child: RawSwap<bool>(
+                value: details.isFollowing,
+                motion:
+                    style?.motion ??
+                    ClayTheme.of(context).followEndStyle?.motion ??
+                    motion.panel,
+                sizeMotion: RawMotion.none,
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                transitionBuilder: (context, swap, child) =>
+                    ClaySettle(presence: swap.presence, child: child),
+                builder: (context, following) => following
+                    ? const SizedBox.shrink()
+                    : newCount == 0
+                    ? ClayIconButton(
+                        icon: clayGlyph(context, RawGlyph.expand),
+                        tooltip: semanticLabel,
+                        onPressed: details.toEnd,
+                      )
+                    : Semantics(
+                        hint: semanticLabel,
+                        child: ClayButton(
+                          icon: clayGlyph(context, RawGlyph.expand),
+                          onPressed: details.toEnd,
+                          child: Text(newLabel(newCount)),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(
+        ObjectFlagProperty<String Function(int count)>.has(
+          'newLabel',
+          newLabel,
+        ),
+      )
+      ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(IntProperty('newCount', newCount, defaultValue: 0))
+      ..add(
+        ObjectFlagProperty<ValueChanged<bool>?>.has(
+          'onFollowingChanged',
+          onFollowingChanged,
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
+  }
+}
