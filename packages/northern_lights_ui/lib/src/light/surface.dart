@@ -515,6 +515,14 @@ class RenderAuroraSurface extends RenderProxyBox {
       ),
   );
 
+  // An edge with a colour that says something: what is wrong.
+  void _paintEdge(Canvas canvas, RRect box, Color color) => canvas.drawRRect(
+    box.deflate(0.5),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..color = color.withValues(alpha: color.a * _alpha),
+  );
+
   // The piece without light: a rounded box, its hairline and the line of
   // focus.
   void _paintBox(Canvas canvas) {
@@ -533,12 +541,7 @@ class RenderAuroraSurface extends RenderProxyBox {
           ),
       );
       if (m.goal.face.edge case final color?) {
-        canvas.drawRRect(
-          box.deflate(0.5),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..color = color.withValues(alpha: color.a * a),
-        );
+        _paintEdge(canvas, box, color);
       } else if (m.hairline > 0.001) {
         // White over the grey by just the share that adds the hairline to it.
         final grey = (m.red + m.green + m.blue) / 3;
@@ -624,6 +627,9 @@ class RenderAuroraSurface extends RenderProxyBox {
       // The program draws the line of focus as strong as the face.
       if (_motion.alpha < 0.99) {
         _paintFocus(canvas, _box, _whole * (1 - _motion.alpha));
+      }
+      if (_motion.goal.face.edge case final color?) {
+        _paintEdge(canvas, _box, color);
       }
     } else {
       _paintBox(canvas);

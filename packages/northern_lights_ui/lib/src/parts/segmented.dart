@@ -127,7 +127,7 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
     final c = part.colors;
     return AuroraSurface(
       face: AuroraFace(
-        fill: c.well,
+        fill: c.tray,
         hairline: 0.07,
         radius: part.height / 2,
         reach: 0,
@@ -143,9 +143,12 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
           stacks: true,
           lamp: AuroraSurface(
             face: AuroraFace(
+              // Without light: a brighter face by night; by day, where the tray
+              // is the greyer one, a white face with a dark line.
               fill:
                   part.look.backgroundColor ??
-                  (part.isPlain || off ? c.chosen : c.raised),
+                  ((part.isPlain || off) && c.isNight ? c.chosen : c.raised),
+              hairline: part.isPlain && !c.isNight ? 0.5 : 0.055,
               radius: part.height / 2 - 3,
               reach: 0,
               opacity: off ? 0.5 : 1,

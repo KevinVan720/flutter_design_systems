@@ -29,6 +29,7 @@ class AuroraColors with Diagnosticable {
     required this.raisedOver,
     required this.float,
     required this.well,
+    required this.tray,
     required this.lit,
     required this.chosen,
     required this.chosenOver,
@@ -56,6 +57,7 @@ class AuroraColors with Diagnosticable {
     raisedOver: Color(0xFF2F2F2F),
     float: Color(0xFF202020),
     well: Color(0xFF141414),
+    tray: Color(0xFF141414),
     lit: Color(0xFF1D1D1D),
     chosen: Color(0xFF3E3E3E),
     chosenOver: Color(0xFF484848),
@@ -68,7 +70,7 @@ class AuroraColors with Diagnosticable {
     inkFaint: Color(0xFF858585),
     inkOff: Color(0xFF606060),
     onInk: Color(0xFF111111),
-    danger: Color(0xFFFF9A85),
+    danger: Color(0xFFFF9288),
     rule: Color(0x12FFFFFF),
     scrim: Color(0x8C000000),
   );
@@ -83,6 +85,7 @@ class AuroraColors with Diagnosticable {
     raisedOver: Color(0xFFF4F4F3),
     float: Color(0xFFFFFFFF),
     well: Color(0xFFFFFFFF),
+    tray: Color(0xFFEBEBEA),
     lit: Color(0xFFFFFFFF),
     chosen: Color(0xFFDEDEDD),
     chosenOver: Color(0xFFD4D4D3),
@@ -123,6 +126,9 @@ class AuroraColors with Diagnosticable {
 
   /// What takes something in: a field, an empty box.
   final Color well;
+
+  /// What a row of choices stands in, under the chosen one.
+  final Color tray;
 
   /// The face of what is lit from below: the main button, a checked box, a
   /// switch that is on. Dark by night, so that the colours show.
@@ -185,6 +191,7 @@ class AuroraColors with Diagnosticable {
     Color? raisedOver,
     Color? float,
     Color? well,
+    Color? tray,
     Color? lit,
     Color? chosen,
     Color? chosenOver,
@@ -209,6 +216,7 @@ class AuroraColors with Diagnosticable {
     raisedOver: raisedOver ?? this.raisedOver,
     float: float ?? this.float,
     well: well ?? this.well,
+    tray: tray ?? this.tray,
     lit: lit ?? this.lit,
     chosen: chosen ?? this.chosen,
     chosenOver: chosenOver ?? this.chosenOver,
@@ -234,6 +242,7 @@ class AuroraColors with Diagnosticable {
     raisedOver,
     float,
     well,
+    tray,
     lit,
     chosen,
     chosenOver,
@@ -264,6 +273,7 @@ class AuroraColors with Diagnosticable {
       raisedOver: l(a.raisedOver, b.raisedOver),
       float: l(a.float, b.float),
       well: l(a.well, b.well),
+      tray: l(a.tray, b.tray),
       lit: l(a.lit, b.lit),
       chosen: l(a.chosen, b.chosen),
       chosenOver: l(a.chosenOver, b.chosenOver),

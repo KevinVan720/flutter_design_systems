@@ -93,14 +93,14 @@ class AuroraLights with Diagnosticable {
 
   /// Reds: what is wrong, and an action that destroys something.
   static const AuroraLights danger = AuroraLights(
-    amber: Color(0xFFFFAB70),
+    amber: Color(0xFFFF7A6A),
     rose: Color(0xFFFF4242),
-    magenta: Color(0xFFFF5482),
-    violet: Color(0xFFC9305F),
+    magenta: Color(0xFFFF5470),
+    violet: Color(0xFFDB3452),
     blue: Color(0xFFFF344B),
-    sky: Color(0xFFFF7355),
-    teal: Color(0xFFFF8842),
-    green: Color(0xFFFF6252),
+    sky: Color(0xFFFF6A5E),
+    teal: Color(0xFFFF5A4C),
+    green: Color(0xFFFF4F4A),
   );
 
   /// One of the eight.

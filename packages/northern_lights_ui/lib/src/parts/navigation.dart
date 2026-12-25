@@ -148,20 +148,22 @@ class AuroraScaffold extends StatelessWidget {
     RawNavigationDetails details,
   ) {
     final part = AuroraPart(context, layers, const {});
-    return Padding(
+    final c = part.colors;
+    final bar = Padding(
       padding: EdgeInsets.fromLTRB(
         14,
-        0,
+        _fade,
         14,
         math.max(14, MediaQuery.paddingOf(context).bottom),
       ),
       child: AuroraSurface(
         face: AuroraFace(
-          fill: part.colors.float,
+          fill: c.float,
           hairline: 0.09,
           radius: 22,
           reach: 0,
-          lift: 16,
+          // Away, it leaves no shadow at the foot of the page.
+          lift: showNavigation ? 16 : 0,
         ),
         effects: part.effects,
         child: Padding(
@@ -174,6 +176,8 @@ class AuroraScaffold extends StatelessWidget {
                 context,
                 layers,
                 radius: 17,
+                // By day the bar is white, and a white piece would not show.
+                fill: c.isNight ? null : c.tray,
                 flare: const AuroraFlare(
                   strength: 0.62,
                   width: 0.5,
@@ -186,7 +190,30 @@ class AuroraScaffold extends StatelessWidget {
         ),
       ),
     );
+    // The page goes out under the bar instead of being cut by it.
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [c.ground.withValues(alpha: 0), c.ground],
+                  stops: const [0, 0.55],
+                ),
+              ),
+            ),
+          ),
+        ),
+        bar,
+      ],
+    );
   }
+
+  // How far over a phone's bar the page begins to go out.
+  static const double _fade = 20;
 
   Widget _column(
     BuildContext context,

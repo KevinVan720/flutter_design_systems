@@ -169,7 +169,12 @@ class AuroraMotion {
     red = go(red, face.fill.r, 60);
     green = go(green, face.fill.g, 60);
     blue = go(blue, face.fill.b, 60);
-    alpha = go(alpha, face.fill.a, 60);
+    // Where the chosen one's piece comes, a place's own box makes way at once.
+    alpha = go(
+      alpha,
+      face.fill.a,
+      face.fill.a == 0 && face.reach == 0 ? 12 : 60,
+    );
     hairline = turn(hairline, face.hairline, 60, g.still ? 60 : 160);
     line = turn(line, face.line, 36, g.still ? 50 : 140);
     opacity = turn(opacity, face.opacity, 45, g.still ? 60 : 200);

@@ -417,10 +417,8 @@ AuroraFace auroraWellFace(AuroraPart part) {
     line: 0,
     hairline: focused ? (c.isNight ? 0.34 : 0.62) : null,
     lights: part.isError ? AuroraLights.danger : null,
-    flare: part.isError
-        ? const AuroraFlare(strength: 0.9, width: 0.8, height: 22)
-        : focused
-        ? const AuroraFlare(width: 1, maxWidth: 240)
-        : null,
+    flare: focused ? const AuroraFlare(width: 1, maxWidth: 240) : null,
+    // What is wrong has a red line round it: light would read as in use.
+    edge: part.isError ? c.danger : null,
   );
 }

@@ -34,10 +34,10 @@ AuroraFace auroraMarkFace(
     fill: on ? c.lit : c.well,
     hairline: on ? 0.16 : 0.26,
     radius: radius,
-    flare: on || part.isError
-        ? const AuroraFlare(width: 0.95, height: 16)
-        : null,
+    flare: on ? const AuroraFlare(width: 0.95, height: 16) : null,
     lights: lights,
+    // What is wrong has a red line round it: light would read as on.
+    edge: part.isError ? c.danger : null,
   );
 }
 

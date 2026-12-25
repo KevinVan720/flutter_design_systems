@@ -317,6 +317,23 @@ void main() {
     }
   });
 
+  testWidgets('what is wrong is red, with light and without', (tester) async {
+    for (final effects in [AuroraEffects.full, AuroraEffects.plain]) {
+      await _show(
+        tester,
+        const Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AuroraCheckbox(value: false, isError: true, onChanged: _any),
+            AuroraTextField(errorText: 'x'),
+          ],
+        ),
+        effects: effects,
+      );
+      expect((await _colour(tester)).most, greaterThan(80));
+    }
+  });
+
   testWidgets('a field lights the place of its caret', (tester) async {
     final text = TextEditingController(text: 'A');
     addTearDown(text.dispose);

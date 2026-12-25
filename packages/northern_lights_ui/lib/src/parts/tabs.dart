@@ -137,6 +137,7 @@ Widget auroraLamp(
   BuildContext context,
   List<AuroraStyle?> layers, {
   double radius = 11,
+  Color? fill,
   AuroraFlare flare = const AuroraFlare(
     strength: 0.62,
     width: 0.34,
@@ -148,7 +149,7 @@ Widget auroraLamp(
   return AuroraSurface(
     face: part.face(
       AuroraFace(
-        fill: part.isPlain ? c.chosen : c.raised,
+        fill: part.isPlain ? c.chosen : fill ?? c.raised,
         radius: radius,
         reach: 0,
         flare: part.isPlain ? null : flare,
