@@ -1791,6 +1791,14 @@ class CyberdeckThemeData with Diagnosticable {
     this.spinnerStyle,
     this.skeletonStyle,
     this.chartStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme = textTheme ?? CyberdeckTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = cutStyle == null
@@ -1891,6 +1899,14 @@ class CyberdeckThemeData with Diagnosticable {
     required this.spinnerStyle,
     required this.skeletonStyle,
     required this.chartStyle,
+    required this.animatedRowsStyle,
+    required this.arrivingTextStyle,
+    required this.codeBlockStyle,
+    required this.counterStyle,
+    required this.followEndStyle,
+    required this.soundBarsStyle,
+    required this.swapStyle,
+    required this.workMarkStyle,
   });
 
   /// The default palette, acid, in dark mode: Cyberdeck's first theme.
@@ -2351,6 +2367,30 @@ class CyberdeckThemeData with Diagnosticable {
   /// The charts: line, bar, area, donut and sparkline.
   final CyberdeckStyle? chartStyle;
 
+  /// `CyberdeckAnimatedRows`.
+  final CyberdeckStyle? animatedRowsStyle;
+
+  /// `CyberdeckArrivingText`.
+  final CyberdeckStyle? arrivingTextStyle;
+
+  /// `CyberdeckCodeBlock`.
+  final CyberdeckStyle? codeBlockStyle;
+
+  /// `CyberdeckCounter`.
+  final CyberdeckStyle? counterStyle;
+
+  /// `CyberdeckFollowEnd`.
+  final CyberdeckStyle? followEndStyle;
+
+  /// `CyberdeckSoundBars`.
+  final CyberdeckStyle? soundBarsStyle;
+
+  /// `CyberdeckSwap`.
+  final CyberdeckStyle? swapStyle;
+
+  /// `CyberdeckWorkMark`.
+  final CyberdeckStyle? workMarkStyle;
+
   /// How every corner is cut: [shapeScheme]'s corner style.
   RawCornerStyle get cutStyle => shapeScheme.corners.style;
 
@@ -2440,6 +2480,14 @@ class CyberdeckThemeData with Diagnosticable {
     spinnerStyle,
     skeletonStyle,
     chartStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// This with the given settings changed. New [colors] without a
@@ -2538,6 +2586,14 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckStyle? spinnerStyle,
     CyberdeckStyle? skeletonStyle,
     CyberdeckStyle? chartStyle,
+    CyberdeckStyle? animatedRowsStyle,
+    CyberdeckStyle? arrivingTextStyle,
+    CyberdeckStyle? codeBlockStyle,
+    CyberdeckStyle? counterStyle,
+    CyberdeckStyle? followEndStyle,
+    CyberdeckStyle? soundBarsStyle,
+    CyberdeckStyle? swapStyle,
+    CyberdeckStyle? workMarkStyle,
   }) => CyberdeckThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? (colors == null ? this.textTheme : null),
@@ -2631,6 +2687,14 @@ class CyberdeckThemeData with Diagnosticable {
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
     chartStyle: chartStyle ?? this.chartStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`: text colours, type, density,
@@ -2736,6 +2800,14 @@ class CyberdeckThemeData with Diagnosticable {
       spinnerStyle: at(74),
       skeletonStyle: at(75),
       chartStyle: at(76),
+      animatedRowsStyle: at(77),
+      arrivingTextStyle: at(78),
+      codeBlockStyle: at(79),
+      counterStyle: at(80),
+      followEndStyle: at(81),
+      soundBarsStyle: at(82),
+      swapStyle: at(83),
+      workMarkStyle: at(84),
     );
   }
 
