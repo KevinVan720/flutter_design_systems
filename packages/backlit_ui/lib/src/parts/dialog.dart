@@ -57,7 +57,7 @@ class BacklitDialog extends StatelessWidget {
           fill: c.panel,
           radius: 30,
           touch: 0,
-          lamp: part.isPlain ? null : const BacklitLamp(power: 0.26, gap: 28),
+          lamp: part.isPlain ? null : backlitPanelLamp(part, gap: 28),
           edge: part.isPlain ? backlitPlainEdge(part) : null,
         ),
         child: RawScrollingBody(

@@ -66,7 +66,7 @@ class _Toast extends StatelessWidget {
           fill: c.panel,
           radius: 26,
           touch: 0,
-          lamp: part.isPlain ? null : const BacklitLamp(power: 0.3, gap: 15),
+          lamp: part.isPlain ? null : const BacklitLamp(power: 0.22, gap: 15),
           edge: part.isPlain ? backlitPlainEdge(part) : null,
         ),
         child: Padding(

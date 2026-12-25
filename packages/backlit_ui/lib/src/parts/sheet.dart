@@ -12,7 +12,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'float.dart';
-import 'select.dart' show backlitPlainEdge;
+import 'select.dart' show backlitPanelLamp, backlitPlainEdge;
 
 // The grip at a bottom sheet's top: its lamp is on while a finger or a pointer
 // holds it.
@@ -98,7 +98,7 @@ BacklitFace _face(BacklitPart part) => BacklitFace(
   fill: part.colors.panel,
   radius: 30,
   touch: 0,
-  lamp: part.isPlain ? null : const BacklitLamp(power: 0.24, gap: 24),
+  lamp: part.isPlain ? null : backlitPanelLamp(part, gap: 24),
   edge: part.isPlain ? backlitPlainEdge(part) : null,
 );
 

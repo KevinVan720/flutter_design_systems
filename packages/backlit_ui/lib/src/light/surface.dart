@@ -835,9 +835,9 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   // How softly light ends at an edge.
   static const double _soft = 20;
 
-  // How much of the wall a floating piece brings: a panel most of it, a button
+  // How much of the wall a floating piece brings: a panel half of it, a button
   // little, so that the words beside it stay clear.
-  static const double _brought = 0.8;
+  static const double _brought = 0.55;
   static const double _broughtByAButton = 0.3;
 
   @override

@@ -26,6 +26,12 @@ const BacklitLamp backlitMenuLamp = BacklitLamp(power: 0.24, gap: 22);
 /// The lamp behind a panel that comes beside another one, or by itself.
 const BacklitLamp backlitQuietLamp = BacklitLamp(power: 0.16, gap: 16);
 
+/// The lamp of a large panel over a dimmed page (a dialog, a sheet), [gap]
+/// from it: on the dark wall weaker, so that the button on it stays the
+/// brightest. Not exported.
+BacklitLamp backlitPanelLamp(BacklitPart part, {required double gap}) =>
+    BacklitLamp(power: part.colors.isDark ? 0.15 : 0.24, gap: gap);
+
 /// The line round a piece that floats over the page without light.
 Color backlitPlainEdge(BacklitPart part) =>
     part.colors.ink.withValues(alpha: 0.4);
@@ -145,7 +151,7 @@ class BacklitSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: backlitOpeningMotion,
-        placement: const RawPopoverPlacement(gap: 8),
+        placement: const RawPopoverPlacement(gap: 12),
         surfaceBuilder: (context, info, menu) => BacklitMenuPanel(
           animation: info.animation,
           style: menuStyle,
@@ -407,7 +413,8 @@ class BacklitMenu extends StatelessWidget {
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: const RawPopoverPlacement(
-        gap: 8,
+        // Room for its light under the button.
+        gap: 12,
         matchAnchorWidth: false,
         maxWidth: 320,
       ),

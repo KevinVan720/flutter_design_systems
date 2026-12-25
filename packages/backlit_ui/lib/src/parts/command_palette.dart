@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -110,7 +113,7 @@ class BacklitCommandPalette extends StatelessWidget {
           fill: c.panel,
           radius: 30,
           touch: 0,
-          lamp: part.isPlain ? null : const BacklitLamp(power: 0.26, gap: 28),
+          lamp: part.isPlain ? null : backlitPanelLamp(part, gap: 28),
           edge: part.isPlain ? backlitPlainEdge(part) : null,
         ),
         child: Padding(
@@ -122,15 +125,19 @@ class BacklitCommandPalette extends StatelessWidget {
             onSelected: chosen == null
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
-            fieldBuilder: (context, field) => BacklitTextField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              style: part.effects.asStyle(),
-              hintText:
-                  hintText ??
-                  RawWidgetsLocalizations.of(context).searchFieldLabel,
-              leading: const BacklitIcon(BacklitIcons.search),
-              onSubmitted: (_) => field.submit(),
+            // Room for the light of the field over the first row.
+            fieldBuilder: (context, field) => Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: BacklitTextField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                style: part.effects.asStyle(),
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                leading: const BacklitIcon(BacklitIcons.search),
+                onSubmitted: (_) => field.submit(),
+              ),
             ),
             groupBuilder: (context, group) => Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(13, 14, 13, 6),
@@ -203,8 +210,7 @@ Future<void> showBacklitCommandPalette(
             data: theme,
             child: RawAboveKeyboard(
               child: SafeArea(
-                child: Align(
-                  alignment: const Alignment(0, -0.6),
+                child: _PalettePlace(
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Builder(
@@ -224,4 +230,37 @@ Future<void> showBacklitCommandPalette(
         ),
       );
   chosen?.onPressed?.call();
+}
+
+/// Where an open command list stands: in the middle across, a fifth of the
+/// room left over it, and there it stays as typing makes it shorter.
+class _PalettePlace extends SingleChildRenderObjectWidget {
+  const _PalettePlace({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderPalettePlace();
+}
+
+class _RenderPalettePlace extends RenderShiftedBox {
+  _RenderPalettePlace() : super(null);
+
+  // As tall as the list has been, which it is before anything is typed.
+  double _tallest = 0;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.biggest;
+
+  @override
+  void performLayout() {
+    size = constraints.biggest;
+    final list = child;
+    if (list == null) return;
+    list.layout(constraints.loosen(), parentUsesSize: true);
+    _tallest = math.max(_tallest, list.size.height);
+    (list.parentData! as BoxParentData).offset = Offset(
+      (size.width - list.size.width) / 2,
+      math.max(0, size.height - _tallest) * 0.2,
+    );
+  }
 }

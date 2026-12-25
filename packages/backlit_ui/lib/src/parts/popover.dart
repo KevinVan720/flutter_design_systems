@@ -61,7 +61,7 @@ class BacklitFloating extends StatelessWidget {
 }
 
 const RawPopoverPlacement _placement = RawPopoverPlacement(
-  gap: 8,
+  gap: 12,
   margin: 12,
   matchAnchorWidth: false,
   maxWidth: 360,

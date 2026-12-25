@@ -1,5 +1,4 @@
 import 'package:backlit_ui/backlit_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawRangeValues;
 
 class ChoosePriceRange extends StatefulWidget {
   const ChoosePriceRange({super.key});
@@ -9,7 +8,7 @@ class ChoosePriceRange extends StatefulWidget {
 }
 
 class _ChoosePriceRangeState extends State<ChoosePriceRange> {
-  var prices = const RawRangeValues(20, 60);
+  var prices = const BacklitRangeValues(20, 60);
 
   @override
   Widget build(BuildContext context) => ConstrainedBox(

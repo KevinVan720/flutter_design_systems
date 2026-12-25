@@ -408,7 +408,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen.last, const BacklitHeatmapCell(0, 2));
     expect(find.text('6'), findsOneWidget);
-    expect(lit, findsOneWidget);
+    // The cell, and what is read there.
+    expect(lit, findsNWidgets(2));
     await tester.tapAt(box.bottomCenter + const Offset(0, 60));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);

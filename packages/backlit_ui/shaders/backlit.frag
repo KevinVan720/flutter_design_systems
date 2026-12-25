@@ -146,7 +146,7 @@ void main() {
     float win = 1.0 - smoothstep(reach * 0.3, reach, x);
     float I = power(p, x) * fall(x, uGlow.y, pale) * win * two * strength * uLevel.w;
     float cov = edges(v) * uShape.z * smoothstep(-1.5, -0.5, sd);
-    float brought = uClipR.z * exp(-x * x / (reach * reach * 0.09)) * win;
+    float brought = uClipR.z * exp(-x * x / (reach * reach * 0.05)) * win;
     if ((I + brought) * cov < 0.0004) {
       fragColor = vec4(0.0);
       return;

@@ -173,22 +173,23 @@ void main() {
         builder: (context, text) => BacklitArrivingText(text, done: false),
       ),
     );
+    // The light wall has a little colour of its own.
     for (final theme in [BacklitThemeData.dark(), BacklitThemeData.light()]) {
       await build(theme);
-      expect((await colour(tester)).most, lessThan(8));
+      expect((await colour(tester)).most, lessThan(12));
       key.currentState!.turn('Six prints are ready for the hallway ');
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 220));
       expect((await colour(tester)).most, greaterThan(40));
       await tester.pumpAndSettle();
-      expect((await colour(tester)).most, lessThan(8));
+      expect((await colour(tester)).most, lessThan(12));
       await tester.pumpWidget(const SizedBox());
     }
     await build(BacklitThemeData.dark(effects: BacklitEffects.plain));
     key.currentState!.turn('Six prints are ready for the hallway ');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 220));
-    expect((await colour(tester)).most, lessThan(8));
+    expect((await colour(tester)).most, lessThan(12));
     await tester.pumpAndSettle();
   });
 

@@ -10,7 +10,7 @@ inside. A press pushes the panel to the wall, so its light gets narrow and brigh
 flutter pub add backlit_ui
 ```
 
-The typeface, Hanken Grotesk, comes with the package.
+The typefaces come with the package: Hanken Grotesk, and Overpass Mono for code.
 
 ## A first app
 
@@ -78,6 +78,25 @@ contrast get those forms whatever the app sets.
 
 A page made by `BacklitApp` or `BacklitPageRoute` has its wall already, and so has every card, menu and dialog. For a
 panel of your own that lit pieces stand on, use a `BacklitSurface` with `isWall`, or a `BacklitWall`.
+
+## Tap targets
+
+A finger's tap reaches 44 by 44, and buttons and fields are drawn 46 tall for it; for a pointer they are 42. What is
+drawn smaller, such as a checkbox or a page's dot, takes a tap over that much round it. For a platform's own guideline
+put ui_core's `RawTapTargetScope` round the app, and the parts keep to it.
+
+## What's inside
+
+| Group | Parts |
+|---|---|
+| Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
+| Actions | button, icon button, floating action button, button group, toggle group, split button, link |
+| Forms | text field, search, password, number, one-time code and tag fields, select, combobox, checkbox, checkbox group, radio group, switch, slider, range slider, rating, segmented button, chip, file upload, colour picker, and pickers for a date, a range of dates and a time |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
+| Overlays | dialog, sheets, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
+| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
+| Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
 ## Platforms and requirements
 

@@ -132,7 +132,7 @@ class _BacklitSplitButtonState extends State<BacklitSplitButton> {
       minimumSize: Size.zero,
       placement: const RawPopoverPlacement(
         align: RawPopoverAlign.end,
-        gap: 8,
+        gap: 12,
         matchAnchorWidth: false,
         maxWidth: 320,
       ),

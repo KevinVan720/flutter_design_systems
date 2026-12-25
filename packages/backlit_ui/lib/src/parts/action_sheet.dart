@@ -79,7 +79,8 @@ class BacklitActionSheet extends StatelessWidget {
     final part = BacklitPart(context, layers, const {});
     final c = part.colors;
     final type = part.theme.textTheme;
-    Widget piece(List<Widget> rows) => BacklitFloat(
+    // Cancel has no lamp: its light would fall on the choices over it.
+    Widget piece(List<Widget> rows, {bool lit = true}) => BacklitFloat(
       part: part,
       animation: null,
       dimmed: c.scrim,
@@ -87,7 +88,7 @@ class BacklitActionSheet extends StatelessWidget {
         fill: c.panel,
         radius: 26,
         touch: 0,
-        lamp: part.isPlain ? null : backlitMenuLamp,
+        lamp: part.isPlain || !lit ? null : backlitPanelLamp(part, gap: 22),
         edge: part.isPlain ? backlitPlainEdge(part) : null,
       ),
       child: Padding(
@@ -165,7 +166,7 @@ class BacklitActionSheet extends StatelessWidget {
                 onPressed: onCancel,
                 layers: layers,
               ),
-            ]),
+            ], lit: false),
           ],
         ),
       ),

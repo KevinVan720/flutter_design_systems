@@ -48,7 +48,7 @@ class _BacklitChooserState extends State<BacklitChooser> {
   // A calendar keeps its own width and height; where it has no room under its
   // field it opens over it.
   static const _placement = RawPopoverPlacement(
-    gap: 8,
+    gap: 12,
     align: RawPopoverAlign.start,
     fit: RawPopoverFit.whole,
     matchAnchorWidth: false,
