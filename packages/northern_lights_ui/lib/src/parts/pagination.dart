@@ -68,7 +68,7 @@ class AuroraPagination extends StatelessWidget {
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
-    final height = part.isTouch ? 40.0 : 34.0;
+    final height = part.isTouch ? 44.0 : 34.0;
     final wide = math.max(height, widest.width + 18);
     final tall = math.max(height, widest.height + 8);
     widest.dispose();
@@ -274,7 +274,7 @@ class AuroraPageDots extends StatelessWidget {
       constraints: BoxConstraints(
         // The room between two dots is part of them, so that a finger finds
         // them.
-        minWidth: math.max(18, math.min(reach.width, 32)),
+        minWidth: math.max(18, reach.width),
         minHeight: reach.height,
       ),
       child: Center(

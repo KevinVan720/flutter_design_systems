@@ -7,36 +7,16 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'calendar.dart';
+import 'chooser.dart';
 import 'date_field.dart';
 import 'field.dart';
-import 'popover.dart';
 import 'select.dart';
-
-// A calendar keeps its own width and height; where it has no room under its
-// field it opens over it.
-const RawPopoverPlacement _placement = RawPopoverPlacement(
-  gap: 8,
-  align: RawPopoverAlign.start,
-  fit: RawPopoverFit.whole,
-  matchAnchorWidth: false,
-);
-
-Widget _open(RawPopoverInfo info, {required Widget child}) => ConstrainedBox(
-  constraints: BoxConstraints.loose(info.maxSize),
-  child: AuroraFloating(
-    animation: info.animation,
-    above: info.side == RawPopoverSide.above,
-    style: const AuroraStyle(
-      padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
-    ),
-    child: SingleChildScrollView(child: child),
-  ),
-);
 
 Widget _field(
   BuildContext context, {
   required AuroraStyle? style,
-  required RawOverlayAnchor anchor,
+  required bool isOpen,
+  required VoidCallback open,
   required bool enabled,
   required bool wrong,
   required String? shown,
@@ -47,8 +27,8 @@ Widget _field(
   final layers = [style, AuroraTheme.of(context).selectStyle];
   return RawButton(
     focusNode: focusNode,
-    onPressed: enabled ? anchor.toggle : null,
-    expanded: anchor.isOpen,
+    onPressed: enabled ? open : null,
+    expanded: isOpen,
     semanticValue: spoken,
     isError: wrong,
     excludeSemantics: shown != null,
@@ -151,21 +131,19 @@ class AuroraDatePicker extends StatelessWidget {
     final change = onChanged;
     final day = value;
     return auroraField(
-      layers: [style, AuroraTheme.of(context).selectStyle],
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
       enabled: change != null,
       focusNode: focusNode,
-      child: RawPopover(
-        motion: auroraOpeningMotion,
-        semanticLabel: labelText,
-        placement: _placement,
-        anchorBuilder: (context, anchor) => _field(
+      child: AuroraChooser(
+        title: labelText ?? words.datePickerHelpText,
+        fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
-          anchor: anchor,
+          isOpen: isOpen,
+          open: open,
           enabled: change != null,
           wrong: errorText != null,
           shown: day == null ? null : words.formatMediumDate(day),
@@ -173,37 +151,34 @@ class AuroraDatePicker extends StatelessWidget {
           hintText: hintText,
           focusNode: focusNode,
         ),
-        overlayBuilder: (context, info) => _open(
-          info,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              AuroraCalendar(
-                firstDate: firstDate,
-                lastDate: lastDate,
-                selectedDate: day,
-                currentDate: currentDate,
-                selectableDayPredicate: selectableDayPredicate,
-                autofocus: true,
-                style: calendarStyle,
-                onDateChanged: (next) {
-                  info.close();
-                  change?.call(next);
+        builder: (context, close) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            AuroraCalendar(
+              firstDate: firstDate,
+              lastDate: lastDate,
+              selectedDate: day,
+              currentDate: currentDate,
+              selectableDayPredicate: selectableDayPredicate,
+              autofocus: true,
+              style: calendarStyle,
+              onDateChanged: (next) {
+                close();
+                change?.call(next);
+              },
+            ),
+            if (clearable && day != null) ...[
+              const SizedBox(height: 6),
+              AuroraButton.text(
+                onPressed: () {
+                  close();
+                  change?.call(null);
                 },
+                child: Text(words.clearButtonTooltip),
               ),
-              if (clearable && day != null) ...[
-                const SizedBox(height: 6),
-                AuroraButton.text(
-                  onPressed: () {
-                    info.close();
-                    change?.call(null);
-                  },
-                  child: Text(words.clearButtonTooltip),
-                ),
-              ],
             ],
-          ),
+          ],
         ),
       ),
     );
@@ -293,21 +268,19 @@ class AuroraDateRangePicker extends StatelessWidget {
     final change = onChanged;
     final span = value;
     return auroraField(
-      layers: [style, AuroraTheme.of(context).selectStyle],
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
       enabled: change != null,
       focusNode: focusNode,
-      child: RawPopover(
-        motion: auroraOpeningMotion,
-        semanticLabel: labelText,
-        placement: _placement,
-        anchorBuilder: (context, anchor) => _field(
+      child: AuroraChooser(
+        title: labelText ?? words.datePickerHelpText,
+        fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
-          anchor: anchor,
+          isOpen: isOpen,
+          open: open,
           enabled: change != null,
           wrong: errorText != null,
           shown: span == null
@@ -323,25 +296,24 @@ class AuroraDateRangePicker extends StatelessWidget {
           hintText: hintText,
           focusNode: focusNode,
         ),
-        overlayBuilder: (context, info) => _open(
-          info,
-          child: AuroraCalendar.range(
-            firstDate: firstDate,
-            lastDate: lastDate,
-            selectedRange: span,
-            currentDate: currentDate,
-            selectableDayPredicate: selectableDayPredicate,
-            // Two months side by side where the window has room.
-            months: info.maxSize.width >= 14 * AuroraMonths.dayOf(context) + 48
-                ? 2
-                : 1,
-            autofocus: true,
-            style: calendarStyle,
-            onRangeChanged: (next) {
-              info.close();
-              change?.call(next);
-            },
-          ),
+        builder: (context, close) => AuroraCalendar.range(
+          firstDate: firstDate,
+          lastDate: lastDate,
+          selectedRange: span,
+          currentDate: currentDate,
+          selectableDayPredicate: selectableDayPredicate,
+          // Two months side by side where the window has room.
+          months:
+              MediaQuery.sizeOf(context).width >=
+                  14 * AuroraMonths.dayOf(context) + 80
+              ? 2
+              : 1,
+          autofocus: true,
+          style: calendarStyle,
+          onRangeChanged: (next) {
+            close();
+            change?.call(next);
+          },
         ),
       ),
     );
@@ -442,21 +414,19 @@ class AuroraDateTimePicker extends StatelessWidget {
       alwaysUse24HourFormat: long,
     );
     return auroraField(
-      layers: [style, theme.selectStyle],
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
       enabled: change != null,
       focusNode: focusNode,
-      child: RawPopover(
-        motion: auroraOpeningMotion,
-        semanticLabel: labelText,
-        placement: _placement,
-        anchorBuilder: (context, anchor) => _field(
+      child: AuroraChooser(
+        title: labelText ?? words.datePickerHelpText,
+        fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
-          anchor: anchor,
+          isOpen: isOpen,
+          open: open,
           enabled: change != null,
           wrong: errorText != null,
           shown: when == null
@@ -468,74 +438,68 @@ class AuroraDateTimePicker extends StatelessWidget {
           hintText: hintText,
           focusNode: focusNode,
         ),
-        overlayBuilder: (context, info) => _open(
-          info,
-          child: RawDateTimePicker(
-            initialValue: when,
-            firstDate: firstDate,
-            lastDate: lastDate,
-            currentDate: currentDate,
-            selectable: selectableDayPredicate,
-            onCommit: (next) {
-              info.close();
-              change?.call(next);
-            },
-            onCancel: info.close,
-            builder: (context, picker) => SizedBox(
-              // As wide as the month over the time and the buttons.
-              width: 7 * AuroraMonths.dayOf(context),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  AuroraMonths(
-                    controller: picker.calendar,
-                    autofocus: true,
-                    style: calendarStyle,
+        builder: (context, close) => RawDateTimePicker(
+          initialValue: when,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          currentDate: currentDate,
+          selectable: selectableDayPredicate,
+          onCommit: (next) {
+            close();
+            change?.call(next);
+          },
+          onCancel: close,
+          builder: (context, picker) => SizedBox(
+            // As wide as the month over the time and the buttons.
+            width: 7 * AuroraMonths.dayOf(context),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AuroraMonths(
+                  controller: picker.calendar,
+                  autofocus: true,
+                  style: calendarStyle,
+                ),
+                const SizedBox(height: 12),
+                RawTimeField(
+                  value: picker.time,
+                  onChanged: picker.onTimeChanged,
+                  onEditingComplete: picker.commit,
+                  alwaysUse24HourFormat: long,
+                  semanticLabel: words.timePickerInputHelpText,
+                  frameBuilder: (context, states, segments) =>
+                      auroraSegmentWell(context, [
+                        theme.textFieldStyle,
+                      ], segments),
+                  literalBuilder: (context, literal) => auroraDateLiteral(
+                    context,
+                    [theme.textFieldStyle],
+                    literal,
                   ),
-                  const SizedBox(height: 12),
-                  RawTimeField(
-                    value: picker.time,
-                    onChanged: picker.onTimeChanged,
-                    onEditingComplete: picker.commit,
-                    alwaysUse24HourFormat: long,
-                    semanticLabel: words.timePickerInputHelpText,
-                    frameBuilder: (context, states, segments) =>
-                        auroraSegmentWell(
-                          context,
-                          [theme.textFieldStyle],
-                          segments,
-                          icon: AuroraIcons.clock,
-                        ),
-                    literalBuilder: (context, literal) => auroraDateLiteral(
-                      context,
-                      [theme.textFieldStyle],
-                      literal,
+                  segmentBuilder: (context, segment) => auroraDateSegment(
+                    context,
+                    [theme.textFieldStyle],
+                    segment,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    AuroraButton.text(
+                      onPressed: picker.cancel,
+                      child: Text(words.cancelButtonLabel),
                     ),
-                    segmentBuilder: (context, segment) => auroraDateSegment(
-                      context,
-                      [theme.textFieldStyle],
-                      segment,
+                    AuroraButton.primary(
+                      onPressed: picker.commit,
+                      child: Text(words.okButtonLabel),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      AuroraButton.text(
-                        onPressed: picker.cancel,
-                        child: Text(words.cancelButtonLabel),
-                      ),
-                      AuroraButton.primary(
-                        onPressed: picker.commit,
-                        child: Text(words.okButtonLabel),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                  ],
+                ),
+              ],
             ),
           ),
         ),

@@ -21,7 +21,7 @@ const RawMotion auroraOpeningMotion = RawMotion.timed(
 
 /// One choice of an [AuroraSelect].
 ///
-/// {@category Fields}
+/// {@category Inputs}
 @immutable
 class AuroraSelectItem<T> {
   /// The choice [value], shown as [label].
@@ -55,7 +55,7 @@ class AuroraSelectItem<T> {
 /// )
 /// ```
 ///
-/// {@category Fields}
+/// {@category Inputs}
 class AuroraSelect<T extends Object> extends StatelessWidget {
   /// The choices [items], at [value].
   const AuroraSelect({
@@ -166,7 +166,6 @@ class AuroraSelect<T extends Object> extends StatelessWidget {
       ),
     );
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

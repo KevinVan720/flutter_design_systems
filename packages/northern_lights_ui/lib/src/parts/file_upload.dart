@@ -90,7 +90,6 @@ class AuroraFileUpload extends StatelessWidget {
     final remove = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
     final effects = AuroraPart(context, layers, const {}).effects;
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

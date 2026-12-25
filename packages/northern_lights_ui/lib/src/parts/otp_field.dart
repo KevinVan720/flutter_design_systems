@@ -90,7 +90,6 @@ class AuroraOtpField extends StatelessWidget {
     final layers = [style, theme.textFieldStyle];
     final wrong = errorText != null;
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,

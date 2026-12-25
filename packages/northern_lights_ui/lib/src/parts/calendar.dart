@@ -258,7 +258,7 @@ class AuroraMonths extends StatelessWidget {
         .clamp(maxScaleFactor: 1.3)
         .scale(15);
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
-    return (touch ? 40.0 : 36.0) + math.max(0, figures - 17);
+    return (touch ? 44.0 : 36.0) + math.max(0, figures - 17);
   }
 
   @override
@@ -288,7 +288,8 @@ class AuroraMonths extends StatelessWidget {
         months: months,
         autofocus: autofocus,
         onChanged: onChanged,
-        minDayWidth: day,
+        // Where seven days do not fit, a finger still finds each.
+        minDayWidth: math.min(day, 44),
         headerBuilder: (context, header) {
           final place = _placeOf(header.month);
           return Padding(

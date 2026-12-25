@@ -144,7 +144,6 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
     final layers = [widget.style, theme.textFieldStyle];
     final enabled = widget.enabled;
     return auroraField(
-      layers: layers,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: widget.errorText,
@@ -208,9 +207,12 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
               children: [
                 ...tags,
                 ConstrainedBox(
-                  constraints: const BoxConstraints(
+                  constraints: BoxConstraints(
                     minWidth: 96,
-                    minHeight: 28,
+                    minHeight:
+                        RawTapTargets.of(context).inputOn() == RawInput.touch
+                        ? 32
+                        : 28,
                   ),
                   child: IntrinsicWidth(
                     child: Align(

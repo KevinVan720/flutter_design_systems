@@ -48,60 +48,118 @@ class AuroraStepProgress extends StatelessWidget {
     final n = steps.length;
     final rest = AuroraPart(context, layers, const {});
     final c = rest.colors;
-    Widget line({required bool shown, required bool done}) => Expanded(
-      child: shown
-          ? SizedBox(
-              height: 1,
-              child: ColoredBox(color: done ? c.inkFaint : c.rule),
-            )
-          : const SizedBox.shrink(),
+    final quiet = rest.theme.textTheme.secondary;
+    Widget step(int i, Widget child) => Semantics(
+      container: true,
+      label: steps[i],
+      value: i < current ? words.doneButtonLabel : null,
+      selected: i == current,
+      hint: words.positionLabel(i + 1, n),
+      excludeSemantics: true,
+      child: child,
     );
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (var i = 0; i < n; i++)
-          Expanded(
-            child: Semantics(
-              container: true,
-              label: steps[i],
-              value: i < current ? words.doneButtonLabel : null,
-              selected: i == current,
-              hint: words.positionLabel(i + 1, n),
-              excludeSemantics: true,
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      line(shown: i > 0, done: i <= current),
-                      const SizedBox(width: 6),
-                      _mark(
-                        AuroraPart(context, layers, {
-                          if (i == current) WidgetState.selected,
-                        }),
-                        i,
-                      ),
-                      const SizedBox(width: 6),
-                      line(shown: i < n - 1, done: i < current),
-                    ],
-                  ),
-                  const SizedBox(height: 7),
+    Widget mark(int i) => _mark(
+      AuroraPart(context, layers, {if (i == current) WidgetState.selected}),
+      i,
+    );
+    Widget name(int i, TextAlign align) => Text(
+      steps[i],
+      textAlign: align,
+      style: rest.text(quiet, i == current ? c.ink : c.inkMuted),
+    );
+    Widget line({required bool done}) =>
+        ColoredBox(color: done ? c.inkFaint : c.rule);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!_fits(context, constraints.maxWidth / n - 8, quiet)) {
+          // Under each other, each beside its name.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < n; i++) ...[
+                if (i > 0)
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      steps[i],
-                      textAlign: TextAlign.center,
-                      style: rest.text(
-                        rest.theme.textTheme.secondary,
-                        i == current ? c.ink : c.inkMuted,
-                      ),
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: _size / 2 - 0.5,
+                      vertical: 5,
+                    ),
+                    child: SizedBox(
+                      width: 1,
+                      height: 12,
+                      child: line(done: i <= current),
                     ),
                   ),
-                ],
+                step(
+                  i,
+                  Row(
+                    children: [
+                      mark(i),
+                      const SizedBox(width: 12),
+                      Expanded(child: name(i, TextAlign.start)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
+        Widget beside({required bool shown, required bool done}) => Expanded(
+          child: shown
+              ? SizedBox(height: 1, child: line(done: done))
+              : const SizedBox.shrink(),
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < n; i++)
+              Expanded(
+                child: step(
+                  i,
+                  Column(
+                    children: [
+                      Row(
+                        children: [
+                          beside(shown: i > 0, done: i <= current),
+                          const SizedBox(width: 6),
+                          mark(i),
+                          const SizedBox(width: 6),
+                          beside(shown: i < n - 1, done: i < current),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: name(i, TextAlign.center),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
+  }
+
+  // Whether every word of the names has room in [width].
+  bool _fits(BuildContext context, double width, TextStyle style) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    try {
+      return steps.every((name) {
+        painter
+          ..text = TextSpan(text: name, style: style)
+          ..layout();
+        return painter.minIntrinsicWidth <= width;
+      });
+    } finally {
+      painter.dispose();
+    }
   }
 
   Widget _mark(AuroraPart part, int index) {

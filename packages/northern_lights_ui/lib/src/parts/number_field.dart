@@ -111,7 +111,6 @@ class AuroraNumberField extends StatelessWidget {
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
@@ -129,7 +128,7 @@ class AuroraNumberField extends StatelessWidget {
         controller: controller,
         focusNode: focusNode,
         autofocus: autofocus,
-        semanticLabel: semanticLabel ?? labelText,
+        semanticLabel: semanticLabel,
         semanticFormatterCallback: semanticFormatterCallback,
         fieldBuilder: (context, field) => AuroraEntry(
           controller: field.controller,

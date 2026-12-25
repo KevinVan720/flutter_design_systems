@@ -79,7 +79,6 @@ class AuroraCheckboxGroup<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => auroraField(
-    layers: [style, AuroraTheme.of(context).checkboxStyle],
     labelText: legendText,
     helperText: helperText,
     errorText: errorText,

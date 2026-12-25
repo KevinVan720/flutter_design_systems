@@ -30,7 +30,7 @@ import 'well.dart' show AuroraFieldButton;
 /// )
 /// ```
 ///
-/// {@category Fields}
+/// {@category Inputs}
 class AuroraTextField extends StatefulWidget {
   /// A field for a line of text, or for more with [maxLines].
   const AuroraTextField({
@@ -300,7 +300,6 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     );
     final name = widget.semanticLabel;
     return auroraField(
-      layers: layers,
       labelText: widget.labelText,
       helperText: widget.helperText,
       errorText: errorText,

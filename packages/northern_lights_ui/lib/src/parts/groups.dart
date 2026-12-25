@@ -25,7 +25,9 @@ Widget _tray(
     reach: 0,
   ),
   child: Padding(
-    padding: const EdgeInsets.all(3),
+    // Over and under a piece the tray's rim is part of it, so that a finger
+    // finds it.
+    padding: const EdgeInsets.symmetric(horizontal: 3),
     child: AuroraLampRow(
       index: -1,
       lamp: const SizedBox.shrink(),
@@ -51,37 +53,40 @@ Widget _piece(
   final words = Text(label, textAlign: TextAlign.center);
   return AuroraPressable(
     minSize: Size.zero,
-    child: part.surface(
-      face,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          minHeight: part.height - 6,
-          minWidth: part.height - 2,
-        ),
-        child: Padding(
-          padding: alone
-              ? EdgeInsets.zero
-              : part.padding(const EdgeInsets.symmetric(horizontal: 15)),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: AuroraWords(
-              style: part.text(part.theme.textTheme.label, ink),
-              textAlign: TextAlign.center,
-              child: IconTheme.merge(
-                data: IconThemeData(size: part.look.iconSize ?? 17),
-                child: icon == null
-                    ? words
-                    : alone
-                    ? icon
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          icon,
-                          const SizedBox(width: 7),
-                          Flexible(child: words),
-                        ],
-                      ),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: part.surface(
+        face,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: part.height - 6,
+            minWidth: part.height - 2,
+          ),
+          child: Padding(
+            padding: alone
+                ? EdgeInsets.zero
+                : part.padding(const EdgeInsets.symmetric(horizontal: 15)),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: AuroraWords(
+                style: part.text(part.theme.textTheme.label, ink),
+                textAlign: TextAlign.center,
+                child: IconTheme.merge(
+                  data: IconThemeData(size: part.look.iconSize ?? 17),
+                  child: icon == null
+                      ? words
+                      : alone
+                      ? icon
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            icon,
+                            const SizedBox(width: 7),
+                            Flexible(child: words),
+                          ],
+                        ),
+                ),
               ),
             ),
           ),

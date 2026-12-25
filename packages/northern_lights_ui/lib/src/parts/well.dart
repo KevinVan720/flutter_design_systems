@@ -61,7 +61,7 @@ class AuroraFieldButton extends StatelessWidget {
     selected: isSelected ?? false,
     builder: (context, states, _) => AuroraPressable(
       minSize: Size.square(
-        RawTapTargets.of(context).inputOn() == RawInput.touch ? 38 : 30,
+        RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30,
       ),
       child: auroraFieldKey(context, icon, states, style: style),
     ),

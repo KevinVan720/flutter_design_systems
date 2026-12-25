@@ -147,33 +147,30 @@ class _AuroraSplitButtonState extends State<AuroraSplitButton> {
           if (_down) WidgetState.pressed,
           if (!_enabled) WidgetState.disabled,
         });
-        return RawTapTargetPadding(
-          child: AuroraTouch(
-            child: MouseRegion(
-              opaque: false,
-              onEnter: (_) => _set(over: true),
-              onExit: (_) => _set(over: false),
-              child: Listener(
-                onPointerDown: (_) => _set(down: true),
-                onPointerUp: (_) => _set(down: false),
-                onPointerCancel: (_) => _set(down: false),
-                child: part.surface(
-                  _face(part),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(child: main),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: ColoredBox(
-                            color: _ink(part).withValues(alpha: 0.18),
-                            child: const SizedBox(width: 1),
-                          ),
+        return AuroraTouch(
+          child: MouseRegion(
+            onEnter: (_) => _set(over: true),
+            onExit: (_) => _set(over: false),
+            child: Listener(
+              onPointerDown: (_) => _set(down: true),
+              onPointerUp: (_) => _set(down: false),
+              onPointerCancel: (_) => _set(down: false),
+              child: part.surface(
+                _face(part),
+                child: IntrinsicHeight(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: main),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 10),
+                        child: ColoredBox(
+                          color: _ink(part).withValues(alpha: 0.18),
+                          child: const SizedBox(width: 1),
                         ),
-                        arrow,
-                      ],
-                    ),
+                      ),
+                      arrow,
+                    ],
                   ),
                 ),
               ),

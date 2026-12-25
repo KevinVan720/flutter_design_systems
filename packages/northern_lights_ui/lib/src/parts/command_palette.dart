@@ -99,6 +99,7 @@ class AuroraCommandPalette extends StatelessWidget {
     final raws = [for (final command in commands) command._raw];
     final chosen = onSelected;
     final icons = commands.any((command) => command.icon != null);
+    final phone = part.isTouch && MediaQuery.sizeOf(context).shortestSide < 600;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: AuroraOpening(
@@ -142,7 +143,8 @@ class AuroraCommandPalette extends StatelessWidget {
               states: states,
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 17) : null),
-              trailing: command.shortcut == null
+              // A phone has no keys to press.
+              trailing: command.shortcut == null || phone
                   ? null
                   : Text(command.shortcut!),
               style: row,
