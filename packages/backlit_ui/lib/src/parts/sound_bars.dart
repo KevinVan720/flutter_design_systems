@@ -130,10 +130,11 @@ class _BacklitSoundBarsState extends State<BacklitSoundBars> {
   }
 
   Widget _bars(BuildContext context, RawSoundBarsDetails details) {
+    // Bars nobody can move through are not off: they play all the same.
     final part = BacklitPart(context, [
       widget.style,
       BacklitTheme.of(context).soundBarsStyle,
-    ], details.states);
+    ], details.states.difference(const {WidgetState.disabled}));
     final c = part.colors;
     final lit = !part.isPlain && (_sounds || widget.level != null);
     return LayoutBuilder(

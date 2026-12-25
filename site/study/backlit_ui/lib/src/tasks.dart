@@ -416,7 +416,9 @@ extension _Tasks on _WorkspaceState {
             ),
       selected: chosen && !c.selecting,
       style: const BacklitStyle(
-        padding: WidgetStatePropertyAll(EdgeInsetsDirectional.only(start: _row, end: 4)),
+        padding: WidgetStatePropertyAll(
+          EdgeInsetsDirectional.only(start: _row, end: 4),
+        ),
       ),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),
     );
