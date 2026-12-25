@@ -46,6 +46,18 @@ void main() {
         onSeek: onSeek,
       ),
       recording: ClaySoundBars.recording,
+      timeline: (entries) => ClayTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            ClayTimelineEntry(title: Text(title), mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => ClayCard(child: child),
+        'well': (child) => ClayWell(child: child),
+        'list row': (child) => ClayListTile(title: child),
+      },
+      textField: () => const ClayTextField(labelText: 'Name'),
     ),
     loadFonts: clayLoadFonts,
   );
