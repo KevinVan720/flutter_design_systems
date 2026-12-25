@@ -16,6 +16,7 @@ class AuroraLampRow extends StatefulWidget {
     this.direction = Axis.horizontal,
     this.equal = false,
     this.expand = false,
+    this.stacks = false,
     this.gap = 0,
   });
 
@@ -31,11 +32,14 @@ class AuroraLampRow extends StatefulWidget {
   /// Along the page, or down it.
   final Axis direction;
 
-  /// Whether every item is as wide as the widest.
+  /// Whether every item is as wide as the widest, as far as no word breaks.
   final bool equal;
 
   /// Whether they share the whole width.
   final bool expand;
+
+  /// Whether they stand under each other where a row would break a word.
+  final bool stacks;
 
   /// The room between two items.
   final double gap;
@@ -80,6 +84,7 @@ class _AuroraLampRowState extends State<AuroraLampRow>
     direction: widget.direction,
     equal: widget.equal,
     expand: widget.expand,
+    stacks: widget.stacks,
     gap: widget.gap,
     textDirection: Directionality.of(context),
     children: [widget.lamp, ...widget.children],
@@ -93,6 +98,7 @@ class _LampRow extends MultiChildRenderObjectWidget {
     required this.direction,
     required this.equal,
     required this.expand,
+    required this.stacks,
     required this.gap,
     required this.textDirection,
     required super.children,
@@ -101,7 +107,7 @@ class _LampRow extends MultiChildRenderObjectWidget {
   final Animation<double> way;
   final int index;
   final Axis direction;
-  final bool equal, expand;
+  final bool equal, expand, stacks;
   final double gap;
   final TextDirection textDirection;
 
@@ -125,7 +131,7 @@ class _RenderLampRow extends RenderBox
   final Animation<double> _way;
   int _index = -1;
   Axis _axis = Axis.horizontal;
-  bool _equal = false, _expand = false;
+  bool _equal = false, _expand = false, _stacks = false;
   double _gap = 0;
   TextDirection _direction = TextDirection.ltr;
   // Where the lamp is, and where it left from.
@@ -136,6 +142,7 @@ class _RenderLampRow extends RenderBox
         w.direction == _axis &&
         w.equal == _equal &&
         w.expand == _expand &&
+        w.stacks == _stacks &&
         w.gap == _gap &&
         w.textDirection == _direction) {
       return;
@@ -144,6 +151,7 @@ class _RenderLampRow extends RenderBox
     _axis = w.direction;
     _equal = w.equal;
     _expand = w.expand;
+    _stacks = w.stacks;
     _gap = w.gap;
     _direction = w.textDirection;
     markNeedsLayout();
@@ -179,8 +187,9 @@ class _RenderLampRow extends RenderBox
   double _gaps(int count) => _gap * math.max(0, count - 1);
 
   @override
-  double computeMinIntrinsicWidth(double height) =>
-      _width((c) => c.getMinIntrinsicWidth(double.infinity));
+  double computeMinIntrinsicWidth(double height) => _stacks
+      ? _minima(_items).fold(0, math.max)
+      : _width((c) => c.getMinIntrinsicWidth(double.infinity));
 
   @override
   double computeMaxIntrinsicWidth(double height) =>
@@ -209,6 +218,34 @@ class _RenderLampRow extends RenderBox
   Size computeDryLayout(covariant BoxConstraints constraints) =>
       constraints.constrain(_place(constraints, dry: true));
 
+  // How wide each must be for its longest word.
+  static List<double> _minima(List<RenderBox> items) => [
+    for (final item in items) item.getMinIntrinsicWidth(double.infinity),
+  ];
+
+  // Shares [room] out evenly, but gives none less than its longest word needs.
+  static List<double> _shared(double room, List<double> minima) {
+    final widths = List.filled(minima.length, 0.0);
+    final open = {for (var i = 0; i < minima.length; i++) i};
+    var left = room;
+    while (open.isNotEmpty) {
+      final each = left / open.length;
+      final wide = open.where((i) => minima[i] > each).toList();
+      if (wide.isEmpty || wide.length == open.length) {
+        for (final i in open) {
+          widths[i] = math.max(0, each);
+        }
+        break;
+      }
+      for (final i in wide) {
+        widths[i] = minima[i];
+        left -= minima[i];
+        open.remove(i);
+      }
+    }
+    return widths;
+  }
+
   // Lays the items out (or measures them) and gives the room they take.
   Size _place(BoxConstraints constraints, {required bool dry}) {
     final items = _items;
@@ -223,13 +260,17 @@ class _RenderLampRow extends RenderBox
       if (!dry) (child.parentData! as _LampRowParentData).offset = at;
     }
 
-    if (_axis == Axis.vertical) {
+    final most = constraints.maxWidth;
+    final gaps = _gaps(items.length);
+    final natural = [
+      for (final item in items) item.getMaxIntrinsicWidth(double.infinity),
+    ];
+    final stacked =
+        _stacks && _minima(items).fold(0.0, (a, b) => a + b) + gaps > most;
+    if (_axis == Axis.vertical || stacked) {
       final width = _expand && constraints.hasBoundedWidth
-          ? constraints.maxWidth
-          : math.min(
-              constraints.maxWidth,
-              _width((c) => c.getMaxIntrinsicWidth(double.infinity)),
-            );
+          ? most
+          : math.min(most, natural.reduce(math.max));
       var y = 0.0;
       for (final item in items) {
         if (y > 0) y += _gap;
@@ -239,17 +280,13 @@ class _RenderLampRow extends RenderBox
       return Size(width, y);
     }
 
-    final most = constraints.maxWidth;
-    final gaps = _gaps(items.length);
-    final natural = [
-      for (final item in items) item.getMaxIntrinsicWidth(double.infinity),
-    ];
     final List<double> widths;
     if (_equal || _expand) {
-      final each = _expand && most.isFinite
-          ? (most - gaps) / items.length
-          : math.min(natural.reduce(math.max), (most - gaps) / items.length);
-      widths = List.filled(items.length, math.max(0, each));
+      final wanted = natural.reduce(math.max) * items.length;
+      widths = _shared(
+        _expand && most.isFinite ? most - gaps : math.min(wanted, most - gaps),
+        _minima(items),
+      );
     } else {
       final sum = natural.reduce((a, b) => a + b);
       final share = sum + gaps <= most ? 1.0 : math.max(0, most - gaps) / sum;

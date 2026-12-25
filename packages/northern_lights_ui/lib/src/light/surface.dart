@@ -66,7 +66,7 @@ class AuroraSurface extends StatefulWidget {
   final bool busy;
 
   /// Whether it stands for something that goes on (a running timer): its
-  /// colours drift, thirty steps a second.
+  /// colours drift, slowly.
   final bool running;
 
   /// Where a text caret stands, in the view's coordinates ([AuroraCaret] says
@@ -276,6 +276,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       seed: widget.seed,
       opacity: widget.opacity,
       devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+      highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
       textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
       child: widget.child,
     );
@@ -292,6 +293,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.seed,
     required this.opacity,
     required this.devicePixelRatio,
+    required this.highContrast,
     required this.textDirection,
     super.child,
   });
@@ -304,6 +306,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   final double? seed;
   final Animation<double>? opacity;
   final double devicePixelRatio;
+  final bool highContrast;
   final TextDirection textDirection;
 
   @override
@@ -331,6 +334,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   double? _seed;
   Animation<double>? _opacity;
   double _dpr = 1;
+  bool _strong = false;
   TextDirection _direction = TextDirection.ltr;
 
   void _set(_Piece piece) {
@@ -346,6 +350,7 @@ class RenderAuroraSurface extends RenderProxyBox {
         piece.lift == _lift &&
         piece.seed == _seed &&
         piece.devicePixelRatio == _dpr &&
+        piece.highContrast == _strong &&
         piece.textDirection == _direction) {
       return;
     }
@@ -356,6 +361,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     if (piece.seed != _seed) _own = null;
     _seed = piece.seed;
     _dpr = piece.devicePixelRatio;
+    _strong = piece.highContrast;
     _direction = piece.textDirection;
     markNeedsPaint();
   }
@@ -549,13 +555,14 @@ class RenderAuroraSurface extends RenderProxyBox {
   void _paintFocus(Canvas canvas, RRect box, double alpha) {
     final m = _motion;
     if (m.line * alpha <= 0.001) return;
-    final ink = _isDay ? 0.07 : 0.93;
+    // For Increase Contrast the line is twice as wide and as strong as the ink.
+    final ink = _strong ? (_isDay ? 0.07 : 0.93) : (_isDay ? 0.45 : 0.66);
     // On a face of the ink's own shade the line would not show, and an edge
     // with a colour keeps it: the line stands round the piece instead.
     final same =
         (m.goal.face.edge != null && !_lit) ||
-        m.alpha > 0.5 && ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.3;
-    const width = auroraFocusLine;
+        m.alpha > 0.5 && ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.4;
+    final width = _strong ? auroraFocusLine * 2 : auroraFocusLine;
     final edge = same
         ? box.inflate(_outer - width / 2)
         : box.deflate(width / 2);
@@ -569,9 +576,9 @@ class RenderAuroraSurface extends RenderProxyBox {
     final shade = dark ? 0.93 : 0.07;
     final paint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = auroraFocusLine
+      ..strokeWidth = _runnerLine
       ..strokeCap = StrokeCap.round;
-    final edge = box.deflate(auroraFocusLine / 2);
+    final edge = box.deflate(_runnerLine / 2);
     if (_motion.goal.still) {
       canvas.drawRRect(
         edge,
@@ -733,8 +740,11 @@ class RenderAuroraSurface extends RenderProxyBox {
 }
 
 /// How wide the line of keyboard focus is, in logical pixels.
-const double auroraFocusLine = 1.6;
+const double auroraFocusLine = 1;
+
+// The line that runs round a piece at work without light.
+const double _runnerLine = 1.6;
 
 // How far the line of focus stands out from a piece whose face is as bright
 // as the line, its width included.
-const double _outer = 3.6;
+const double _outer = 3;

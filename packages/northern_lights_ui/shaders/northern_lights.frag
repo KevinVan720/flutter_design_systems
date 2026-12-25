@@ -222,7 +222,8 @@ void main() {
     col = mix(col, vec3(0.05), edge * uEdge.x * (1.0 - clamp(wr * 1.6 * gain, 0.0, 0.8)));
   }
   if (uEdge.y > 0.001) {
-    col = mix(col, uShape.w < 0.5 ? vec3(0.93) : vec3(0.07),
+    // A light grey line (a dark one by day); light that is stronger stays.
+    col = mix(col, uShape.w < 0.5 ? max(col, vec3(0.66)) : min(col, vec3(0.45)),
         uEdge.y * clamp((uEdge.z - i) * dpr + 0.5, 0.0, 1.0));
   }
   fragColor = vec4(clamp(col + n, 0.0, 1.0) * cov, cov);

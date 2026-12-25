@@ -129,7 +129,7 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
       face: AuroraFace(
         fill: c.well,
         hairline: 0.07,
-        radius: auroraRound,
+        radius: part.height / 2,
         reach: 0,
         opacity: off ? 0.5 : 1,
       ),
@@ -140,12 +140,13 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
           index: chosen,
           equal: true,
           expand: expanded,
+          stacks: true,
           lamp: AuroraSurface(
             face: AuroraFace(
               fill:
                   part.look.backgroundColor ??
                   (part.isPlain || off ? c.chosen : c.raised),
-              radius: auroraRound - 3,
+              radius: part.height / 2 - 3,
               reach: 0,
               opacity: off ? 0.5 : 1,
               flare: part.isPlain || off
@@ -178,7 +179,7 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
       face: AuroraFace(
         fill: c.raised.withValues(alpha: 0),
         hairline: 0,
-        radius: auroraRound - 3,
+        radius: part.height / 2 - 3,
         reach: 0,
         line: part.isFocused ? 1 : 0,
       ),
