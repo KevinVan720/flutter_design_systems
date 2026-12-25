@@ -19,7 +19,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `double? radius`: The corners; null takes 14, a tile's inner pane.
 - `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
 - `String? label`: Describes the media to a screen reader.
-- `Widget? child`: A part laid over the picture, in the night's text colour.
+- `Widget? child`: A part laid over the picture, in dark mode's text colour.
 
 Used with it: [`FrostedButton`](button.md).
 

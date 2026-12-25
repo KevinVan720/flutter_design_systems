@@ -20,7 +20,7 @@ The app itself: theme, dark theme, background, toasts, page motion.
 - `GenerateAppTitle? onGenerateTitle`: Builds `title` in the app's language, as `WidgetsApp.onGenerateTitle`.
 - `Color? color`: The app's colour to the platform (its task switcher); null is the theme's brand colour.
 - `FrostedThemeData? theme`: The theme in light mode; null is Frosted's own, Opal (`FrostedThemeData.opal`).
-- `FrostedThemeData? darkTheme`: The theme in dark mode; null is `theme`'s night (`FrostedThemeData.darkTwin`), else Opal's.
+- `FrostedThemeData? darkTheme`: The theme in dark mode; null is `theme`'s dark twin (`FrostedThemeData.darkTwin`), else Opal's.
 - `Brightness? brightness`: Pins the appearance; null follows the platform's.
 - `TargetPlatform? platform`: The platform whose behaviour the app follows, as `FrostedHost.platform`; null follows the ambient one.
 - `FrostedDensity? density`: How compact the controls stand, as `FrostedHost.density`.

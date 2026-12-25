@@ -1,5 +1,4 @@
 // An app's own font families inside Material Expressive: each reaches the text as the app names it, not behind Material Expressive's package.
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 import 'package:ui_core_test/ui_core_test.dart';
