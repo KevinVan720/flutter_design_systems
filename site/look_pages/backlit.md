@@ -80,3 +80,25 @@ Without light every state still shows: what is chosen lies on a raised panel, th
 - Let only a few things glow at a time. A page has one main button.
 - Leave at least 12 pixels between a part that glows and what stands beside it.
 - Put sections on the wall itself. A card is for the one thing that stands apart.
+
+## A page of your own
+
+A page made by `BacklitApp` or `BacklitPageRoute` has a wall for the light to fall on, and so has every card, menu and dialog. When parts that glow stand on a panel you draw yourself, make that panel a wall too:
+
+```dart
+BacklitWall(
+  color: BacklitTheme.of(context).colors.panel,
+  radius: 24,
+  child: Padding(
+    padding: const EdgeInsets.all(28),
+    child: BacklitButton.primary(
+      onPressed: save,
+      child: const Text('Save'),
+    ),
+  ),
+)
+```
+
+## Fingers and pointers
+
+Buttons and fields are 46 high for a finger and 42 for a mouse. A tap reaches at least 44 by 44, also on small parts such as a checkbox or a page dot.
