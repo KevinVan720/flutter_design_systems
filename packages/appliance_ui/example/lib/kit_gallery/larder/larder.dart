@@ -164,7 +164,7 @@ class LarderApp extends StatefulWidget {
     this.theme,
   });
 
-  /// The app's own theme by day and by night (a preset's); Appliance's own,
+  /// The app's own theme in light and dark mode (a preset's); Appliance's own,
   /// at the chosen density, when null.
   final ApplianceThemeData Function(Brightness brightness)? theme;
 

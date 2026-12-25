@@ -327,9 +327,9 @@ class ApplianceTooltip extends StatelessWidget {
   }
 }
 
-// A tooltip's glass: by night smoked glass in a metal bezel; by day a pale
-// LCD in a dark bezel, standing off the panel on a soft shadow.
-// A tooltip's glass: its corner two under a small key's ([radius]), or the
+// A tooltip's glass: in dark mode smoked glass in a metal bezel; in light mode
+// a pale LCD in a dark bezel, standing off the panel on a soft shadow. A
+// tooltip's glass: its corner two under a small key's ([radius]), or the
 // corners a style gives it ([radii]), its bezel drawn round them.
 Decoration _tooltipGlass(
   ApplianceColors c,

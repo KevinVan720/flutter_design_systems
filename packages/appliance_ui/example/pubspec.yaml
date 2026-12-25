@@ -1,5 +1,5 @@
 name: appliance_ui_example
-description: Appliance examples, a first app and a gallery of every component by day and by night.
+description: Appliance examples, a first app and a gallery of every component in light and dark mode.
 publish_to: none
 
 environment:

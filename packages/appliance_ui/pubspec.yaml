@@ -13,13 +13,13 @@ topics:
   - theme
   - skeuomorphism
 screenshots:
-  - description: "Appliance on a 1024 × 768 desktop by day: the book list on a raised plate beside the open book's form, and the side panel with its places."
+  - description: "Appliance on a 1024 × 768 desktop in light mode: the book list on a raised plate beside the open book's form, and the side panel with its places."
     path: screenshots/desktop_light.webp
-  - description: "Appliance on a 375 × 812 phone by day: the book list with status tags on a raised plate, above the bottom bar of moulded keys."
+  - description: "Appliance on a 375 × 812 phone in light mode: the book list with status tags on a raised plate, above the bottom bar of moulded keys."
     path: screenshots/phone_light.webp
-  - description: "Appliance on a 1024 × 768 desktop by night: the same list and form in the dark plastic, designed rather than inverted."
+  - description: "Appliance on a 1024 × 768 desktop in dark mode: the same list and form in the dark plastic, designed rather than inverted."
     path: screenshots/desktop_dark.webp
-  - description: "Appliance on a 375 × 812 phone by night: the book list and the bottom bar in the dark plastic."
+  - description: "Appliance on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark plastic."
     path: screenshots/phone_dark.webp
 
 environment:
