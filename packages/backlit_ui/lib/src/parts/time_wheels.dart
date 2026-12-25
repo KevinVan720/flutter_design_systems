@@ -121,7 +121,10 @@ class _BacklitTimeWheelsState extends State<BacklitTimeWheels> {
     }
     final size = MediaQuery.textScalerOf(context).scale(15) / 15;
     return SizedBox(
-      width: 76.0 * wheels.length * math.max(1, math.min(size, 1.5)),
+      // Two wheels are narrower than the buttons under them.
+      width:
+          math.max(76.0 * wheels.length, 212) *
+          math.max(1, math.min(size, 1.5)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
