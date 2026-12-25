@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -32,8 +33,8 @@ class TermCodeBlock extends StatelessWidget {
     this.wrap = false,
     this.copyable = true,
     this.onCopy,
-    this.copyLabel = 'copy',
-    this.copiedLabel = 'copied',
+    this.copyLabel,
+    this.copiedLabel,
     this.style,
   }) : lines = RawCodeLine.of(code);
 
@@ -46,8 +47,8 @@ class TermCodeBlock extends StatelessWidget {
     this.wrap = false,
     this.copyable = true,
     this.onCopy,
-    this.copyLabel = 'copy',
-    this.copiedLabel = 'copied',
+    this.copyLabel,
+    this.copiedLabel,
     this.style,
   });
 
@@ -69,11 +70,13 @@ class TermCodeBlock extends StatelessWidget {
   /// Told after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word.
-  final String copyLabel;
+  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
+  /// in the reader's language.
+  final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy.
-  final String copiedLabel;
+  /// The copy button's word for a moment after a copy; null:
+  /// `RawWidgetsLocalizations.copiedLabel`.
+  final String? copiedLabel;
 
   /// This part's style, over the theme's
   /// [TermComponentThemes.codeBlock]: `fill` the panel, `textStyle` the code.
@@ -90,12 +93,15 @@ class TermCodeBlock extends StatelessWidget {
       TermTheme.of(context).components.codeBlock,
     ], const {});
     final label = this.label;
+    final words = RawWidgetsLocalizations.of(context);
+    final copyWord = copyLabel ?? termSmall(context, words.copyButtonLabel);
+    final copiedWord = copiedLabel ?? termSmall(context, words.copiedLabel);
     return RawCodeBlock(
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
       onCopy: onCopy,
-      copiedLabel: copiedLabel,
+      copiedLabel: copiedWord,
       textStyle: theme.textStyle.merge(own.textStyle),
       numberStyle: TextStyle(color: theme.dim),
       padding: EdgeInsets.symmetric(horizontal: grid.cols(1)),
@@ -124,7 +130,7 @@ class TermCodeBlock extends StatelessWidget {
                 label: TermSwap<bool>(
                   value: details.copied,
                   builder: (context, copied) =>
-                      Text(copied ? copiedLabel : copyLabel),
+                      Text(copied ? copiedWord : copyWord),
                 ),
               ),
             ),
@@ -138,8 +144,8 @@ class TermCodeBlock extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
-      ..add(StringProperty('copyLabel', copyLabel, defaultValue: 'copy'))
-      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: 'copied'))
+      ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))
+      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: null))
       ..add(IntProperty('lines', lines.length))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))

@@ -1,3 +1,18 @@
+## 5.2.6
+
+- The date, date range and time dialogs show everything on phones narrower than 384: the seven days share the width, and
+  the hour, the minute and the dial give way to AM and PM. They scrolled sideways: at 375 wide the Saturdays were out of
+  view, at 360 part of the Fridays and of AM and PM too. A picker in a box that narrow does the same.
+- The date range dialog's title stands as far under the dialog's edge as the date dialog's. It almost touched the edge.
+- On a phone on its side the title and the date stand beside the calendar, and the title and the hour and minute beside
+  the dial, as in Material's own dialogs: the whole month and the whole dial show at once. One week of the month showed,
+  and five of the dial's numbers. Turning the phone keeps the month shown and a date half typed.
+- A time typed on a phone on its side stands over the on-screen keyboard, Cancel and OK beside it. The dialog left the
+  digits no room.
+- `ExpressiveListTile`: a trailing part stands under the words, whole, where it leaves the title no room for its longest
+  word: a long e-mail address on a phone, or a shorter value at a large text size. The title broke inside its word
+  beside it. A row with room for both looks as it did. Asks for ui_core ^3.12.0.
+
 ## 5.2.5
 
 - `ExpressiveScaffold` keeps its body as its `footer`, `bottomNav` or `floating` button comes or goes. The page was

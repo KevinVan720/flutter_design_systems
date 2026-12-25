@@ -32,8 +32,8 @@ class ClayCodeBlock extends StatelessWidget {
     this.wrap = false,
     this.copyable = true,
     this.onCopy,
-    this.copyLabel = 'Copy',
-    this.copiedLabel = 'Copied',
+    this.copyLabel,
+    this.copiedLabel,
     this.style,
   }) : lines = RawCodeLine.of(code);
 
@@ -46,8 +46,8 @@ class ClayCodeBlock extends StatelessWidget {
     this.wrap = false,
     this.copyable = true,
     this.onCopy,
-    this.copyLabel = 'Copy',
-    this.copiedLabel = 'Copied',
+    this.copyLabel,
+    this.copiedLabel,
     this.style,
   });
 
@@ -69,11 +69,13 @@ class ClayCodeBlock extends StatelessWidget {
   /// Told after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word.
-  final String copyLabel;
+  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
+  /// in the reader's language.
+  final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy.
-  final String copiedLabel;
+  /// The copy button's word for a moment after a copy; null:
+  /// `RawWidgetsLocalizations.copiedLabel`.
+  final String? copiedLabel;
 
   /// This part's style, over [ClayThemeData.codeBlockStyle]: `fill` the panel,
   /// `textStyle` the code.
@@ -90,12 +92,15 @@ class ClayCodeBlock extends StatelessWidget {
       ClayTheme.of(context).codeBlockStyle,
     ], const {});
     final label = this.label;
+    final words = RawWidgetsLocalizations.of(context);
+    final copyWord = copyLabel ?? words.copyButtonLabel;
+    final copiedWord = copiedLabel ?? words.copiedLabel;
     return RawCodeBlock(
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
       onCopy: onCopy,
-      copiedLabel: copiedLabel,
+      copiedLabel: copiedWord,
       textStyle: TextStyle(
         fontFamily: 'monospace',
         fontFamilyFallback: const ['Menlo', 'Consolas', 'Roboto Mono'],
@@ -140,7 +145,7 @@ class ClayCodeBlock extends StatelessWidget {
                       child: ClaySwap<bool>(
                         value: details.copied,
                         builder: (context, copied) =>
-                            Text(copied ? copiedLabel : copyLabel),
+                            Text(copied ? copiedWord : copyWord),
                       ),
                     ),
                 ],
@@ -165,8 +170,8 @@ class ClayCodeBlock extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
-      ..add(StringProperty('copyLabel', copyLabel, defaultValue: 'Copy'))
-      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: 'Copied'))
+      ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))
+      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: null))
       ..add(IntProperty('lines', lines.length))
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))

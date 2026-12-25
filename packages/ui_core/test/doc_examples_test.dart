@@ -94,7 +94,7 @@ final Map<String, DocExample> _examples = {
   },
   'RawWorkMark': (context) => RawWorkMark(
     state: RawWorkState.done,
-    builder: (context, details) => Text(details.state.label),
+    builder: (context, details) => Text(details.state.name),
   ),
   'RawSoundBars': (context) {
     const _Message message = (levels: [.2, .8], length: Duration(seconds: 2));
@@ -1601,6 +1601,20 @@ final Map<String, DocExample> _examples = {
     detailRouteBuilder: (builder) => PageRouteBuilder<void>(
       pageBuilder: (context, _, _) => builder(context),
     ),
+  ),
+  'RawWholeLetters': (context) => const RawWholeLetters(
+    child: Text(
+      'Paying by the end of July',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(fontSize: 14, height: 1),
+    ),
+  ),
+  'RawBesideOrUnder': (context) => const RawBesideOrUnder(
+    spacing: 12,
+    underSpacing: 2,
+    end: Text('alexandra.montgomery@northwind-traders.com'),
+    child: Text('Email'),
   ),
   'RawListRow': (context) => RawListRow(
     control: RawButton(

@@ -1,3 +1,19 @@
+## 5.5.0
+
+### Added
+
+- `CyberdeckThemeData.lineGlow`: how strongly the edges glow under `lineStyle: CyberdeckLineStyle.glow`. 1 by default, as
+  before; 2 is a wide neon tube, 0 the bare line. `CyberdeckCutBorder.glow` sets it for one outline.
+
+### Fixed
+
+- The calendar of a date, date range or date and time field scrolls inside its frame where the window is too short for
+  it. On a phone on its side it showed a week or two, and the rest of the month was out of reach. It opens with the
+  chosen day's week in view, or today's.
+- `CyberdeckListTile.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a
+  long e-mail address on a phone, or a shorter value at a large text size. The title broke inside its word beside it. A
+  row with room for both looks as it did. Asks for ui_core ^3.12.0.
+
 ## 5.4.0
 
 ### Added

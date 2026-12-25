@@ -29,6 +29,12 @@ Widget? termResolveHint(BuildContext context, Widget? label) =>
     ? Text(TermLocalizations.of(context).closeKeyHint)
     : label;
 
+/// [word], one of ui_core's, as Terminal's own words stand: lower case in English, as it is in any other language.
+String termSmall(BuildContext context, String word) =>
+    (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
+    ? word.toLowerCase()
+    : word;
+
 /// The plain text of [widget] when it is a [Text] (its data, or its span's plain text); null for any other widget.
 /// What a part reads out, matches typing against, or measures in cells.
 String? termTextOf(Widget? widget) => switch (widget) {

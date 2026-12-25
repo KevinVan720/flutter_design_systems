@@ -27,7 +27,7 @@ class FrostedSoundBars extends StatelessWidget {
     required this.position,
     required this.duration,
     this.onSeek,
-    this.semanticLabel = 'Voice message',
+    this.semanticLabel,
     this.style,
   }) : level = null;
 
@@ -36,7 +36,7 @@ class FrostedSoundBars extends StatelessWidget {
   const FrostedSoundBars.recording(
     double this.level, {
     super.key,
-    this.semanticLabel = 'Recording',
+    this.semanticLabel,
     this.style,
   }) : levels = const [],
        position = Duration.zero,
@@ -58,8 +58,9 @@ class FrostedSoundBars extends StatelessWidget {
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it.
-  final String semanticLabel;
+  /// What a screen reader calls it; null: a voice message or a recording, in
+  /// the reader's language.
+  final String? semanticLabel;
 
   /// This part's style, over the theme's `components.soundBars`: `fill` the
   /// bars
@@ -118,7 +119,7 @@ class FrostedSoundBars extends StatelessWidget {
       ..add(DiagnosticsProperty<Duration>('position', position))
       ..add(DiagnosticsProperty<Duration>('duration', duration))
       ..add(DoubleProperty('level', level, defaultValue: null))
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
       );

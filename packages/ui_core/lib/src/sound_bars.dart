@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'localizations.dart';
 import 'motion.dart';
 import 'slider.dart';
 
@@ -111,7 +112,9 @@ class RawSoundBars extends StatefulWidget {
   /// The row's height.
   final double height;
 
-  /// What a screen reader calls it.
+  /// What a screen reader calls it; null: a voice message, or a recording
+  /// ([RawWidgetsLocalizations.voiceMessageLabel],
+  /// [RawWidgetsLocalizations.recordingLabel]).
   final String? semanticLabel;
 
   /// Paints the bars.
@@ -228,14 +231,12 @@ class _RawSoundBarsState extends State<RawSoundBars>
     ),
   );
 
-  static String _clock(Duration time) =>
-      '${time.inMinutes}:${'${time.inSeconds % 60}'.padLeft(2, '0')}';
-
   @override
   Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
     if (widget.level != null) {
       return Semantics(
-        label: widget.semanticLabel,
+        label: widget.semanticLabel ?? words.recordingLabel,
         child: SizedBox(height: widget.height, child: _bars(1, const {})),
       );
     }
@@ -248,10 +249,11 @@ class _RawSoundBarsState extends State<RawSoundBars>
       step: math.min(1000, whole),
       pageStep: math.min(5000, whole),
       thumbSize: Size(0, widget.height),
-      semanticLabel: widget.semanticLabel,
-      semanticFormatterCallback: (value) =>
-          '${_clock(Duration(milliseconds: value.round()))} / '
-          '${_clock(widget.duration)}',
+      semanticLabel: widget.semanticLabel ?? words.voiceMessageLabel,
+      semanticFormatterCallback: (value) => words.playbackPositionLabel(
+        Duration(milliseconds: value.round()),
+        widget.duration,
+      ),
       onChanged: onSeek == null
           ? null
           : (value) => onSeek(Duration(milliseconds: value.round())),

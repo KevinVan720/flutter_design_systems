@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/announce.dart';
+import 'localizations.dart';
 
 /// What a change does to a line of code.
 ///
@@ -114,9 +115,9 @@ class RawCodeBlock extends StatefulWidget {
     this.signColor,
     this.padding = EdgeInsets.zero,
     this.onCopy,
-    this.addedLabel = 'Added',
-    this.removedLabel = 'Removed',
-    this.copiedLabel = 'Copied',
+    this.addedLabel,
+    this.removedLabel,
+    this.copiedLabel,
   });
 
   /// The lines, in order.
@@ -146,14 +147,17 @@ class RawCodeBlock extends StatefulWidget {
   /// Told after the code was copied.
   final VoidCallback? onCopy;
 
-  /// What a screen reader hears before a line that is new.
-  final String addedLabel;
+  /// What a screen reader hears before a line that is new; null:
+  /// [RawWidgetsLocalizations.codeLineAddedLabel].
+  final String? addedLabel;
 
-  /// What a screen reader hears before a line taken away.
-  final String removedLabel;
+  /// What a screen reader hears before a line taken away; null:
+  /// [RawWidgetsLocalizations.codeLineRemovedLabel].
+  final String? removedLabel;
 
-  /// What a screen reader hears after a copy.
-  final String copiedLabel;
+  /// What a screen reader hears after a copy; null:
+  /// [RawWidgetsLocalizations.copiedLabel].
+  final String? copiedLabel;
 
   /// Puts the frame and the copy button round the lines.
   final Widget Function(
@@ -195,9 +199,9 @@ class RawCodeBlock extends StatefulWidget {
       )
       ..add(DiagnosticsProperty<EdgeInsets>('padding', padding))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
-      ..add(StringProperty('addedLabel', addedLabel))
-      ..add(StringProperty('removedLabel', removedLabel))
-      ..add(StringProperty('copiedLabel', copiedLabel));
+      ..add(StringProperty('addedLabel', addedLabel, defaultValue: null))
+      ..add(StringProperty('removedLabel', removedLabel, defaultValue: null))
+      ..add(StringProperty('copiedLabel', copiedLabel, defaultValue: null));
   }
 }
 
@@ -214,7 +218,10 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
         setState(() => _copied = null);
       });
     });
-    rawAnnounce(context, widget.copiedLabel);
+    rawAnnounce(
+      context,
+      widget.copiedLabel ?? RawWidgetsLocalizations.of(context).copiedLabel,
+    );
     widget.onCopy?.call();
   }
 
@@ -254,6 +261,7 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
   Widget build(BuildContext context) {
     final code = DefaultTextStyle.of(context).style.merge(widget.textStyle);
     final quiet = code.merge(widget.numberStyle);
+    final words = RawWidgetsLocalizations.of(context);
     final numbers = widget.lineNumbers ? _numbers : null;
     final signed = widget.lines.any((line) => line.change != null);
     final cell = _widthOf(context, '0', quiet);
@@ -302,8 +310,9 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
                       : Text(
                           change == RawLineChange.added ? '+' : '−',
                           semanticsLabel: change == RawLineChange.added
-                              ? widget.addedLabel
-                              : widget.removedLabel,
+                              ? widget.addedLabel ?? words.codeLineAddedLabel
+                              : widget.removedLabel ??
+                                    words.codeLineRemovedLabel,
                           style: quiet.copyWith(
                             color: widget.signColor?.call(change),
                           ),

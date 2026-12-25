@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'localizations.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/settle.dart';
 import 'theme.dart';
@@ -28,8 +29,8 @@ class ClayFollowEnd extends StatelessWidget {
     required this.child,
     this.newCount = 0,
     this.onFollowingChanged,
-    this.semanticLabel = 'Go to the newest',
-    this.newLabel = _newLabel,
+    this.semanticLabel,
+    this.newLabel,
     this.style,
   });
 
@@ -46,21 +47,24 @@ class ClayFollowEnd extends StatelessWidget {
   /// Told when the list lets go of its end, and when it follows again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button.
-  final String semanticLabel;
+  /// What a screen reader calls the button; null:
+  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  final String? semanticLabel;
 
-  /// The words on the button for a count of new rows.
-  final String Function(int count) newLabel;
+  /// The words on the button for a count of new rows; null:
+  /// [ClayLocalizations.newCount].
+  final String Function(int count)? newLabel;
 
   /// This part's style, over [ClayThemeData.followEndStyle].
   ///
   /// Reads only `motion`.
   final ClayStyle? style;
 
-  static String _newLabel(int count) => '$count new';
-
   @override
   Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final semanticLabel = this.semanticLabel ?? words.followEndLabel;
+    final newLabel = this.newLabel ?? ClayLocalizations.of(context).newCount;
     final motion = ClayTheme.of(context).motion;
     return RawFollowEnd(
       controller: controller,
@@ -119,7 +123,7 @@ class ClayFollowEnd extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(
-        ObjectFlagProperty<String Function(int count)>.has(
+        ObjectFlagProperty<String Function(int count)?>.has(
           'newLabel',
           newLabel,
         ),
@@ -132,7 +136,7 @@ class ClayFollowEnd extends StatelessWidget {
           onFollowingChanged,
         ),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
   }
 }
