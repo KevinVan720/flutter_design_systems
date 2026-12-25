@@ -391,16 +391,12 @@ class AuroraMonths extends StatelessWidget {
             Positioned.fill(
               top: 3,
               bottom: 3,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final through in [before, after])
-                    Expanded(
-                      child: through
-                          ? ColoredBox(color: c.chosen)
-                          : const SizedBox.expand(),
-                    ),
-                ],
+              child: CustomPaint(
+                painter: _BandPainter(
+                  color: c.chosen,
+                  left: part.direction == TextDirection.ltr ? before : after,
+                  right: part.direction == TextDirection.ltr ? after : before,
+                ),
               ),
             ),
           SizedBox.square(
@@ -443,4 +439,32 @@ class AuroraMonths extends StatelessWidget {
       ),
     );
   }
+}
+
+// A day's share of the band behind a span of days. It reaches half a pixel
+// into the next day, so that no seam shows between two.
+class _BandPainter extends CustomPainter {
+  const _BandPainter({
+    required this.color,
+    required this.left,
+    required this.right,
+  });
+
+  final Color color;
+  final bool left, right;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Rect.fromLTRB(
+      left ? -0.5 : size.width / 2,
+      0,
+      right ? size.width + 0.5 : size.width / 2,
+      size.height,
+    ),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_BandPainter old) =>
+      old.color != color || old.left != left || old.right != right;
 }

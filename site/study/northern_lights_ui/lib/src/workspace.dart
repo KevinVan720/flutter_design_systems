@@ -47,6 +47,11 @@ class _WorkspaceState extends State<_Workspace> {
       weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
+  // On a phone a new task slides in over the page it was called from: that page
+  // stays under it although the place is Tasks by then.
+  Place _shown = Place.today;
+  Place? _under;
+
   double get em => MediaQuery.textScalerOf(context).scale(14) / 14;
   bool get large => em >= 1.2;
   bool get phone => MediaQuery.sizeOf(context).width < 600;
@@ -105,6 +110,13 @@ class _WorkspaceState extends State<_Workspace> {
     if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
       c.openTask(task);
     }
+  }
+
+  // How wide a column to read or fill in is in [whole]: where little would be
+  // left beside it, it takes that too.
+  double column(double whole) {
+    final room = whole - 2 * margin;
+    return room < _reading + 80 ? room : _reading;
   }
 
   Future<void> create() async {
@@ -232,13 +244,15 @@ class _WorkspaceState extends State<_Workspace> {
     Widget? rows,
   }) => LayoutBuilder(
     builder: (context, box) {
-      final width = math.min(box.maxWidth - 2 * margin, measure);
+      final width = measure == _reading
+          ? column(box.maxWidth)
+          : math.min(box.maxWidth - 2 * margin, measure);
       final pad = MediaQuery.paddingOf(context);
       final side = (box.maxWidth - width) / 2;
       final foot = pad.bottom + 32;
       return CustomScrollView(
         // Each page keeps its own place.
-        key: PageStorageKey(c.place),
+        key: PageStorageKey(_under ?? c.place),
         slivers: [
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
@@ -307,6 +321,12 @@ class _WorkspaceState extends State<_Workspace> {
             ),
           ),
         );
+      }
+      if (c.place != _shown) {
+        _under = c.draft != null && _shown == Place.today ? _shown : null;
+        _shown = c.place;
+      } else if (c.draft == null) {
+        _under = null;
       }
       final me = c.personName('maya');
       final bar =
@@ -440,11 +460,15 @@ class _Section extends StatelessWidget {
     super.key,
     required this.title,
     this.aside,
+    this.over = false,
     this.rows = false,
     required this.child,
   });
   final String title;
   final String? aside;
+
+  /// Whether [aside] tells of more than was planned.
+  final bool over;
   final bool rows;
   final Widget child;
 
@@ -479,6 +503,7 @@ class _Section extends StatelessWidget {
                   Text(
                     words,
                     style: theme.textTheme.secondary.copyWith(
+                      color: over ? theme.colors.warning : null,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),

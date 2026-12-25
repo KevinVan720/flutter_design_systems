@@ -242,6 +242,7 @@ class AuroraTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
+                startsNarrow: auroraStartsNarrow(words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -265,7 +266,21 @@ class AuroraTimeField extends StatelessWidget {
   }
 }
 
-/// The box round the parts of a date or a time. Not exported.
+/// Whether a time field that shows [value] begins with an hour of one figure,
+/// as in "9:15". Not exported.
+bool auroraStartsNarrow(
+  RawWidgetsLocalizations words,
+  AuroraTimeOfDay? value, {
+  required bool long,
+}) {
+  if (value == null) return false;
+  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
+  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
+  return hour < 10 && RegExp('^[hHkK](?![hHkK])').hasMatch(pattern);
+}
+
+/// The box round the parts of a date or a time. With [startsNarrow] the first
+/// part is one figure in a target for two. Not exported.
 Widget auroraSegmentWell(
   BuildContext context,
   List<AuroraStyle?> layers,
@@ -275,17 +290,19 @@ Widget auroraSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
+  bool startsNarrow = false,
 }) {
   final part = AuroraPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
+  final start = startsNarrow ? 2.0 : 11.0;
   return AuroraWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
     padding: part.isTouch
-        ? EdgeInsetsDirectional.fromSTEB(11, 1, icon == null ? 12 : 1, 1)
-        : EdgeInsetsDirectional.fromSTEB(11, 4, icon == null ? 12 : 6, 4),
+        ? EdgeInsetsDirectional.fromSTEB(start, 1, icon == null ? 12 : 1, 1)
+        : EdgeInsetsDirectional.fromSTEB(start, 4, icon == null ? 12 : 6, 4),
     child: Row(
       children: [
         Expanded(
@@ -337,7 +354,12 @@ Widget auroraDateSegment(
   });
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
+  // An hour of one figure stands at the colon after it, not in the middle of
+  // the room for two.
+  final narrow =
+      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   return RawTapTargetPadding(
+    alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
     child: AuroraWellSpot(
       active: here,
       child: DecoratedBox(
@@ -347,7 +369,7 @@ Widget auroraDateSegment(
         ),
         child: ConstrainedBox(
           // One figure is as wide to hit as two.
-          constraints: const BoxConstraints(minWidth: 24),
+          constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
             child: Center(

@@ -145,6 +145,25 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a new task slides in over Today, its foot in place', (
+    tester,
+  ) async {
+    window(tester, 390);
+    await launch(tester, const StintLaunch());
+    await tester.tap(find.bySemanticsLabel(w.newTask).first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(find.text(w.todaysPlan), findsOneWidget);
+    final foot = tester.getRect(find.text(w.save).last).bottom;
+    await rest(tester);
+    expect(tester.getRect(find.text(w.save).last).bottom, foot);
+    await tester.tap(find.text(w.cancel).last);
+    await rest(tester);
+    expect(find.text(w.todaysPlan), findsNothing);
+    expect(find.byType(AuroraSearchField), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('each page keeps its own place', (tester) async {
     window(tester, 390);
     await launch(tester, const StintLaunch());

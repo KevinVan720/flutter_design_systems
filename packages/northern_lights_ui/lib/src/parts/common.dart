@@ -150,7 +150,7 @@ Widget auroraWords(
 );
 
 /// Words that change colour as light does: quickly, never at once.
-class AuroraWords extends StatelessWidget {
+class AuroraWords extends StatefulWidget {
   /// [child] in [style].
   const AuroraWords({
     super.key,
@@ -173,21 +173,36 @@ class AuroraWords extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => AnimatedDefaultTextStyle(
-    duration: RawMotionScope.of(context) == RawMotionMode.off
-        ? Duration.zero
-        : const Duration(milliseconds: 150),
-    style: style,
-    maxLines: maxLines,
-    textAlign: textAlign,
-    overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
-    child: Builder(
-      builder: (context) => IconTheme.merge(
-        data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
-        child: child,
+  State<AuroraWords> createState() => _AuroraWordsState();
+}
+
+class _AuroraWordsState extends State<AuroraWords> {
+  AuroraColors? _colors;
+
+  @override
+  Widget build(BuildContext context) {
+    // From dark to light the page turns at once, and the words with it: a slow
+    // turn would show them white on white.
+    final colors = AuroraTheme.of(context).colors;
+    final turned = _colors != null && _colors != colors;
+    _colors = colors;
+    final maxLines = widget.maxLines;
+    return AnimatedDefaultTextStyle(
+      duration: turned || RawMotionScope.of(context) == RawMotionMode.off
+          ? Duration.zero
+          : const Duration(milliseconds: 150),
+      style: widget.style,
+      maxLines: maxLines,
+      textAlign: widget.textAlign,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+      child: Builder(
+        builder: (context) => IconTheme.merge(
+          data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
+          child: widget.child,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// A pressable part: the pointer's place for its light, its target at least

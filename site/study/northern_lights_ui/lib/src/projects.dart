@@ -100,7 +100,7 @@ extension _Projects on _WorkspaceState {
                             for (final plan in c.projectsFor(client.id))
                               AuroraListTile(
                                 title: Text(c.projectName(plan.project)),
-                                subtitle: Text(_projectLine(plan)),
+                                subtitle: Text.rich(_projectLine(plan)),
                                 // In large text the row is its words'; the
                                 // project's page shows its people.
                                 trailing: large ? null : _faces(plan, most: 3),
@@ -117,10 +117,21 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The line under a project's name: its stage and its hours of the budget.
-  String _projectLine(ProjectPlan plan) => w.metaLine([
-    w.stageName(plan.stage),
-    w.usedOfBudget(c.minutesOn(plan.project), plan.budget),
-  ]);
+  TextSpan _projectLine(ProjectPlan plan) {
+    final used = c.minutesOn(plan.project);
+    final hours = w.usedOfBudget(used, plan.budget);
+    return TextSpan(
+      text: w.metaLine([w.stageName(plan.stage), '']),
+      children: [
+        TextSpan(
+          text: hours,
+          style: used > plan.budget
+              ? TextStyle(color: theme.colors.warning)
+              : null,
+        ),
+      ],
+    );
+  }
 
   /// The people on [plan], one over the next, the lead first.
   Widget _faces(ProjectPlan plan, {int most = 4}) => AuroraAvatarGroup(
@@ -173,7 +184,7 @@ extension _Projects on _WorkspaceState {
         child: LayoutBuilder(
           builder: (ctx, box) {
             if (box.maxWidth < 96) return const SizedBox.shrink();
-            final width = math.min(box.maxWidth - 2 * margin, _reading);
+            final width = column(box.maxWidth);
             final side = (box.maxWidth - width) / 2;
             final pad = MediaQuery.paddingOf(ctx);
             return ListView(
@@ -231,6 +242,7 @@ extension _Projects on _WorkspaceState {
       _Section(
         title: w.hoursUsed,
         aside: w.usedOfBudget(used, plan.budget),
+        over: used > plan.budget,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 18,
@@ -269,8 +281,9 @@ extension _Projects on _WorkspaceState {
       ),
       _Section(
         title: w.hoursToDate,
-        child: AuroraAreaChart(
+        child: AuroraLineChart(
           height: 180,
+          yIncludesZero: true,
           categories: chart.labels,
           series: [
             _series(w.hoursSeries, chart.hours),

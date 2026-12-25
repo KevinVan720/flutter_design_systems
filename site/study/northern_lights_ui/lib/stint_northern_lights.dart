@@ -115,7 +115,8 @@ AuroraThemeData _calmed(AuroraThemeData theme) {
   return theme.copyWith(
     tabStyle: line,
     segmentedStyle: line,
-    chipStyle: line,
+    // A chosen chip has its tick.
+    chipStyle: AuroraEffects.plain.asStyle(),
     stepStyle: line,
   );
 }

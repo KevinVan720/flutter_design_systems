@@ -9,7 +9,7 @@ edge under a press, and rises from the lower edge of what is chosen, running or 
 flutter pub add northern_lights_ui
 ```
 
-The typefaces come with the package: Albert Sans, and Geist Mono for code.
+The typefaces come with the package: Albert Sans, to which figures of one width were added, and Geist Mono for code.
 
 ## A first app
 
@@ -36,7 +36,7 @@ void main() => runApp(
 ## Turning the light down
 
 `AuroraEffects` holds the light's levers: how much of it there is, how far it reaches in from the edge, how high it
-rises, how it falls off, how fast it drifts, and the pale arc over a running panel. The same object goes in three
+rises, how it falls off, how fast it drifts, and the curtain over a running panel. The same object goes in three
 places, and the nearest one wins, value by value:
 
 ```dart

@@ -5,7 +5,9 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../light/arc.dart';
 import '../light/face.dart';
+import '../light/lights.dart';
 import '../light/surface.dart';
 import '../light/touch.dart';
 import '../theme/style.dart';
@@ -16,12 +18,19 @@ bool _held(Set<WidgetState> states) =>
     states.contains(WidgetState.pressed) ||
     states.contains(WidgetState.dragged);
 
-// Fades [child] out towards the ends of [axis], by [length] at each.
+// Fades [child] out towards the ends of [axis], by [length] at each, of which
+// the share [empty] shows nothing.
 class _Faded extends StatelessWidget {
-  const _Faded({required this.length, required this.axis, required this.child});
+  const _Faded({
+    required this.length,
+    required this.axis,
+    this.empty = 0,
+    required this.child,
+  });
 
   final double Function(double whole) length;
   final Axis axis;
+  final double empty;
   final Widget child;
 
   @override
@@ -36,8 +45,8 @@ class _Faded extends StatelessWidget {
       return LinearGradient(
         begin: along ? Alignment.centerLeft : Alignment.topCenter,
         end: along ? Alignment.centerRight : Alignment.bottomCenter,
-        colors: const [clear, full, full, clear],
-        stops: [0, share, 1 - share, 1],
+        colors: const [clear, clear, full, full, clear, clear],
+        stops: [0, share * empty, share, 1 - share, 1 - share * empty, 1],
       ).createShader(rect);
     },
     child: child,
@@ -209,7 +218,9 @@ class AuroraRulerPicker extends StatelessWidget {
               Positioned.fill(
                 child: _Faded(
                   axis: Axis.horizontal,
-                  length: (whole) => math.min(56, whole / 4),
+                  length: (whole) => math.min(80, whole / 4),
+                  // No figure is seen cut in two at the ends.
+                  empty: 0.3,
                   child: scale,
                 ),
               ),
@@ -381,7 +392,9 @@ class AuroraDialPicker extends StatelessWidget {
                     sweep: details.sweepAngle,
                     at: details.valueAngle,
                     radius: ring,
-                    track: c.track,
+                    track: Color.lerp(c.track, c.value, 0.25)!,
+                    lights: part.theme.lights,
+                    light: off ? 0 : part.effects.light!.clamp(0.0, 1.0),
                     value: off
                         ? c.knob
                         : part.isPlain
@@ -492,9 +505,12 @@ class _DialPainter extends CustomPainter {
     required this.track,
     required this.value,
     required this.knob,
+    required this.lights,
+    required this.light,
   });
 
-  final double start, sweep, at, radius;
+  final AuroraLights lights;
+  final double start, sweep, at, radius, light;
   final Color track, value, knob;
 
   @override
@@ -507,12 +523,21 @@ class _DialPainter extends CustomPainter {
       ..strokeWidth = 4;
     canvas
       ..drawArc(box, start, sweep, false, line..color = track)
-      ..drawArc(box, start, at - start, false, line..color = value)
-      ..drawCircle(
-        middle + Offset(math.cos(at), math.sin(at)) * radius,
-        8,
-        Paint()..color = knob,
-      );
+      ..drawArc(box, start, at - start, false, line..color = value);
+    auroraPaintArcLight(
+      canvas,
+      box,
+      start: start,
+      length: at - start,
+      width: 4,
+      lights: lights,
+      strength: light,
+    );
+    canvas.drawCircle(
+      middle + Offset(math.cos(at), math.sin(at)) * radius,
+      8,
+      Paint()..color = knob,
+    );
   }
 
   @override
@@ -523,6 +548,8 @@ class _DialPainter extends CustomPainter {
       old.radius != radius ||
       old.track != track ||
       old.value != value ||
+      old.lights != lights ||
+      old.light != light ||
       old.knob != knob;
 }
 

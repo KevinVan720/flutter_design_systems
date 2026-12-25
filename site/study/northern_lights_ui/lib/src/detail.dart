@@ -53,10 +53,12 @@ class _EditorState extends State<_Editor> {
   Widget _page(BuildContext context, TaskDraft d, BoxConstraints box) {
     final theme = AuroraTheme.of(context);
     final phone = widget.studio.phone;
-    final margin = widget.studio.margin;
-    final width = math.min(box.maxWidth - 2 * margin, _reading);
+    final width = widget.studio.column(box.maxWidth);
     final side = (box.maxWidth - width) / 2;
     final pad = MediaQuery.paddingOf(context);
+    // The foot stands on the screen's own edge from the start, not on the bar
+    // that goes away under it.
+    final foot = math.min(pad.bottom, MediaQuery.viewPaddingOf(context).bottom);
     final t = d.task;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,7 +126,7 @@ class _EditorState extends State<_Editor> {
             children: [
               const AuroraDivider(),
               Padding(
-                padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
+                padding: EdgeInsets.fromLTRB(side, 10, side, foot + 16),
                 child: d.isNew || c.taskView == TaskView.details
                     ? Wrap(
                         alignment: WrapAlignment.end,

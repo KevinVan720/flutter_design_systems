@@ -27,7 +27,9 @@ extension _Tasks on _WorkspaceState {
                   listWidth: _listWidth,
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
-                    child: _taskList(wide: wide, table: table),
+                    child: _under != null && !sideBySide
+                        ? today()
+                        : _taskList(wide: wide, table: table),
                   ),
                   detailRouteBuilder: (builder) =>
                       AuroraPageRoute<void>(builder: builder),
@@ -87,7 +89,9 @@ extension _Tasks on _WorkspaceState {
       count: w.number(result.length),
       actions: [
         AuroraIconButton.plain(
-          icon: AuroraIcon(c.selecting ? AuroraIcons.close : AuroraIcons.check),
+          icon: AuroraIcon(
+            c.selecting ? AuroraIcons.close : AuroraIcons.checklist,
+          ),
           semanticLabel: c.selecting ? w.stopSelecting : w.select,
           onPressed: c.toggleSelection,
         ),

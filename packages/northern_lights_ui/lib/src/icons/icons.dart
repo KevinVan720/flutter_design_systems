@@ -111,6 +111,11 @@ abstract final class AuroraIcons {
     directional: true,
   );
 
+  /// Two lines with a tick before each: choosing several of a list.
+  static const checklist = AuroraIconData(
+    'm4 6.8 1.5 1.5 2.8-3M12 7h8M4 16.8l1.5 1.5 2.8-3M12 17h8',
+  );
+
   /// Two chevrons apart: a column that can be sorted.
   static const sortable = AuroraIconData('m8 9.5 4-4 4 4M8 14.5l4 4 4-4');
 

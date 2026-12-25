@@ -7,8 +7,10 @@
 // opening: under the pointer, along the ring a press sends out, round a piece
 // that works. A piece that is on, chosen, main or running has a flare as
 // well: a line of light on its lower (or upper) edge that the colours rise
-// from. In the dark look the colours are light and add up; in the light one they lie on white
-// as pigment.
+// from. Over a running panel they rise from the hem of a curtain instead,
+// uneven and brighter in some places than in others, as in the sky. In the
+// dark look the colours are light and add up; in the light one they lie on
+// white as pigment.
 //
 // Coordinates are the canvas's logical pixels on every backend. The draw is
 // the piece's own box and nothing leaves its rounded outline. Opacity, the
@@ -27,8 +29,8 @@ uniform vec4 uEdge;   // hairline, focus line, its width, how far the whole edge
 uniform vec4 uTouch;  // the opening under the pointer: x, y from the centre, amount, radius
 uniform vec4 uRing;   // the opening a press sends out: x, y from the centre, radius, amount
 uniform vec4 uHead;   // the opening that runs round: place (0 to 1), amount; the flare's amount, its side (1 below, -1 above)
-uniform vec4 uHot;    // the flare's middle x, half width, whiteness; the arc's height
-uniform vec4 uArc;    // the arc's half width, its thickness, how light falls off (a power), how high it rises (1 as designed)
+uniform vec4 uHot;    // the flare's middle x, half width, whiteness; how high a curtain's hem hangs, 0 for none
+uniform vec4 uHang;   // the curtain's half width, its time; how light falls off (a power), how high it rises (1 as designed)
 uniform vec4 uClip;   // the piece this one lies in: centre x, y, half width, half height
 uniform vec4 uClipR;  // its corner radius, negative for none
 uniform vec4 uP[PATCHES];  // a patch on the edge: x, y from the centre, width (negative on an upright side), depth
@@ -78,13 +80,30 @@ float along(vec2 p, vec2 b, float r) {
 // app sets another.
 float fall(float t) {
   t = clamp(1.0 - t, 0.0, 1.0);
-  return t <= 0.0 ? 0.0 : pow(t, uArc.z);
+  return t <= 0.0 ? 0.0 : pow(t, uHang.z);
 }
 
 float rise(float t) {
   float a = clamp(1.0 - t, 0.0, 1.0);
-  a = a <= 0.0 ? 0.0 : pow(a, uArc.z * 1.5);
+  a = a <= 0.0 ? 0.0 : pow(a, uHang.z * 1.5);
   return a * 0.86 + fall(t * 0.42) * 0.16;
+}
+
+// A curtain's hem: how high it hangs at x (-1 to 1), and how bright it is
+// there (0 to 1). Waves of several lengths, each at a speed of its own.
+vec2 hem(float x, float s, float time) {
+  float y = sin(x * 0.0066 + s + time * 0.10) * 0.50
+      + sin(x * 0.0158 - time * 0.16 + s * 2.3) * 0.31
+      + sin(x * 0.0390 + time * 0.24 + s * 4.1) * 0.13
+      + sin(x * 0.0830 - time * 0.33 + s * 1.9) * 0.05;
+  float a = 0.5 + 0.5 * sin(x * 0.0150 - time * 0.21 + s * 3.1 + 1.5 * sin(x * 0.0057 + time * 0.12 + s));
+  return vec2(y, clamp(a * (0.70 + 0.30 * sin(x * 0.0290 + time * 0.29 + s * 1.7)), 0.0, 1.0));
+}
+
+float ripple(float x) {
+  float i = floor(x);
+  float f = x - i;
+  return mix(hash2(vec2(i, 5.0)), hash2(vec2(i + 1.0, 5.0)), f * f * (3.0 - 2.0 * f));
 }
 
 void main() {
@@ -166,36 +185,78 @@ void main() {
   float f = uHead.z;
   if (f > 0.001) {
     float x = p.x;
-    float arc = uHot.w;
-    float at = (x - uHot.x) / max(uArc.x, 1.0);
     float from = uHead.w > 0.0 ? b.y - p.y : b.y + p.y;
-    float t = from - arc * exp(-at * at);
     float low = smoothstep(r + 7.0, r * 0.18, from);
+    bool dark = uShape.w < 0.5;
+    // How much of a curtain there is, and how high this point lies over its
+    // hem and over a second fold that leaves the hem and comes back to it.
+    float hung = min(uHot.w * 0.2, 1.0);
+    float t = from;
+    float t2 = from;
+    float soft = 3.0;
+    float bright = 0.0;
+    float bright2 = 0.0;
+    if (hung > 0.08) {
+      // A narrow panel has as many folds as a wide one.
+      float z = pow(522.0 / max(uHang.x, 1.0), 0.8);
+      float e = (x - uHot.x) / (max(uHang.x, 1.0) * 0.76);
+      e *= e;
+      float here = exp(-e * e) * (0.35 + 0.65 * exp(-e * 0.7));
+      vec2 a = hem(x * z, 0.7, uHang.y);
+      vec2 c = hem(x * z * 1.17 + 170.0, 2.9, uHang.y * 1.27);
+      t = from - uHot.w * here * (0.60 + 0.80 * a.x);
+      t2 = from - uHot.w * here * (0.74 + 0.92 * c.x);
+      float away = (t2 - t) / 9.0;
+      bright = a.y * here;
+      bright2 = c.y * here * exp(-away * away);
+      bright2 *= bright2;
+      // Colour ends sharply under the hem where that is bright.
+      soft = mix(3.0, mix(dark ? 11.0 : 15.0, dark ? 3.4 : 7.0, smoothstep(0.05, 0.6, bright)), hung);
+      bright = bright * bright * (3.0 - 2.0 * bright);
+    }
     for (int k = 0; k < RAYS; k++) {
       vec4 X = uX[k];
       vec4 Q = uY[k];
       if (Q.a <= 0.0) break;
       float d = (x - X.x) / X.y;
-      float g = exp(-d * d);
-      float a = g * (t >= 0.0 ? rise(t / X.z) : exp(t / (3.0 + arc * 0.42))) * Q.a * f;
+      float a = t >= 0.0 ? rise(t / X.z) : exp(t / soft);
+      if (hung > 0.08) {
+        a *= 1.0 - 0.26 * hung;
+        a += 0.30 * hung * (t2 >= 0.0 ? rise(t2 / (X.z * 0.8)) : exp(t2 / 9.0));
+      }
+      a *= exp(-d * d) * Q.a * f;
       flare += Q.rgb * a;
       wf += a;
       float e = exp(-d * d * 0.7) * Q.a * f * low;
       rim += Q.rgb * e * 1.15;
       wr += e;
     }
-    float whole = 1.0 - min(arc * 0.2, 1.0);
     float h = (x - uHot.x) / uHot.y;
     float c = h / 0.62;
     h = exp(-h * h);
-    hot += f * uHot.z * h * low * whole;
+    hot += f * uHot.z * h * low * (1.0 - hung);
     sheen += f * h * low * 0.6;
-    core = f * uHot.z * exp(-c * c) * fall(max(t, 0.0) / ((9.0 + uHot.y * 0.16) * max(uArc.w, 0.02))) * whole;
-    if (arc > 0.4) {
-      float th = uArc.y * uArc.y;
-      float w = abs(x - uHot.x) / (uArc.x * 1.55);
-      band = f * min(arc * 0.2, 1.0) * (exp(-t * t / th) * 0.50 + exp(-t * t / (th * 10.0)) * 0.16)
-          * exp(-w * w * w);
+    core = f * uHot.z * exp(-c * c) * fall(max(t, 0.0) / ((9.0 + uHot.y * 0.16) * max(uHang.w, 0.02)))
+        * (1.0 - hung);
+    if (hung > 0.08) {
+      // Where the hem is bright it has a thin pale line, and light goes up
+      // from it in soft pleats.
+      float up = max(t, 0.0);
+      float up2 = max(t2, 0.0);
+      float s = ripple(x * 0.034 + uHang.y * 0.30) * 0.6 + ripple(x * 0.083 - uHang.y * 0.41 + 9.0) * 0.4;
+      float w = mix(0.9, 2.5, bright);
+      float thin = exp(-t * t / (w * w * (t > 0.0 ? 3.4 : 1.0)));
+      float veil = t > 0.0 ? exp(-up / (5.0 + 24.0 * bright * (0.55 + 0.9 * s))) : exp(t / 2.2);
+      band = thin * bright * (dark ? 0.46 : 0.40) + veil * bright * 0.17;
+      w = mix(0.7, 1.7, bright2);
+      thin = exp(-t2 * t2 / (w * w * (t2 > 0.0 ? 4.0 : 1.0)));
+      veil = t2 > 0.0 ? exp(-up2 / (5.0 + 18.0 * bright2)) : exp(t2 / 2.0);
+      band = (band + (thin * 0.24 + veil * 0.08) * bright2) * f * hung;
+      float glow = 1.0 + 0.75 * bright * (t > 0.0 ? exp(-up / (16.0 + 18.0 * s)) : exp(t / 3.0)) * (0.7 + 0.6 * s);
+      glow *= 1.0 + (s - 0.5) * (dark ? 0.46 : 0.30) * smoothstep(0.0, 26.0, up) * exp(-up / 90.0);
+      glow = mix(1.0, glow, hung);
+      flare *= glow;
+      wf *= glow;
     }
   }
 
@@ -204,7 +265,7 @@ void main() {
   if (uShape.w < 0.5) {
     // Dark look: light, added in linear light and rolled off before it burns out.
     vec3 acc = body * 0.17 + flare * 0.36 + vec3(sheen * 0.016 * fall(i / 12.0))
-        + mix(vec3(1.0, 0.95, 0.94), flare / max(wf, 0.001) * 1.25, 0.30) * band * 0.78
+        + mix(vec3(1.0, 0.95, 0.94), flare / max(wf, 0.001) * 1.25, 0.52) * band * 0.78
         + vec3(1.0, 0.93, 0.92) * core * 0.17;
     acc += edge * (rim * 0.62 + vec3(1.0, 0.96, 0.94) * hot * 0.40);
     col = sqrt(col * col + (1.0 - exp(-acc * gain * 1.25)));
@@ -218,7 +279,7 @@ void main() {
     c = wr > 0.0005 ? rim / wr : vec3(0.0);
     col = mix(col, sqrt(c) * 0.82, edge * (1.0 - exp(-wr * 1.5 * gain)));
     col = mix(col, vec3(0.07), edge * clamp(hot * 0.55 * gain, 0.0, 0.7));
-    col = mix(col, vec3(1.0), clamp(band * 1.3 * min(gain, 1.0), 0.0, 0.92));
+    col = mix(col, vec3(1.0), clamp(band * min(gain, 1.0), 0.0, 0.92));
     col = mix(col, vec3(0.05), edge * uEdge.x * (1.0 - clamp(wr * 1.6 * gain, 0.0, 0.8)));
   }
   if (uEdge.y > 0.001) {

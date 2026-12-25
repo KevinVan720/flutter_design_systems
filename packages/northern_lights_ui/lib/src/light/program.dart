@@ -71,7 +71,7 @@ abstract final class AuroraProgram {
           ..ring(0, 0, 4, 0.5)
           ..head(0.5, 0.5, 1, below: true)
           ..hot(0, 4, 1, 3)
-          ..arc(4, 5)
+          ..hang(4, 5)
           ..fall(2, 1)
           ..clip(8, 8, 8, 8, 4)
           ..edges = 1
@@ -175,14 +175,14 @@ class AuroraNumbers {
   void head(double place, double amount, double flare, {required bool below}) =>
       _four(24, place, amount, flare, below ? 1 : -1);
 
-  /// The flare's bright middle, and the arc's height.
-  void hot(double x, double width, double white, double arc) =>
-      _four(28, x, width, white, arc);
+  /// The flare's bright middle, and how high a curtain's hem hangs.
+  void hot(double x, double width, double white, double curtain) =>
+      _four(28, x, width, white, curtain);
 
-  /// The arc's half width and thickness.
-  void arc(double width, double thickness) {
+  /// The curtain's half width, and the moment its hem shows.
+  void hang(double width, double time) {
     values[32] = width;
-    values[33] = thickness;
+    values[33] = time;
   }
 
   /// The power light falls off by, and how high it rises: 1 as designed.

@@ -134,7 +134,13 @@ class AuroraChip extends StatelessWidget {
   AuroraFace _face(AuroraPart part) {
     final c = part.colors;
     const radius = 16.0;
-    if (!selected) return AuroraFace(fill: auroraRaised(part), radius: radius);
+    if (!selected) {
+      return AuroraFace(
+        fill: auroraRaised(part),
+        hairline: auroraRaisedEdge(part),
+        radius: radius,
+      );
+    }
     if (part.isPlain) {
       return AuroraFace(
         fill: part.isOver ? c.chosenOver : c.chosen,

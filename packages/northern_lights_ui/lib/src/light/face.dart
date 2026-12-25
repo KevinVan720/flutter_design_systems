@@ -18,7 +18,7 @@ class AuroraFlare with Diagnosticable {
     this.height,
     this.at = AlignmentDirectional.center,
     this.fromTop = false,
-    this.arc = 0,
+    this.curtain = 0,
     this.fold = 0.2,
     this.shift = 0,
     this.white = 1,
@@ -32,7 +32,7 @@ class AuroraFlare with Diagnosticable {
       height = null,
       at = AlignmentDirectional.center,
       fromTop = false,
-      arc = 0,
+      curtain = 0,
       fold = 0,
       shift = 0,
       white = 0,
@@ -57,8 +57,9 @@ class AuroraFlare with Diagnosticable {
   /// of a column) rather than rising from the lower one.
   final bool fromTop;
 
-  /// How high the pale arc over it stands, in logical pixels; 0 for none.
-  final double arc;
+  /// How high the uneven hem of a curtain hangs over the edge, in logical
+  /// pixels: the colours rise from it. 0 for no curtain.
+  final double curtain;
 
   /// How much of its height moves while the piece runs.
   final double fold;
@@ -86,7 +87,7 @@ class AuroraFlare with Diagnosticable {
     double? height,
     AlignmentGeometry? at,
     bool? fromTop,
-    double? arc,
+    double? curtain,
     double? fold,
     int? shift,
     double? white,
@@ -100,7 +101,7 @@ class AuroraFlare with Diagnosticable {
           height: height ?? this.height,
           at: at ?? this.at,
           fromTop: fromTop ?? this.fromTop,
-          arc: arc ?? this.arc,
+          curtain: curtain ?? this.curtain,
           fold: fold ?? this.fold,
           shift: shift ?? this.shift,
           white: white ?? this.white,
@@ -116,7 +117,7 @@ class AuroraFlare with Diagnosticable {
       other.height == height &&
       other.at == at &&
       other.fromTop == fromTop &&
-      other.arc == arc &&
+      other.curtain == curtain &&
       other.fold == fold &&
       other.shift == shift &&
       other.white == white &&
@@ -131,7 +132,7 @@ class AuroraFlare with Diagnosticable {
     height,
     at,
     fromTop,
-    arc,
+    curtain,
     fold,
     shift,
     white,
@@ -147,7 +148,7 @@ class AuroraFlare with Diagnosticable {
       ..add(DoubleProperty('strength', strength, defaultValue: 1))
       ..add(DoubleProperty('width', width, defaultValue: 0.62))
       ..add(DoubleProperty('height', height, defaultValue: null))
-      ..add(DoubleProperty('arc', arc, defaultValue: 0));
+      ..add(DoubleProperty('curtain', curtain, defaultValue: 0));
   }
 }
 

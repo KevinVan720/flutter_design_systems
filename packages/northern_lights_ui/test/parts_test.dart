@@ -250,14 +250,18 @@ void main() {
       expect(sums[1], greaterThan(sums[0]));
     });
 
-    testWidgets('the arc lies over a running card only', (tester) async {
+    testWidgets('the curtain lies over a running card only', (tester) async {
       const card = AuroraCard(
         running: true,
         child: SizedBox(width: 200, height: 120),
       );
-      // Where nothing drifts, the arc is all that differs.
-      Future<ByteData> picture(double arc) async {
-        await _show(tester, card, effects: AuroraEffects(drift: 0, arc: arc));
+      // Where nothing drifts, the curtain is all that differs.
+      Future<ByteData> picture(double curtain) async {
+        await _show(
+          tester,
+          card,
+          effects: AuroraEffects(drift: 0, curtain: curtain),
+        );
         final box = _shot.currentContext!.findRenderObject()!;
         return (await tester.runAsync(() async {
           final image = await (box as RenderRepaintBoundary).toImage();
