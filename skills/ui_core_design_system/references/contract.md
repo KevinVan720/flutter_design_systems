@@ -749,6 +749,7 @@ what it already announces, and which keys it takes.
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
 | Over the on-screen keyboard | `RawAboveKeyboard` (a route of your own), `RawScrollingBody` (a title, content that scrolls and buttons; all three scroll where the room is short) |
+| A palette's panel, its field staying as the list gets shorter | `RawSteadyAlign` (a route of your own; `showRawCommandPalette` has it) |
 | Modal page, not a dialog | `RawModalRoute` |
 | Bottom sheet, side sheet | `RawBottomSheetRoute`, `RawSideSheetRoute`, `RawActionBar` |
 | Toast | `RawToaster`, `RawToasterKeepClear` |

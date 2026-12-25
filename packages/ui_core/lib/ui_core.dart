@@ -58,6 +58,7 @@ export 'src/palette.dart';
 export 'src/platform.dart';
 export 'src/scrolling_body.dart';
 export 'src/status_bar.dart';
+export 'src/steady_align.dart';
 export 'src/pressable.dart';
 export 'src/pressable_heading.dart';
 export 'src/progress.dart';

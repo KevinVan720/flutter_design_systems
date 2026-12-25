@@ -2090,7 +2090,7 @@ Future<void> showPixelCommandPalette(
             data: theme,
             child: RawAboveKeyboard(
               child: SafeArea(
-                child: Align(
+                child: RawSteadyAlign(
                   alignment: const Alignment(0, -0.6),
                   child: Padding(
                     padding: EdgeInsets.all(PixelGrid.of(context).art(8)),

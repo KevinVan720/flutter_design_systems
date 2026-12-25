@@ -11,6 +11,8 @@
   label.
 - `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
   less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
+- `RawSteadyAlign`: a child stands where its `alignment` puts it as it opens, and its top stays there while its height
+  changes, for a palette's route of your own.
 
 ### Fixed
 
@@ -20,6 +22,8 @@
   It was given more, and part of it was behind the keyboard.
 - A side sheet (`RawSideSheetRoute`) stands on the on-screen keyboard while it is up, or on the shell's bar if that is
   higher, and its panel hears of no keyboard, as a bottom sheet's. Its lower part was behind the keyboard.
+- The field of `showRawCommandPalette` stays where it opened as the list gets shorter. The panel was placed by its
+  middle, so the line being typed moved down.
 
 ## 3.11.0
 

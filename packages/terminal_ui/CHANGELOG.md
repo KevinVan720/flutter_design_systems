@@ -8,6 +8,7 @@
   they ran past the edge. On small phones and phones on their side the command palette's last rows are in reach over
   the on-screen keyboard. They were behind it. Asks for ui_core ^3.12.0.
 - A side sheet stands over the on-screen keyboard, all it holds in reach. Its lower part was behind it.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
 
 ## 5.4.1
 

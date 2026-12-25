@@ -7,6 +7,7 @@
   ^3.12.0.
 - A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
   the window is too short its title, its content and its buttons scroll together.
+- The command palette's search field stays where it opened as you type. It moved down as the list got shorter.
 
 ## 5.3.2
 

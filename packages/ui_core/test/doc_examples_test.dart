@@ -1234,6 +1234,11 @@ final Map<String, DocExample> _examples = {
   'RawAboveKeyboard': (context) => const RawAboveKeyboard(
     child: SafeArea(child: Center(child: SizedBox())),
   ),
+  'RawSteadyAlign': (context) => const RawAboveKeyboard(
+    child: SafeArea(
+      child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
+    ),
+  ),
   'RawScrollingBody': (context) => RawScrollingBody(
     padding: const EdgeInsets.all(24),
     // A field with its label, growing with the text.

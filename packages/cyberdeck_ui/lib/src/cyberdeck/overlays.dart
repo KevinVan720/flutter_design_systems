@@ -346,8 +346,26 @@ Future<T?> showCyberdeckDialog<T>({
   required WidgetBuilder builder,
   bool? barrierDismissible,
   bool isAlert = false,
+}) => cyberdeckRaise<T>(
+  context: context,
+  builder: builder,
+  barrierDismissible: barrierDismissible,
+  isAlert: isAlert,
+);
+
+/// [showCyberdeckDialog], for a panel whose top stays where it opened as its
+/// height changes when [steady]: the command palette's, whose list gets
+/// shorter under the field being typed in.
+Future<T?> cyberdeckRaise<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool? barrierDismissible,
+  bool isAlert = false,
+  bool steady = false,
 }) {
   final theme = CyberdeckTheme.of(context);
+  Widget place(Widget panel) =>
+      steady ? RawSteadyAlign(child: panel) : Center(child: panel);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
@@ -358,8 +376,8 @@ Future<T?> showCyberdeckDialog<T>({
         data: theme,
         child: RawAboveKeyboard(
           child: SafeArea(
-            child: Center(
-              child: Padding(
+            child: place(
+              Padding(
                 padding: const EdgeInsets.all(CyberdeckSpacing.regular),
                 child: _CutDown(
                   animation: details.animation,
@@ -374,8 +392,9 @@ Future<T?> showCyberdeckDialog<T>({
   );
 }
 
-// A panel cut in from its top: revealed downward as the route runs, solid
-// from the start, no scale or fade.
+// A panel cut in from its middle: its strip grows up and down as the route
+// runs, its top showing first, solid from the start, no scale or fade. Its
+// room is its whole height all along.
 class _CutDown extends StatelessWidget {
   const _CutDown({required this.animation, required this.child});
 
@@ -389,10 +408,10 @@ class _CutDown extends StatelessWidget {
     builder: (context, child) {
       final t = animation.value.clamp(0.0, 1.0);
       if (t >= 1) return child!;
-      return ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: t,
+      return FractionalTranslation(
+        translation: Offset(0, (1 - t) / 2),
+        child: ClipRect(
+          clipper: _CutTo(t),
           child: Transform.translate(
             offset: Offset(0, -8 * (1 - t)),
             child: child,
@@ -401,6 +420,20 @@ class _CutDown extends StatelessWidget {
       );
     },
   );
+}
+
+// The top [share] of a panel.
+class _CutTo extends CustomClipper<Rect> {
+  const _CutTo(this.share);
+
+  final double share;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width, size.height * share);
+
+  @override
+  bool shouldReclip(_CutTo old) => old.share != share;
 }
 
 /// A sheet's panel: its top corners cut 18 on a line of the fill text colour, its
