@@ -377,7 +377,7 @@ extension _Tasks on _WorkspaceState {
       key: ValueKey('task-row-${t.id}'),
       // One width for either mark, so that the titles keep their edge.
       leading: SizedBox(
-        width: 30,
+        width: 30 * em.clamp(1, 1.5),
         child: c.selecting
             ? Center(
                 widthFactor: 1,
@@ -415,9 +415,9 @@ extension _Tasks on _WorkspaceState {
               children: [if (!large) Text(w.shortDate(t.due)), _more(t)],
             ),
       selected: chosen && !c.selecting,
-      style: const BacklitStyle(
+      style: BacklitStyle(
         padding: WidgetStatePropertyAll(
-          EdgeInsetsDirectional.only(start: _row, end: 4),
+          EdgeInsetsDirectional.fromSTEB(_row, 7 * em, 4, 7 * em),
         ),
       ),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),

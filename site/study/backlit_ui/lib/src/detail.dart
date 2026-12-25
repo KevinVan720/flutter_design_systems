@@ -218,7 +218,7 @@ class _EditorState extends State<_Editor> {
             spacing: 12,
             children: [
               SizedBox(
-                width: 34,
+                width: 34 * widget.studio.em.clamp(1, 1.5),
                 child: opens
                     ? BacklitAvatar(initials: _initials(person), size: 34)
                     : null,

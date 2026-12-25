@@ -422,10 +422,12 @@ class _RowsToCome extends StatelessWidget {
   const _RowsToCome();
 
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(maxWidth: 560),
+    alignment: AlignmentDirectional.topStart,
     padding: const EdgeInsets.symmetric(vertical: 12),
     child: Column(
-      spacing: 20,
+      spacing: 24,
       children: [
         for (final width in const [0.62, 0.48, 0.7, 0.54, 0.6])
           Row(
@@ -435,6 +437,7 @@ class _RowsToCome extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
                   children: [
                     FractionallySizedBox(
                       widthFactor: width,
