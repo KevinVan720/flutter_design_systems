@@ -35,6 +35,21 @@ void main() {
         onSeek: onSeek,
       ),
       recording: ExpressiveSoundBars.recording,
+      timeline: (entries) => ExpressiveTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            ExpressiveTimelineEntry(title: Text(title), icon: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => ExpressiveCard(child: child),
+        'outlined card': (child) => ExpressiveCard(
+          variant: ExpressiveCardVariant.outlined,
+          child: child,
+        ),
+        'list row': (child) => ExpressiveListTile(title: child),
+      },
+      textField: () => const ExpressiveTextField(labelText: 'Name'),
     ),
     loadFonts: expressiveLoadFonts,
   );
