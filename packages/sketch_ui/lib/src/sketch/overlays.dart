@@ -762,72 +762,86 @@ class _SidePanel extends StatelessWidget {
           seed: 0x7364,
           child: Padding(
             padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            : Semantics(
-                                header: true,
-                                child: sketchSlotText(
-                                  title!,
-                                  style: theme.textTheme.title
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        color:
-                                            layered.foregroundColor ?? c.text,
-                                      ),
+            child: RawScrollingBody(
+              minChildHeight: sketchFieldRoom(context),
+              expand: true,
+              top: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      24,
+                      16,
+                      12,
+                      12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: title == null
+                              ? const SizedBox.shrink()
+                              : Semantics(
+                                  header: true,
+                                  child: sketchSlotText(
+                                    title!,
+                                    style: theme.textTheme.title
+                                        .merge(layered.textStyle)
+                                        .copyWith(
+                                          color:
+                                              layered.foregroundColor ?? c.text,
+                                        ),
+                                  ),
                                 ),
-                              ),
-                      ),
-                      SketchIconButton(
-                        onPressed: details.close,
-                        semanticLabel: words.closeButtonLabel,
-                        icon: sketchGlyph(context, RawGlyph.close),
-                      ),
-                    ],
-                  ),
-                ),
-                SketchRule(
-                  color: c.hairline,
-                  seed: 0x7368,
-                  child: const SizedBox(height: 1),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: sketchPadding(
-                      layered,
-                      context,
-                      const EdgeInsets.all(SketchSpacing.large),
-                    ),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.body.copyWith(color: c.text),
-                      child: Builder(builder: builder),
+                        ),
+                        SketchIconButton(
+                          onPressed: details.close,
+                          semanticLabel: words.closeButtonLabel,
+                          icon: sketchGlyph(context, RawGlyph.close),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                if (footer.isNotEmpty) ...[
                   SketchRule(
                     color: c.hairline,
-                    seed: 0x7366,
+                    seed: 0x7368,
                     child: const SizedBox(height: 1),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(SketchSpacing.regular),
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: SketchSpacing.small,
-                      runSpacing: SketchSpacing.small,
-                      children: footer,
-                    ),
-                  ),
                 ],
-              ],
+              ),
+              bottom: footer.isEmpty
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SketchRule(
+                          color: c.hairline,
+                          seed: 0x7366,
+                          child: const SizedBox(height: 1),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(SketchSpacing.regular),
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: SketchSpacing.small,
+                            runSpacing: SketchSpacing.small,
+                            children: footer,
+                          ),
+                        ),
+                      ],
+                    ),
+              child: Padding(
+                padding: sketchPadding(
+                  layered,
+                  context,
+                  const EdgeInsets.all(SketchSpacing.large),
+                ),
+                child: DefaultTextStyle(
+                  style: theme.textTheme.body.copyWith(color: c.text),
+                  child: Builder(builder: builder),
+                ),
+              ),
             ),
           ),
         ),
