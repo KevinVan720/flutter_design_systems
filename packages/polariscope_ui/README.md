@@ -1,8 +1,8 @@
 # polariscope_ui
 
 Flutter controls moulded in clear plastic and seen between polarisers. Stress shows as interference colour: each
-piece holds the bands it was moulded with, and a touch bends them and grows new orders that relax as it lifts. Night
-is the dark field, day the light field. Labels stay solid on annealed plastic under any load and read at 4.5:1 over
+piece holds the bands it was moulded with, and a touch bends them and grows new orders that relax as it lifts. Dark
+mode is the dark field, light mode the light field. Labels stay solid on annealed plastic under any load and read over
 every band.
 
 <p>
@@ -150,7 +150,7 @@ PolariscopeThemeData.dark().copyWith(
 The plastic is clear by default. A dye moulds the parts that carry meaning in tinted resin: the ink of primary actions
 and selections, a switch that is on, a chosen radio, a link's underline, the focus glow and a chart's first series. All
 light through dyed resin passes the dye, so a press on it shows fringes in the dye's own colours. Plates, plain keys and
-danger's red stay as they are, and the words on the dyed ink read at 4.5:1 in dark and light mode.
+danger's red stay as they are, and the words on the dyed ink read in dark and light mode.
 
 ```dart
 PolariscopeApp(

@@ -150,7 +150,7 @@ FrostedOnGlass(
   light and its face takes one step toward the middle; while the keyboard holds it the frost clears in full and the rim
   is lit, and in light mode it lifts a little. A link answers in its words, a page's dot and a slider's knob in their size. No
   colour and no ring of its own.
-- **Contrast.** Words hold 4.5:1 on their glass (3:1 when large), in light and dark mode, focused or not.
+- **Contrast.** Words read on their glass, in light and dark mode, focused or not.
 - **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
   under the top bar.
 - **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words.
