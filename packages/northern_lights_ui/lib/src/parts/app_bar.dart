@@ -179,44 +179,37 @@ class AuroraBreadcrumb extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
-      // The first word stands on the edge of what is above and below it, and
-      // the room of its line of light outside.
-      child: Transform.translate(
-        offset: Offset(
-          Directionality.of(context) == TextDirection.ltr ? -4 : 4,
-          0,
-        ),
-        child: Wrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          runSpacing: 4,
-          children: [
-            for (final (index, crumb) in crumbs.indexed)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (index > 0)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 3),
-                      child: ExcludeSemantics(
-                        child: AuroraIcon(
-                          AuroraIcons.chevronEnd,
-                          size: 15,
-                          color: c.inkFaint,
-                        ),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 4,
+        children: [
+          for (final (index, crumb) in crumbs.indexed)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (index > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: ExcludeSemantics(
+                      child: AuroraIcon(
+                        AuroraIcons.chevronEnd,
+                        size: 15,
+                        color: c.inkFaint,
                       ),
                     ),
-                  Flexible(
-                    child: _crumb(
-                      context,
-                      layers,
-                      crumb,
-                      last: index == crumbs.length - 1,
-                    ),
                   ),
-                ],
-              ),
-          ],
-        ),
+                Flexible(
+                  child: _crumb(
+                    context,
+                    layers,
+                    crumb,
+                    first: index == 0,
+                    last: index == crumbs.length - 1,
+                  ),
+                ),
+              ],
+            ),
+        ],
       ),
     );
   }
@@ -225,11 +218,13 @@ class AuroraBreadcrumb extends StatelessWidget {
     BuildContext context,
     List<AuroraStyle?> layers,
     AuroraCrumb crumb, {
+    required bool first,
     required bool last,
   }) {
     Widget words(AuroraPart part, {required bool here}) => Padding(
       padding: part.padding(
-        const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        // The first word stands on the edge of what is above and below it.
+        EdgeInsetsDirectional.fromSTEB(first ? 1 : 4, 4, 4, 4),
       ),
       child: AuroraWords(
         style: part.text(
