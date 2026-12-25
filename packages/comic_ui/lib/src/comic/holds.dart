@@ -130,7 +130,7 @@ class ComicListSection extends StatelessWidget {
     final end = math.max(0.0, math.max(inset.top, inset.bottom) - gap);
     final rows = comicInsetShape(
       comicPartShape(t, look, RawCorner.medium),
-      comicBorderSide(t, look, t.colors.nightLine, 3).width + gap,
+      comicBorderSide(t, look, t.colors.darkModeLine, 3).width + gap,
     );
     return Semantics(
       label: semanticLabel,

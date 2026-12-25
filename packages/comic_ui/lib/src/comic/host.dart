@@ -178,7 +178,7 @@ class ComicSheetPage<T> extends Page<T> {
                 color: t.colors.card,
                 shape: t.shapes.large.copyWith(
                   side: BorderSide(
-                    color: t.colors.nightLine,
+                    color: t.colors.darkModeLine,
                     width: t.borderWidth(3),
                   ),
                 ),

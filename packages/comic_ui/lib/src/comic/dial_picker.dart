@@ -308,7 +308,7 @@ class _DialInk extends CustomPainter {
       paint
         ..style = PaintingStyle.stroke
         ..strokeWidth = _rim
-        ..color = error ? c.tones.danger : c.nightLine,
+        ..color = error ? c.tones.danger : c.darkModeLine,
     );
     final side = held || focused ? _knob + 2 : _knob;
     final at = centre + RawGaugeDetails.offsetOf(d.valueAngle, radius);
@@ -321,7 +321,7 @@ class _DialInk extends CustomPainter {
         rest.shift(Offset(endward * print, print)),
         paint
           ..style = PaintingStyle.fill
-          ..color = c.nightLine,
+          ..color = c.darkModeLine,
       );
     }
     final knob = focused ? rest.shift(Offset(-endward * _lift, -_lift)) : rest;
@@ -336,7 +336,7 @@ class _DialInk extends CustomPainter {
       paint
         ..style = PaintingStyle.stroke
         ..strokeWidth = _ink
-        ..color = c.nightLine,
+        ..color = c.darkModeLine,
     );
   }
 

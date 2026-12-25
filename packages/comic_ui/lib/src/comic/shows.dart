@@ -184,7 +184,7 @@ class ComicAvatar extends StatelessWidget {
             style,
             t.components.avatarStyle,
           ], comicStates(selected: selected)),
-          c.nightLine,
+          c.darkModeLine,
         );
     final frame = _avatarSize(size, look);
     Widget fallback(OutlinedBorder? shape) {
@@ -827,7 +827,7 @@ class _ComicCarouselState extends State<ComicCarouselView> {
       position: DecorationPosition.foreground,
       decoration: ShapeDecoration(
         shape: shape.copyWith(
-          side: comicBorderSide(t, look, t.colors.nightLine, 3),
+          side: comicBorderSide(t, look, t.colors.darkModeLine, 3),
         ),
       ),
       child: ClipPath(

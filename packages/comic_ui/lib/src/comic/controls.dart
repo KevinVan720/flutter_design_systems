@@ -42,7 +42,7 @@ import 'parts/glyph.dart';
 Color _faceInk(BuildContext context, ComicColors c, Color? fill) => !c.dark
     ? c.onPaper
     : fill == null && ComicLettered.of(context)
-    ? c.nightLine
+    ? c.darkModeLine
     : c.text;
 
 // Marks retain a four-pixel reading gutter within the caller's outline.
@@ -400,7 +400,7 @@ class _Filled extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final rim = comicFilledBorderSide(t, look, c.nightLine);
+        final rim = comicFilledBorderSide(t, look, c.darkModeLine);
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.small),
           builder: (context, shape) {
@@ -563,7 +563,7 @@ class _Outlined extends StatelessWidget {
                 vertical: ComicSpace.near,
               ),
             );
-        final given = comicBorderSide(t, look, c.nightLine);
+        final given = comicBorderSide(t, look, c.darkModeLine);
         final rim = off && look.side == null && look.sideColor == null
             ? given.copyWith(color: comicDisabledInk(c))
             : given;
@@ -757,8 +757,8 @@ class ComicIconButton extends StatelessWidget {
           final off = !states.enabled;
           final given =
               fill != null && fill.a == 1 && fill != c.card && fill != c.control
-              ? comicFilledBorderSide(t, look, c.nightLine)
-              : comicBorderSide(t, look, c.nightLine);
+              ? comicFilledBorderSide(t, look, c.darkModeLine)
+              : comicBorderSide(t, look, c.darkModeLine);
           final rim = off && look.side == null && look.sideColor == null
               ? given.copyWith(color: comicDisabledInk(c))
               : given;
@@ -843,7 +843,9 @@ class ComicIconButton extends StatelessWidget {
                                             ? t.shapes.full
                                             : t.shapes.capsule)
                                         .copyWith(
-                                          side: BorderSide(color: c.nightLine),
+                                          side: BorderSide(
+                                            color: c.darkModeLine,
+                                          ),
                                         ),
                               ),
                               constraints: const BoxConstraints(
@@ -934,7 +936,7 @@ Widget _onPrint(bool live, bool down, OutlinedBorder? shape, Widget face) =>
 const double _caretWidth = 2;
 
 /// A field on the control surface. [onPaper] uses the paper surface for a reply in light mode; in dark mode every field is on the
-/// night card. Its outline remains on the same corner scale.
+/// dark card. Its outline remains on the same corner scale.
 /// [maxLines] above one makes a note box; [trailing] holds a send button or a unit.
 ///
 /// With a [validator] or [onSaved] it is a form field in the `RawForm` (or Flutter's `Form`) above, Material's
@@ -1177,13 +1179,17 @@ class ComicTextField extends StatelessWidget {
         error: wrong,
       ),
     );
-    // By night a reply is printed as every field is, on the night card in cream: on day paper it would stand as a lit
-    // box whose cream rim vanishes into its fill.
+    // In dark mode a reply is printed as every field is, on the dark card in cream: on day paper it would stand as a
+    // lit box whose cream rim vanishes into its fill.
     final inputInk = c.dark ? c.text : c.onPaper;
     final inputHint = c.dark ? c.textSecondary : c.hint;
-    // A talking field's rim is the night line too: by night the ink line vanished on the ground and the field read
-    // 2.5 px shorter than the send button beside it (ui_core's DesignRowCheck); by day the two lines are one.
-    final rim = comicBorderSide(t, look, wrong ? c.tones.danger : c.nightLine);
+    // A talking field's rim is the dark line too: in dark mode the ink line vanished on the ground and the field read
+    // 2.5 px shorter than the send button beside it (ui_core's DesignRowCheck); in light mode the two lines are one.
+    final rim = comicBorderSide(
+      t,
+      look,
+      wrong ? c.tones.danger : c.darkModeLine,
+    );
     // Every field's words at one size: a reply's at 14 on a phone read as a different part beside a form's.
     final textStyle = t.type
         .text(
@@ -1944,7 +1950,7 @@ class ComicSelectField extends StatelessWidget {
               rim = comicBorderSide(
                 t,
                 comicStyleOf(layers, states),
-                comicFieldInError(context) ? c.tones.danger : c.nightLine,
+                comicFieldInError(context) ? c.tones.danger : c.darkModeLine,
               );
           final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);
           final text = t.type
@@ -2149,7 +2155,11 @@ class ComicChip extends StatelessWidget {
       overlay: base.overlayColor,
       builder: (context, states) {
         final look = comicStyleOf(layers, states),
-            rim = comicBorderSide(t, comicStyleOf(layers, states), c.nightLine);
+            rim = comicBorderSide(
+              t,
+              comicStyleOf(layers, states),
+              c.darkModeLine,
+            );
         return AnimatedComicShape(
           shape: comicPartShape(t, look, RawCorner.extraSmall),
           builder: (context, shape) => ComicStateDecoration.box(
@@ -2330,7 +2340,7 @@ class ComicChip extends StatelessWidget {
                           ? c.card
                           : c.control),
                   shape: (shape ?? const RoundedRectangleBorder()).copyWith(
-                    side: comicBorderSide(t, look, c.nightLine),
+                    side: comicBorderSide(t, look, c.darkModeLine),
                   ),
                 ),
                 child: Row(
@@ -2560,7 +2570,7 @@ class ComicCheckbox extends StatelessWidget {
             look,
             isError || comicFieldInError(context)
                 ? c.tones.danger
-                : c.nightLine,
+                : c.darkModeLine,
           );
           return AnimatedComicShape(
             shape:
@@ -2767,7 +2777,7 @@ class ComicChoiceBox extends StatelessWidget {
               rim = comicBorderSide(
                 t,
                 comicStyleOf(layers, states),
-                c.nightLine,
+                c.darkModeLine,
               );
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
@@ -3214,7 +3224,7 @@ class ComicNumberField extends StatelessWidget {
     final rim = comicBorderSide(
       t,
       look,
-      comicFieldInError(context) ? c.tones.danger : c.nightLine,
+      comicFieldInError(context) ? c.tones.danger : c.darkModeLine,
     );
     final outer = comicPartShape(t, look, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
@@ -3384,7 +3394,7 @@ class _SwitchPainter extends CustomPainter {
     final r = Offset.zero & s;
     // A part's own corners name their start and end: the track and its knob draw them in the reading direction.
     final direction = rtl ? TextDirection.rtl : TextDirection.ltr;
-    final rim = side ?? BorderSide(color: c.nightLine, width: 2.5);
+    final rim = side ?? BorderSide(color: c.darkModeLine, width: 2.5);
     final outline = shape?.copyWith(side: rim);
     if (outline == null) {
       canvas.drawRect(
@@ -3416,14 +3426,14 @@ class _SwitchPainter extends CustomPainter {
       canvas.drawRect(
         knob,
         comicFillPaint(
-          foreground ?? Color.lerp(c.nightLine, c.onCaption, position)!,
+          foreground ?? Color.lerp(c.darkModeLine, c.onCaption, position)!,
         ),
       );
     } else {
       canvas.drawPath(
         comicInsetShape(shape!, 5).getOuterPath(knob, textDirection: direction),
         comicFillPaint(
-          foreground ?? Color.lerp(c.nightLine, c.onCaption, position)!,
+          foreground ?? Color.lerp(c.darkModeLine, c.onCaption, position)!,
         ),
       );
     }
@@ -3527,7 +3537,7 @@ class ComicSwitch extends StatelessWidget {
                         c,
                         fill: look.backgroundColor,
                         foreground: look.foregroundColor,
-                        side: comicBorderSide(t, look, c.nightLine),
+                        side: comicBorderSide(t, look, c.darkModeLine),
                         shape: shape,
                         rtl: Directionality.of(context) == TextDirection.rtl,
                       ),

@@ -353,9 +353,9 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
             widget.style,
             t.components.datePickerStyle,
           ], states);
-          // The chosen day's lamp keeps the ink contour every lit fill has: the night line's cream on the yellow
-          // all but vanished, the day's edge gone. At night the night line is laid over the ink's outer edge, which the
-          // page swallowed (comicLampNightLine).
+          // The chosen day's lamp keeps the ink contour every lit fill has: the dark line's cream on the yellow all but
+          // vanished, light mode's edge gone. In dark mode the dark line is laid over the ink's outer edge, which the
+          // page swallowed (comicLampDarkModeLine).
           final rim = comicBorderSide(
             t,
             look,
@@ -407,7 +407,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
                 decoration: ShapeDecoration(
                   shape: (shape ?? const RoundedRectangleBorder()).copyWith(
                     side: selected
-                        ? comicLampNightLine(t.colors)
+                        ? comicLampDarkModeLine(t.colors)
                         : BorderSide.none,
                   ),
                 ),

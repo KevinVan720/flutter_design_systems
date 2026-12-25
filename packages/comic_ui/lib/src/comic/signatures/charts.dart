@@ -187,7 +187,7 @@ class ComicBar extends StatelessWidget {
         fill: barFill,
         dot: dot,
         track: look.backgroundColor ?? c.track,
-        line: (look.sideColor ?? look.side?.color ?? c.nightLine),
+        line: (look.sideColor ?? look.side?.color ?? c.darkModeLine),
         edge: dense ? 2 : 2.5,
         pitch: big ? 11 : 8,
         radius: big ? 2.6 : 1.8,
@@ -1082,7 +1082,7 @@ class ComicFlow extends StatelessWidget {
               stack: stack,
               fill: c.shade,
               you: c.primary,
-              line: (look.sideColor ?? look.side?.color ?? c.nightLine),
+              line: (look.sideColor ?? look.side?.color ?? c.darkModeLine),
               mine: [for (final f in from) f.isCurrentUser],
               rtl: rtl,
             ),
@@ -1094,7 +1094,7 @@ class ComicFlow extends StatelessWidget {
                 Container(
                   width: 14,
                   height: math.max(stack, 1),
-                  color: (look.sideColor ?? look.side?.color ?? c.nightLine),
+                  color: (look.sideColor ?? look.side?.color ?? c.darkModeLine),
                 ),
                 const SizedBox(width: ComicSpace.close),
               ],
@@ -1265,7 +1265,7 @@ class _SharesPainter extends CustomPainter {
           canvas.drawLine(
             Offset(x, inner.top),
             Offset(x, inner.bottom),
-            comicStrokePaint(c.nightLine, 2.5),
+            comicStrokePaint(c.darkModeLine, 2.5),
           );
         }
         at += w;
@@ -1273,7 +1273,7 @@ class _SharesPainter extends CustomPainter {
     }
     canvas.drawRect(
       (Offset.zero & s).deflate(1.5),
-      comicStrokePaint(c.nightLine, 3),
+      comicStrokePaint(c.darkModeLine, 3),
     );
   }
 
@@ -1322,7 +1322,7 @@ class _SwatchPainter extends CustomPainter {
     canvas.clipRect(r);
     _paintShareInk(canvas, r, ink, c, dpr, screen);
     canvas.restore();
-    canvas.drawRect(r.deflate(1), comicStrokePaint(c.nightLine, 2));
+    canvas.drawRect(r.deflate(1), comicStrokePaint(c.darkModeLine, 2));
   }
 
   @override
@@ -1678,7 +1678,7 @@ class ComicUnits extends StatelessWidget {
                                     col.now ? c.lampDot : c.shade,
                                     (look.sideColor ??
                                         look.side?.color ??
-                                        c.nightLine),
+                                        c.darkModeLine),
                                     dpr,
                                     t.screen,
                                   ),
@@ -1786,7 +1786,7 @@ class _PiePainter extends CustomPainter {
       canvas.drawCircle(
         const Offset(cx, cy),
         r,
-        comicStrokePaint(c.nightLine, 3.4),
+        comicStrokePaint(c.darkModeLine, 3.4),
       );
       canvas.restore();
       return;
@@ -1834,7 +1834,7 @@ class _PiePainter extends CustomPainter {
       canvas.drawPath(p, comicFillPaint(inks[i % inks.length]));
       canvas.drawPath(
         p,
-        comicStrokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
+        comicStrokePaint(c.darkModeLine, 3.4)..strokeJoin = StrokeJoin.round,
       );
       final ring = pop?.ring;
       if (ring != null) {
@@ -1847,7 +1847,7 @@ class _PiePainter extends CustomPainter {
         canvas.drawPath(p, comicFillPaint(inks[i % inks.length]));
         canvas.drawPath(
           p,
-          comicStrokePaint(c.nightLine, 3.4)..strokeJoin = StrokeJoin.round,
+          comicStrokePaint(c.darkModeLine, 3.4)..strokeJoin = StrokeJoin.round,
         );
       }
     }
@@ -2007,7 +2007,9 @@ class ComicPieChart extends StatelessWidget {
                     shape: BoxShape.circle,
                     border: Border.all(
                       color:
-                          (look.sideColor ?? look.side?.color ?? c.nightLine),
+                          (look.sideColor ??
+                          look.side?.color ??
+                          c.darkModeLine),
                       width: 3,
                     ),
                   ),
@@ -2127,7 +2129,7 @@ class ComicPieChart extends StatelessWidget {
                               color:
                                   (look.sideColor ??
                                   look.side?.color ??
-                                  c.nightLine),
+                                  c.darkModeLine),
                               width: 2,
                             ),
                           ),
@@ -2361,7 +2363,7 @@ class ComicSegments extends StatelessWidget {
                             color:
                                 (look.sideColor ??
                                 look.side?.color ??
-                                c.nightLine),
+                                c.darkModeLine),
                             width: 3,
                           ),
                         ),
@@ -2450,7 +2452,7 @@ class ComicSegments extends StatelessWidget {
                                           color:
                                               (look.sideColor ??
                                               look.side?.color ??
-                                              c.nightLine),
+                                              c.darkModeLine),
                                           width: 1.5,
                                         ),
                                       ),
@@ -2516,7 +2518,7 @@ class _Segment extends StatelessWidget {
             ? null
             : BorderDirectional(
                 start: BorderSide(
-                  color: c.nightLine,
+                  color: c.darkModeLine,
                   width: ComicSegments._rule,
                 ),
               ),
@@ -2614,7 +2616,7 @@ class ComicProgressCells extends StatelessWidget {
                   side:
                       look.side ??
                       BorderSide(
-                        color: look.sideColor ?? c.nightLine,
+                        color: look.sideColor ?? c.darkModeLine,
                         width: 2,
                       ),
                 ),

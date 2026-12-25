@@ -454,7 +454,7 @@ class _HeatPainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = edge
-      ..color = c.nightLine;
+      ..color = c.darkModeLine;
     final (lo, hi) = (d.min, d.max);
     for (var r = 0; r < d.rows; r++) {
       for (var col = 0; col < d.columns; col++) {
@@ -487,7 +487,7 @@ class _HeatPainter extends CustomPainter {
       canvas
         ..drawRect(
           box.shift(Offset(rtl ? -lift : lift, lift)),
-          Paint()..color = c.nightLine,
+          Paint()..color = c.darkModeLine,
         )
         ..drawRect(up, Paint()..color = c.primary)
         ..drawRect(
@@ -538,7 +538,7 @@ class _StepPainter extends CustomPainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = colors.nightLine,
+        ..color = colors.darkModeLine,
     );
   }
 
@@ -554,7 +554,7 @@ class _StepPainter extends CustomPainter {
 ShapeDecoration _plate(ComicThemeData t) => ShapeDecoration(
   color: t.colors.card,
   shape: t.shapes.medium.copyWith(
-    side: BorderSide(color: t.colors.nightLine, width: t.borderWidth(2)),
+    side: BorderSide(color: t.colors.darkModeLine, width: t.borderWidth(2)),
   ),
 );
 

@@ -1,3 +1,11 @@
+## next
+
+### Deprecated
+
+- `ComicColors.nightLine` is `darkModeLine`, and `comicLampNightLine` is `comicLampDarkModeLine`. The old names still
+  work.
+- `dart fix --apply` renames them.
+
 ## 5.4.2
 
 ### Fixed

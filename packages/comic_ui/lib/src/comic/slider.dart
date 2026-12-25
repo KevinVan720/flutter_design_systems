@@ -373,7 +373,12 @@ class _ComicSliderState extends State<ComicSlider> {
                           t.focus,
                           fill: look.backgroundColor,
                           foreground: look.foregroundColor,
-                          side: comicBorderSide(t, look, t.colors.nightLine, 2),
+                          side: comicBorderSide(
+                            t,
+                            look,
+                            t.colors.darkModeLine,
+                            2,
+                          ),
                           shape: shape,
                           thumb: t.shapes.full,
                         ),
@@ -513,7 +518,7 @@ class _SliderInk extends CustomPainter {
       paint
         ..style = PaintingStyle.stroke
         ..strokeWidth = side?.width ?? 2
-        ..color = side?.color ?? colors.nightLine,
+        ..color = side?.color ?? colors.darkModeLine,
     );
     final rest = Rect.fromCenter(
       center: Offset(x, size.height / 2),
@@ -546,7 +551,7 @@ class _SliderInk extends CustomPainter {
         thumb.getOuterPath(print),
         paint
           ..style = PaintingStyle.fill
-          ..color = colors.nightLine,
+          ..color = colors.darkModeLine,
       );
     }
     final knobPath = thumb.getOuterPath(knob);
@@ -561,7 +566,7 @@ class _SliderInk extends CustomPainter {
       paint
         ..style = PaintingStyle.stroke
         ..strokeWidth = _knobInk
-        ..color = colors.nightLine,
+        ..color = colors.darkModeLine,
     );
   }
 

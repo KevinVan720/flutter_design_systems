@@ -117,7 +117,7 @@ class _ComicRoute<T> extends PopupRoute<T> with ComicScreenedRoute<T> {
   @override
   String get barrierLabel => closeLabel;
   // The page behind is screened (law 1): Ben-Day dots swell over it as the layer comes in, over an overprint of the
-  // ground at night, and the barrier under them takes the presses.
+  // ground in dark mode, and the barrier under them takes the presses.
   @override
   Color? get barrierColor => null;
 
@@ -687,7 +687,7 @@ class ComicBottomSheet extends StatelessWidget {
         rim = comicBorderSide(
           t,
           comicStyleOf([style, t.components.sheetStyle], const {}),
-          t.colors.nightLine,
+          t.colors.darkModeLine,
           3,
         );
     final body = slivers != null
@@ -1161,7 +1161,7 @@ class _ComicMenuState<T> extends State<ComicMenu<T>> {
     final frame = comicPartShape(t, look, RawCorner.medium);
     // A row sits 4 px inside the rim, so its corner is the menu's minus that inset: concentric, never a square
     // block inside a rounded menu. Its wash takes the same outline.
-    final inset = comicBorderSide(t, look, t.colors.nightLine, 3).width + 4;
+    final inset = comicBorderSide(t, look, t.colors.darkModeLine, 3).width + 4;
     final row = comicInsetShape(frame, inset);
     // The words' start inside a row: the menu's own 12, or the field's words when it opened from one.
     final start = widget.textStart == null
@@ -2074,7 +2074,7 @@ class ComicSnackBar extends StatelessWidget {
             ],
           );
     final surface = comicStyleOf([style, t.components.snackBarStyle], const {});
-    final rim = comicBorderSide(t, surface, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, surface, t.colors.darkModeLine, 3);
     final inset = t.desk ? ComicSpace.wide : ComicSpace.gap;
     final pad =
         (surface.padding(Directionality.of(context)) ?? EdgeInsets.all(inset))
@@ -2767,7 +2767,7 @@ class _RaisedFrame extends StatelessWidget {
           [style, theme],
           {if (disabled) WidgetState.disabled},
         );
-    final rim = comicBorderSide(t, look, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, look, t.colors.darkModeLine, 3);
     final fill = look.backgroundColor ?? t.colors.card;
     final direction = Directionality.of(context);
     final inner = look.padding(direction) ?? padding ?? comicPanelInset(t);
@@ -2925,7 +2925,7 @@ class ComicRaisedFrame extends StatelessWidget {
 /// [style] reads only `edge` and `side`.
 double comicFieldListTextStart(ComicThemeData t, [ComicStyle? style]) {
   final look = comicStyleOf([style, t.components.menuStyle], const {});
-  final inset = comicBorderSide(t, look, t.colors.nightLine, 3).width + 4;
+  final inset = comicBorderSide(t, look, t.colors.darkModeLine, 3).width + 4;
   return math.max(6.0, comicFieldInset(t).start - inset);
 }
 
@@ -2935,7 +2935,7 @@ OutlinedBorder comicMenuRowShape(ComicThemeData t) {
   final look = comicStyleOf([t.components.menuStyle], const {});
   return comicInsetShape(
     comicPartShape(t, look, RawCorner.medium),
-    comicBorderSide(t, look, t.colors.nightLine, 3).width + 4,
+    comicBorderSide(t, look, t.colors.darkModeLine, 3).width + 4,
   );
 }
 
@@ -3477,10 +3477,10 @@ Widget comicSearchFailed(
 /// would darken it (0x40, a quarter), so the page recedes while its colours between the dots stay its own. The dots
 /// swell in with the route and shrink away with it.
 ///
-/// In light mode the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it whole.
-/// Under a night [ComicTheme] the page is first dimmed under an overprint of its own background colour, as process colours
-/// overprint, and the dots only lighten what lies under them: the page behind sits darker than the panel open over it,
-/// and a dot that lands on dimmed lettering leaves it whole.
+/// In light mode the dots only darken what lies under them, so a dot that lands on a letter darker than it leaves it
+/// whole. Under a dark [ComicTheme] the page is first dimmed under an overprint of its own background colour, as
+/// process colours overprint, and the dots only lighten what lies under them: the page behind sits darker than the
+/// panel open over it, and a dot that lands on dimmed lettering leaves it whole.
 ///
 /// ```dart
 /// ComicScreenScrim(animation: animation, color: ComicTheme.of(context).colors.scrim)
@@ -3513,7 +3513,7 @@ class ComicScreenScrim extends StatelessWidget {
         animation: animation,
         builder: (context, _) => SizedBox.expand(
           child: CustomPaint(
-            // The night's dots blend with the page under them: a cached picture of them alone would lose it.
+            // Dark mode's dots blend with the page under them: a cached picture of them alone would lose it.
             willChange: ground != null,
             painter: _ScrimPainter(
               color.withValues(alpha: 1),
@@ -3540,7 +3540,7 @@ class ComicScreenScrim extends StatelessWidget {
   }
 }
 
-// How much of the night page the ground's overprint takes back.
+// How much of the dark page the ground's overprint takes back.
 const double _nightDim = .65;
 
 class _ScrimPainter extends CustomPainter {
@@ -3558,7 +3558,7 @@ class _ScrimPainter extends CustomPainter {
     radius: radius,
   );
 
-  // The night's overprint of the page's ground, under the dots; null by day.
+  // Dark mode's overprint of the page's ground, under the dots; null in light mode.
   final Color? dim;
 
   @override
@@ -3567,7 +3567,7 @@ class _ScrimPainter extends CustomPainter {
     final dim = this.dim;
     if (dim == null) {
       if (radius <= 0) return;
-      // By day the dots only darken: where the page is darker than they are, on a letter, it stays as it is.
+      // In light mode the dots only darken: where the page is darker than they are, on a letter, it stays as it is.
       canvas.saveLayer(rect, Paint()..blendMode = BlendMode.darken);
       _dots(canvas, rect);
       canvas.restore();

@@ -102,7 +102,7 @@ class ComicNavigationDrawer extends StatelessWidget {
                   end:
                       look.side ??
                       BorderSide(
-                        color: look.sideColor ?? t.colors.nightLine,
+                        color: look.sideColor ?? t.colors.darkModeLine,
                         width: t.borderWidth(3),
                       ),
                 ),
@@ -339,7 +339,7 @@ class _ComicTabBarState extends State<ComicTabBar>
         look.at({WidgetState.selected}).backgroundColor ?? c.caption;
     // The segmented control's trough at the control corner: a tab heads the panel under it and shares its corner.
     // One rim, tabs of one width side by side with no dividers, the chosen tab a thumb that slides.
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     // An app's size slots set the tabs' height, the trough's with them, never under the tap floor.
@@ -519,7 +519,7 @@ class ComicPageDots extends StatelessWidget {
           side:
               look.side ??
               BorderSide(
-                color: look.sideColor ?? c.nightLine,
+                color: look.sideColor ?? c.darkModeLine,
                 width: t.borderWidth(3),
               ),
         ),
@@ -848,7 +848,8 @@ class ComicStepProgress extends StatelessWidget {
                               side:
                                   look.side ??
                                   BorderSide(
-                                    color: look.sideColor ?? t.colors.nightLine,
+                                    color:
+                                        look.sideColor ?? t.colors.darkModeLine,
                                     width: t.borderWidth(2),
                                   ),
                             ),
@@ -978,7 +979,7 @@ class ComicNavigationRail extends StatelessWidget {
                 end:
                     look.side ??
                     BorderSide(
-                      color: look.sideColor ?? c.nightLine,
+                      color: look.sideColor ?? c.darkModeLine,
                       width: t.borderWidth(3),
                     ),
               ),
@@ -1238,7 +1239,7 @@ class ComicPagination extends StatelessWidget {
     final words = ComicLocalizations.of(context);
     // The tabs' trough: the arrows and the numbers are cells of one width in it, with no dividers, and the current
     // page is the thumb, moved in by the rim and 2 px from the trough's outline.
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);

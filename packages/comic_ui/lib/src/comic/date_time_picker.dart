@@ -276,7 +276,7 @@ Widget _frame(
   final error = states.contains(WidgetState.error);
   final look = comicStyleOf([t.components.textFieldStyle], states);
   final shape = comicPartShape(t, look, RawCorner.small);
-  final rim = comicBorderSide(t, look, error ? c.tones.danger : c.nightLine);
+  final rim = comicBorderSide(t, look, error ? c.tones.danger : c.darkModeLine);
   final off = states.contains(WidgetState.disabled);
   final keyline = comicFieldTextStartAt(t) - rim.strokeInset;
   return ComicScreened(

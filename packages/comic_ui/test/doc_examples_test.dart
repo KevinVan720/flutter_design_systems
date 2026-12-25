@@ -1630,9 +1630,9 @@ final Map<String, DocExample> _examples = {
   ),
   'ComicThemeData (5)': (context) {
     void example() {
-      final night = ComicThemeData.offset(Brightness.dark);
-      final other = night.copyWith(
-        colors: night.colors.copyWith(primary: const Color(0xFF7B3FF2)),
+      final dark = ComicThemeData.offset(Brightness.dark);
+      final other = dark.copyWith(
+        colors: dark.colors.copyWith(primary: const Color(0xFF7B3FF2)),
       );
     }
 

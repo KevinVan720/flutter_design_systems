@@ -116,7 +116,7 @@ void main() {
           throw TestFailure('No painted $ink on the sampled ray');
         }
 
-        final rim = theme.colors.nightLine, face = theme.colors.caption;
+        final rim = theme.colors.darkModeLine, face = theme.colors.caption;
         final inset =
             first(face, diagonal: false) - first(rim, diagonal: false);
         final diagonal =
@@ -200,7 +200,9 @@ void main() {
               // The action has an offset black shadow. Follow the solid front fills
               // to distinguish its inset corner from the shadow at its back: the
               // message's card, then the action's face, the accent of the act.
-              final ink = message ? theme.colors.card : theme.colors.nightLine;
+              final ink = message
+                  ? theme.colors.card
+                  : theme.colors.darkModeLine;
               final runs = pixels.crossings(
                 origin,
                 step,

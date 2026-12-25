@@ -55,9 +55,10 @@ class ComicDivider extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.dividerStyle], const {});
     final width = look.side?.width ?? 2;
-    // A loose rule on the page: the night issue's cream at night, where the contour's black would sink into the ground.
+    // A loose rule on the page: the dark issue's cream in dark mode, where the contour's black would sink into the
+    // ground.
     final rule = ColoredBox(
-      color: look.side?.color ?? look.sideColor ?? c.nightLine,
+      color: look.side?.color ?? look.sideColor ?? c.darkModeLine,
       child: axis == Axis.horizontal
           ? SizedBox(height: width, width: double.infinity)
           : SizedBox(width: width, height: double.infinity),
@@ -195,7 +196,9 @@ class ComicTimeline extends StatelessWidget {
                           last: i == entries.length - 1,
                           broken: entry.step == ComicTimelineStatus.upcoming,
                           ink:
-                              look.sideColor ?? look.side?.color ?? c.nightLine,
+                              look.sideColor ??
+                              look.side?.color ??
+                              c.darkModeLine,
                           caption: look.backgroundColor ?? c.caption,
                           ground: c.dark ? c.card : c.paper,
                         ),

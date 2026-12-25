@@ -104,8 +104,8 @@ class ComicLink extends StatelessWidget {
                     : comicBorderSide(t, look, t.colors.shadeText),
               ),
             ),
-            // The pointer's tint darkens the ground by day, so the link's own ink deepens toward the text's under it
-            // and stays plain to read on the tinted page.
+            // The pointer's tint darkens the ground in light mode, so the link's own ink deepens toward the text's
+            // under it and stays plain to read on the tinted page.
             child: ComicStateLerp<Color?>(
               value:
                   look.foregroundColor ??

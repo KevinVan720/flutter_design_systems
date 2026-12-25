@@ -476,7 +476,7 @@ class _ScatterPainter extends CustomPainter {
         at + Offset(rtl ? -lift : lift, lift),
         6,
         a.series,
-        c.nightLine,
+        c.darkModeLine,
       );
       _paintMark(
         canvas,
@@ -536,7 +536,7 @@ class _DotPainter extends CustomPainter {
 ShapeDecoration _plate(ComicThemeData t) => ShapeDecoration(
   color: t.colors.card,
   shape: t.shapes.medium.copyWith(
-    side: BorderSide(color: t.colors.nightLine, width: t.borderWidth(2)),
+    side: BorderSide(color: t.colors.darkModeLine, width: t.borderWidth(2)),
   ),
 );
 
