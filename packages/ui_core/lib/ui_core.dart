@@ -10,6 +10,7 @@
 /// carries the same recipes.
 library;
 
+export 'src/above_keyboard.dart';
 export 'src/action_bar.dart';
 export 'src/adaptive_shell.dart';
 export 'src/anchored_overlay.dart';
@@ -56,6 +57,7 @@ export 'src/pagination.dart';
 export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/platform.dart';
+export 'src/scrolling_body.dart';
 export 'src/status_bar.dart';
 export 'src/pressable.dart';
 export 'src/pressable_heading.dart';
