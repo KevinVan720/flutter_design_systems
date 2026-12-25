@@ -537,4 +537,81 @@ void main() {
     }
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('numbers are in the reader\'s digits', (tester) async {
+    await tester.pumpWidget(
+      AuroraApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar')],
+        home: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const AuroraStepProgress(steps: ['A', 'B', 'C'], current: 0),
+              const AuroraPagination(page: 0, count: 5, onChanged: _any),
+              AuroraAvatarGroup(
+                max: 1,
+                children: [
+                  for (final who in ['A', 'B', 'C'])
+                    AuroraAvatar(initials: who),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('٣'), findsNWidgets(2));
+    expect(find.text('+٢'), findsOneWidget);
+    expect(find.text('3'), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'a sheet over a phone\'s bar keeps clear of it and of the sides',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        AuroraApp(
+          home: Builder(
+            builder: (context) => AuroraScaffold(
+              destinations: _places,
+              selectedIndex: 0,
+              onDestinationSelected: _any,
+              body: Center(
+                child: AuroraButton(
+                  onPressed: () => showAuroraBottomSheet<void>(
+                    context: context,
+                    title: const Text('Filters'),
+                    builder: (_) => const Text('Done tasks'),
+                  ),
+                  child: const Text('Open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final bar = tester.getRect(find.text('Today'));
+      await tester.tap(find.text('Open'));
+      await tester.pumpAndSettle();
+      final sheet = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(AuroraSheet),
+              matching: find.byType(AuroraSurface),
+            )
+            .first,
+      );
+      expect(sheet.left, 14);
+      expect(sheet.right, 402 - 14);
+      expect(sheet.bottom, lessThan(bar.top));
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
 }

@@ -57,6 +57,7 @@ class AuroraPagination extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
     final layers = [style, AuroraTheme.of(context).paginationStyle];
     final part = AuroraPart(context, layers, const {});
     final figures = part.theme.textTheme.label.copyWith(
@@ -64,7 +65,7 @@ class AuroraPagination extends StatelessWidget {
     );
     // The last page's number is the widest, as the figures are all as wide.
     final widest = TextPainter(
-      text: TextSpan(text: '$count', style: figures),
+      text: TextSpan(text: words.formatDecimal(count), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -96,7 +97,7 @@ class AuroraPagination extends StatelessWidget {
           return _number(
             AuroraPart(context, layers, details.states),
             figures,
-            item.first + 1,
+            words.formatDecimal(item.first + 1),
             open: details.current,
             size: Size(wide, tall),
           );
@@ -118,7 +119,7 @@ class AuroraPagination extends StatelessWidget {
   Widget _number(
     AuroraPart part,
     TextStyle figures,
-    int number, {
+    String written, {
     required bool open,
     required Size size,
   }) {
@@ -144,7 +145,7 @@ class AuroraPagination extends StatelessWidget {
           size: size,
           child: Center(
             child: Text(
-              '$number',
+              written,
               maxLines: 1,
               style: part.text(
                 figures,

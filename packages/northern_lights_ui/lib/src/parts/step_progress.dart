@@ -61,6 +61,7 @@ class AuroraStepProgress extends StatelessWidget {
     Widget mark(int i) => _mark(
       AuroraPart(context, layers, {if (i == current) WidgetState.selected}),
       i,
+      words.formatDecimal(i + 1),
     );
     Widget name(int i, TextAlign align) => Text(
       steps[i],
@@ -162,7 +163,7 @@ class AuroraStepProgress extends StatelessWidget {
     }
   }
 
-  Widget _mark(AuroraPart part, int index) {
+  Widget _mark(AuroraPart part, int index, String number) {
     final c = part.colors;
     final here = index == current;
     final done = index < current;
@@ -192,7 +193,7 @@ class AuroraStepProgress extends StatelessWidget {
                   color: part.iconInk(c.ink),
                 )
               : Text(
-                  '${index + 1}',
+                  number,
                   textScaler: TextScaler.noScaling,
                   style: part.theme.textTheme.caption.copyWith(
                     color: here ? (part.isPlain ? c.onInk : c.ink) : c.inkMuted,
