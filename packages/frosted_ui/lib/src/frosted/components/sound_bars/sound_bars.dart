@@ -7,8 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import '../../theme.dart';
 
 /// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([FrostedSoundBars.recording]). Fine bars of glass that fill with the
-/// signature band as they are heard.
+/// recorded ([FrostedSoundBars.recording]). Fine bars, pale
+/// ahead and in ink as far as they are heard.
 ///
 /// It plays and records nothing itself: give it the [levels] and where the
 /// player stands, and put the play button and the time beside it. A press, a
@@ -74,8 +74,10 @@ class FrostedSoundBars extends StatelessWidget {
           size: Size.infinite,
           painter: _BarsPainter(
             details,
-            waiting: own.foregroundColor ?? t.colorScheme.textTertiary,
-            band: t.hues.iris.band.colors,
+            waiting:
+                own.foregroundColor ??
+                t.colorScheme.textPrimary.withValues(alpha: .4),
+            heard: t.colorScheme.accent,
             focus: t.colorScheme.accent,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
@@ -119,14 +121,14 @@ class _BarsPainter extends CustomPainter {
   const _BarsPainter(
     this.details, {
     required this.waiting,
-    required this.band,
+    required this.heard,
     required this.focus,
     required this.rtl,
   });
 
   final RawSoundBarsDetails details;
   final Color waiting;
-  final List<Color> band;
+  final Color heard;
   final Color focus;
   final bool rtl;
 
@@ -154,20 +156,15 @@ class _BarsPainter extends CustomPainter {
       ..save()
       ..clipRect(whole)
       ..drawPath(bars, Paint()..color = waiting);
-    // The band clears over them as far as they are heard.
-    final heard = size.width * details.played;
+    // Ink over them as far as they are heard.
+    final played = size.width * details.played;
     canvas
       ..clipRect(
         rtl
-            ? Rect.fromLTRB(size.width - heard, 0, size.width, size.height)
-            : Rect.fromLTWH(0, 0, heard, size.height),
+            ? Rect.fromLTRB(size.width - played, 0, size.width, size.height)
+            : Rect.fromLTWH(0, 0, played, size.height),
       )
-      ..drawPath(
-        bars,
-        Paint()
-          ..shader = LinearGradient(colors: rtl ? band.reversed.toList() : band)
-              .createShader(whole),
-      )
+      ..drawPath(bars, Paint()..color = heard)
       ..restore();
     if (details.states.contains(WidgetState.focused)) {
       canvas.drawRRect(

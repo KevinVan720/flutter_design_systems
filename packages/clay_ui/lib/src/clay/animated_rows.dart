@@ -7,7 +7,7 @@ import 'theme.dart';
 
 /// A column of rows that follows its [items]: give it the new list and what
 /// came, went and moved is worked out from the one before. Room opens for a
-/// new row and it swells up into it; one that goes sinks before its room
+/// new row and it plumps up in it; one that goes sinks flat before its room
 /// closes, and rows in a new order slide to their places.
 /// Changed half way, each row goes on from where it is. Under Reduce Motion
 /// every row stands in its place at once.
@@ -58,7 +58,7 @@ class ClayAnimatedRows<T> extends StatelessWidget {
     // The room first, then the row in it.
     extentCurve: const Interval(0, 0.6, curve: Curves.easeInOut),
     transitionBuilder: (context, details, child) =>
-        ClaySettle(presence: details.presence, from: 0.92, child: child),
+        ClaySettle.flat(presence: details.presence, child: child),
   );
 
   @override

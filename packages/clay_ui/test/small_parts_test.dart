@@ -80,4 +80,33 @@ void main() {
     }
     await tester.pumpAndSettle();
   });
+
+  testWidgets('a row comes and goes in its own place', (tester) async {
+    Widget rows(List<String> items) => _app(
+      SizedBox(
+        width: 600,
+        child: ClayAnimatedRows<String>(
+          items: items,
+          itemBuilder: (context, item) =>
+              SizedBox(width: 600, child: Text(item, style: _style)),
+        ),
+      ),
+    );
+    await tester.pumpWidget(rows(['one']));
+    await tester.pumpAndSettle();
+    final start = tester.getTopLeft(find.text('one')).dx;
+    for (final items in [
+      ['one', 'two'],
+      ['one'],
+    ]) {
+      await tester.pumpWidget(rows(items));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        if (find.text('two').evaluate().isEmpty) continue;
+        expect(tester.getTopLeft(find.text('two')).dx, start);
+      }
+      await tester.pumpAndSettle();
+    }
+    expect(find.text('two'), findsNothing);
+  });
 }

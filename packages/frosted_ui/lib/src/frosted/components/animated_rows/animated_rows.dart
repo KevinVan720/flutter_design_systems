@@ -7,8 +7,8 @@ import '../../theme.dart';
 
 /// A column of rows that follows its [items]: give it the new list and what
 /// came, went and moved is worked out from the one before. A new row
-/// glides in from the end of the line as its room opens, one that goes
-/// glides off the same way, and rows in a new order pass to their places.
+/// clears in its place as its room opens, rising the last few pixels, one
+/// that goes sinks away the same, and rows in a new order pass to their places.
 /// Changed half way, each row goes on from where it is. Under Reduce Motion
 /// every row stands in its place at once.
 ///
@@ -61,7 +61,8 @@ class FrostedAnimatedRows<T> extends StatelessWidget {
           RawMotion.timed(duration: motion.slow, curve: motion.curve),
       transitionBuilder: (context, details, child) => FrostedGlide(
         presence: details.presence,
-        travel: FrostedSpacing.s24,
+        // In its own place: from the side a row reads as crooked.
+        rise: FrostedSpacing.s4,
         child: child,
       ),
     );
