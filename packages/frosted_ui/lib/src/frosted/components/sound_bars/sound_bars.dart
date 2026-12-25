@@ -62,11 +62,10 @@ class FrostedSoundBars extends StatelessWidget {
   /// the reader's language.
   final String? semanticLabel;
 
-  /// This part's style, over the theme's `components.soundBars`: `fill` the
-  /// bars
-  /// heard, `foreground` those still to come.
+  /// This part's style, over the theme's `components.soundBars`:
+  /// `backgroundColor` the bars heard, `foregroundColor` those still to come.
   ///
-  /// Reads only `fill` and `foreground`.
+  /// Reads only `backgroundColor` and `foregroundColor`.
   final FrostedStyle? style;
 
   @override

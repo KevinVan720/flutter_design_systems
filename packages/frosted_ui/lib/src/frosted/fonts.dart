@@ -1,5 +1,5 @@
-/// Where Frosted's typefaces come from: Bricolage Grotesque and DM Sans. The
-/// `frosted_ui` package bundles both and sets [frostedFontPackage] to its own
+/// Where Frosted's typefaces come from: Bricolage Grotesque and DM Sans, and DM
+/// Mono for code. The `frosted_ui` package bundles them and sets [frostedFontPackage] to its own
 /// name; a host app that bundles the typefaces itself leaves it null.
 library;
 
@@ -22,11 +22,16 @@ String frostedFontFamily(String family) => frostedFontPackage == null
     ? family
     : 'packages/$frostedFontPackage/$family';
 
+/// The typeface of code, whose letters are all as wide: a browser has none of
+/// its own to give. One weight, Latin only.
+const String frostedCodeFamily = 'DMMono';
+
 /// The typefaces Frosted bundles, by family, each file's name under
-/// `assets/fonts/`: both are variable typefaces, one file each.
+/// `assets/fonts/`: the first two are variable typefaces, one file each.
 const Map<String, List<String>> _faces = {
   'BricolageGrotesque': ['BricolageGrotesque-Variable'],
   'DMSans': ['DMSans-Variable'],
+  frostedCodeFamily: ['DMMono-Regular'],
 };
 
 /// Loads the typefaces Frosted bundles and the Lucide icon font its parts draw

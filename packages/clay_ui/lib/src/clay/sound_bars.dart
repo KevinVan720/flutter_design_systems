@@ -63,10 +63,10 @@ class ClaySoundBars extends StatelessWidget {
   /// the reader's language.
   final String? semanticLabel;
 
-  /// This part's style, over [ClayThemeData.soundBarsStyle]: `fill` the pegs,
-  /// `edge` the slots.
+  /// This part's style, over [ClayThemeData.soundBarsStyle]: `backgroundColor`
+  /// the pegs, `sideColor` the slots.
   ///
-  /// Reads only `fill` and `edge`.
+  /// Reads only `backgroundColor` and `sideColor`.
   final ClayStyle? style;
 
   @override

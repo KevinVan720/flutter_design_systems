@@ -5,8 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-// Words that implement RawWidgetsLocalizations without extending the English.
-class _Bare implements RawWidgetsLocalizations {
+// Words that extend RawWidgetsLocalizations itself, not the English.
+class _Bare extends RawWidgetsLocalizations {
   const _Bare();
 
   @override
@@ -63,7 +63,7 @@ void main() {
     'new': '3 new',
   };
 
-  test('English, and words that do not extend it', () {
+  test('English, and words that have none of their own', () {
     expect(_said(const DefaultRawWidgetsLocalizations()), english);
     expect(_said(const _Bare()), english);
   });

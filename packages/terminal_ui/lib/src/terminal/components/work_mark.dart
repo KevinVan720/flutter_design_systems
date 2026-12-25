@@ -8,6 +8,8 @@ import '../primitives/control.dart';
 import '../style.dart';
 import '../theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawWorkState;
+
 /// A mark that says where a piece of work stands: an upload, a build, a step
 /// of a plan. One cell: `○` waits, the spinner is at work, two bars are a
 /// pause, `✓` is done, `✗` failed, and `?` in inverse video needs its

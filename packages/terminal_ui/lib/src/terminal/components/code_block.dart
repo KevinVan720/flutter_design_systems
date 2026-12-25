@@ -9,6 +9,8 @@ import 'button.dart';
 import 'pane.dart';
 import 'swap.dart';
 
+export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
+
 /// Code to read and to copy: a command, a key, a file, or a change to one
 /// ([TermCodeBlock.lines]). It stands in a pane, its name in the frame and a
 /// copy button
@@ -79,9 +81,10 @@ class TermCodeBlock extends StatelessWidget {
   final String? copiedLabel;
 
   /// This part's style, over the theme's
-  /// [TermComponentThemes.codeBlock]: `fill` the panel, `textStyle` the code.
+  /// [TermComponentThemes.codeBlock]: `backgroundColor` the panel, `textStyle`
+  /// the code.
   ///
-  /// Reads only `fill` and `textStyle`.
+  /// Reads only `backgroundColor` and `textStyle`.
   final TermStyle? style;
 
   @override

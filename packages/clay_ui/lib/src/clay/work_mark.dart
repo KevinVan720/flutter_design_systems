@@ -7,6 +7,8 @@ import 'package:ui_core/ui_core.dart';
 import 'shared/volume.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawWorkState;
+
 /// A mark that says where a piece of work stands: an upload, a build, a step
 /// of a plan. A cup pressed into the page waits, a ball rolling round in it is
 /// at work, two pegs in it are a pause; a full ball is done with a check,
@@ -41,10 +43,10 @@ class ClayWorkMark extends StatelessWidget {
   /// What a screen reader hears; null: the state in words; empty: nothing.
   final String? semanticLabel;
 
-  /// This mark's style, over [ClayThemeData.workMarkStyle]: `fill` the ball at
-  /// work and the pegs, `edge` the cup.
+  /// This mark's style, over [ClayThemeData.workMarkStyle]: `backgroundColor`
+  /// the ball at work and the pegs, `sideColor` the cup.
   ///
-  /// Reads only `fill`, `edge` and `motion`.
+  /// Reads only `backgroundColor`, `sideColor` and `motion`.
   final ClayStyle? style;
 
   @override
@@ -124,6 +126,10 @@ class _WorkMarkPainter extends CustomPainter {
     final full = [for (final (state, _) in ends) details.shareOf(state)]
         .reduce(math.max);
 
+    // Dark mode's shade is deep: on pieces this small it would sink them in
+    // the cup.
+    final depth = colors.brightness == Brightness.dark ? 0.3 : 1.0;
+
     final well = Path()
       ..addOval(Rect.fromCircle(center: centre, radius: s / 2));
     clayPaintWell(
@@ -155,6 +161,7 @@ class _WorkMarkPainter extends CustomPainter {
           color: ball.withValues(alpha: ball.a * paused.clamp(0.0, 1.0)),
           side: s * 0.15,
           mirrored: mirrored,
+          depth: depth,
         );
       }
     }
@@ -194,6 +201,7 @@ class _WorkMarkPainter extends CustomPainter {
         color: color,
         side: radius * 2,
         mirrored: mirrored,
+        depth: depth + (1 - depth) * full.clamp(0.0, 1.0),
       );
     }
     for (final (state, fill) in ends) {
