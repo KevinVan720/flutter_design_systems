@@ -124,7 +124,8 @@ extension _Time on _WorkspaceState {
                 fontSize: 48,
                 height: 1.1,
                 color: total == 0 ? colors.inkMuted : colors.ink,
-                fontFeatures: const [FontFeature.tabularFigures()],
+                // It stands alone, on the edge of the words over it.
+                fontFeatures: const [FontFeature('tnum', 0)],
               ),
             ),
           ),

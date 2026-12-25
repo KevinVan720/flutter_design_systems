@@ -53,12 +53,7 @@ class AuroraSectionHeader extends StatelessWidget {
         underSpacing: 2,
         end: end == null
             ? null
-            : DefaultTextStyle(
-                style: type.secondary.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-                child: end,
-              ),
+            : DefaultTextStyle(style: type.secondary, child: end),
         child: Semantics(
           header: true,
           child: DefaultTextStyle(
