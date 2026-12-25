@@ -1,3 +1,12 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Gloss. A `Text`, a part's `textStyle` or a part's theme that named one of
+  the app's families (`fontFamily: 'Inter'`) was set in `packages/gloss_ui/Inter`, which no one registers, and was
+  drawn in another font; its `fontFamilyFallback` was lost the same way. Gloss's text styles now name their registered
+  families and carry no `package`, which a style laid over them kept.
+
 ## 5.3.3
 
 - A label that ends in an ellipsis keeps the feet of its letters: in buttons, menus, tables and steps. Its line cut them

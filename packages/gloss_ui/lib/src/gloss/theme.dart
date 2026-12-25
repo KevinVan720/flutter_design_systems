@@ -744,6 +744,16 @@ class GlossTextTheme with Diagnosticable {
         : fontFamily == null
         ? glossFontPackage
         : fontPackage;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: family,
+      package: package,
+      fontFamilyFallback: typeface == null || typeface.fallback.isEmpty
+          ? null
+          : typeface.fallback,
+    );
     TextStyle face(
       double size,
       double height,
@@ -752,11 +762,8 @@ class GlossTextTheme with Diagnosticable {
       Color? color,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      fontFamilyFallback: typeface?.fallback.isEmpty == false
-          ? typeface!.fallback
-          : null,
-      package: package,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       fontWeight: weight,
