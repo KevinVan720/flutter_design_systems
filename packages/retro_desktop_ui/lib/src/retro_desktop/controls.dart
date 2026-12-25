@@ -2465,7 +2465,7 @@ class RetroDesktopChoiceBox extends StatelessWidget {
           component: t.optionTheme,
           style: style,
           padding: padding,
-          child: selected ? RetroDesktopOnHighlight(child: child) : child,
+          child: RetroDesktopLitRow(lit: selected, child: child),
         ),
       ),
     );

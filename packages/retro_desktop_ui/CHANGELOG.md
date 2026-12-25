@@ -1,3 +1,10 @@
+## next
+
+### Fixed
+
+- What stands in a choice or a row keeps its state as it is pressed and chosen. It began again: a field in it lost its
+  text and its focus.
+
 ## 5.5.3
 
 ### Fixed
