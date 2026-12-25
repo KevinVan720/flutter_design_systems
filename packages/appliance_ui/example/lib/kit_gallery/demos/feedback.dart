@@ -7,7 +7,7 @@ import '../kit.dart';
 Widget kitFeedbackDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Feedback',
-  sections: const [_Feedback()],
+  sections: const [_Feedback(), _Live()],
 );
 
 class _Feedback extends StatelessWidget {
@@ -143,4 +143,170 @@ class _Feedback extends StatelessWidget {
       ),
     ],
   );
+}
+
+/// Work as it goes, and things that change in their place.
+class _Live extends StatefulWidget {
+  const _Live();
+
+  @override
+  State<_Live> createState() => _LiveState();
+}
+
+class _LiveState extends State<_Live> {
+  final _messages = ScrollController();
+  var _count = 1204;
+  var _saved = false;
+  var _packing = const ['Kettle', 'Toaster', 'Two mugs'];
+  var _said = const [
+    'The kettle has left the depot.',
+    'It is due between 10:00 and 12:00.',
+    'The driver is Ravi.',
+    'Six stops before yours.',
+  ];
+  var _unread = 0;
+  var _atEnd = true;
+  var _heard = const Duration(seconds: 7);
+
+  @override
+  void dispose() {
+    _messages.dispose();
+    super.dispose();
+  }
+
+  void _say() => setState(() {
+    _said = [..._said, 'Now ${9 - _said.length % 9} stops before yours.'];
+    if (!_atEnd) _unread++;
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.applianceTheme.textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        KitSection(
+          title: 'Work',
+          note: 'A jewel lamp for each state, with a sign of its own.',
+          children: [
+            KitRow(
+              children: [
+                for (final state in RawWorkState.values)
+                  ApplianceWorkMark(state: state, size: 24),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: ApplianceSpacing.extraLarge),
+        KitSection(
+          title: 'Changes in place',
+          note: 'Digits turn like a counter\'s, a word gives way to the next.',
+          children: [
+            KitRow(
+              children: [
+                ApplianceCounter(value: _count, textStyle: t.title),
+                ApplianceButton(
+                  onPressed: () => setState(() => _count += 97),
+                  child: const Text('Count on'),
+                ),
+                ApplianceButton(
+                  onPressed: () => setState(() => _saved = !_saved),
+                  child: ApplianceSwap<bool>(
+                    value: _saved,
+                    builder: (context, saved) => Text(saved ? 'Saved' : 'Save'),
+                  ),
+                ),
+              ],
+            ),
+            ApplianceArrivingText(
+              'Order 1048 has ${_packing.length} things in it.',
+              done: true,
+              textStyle: t.body,
+            ),
+          ],
+        ),
+        const SizedBox(height: ApplianceSpacing.extraLarge),
+        KitSection(
+          title: 'Rows that move',
+          note: 'A row makes room as it comes and closes it as it goes.',
+          children: [
+            ApplianceAnimatedRows<String>(
+              items: _packing,
+              itemBuilder: (context, thing) =>
+                  ApplianceListTile(title: Text(thing)),
+            ),
+            KitRow(
+              children: [
+                ApplianceButton(
+                  onPressed: () => setState(
+                    () => _packing = [..._packing.skip(1), _packing.first],
+                  ),
+                  child: const Text('First to last'),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: ApplianceSpacing.extraLarge),
+        KitSection(
+          title: 'The newest message',
+          note: 'The list stays at its end until you scroll up.',
+          children: [
+            SizedBox(
+              height: 180,
+              child: ApplianceFollowEnd(
+                controller: _messages,
+                newCount: _unread,
+                onFollowingChanged: (following) => setState(() {
+                  _atEnd = following;
+                  if (following) _unread = 0;
+                }),
+                child: ListView(
+                  controller: _messages,
+                  children: [
+                    for (final words in _said)
+                      ApplianceListTile(title: Text(words)),
+                  ],
+                ),
+              ),
+            ),
+            KitRow(
+              children: [
+                ApplianceButton(onPressed: _say, child: const Text('Next one')),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: ApplianceSpacing.extraLarge),
+        KitSection(
+          title: 'Code and sound',
+          note: 'Lines in a window, and a level meter to play from.',
+          children: [
+            const ApplianceCodeBlock.lines(
+              [
+                RawCodeLine('int stops(Van van) {'),
+                RawCodeLine(
+                  '  return van.stops;',
+                  change: RawLineChange.removed,
+                ),
+                RawCodeLine(
+                  '  return van.stops - van.done;',
+                  change: RawLineChange.added,
+                ),
+                RawCodeLine('}'),
+              ],
+              label: 'van.dart',
+              lineNumbers: true,
+            ),
+            ApplianceSoundBars(
+              levels: const [.3, .6, .9, .7, .4, .8, 1, .6, .3, .5, .8, .4],
+              position: _heard,
+              duration: const Duration(seconds: 21),
+              onSeek: (to) => setState(() => _heard = to),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }

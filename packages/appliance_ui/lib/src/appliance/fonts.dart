@@ -25,6 +25,10 @@ const Map<int, String> _weights = {
   600: 'Barlow-SemiBold.ttf',
 };
 
+/// The typeface of code, every letter as wide as the next: Overpass Mono, from road signs, as Barlow is, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Appliance text.
+const String applianceCodeFontFamily = 'OverpassMono';
+
 /// [family] under the name Flutter registers it by: `Barlow` when the app
 /// bundles it, `packages/appliance_ui/Barlow` from the package. A test that
 /// loads the typeface itself loads it under this name.
@@ -55,6 +59,11 @@ Future<void> applianceLoadFonts() => rawLoadFonts({
       applianceFontPackage == null
           ? 'assets/fonts/$file'
           : 'packages/$applianceFontPackage/assets/fonts/$file',
+  ],
+  applianceRegisteredFamily(applianceCodeFontFamily): const [
+    applianceFontPackage == null
+        ? 'assets/fonts/OverpassMono-Regular.ttf'
+        : 'packages/$applianceFontPackage/assets/fonts/OverpassMono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

@@ -892,6 +892,14 @@ class ApplianceThemeData with Diagnosticable {
     this.swipeActionsStyle,
     this.refreshStyle,
     this.reorderableListStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme =
            textTheme ?? ApplianceTextTheme.from(colors, typeface: typeface),
        density = density ?? RawDensity.adaptivePlatformDensity,
@@ -1294,6 +1302,30 @@ class ApplianceThemeData with Diagnosticable {
   /// [ApplianceReorderableList]'s rows.
   final ApplianceStyle? reorderableListStyle;
 
+  /// `ApplianceAnimatedRows`'s.
+  final ApplianceStyle? animatedRowsStyle;
+
+  /// `ApplianceArrivingText`'s.
+  final ApplianceStyle? arrivingTextStyle;
+
+  /// `ApplianceCodeBlock`'s.
+  final ApplianceStyle? codeBlockStyle;
+
+  /// `ApplianceCounter`'s.
+  final ApplianceStyle? counterStyle;
+
+  /// `ApplianceFollowEnd`'s.
+  final ApplianceStyle? followEndStyle;
+
+  /// `ApplianceSoundBars`'s.
+  final ApplianceStyle? soundBarsStyle;
+
+  /// `ApplianceSwap`'s.
+  final ApplianceStyle? swapStyle;
+
+  /// `ApplianceWorkMark`'s.
+  final ApplianceStyle? workMarkStyle;
+
   /// Day or night.
   Brightness get brightness => colors.brightness;
 
@@ -1360,6 +1392,14 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceStyle? swipeActionsStyle,
     ApplianceStyle? refreshStyle,
     ApplianceStyle? reorderableListStyle,
+    ApplianceStyle? animatedRowsStyle,
+    ApplianceStyle? arrivingTextStyle,
+    ApplianceStyle? codeBlockStyle,
+    ApplianceStyle? counterStyle,
+    ApplianceStyle? followEndStyle,
+    ApplianceStyle? soundBarsStyle,
+    ApplianceStyle? swapStyle,
+    ApplianceStyle? workMarkStyle,
   }) => ApplianceThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -1422,6 +1462,14 @@ class ApplianceThemeData with Diagnosticable {
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
     refreshStyle: refreshStyle ?? this.refreshStyle,
     reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   List<ApplianceStyle?> get _styles => [
@@ -1465,6 +1513,14 @@ class ApplianceThemeData with Diagnosticable {
     swipeActionsStyle,
     refreshStyle,
     reorderableListStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -1533,6 +1589,14 @@ class ApplianceThemeData with Diagnosticable {
       swipeActionsStyle: at(37),
       refreshStyle: at(38),
       reorderableListStyle: at(39),
+      animatedRowsStyle: at(40),
+      arrivingTextStyle: at(41),
+      codeBlockStyle: at(42),
+      counterStyle: at(43),
+      followEndStyle: at(44),
+      soundBarsStyle: at(45),
+      swapStyle: at(46),
+      workMarkStyle: at(47),
     );
   }
 

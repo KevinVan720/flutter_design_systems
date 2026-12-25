@@ -1,3 +1,27 @@
+## next
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `ApplianceSwap` (a word or an icon changes where it
+  stands), `ApplianceAnimatedRows` (rows come, go and move over), `ApplianceCounter` (a number moves to its new value
+  digit by digit), `ApplianceArrivingText` (text that comes in pieces, what is there never moving),
+  `ApplianceFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `ApplianceWorkMark` (waiting, working, needs you, paused, done, failed), `ApplianceCodeBlock` (lines with numbers,
+  additions, removals and copying) and `ApplianceSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
+  a slot in the theme.
+- `ApplianceTimelineEntry.mark` puts a mark of your own, such as an `ApplianceWorkMark`, on the line.
+  `ApplianceHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Overpass Mono along, a typeface with letters all as wide, for `ApplianceCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- What stands on a key, a panel or a row keeps its state as it springs back from a press: it began again, more than
+  once.
+
 ## 5.5.1
 
 ### Fixed
