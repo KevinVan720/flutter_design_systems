@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'rise.dart';
 
 /// A number that moves to its new value: a balance, a score, the items in a
@@ -35,7 +36,8 @@ class AuroraCounter extends StatelessWidget {
   /// The digits' style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How the digits move: only [RawStyle.motion].
+  /// How the digits move, over [AuroraThemeData.counterStyle]: only
+  /// [RawStyle.motion].
   final AuroraStyle? style;
 
   @override
@@ -48,7 +50,10 @@ class AuroraCounter extends StatelessWidget {
       value: value,
       format: format,
       style: textStyle,
-      motion: style?.motion ?? auroraChangeMotion,
+      motion:
+          style?.motion ??
+          AuroraTheme.of(context).counterStyle?.motion ??
+          auroraChangeMotion,
       transitionBuilder: (context, details, isUp, child) => AuroraRise(
         presence: details.presence,
         rise: details.isLeaving == isUp ? -way : way,

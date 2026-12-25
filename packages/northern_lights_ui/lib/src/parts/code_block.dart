@@ -6,6 +6,7 @@ import '../icons/icons.dart';
 import '../light/face.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'kit.dart';
@@ -84,14 +85,18 @@ class AuroraCodeBlock extends StatelessWidget {
   /// [RawWidgetsLocalizations.copiedLabel].
   final String? copiedLabel;
 
-  /// How it looks: [RawStyle.backgroundColor] and [RawStyle.borderRadius] the
+  /// Its look over [AuroraThemeData.codeBlockStyle]:
+  /// [RawStyle.backgroundColor] and [RawStyle.borderRadius] the
   /// piece, [RawStyle.textStyle] and [RawStyle.foregroundColor] the code,
   /// [RawStyle.padding] the room round it.
   final AuroraStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final part = AuroraPart(context, [style], const {});
+    final part = AuroraPart(context, [
+      style,
+      AuroraTheme.of(context).codeBlockStyle,
+    ], const {});
     final c = part.colors;
     final words = RawWidgetsLocalizations.of(context);
     final copyWord = copyLabel ?? words.copyButtonLabel;

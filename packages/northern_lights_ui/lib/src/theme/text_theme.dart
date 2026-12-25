@@ -71,8 +71,9 @@ class AuroraTextTheme with Diagnosticable {
       List<FontFeature>? features,
     }) => TextStyle(
       inherit: false,
-      fontFamily: type.family,
-      package: type.package,
+      // The registered name and no package, which a style laid over this one
+      // would take for its own family too.
+      fontFamily: type.fontFamily,
       fontFamilyFallback: type.fallback,
       fontSize: size,
       height: line / size,

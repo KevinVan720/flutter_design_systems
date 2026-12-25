@@ -95,7 +95,7 @@ class AuroraCommandPalette extends StatelessWidget {
     final layers = [style, theme.commandPaletteStyle];
     final part = AuroraPart(context, layers, const {});
     final c = part.colors;
-    final row = auroraItemStyle(style ?? theme.commandPaletteStyle);
+    final row = auroraInnerStyle(layers);
     final raws = [for (final command in commands) command._raw];
     final chosen = onSelected;
     final icons = commands.any((command) => command.icon != null);

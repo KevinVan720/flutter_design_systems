@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'rise.dart';
 
 /// A small piece that changes where it stands: a word, an icon, a line of
@@ -42,7 +43,7 @@ class AuroraSwap<T> extends StatelessWidget {
   /// Where the pieces stand while the size moves.
   final AlignmentGeometry alignment;
 
-  /// How it moves: only [RawStyle.motion].
+  /// How it moves, over [AuroraThemeData.swapStyle]: only [RawStyle.motion].
   final AuroraStyle? style;
 
   @override
@@ -50,7 +51,10 @@ class AuroraSwap<T> extends StatelessWidget {
     value: value,
     builder: builder,
     alignment: alignment,
-    motion: style?.motion ?? auroraChangeMotion,
+    motion:
+        style?.motion ??
+        AuroraTheme.of(context).swapStyle?.motion ??
+        auroraChangeMotion,
     transitionBuilder: (context, details, child) => AuroraRise(
       presence: details.presence,
       rise: details.isLeaving ? 0 : 6,

@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'rise.dart';
 
 /// A column of rows that follows its [items]: give it the new list, and what
@@ -49,7 +50,8 @@ class AuroraAnimatedRows<T> extends StatelessWidget {
   /// The room between two rows.
   final double spacing;
 
-  /// How the rows move: only [RawStyle.motion].
+  /// How the rows move, over [AuroraThemeData.animatedRowsStyle]: only
+  /// [RawStyle.motion].
   final AuroraStyle? style;
 
   @override
@@ -60,6 +62,7 @@ class AuroraAnimatedRows<T> extends StatelessWidget {
     spacing: spacing,
     motion:
         style?.motion ??
+        AuroraTheme.of(context).animatedRowsStyle?.motion ??
         const RawMotion.timed(
           duration: Duration(milliseconds: 280),
           curve: Curves.easeOutCubic,

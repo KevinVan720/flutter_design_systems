@@ -119,7 +119,10 @@ class AuroraDataTable<R> extends StatelessWidget {
     );
     // Tab goes through the box and the headings, then the rows.
     final table = FocusTraversalGroup(
-      policy: WidgetOrderTraversalPolicy(),
+      policy: WidgetOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: ListenableBuilder(
         listenable: controller,
         builder: (context, _) => RawDataTable<R>(

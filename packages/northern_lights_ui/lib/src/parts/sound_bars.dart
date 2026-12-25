@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 import 'lit_ink.dart';
@@ -74,7 +75,8 @@ class AuroraSoundBars extends StatefulWidget {
   /// the reader's language.
   final String? semanticLabel;
 
-  /// How it looks: [RawStyle.foregroundColor] the bars that are heard,
+  /// Its look over [AuroraThemeData.soundBarsStyle]:
+  /// [RawStyle.foregroundColor] the bars that are heard,
   /// [RawStyle.backgroundColor] those still to come, and its light
   /// ([RawStyle.slots]).
   final AuroraStyle? style;
@@ -128,7 +130,10 @@ class _AuroraSoundBarsState extends State<AuroraSoundBars> {
   }
 
   Widget _bars(BuildContext context, RawSoundBarsDetails details) {
-    final part = AuroraPart(context, [widget.style], details.states);
+    final part = AuroraPart(context, [
+      widget.style,
+      AuroraTheme.of(context).soundBarsStyle,
+    ], details.states);
     final c = part.colors;
     final lit = !part.isPlain && (_sounds || widget.level != null);
     return LayoutBuilder(

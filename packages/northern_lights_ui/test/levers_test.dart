@@ -265,6 +265,121 @@ final Map<String, _Part> _parts = {
     ),
     (theme, style) => theme.copyWith(pickerStyle: style),
   ),
+  'icon button': (
+    (style) => AuroraIconButton(
+      style: style,
+      icon: const AuroraIcon(AuroraIcons.home),
+      semanticLabel: 'Home',
+      isSelected: true,
+      onPressed: _none,
+    ),
+    (theme, style) => theme.copyWith(iconButtonStyle: style),
+  ),
+  'radio': (
+    (style) => AuroraRadio<int>(
+      style: style,
+      value: 1,
+      groupValue: 1,
+      onChanged: _any,
+      label: const Text('Mornings'),
+    ),
+    (theme, style) => theme.copyWith(radioStyle: style),
+  ),
+  'segmented button': (
+    (style) => AuroraSegmentedButton<int>(
+      style: style,
+      segments: const [
+        AuroraSegment(value: 1, label: 'List'),
+        AuroraSegment(value: 2, label: 'Board'),
+      ],
+      value: 1,
+      onChanged: _any,
+    ),
+    (theme, style) => theme.copyWith(segmentedStyle: style),
+  ),
+  'chip': (
+    (style) => AuroraChip(
+      style: style,
+      label: const Text('Open'),
+      selected: true,
+      onSelected: _any,
+    ),
+    (theme, style) => theme.copyWith(chipStyle: style),
+  ),
+  'list row': (
+    (style) => AuroraListTile(
+      style: style,
+      title: const Text('Every week'),
+      selected: true,
+      onTap: _none,
+    ),
+    (theme, style) => theme.copyWith(listTileStyle: style),
+  ),
+  'progress bar': (
+    (style) => AuroraProgressBar(style: style, value: 0.7),
+    (theme, style) => theme.copyWith(progressStyle: style),
+  ),
+  'spinner': (
+    (style) => AuroraSpinner(style: style),
+    (theme, style) => theme.copyWith(progressStyle: style),
+  ),
+  'avatar': (
+    (style) => AuroraAvatar(style: style, initials: 'MR', active: true),
+    (theme, style) => theme.copyWith(avatarStyle: style),
+  ),
+  'badge': (
+    (style) => AuroraBadge(style: style, label: '4', active: true),
+    (theme, style) => theme.copyWith(badgeStyle: style),
+  ),
+  'tag': (
+    (style) =>
+        AuroraTag(style: style, label: const Text('Running'), active: true),
+    (theme, style) => theme.copyWith(tagStyle: style),
+  ),
+  'timeline': (
+    (style) => AuroraTimeline(
+      style: style,
+      entries: const [
+        AuroraTimelineEntry(title: Text('Packed')),
+        AuroraTimelineEntry(
+          title: Text('On its way'),
+          status: AuroraTimelineStatus.current,
+        ),
+      ],
+    ),
+    (theme, style) => theme.copyWith(timelineStyle: style),
+  ),
+  'chat bubble': (
+    (style) => AuroraChatBubble(
+      style: style,
+      side: AuroraChatSide.outgoing,
+      text: 'All six of them.',
+      time: _day,
+      status: AuroraChatStatus.sending,
+    ),
+    (theme, style) => theme.copyWith(chatBubbleStyle: style),
+  ),
+  'carousel': (
+    (style) => AuroraCarousel(
+      style: style,
+      itemCount: 3,
+      height: 80,
+      itemBuilder: (context, index) => const SizedBox.expand(),
+    ),
+    (theme, style) => theme.copyWith(carouselStyle: style),
+  ),
+  'meter': (
+    (style) => AuroraMeter(style: style, value: 0.7, semanticLabel: 'Storage'),
+    (theme, style) => theme.copyWith(meterStyle: style),
+  ),
+  'sound bars': (
+    (style) => AuroraSoundBars.recording(0.7, style: style),
+    (theme, style) => theme.copyWith(soundBarsStyle: style),
+  ),
+  'work mark': (
+    (style) => AuroraWorkMark(style: style, state: RawWorkState.working),
+    (theme, style) => theme.copyWith(workMarkStyle: style),
+  ),
 };
 
 /// The most colour of any point, with the pointer over the part and the main
@@ -292,7 +407,7 @@ Future<int> _colour(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  await _still(tester);
   final mouse = await tester.startGesture(
     tester.getCenter(find.byKey(_shot)),
     kind: PointerDeviceKind.mouse,
@@ -308,13 +423,21 @@ Future<int> _colour(
     return bytes!;
   }))!;
   await mouse.cancel();
-  await tester.pumpAndSettle();
+  await _still(tester);
   var most = 0;
   for (var i = 0; i < data.lengthInBytes; i += 4) {
     final p = [for (var k = 0; k < 3; k++) data.getUint8(i + k)]..sort();
     if (p[2] - p[0] > most) most = p[2] - p[0];
   }
   return most;
+}
+
+// A piece that works moves on, so this waits for the rest only.
+Future<void> _still(WidgetTester tester) async {
+  await tester.pump();
+  for (var i = 0; i < 4; i++) {
+    await tester.pump(const Duration(milliseconds: 300));
+  }
 }
 
 void main() {

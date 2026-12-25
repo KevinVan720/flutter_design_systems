@@ -107,6 +107,14 @@ class AuroraThemeData with Diagnosticable {
     this.meterStyle,
     this.chartStyle,
     this.statStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
   }) : glyphs = glyphs ?? auroraGlyphs;
 
   /// The dark look, where the colours are light.
@@ -174,6 +182,14 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? meterStyle,
     AuroraStyle? chartStyle,
     AuroraStyle? statStyle,
+    AuroraStyle? swapStyle,
+    AuroraStyle? animatedRowsStyle,
+    AuroraStyle? counterStyle,
+    AuroraStyle? arrivingTextStyle,
+    AuroraStyle? followEndStyle,
+    AuroraStyle? workMarkStyle,
+    AuroraStyle? codeBlockStyle,
+    AuroraStyle? soundBarsStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.dark,
     textTheme: AuroraTextTheme.from(AuroraColors.dark, typeface: typeface),
@@ -239,6 +255,14 @@ class AuroraThemeData with Diagnosticable {
     meterStyle: meterStyle,
     chartStyle: chartStyle,
     statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
   );
 
   /// The light look: the colours lie on white as pigment.
@@ -306,6 +330,14 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? meterStyle,
     AuroraStyle? chartStyle,
     AuroraStyle? statStyle,
+    AuroraStyle? swapStyle,
+    AuroraStyle? animatedRowsStyle,
+    AuroraStyle? counterStyle,
+    AuroraStyle? arrivingTextStyle,
+    AuroraStyle? followEndStyle,
+    AuroraStyle? workMarkStyle,
+    AuroraStyle? codeBlockStyle,
+    AuroraStyle? soundBarsStyle,
   }) => AuroraThemeData(
     colors: AuroraColors.light,
     textTheme: AuroraTextTheme.from(AuroraColors.light, typeface: typeface),
@@ -371,6 +403,14 @@ class AuroraThemeData with Diagnosticable {
     meterStyle: meterStyle,
     chartStyle: chartStyle,
     statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
   );
 
   /// The greys and inks.
@@ -444,6 +484,30 @@ class AuroraThemeData with Diagnosticable {
 
   /// Every [AuroraAvatar]'s look.
   final AuroraStyle? avatarStyle;
+
+  /// How every [AuroraSwap] moves: its [RawStyle.motion].
+  final AuroraStyle? swapStyle;
+
+  /// How the rows of every [AuroraAnimatedRows] move: its [RawStyle.motion].
+  final AuroraStyle? animatedRowsStyle;
+
+  /// How the digits of every [AuroraCounter] move: its [RawStyle.motion].
+  final AuroraStyle? counterStyle;
+
+  /// Every [AuroraArrivingText]'s look.
+  final AuroraStyle? arrivingTextStyle;
+
+  /// The look of every [AuroraFollowEnd]'s button.
+  final AuroraStyle? followEndStyle;
+
+  /// Every [AuroraWorkMark]'s look.
+  final AuroraStyle? workMarkStyle;
+
+  /// Every [AuroraCodeBlock]'s look.
+  final AuroraStyle? codeBlockStyle;
+
+  /// Every [AuroraSoundBars]' look.
+  final AuroraStyle? soundBarsStyle;
 
   /// Every [AuroraDisclosure]'s and [AuroraAccordion]'s look.
   final AuroraStyle? disclosureStyle;
@@ -638,6 +702,14 @@ class AuroraThemeData with Diagnosticable {
     AuroraStyle? meterStyle,
     AuroraStyle? chartStyle,
     AuroraStyle? statStyle,
+    AuroraStyle? swapStyle,
+    AuroraStyle? animatedRowsStyle,
+    AuroraStyle? counterStyle,
+    AuroraStyle? arrivingTextStyle,
+    AuroraStyle? followEndStyle,
+    AuroraStyle? workMarkStyle,
+    AuroraStyle? codeBlockStyle,
+    AuroraStyle? soundBarsStyle,
   }) => AuroraThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -686,6 +758,14 @@ class AuroraThemeData with Diagnosticable {
     meterStyle: meterStyle ?? this.meterStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     statStyle: statStyle ?? this.statStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     floatingActionButtonStyle:
         floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     linkStyle: linkStyle ?? this.linkStyle,
@@ -771,6 +851,14 @@ class AuroraThemeData with Diagnosticable {
     meterStyle,
     chartStyle,
     statStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
   ];
 
   @override
