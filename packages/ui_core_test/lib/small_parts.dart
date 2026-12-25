@@ -297,12 +297,19 @@ class _Tests {
     ) async {
       await tester.pumpWidget(at(['one', 'three'], still: true));
       await tester.pumpAndSettle();
+      final before = tester.getTopLeft(find.text('three'));
       await tester.pumpWidget(at(['one', 'two', 'three'], still: true));
       await tester.pump();
       final now = tester.getTopLeft(find.text('three'));
       await tester.pump(const Duration(milliseconds: 160));
       await tester.pump();
       expect(tester.getTopLeft(find.text('three')), now);
+      expect(tester.hasRunningAnimations, isFalse);
+      // The row that came in goes again, and its room with it.
+      await tester.pumpWidget(at(['one', 'three'], still: true));
+      await tester.pump();
+      expect(find.text('two'), findsNothing);
+      expect(tester.getTopLeft(find.text('three')), before);
       expect(tester.hasRunningAnimations, isFalse);
     });
   }
@@ -702,7 +709,9 @@ double _advance(WidgetTester tester, String word) {
       TextSelection(baseOffset: at, extentOffset: at + word.length),
     );
     final width = boxes.last.right - boxes.first.left;
-    return width / word.length / line.textScaler.scale(_sizeAt(line.text, word));
+    return width /
+        word.length /
+        line.textScaler.scale(_sizeAt(line.text, word));
   }
   fail('"$word" is not drawn as text');
 }

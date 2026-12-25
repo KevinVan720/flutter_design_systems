@@ -1,6 +1,14 @@
 # Followed list
 
-A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new. Use it for a chat, a log or a live feed; use a plain list when nothing arrives while it is open.
+A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
+
+**Use it** for rows that keep coming at the end, such as a chat or a log.
+
+**Use instead:**
+
+- [Animated rows](../animated-rows/) for rows that come and go anywhere in a list.
+- [Scroll area](../scroll-area/) for a list that stays as it is.
+- [Pull to refresh](../pull-to-refresh/) for news people ask for themselves.
 
 ## Read messages as they come
 

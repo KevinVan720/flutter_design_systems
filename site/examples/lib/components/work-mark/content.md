@@ -1,6 +1,14 @@
 # Work mark
 
-A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag. Use it where several things go on beside each other; use circular progress for one thing whose end is known.
+A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
+
+**Use it** where several things go on beside each other, such as files being sent.
+
+**Use instead:**
+
+- [Linear progress](../linear-progress/) when it is known how much is left.
+- [Status view](../status-view/) when a part of the page could not be shown.
+- [Tag](../tag/) for a state that isn’t work, such as Draft or Paid.
 
 ## Watch an upload
 

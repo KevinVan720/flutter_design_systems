@@ -1,6 +1,13 @@
 # Counter
 
-A counter rolls from one number to the next, digit by digit. Use it for a figure that changes in front of the reader, such as a total, a balance or a score; use a stat tile for a figure with its name and its change over time.
+A counter rolls from one number to the next, digit by digit.
+
+**Use it** for a number that changes in front of the reader, such as a total or a score.
+
+**Use instead:**
+
+- [Stat tile](../stat-tile/) for a figure with its name and its change over time.
+- [Count badge](../badge/) for a small number beside a name.
 
 ## Choose tickets
 

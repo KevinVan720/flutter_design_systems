@@ -1,6 +1,13 @@
 # Arriving text
 
-Arriving text shows words as they come in, without moving what is already there. Use it for live captions, dictation, a translation or an answer that is still being written; use plain text for anything that is ready when the page opens.
+Arriving text shows words as they come in, without moving what is already there.
+
+**Use it** for words that are still being spoken or written, such as live captions. Words that are ready when the page opens are plain text.
+
+**Use instead:**
+
+- [Skeleton](../skeleton/) while nothing has come yet.
+- [Chat bubble](../chat-bubble/) for a message that arrives whole.
 
 ## Read live captions
 

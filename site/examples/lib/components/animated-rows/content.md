@@ -1,6 +1,14 @@
 # Animated rows
 
-Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket, a to-do list or the steps of a plan; use a reorderable list when people put the rows in order themselves.
+Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
+
+**Use them** for a list that changes while people look at it, such as a basket or a to-do list.
+
+**Use instead:**
+
+- [Reorderable list](../reorderable-list/) when people put the rows in order themselves.
+- [Followed list](../follow-end/) for rows that keep coming at the end, such as a chat.
+- [List row](../list-row/) for a list that stays as it is.
 
 ## Pack a bag
 
