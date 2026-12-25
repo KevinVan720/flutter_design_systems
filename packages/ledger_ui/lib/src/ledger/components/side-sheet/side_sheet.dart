@@ -15,6 +15,7 @@ import '../sheet.dart';
 import '../../parts/content.dart';
 
 import '../../parts/end_glyph.dart';
+import '../../parts/field_room.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
@@ -109,52 +110,63 @@ class LedgerSideSheet extends StatelessWidget {
         child: SafeArea(
           left: side == AxisDirection.left,
           right: side == AxisDirection.right,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  LedgerChromeMetrics.gutter,
-                  LedgerSpacing.s16,
-                  LedgerChromeMetrics.gutter,
-                  LedgerSpacing.s12,
-                ),
-                child: LedgerSheetHead(
-                  title: ledgerText(
-                    title,
-                    style: so.textStyleOver(t.sheetTitle),
-                  ),
-                  close: LedgerIconButton.outlined(
-                    const LedgerRoleGlyph(RawGlyph.close, LucideIcons.x),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .closeButtonLabel,
-                    size: LedgerIconButtonSize.small,
-                    tapAlignment: AlignmentDirectional.centerEnd,
-                    onPressed:
-                        onClose ?? () => Navigator.of(context).maybePop(),
-                  ),
-                ),
-              ),
-              SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding:
-                      so.padding(Directionality.of(context)) ??
-                      const EdgeInsets.symmetric(
-                        horizontal: LedgerChromeMetrics.gutter,
-                        vertical: LedgerSpacing.s20,
-                      ),
-                  child: child,
-                ),
-              ),
-              if (foot.isNotEmpty) ...[
-                SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
+          child: RawScrollingBody(
+            minChildHeight: ledgerFieldRoom(context),
+            expand: true,
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Padding(
-                  padding: const EdgeInsets.all(LedgerChromeMetrics.gutter),
-                  child: LedgerSheetShell.footOf(foot),
+                  padding: const EdgeInsets.fromLTRB(
+                    LedgerChromeMetrics.gutter,
+                    LedgerSpacing.s16,
+                    LedgerChromeMetrics.gutter,
+                    LedgerSpacing.s12,
+                  ),
+                  child: LedgerSheetHead(
+                    title: ledgerText(
+                      title,
+                      style: so.textStyleOver(t.sheetTitle),
+                    ),
+                    close: LedgerIconButton.outlined(
+                      const LedgerRoleGlyph(RawGlyph.close, LucideIcons.x),
+                      semanticLabel: RawWidgetsLocalizations.of(context)
+                          .closeButtonLabel,
+                      size: LedgerIconButtonSize.small,
+                      tapAlignment: AlignmentDirectional.centerEnd,
+                      onPressed:
+                          onClose ?? () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
                 ),
+                SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
               ],
-            ],
+            ),
+            bottom: foot.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      SizedBox(height: 1, child: ColoredBox(color: t.hairline)),
+                      Padding(
+                        padding: const EdgeInsets.all(
+                          LedgerChromeMetrics.gutter,
+                        ),
+                        child: LedgerSheetShell.footOf(foot),
+                      ),
+                    ],
+                  ),
+            child: Padding(
+              padding:
+                  so.padding(Directionality.of(context)) ??
+                  const EdgeInsets.symmetric(
+                    horizontal: LedgerChromeMetrics.gutter,
+                    vertical: LedgerSpacing.s20,
+                  ),
+              child: child,
+            ),
           ),
         ),
       ),
