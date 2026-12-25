@@ -675,16 +675,25 @@ class _CloudPainter extends CustomPainter {
         (11.0, 21.0, 2.4),
       ]) {
         final o = Offset(x0 + dir * dx, y0 + dy);
-        if (technical) canvas.drawCircle(o, r, ink..strokeWidth = stroke);
-        canvas.drawCircle(o, r, comicFillPaint(fill));
-        if (!technical) {
-          pen.paintPath(
-            canvas,
-            Path()..addOval(Rect.fromCircle(center: o, radius: r)),
-            line,
-            stroke,
-          );
+        if (technical) {
+          canvas
+            ..drawCircle(o, r, ink..strokeWidth = stroke)
+            ..drawCircle(o, r, comicFillPaint(fill));
+          continue;
         }
+        // The pen's swells are made for long lines: round so small a circle
+        // they are blots. Its ring is heavier on one side instead, by less the
+        // smaller it is.
+        final swell = pen.kind == ComicPenKind.marker
+            ? 0.0
+            : .22 * stroke * r / 5.2;
+        canvas
+          ..drawCircle(o, r + stroke / 2, comicFillPaint(line))
+          ..drawCircle(
+            o + Offset(rtl ? .6 : -.6, -.8) * swell,
+            r,
+            comicFillPaint(fill),
+          );
       }
     }
     canvas.drawPath(bumps, comicFillPaint(fill));
