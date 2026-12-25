@@ -1,3 +1,13 @@
+## 2.5.0
+
+### Added
+
+- `DesignKeyboardCheck`: whether each open overlay (a dialog, a sheet, a popover, a command palette) can be used with
+  the on-screen keyboard up. For each text field in it the check gives it the focus, raises a keyboard `height` high,
+  and reads whether the line being typed stands whole over it, whether the field keeps the focus, and whether every
+  other control shows whole once it is scrolled to: `in a dialog "Rename": a button "Save" shows 0 of its 40 px over
+  the keyboard once it is scrolled to`.
+
 ## 2.4.0
 
 ### Added
