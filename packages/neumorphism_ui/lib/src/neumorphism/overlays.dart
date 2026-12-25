@@ -276,48 +276,53 @@ class NeumorphicSheet extends StatelessWidget {
         themeStyle: t.sheetStyle,
         radius: t.shapes.slab,
         child: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                // The close key's face ends on the body's keyline, 24 in, as the title starts on it.
-                padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 14),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: neumorphicLabel(
-                          neumorphicText(title, style: t.textTheme.title),
-                        ),
-                      ),
-                    ),
-                    if (onClose != null)
-                      neumorphicAtEnd(
-                        NeumorphicIconButton(
-                          neumorphicGlyph(context, RawGlyph.close),
-                          semanticLabel: words.close,
-                          onPressed: onClose,
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              const NeumorphicEngraved(),
-              Flexible(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: child,
-                ),
-              ),
-              if (actions.isNotEmpty) ...[
-                const NeumorphicEngraved(),
+          child: RawScrollingBody(
+            minChildHeight: neumorphicFieldRoom(context),
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
-                  child: NeumorphicActionBar(children: actions),
+                  // The close key's face ends on the body's keyline, 24 in, as the title starts on it.
+                  padding: const EdgeInsetsDirectional.fromSTEB(24, 18, 24, 14),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: neumorphicLabel(
+                            neumorphicText(title, style: t.textTheme.title),
+                          ),
+                        ),
+                      ),
+                      if (onClose != null)
+                        neumorphicAtEnd(
+                          NeumorphicIconButton(
+                            neumorphicGlyph(context, RawGlyph.close),
+                            semanticLabel: words.close,
+                            onPressed: onClose,
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
+                const NeumorphicEngraved(),
               ],
-            ],
+            ),
+            bottom: actions.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const NeumorphicEngraved(),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(24, 14, 24, 18),
+                        child: NeumorphicActionBar(children: actions),
+                      ),
+                    ],
+                  ),
+            child: Padding(padding: const EdgeInsets.all(24), child: child),
           ),
         ),
       ),

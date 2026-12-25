@@ -17,6 +17,8 @@
 - A popover opened low on the page keeps clear of the on-screen keyboard and scrolls where the room is short. The
   command palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core
   ^3.12.0.
+- A side sheet stands over the on-screen keyboard, its lower fields and its buttons in reach. They were behind it. Where
+  the window is too short its title, its content and its buttons scroll together.
 
 ## 5.5.1
 
