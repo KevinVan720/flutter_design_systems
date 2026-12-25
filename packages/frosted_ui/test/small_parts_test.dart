@@ -37,6 +37,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => FrostedFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => FrostedWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           FrostedCodeBlock.lines(lines, label: label, lineNumbers: true),
@@ -63,6 +68,30 @@ void main() {
     ),
     loadFonts: frostedLoadFonts,
   );
+
+  testWidgets("a number's digits stand as its typeface sets them", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            FrostedCounter.number(1128, format: (value) => '$value'),
+            const Text('1128', key: ValueKey('text')),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSize(find.byType(FrostedCounter)).width,
+      moreOrLessEquals(
+        tester.getSize(find.byKey(const ValueKey('text'))).width,
+        epsilon: 1.5,
+      ),
+    );
+  });
 
   testWidgets('glass at rest fades nothing: it has no layer for it', (
     tester,
