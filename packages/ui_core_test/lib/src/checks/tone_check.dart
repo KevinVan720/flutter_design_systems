@@ -1,7 +1,7 @@
 part of '../checks.dart';
 
-/// One palette's status tones, by day or by night, as a design system's theme
-/// gives them: what [DesignToneCheck] reads.
+/// One palette's status tones, in light or dark mode, as a design system's
+/// theme gives them: what [DesignToneCheck] reads.
 @immutable
 class DesignToneSet {
   /// The [tones] of [palette] in [brightness].
@@ -14,7 +14,7 @@ class DesignToneSet {
   /// The palette's name, for messages ("Mint").
   final String palette;
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// Each status tone by its name, as the design system paints it (a badge's
@@ -24,17 +24,17 @@ class DesignToneSet {
 }
 
 /// Whether a design system's status tones stay apart in each of its palettes,
-/// by day and by night, so that a reader tells a success from a warning by its
-/// colour.
+/// in light and dark mode, so that a reader tells a success from a warning by
+/// its colour.
 ///
 /// Two tones are held at least [minDistance] apart in Material's HCT colour
 /// space, the distance counting tone (light to dark, 0 to 100) and the
 /// chroma along the hue as one straight line, so that two greens of one
 /// lightness are near while a red and an orange are not (Material's error
-/// red and an orange 600 stand about 25 apart): `Mint by day: signal
+/// red and an orange 600 stand about 25 apart): `Mint in light mode: signal
 /// (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)`.
 ///
-/// A test lists each palette's tones by day and by night, from the design
+/// A test lists each palette's tones in light and dark mode, from the design
 /// system's theme, then:
 ///
 /// ```dart
@@ -87,7 +87,9 @@ class DesignToneCheck {
   DesignReport check(Iterable<DesignToneSet> sets) {
     final found = <String>[];
     for (final set in sets) {
-      final when = set.brightness == Brightness.dark ? 'by night' : 'by day';
+      final when = set.brightness == Brightness.dark
+          ? 'in dark mode'
+          : 'in light mode';
       final names = set.tones.keys.toList();
       for (var i = 0; i < names.length; i++) {
         for (var j = i + 1; j < names.length; j++) {

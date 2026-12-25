@@ -1,3 +1,10 @@
+## next
+
+### Changed
+
+- `DesignContrastCheck.sweep` and `DesignToneCheck` say "light mode" and "dark mode" in their reports, not "day" and
+  "night".
+
 ## 2.4.0
 
 ### Added

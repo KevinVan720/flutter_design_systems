@@ -162,8 +162,8 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   its advisories list every reading, with the colours and the ratio. It holds no levels of its own, and fails only under
   those a test passes (`failUnder: DesignContrastLevels(words: 4.5, largeWords: 3, icons: 3, controls: 3)`, WCAG 2's
   AA, for an app that must meet it). A disabled control is left out, as is text over a background the read boundary holds
-  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, by day and
-  by night.
+  translucent. Its `sweep` reads a screen in each of `DesignPalette.common`, the palettes people name most, in light and
+  dark mode.
 - `DesignPageDotsCheck` reads each dot of a row of page dots (a carousel's, a paged view's; `dots` names the
   design system's widget) against the background it is drawn on, as the colour of its drawing that stands out most, and
   fails under 3:1, WCAG 2's level for the graphics a control needs (1.4.11): a dot that isn't the current page shows no
@@ -253,7 +253,7 @@ that shrinks a target or a padding fails only its own tests, if it runs them.
 One check reads what a test gives it, not a screen:
 
 - `DesignToneCheck`: a design system's status tones (info, success, warning, danger and its own) stand apart in each
-  palette, by day and by night: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as
+  palette, in light and dark mode: at least 24 apart in Material's HCT colour space, tone and chroma along the hue read as
   one line (Material's error red and an orange stand about 25 apart; two greens of one lightness, under 24).
 
 Its documentation shows the test that lists the tones from the theme.
