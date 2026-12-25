@@ -19,7 +19,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// It is set in Sono, a typeface with letters all as wide, that Clay brings
 /// along: the web has none. [style] and the theme's slot set another.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
+/// A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -36,6 +37,7 @@ class ClayCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -50,6 +52,7 @@ class ClayCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -68,6 +71,10 @@ class ClayCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -105,6 +112,7 @@ class ClayCodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
@@ -161,7 +169,7 @@ class ClayCodeBlock extends StatelessWidget {
               c,
               color: own.backgroundColor,
               radius: clayCornerBetween(theme, 20),
-            ),
+            ).copyWith(focus: details.isFocused ? 1 : 0),
             clipBehavior: Clip.antiAlias,
             child: child,
           ),
@@ -181,6 +189,13 @@ class ClayCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
   }
