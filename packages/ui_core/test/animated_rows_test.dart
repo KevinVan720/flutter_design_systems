@@ -142,6 +142,32 @@ void main() {
     await tester.pumpAndSettle();
   });
 
+  testWidgets('Reduce Motion: a row that came in goes again at once', (
+    tester,
+  ) async {
+    Widget rows(List<String> items) => _rows(
+      items,
+      still: true,
+      builder: (context, item) => RawButton(
+        semanticLabel: item,
+        onPressed: () {},
+        builder: (context, states, _) =>
+            SizedBox(height: 20, child: Text(item)),
+      ),
+    );
+    await tester.pumpWidget(rows(['a', 'c']));
+    await tester.pumpWidget(rows(['a', 'b', 'c']));
+    await tester.pumpAndSettle();
+    Focus.of(tester.element(find.text('b'))).requestFocus();
+    await tester.pump();
+    await tester.pumpWidget(rows(['a', 'c']));
+    expect(find.text('b'), findsNothing);
+    expect(_height(tester), 40);
+    await tester.pump();
+    expect(Focus.of(tester.element(find.text('c'))).hasFocus, isTrue);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('the focus of a row that goes passes to its neighbour', (
     tester,
   ) async {

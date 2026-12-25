@@ -1,12 +1,12 @@
 {
   "widget": "AuroraTour",
   "parameters": {
-    "steps": "The stops: each an `AuroraTourStep` with a target key, a title and a body; a step without a target stands in the middle.",
-    "step": "The step shown; null: no tour.",
-    "onStepChanged": "Receives the next step, or null when the tour ends.",
-    "child": "The page the tour runs over.",
+    "steps": "The steps. Each `AuroraTourStep` has a title, a text and the key of the widget it explains. Without a key it shows in the middle of the screen.",
+    "step": "The current step. Null hides the tour.",
+    "onStepChanged": "Called with the next step, or null when the tour ends.",
+    "child": "The page the tour explains.",
     "onFinish": "Called after the last step.",
-    "onSkip": "Called when the tour is skipped."
+    "onSkip": "Called when someone skips the tour."
   },
-  "keyboardNote": "The page darkens round the part it speaks of; Next, Back, Skip and Escape move through the tour."
+  "keyboardNote": "The page is dimmed except for the part being explained. Next, Back, Skip and Escape move through the tour."
 }

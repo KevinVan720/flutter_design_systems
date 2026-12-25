@@ -1,13 +1,13 @@
 {
   "widget": "AuroraTimeField",
   "parameters": {
-    "value": "The time.",
-    "onChanged": "Called with each new time, or null when it is cleared; null disables it.",
-    "labelText": "The words over it.",
-    "helperText": "Help under it.",
-    "errorText": "An error under it.",
-    "showSeconds": "Whether it takes seconds.",
-    "alwaysUse24HourFormat": "Whether it keeps a 24-hour clock; the system's choice when null.",
-    "semanticLabel": "What a screen reader calls it; `label` when null."
+    "value": "The chosen time.",
+    "onChanged": "Called with the new time, or null when it is cleared. Null disables the field.",
+    "labelText": "The label above the field.",
+    "helperText": "Help under the field.",
+    "errorText": "An error message under the field. The outline turns red.",
+    "showSeconds": "Whether to show seconds as well.",
+    "alwaysUse24HourFormat": "Whether to use the 24-hour format. Null follows the device.",
+    "semanticLabel": "The name of the field, for a screen reader. By default the label."
   }
 }

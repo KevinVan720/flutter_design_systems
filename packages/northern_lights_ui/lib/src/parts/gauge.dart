@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../light/arc.dart';
 import '../light/lights.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
@@ -249,69 +250,50 @@ class _ArcPainter extends CustomPainter {
         ..scale(-1, 1);
     }
     final centre = Offset(size.width / 2, size.width / 2);
-    final radius = size.width / 2 - _wide / 2 - 5;
+    final radius = (size.width - _wide) / 2;
+    // The ring is cut where the reading begins to be low or high.
+    final cuts = [
+      for (final at in [?low, ?high])
+        if (at > 0.001 && at < 0.999) start + sweep * at,
+    ];
+    if (cuts.isEmpty) {
+      _ring(canvas, centre, radius);
+      return;
+    }
+    canvas.saveLayer(Offset.zero & size, Paint());
+    _ring(canvas, centre, radius);
+    final cut = Paint()
+      ..blendMode = BlendMode.clear
+      ..strokeWidth = 2.5;
+    for (final angle in cuts) {
+      final way = Offset(math.cos(angle), math.sin(angle));
+      canvas.drawLine(
+        centre + way * (radius - _wide),
+        centre + way * (radius + _wide),
+        cut,
+      );
+    }
+    canvas.restore();
+  }
+
+  void _ring(Canvas canvas, Offset centre, double radius) {
     final box = Rect.fromCircle(center: centre, radius: radius);
     final pen = Paint()
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = _wide;
     canvas.drawArc(box, start, sweep, false, pen..color = colors.track);
-    // Small marks outside the ring where the reading begins to be low or
-    // high.
-    for (final at in [?low, ?high]) {
-      if (at <= 0.001 || at >= 0.999) continue;
-      final angle = start + sweep * at;
-      final way = Offset(math.cos(angle), math.sin(angle));
-      canvas.drawLine(
-        centre + way * (radius + _wide / 2 + 2),
-        centre + way * (radius + _wide / 2 + 5),
-        Paint()
-          ..strokeWidth = 1.5
-          ..strokeCap = StrokeCap.round
-          ..color = colors.inkFaint,
-      );
-    }
     if (fraction <= 0) return;
     final full = sweep * fraction.clamp(0.0, 1.0);
     canvas.drawArc(box, start, full, false, pen..color = value);
-    if (light <= 0) return;
-    // The colours lie behind the end, amber foremost, and fade into the grey.
-    final cap = _wide / radius;
-    final tail = math.min(full + cap, 110 / radius);
-    final end = start + full + cap;
-    final set = [
-      lights.green,
-      lights.teal,
-      lights.sky,
-      lights.violet,
-      lights.magenta,
-      lights.rose,
-      lights.amber,
-    ];
-    canvas.drawArc(
+    auroraPaintArcLight(
+      canvas,
       box,
-      start,
-      full,
-      false,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeWidth = _wide
-        ..shader = SweepGradient(
-          colors: [
-            set.first.withValues(alpha: 0),
-            set.first.withValues(alpha: 0),
-            for (final (i, color) in set.indexed)
-              color.withValues(alpha: light * math.min(1, 0.25 + 0.2 * i)),
-          ],
-          stops: [
-            0,
-            1 - tail / (2 * math.pi),
-            for (var i = 0; i < set.length; i++)
-              1 - tail / (2 * math.pi) * (1 - (i + 1) / set.length * 0.98),
-          ],
-          transform: GradientRotation(end),
-        ).createShader(box),
+      start: start,
+      length: full,
+      width: _wide,
+      lights: lights,
+      strength: light,
     );
   }
 

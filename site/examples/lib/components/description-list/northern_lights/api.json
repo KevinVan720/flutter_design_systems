@@ -1,7 +1,7 @@
 {
   "widget": "AuroraDescriptionList",
   "parameters": {
-    "items": "The terms and descriptions.",
-    "stacked": "Whether each description goes under its term; by the width when null (under it below 360 wide or at large text)."
+    "items": "The names and their values.",
+    "stacked": "Whether each value goes below its name. By default it does on a narrow width and with large text."
   }
 }

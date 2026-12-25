@@ -147,6 +147,8 @@ class AuroraMotion {
   /// light that [runs] has none.
   bool step(double ms) {
     final g = goal;
+    // Under Reduce Motion only colour passes, and it has in a sixth of a second.
+    if (g.still) ms *= 3;
     final face = g.face;
     var live = false;
     // Under Reduce Motion light goes as fast as it comes, and stays put.

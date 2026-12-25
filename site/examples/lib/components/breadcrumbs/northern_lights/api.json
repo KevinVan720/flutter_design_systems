@@ -1,7 +1,7 @@
 {
   "widget": "AuroraBreadcrumb",
   "parameters": {
-    "crumbs": "The path, from the top to the current page: each an `AuroraCrumb` with a label and, for a parent, `onPressed`.",
-    "semanticLabel": "Names the trail for a screen reader."
+    "crumbs": "The path from the top level to the current page. Each `AuroraCrumb` has a label; a parent also has `onPressed`.",
+    "semanticLabel": "The name of the path, for a screen reader."
   }
 }

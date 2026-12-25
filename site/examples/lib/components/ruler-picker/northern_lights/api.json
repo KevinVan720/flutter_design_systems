@@ -1,14 +1,14 @@
 {
   "widget": "AuroraRulerPicker",
   "parameters": {
-    "value": "The value under the pointer.",
-    "onChanged": "Called with each new value; null disables it.",
+    "value": "The current value.",
+    "onChanged": "Called with the new value as the ruler moves. Null disables it.",
     "min": "The lowest value.",
     "max": "The highest value.",
     "step": "The value between two marks.",
-    "majorEvery": "Every how many marks a long, numbered one stands.",
-    "format": "How a value reads, above the strip and to a screen reader.",
-    "semanticLabel": "What a screen reader calls it.",
+    "majorEvery": "How many marks there are from one numbered mark to the next.",
+    "format": "How the value is written above the ruler and read by a screen reader.",
+    "semanticLabel": "The name of the ruler, for a screen reader.",
     "onChangeStart": "Called when a drag starts.",
     "onChangeEnd": "Called when a drag ends."
   }

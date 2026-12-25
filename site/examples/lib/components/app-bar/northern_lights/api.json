@@ -1,9 +1,9 @@
 {
   "widget": "AuroraAppBar",
   "parameters": {
-    "title": "The page's name.",
-    "leading": "A button before the title; null shows Back when the route can pop.",
+    "title": "The title of the page.",
+    "leading": "A button before the title. When null, a Back button shows if there is a page to go back to.",
     "actions": "Buttons at the end of the bar.",
-    "automaticallyImplyLeading": "Whether a Back button shows when the route can pop."
+    "automaticallyImplyLeading": "Whether to show a Back button when there is a page to go back to."
   }
 }

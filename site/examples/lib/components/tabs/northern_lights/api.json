@@ -1,9 +1,9 @@
 {
   "widget": "AuroraTabBar",
   "parameters": {
-    "tabs": "The sections, each an `AuroraTab` with a label.",
-    "selectedIndex": "The section shown.",
-    "onChanged": "Receives the chosen section's index.",
-    "semanticLabel": "Names the tab list for a screen reader."
+    "tabs": "The tabs. Each `AuroraTab` has a label.",
+    "selectedIndex": "The index of the chosen tab.",
+    "onChanged": "Called with the index of the chosen tab.",
+    "semanticLabel": "The name of the tabs, for a screen reader."
   }
 }

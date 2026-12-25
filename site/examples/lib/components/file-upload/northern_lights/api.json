@@ -1,13 +1,13 @@
 {
   "widget": "AuroraFileUpload",
   "parameters": {
-    "onPressed": "Opens the picker; null disables the box.",
-    "buttonLabel": "The button's words.",
-    "files": "The files' names.",
-    "onRemoved": "Called with the index of a file to take away; null shows no button for it.",
-    "labelText": "The words over it.",
-    "message": "What it takes ('PDF or PNG, up to 10 MB').",
-    "helperText": "Help under it.",
-    "errorText": "An error under it."
+    "onPressed": "Opens your file picker. Null disables the box.",
+    "buttonLabel": "The text of the button.",
+    "files": "The names of the added files.",
+    "onRemoved": "Called with the index of the file to remove. Null hides the remove buttons.",
+    "labelText": "The label above the box.",
+    "message": "Which files are accepted, such as \"PDF or PNG, up to 10 MB\".",
+    "helperText": "Help under the box.",
+    "errorText": "An error message under the box."
   }
 }

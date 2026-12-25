@@ -1,0 +1,9 @@
+{
+  "order": 71,
+  "group": "Containers",
+  "title": "Followed list",
+  "phonePreviewHeight": 280,
+  "examples": {
+    "read-messages": "Read messages as they come"
+  }
+}

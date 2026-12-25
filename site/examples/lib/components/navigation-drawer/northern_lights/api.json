@@ -1,12 +1,12 @@
 {
   "widget": "AuroraNavigationRail",
   "parameters": {
-    "extended": "True: the rail as a sidebar, with labels beside the icons.",
-    "destinations": "The places, each an icon and a label.",
-    "selectedIndex": "The place shown.",
-    "onDestinationSelected": "Receives the chosen place's index.",
-    "header": "Above the places: the app's name.",
-    "footer": "At the foot of the sidebar."
+    "extended": "Set to true to show the labels beside the icons.",
+    "destinations": "The pages to switch between, each with an icon and a label.",
+    "selectedIndex": "The index of the page shown.",
+    "onDestinationSelected": "Called with the index of the chosen page.",
+    "header": "The app's name, above the items.",
+    "footer": "Content at the bottom of the drawer."
   },
-  "keyboardNote": "The drawer of this look is its rail, extended: `AuroraScaffold` shows it on a wide window."
+  "keyboardNote": "In this look the drawer is the navigation rail with `extended: true`. `AuroraScaffold` shows it in a wide window."
 }

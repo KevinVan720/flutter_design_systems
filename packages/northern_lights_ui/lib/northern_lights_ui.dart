@@ -1,4 +1,4 @@
-/// Flutter controls in neutral greys whose edges hold coloured light.
+/// Flutter controls in neutral greys with coloured light at their edges.
 library;
 
 export 'package:flutter/widgets.dart';

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -8,6 +6,7 @@ import '../../theme.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../styled.dart';
+import '../../parts/ring_painter.dart';
 import '../../parts/words.dart';
 
 /// A spinner's size, Fluent's `size`: 16, 20, 24, 28, 32 (the default),
@@ -177,7 +176,7 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
                   : Duration.zero,
               curve: t.motion.decelerateMid,
               builder: (context, shown, _) => CustomPaint(
-                painter: _RingPainter(
+                painter: Fluent2RingPainter(
                   phase: 0.25,
                   track: track,
                   arc: arc,
@@ -189,7 +188,7 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
           : AnimatedBuilder(
               animation: _turn,
               builder: (context, _) => CustomPaint(
-                painter: _RingPainter(
+                painter: Fluent2RingPainter(
                   phase: Fluent2Motion.on(context) ? _turn.value : 0.25,
                   track: track,
                   arc: arc,
@@ -237,55 +236,4 @@ class _Fluent2SpinnerState extends State<Fluent2Spinner>
             ),
     );
   }
-}
-
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.phase,
-    required this.track,
-    required this.arc,
-    required this.stroke,
-    this.fraction,
-  });
-
-  final double phase;
-  final Color track;
-  final Color arc;
-  final double stroke;
-  final double? fraction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = (Offset.zero & size).deflate(stroke / 2);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0, math.pi * 2, false, paint..color = track);
-    final held = fraction;
-    if (held != null) {
-      if (held > 0) {
-        canvas.drawArc(
-          rect,
-          -math.pi / 2,
-          math.pi * 2 * held,
-          false,
-          paint..color = arc,
-        );
-      }
-      return;
-    }
-    // The arc grows and shrinks as it turns, as Fluent's tail does.
-    final sweep = math.pi * (0.35 + 0.4 * math.sin(phase * math.pi).abs());
-    final start = phase * math.pi * 4 - math.pi / 2;
-    canvas.drawArc(rect, start, sweep, false, paint..color = arc);
-  }
-
-  @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.phase != phase ||
-      old.track != track ||
-      old.arc != arc ||
-      old.stroke != stroke ||
-      old.fraction != fraction;
 }

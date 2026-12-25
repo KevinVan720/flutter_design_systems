@@ -1,0 +1,10 @@
+{
+  "order": 65,
+  "group": "Containers",
+  "title": "Animated rows",
+  "previewHeight": 380,
+  "phonePreviewHeight": 400,
+  "examples": {
+    "pack-bag": "Pack a bag"
+  }
+}

@@ -1,10 +1,10 @@
 {
   "widget": "AuroraTextField",
   "parameters": {
-    "labelText": "The field's name, over it.",
+    "labelText": "The label above the field.",
     "helperText": "Help under the field.",
-    "errorText": "An error under the field, and a red line round it.",
+    "errorText": "An error message under the field. The outline turns red.",
     "onChanged": "Called with the text as it changes."
   },
-  "keyboardNote": "An error is a red line round the field, with the message under it."
+  "keyboardNote": "With an error the outline turns red and the message shows under the field."
 }

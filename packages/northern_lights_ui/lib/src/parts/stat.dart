@@ -115,19 +115,25 @@ class AuroraStat extends StatelessWidget {
             children: [
               Text(s.label, style: quiet),
               const SizedBox(height: 3),
-              Text.rich(
-                TextSpan(
-                  children: [
-                    for (final p in s.valueParts)
-                      TextSpan(
-                        text: p.text,
-                        style: p.isUnit
-                            ? text.heading.copyWith(color: quiet.color)
-                            : null,
-                      ),
-                  ],
+              // A figure too long for its place steps down whole.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      for (final p in s.valueParts)
+                        TextSpan(
+                          text: p.text,
+                          style: p.isUnit
+                              ? text.heading.copyWith(color: quiet.color)
+                              : null,
+                        ),
+                    ],
+                  ),
+                  style: figure,
+                  maxLines: 1,
                 ),
-                style: figure,
               ),
               if (moved != null || s.comparison != null) ...[
                 const SizedBox(height: 5),
@@ -150,13 +156,17 @@ class AuroraStat extends StatelessWidget {
                             const SizedBox(width: 3),
                           ],
                           Flexible(
-                            child: Text(
-                              moved,
-                              style: text.secondary.copyWith(
-                                color: tone,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: AlignmentDirectional.centerStart,
+                              child: Text(
+                                moved,
+                                style: text.secondary.copyWith(
+                                  color: tone,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                               ),
                             ),
                           ),

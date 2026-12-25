@@ -45,7 +45,7 @@ class AuroraBadge extends StatelessWidget {
   final AuroraTone tone;
 
   /// Whether it is lit from below: something new, or going on now. One in a
-  /// place.
+  /// place. Without light it has a line round it.
   final bool active;
 
   /// What a screen reader hears in place of [label]. A dot says nothing
@@ -116,6 +116,11 @@ class AuroraBadge extends StatelessWidget {
       );
     }
     return switch (tone) {
+      // Without light a line round it tells it from the others.
+      AuroraTone.neutral when active => face.copyWith(
+        fill: c.raised,
+        edge: c.ink,
+      ),
       AuroraTone.neutral => face,
       // A dot has no words to take the colour.
       _ when label == null => face.copyWith(fill: tone.of(c)),
@@ -127,7 +132,7 @@ class AuroraBadge extends StatelessWidget {
   Color _ink(AuroraPart part) {
     final c = part.colors;
     if (tone != AuroraTone.neutral) return tone.of(c);
-    return active && !part.isPlain ? c.ink : c.onInk;
+    return active ? c.ink : c.onInk;
   }
 
   @override

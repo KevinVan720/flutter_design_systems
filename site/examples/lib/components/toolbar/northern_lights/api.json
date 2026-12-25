@@ -1,11 +1,11 @@
 {
   "widget": "AuroraToolbar",
   "parameters": {
-    "children": "Bold, Italic and Underline toggles and Clear formatting, in reading order.",
-    "semanticLabel": "Names the toolbar for assistive technology.",
-    "direction": "Along a row, or down a column.",
-    "overflowBuilder": "Builds a More button for the buttons that do not fit; null: the row scrolls instead.",
-    "framed": "Whether the buttons stand on a panel."
+    "children": "The buttons, in reading order.",
+    "semanticLabel": "The name of the toolbar, for a screen reader.",
+    "direction": "Whether the buttons are in a row or in a column.",
+    "overflowBuilder": "Builds a More button for the buttons that do not fit. Without it the row scrolls.",
+    "framed": "Whether the toolbar has a background and an outline."
   },
-  "keyboardNote": "The toggles are icon buttons with `isSelected`: one that is on is lit."
+  "keyboardNote": "Each toggle is an `AuroraIconButton` with `isSelected`. One that is on lights up."
 }

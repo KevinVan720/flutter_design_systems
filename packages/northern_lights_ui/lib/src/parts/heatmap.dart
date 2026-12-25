@@ -182,6 +182,7 @@ class AuroraHeatmap extends StatelessWidget {
         picked ??
         (h != null && h.row < d.rows && h.column < d.columns ? h : null);
     final value = picked == null ? null : d.valueAt(picked);
+    final at = shown == null ? null : d.valueAt(shown);
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -202,14 +203,16 @@ class AuroraHeatmap extends StatelessWidget {
             key: ValueKey(shown),
             rect: d.cellRect(shown).deflate(_gap / 2).inflate(2),
             part: part,
+            // It keeps the grey of its value; what is lit is its edge.
             face: AuroraFace(
-              fill: part.look.backgroundColor ?? (part.isPlain ? c.ink : c.lit),
-              hairline: part.isPlain ? 0 : 0.3,
+              fill:
+                  part.look.backgroundColor ??
+                  (at == null ? c.panel : _greyOf(c, d.fractionOf(at))),
+              hairline: 0.3,
               radius: _corner + 2,
               reach: 0,
-              flare: part.isPlain
-                  ? null
-                  : const AuroraFlare(width: 1, height: 17),
+              open: part.isPlain ? 0 : 1,
+              edge: part.isPlain ? c.ink : null,
             ),
           ),
         AuroraPlotFocus(part: part, plot: d.grid.deflate(_gap / 2)),
@@ -260,6 +263,9 @@ class AuroraHeatmap extends StatelessWidget {
 
 const double _gap = 3, _corner = 5;
 
+Color _greyOf(AuroraColors c, double share) =>
+    Color.lerp(c.bar, c.ink, 0.72 * share)!;
+
 class _CellPainter extends CustomPainter {
   const _CellPainter({
     required this.details,
@@ -300,12 +306,7 @@ class _CellPainter extends CustomPainter {
         }
         canvas.drawRRect(
           box,
-          Paint()
-            ..color = Color.lerp(
-              colors.bar,
-              colors.ink,
-              0.72 * d.fractionOf(value),
-            )!,
+          Paint()..color = _greyOf(colors, d.fractionOf(value)),
         );
       }
     }

@@ -1,5 +1,5 @@
 /// Where Fluent 2's typefaces come from. An app built from this source bundles
-/// Fluent2 Text and the icon typefaces itself; the `fluent2_design_ui` package bundles them in the package, and its
+/// Fluent2 Text, Cascadia Mono and the icon typefaces itself; the `fluent2_design_ui` package bundles them in the package, and its
 /// build sets [fluent2FontPackage] to its own name, which is the one line in
 /// which the package differs from this source.
 library;
@@ -24,6 +24,10 @@ String fluent2FontFamily(String family) => fluent2FontPackage == null
     ? family
     : 'packages/$fluent2FontPackage/$family';
 
+/// The typeface of code, whose letters are all as wide: a browser has none of
+/// its own to give. One weight, Latin only.
+const String fluent2CodeFamily = 'Cascadia Mono';
+
 /// The typefaces Fluent 2 bundles, by family, each file's name under
 /// `assets/fonts/`.
 const Map<String, List<String>> _faces = {
@@ -32,6 +36,7 @@ const Map<String, List<String>> _faces = {
     'Fluent2Text-Semibold',
     'Fluent2Text-Bold',
   ],
+  fluent2CodeFamily: ['CascadiaMono-Regular'],
   'Fluent2Icons': ['Fluent2Icons-Regular'],
   'Fluent2IconsFilled': ['Fluent2Icons-Filled'],
 };

@@ -1,12 +1,12 @@
 {
   "widget": "AuroraAreaChart",
   "parameters": {
-    "series": "The series: each an `AuroraChartSeries` with a label and its points.",
-    "categories": "The names along the x axis, one per point.",
+    "series": "The data. Each `AuroraChartSeries` has a label and its points.",
+    "categories": "The labels along the horizontal axis, one for each point.",
     "semanticLabel": "What the chart shows, for a screen reader.",
-    "valueFormat": "How a value is written on the axis and in the readout.",
-    "height": "The chart's height.",
-    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+    "valueFormat": "How values are written on the axis and next to the picked point.",
+    "height": "The height of the chart.",
+    "onActivePointChanged": "Called with the picked point as the pointer or the arrow keys move."
   },
-  "keyboardNote": "The light rises from the baseline under the picked point, and the readout stands beside it. Arrow keys move the pick."
+  "keyboardNote": "Point at the chart to pick a point: the line lights up there and its value shows beside it. The arrow keys move from point to point."
 }

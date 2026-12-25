@@ -1,16 +1,16 @@
 {
   "widget": "AuroraRangeSlider",
   "parameters": {
-    "values": "The range.",
-    "onChanged": "Called with each new range; null disables it.",
+    "values": "The current start and end.",
+    "onChanged": "Called with the new range as a knob moves. Null disables the slider.",
     "min": "The lowest value.",
     "max": "The highest value.",
-    "divisions": "How many steps the range snaps to; null for none.",
-    "minGap": "The least room between the knobs.",
+    "divisions": "The number of steps. Null allows any value.",
+    "minGap": "The smallest distance between the two knobs.",
     "onChangeStart": "Called when a drag starts.",
     "onChangeEnd": "Called when a drag ends.",
-    "startLabel": "What a screen reader calls the first knob.",
-    "endLabel": "What a screen reader calls the second knob.",
-    "semanticFormatterCallback": "How a screen reader says a value."
+    "startLabel": "The name of the first knob, for a screen reader.",
+    "endLabel": "The name of the second knob, for a screen reader.",
+    "semanticFormatterCallback": "How a screen reader reads a value."
   }
 }

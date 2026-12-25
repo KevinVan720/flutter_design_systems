@@ -1,10 +1,10 @@
 {
   "widget": "AuroraSplitButton",
   "parameters": {
-    "label": "The main action's words.",
-    "onPressed": "The main action; null turns the main button off.",
-    "actions": "The menu's actions.",
-    "icon": "An icon before the words.",
-    "menuLabel": "What a screen reader hears for the button that opens the menu."
+    "label": "The text of the main button.",
+    "onPressed": "Called when the main button is pressed. Null disables it.",
+    "actions": "The other actions, shown in the menu.",
+    "icon": "An icon before the text.",
+    "menuLabel": "The name of the menu button, for a screen reader."
   }
 }

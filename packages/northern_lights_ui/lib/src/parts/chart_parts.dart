@@ -36,7 +36,6 @@ class AuroraLitPiece extends StatelessWidget {
     required this.part,
     required this.face,
     this.clip,
-    this.faceless = false,
   });
 
   /// Where it stands in its chart's stack.
@@ -51,63 +50,24 @@ class AuroraLitPiece extends StatelessWidget {
   /// What is kept of it, in the chart's own coordinates; null, all of it.
   final Path? clip;
 
-  /// Whether only the light is drawn and no face: over marks that are there
-  /// already.
-  final bool faceless;
-
   @override
   Widget build(BuildContext context) {
     final clip = this.clip;
-    final dark = part.colors.isDark;
-    Widget piece = AuroraSurface(
-      face: faceless
-          ? face.copyWith(
-              fill: dark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
-            )
-          : face,
+    final piece = AuroraSurface(
+      face: face,
       effects: part.effects,
       child: const SizedBox.expand(),
     );
-    if (faceless) {
-      piece = ColorFiltered(
-        colorFilter: ColorFilter.matrix(dark ? _onBlack : _onWhite),
-        child: piece,
-      );
-    }
-    if (clip != null) {
-      piece = ClipPath(clipper: _Kept(clip.shift(-rect.topLeft)), child: piece);
-    }
     return Positioned.fromRect(
       rect: rect,
-      child: IgnorePointer(
-        child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: 1),
-          duration: rawReduceMotionOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 140),
-          curve: Curves.easeOut,
-          builder: (context, shown, child) =>
-              Opacity(opacity: shown, child: child),
-          child: piece,
-        ),
+      child: AuroraFadeIn(
+        child: clip == null
+            ? piece
+            : ClipPath(clipper: _Kept(clip.shift(-rect.topLeft)), child: piece),
       ),
     );
   }
 }
-
-// Black, and white, let through what lies under them; a colour stays.
-const List<double> _onBlack = [
-  ...[1, 0, 0, 0, 0],
-  ...[0, 1, 0, 0, 0],
-  ...[0, 0, 1, 0, 0],
-  ...[0.9, 0.9, 0.9, 0, 0],
-];
-const List<double> _onWhite = [
-  ...[1, 0, 0, 0, 0],
-  ...[0, 1, 0, 0, 0],
-  ...[0, 0, 1, 0, 0],
-  ...[-0.9, -0.9, -0.9, 2.7, 0],
-];
 
 class _Kept extends CustomClipper<Path> {
   const _Kept(this.path);
@@ -119,6 +79,28 @@ class _Kept extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_Kept old) => old.path != path;
+}
+
+/// [child] over a chart, faded in where it appears; pointers go through it.
+class AuroraFadeIn extends StatelessWidget {
+  /// Fades [child] in.
+  const AuroraFadeIn({super.key, required this.child});
+
+  /// What appears.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => IgnorePointer(
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 140),
+      curve: Curves.easeOut,
+      builder: (context, shown, child) => Opacity(opacity: shown, child: child),
+      child: child,
+    ),
+  );
 }
 
 /// One line of a readout: a mark, a name and a value.

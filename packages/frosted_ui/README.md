@@ -53,9 +53,9 @@ its words and each language's reading direction, with no other import.
 |---|---|
 | Shell and navigation | host, app shell, wordmark, scaffold, page, app bar, tab bar, navigation bar, navigation rail, navigation drawer, breadcrumb, pagination, step progress, page dots, menu bar, command |
 | Forms | button, icon button, button row, button group, split button, toggle group, link, kbd, form field, text field, text form field, text area, password field, search field, number field, amount field, checkbox group, date-time picker, date range field, ruler picker, dial picker and more |
-| Lists and data | row group, list section, list tile, settings group, form section, switch row, check row, value row, form row, picker row, description list, key value, swipe actions, reorderable list view, tree view, table, accordion, message bubble and more |
+| Lists and data | row group, list section, list tile, settings group, form section, switch row, check row, value row, form row, picker row, description list, key value, swipe actions, reorderable list view, tree view, table, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, action sheet, context menu, popover, hover card, tooltip, tour |
-| Feedback | toast, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, timeline |
+| Feedback | toast, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
@@ -166,6 +166,6 @@ lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Bricolage Grotesque and DM Sans use the SIL Open Font License 1.1. Lucide
-icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
-`THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Bricolage Grotesque, DM Sans and DM Mono use the SIL Open Font License
+1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are
+in `THIRD_PARTY_NOTICES/`.

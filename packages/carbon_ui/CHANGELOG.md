@@ -1,3 +1,16 @@
+## next
+
+### Added
+
+- Small parts for what changes in front of the reader: `CarbonSwap` (a word or an icon changes where it stands and its
+  width follows), `CarbonAnimatedRows` (rows come, go and move over), `CarbonCounter` (a number rolls digit by digit),
+  `CarbonArrivingText` (text that comes in pieces, what is there never moving), `CarbonFollowEnd` (a list that stays at
+  its newest row until the reader scrolls away, with a way back), `CarbonWorkMark` (waiting, working, needs you, paused,
+  done, failed), `CarbonCodeBlock` (lines with numbers, additions, removals and copying) and `CarbonSoundBars` (a
+  recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
+  Motion, says its own words in the app's language and has a slot in the theme.
+- `CarbonTimelineEntry.mark` puts a mark of your own on the line, such as a `CarbonWorkMark`.
+
 ## 5.4.1
 
 - `CarbonListTile.value` stands under the title, whole, where it leaves the title no room for its longest word: a long

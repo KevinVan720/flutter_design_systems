@@ -3,13 +3,21 @@ import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart';
 
+// Four colours that tell the palettes apart.
+List<Color> _chip(AuroraLights lights) => [
+  lights.green,
+  lights.blue,
+  lights.violet,
+  lights.rose,
+];
+
 final sitePalettes = <RawNamedPalette>[
   for (final p in northernLightsPalettes)
     RawNamedPalette(
       id: p.id,
       label: p.label,
-      swatches: p.lights.colors.take(4).toList(),
-      darkSwatches: p.lights.colors.take(4).toList(),
+      swatches: _chip(p.lights),
+      darkSwatches: _chip(p.lights),
     ),
 ];
 
@@ -51,5 +59,5 @@ List<Color> siteSwatches(
   final theme = siteTheme(style, palette, brightness);
   return style == 'plain'
       ? [theme.colors.ink, theme.colors.panel, theme.colors.ground]
-      : theme.lights.colors.take(4).toList();
+      : _chip(theme.lights);
 }

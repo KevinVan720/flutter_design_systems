@@ -49,6 +49,58 @@ void main() {
     expect(width(), 10);
   });
 
+  testWidgets('a letter on its way knows its place', (tester) async {
+    final seen = <(int, String, bool)>{};
+    Widget counter(num value) => _host(
+      RawCounter(
+        value: value,
+        format: (n) => n < 1000 ? '$n' : '${n ~/ 1000},${'$n'.substring(1)}',
+        transitionBuilder: (context, details, isUp, child) {
+          seen.add((details.place, details.letter, details.isLeaving));
+          return FadeTransition(opacity: details.presence, child: child);
+        },
+      ),
+    );
+    await tester.pumpWidget(counter(984));
+    await tester.pumpWidget(counter(1284));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 30));
+    expect(seen, {
+      (2, '9', true),
+      (2, '2', false),
+      (3, '', true),
+      (3, ',', false),
+      (4, '', true),
+      (4, '1', false),
+    });
+    await tester.pumpAndSettle();
+  });
+
+  testWidgets('the width can move on its own motion', (tester) async {
+    Widget counter(num value, RawMotion? width) => _host(
+      RawCounter(
+        value: value,
+        widthMotion: width,
+        transitionBuilder: (context, details, isUp, child) =>
+            FadeTransition(opacity: details.presence, child: child),
+      ),
+    );
+    Future<double> grown(RawMotion? width) async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(counter(99, width));
+      await tester.pumpWidget(counter(100, width));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(find.byType(FadeTransition), findsWidgets);
+      final now = tester.getSize(find.byType(RawCounter)).width;
+      await tester.pumpAndSettle();
+      return now;
+    }
+
+    expect(await grown(null), inExclusiveRange(20, 29));
+    expect(await grown(RawMotion.none), 30);
+  });
+
   testWidgets('a screen reader hears the value alone', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(counter(99));

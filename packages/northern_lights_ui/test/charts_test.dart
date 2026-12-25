@@ -402,7 +402,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(seen.last, const AuroraHeatmapCell(0, 2));
     expect(find.text('6'), findsOneWidget);
-    expect((await colour(tester)).most, greaterThan(60));
+    expect((await colour(tester)).most, greaterThan(40));
     await tester.tapAt(box.bottomCenter + const Offset(0, 60));
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
@@ -417,7 +417,44 @@ void main() {
     expect(seen.last, isNull);
   });
 
+  testWidgets('A lit cell keeps the grey of its value', (tester) async {
+    for (final theme in [AuroraThemeData.dark(), AuroraThemeData.light()]) {
+      Widget map(AuroraHeatmapCell? highlighted) => AuroraHeatmap(
+        semanticLabel: 'Visits',
+        rowLabels: const ['Mon', 'Tue'],
+        columnLabels: const ['9', '12', '15'],
+        values: const [
+          [2, 8, 6],
+          [4, null, 7],
+        ],
+        highlighted: highlighted,
+      );
+      await show(tester, map(null), theme: theme);
+      final box = tester.getRect(find.byType(AuroraHeatmap));
+      final cell = box.topRight + const Offset(-24, 14);
+      final rest = await pixel(tester, cell);
+      await show(tester, map(const AuroraHeatmapCell(0, 2)), theme: theme);
+      final lit = await pixel(tester, cell);
+      expect((lit.r - rest.r).abs(), lessThan(0.05));
+      expect((lit.g - rest.g).abs(), lessThan(0.05));
+      expect((lit.b - rest.b).abs(), lessThan(0.05));
+      expect((await colour(tester)).most, greaterThan(40));
+    }
+  });
+
   group('A gauge', () {
+    testWidgets('is cut where the reading begins to be low or high', (
+      tester,
+    ) async {
+      await show(tester, const AuroraGauge(value: 0.1));
+      final box = tester.getRect(find.byType(CustomPaint).last);
+      final top = Offset(box.center.dx, box.top + 4);
+      expect(await pixel(tester, top), isNot(AuroraColors.dark.ground));
+      await show(tester, const AuroraGauge(value: 0.1, high: 0.5));
+      final cut = await pixel(tester, top);
+      expect(cut.a, lessThan(0.4));
+    });
+
     testWidgets('has the light at the end of its value', (tester) async {
       await show(tester, const AuroraGauge(value: 0.7));
       expect(find.text('70%'), findsOneWidget);

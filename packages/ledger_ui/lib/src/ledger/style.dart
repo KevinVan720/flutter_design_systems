@@ -114,6 +114,13 @@ class LedgerComponentThemes with Diagnosticable {
     this.navBar,
     this.disclosure,
     this.timeline,
+    this.swap,
+    this.animatedRows,
+    this.arrivingText,
+    this.followEnd,
+    this.workMark,
+    this.codeBlock,
+    this.soundBars,
     this.chart,
     this.emptyState,
     this.card,
@@ -253,6 +260,27 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerTimeline`.
   final LedgerStyle? timeline;
 
+  /// [LedgerSwap]'s.
+  final LedgerStyle? swap;
+
+  /// [LedgerAnimatedRows]'s.
+  final LedgerStyle? animatedRows;
+
+  /// [LedgerArrivingText]'s.
+  final LedgerStyle? arrivingText;
+
+  /// [LedgerFollowEnd]'s.
+  final LedgerStyle? followEnd;
+
+  /// [LedgerWorkMark]'s.
+  final LedgerStyle? workMark;
+
+  /// [LedgerCodeBlock]'s.
+  final LedgerStyle? codeBlock;
+
+  /// [LedgerSoundBars]'s.
+  final LedgerStyle? soundBars;
+
   /// Every chart: its plot, its marks and its key.
   final LedgerStyle? chart;
 
@@ -345,6 +373,13 @@ class LedgerComponentThemes with Diagnosticable {
     navBar,
     disclosure,
     timeline,
+    swap,
+    animatedRows,
+    arrivingText,
+    followEnd,
+    workMark,
+    codeBlock,
+    soundBars,
     chart,
     emptyState,
     card,
@@ -405,6 +440,13 @@ class LedgerComponentThemes with Diagnosticable {
     'navBar',
     'disclosure',
     'timeline',
+    'swap',
+    'animatedRows',
+    'arrivingText',
+    'followEnd',
+    'workMark',
+    'codeBlock',
+    'soundBars',
     'chart',
     'emptyState',
     'card',
@@ -469,6 +511,13 @@ class LedgerComponentThemes with Diagnosticable {
     LedgerStyle? navBar,
     LedgerStyle? disclosure,
     LedgerStyle? timeline,
+    LedgerStyle? swap,
+    LedgerStyle? animatedRows,
+    LedgerStyle? arrivingText,
+    LedgerStyle? followEnd,
+    LedgerStyle? workMark,
+    LedgerStyle? codeBlock,
+    LedgerStyle? soundBars,
     LedgerStyle? chart,
     LedgerStyle? emptyState,
     LedgerStyle? card,
@@ -527,6 +576,13 @@ class LedgerComponentThemes with Diagnosticable {
     navBar: navBar ?? this.navBar,
     disclosure: disclosure ?? this.disclosure,
     timeline: timeline ?? this.timeline,
+    swap: swap ?? this.swap,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    followEnd: followEnd ?? this.followEnd,
+    workMark: workMark ?? this.workMark,
+    codeBlock: codeBlock ?? this.codeBlock,
+    soundBars: soundBars ?? this.soundBars,
     chart: chart ?? this.chart,
     emptyState: emptyState ?? this.emptyState,
     card: card ?? this.card,
@@ -593,6 +649,13 @@ class LedgerComponentThemes with Diagnosticable {
       navBar: m(navBar, other.navBar),
       disclosure: m(disclosure, other.disclosure),
       timeline: m(timeline, other.timeline),
+      swap: m(swap, other.swap),
+      animatedRows: m(animatedRows, other.animatedRows),
+      arrivingText: m(arrivingText, other.arrivingText),
+      followEnd: m(followEnd, other.followEnd),
+      workMark: m(workMark, other.workMark),
+      codeBlock: m(codeBlock, other.codeBlock),
+      soundBars: m(soundBars, other.soundBars),
       chart: m(chart, other.chart),
       emptyState: m(emptyState, other.emptyState),
       card: m(card, other.card),
@@ -663,6 +726,13 @@ class LedgerComponentThemes with Diagnosticable {
       navBar: l(a.navBar, b.navBar),
       disclosure: l(a.disclosure, b.disclosure),
       timeline: l(a.timeline, b.timeline),
+      swap: l(a.swap, b.swap),
+      animatedRows: l(a.animatedRows, b.animatedRows),
+      arrivingText: l(a.arrivingText, b.arrivingText),
+      followEnd: l(a.followEnd, b.followEnd),
+      workMark: l(a.workMark, b.workMark),
+      codeBlock: l(a.codeBlock, b.codeBlock),
+      soundBars: l(a.soundBars, b.soundBars),
       chart: l(a.chart, b.chart),
       emptyState: l(a.emptyState, b.emptyState),
       card: l(a.card, b.card),

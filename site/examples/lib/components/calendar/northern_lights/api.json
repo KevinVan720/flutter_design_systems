@@ -1,12 +1,12 @@
 {
   "widget": "AuroraCalendar",
   "parameters": {
-    "firstDate": "The first day it offers.",
-    "lastDate": "The last day it offers.",
-    "onDateChanged": "Called with the day chosen; null disables the calendar.",
+    "firstDate": "The earliest day that can be chosen.",
+    "lastDate": "The latest day that can be chosen.",
+    "onDateChanged": "Called with the chosen day. Null disables the calendar.",
     "selectedDate": "The chosen day.",
-    "currentDate": "Today; the clock's day when null.",
-    "selectableDayPredicate": "Whether a day can be chosen.",
-    "autofocus": "Whether it takes focus when it appears."
+    "currentDate": "The day marked as today. Null uses the device's date.",
+    "selectableDayPredicate": "Decides which days can be chosen.",
+    "autofocus": "Whether the calendar takes the focus when it appears."
   }
 }

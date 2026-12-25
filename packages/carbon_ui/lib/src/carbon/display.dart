@@ -207,6 +207,7 @@ class CarbonTimelineEntry {
     this.time,
     this.body,
     this.done = true,
+    this.mark,
   });
 
   /// What happened.
@@ -220,6 +221,10 @@ class CarbonTimelineEntry {
 
   /// Whether it has happened: a filled square; to come, a hollow one.
   final bool done;
+
+  /// A mark of your own on the line in the square's place, such as a
+  /// `CarbonWorkMark`; null: the square, by [done].
+  final Widget? mark;
 }
 
 /// A timeline: entries down a hairline, a filled square by each one that
@@ -272,6 +277,7 @@ class CarbonTimeline extends StatelessWidget {
                   child: CustomPaint(
                     painter: _TimelinePainter(
                       done: e.done,
+                      hasMark: e.mark != null,
                       first: i == 0,
                       last: i == entries.length - 1,
                       ink: layered.backgroundColor ?? c.interactive,
@@ -279,6 +285,19 @@ class CarbonTimeline extends StatelessWidget {
                       line: mark ?? c.borderSubtle01,
                       width: side?.width,
                     ),
+                    child: e.mark == null
+                        ? null
+                        : Align(
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              height: _TimelinePainter.top * 2,
+                              child: OverflowBox(
+                                maxWidth: double.infinity,
+                                maxHeight: double.infinity,
+                                child: e.mark,
+                              ),
+                            ),
+                          ),
                   ),
                 ),
                 const SizedBox(width: CarbonSpacing.spacing03),
@@ -343,6 +362,7 @@ class CarbonTimeline extends StatelessWidget {
 class _TimelinePainter extends CustomPainter {
   const _TimelinePainter({
     required this.done,
+    required this.hasMark,
     required this.first,
     required this.last,
     required this.ink,
@@ -352,6 +372,9 @@ class _TimelinePainter extends CustomPainter {
   });
 
   final bool done;
+
+  /// Whether the app's own mark stands here: the line leaves it room.
+  final bool hasMark;
   final bool first;
   final bool last;
   final Color ink;
@@ -359,12 +382,14 @@ class _TimelinePainter extends CustomPainter {
   final Color line;
   final double? width;
 
+  // The first line's middle.
+  static const double top = 10;
+
   @override
   void paint(Canvas canvas, Size size) {
     // A square marker on the first line's middle, a hairline down through
     // the entries, broken round it.
-    const top = 10.0;
-    const r = 5.0;
+    final r = hasMark ? top : 5.0;
     final x = size.width / 2;
     final w = width ?? 1;
     final rule = Paint()..color = line;
@@ -380,6 +405,7 @@ class _TimelinePainter extends CustomPainter {
         rule,
       );
     }
+    if (hasMark) return;
     final dot = Rect.fromCircle(center: Offset(x, top), radius: r);
     if (done) {
       canvas.drawRect(dot, Paint()..color = ink);
@@ -398,6 +424,7 @@ class _TimelinePainter extends CustomPainter {
   bool shouldRepaint(_TimelinePainter old) =>
       old.width != width ||
       old.done != done ||
+      old.hasMark != hasMark ||
       old.first != first ||
       old.last != last ||
       old.ink != ink ||

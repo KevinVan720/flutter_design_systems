@@ -2,14 +2,14 @@
   "widget": "AuroraDisclosure",
   "parameters": {
     "title": "The heading, usually a `Text`.",
-    "child": "What it shows when open.",
-    "leading": "Before the heading: an icon.",
-    "trailing": "After the heading: a count, a status.",
-    "value": "Its value inside an `AuroraAccordion`.",
-    "expanded": "Whether it is open, for a caller that keeps it; null: it keeps its own.",
-    "initiallyExpanded": "Whether it starts open, when it keeps its own.",
-    "onExpansionChanged": "Called with whether it is open after a press.",
-    "enabled": "Whether the header takes presses.",
-    "maintainState": "Whether the body stays built while closed."
+    "child": "The content that shows when it is open.",
+    "leading": "An icon before the heading.",
+    "trailing": "A count or a status after the heading.",
+    "value": "Identifies the section inside an `AuroraAccordion`.",
+    "expanded": "Whether it is open, when your code keeps that. Null lets the disclosure keep it.",
+    "initiallyExpanded": "Whether it is open at first.",
+    "onExpansionChanged": "Called with true when it opens and false when it closes.",
+    "enabled": "Whether the heading can be pressed.",
+    "maintainState": "Whether the content keeps its state while it is closed."
   }
 }

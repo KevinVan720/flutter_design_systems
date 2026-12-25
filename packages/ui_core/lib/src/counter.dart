@@ -7,13 +7,41 @@ import 'package:flutter/widgets.dart';
 import 'motion.dart';
 import 'swap.dart';
 
-/// Draws a digit of a [RawCounter] on its way in or out; [isUp] is whether
+/// One letter of a [RawCounter] on its way, as a transition draws it: a digit,
+/// a mark between them, a sign or a unit.
+///
+/// {@category Motion & haptics}
+class RawCounterDetails extends RawSwapDetails {
+  /// A letter's details, those of the [swap] it changes in; the counter makes
+  /// them.
+  RawCounterDetails(RawSwapDetails swap, {required this.place})
+    : super(
+        value: swap.value,
+        presence: swap.presence,
+        isLeaving: swap.isLeaving,
+        isAhead: swap.isAhead,
+        covered: () => swap.covered,
+        room: () => swap.room,
+      );
+
+  /// Which place of the number it stands in, counted from the end of what
+  /// [RawCounter.format] writes: 0 is the last letter, and marks and units
+  /// have a place as well. In "1,284" the 4 is in place 0 and the comma in
+  /// place 3.
+  final int place;
+
+  /// What is written there, the old letter while it leaves; empty where a
+  /// place comes or goes.
+  String get letter => value! as String;
+}
+
+/// Draws a letter of a [RawCounter] on its way in or out; [isUp] is whether
 /// the number grew.
 ///
 /// {@category Motion & haptics}
 typedef RawCounterTransitionBuilder = Widget Function(
   BuildContext context,
-  RawSwapDetails details,
+  RawCounterDetails details,
   bool isUp,
   Widget child,
 );
@@ -48,6 +76,7 @@ class RawCounter extends StatefulWidget {
     this.format,
     this.style,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
+    this.widthMotion,
   });
 
   /// The number.
@@ -62,6 +91,10 @@ class RawCounter extends StatefulWidget {
 
   /// How a digit comes and leaves.
   final RawMotion motion;
+
+  /// How a place opens and closes its width, on a spring
+  /// ([RawMotionPolicy.springOf]); null: as [motion].
+  final RawMotion? widthMotion;
 
   /// Draws a digit on its way.
   final RawCounterTransitionBuilder transitionBuilder;
@@ -84,7 +117,14 @@ class RawCounter extends StatefulWidget {
           transitionBuilder,
         ),
       )
-      ..add(DiagnosticsProperty<RawMotion>('motion', motion));
+      ..add(DiagnosticsProperty<RawMotion>('motion', motion))
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'widthMotion',
+          widthMotion,
+          defaultValue: null,
+        ),
+      );
   }
 }
 
@@ -143,11 +183,17 @@ class _RawCounterState extends State<RawCounter> {
                 key: ValueKey(place),
                 value: at(place),
                 motion: widget.motion,
+                sizeMotion: widget.widthMotion,
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 builder: (context, letter) => Text(letter),
                 transitionBuilder: (context, details, child) =>
-                    widget.transitionBuilder(context, details, _isUp, child),
+                    widget.transitionBuilder(
+                      context,
+                      RawCounterDetails(details, place: place),
+                      _isUp,
+                      child,
+                    ),
               ),
           ],
         ),
