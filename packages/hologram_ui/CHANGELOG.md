@@ -1,3 +1,12 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Hologram. A `Text`, a part's `textStyle` or a part's theme that named one of
+  the app's families (`fontFamily: 'Inter'`) was set in `packages/hologram_ui/Inter`, which no one registers, and was
+  drawn in another font; its `fontFamilyFallback` was lost the same way. Hologram's text styles now name their
+  registered families and carry no `package`, which a style laid over them kept.
+
 ## 5.1.3
 
 - `HologramListRow.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a
