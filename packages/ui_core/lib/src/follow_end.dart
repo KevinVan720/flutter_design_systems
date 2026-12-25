@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
@@ -57,6 +58,15 @@ typedef RawFollowEndBuilder = Widget Function(
 ///
 /// Under Reduce Motion the list stands at its new end at once.
 ///
+/// ## Keeping a row in view
+///
+/// A long answer is read from its start. With [keepInView], the key of the
+/// question it answers, the list follows until that row is at the top of the
+/// view, inside the list's padding, and stands still from there: it no longer
+/// follows, and the way back shows. [RawFollowEndDetails.toEnd] goes on to the
+/// end and stays there. The next question's key follows anew, wherever the
+/// reader is.
+///
 /// ## Screen reader
 ///
 /// It says nothing of its own. A screen reader moves through the list with
@@ -84,6 +94,7 @@ class RawFollowEnd extends StatefulWidget {
     required this.controller,
     required this.builder,
     required this.child,
+    this.keepInView,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 300),
     this.onFollowingChanged,
   });
@@ -93,6 +104,11 @@ class RawFollowEnd extends StatefulWidget {
 
   /// Draws the list and the way back.
   final RawFollowEndBuilder builder;
+
+  /// The key of the row that following doesn't push out of the view: the last
+  /// question of a chat, not a log's or a feed's row. Null: the list always
+  /// follows its end.
+  final GlobalKey? keepInView;
 
   /// How new content is brought into view, on a spring
   /// ([RawMotionPolicy.springOf]); [RawMotion.none] goes there at once.
@@ -113,6 +129,13 @@ class RawFollowEnd extends StatefulWidget {
     properties
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
       ..add(ObjectFlagProperty<RawFollowEndBuilder>.has('builder', builder))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<RawMotion>('motion', motion))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(
@@ -135,6 +158,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
   bool _returning = false;
 
   bool _following = true;
+
+  // Whether the reader went on past the row to keep in view, and whether the
+  // list let go of its end for that row, not for its reader.
+  bool _past = false;
+  bool _held = false;
 
   // Whether the list has been brought to its end for the first time.
   bool _settled = false;
@@ -166,12 +194,25 @@ class _RawFollowEndState extends State<RawFollowEnd>
   }
 
   @override
+  void didUpdateWidget(RawFollowEnd oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.keepInView == oldWidget.keepInView) return;
+    _past = false;
+    if (widget.keepInView == null) return;
+    _dragged = false;
+    _returning = true;
+    _setFollowing(true);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+  }
+
+  @override
   void dispose() {
     _ticker.dispose();
     super.dispose();
   }
 
   void _setFollowing(bool following) {
+    _held = false;
     if (following == _following) return;
     setState(() => _following = following);
     // The app may build again: not in the middle of a scroll or a layout.
@@ -186,6 +227,34 @@ class _RawFollowEndState extends State<RawFollowEnd>
     _scrolling = false;
   }
 
+  // Where following takes the list: to its end, or as far as the row to keep in
+  // view stays there.
+  double _goalOf(ScrollPosition position) {
+    final end = position.maxScrollExtent;
+    final row = _past
+        ? null
+        : widget.keepInView?.currentContext?.findRenderObject();
+    final view = RenderAbstractViewport.maybeOf(row);
+    if (row == null || view == null) return end;
+    var top = view.getOffsetToReveal(row, 0).offset;
+    // Inside the list's padding: a bar may stand over it.
+    for (var up = row.parent; up != null && up != view; up = up.parent) {
+      if (up is RenderSliverEdgeInsetsPadding) {
+        top -= up.resolvedPadding?.top ?? 0;
+      } else if (up is RenderPadding && up.parent == view) {
+        top -= up.padding.resolve(up.textDirection).top;
+      }
+    }
+    return clampDouble(top, position.minScrollExtent, end);
+  }
+
+  // There, with more below the row's view, it lets go of the end.
+  void _arrive(ScrollPosition position) {
+    if (position.extentAfter <= 1) return;
+    _setFollowing(false);
+    _held = true;
+  }
+
   // A frame on the way to the end, wherever that is by now: rows may come in
   // on every frame, and nothing starts anew for them.
   void _tick(Duration elapsed) {
@@ -193,31 +262,34 @@ class _RawFollowEndState extends State<RawFollowEnd>
     if (position == null || !_following) return _stop();
     final seconds = (elapsed - _last).inMicroseconds / 1e6;
     _last = elapsed;
-    final end = position.maxScrollExtent;
+    final goal = _goalOf(position);
     final policy = RawMotionPolicy.of(context);
     if (policy.reduceMotion) {
       _stop();
-      return _jump(position, end);
+      _jump(position, goal);
+      return _arrive(position);
     }
     final spring = SpringSimulation(
       policy.springOf(widget.motion),
       position.pixels,
-      end,
+      goal,
       _speed,
     );
     _speed = spring.dx(seconds);
-    var left = end - spring.x(seconds);
+    var left = goal - spring.x(seconds);
     if (left <= _near * 2 || elapsed > const Duration(milliseconds: 600)) {
       _returning = false;
     }
     if (!_returning && left > _slack) {
       left = _slack + (left - _slack) * math.exp(-seconds / _catchUp);
     }
-    if (left < 0.5 && (left <= 0 || _speed.abs() < 8)) {
+    final there = left < 0.5 && (left <= 0 || _speed.abs() < 8);
+    if (there) {
       _stop();
       left = 0;
     }
-    _jump(position, math.max(position.minScrollExtent, end - left));
+    _jump(position, math.max(position.minScrollExtent, goal - left));
+    if (there) _arrive(position);
   }
 
   void _stop() {
@@ -230,11 +302,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
     final position = _position;
     if (!mounted || position == null || !position.hasContentDimensions) return;
     if (!_following || _pointers.isNotEmpty) return;
-    final end = position.maxScrollExtent;
-    final left = end - position.pixels;
+    final goal = _goalOf(position);
+    final left = goal - position.pixels;
     if (left.abs() < 0.5) {
       _settled = true;
-      return;
+      return _arrive(position);
     }
     if (_dragged) {
       _dragged = false;
@@ -248,13 +320,13 @@ class _RawFollowEndState extends State<RawFollowEnd>
         widget.motion == RawMotion.none) {
       _settled = true;
       _stop();
-      _jump(position, end);
-      return;
+      _jump(position, goal);
+      return _arrive(position);
     }
     if (_ticker.isActive) return;
     // From far off the last screenful alone is travelled.
     if (left > position.viewportDimension) {
-      _jump(position, end - position.viewportDimension);
+      _jump(position, goal - position.viewportDimension);
     }
     _speed = 0;
     _last = Duration.zero;
@@ -262,6 +334,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
   }
 
   void _toEnd() {
+    _past = true;
     _dragged = false;
     _returning = true;
     _setFollowing(true);
@@ -270,6 +343,8 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+      // What was below is gone: the reader is at the end again.
+      if (_held && notification.metrics.extentAfter <= 1) _setFollowing(true);
       _follow();
     }
     return false;
@@ -286,7 +361,12 @@ class _RawFollowEndState extends State<RawFollowEnd>
       _dragged = false;
       final left = notification.metrics.extentAfter;
       final delta = notification.scrollDelta ?? 0;
-      _setFollowing(left <= (delta > 0 ? _near : 1));
+      final follows = left <= (delta > 0 ? _near : 1);
+      final position = _position;
+      if (follows && position != null) {
+        _past = _past || position.pixels > _goalOf(position) + 1;
+      }
+      _setFollowing(follows);
     }
     return false;
   }
