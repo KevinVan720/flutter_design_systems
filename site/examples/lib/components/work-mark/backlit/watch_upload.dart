@@ -33,7 +33,6 @@ class _WatchUploadState extends State<WatchUpload> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
         children: [
           const BacklitListTile(
             leading: BacklitWorkMark(state: BacklitWorkState.done),
@@ -49,7 +48,7 @@ class _WatchUploadState extends State<WatchUpload> {
           ),
           // Lines up with the rows.
           Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14),
+            padding: const EdgeInsetsDirectional.only(start: 14, top: 12),
             child: BacklitButton(
               onPressed: chapter == BacklitWorkState.failed ? tryAgain : null,
               child: const Text('Try again'),
