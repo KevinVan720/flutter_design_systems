@@ -52,9 +52,9 @@ a dialog answered, and settings with Clay's palette and two of the app's own.
 |---|---|
 | Shell and navigation | app, host, page route, scaffold, screen, top bar, destination, navigation bar, navigation rail, sidebar, tab bar, split view, menu bar, breadcrumb, pagination, page dots and more |
 | Forms | button, icon button, button group, toggle, toggle group, split button, link, form, form field, text field, text area, password field, search field, number field, otp field, input group, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | group, list tile, section header, groove, card, icon tile, description list, disclosure, disclosure group, swipe row, reorderable list, pull to refresh, tree, timeline, carousel, data table, accordion, message bubble and more |
+| Lists and data | group, list tile, section header, groove, card, icon tile, description list, disclosure, disclosure group, swipe row, reorderable list, pull to refresh, tree, timeline, carousel, data table, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet page, menu, context menu, popover, hover card, tooltip, tour |
-| Feedback | banner, state view, tag, badge, skeleton, progress bar, progress ring, spinner, meter |
+| Feedback | banner, state view, tag, badge, skeleton, progress bar, progress ring, spinner, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
@@ -163,5 +163,5 @@ lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Rubik uses the SIL Open Font License 1.1. Lucide icons use the ISC license
-(with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Rubik and Sono use the SIL Open Font License 1.1. Lucide icons use the ISC
+license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.

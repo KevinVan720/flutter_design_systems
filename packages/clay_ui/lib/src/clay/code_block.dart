@@ -3,15 +3,20 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
+import 'fonts.dart';
 import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'swap.dart';
 import 'theme.dart';
 
+export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
+
 /// Code to read and to copy: a command, a key, a file, or a change to one
 /// ([ClayCodeBlock.lines]). It lies in a tray pressed into the page, its name
-/// and a copy
-/// button over it.
+/// and a copy button over it.
+///
+/// It is set in Sono, a typeface with letters all as wide, that Clay brings
+/// along: the web has none. [style] and the theme's slot set another.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
@@ -77,10 +82,10 @@ class ClayCodeBlock extends StatelessWidget {
   /// `RawWidgetsLocalizations.copiedLabel`.
   final String? copiedLabel;
 
-  /// This part's style, over [ClayThemeData.codeBlockStyle]: `fill` the panel,
-  /// `textStyle` the code.
+  /// This part's style, over [ClayThemeData.codeBlockStyle]: `backgroundColor`
+  /// the panel, `textStyle` the code.
   ///
-  /// Reads only `fill` and `textStyle`.
+  /// Reads only `backgroundColor` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -102,12 +107,11 @@ class ClayCodeBlock extends StatelessWidget {
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
-        fontFamily: 'monospace',
-        fontFamilyFallback: const ['Menlo', 'Consolas', 'Roboto Mono'],
-        fontSize: 13,
-        height: 22 / 13,
-        fontWeight: FontWeight.w500,
-        letterSpacing: 0,
+        fontFamily: clayRegisteredFamily(clayCodeFontFamily),
+        fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
+        fontSize: 14,
+        height: 22 / 14,
+        fontWeight: FontWeight.w400,
         color: c.text,
       ).merge(own.textStyle),
       numberStyle: TextStyle(color: c.textSecondary),
