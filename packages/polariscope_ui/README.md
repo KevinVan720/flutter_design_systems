@@ -97,6 +97,9 @@ PolariscopeCard(bands: PolariscopeBands.rich, child: hero)
 
 Text stays solid in every one, and Reduce Motion lands every load at once and keeps the bands still.
 
+`example/lib/presets/polariscope_presets.dart` builds four presets from these settings, as code to copy: Vivid, Quiet,
+Plain and Amber (an amber dye and calm bands).
+
 ## One part, one kind, the whole app
 
 Every part takes a `PolariscopeStyle`: the ink its face is printed in or the plate it is, its words, corners, padding,
