@@ -185,6 +185,8 @@ class AuroraMotion {
     touch = turn(touch, touchTo, 70, rest);
     grown = turn(grown, grownTo, 80, 260);
     busy = turn(busy, g.busy ? 1 : 0, g.still ? 50 : 200, g.still ? 50 : 260);
+    // A flare that is only coming on comes on where it belongs.
+    if (flare < 0.08 && caret != null) at = _goalAt;
     at = go(at, _goalAt, caret != null ? 44 : 70, 0.1);
 
     final p = pointer;

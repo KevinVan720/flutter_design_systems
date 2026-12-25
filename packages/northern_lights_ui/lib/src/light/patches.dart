@@ -34,13 +34,14 @@ void auroraPatches(
   double r,
   double seed,
   double phase,
-  double rise,
+  double reach,
   Float64List set,
 ) {
   final v = n.values;
   final length = 2 * (w + h) - (8 - 2 * math.pi) * r;
   final count = (length / 112).round().clamp(5, AuroraNumbers.patches);
-  final depth = (math.min(w, h) * 0.34).clamp(9.0, 28.0) * math.max(rise, 0.05);
+  // Below 4 the bright line would go with the colour.
+  final depth = math.max((math.min(w, h) * 0.34).clamp(9.0, 28.0) * reach, 4.0);
   final gap = length / count;
   for (var k = 0; k < count; k++) {
     final z = seed + k * 3.7;

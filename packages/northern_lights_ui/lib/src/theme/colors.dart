@@ -39,6 +39,7 @@ class AuroraColors with Diagnosticable {
     required this.ink,
     required this.inkMuted,
     required this.inkFaint,
+    required this.inkOff,
     required this.onInk,
     required this.danger,
     required this.rule,
@@ -65,6 +66,7 @@ class AuroraColors with Diagnosticable {
     ink: Color(0xFFEDEDED),
     inkMuted: Color(0xFF9D9D9D),
     inkFaint: Color(0xFF858585),
+    inkOff: Color(0xFF606060),
     onInk: Color(0xFF111111),
     danger: Color(0xFFFF9A85),
     rule: Color(0x12FFFFFF),
@@ -91,6 +93,7 @@ class AuroraColors with Diagnosticable {
     ink: Color(0xFF171717),
     inkMuted: Color(0xFF5E5E5E),
     inkFaint: Color(0xFF6C6C6C),
+    inkOff: Color(0xFF9B9B9B),
     onInk: Color(0xFFFFFFFF),
     danger: Color(0xFFB3261A),
     rule: Color(0x14000000),
@@ -150,8 +153,11 @@ class AuroraColors with Diagnosticable {
   /// Second lines, labels, what is not chosen.
   final Color inkMuted;
 
-  /// Hints, and the words of a part that is off.
+  /// Hints.
   final Color inkFaint;
+
+  /// The words of a part that is off.
+  final Color inkOff;
 
   /// Words on a face filled with [ink].
   final Color onInk;
@@ -189,6 +195,7 @@ class AuroraColors with Diagnosticable {
     Color? ink,
     Color? inkMuted,
     Color? inkFaint,
+    Color? inkOff,
     Color? onInk,
     Color? danger,
     Color? rule,
@@ -212,6 +219,7 @@ class AuroraColors with Diagnosticable {
     ink: ink ?? this.ink,
     inkMuted: inkMuted ?? this.inkMuted,
     inkFaint: inkFaint ?? this.inkFaint,
+    inkOff: inkOff ?? this.inkOff,
     onInk: onInk ?? this.onInk,
     danger: danger ?? this.danger,
     rule: rule ?? this.rule,
@@ -236,6 +244,7 @@ class AuroraColors with Diagnosticable {
     ink,
     inkMuted,
     inkFaint,
+    inkOff,
     onInk,
     danger,
     rule,
@@ -265,6 +274,7 @@ class AuroraColors with Diagnosticable {
       ink: l(a.ink, b.ink),
       inkMuted: l(a.inkMuted, b.inkMuted),
       inkFaint: l(a.inkFaint, b.inkFaint),
+      inkOff: l(a.inkOff, b.inkOff),
       onInk: l(a.onInk, b.onInk),
       danger: l(a.danger, b.danger),
       rule: l(a.rule, b.rule),

@@ -67,9 +67,9 @@ class AuroraSurface extends StatefulWidget {
   /// colours drift, thirty steps a second.
   final bool running;
 
-  /// Where a text caret stands, from the piece's left edge: its flare stands
-  /// under it.
-  final ValueListenable<double?>? caret;
+  /// Where a text caret stands, in the view's coordinates ([AuroraCaret] says
+  /// it): the piece's flare stands under it.
+  final ValueListenable<Offset?>? caret;
 
   /// Where along the edge its colours stand; by its place on the page when
   /// null.
@@ -145,13 +145,12 @@ class _AuroraSurfaceState extends State<AuroraSurface>
   }
 
   void _aim() {
-    final theme = AuroraTheme.of(context);
     final mode = RawMotionScope.of(context);
     final states = widget.states;
     final off = states.contains(WidgetState.disabled);
     final goal = AuroraGoal(
       face: widget.face,
-      effects: AuroraEffects.full.merge(widget.effects ?? theme.effects),
+      effects: auroraEffectsOf(context, own: widget.effects),
       hovered: !off && states.contains(WidgetState.hovered),
       pressed: !off && states.contains(WidgetState.pressed),
       busy: widget.busy,
@@ -161,7 +160,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
     _instant = mode == RawMotionMode.off;
     final motion = _motion;
     if (motion == null) {
-      _motion = AuroraMotion(goal)..caret = widget.caret?.value;
+      _motion = AuroraMotion(goal);
     } else {
       final before = motion.goal;
       if (before != goal) {
@@ -209,7 +208,11 @@ class _AuroraSurfaceState extends State<AuroraSurface>
   }
 
   void _caretMoved() {
-    _motion?.caret = widget.caret?.value;
+    final at = widget.caret?.value;
+    final box = _render;
+    final motion = _motion;
+    if (box == null || motion == null || !box.attached || !box.hasSize) return;
+    motion.caret = at == null ? null : box.globalToLocal(at).dx;
     _wake();
   }
 
@@ -366,18 +369,24 @@ class RenderAuroraSurface extends RenderProxyBox {
   @override
   bool get alwaysNeedsCompositing => _apart;
 
+  bool get _lit => _motion.lit && AuroraProgram.programOrNull != null;
+
+  // What moves by itself has a picture of its own: light, and the line that
+  // runs round a busy piece without light.
+  bool get _moves => _lit || _motion.busy > 0.003;
+
   /// Draws the light again as its numbers now stand, and nothing else.
   void lightMoved() {
     if (!attached || !hasSize) return;
-    final lit = _motion.lit && AuroraProgram.programOrNull != null;
-    if (lit != _apart) {
-      _apart = lit;
+    final moves = _moves;
+    if (moves != _apart) {
+      _apart = moves;
       markNeedsCompositingBitsUpdate();
       markNeedsPaint();
       return;
     }
     final picture = _picture;
-    if (!lit || picture == null || !picture.attached) {
+    if (!moves || picture == null || !picture.attached) {
       markNeedsPaint();
       return;
     }
@@ -391,9 +400,9 @@ class RenderAuroraSurface extends RenderProxyBox {
     final first = _motion.size.isEmpty;
     _motion.size = size;
     if (first) _motion.land();
-    final lit = _motion.lit && AuroraProgram.programOrNull != null;
-    if (lit != _apart) {
-      _apart = lit;
+    final moves = _moves;
+    if (moves != _apart) {
+      _apart = moves;
       markNeedsCompositingBitsUpdate();
     }
   }
@@ -407,7 +416,8 @@ class RenderAuroraSurface extends RenderProxyBox {
   }
 
   @override
-  Rect get paintBounds => (Offset.zero & size).inflate(_lift * 3);
+  Rect get paintBounds =>
+      (Offset.zero & size).inflate(math.max(_lift * 3, _outer));
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -432,8 +442,10 @@ class RenderAuroraSurface extends RenderProxyBox {
     super.paint(context, offset);
   }
 
-  double get _alpha =>
-      _motion.opacity * _motion.alpha * (_opacity?.value ?? 1).clamp(0.0, 1.0);
+  // The piece's opacity; the box and its light have the fill's too.
+  double get _whole => _motion.opacity * (_opacity?.value ?? 1).clamp(0.0, 1.0);
+
+  double get _alpha => _whole * _motion.alpha;
 
   double get _corner => math.min(_radius, size.shortestSide / 2);
 
@@ -451,52 +463,116 @@ class RenderAuroraSurface extends RenderProxyBox {
     );
   }
 
+  RRect get _box =>
+      RRect.fromRectAndRadius(_offset & size, Radius.circular(_corner));
+
+  static void _stroke(
+    Canvas canvas,
+    RRect edge,
+    double width,
+    double shade,
+    double alpha,
+  ) => canvas.drawRRect(
+    edge,
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = Color.from(
+        alpha: alpha.clamp(0.0, 1.0),
+        red: shade,
+        green: shade,
+        blue: shade,
+      ),
+  );
+
   // The piece without light: a rounded box, its hairline and the line of
   // focus.
   void _paintBox(Canvas canvas) {
     final m = _motion;
     final a = _alpha;
-    if (a <= 0.002) return;
-    final box = RRect.fromRectAndRadius(
-      _offset & size,
-      Radius.circular(_corner),
-    );
-    canvas.drawRRect(
-      box,
-      Paint()
-        ..color = Color.from(
-          alpha: a,
-          red: m.red,
-          green: m.green,
-          blue: m.blue,
-        ),
-    );
-    void stroke(double width, double shade, double alpha) {
+    final box = _box;
+    if (a > 0.002) {
       canvas.drawRRect(
-        box.deflate(width / 2),
+        box,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
           ..color = Color.from(
-            alpha: alpha.clamp(0.0, 1.0),
+            alpha: a,
+            red: m.red,
+            green: m.green,
+            blue: m.blue,
+          ),
+      );
+      if (m.hairline > 0.001) {
+        // White over the grey by just the share that adds the hairline to it.
+        final grey = (m.red + m.green + m.blue) / 3;
+        final share = _isDay
+            ? m.hairline
+            : m.hairline / math.max(1 - grey, 0.05);
+        _stroke(canvas, box.deflate(0.5), 1, _isDay ? 0.05 : 1, a * share);
+      }
+    }
+    if (m.busy > 0.003) _paintRunner(canvas, box, _whole * m.busy);
+    _paintFocus(canvas, box, _whole);
+  }
+
+  void _paintFocus(Canvas canvas, RRect box, double alpha) {
+    final m = _motion;
+    if (m.line * alpha <= 0.001) return;
+    final ink = _isDay ? 0.07 : 0.93;
+    // On a face of the ink's own shade the line would not show: it stands
+    // round the piece instead.
+    final same =
+        m.alpha > 0.5 && ((m.red + m.green + m.blue) / 3 - ink).abs() < 0.3;
+    const width = auroraFocusLine;
+    final edge = same
+        ? box.inflate(_outer - width / 2)
+        : box.deflate(width / 2);
+    _stroke(canvas, edge, width, ink, alpha * m.line);
+  }
+
+  // Work goes on, without light: a short line runs round the edge. Under
+  // Reduce Motion the whole edge is a line.
+  void _paintRunner(Canvas canvas, RRect box, double alpha) {
+    final dark = (_motion.red + _motion.green + _motion.blue) / 3 < 0.5;
+    final shade = dark ? 0.93 : 0.07;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = auroraFocusLine
+      ..strokeCap = StrokeCap.round;
+    final edge = box.deflate(auroraFocusLine / 2);
+    if (_motion.goal.still) {
+      canvas.drawRRect(
+        edge,
+        paint
+          ..color = Color.from(
+            alpha: alpha * 0.5,
             red: shade,
             green: shade,
             blue: shade,
           ),
       );
+      return;
     }
-
-    if (m.hairline > 0.001) {
-      // White over the grey by just the share that adds the hairline to it.
-      final grey = (m.red + m.green + m.blue) / 3;
-      stroke(
-        1,
-        _isDay ? 0.05 : 1,
-        a * (_isDay ? m.hairline : m.hairline / math.max(1 - grey, 0.05)),
-      );
-    }
-    if (m.line > 0.001) {
-      stroke(auroraFocusLine, _isDay ? 0.07 : 0.93, a * m.line);
+    final path = (Path()..addRRect(edge)).computeMetrics().single;
+    final whole = path.length;
+    final from = _motion.head * whole;
+    const steps = 6;
+    final step = whole * 0.3 / steps;
+    for (var i = 0; i < steps; i++) {
+      // Faint at its tail, white at its head.
+      final start = (from - (i + 1) * step) % whole;
+      paint
+        ..strokeCap = i == 0 ? StrokeCap.round : StrokeCap.butt
+        ..color = Color.from(
+          alpha: alpha * (1 - i / steps),
+          red: shade,
+          green: shade,
+          blue: shade,
+        );
+      canvas.drawPath(path.extractPath(start, start + step), paint);
+      if (start + step > whole) {
+        canvas.drawPath(path.extractPath(0, start + step - whole), paint);
+      }
     }
   }
 
@@ -504,7 +580,15 @@ class RenderAuroraSurface extends RenderProxyBox {
     final recorder = ui.PictureRecorder();
     final rect = _offset & size;
     final canvas = Canvas(recorder);
-    _paintLight(canvas, rect);
+    if (_lit) {
+      _paintLight(canvas, rect);
+      // The program draws the line of focus as strong as the face.
+      if (_motion.alpha < 0.99) {
+        _paintFocus(canvas, _box, _whole * (1 - _motion.alpha));
+      }
+    } else {
+      _paintBox(canvas);
+    }
     return recorder.endRecording();
   }
 
@@ -515,7 +599,8 @@ class RenderAuroraSurface extends RenderProxyBox {
     final w = size.width;
     final h = size.height;
     final r = _corner;
-    final rise = m.goal.effects.rise ?? 1;
+    final effects = m.goal.effects;
+    final rise = effects.rise!;
     final set = auroraLinear(_lights);
     final seed = _own ??= _seed ?? _placeSeed();
     n
@@ -531,11 +616,12 @@ class RenderAuroraSurface extends RenderProxyBox {
             (1 + 0.35 * ((m.touch - 0.62) / 0.4).clamp(0.0, 1.0)),
       )
       ..ring(m.middle.dx - w / 2, m.middle.dy - h / 2, m.reach, m.ring)
+      ..fall(effects.falloff!, rise)
       ..noClip()
       ..edges = 0
       ..rays = 0;
     if (m.open + m.touch + m.ring + m.busy > 0.003) {
-      auroraPatches(n, w, h, r, seed, m.phase, rise, set);
+      auroraPatches(n, w, h, r, seed, m.phase, effects.reach!, set);
     }
     final shape = m.shape;
     if (shape != null && m.flare > 0.001) {
@@ -552,7 +638,10 @@ class RenderAuroraSurface extends RenderProxyBox {
         var half = w / 2;
         if (most != null) half = math.min(half, most / 2);
         half = math.max(10, half * shape.width);
-        final arc = shape.arc * (m.goal.effects.arc ?? 1) * m.flare;
+        // On a low piece the arc and its colours stay under the words.
+        final low = shape.arc > 0;
+        final arc = math.min(shape.arc, h * 0.17) * (effects.arc!) * m.flare;
+        final high = shape.height ?? math.min(64, h * 0.62);
         final x =
             share * w / 2 +
             m.at +
@@ -561,7 +650,7 @@ class RenderAuroraSurface extends RenderProxyBox {
           n,
           x,
           half,
-          (shape.height ?? math.min(64, h * 0.62)) *
+          (low ? math.min(high, h * 0.7) : high) *
               m.grown *
               math.max(rise, 0.05),
           seed,
@@ -613,3 +702,7 @@ class RenderAuroraSurface extends RenderProxyBox {
 
 /// How wide the line of keyboard focus is, in logical pixels.
 const double auroraFocusLine = 1.6;
+
+// How far the line of focus stands out from a piece whose face is as bright
+// as the line, its width included.
+const double _outer = 3.6;

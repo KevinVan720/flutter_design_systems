@@ -28,7 +28,7 @@ uniform vec4 uTouch;  // the opening under the pointer: x, y from the centre, am
 uniform vec4 uRing;   // the opening a press sends out: x, y from the centre, radius, amount
 uniform vec4 uHead;   // the opening that runs round: place (0 to 1), amount; the flare's amount, its side (1 below, -1 above)
 uniform vec4 uHot;    // the flare's middle x, half width, whiteness; the arc's height
-uniform vec4 uArc;    // the arc's half width, its thickness, the flare's low rim (1), spare
+uniform vec4 uArc;    // the arc's half width, its thickness, how light falls off (a power), how high it rises (1 as designed)
 uniform vec4 uClip;   // the piece this one lies in: centre x, y, half width, half height
 uniform vec4 uClipR;  // its corner radius, negative for none
 uniform vec4 uP[PATCHES];  // a patch on the edge: x, y from the centre, width (negative on an upright side), depth
@@ -74,15 +74,17 @@ float along(vec2 p, vec2 b, float r) {
   return s / max(L, 1.0);
 }
 
-// Light goes with the square of what is left of its depth.
+// Light goes with a power of what is left of its depth: the square, unless an
+// app sets another.
 float fall(float t) {
   t = clamp(1.0 - t, 0.0, 1.0);
-  return t * t;
+  return t <= 0.0 ? 0.0 : pow(t, uArc.z);
 }
 
 float rise(float t) {
   float a = clamp(1.0 - t, 0.0, 1.0);
-  return a * a * a * 0.86 + fall(t * 0.42) * 0.16;
+  a = a <= 0.0 ? 0.0 : pow(a, uArc.z * 1.5);
+  return a * 0.86 + fall(t * 0.42) * 0.16;
 }
 
 void main() {
@@ -188,7 +190,7 @@ void main() {
     h = exp(-h * h);
     hot += f * uHot.z * h * low * whole;
     sheen += f * h * low * 0.6;
-    core = f * uHot.z * exp(-c * c) * fall(max(t, 0.0) / (9.0 + uHot.y * 0.16)) * whole;
+    core = f * uHot.z * exp(-c * c) * fall(max(t, 0.0) / ((9.0 + uHot.y * 0.16) * max(uArc.w, 0.02))) * whole;
     if (arc > 0.4) {
       float th = uArc.y * uArc.y;
       float w = abs(x - uHot.x) / (uArc.x * 1.55);

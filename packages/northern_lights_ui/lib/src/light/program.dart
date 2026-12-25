@@ -72,6 +72,7 @@ abstract final class AuroraProgram {
           ..head(0.5, 0.5, 1, below: true)
           ..hot(0, 4, 1, 3)
           ..arc(4, 5)
+          ..fall(2, 1)
           ..clip(8, 8, 8, 8, 4)
           ..edges = 1
           ..rays = 1;
@@ -175,7 +176,16 @@ class AuroraNumbers {
       _four(28, x, width, white, arc);
 
   /// The arc's half width and thickness.
-  void arc(double width, double thickness) => _four(32, width, thickness, 1, 0);
+  void arc(double width, double thickness) {
+    values[32] = width;
+    values[33] = thickness;
+  }
+
+  /// The power light falls off by, and how high it rises: 1 as designed.
+  void fall(double power, double rise) {
+    values[34] = power;
+    values[35] = rise;
+  }
 
   /// The rounded box this piece lies in.
   void clip(double x, double y, double w, double h, double radius) {
