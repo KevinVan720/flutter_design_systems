@@ -668,9 +668,14 @@ class ApplianceTextTheme with Diagnosticable {
     ApplianceColors colors, {
     RawTypeface typeface = ApplianceThemeData.barlow,
   }) {
-    final family = typeface.family;
-    final package = typeface.package;
-    final fallback = typeface.fallback;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: typeface.family,
+      package: typeface.package,
+      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+    );
     TextStyle style(
       double size,
       double height,
@@ -679,9 +684,8 @@ class ApplianceTextTheme with Diagnosticable {
       double tracking = 0,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      package: package,
-      fontFamilyFallback: fallback.isEmpty ? null : fallback,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       leadingDistribution: TextLeadingDistribution.even,
