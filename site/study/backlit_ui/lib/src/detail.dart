@@ -388,7 +388,7 @@ class _EditorState extends State<_Editor> {
             ),
             if (t.reminder)
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                padding: const EdgeInsets.fromLTRB(_row, 4, _row, 10),
                 child: RawBesideOrUnder(
                   spacing: 12,
                   underSpacing: 6,

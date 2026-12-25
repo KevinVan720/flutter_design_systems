@@ -18,7 +18,7 @@ const double _gap = 46;
 const double _gutter = 64;
 
 // The list beside its detail.
-const double _listWidth = 424;
+const double _listWidth = 440;
 
 class _WorkspaceState extends State<_Workspace> {
   // The list's and the open task's notices, each in its pane side by side.
@@ -347,7 +347,7 @@ class _WorkspaceState extends State<_Workspace> {
           showNavigation: c.draft == null && c.openedProject == null,
           // On the line of the page's title.
           header: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14, top: 14),
+            padding: const EdgeInsetsDirectional.only(start: 14, top: 4),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: _besideHeight(context)),
               child: Row(
@@ -484,7 +484,12 @@ class _Head extends StatelessWidget {
     final line = over == null
         ? null
         : Text(over!, style: type.body.copyWith(color: c.inkMuted));
-    final buttons = Wrap(spacing: 14, runSpacing: 14, children: actions);
+    final buttons = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 14,
+      runSpacing: 14,
+      children: actions,
+    );
     // On a phone what stands over the title shares its line with the actions,
     // so that a long title keeps the whole width.
     final narrow = MediaQuery.sizeOf(context).width < 600;
