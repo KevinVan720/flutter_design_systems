@@ -1,3 +1,8 @@
+## 5.1.3
+
+- An extended `StreamlineNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. On a
+  phone 320 wide it left 48.
+
 ## 5.1.2
 
 - `StreamlineListTile.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a

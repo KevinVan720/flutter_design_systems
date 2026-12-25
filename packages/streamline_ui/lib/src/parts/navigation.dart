@@ -521,7 +521,8 @@ class _Side extends StatelessWidget {
     // names are set smaller.
     const sides = 26.0;
     final width = wide
-        ? 272.0
+        // At most the screen less a strip of the page to press on.
+        ? math.min(272.0, math.max(0.0, MediaQuery.widthOf(context) - 56))
         : widestLabel(
             context,
             names,
