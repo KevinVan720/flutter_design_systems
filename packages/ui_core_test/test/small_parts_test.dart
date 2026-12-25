@@ -153,6 +153,9 @@ void main() => testSmallParts(
     ),
     animatedRows: (items, builder) => RawAnimatedRows(
       items: items,
+      // Timed: such a row reports that it has gone while the list is still
+      // being gone through.
+      motion: const RawMotion.timed(duration: Duration(milliseconds: 200)),
       itemBuilder: builder,
       transitionBuilder: (context, details, child) =>
           _fade(details.presence, child),
