@@ -22,6 +22,7 @@ import 'motion.dart'
     show RawMotion, RawMotionMode, RawMotionPolicy, RawMotionScope;
 import 'open_request.dart';
 import 'pressable.dart';
+import 'scrolling_body.dart';
 
 /// Builds a dialog route's page: the design system's dialog, which [details]
 /// lets it move as the route opens and closes.
@@ -684,7 +685,9 @@ class RawAlertDialog extends StatefulWidget {
     this.stackedActionSpacing = 8,
     this.scrollController,
     this.titleWidget,
-  }) : assert(actionSpacing >= 0 && stackedActionSpacing >= 0);
+    this.minContentHeight = 0,
+  }) : assert(actionSpacing >= 0 && stackedActionSpacing >= 0),
+       assert(minContentHeight >= 0);
 
   /// The heading, a screen reader's header; it names the route when the
   /// [RawModalDialogRoute] has no `semanticLabel`. Null: none.
@@ -732,6 +735,13 @@ class RawAlertDialog extends StatefulWidget {
   /// null: the dialog makes its own and disposes it. One given is never
   /// disposed by the dialog.
   final ScrollController? scrollController;
+
+  /// The least height the title and content must have to scroll by
+  /// themselves; with less, the actions scroll with them, so that a field
+  /// is never squeezed away over the actions while the keyboard is up. Pass
+  /// a text field's height with its label ([RawScrollingBody.minChildHeight]).
+  /// Defaults to 0: the actions always stand.
+  final double minContentHeight;
 
   /// The index of the action that takes focus as a dialog of [actions]
   /// opens, or null when none can: while one is destructive, the first
@@ -819,6 +829,9 @@ class RawAlertDialog extends StatefulWidget {
           stackedActionSpacing,
           defaultValue: 8,
         ),
+      )
+      ..add(
+        DoubleProperty('minContentHeight', minContentHeight, defaultValue: 0),
       );
   }
 }
@@ -838,13 +851,15 @@ class _RawDialogState extends State<RawAlertDialog> {
     super.dispose();
   }
 
+  // The title and content's scroll view stands one viewport in, inside that
+  // of all three.
   bool _onMetrics(ScrollMetricsNotification n) {
-    _read(n.metrics);
+    if (n.depth == 1) _read(n.metrics);
     return false;
   }
 
   bool _onScroll(ScrollNotification n) {
-    if (n.depth == 0) _read(n.metrics);
+    if (n.depth == 1) _read(n.metrics);
     return false;
   }
 
@@ -874,37 +889,25 @@ class _RawDialogState extends State<RawAlertDialog> {
       stacked: _stacked,
     );
     final title = widget.title;
-    final body = NotificationListener<ScrollMetricsNotification>(
-      onNotification: _onMetrics,
-      child: NotificationListener<ScrollNotification>(
-        onNotification: _onScroll,
-        child: SingleChildScrollView(
-          controller: _scroll,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.titleWidget case final heading?)
-                Semantics(
-                  header: true,
-                  namesRoute: title != null && names ? true : null,
-                  label: title,
-                  child: title == null
-                      ? heading
-                      : ExcludeSemantics(child: heading),
-                )
-              else if (title != null)
-                Semantics(
-                  header: true,
-                  namesRoute: names ? true : null,
-                  child:
-                      widget.titleBuilder?.call(context, title) ?? Text(title),
-                ),
-              ?widget.content,
-            ],
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (widget.titleWidget case final heading?)
+          Semantics(
+            header: true,
+            namesRoute: title != null && names ? true : null,
+            label: title,
+            child: title == null ? heading : ExcludeSemantics(child: heading),
+          )
+        else if (title != null)
+          Semantics(
+            header: true,
+            namesRoute: names ? true : null,
+            child: widget.titleBuilder?.call(context, title) ?? Text(title),
           ),
-        ),
-      ),
+        ?widget.content,
+      ],
     );
     final actions = widget.actions;
     final safe = RawAlertDialog.safeActionIndex(actions);
@@ -938,13 +941,17 @@ class _RawDialogState extends State<RawAlertDialog> {
       bar = widget.actionsBuilder?.call(context, details, bar) ?? bar;
     }
     Widget dialog = IntrinsicWidth(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Flexible(child: body),
-          ?bar,
-        ],
+      child: NotificationListener<ScrollMetricsNotification>(
+        onNotification: _onMetrics,
+        child: NotificationListener<ScrollNotification>(
+          onNotification: _onScroll,
+          child: RawScrollingBody(
+            controller: _scroll,
+            minChildHeight: widget.minContentHeight,
+            bottom: bar,
+            child: body,
+          ),
+        ),
       ),
     );
     dialog = widget.frameBuilder?.call(context, details, dialog) ?? dialog;

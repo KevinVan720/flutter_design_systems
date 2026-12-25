@@ -1231,6 +1231,17 @@ final Map<String, DocExample> _examples = {
     closeOnEscape: false,
     builder: (context, details) => const Text('Unsaved changes'),
   ),
+  'RawAboveKeyboard': (context) => const RawAboveKeyboard(
+    child: SafeArea(child: Center(child: SizedBox())),
+  ),
+  'RawScrollingBody': (context) => RawScrollingBody(
+    padding: const EdgeInsets.all(24),
+    // A field with its label, growing with the text.
+    minChildHeight: MediaQuery.textScalerOf(context).scale(20) + 52,
+    top: const Text('Rename the note'),
+    bottom: const Text('Save'),
+    child: const SizedBox(height: 120),
+  ),
   'RawAlertDialog': (context) => RawAlertDialog(
     title: 'Discard changes?',
     content: const Text('Your edits to this note will be lost.'),

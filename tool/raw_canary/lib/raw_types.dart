@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 
 /// Every Raw type ui_core exports.
 const List<Type> rawTypes = [
+  RawAboveKeyboard,
   RawAccentFill,
   RawAccentRule,
   RawAccordion,
@@ -285,6 +286,7 @@ const List<Type> rawTypes = [
   RawScrollbarThumbBuilder,
   RawScrollbarThumbDetails,
   RawScrollbarVisibility,
+  RawScrollingBody,
   RawSearchError,
   RawSearchErrorBuilder,
   RawSegmentBuilder,

@@ -119,6 +119,8 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | Bottom sheet | `RawBottomSheetRoute`, `RawBottomSheetController`, `RawBottomSheetDragHandle` | `ModalBottomSheetRoute`, `DraggableScrollableSheet` |
 | Full-screen sheet | `RawSheetRoute` | `PageRoute` |
 | Dialog and alert | `RawModalDialogRoute`, `RawAlertDialog` | `DialogRoute`, `AlertDialog` |
+| Over the on-screen keyboard | `RawAboveKeyboard` | `Dialog`'s `insetPadding` |
+| A title, content that scrolls and buttons (a dialog's, a sheet's) | `RawScrollingBody` | `AlertDialog.scrollable` |
 | Swipe actions, from outside | `RawSwipeActionsController` | |
 | Tabs | `RawTabController`, `RawTabBar`, `RawTabBarView`; `RawTabGroup<T>`, `RawTabGroupTab<T>` round tabs the caller lays out | `TabController`, `TabBar`, `TabBarView` |
 | A group's arrows (one tab stop) | `RawRovingFocusGroup`, `RawRovingFocusItem`, `RawRovingFocusIntent` | `RadioGroup`'s, `TabBar`'s |

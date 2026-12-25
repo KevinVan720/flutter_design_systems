@@ -135,7 +135,8 @@ RawPopoverSide rawRoomierSide(
   return other > room ? side.opposite : side;
 }
 
-/// The room on [side] of [anchor] inside [bounds], along the side's axis.
+/// The room on [side] of [anchor] inside [bounds], along the side's axis: at
+/// most all of [bounds], for an [anchor] beyond it (behind the keyboard).
 double rawOverlayRoom(
   Rect anchor,
   Rect bounds,
@@ -143,19 +144,15 @@ double rawOverlayRoom(
   double gap,
   TextDirection direction,
 ) {
-  final left = direction == TextDirection.ltr;
-  return switch (side) {
+  final startIsLeft = direction == TextDirection.ltr;
+  final room = switch (side) {
     RawPopoverSide.below => bounds.bottom - anchor.bottom - gap,
     RawPopoverSide.above => anchor.top - bounds.top - gap,
-    RawPopoverSide.start =>
-      left
-          ? anchor.left - bounds.left - gap
-          : bounds.right - anchor.right - gap,
-    RawPopoverSide.end =>
-      left
-          ? bounds.right - anchor.right - gap
-          : anchor.left - bounds.left - gap,
-  }.clamp(0.0, double.infinity);
+    RawPopoverSide.start when startIsLeft => anchor.left - bounds.left - gap,
+    RawPopoverSide.end when !startIsLeft => anchor.left - bounds.left - gap,
+    _ => bounds.right - anchor.right - gap,
+  };
+  return room.clamp(0.0, side.isVertical ? bounds.height : bounds.width);
 }
 
 /// The most room a surface on [side] of [anchor] has: the room on that side

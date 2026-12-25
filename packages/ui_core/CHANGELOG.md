@@ -1,3 +1,24 @@
+## 3.12.0
+
+### Added
+
+- `RawAboveKeyboard`: its child stands above the on-screen keyboard and moves with it, for a dialog's, a panel's or a
+  palette's route of your own. Inside it `MediaQuery` tells of no keyboard, so nothing makes room for it twice.
+- `RawScrollingBody`: the inside of a dialog, a sheet or a popover, with a `top`, a `child` that scrolls and a
+  `bottom`. Where less than `minChildHeight` is left for the child (a phone on its side with its keyboard up, very
+  large text), all three scroll together, so that a field is never squeezed away between the title and the buttons. It
+  is one tree in both arrangements: the field keeps its focus, its text and its caret, and comes into view with its
+  label.
+- `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
+  less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
+
+### Fixed
+
+- `showRawCommandPalette` stands above the on-screen keyboard, its list giving up the height. The last commands were
+  behind the keyboard.
+- A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
+  It was given more, and part of it was behind the keyboard.
+
 ## 3.11.0
 
 ### Added
