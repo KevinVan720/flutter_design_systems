@@ -946,73 +946,87 @@ class _SidePanel extends StatelessWidget {
               : CarbonSide.start,
           child: Padding(
             padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(24, 16, 12, 12),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            : Semantics(
-                                header: true,
-                                child: carbonText(
-                                  title!,
-                                  style: theme.textTheme.heading03
-                                      .merge(layered.textStyle)
-                                      .copyWith(
-                                        color:
-                                            layered.foregroundColor ??
-                                            c.textPrimary,
-                                      ),
+            child: RawScrollingBody(
+              minChildHeight: carbonFieldRoom(context),
+              expand: true,
+              top: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      24,
+                      16,
+                      12,
+                      12,
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: title == null
+                              ? const SizedBox.shrink()
+                              : Semantics(
+                                  header: true,
+                                  child: carbonText(
+                                    title!,
+                                    style: theme.textTheme.heading03
+                                        .merge(layered.textStyle)
+                                        .copyWith(
+                                          color:
+                                              layered.foregroundColor ??
+                                              c.textPrimary,
+                                        ),
+                                  ),
                                 ),
-                              ),
-                      ),
-                      CarbonIconButton(
-                        onPressed: details.close,
-                        semanticLabel: words.closeButtonLabel,
-                        icon: carbonGlyph(context, RawGlyph.close),
-                      ),
-                    ],
-                  ),
-                ),
-                CarbonRule(
-                  color: c.borderSubtle01,
-                  child: const SizedBox(height: 1),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: carbonPadding(
-                      layered,
-                      context,
-                      const EdgeInsets.all(CarbonSpacing.spacing06),
-                    ),
-                    child: DefaultTextStyle(
-                      style: theme.textTheme.body01.copyWith(
-                        color: c.textPrimary,
-                      ),
-                      child: Builder(builder: builder),
+                        ),
+                        CarbonIconButton(
+                          onPressed: details.close,
+                          semanticLabel: words.closeButtonLabel,
+                          icon: carbonGlyph(context, RawGlyph.close),
+                        ),
+                      ],
                     ),
                   ),
-                ),
-                if (footer.isNotEmpty) ...[
                   CarbonRule(
                     color: c.borderSubtle01,
                     child: const SizedBox(height: 1),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.all(CarbonSpacing.spacing05),
-                    child: Wrap(
-                      alignment: WrapAlignment.end,
-                      spacing: CarbonSpacing.spacing03,
-                      runSpacing: CarbonSpacing.spacing03,
-                      children: footer,
-                    ),
-                  ),
                 ],
-              ],
+              ),
+              bottom: footer.isEmpty
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        CarbonRule(
+                          color: c.borderSubtle01,
+                          child: const SizedBox(height: 1),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(
+                            CarbonSpacing.spacing05,
+                          ),
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: CarbonSpacing.spacing03,
+                            runSpacing: CarbonSpacing.spacing03,
+                            children: footer,
+                          ),
+                        ),
+                      ],
+                    ),
+              child: Padding(
+                padding: carbonPadding(
+                  layered,
+                  context,
+                  const EdgeInsets.all(CarbonSpacing.spacing06),
+                ),
+                child: DefaultTextStyle(
+                  style: theme.textTheme.body01.copyWith(color: c.textPrimary),
+                  child: Builder(builder: builder),
+                ),
+              ),
             ),
           ),
         ),
