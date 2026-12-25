@@ -1,3 +1,12 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Polariscope. A `Text` that named one of the app's families (`fontFamily:
+  'Inter'`) was set in `packages/polariscope_ui/Inter`, which no one registers, and was drawn in another font; its
+  `fontFamilyFallback` was lost the same way. Polariscope's text styles now name their registered families and carry
+  no `package`, which a style laid over them kept.
+
 ## 5.1.1
 
 - `PolariscopeFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.
