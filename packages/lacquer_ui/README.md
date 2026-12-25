@@ -76,7 +76,7 @@ const indigo = RawNamedPalette(
 
 Every value Lacquer draws is open.
 
-- **Night and day.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
+- **Dark and light mode.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
   `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring.
 - **Your own lacquer and typefaces.** `LacquerThemeData.from(brightness:, ground:, metal:, lacquer:, text:, display:)`
   builds a theme from a brand's colours (see Colour) and its typefaces.

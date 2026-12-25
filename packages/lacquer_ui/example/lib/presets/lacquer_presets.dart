@@ -1,5 +1,5 @@
 // Six ways to make Lacquer an app's own, written with the look's public API
-// only (README "Make it yours"). Each preset is a theme by day and by night:
+// only (README "Make it yours"). Each preset is a theme in light and dark mode:
 // a lacquer of its own (`LacquerThemeData.from`: the page's ground, the inlaid
 // metal and the main action's lacquer), an ornament, and sizes and shapes of
 // its own (the control height, the choices and the switch, through the
@@ -13,7 +13,7 @@
 import 'package:ui_core/ui_core.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
 
-/// A preset: its [theme] by day or by night.
+/// A preset: its [theme] in light or dark mode.
 class LacquerPreset {
   /// A preset called [name].
   const LacquerPreset({
@@ -32,7 +32,7 @@ class LacquerPreset {
   /// What it is, in a line.
   final String description;
 
-  /// The preset whole, by day or by night.
+  /// The preset whole, in light or dark mode.
   final LacquerThemeData Function(Brightness brightness) theme;
 }
 
@@ -96,8 +96,8 @@ const lacquerPresets = <LacquerPreset>[
   ),
 ];
 
-/// Salon: a grand room. Oxblood lacquer and gold on warm ebony by night,
-/// on parchment by day; a Greek key round every panel and the rich trim;
+/// Salon: a grand room. Oxblood lacquer and gold on warm ebony in dark mode,
+/// on parchment in light mode; a Greek key round every panel and the rich trim;
 /// titles in Playfair Display; everything a size up (52 controls, 26
 /// choices, a 58 by 32 switch), a gold rim of 2 round each choice and the
 /// deepest setback the look allows.
@@ -222,10 +222,10 @@ LacquerThemeData brandHouse(Brightness brightness) {
   );
 }
 
-/// Cinnabar nacre: cinnabar lacquer on ebony by night, on eggshell by day,
-/// inlaid with mother-of-pearl; the switch in crushed eggshell (coquille
-/// d'oeuf) and beading round the panels; choices of 24, each radio's stone
-/// set in an octagon.
+/// Cinnabar nacre: cinnabar lacquer on ebony in dark mode, on eggshell in light
+/// mode, inlaid with mother-of-pearl; the switch in crushed eggshell (coquille
+/// d'oeuf) and beading round the panels; choices of 24, each radio's stone set
+/// in an octagon.
 LacquerThemeData cinnabarNacre(Brightness brightness) {
   final night = brightness == Brightness.dark;
   return LacquerThemeData.from(

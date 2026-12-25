@@ -458,7 +458,7 @@ class _BarPainter extends _AxesPainter {
         );
       }
       // Gilt where it shows on the tone; on a tone as light as the gilt
-      // (brass at night), a channel of the ground instead.
+      // (brass in dark mode), a channel of the ground instead.
       final lum = color.computeLuminance();
       final gold = colors.metal.computeLuminance();
       final shows =

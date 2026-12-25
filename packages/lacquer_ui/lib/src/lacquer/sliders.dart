@@ -308,7 +308,7 @@ class _BandPainter extends CustomPainter {
     final cy = size.height / 2;
     final left = inset, right = size.width - inset;
     final brass = enabled ? line : c.textDisabled;
-    // The way still to go: one brass line, by day as by night.
+    // The way still to go: one brass line, in light mode as in dark mode.
     canvas.drawRect(
       Rect.fromLTRB(left, cy - 0.5, right, cy + 0.5),
       Paint()..color = brass,

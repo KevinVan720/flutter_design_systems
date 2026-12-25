@@ -1,5 +1,5 @@
 /// Folio's Settings: the effects (LacquerOrnament's presets and layers,
-/// live), the appearance (day, night or the system's, the lacquer, the
+/// live), the appearance (light, dark or the system's, the lacquer, the
 /// words' size), reading, and the library itself.
 library;
 

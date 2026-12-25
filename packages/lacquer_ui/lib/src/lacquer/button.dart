@@ -171,7 +171,7 @@ class LacquerButton extends StatelessWidget {
                     brass: look.brass ? 1 : 0,
                     sheen: theme.ornament.polish,
                     fill: look.fill,
-                    // By day a press polishes the main action's lacquer
+                    // In light mode a press polishes the main action's lacquer
                     // well toward brass, as far as the theme's polish goes.
                     polish:
                         _kind == LacquerButtonKind.primary &&
