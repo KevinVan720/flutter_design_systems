@@ -1,3 +1,17 @@
+## 5.3.0
+
+### Added
+
+- `ExpressiveThemeData.radioRowTheme`: the radio inside an `ExpressiveRadioRow`, over `radioTheme`, for a chosen row an
+  app fills in the radio's own colour. Without it the radio in a row looks as it does alone.
+
+### Fixed
+
+- A destination's `iconColor` (`navigationItemTheme`, `ExpressiveNavItem.style`) colours its icon. It was named among the
+  settings a destination reads and did nothing.
+- In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale
+  grey on grey in dark mode, and the radio of a chosen row was the row's own colour.
+
 ## 5.2.5
 
 - `ExpressiveScaffold` keeps its body as its `footer`, `bottomNav` or `floating` button comes or goes. The page was
