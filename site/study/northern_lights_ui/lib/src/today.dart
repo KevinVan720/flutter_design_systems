@@ -5,6 +5,7 @@ extension _Today on _WorkspaceState {
     w.greeting,
     over: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
+      KeyedSubtree(key: commandSpot, child: command),
       if (phone)
         AuroraIconButton(
           icon: const AuroraIcon(AuroraIcons.add),
@@ -22,10 +23,14 @@ extension _Today on _WorkspaceState {
   );
 
   Widget _todayBody(double width) {
-    final timer = _timerCard(width);
+    final timer = KeyedSubtree(key: timerSpot, child: _timerCard(width));
     // Beside the plan the bars are as tall as its rows.
-    final plan = _plan(), people = _people();
-    final week = _week(height: width >= 620 * em ? 248 : 196);
+    final plan = KeyedSubtree(key: planSpot, child: _plan());
+    final people = _people();
+    final week = KeyedSubtree(
+      key: weekSpot,
+      child: _week(height: width >= 620 * em ? 248 : 196),
+    );
     final blocks = _blocks(), later = _later(), feed = _feed();
     Widget stack(List<Widget> sections) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -316,6 +321,7 @@ extension _Today on _WorkspaceState {
       child: _WeekChart(
         words: w,
         daily: c.dailyMinutes(monday),
+        week: monday,
         height: height,
       ),
     );
@@ -452,22 +458,27 @@ class _Shown extends StatelessWidget {
   );
 }
 
-// The week in seven bars, today's lit from its top.
+// A week in seven bars; where it is [lit], today's from its top.
 class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.words,
     required this.daily,
+    required this.week,
     required this.height,
+    this.lit = true,
   });
   final StintWords words;
   final double height;
+
+  /// Its Monday.
+  final DateTime week;
+  final bool lit;
   final List<int> daily;
 
   @override
   Widget build(BuildContext context) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final week = mondayOf(studyToday);
     final most = daily.fold(1, math.max);
     return SizedBox(
       height: height,
@@ -521,7 +532,7 @@ class _WeekChart extends StatelessWidget {
   }) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final plain = theme.effects.light == 0;
+    final plain = !lit || theme.effects.light == 0;
     return AuroraSurface(
       face: AuroraFace(
         fill: today && plain ? c.ink : c.bar,

@@ -1,0 +1,191 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:stint_northern_lights/stint_northern_lights.dart';
+
+void main() {
+  const w = StintWords();
+
+  // A running panel's light never settles.
+  Future<void> rest(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 350));
+    await tester.pump(const Duration(milliseconds: 350));
+  }
+
+  Future<StintRepository> launch(
+    WidgetTester tester,
+    double width,
+    String address, {
+    StintRepository? repo,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, 900);
+    addTearDown(tester.view.reset);
+    final used = repo ?? StintRepository(clock: () => studyMorning);
+    await tester.pumpWidget(
+      StintNorthernLights(
+        key: UniqueKey(),
+        launch: StintLaunch.fromUri(Uri.parse('/?$address')),
+        repository: used,
+      ),
+    );
+    await rest(tester);
+    return used;
+  }
+
+  Future<void> press(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pump();
+    await tester.tap(finder);
+    await rest(tester);
+  }
+
+  Finder button(String words) => find.widgetWithText(AuroraButton, words);
+
+  Finder field(String label) => find.descendant(
+    of: find.byWidgetPredicate(
+      (v) =>
+          v is AuroraTextField && (v.labelText == label || v.hintText == label),
+    ),
+    matching: find.byType(EditableText),
+  );
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('a project moves on and takes a new budget at $width', (
+      tester,
+    ) async {
+      final repo = await launch(tester, width, 'page=project');
+      await press(tester, button(w.moveTo(ProjectStage.review)));
+      expect(repo.snapshot.plans['guide']!.stage, ProjectStage.review);
+      expect(button(w.moveTo(ProjectStage.delivered)), findsOneWidget);
+      await tester.enterText(field(w.budgetInHours), '200');
+      await rest(tester);
+      final plan = repo.snapshot.plans['guide']!;
+      expect(plan.budget, 200 * 60);
+      expect(find.textContaining('200h'), findsWidgets);
+      await tester.enterText(field(w.budgetInHours), 'many');
+      await rest(tester);
+      expect(find.text(w.budgetError), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a comment is written at $width', (tester) async {
+      await launch(tester, width, 'page=comments');
+      await tester.enterText(field(w.writeComment), 'The proof is on its way.');
+      await rest(tester);
+      await press(tester, button(w.send));
+      expect(find.text('The proof is on its way.'), findsOneWidget);
+      expect(
+        tester.widget<EditableText>(field(w.writeComment)).controller.text,
+        isEmpty,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('the command list opens Time, and an entry is checked, saved and '
+      'shown under its day', (tester) async {
+    final repo = await launch(tester, 390, 'page=today');
+    final before = repo.snapshot.entries.length;
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    await rest(tester);
+    await tester.enterText(find.byType(EditableText).last, w.time);
+    await rest(tester);
+    await press(tester, find.text(w.time).hitTestable().last);
+    await press(tester, find.bySemanticsLabel(w.addEntry).last);
+    await press(tester, button(w.addEntry).last);
+    expect(find.text(w.noteError), findsWidgets);
+    await press(tester, find.byType(AuroraDateTimePicker));
+    await press(tester, find.text('17').hitTestable().last);
+    await press(tester, button('OK'));
+    await tester.enterText(field(w.note), 'Sort the plates');
+    await rest(tester);
+    await press(tester, button(w.addEntry).last);
+    expect(repo.snapshot.entries.length, before + 1);
+    expect(repo.snapshot.entries.last.date, DateTime(2026, 11, 17));
+    expect(find.text('Sort the plates'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('tasks are chosen together, deleted and brought back', (
+    tester,
+  ) async {
+    final repo = await launch(tester, 1440, 'page=tasks');
+    final before = repo.snapshot.tasks.length;
+    await press(tester, find.bySemanticsLabel(w.select).last);
+    for (final title in ['Proof the studio map', 'Edit the walking route']) {
+      await press(tester, find.text(title).first);
+    }
+    await press(tester, find.bySemanticsLabel(w.delete).last);
+    expect(repo.snapshot.tasks.length, before - 2);
+    await press(tester, find.text(w.undo).hitTestable().last);
+    expect(repo.snapshot.tasks.length, before);
+    await tester.pump(const Duration(seconds: 10));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Tasks builds the rows in view and the rest as they scroll in', (
+    tester,
+  ) async {
+    final repo = await launch(tester, 1440, 'page=tasks');
+    final rows = (StintController(repo)..data = repo.snapshot).visible;
+    Finder row(Task t) => find.text(w.text(t.title));
+    final built = rows.where((t) => row(t).evaluate().isNotEmpty).length;
+    expect(rows.length, 30);
+    expect(built, inInclusiveRange(10, 24), reason: '$built rows built');
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a failed read is tried again, a slow one waits, and an empty '
+      'Today says so', (tester) async {
+    await launch(
+      tester,
+      800,
+      'page=tasks',
+      repo: StintRepository(failNext: true),
+    );
+    expect(find.text(w.loadError), findsOneWidget);
+    await press(tester, find.text(w.retry));
+    expect(find.text('Proof the studio map'), findsOneWidget);
+    await launch(tester, 800, 'page=tasks&state=loading');
+    expect(find.byType(AuroraSpinner), findsWidgets);
+    await tester.pump(const Duration(seconds: 3));
+    await rest(tester);
+    expect(find.text('Proof the studio map'), findsOneWidget);
+    await launch(tester, 800, 'page=today', repo: StintRepository(empty: true));
+    expect(find.text(w.allClear), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final width in [390.0, 1440.0]) {
+    testWidgets('the tour walks its four stops at $width', (tester) async {
+      await launch(tester, width, 'page=settings');
+      await press(tester, button(w.takeTour));
+      for (final (i, (title, _)) in w.tour.indexed) {
+        expect(find.text(title), findsOneWidget, reason: '$i');
+        await press(
+          tester,
+          find
+              .descendant(
+                of: find.ancestor(
+                  of: find.text(title),
+                  matching: find.byType(FocusScope),
+                ),
+                matching: find.byType(AuroraButton),
+              )
+              .hitTestable()
+              .last,
+        );
+      }
+      expect(find.text(w.tour.last.$1), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+}

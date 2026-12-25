@@ -124,24 +124,53 @@ extension _Settings on _WorkspaceState {
     );
     final about = _Section(
       title: w.about,
-      child: Text(
-        w.aboutDetail,
-        style: type.body.copyWith(color: theme.colors.inkMuted),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 14,
+        children: [
+          Text(
+            w.aboutDetail,
+            style: type.body.copyWith(color: theme.colors.inkMuted),
+          ),
+          AuroraButton(onPressed: takeTour, child: Text(w.takeTour)),
+        ],
       ),
     );
-    return screen(w.settings, (width) {
+    final shortcuts = _Section(
+      title: w.commands,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          for (final (label, key) in [
+            (w.findCommand, LogicalKeyboardKey.keyK),
+            (w.save, LogicalKeyboardKey.keyS),
+          ])
+            RawBesideOrUnder(
+              spacing: 12,
+              underSpacing: 6,
+              end: AuroraKbd(stintShortcut(context, key)),
+              child: Text(label, style: type.body),
+            ),
+        ],
+      ),
+    );
+    return screen(w.settings, actions: [command], (width) {
       Widget column(List<Widget> sections) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _gap,
         children: sections,
       );
-      if (width < 760 * em) return column([prefs, target, account, about]);
+      // A phone has no keyboard to press the shortcuts on.
+      if (width < 760 * em) {
+        return column([prefs, target, account, if (!phone) shortcuts, about]);
+      }
       return Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: _gap,
         children: [
           Expanded(child: column([prefs, target])),
-          Expanded(child: column([account, about])),
+          Expanded(child: column([account, shortcuts, about])),
         ],
       );
     });

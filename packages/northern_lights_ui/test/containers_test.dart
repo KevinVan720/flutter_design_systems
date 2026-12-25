@@ -3,18 +3,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:northern_lights_ui/northern_lights_ui.dart';
-import 'package:northern_lights_ui/src/parts/accordion.dart';
-import 'package:northern_lights_ui/src/parts/avatar_group.dart';
-import 'package:northern_lights_ui/src/parts/badge.dart';
-import 'package:northern_lights_ui/src/parts/description_list.dart';
-import 'package:northern_lights_ui/src/parts/disclosure.dart';
-import 'package:northern_lights_ui/src/parts/list_group.dart';
-import 'package:northern_lights_ui/src/parts/media.dart';
-import 'package:northern_lights_ui/src/parts/section_header.dart';
-import 'package:northern_lights_ui/src/parts/status_view.dart';
-import 'package:northern_lights_ui/src/parts/table.dart';
-import 'package:northern_lights_ui/src/parts/tag.dart';
-import 'package:northern_lights_ui/src/parts/timeline.dart';
 
 import 'support.dart';
 

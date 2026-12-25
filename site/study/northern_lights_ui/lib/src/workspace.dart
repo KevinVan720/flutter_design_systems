@@ -15,6 +15,14 @@ const double _reading = 640;
 // The room between two panels.
 const double _gap = 12;
 
+// The list beside its detail.
+const double _listWidth = 424;
+
+// A panel of rows: their words stand 20 in, as a section's title does.
+const _rowsRoom = AuroraStyle(
+  padding: WidgetStatePropertyAll(EdgeInsets.all(10)),
+);
+
 class _WorkspaceState extends State<_Workspace> {
   // The list's and the open task's notices, each in its pane side by side.
   late final notices = PaneNotices((pane) => AuroraToaster(child: pane));
@@ -24,7 +32,20 @@ class _WorkspaceState extends State<_Workspace> {
   AuroraThemeData get theme => AuroraTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+
+  // Projects and Team are two pages with one control over them: under this key
+  // it goes from one to the other, so that its light moves with it.
+  final projectTabs = GlobalKey();
+  late final projectTree = ProjectTree(c, AuroraTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
 
   double get em => MediaQuery.textScalerOf(context).scale(14) / 14;
   bool get large => em >= 1.2;
@@ -33,6 +54,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -101,6 +124,100 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
+  void palette() {
+    if (!c.signedIn || deciding) return;
+    showAuroraCommandPalette(
+      context,
+      hintText: w.findCommand,
+      commands: [
+        for (final p in Place.values)
+          AuroraCommand(
+            label: w.place(p),
+            icon: AuroraIcon(_places[p.index]),
+            onPressed: () => go(p),
+          ),
+        AuroraCommand(
+          label: w.newTask,
+          icon: const AuroraIcon(AuroraIcons.add),
+          onPressed: create,
+        ),
+        AuroraCommand(
+          label: w.addEntry,
+          icon: const AuroraIcon(AuroraIcons.timer),
+          onPressed: addTime,
+        ),
+        AuroraCommand(
+          label: w.takeTour,
+          icon: const AuroraIcon(AuroraIcons.info),
+          onPressed: takeTour,
+        ),
+        if (c.draft != null)
+          AuroraCommand(
+            label: w.save,
+            icon: const AuroraIcon(AuroraIcons.check),
+            shortcut: stintShortcut(context, LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
+      ],
+    );
+  }
+
+  /// Opens the command list. A phone has no keyboard to press K on, so its
+  /// name there is without the keys.
+  Widget get command => AuroraTooltip(
+    message: phone
+        ? w.commands
+        : '${w.commands}  ${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+    child: AuroraIconButton.plain(
+      icon: const AuroraIcon(AuroraIcons.search),
+      semanticLabel: w.commands,
+      onPressed: palette,
+    ),
+  );
+
+  /// A short form of its own: a sheet from below on a phone, a dialog on a
+  /// wider window. [actions] stand at its end, the main one last.
+  Future<T?> raise<T>({
+    required String title,
+    required WidgetBuilder builder,
+    List<Widget> Function(void Function([T? result]) close)? actions,
+  }) {
+    if (phone) {
+      final root = Navigator.of(context, rootNavigator: true);
+      return showAuroraBottomSheet<T>(
+        context: context,
+        title: Text(title),
+        builder: builder,
+        actions: actions?.call(([result]) => root.pop(result)) ?? const [],
+      );
+    }
+    return showAuroraDialog<T>(
+      context: context,
+      builder: (ctx) {
+        final own =
+            actions?.call(([result]) => Navigator.pop(ctx, result)) ??
+            const <Widget>[];
+        return AuroraDialog(
+          title: Text(title),
+          content: builder(ctx),
+          actions: [
+            if (own.length > 1) ...own.take(own.length - 1),
+            AuroraButton.text(
+              onPressed: () => Navigator.pop(ctx),
+              child: Text(w.cancel),
+            ),
+            if (own.isNotEmpty) own.last,
+          ],
+        );
+      },
+    );
+  }
+
   double get margin => phone ? 14 : 24;
 
   /// A page: its title and what is done on it, over [body].
@@ -143,14 +260,16 @@ class _WorkspaceState extends State<_Workspace> {
         child: Center(child: AuroraSpinner(size: 28)),
       ),
     ),
-    DataState.error => _Empty(
+    DataState.error => AuroraStatusView(
       icon: AuroraIcons.warning,
-      title: w.loadError,
-      message: w.retryHelp,
-      action: AuroraButton(
-        onPressed: c.refresh,
-        child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-      ),
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
+      actions: [
+        AuroraButton(
+          onPressed: c.refresh,
+          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+        ),
+      ],
     ),
   };
 
@@ -161,13 +280,15 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return SafeArea(
           child: Center(
-            child: _Empty(
+            child: AuroraStatusView(
               icon: AuroraIcons.user,
-              title: w.signedOut,
-              action: AuroraButton.primary(
-                onPressed: () => c.signIn(true),
-                child: Text(w.returnToStudio),
-              ),
+              title: Text(w.signedOut),
+              actions: [
+                AuroraButton.primary(
+                  onPressed: () => c.signIn(true),
+                  child: Text(w.returnToStudio),
+                ),
+              ],
             ),
           ),
         );
@@ -176,45 +297,53 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           AuroraScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
-      return AuroraScaffold(
-        destinations: [
-          for (final p in Place.values)
-            AuroraDestination(
-              icon: AuroraIcon(_places[p.index]),
-              label: switch (p) {
-                Place.time when bar => w.timeShort,
-                Place.settings when bar => w.settingsShort,
-                _ => w.place(p),
-              },
+      return AuroraTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            AuroraTourStep(
+              target: spot,
+              side: side,
+              title: Text(w.tour[i].$1),
+              body: Text(w.tour[i].$2),
             ),
         ],
-        selectedIndex: c.place.index,
-        onDestinationSelected: (i) => go(Place.values[i]),
-        showNavigation: c.draft == null && c.openedProject == null,
-        header: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 11),
-          child: Text('Stint', style: theme.textTheme.title),
-        ),
-        footer: AuroraListTile(
-          leading: AuroraAvatar(initials: _initials(me), size: 30),
-          title: Text(me),
-          subtitle: Text(w.teamName),
-          onTap: () => go(Place.settings),
-        ),
-        body: StintPane.body(
-          child: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.settings => settings(),
-            Place.projects || Place.time => screen(
-              w.place(c.place),
-              (_) => _Empty(
-                icon: _places[c.place.index],
-                title: w.place(c.place),
-                message: 'This page is not built yet.',
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: AuroraScaffold(
+          destinations: [
+            for (final p in Place.values)
+              AuroraDestination(
+                icon: AuroraIcon(_places[p.index]),
+                label: bar ? w.placeShort(p) : w.place(p),
               ),
-            ),
-          },
+          ],
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
+          showNavigation: c.draft == null && c.openedProject == null,
+          header: Padding(
+            padding: const EdgeInsetsDirectional.only(start: 11),
+            child: Text('Stint', style: theme.textTheme.title),
+          ),
+          footer: AuroraListTile(
+            leading: AuroraAvatar(initials: _initials(me), size: 30),
+            title: Text(me),
+            subtitle: Text(w.teamName),
+            onTap: () => go(Place.settings),
+          ),
+          body: StintPane.body(
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => tasks(),
+              Place.settings => settings(),
+              Place.projects => projectsPlace(),
+              Place.time => time(),
+            },
+          ),
         ),
       );
     },
@@ -349,50 +478,54 @@ class _Section extends StatelessWidget {
   }
 }
 
-// What a page says when it has nothing to show.
-class _Empty extends StatelessWidget {
-  const _Empty({
-    required this.icon,
+// What stands in an empty pane: in its middle, and scrolling where the pane is
+// shorter than it.
+Widget _centred(Widget child) => LayoutBuilder(
+  builder: (_, box) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(minHeight: box.maxHeight),
+      child: Center(child: child),
+    ),
+  ),
+);
+
+// The head of a page opened from a list: the way back, its name and what
+// stands at its end.
+class _PageHead extends StatelessWidget {
+  const _PageHead({
     required this.title,
-    this.message,
-    this.action,
+    required this.pushed,
+    required this.onClose,
+    this.end,
   });
-  final AuroraIconData icon;
   final String title;
-  final String? message;
-  final Widget? action;
+
+  /// Whether it covers its list, with an arrow back, rather than stand beside
+  /// it, with a cross.
+  final bool pushed;
+  final VoidCallback onClose;
+  final Widget? end;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = AuroraTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AuroraIcon(icon, size: 26, color: theme.colors.inkMuted),
-          const SizedBox(height: 14),
-          Text(
-            title,
-            style: theme.textTheme.heading,
-            textAlign: TextAlign.center,
+  Widget build(BuildContext context) => _Outset(
+    // The arrow stands on the page's edge, its round face past it.
+    start: pushed ? 12 : 10,
+    child: Row(
+      children: [
+        AuroraIconButton.plain(
+          icon: AuroraIcon(pushed ? AuroraIcons.back : AuroraIcons.close),
+          semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
+          onPressed: onClose,
+        ),
+        const SizedBox(width: 6),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text(title, style: AuroraTheme.of(context).textTheme.title),
           ),
-          if (message case final words?) ...[
-            const SizedBox(height: 4),
-            Text(
-              words,
-              style: theme.textTheme.body.copyWith(
-                color: theme.colors.inkMuted,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-          if (action case final button?) ...[
-            const SizedBox(height: 18),
-            button,
-          ],
-        ],
-      ),
-    );
-  }
+        ),
+        ?end,
+      ],
+    ),
+  );
 }

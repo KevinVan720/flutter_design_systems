@@ -25,6 +25,12 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task: to the projects, or to [project]'s page.
+  Future<void> up([String? project]) async {
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -64,33 +70,28 @@ class _EditorState extends State<_Editor> {
               24,
             ),
             children: [
-              // The arrow stands on the page's edge, its round face past it.
-              _Outset(
-                start: phone ? 12 : 10,
-                child: Row(
-                  children: [
-                    AuroraIconButton.plain(
-                      icon: AuroraIcon(
-                        phone ? AuroraIcons.back : AuroraIcons.close,
-                      ),
-                      semanticLabel: RawWidgetsLocalizations.of(context)
-                          .backButtonTooltip,
-                      onPressed: close,
+              _PageHead(
+                title: d.isNew ? w.newTask : w.taskDetail,
+                pushed: phone,
+                onClose: close,
+                end: d.isNew
+                    ? null
+                    : Text(t.id, style: theme.textTheme.secondary),
+              ),
+              if (!d.isNew && !phone) ...[
+                const SizedBox(height: 6),
+                AuroraBreadcrumb(
+                  semanticLabel: w.breadcrumb,
+                  crumbs: [
+                    AuroraCrumb(label: w.projects, onPressed: up),
+                    AuroraCrumb(
+                      label: c.projectName(d.original.project),
+                      onPressed: () => up(d.original.project),
                     ),
-                    const SizedBox(width: 6),
-                    Expanded(
-                      child: Semantics(
-                        header: true,
-                        child: Text(
-                          d.isNew ? w.newTask : w.taskDetail,
-                          style: theme.textTheme.title,
-                        ),
-                      ),
-                    ),
-                    if (!d.isNew) Text(t.id, style: theme.textTheme.secondary),
+                    AuroraCrumb(label: w.text(d.original.title)),
                   ],
                 ),
-              ),
+              ],
               const SizedBox(height: 12),
               if (!d.isNew) ...[
                 AuroraTabBar(
@@ -116,99 +117,136 @@ class _EditorState extends State<_Editor> {
             ],
           ),
         ),
-        if (d.isNew || c.taskView == TaskView.details) ...[
-          // A toast stands above the foot, not on its buttons.
-          RawToasterKeepClear(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const AuroraDivider(),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      AuroraButton.text(
-                        onPressed: close,
-                        child: Text(w.cancel),
-                      ),
-                      AuroraButton.primary(
-                        onPressed: d.dirty ? widget.studio.save : null,
-                        child: Text(w.save),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+        // A toast stands above the foot, not on its buttons.
+        RawToasterKeepClear(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AuroraDivider(),
+              Padding(
+                padding: EdgeInsets.fromLTRB(side, 10, side, pad.bottom + 16),
+                child: d.isNew || c.taskView == TaskView.details
+                    ? Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          AuroraButton.text(
+                            onPressed: close,
+                            child: Text(w.cancel),
+                          ),
+                          AuroraTooltip(
+                            message: stintShortcut(
+                              context,
+                              LogicalKeyboardKey.keyS,
+                            ),
+                            child: AuroraButton.primary(
+                              onPressed: d.dirty ? widget.studio.save : null,
+                              child: Text(w.save),
+                            ),
+                          ),
+                        ],
+                      )
+                    : _writeComment(),
+              ),
+            ],
           ),
-        ],
+        ),
       ],
     );
   }
 
-  Widget _comments(AuroraThemeData theme) {
-    final thread = c.thread(widget.id);
-    if (thread.isEmpty) {
-      return _Empty(icon: AuroraIcons.chat, title: w.noComments);
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 18,
+  Widget _writeComment() => CommentField(
+    onSend: (text) => c.comment(widget.id, text),
+    builder: (_, text, send) => Row(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      spacing: 8,
       children: [
-        for (final item in thread)
-          Row(
+        Expanded(
+          child: AuroraTextField(
+            controller: text,
+            hintText: w.writeComment,
+            semanticLabel: w.writeComment,
+            minLines: 1,
+            maxLines: 4,
+          ),
+        ),
+        AuroraButton.primary(
+          style: _besideField(context),
+          onPressed: send,
+          child: Text(w.send),
+        ),
+      ],
+    ),
+  );
+
+  Widget _comments(AuroraThemeData theme) {
+    if (c.thread(widget.id).isEmpty) {
+      return AuroraStatusView(
+        icon: AuroraIcons.chat,
+        title: Text(w.noComments),
+      );
+    }
+    final type = theme.textTheme;
+    return TaskThread(
+      model: c,
+      task: widget.id,
+      gaps: (run: 6, turn: 18, day: 28),
+      day: (_, name) => Text(name, style: type.secondary),
+      bubble: (_, item) {
+        final person = c.personName(item.comment.person);
+        // Comments one after another by one person stand under one name.
+        final opens = switch (item.position) {
+          RawChatRunPosition.first || RawChatRunPosition.single => true,
+          _ => false,
+        };
+        return MergeSemantics(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 12,
             children: [
-              AuroraAvatar(
-                initials: _initials(c.personName(item.comment.person)),
-                size: 30,
+              SizedBox(
+                width: 30,
+                child: opens
+                    ? AuroraAvatar(initials: _initials(person), size: 30)
+                    : null,
               ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text.rich(
-                      TextSpan(
-                        text: c.personName(item.comment.person),
-                        style: theme.textTheme.bodyStrong,
-                        children: [
-                          TextSpan(
-                            text:
-                                '  ${w.stamp(item.comment.at, c.repository.now())}',
-                            style: theme.textTheme.secondary,
-                          ),
-                        ],
+                    if (opens) ...[
+                      Text.rich(
+                        TextSpan(
+                          text: person,
+                          style: type.bodyStrong,
+                          children: [
+                            TextSpan(
+                              text: '  ${_clock(item.comment.at)}',
+                              style: type.secondary,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      w.text(item.comment.text),
-                      style: theme.textTheme.reading,
-                    ),
+                      const SizedBox(height: 2),
+                    ],
+                    Text(w.text(item.comment.text), style: type.reading),
                   ],
                 ),
               ),
             ],
           ),
-      ],
+        );
+      },
     );
   }
+
+  String _clock(DateTime at) => w.clock(at.hour * 60 + at.minute);
 
   Widget _form(AuroraThemeData theme, TaskDraft d, double width) {
     final t = d.task;
     final errors = d.submitted ? d.errors(w) : const <String, String>{};
     final half = width >= 480 * widget.studio.em ? (width - 12) / 2 : width;
-    final days = [
-      for (var i = -7; i <= 28; i++) addDays(studyToday, i),
-      if (t.due case final due
-          when due.isBefore(addDays(studyToday, -7)) ||
-              due.isAfter(addDays(studyToday, 28)))
-        due,
-    ];
     final fields = <Widget>[
       AuroraTextField(
         labelText: w.title,
@@ -256,16 +294,12 @@ class _EditorState extends State<_Editor> {
           ),
           SizedBox(
             width: half,
-            child: AuroraSelect<DateTime>(
+            child: AuroraDatePicker(
               labelText: w.due,
               value: t.due,
-              items: [
-                for (final day in days)
-                  AuroraSelectItem(
-                    value: day,
-                    label: '${w.weekdayShort(day)}${w.dot}${w.shortDate(day)}',
-                  ),
-              ],
+              firstDate: DateTime(2020),
+              lastDate: DateTime(2040, 12, 31),
+              currentDate: studyToday,
               errorText: errors['due'],
               onChanged: d.setDue,
             ),
@@ -342,10 +376,38 @@ class _EditorState extends State<_Editor> {
               toggled: t.reminder,
               end: AuroraSwitch(value: t.reminder, onChanged: (_) {}),
             ),
+            if (t.reminder)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                child: RawBesideOrUnder(
+                  spacing: 12,
+                  underSpacing: 6,
+                  end: SizedBox(
+                    width:
+                        (_touch(context) ? 164 : 134) + 16 * widget.studio.em,
+                    child: AuroraTimeField(
+                      semanticLabel: w.reminderTime,
+                      value: AuroraTimeOfDay(
+                        hour: t.reminderMinute ~/ 60,
+                        minute: t.reminderMinute % 60,
+                      ),
+                      onChanged: (v) {
+                        if (v == null) return;
+                        d.edit(
+                          d.task.copyWith(
+                            reminderMinute: v.hour * 60 + v.minute,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  child: Text(w.reminderTime, style: theme.textTheme.body),
+                ),
+              ),
           ],
         ),
       ),
-      if (!d.isNew) ...[const AuroraDivider(), _facts(theme, d.original)],
+      if (!d.isNew) ...[_attachments(d.original), _facts(d.original)],
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -358,33 +420,111 @@ class _EditorState extends State<_Editor> {
     );
   }
 
-  Widget _facts(AuroraThemeData theme, Task t) {
+  /// The task's facts, to look up rather than edit.
+  Widget _facts(Task t) {
     final now = c.repository.now();
     final tracked = c.trackedOn(t.id, now);
-    final type = theme.textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
-      children: [
+    return AuroraDescriptionList(
+      items: [
         for (final (name, value) in [
           (w.createdBy, c.personName(t.createdBy)),
           (w.created, w.stamp(t.created, now)),
           (w.lastEdited, w.stamp(t.edited, now)),
           (w.timeTracked, tracked == 0 ? w.noTimeYet : w.duration(tracked)),
         ])
-          MergeSemantics(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              // In line with the form's two columns.
-              spacing: 12,
-              children: [
-                Expanded(child: Text(name, style: type.secondary)),
-                Expanded(child: Text(value, style: type.body)),
-              ],
+          AuroraDescription(term: Text(name), details: Text(value)),
+      ],
+    );
+  }
+
+  /// The task's files and the place to add more: the button opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(t.id, dropped),
+          builder: (_, over) => AuroraFileUpload(
+            labelText: w.attachments,
+            buttonLabel: w.addFiles,
+            helperText: takesDroppedFiles && !widget.studio.phone
+                ? w.dropFiles
+                : w.attachHelp,
+            onPressed: () => c.addFiles(t.id),
+            dragging: over,
+          ),
+        ),
+        if (files.isNotEmpty)
+          AuroraListGroup(children: [for (final a in files) _file(a, shown)]),
+      ],
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a button to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) => AuroraListTile(
+    leading: ExcludeSemantics(
+      child: SizedBox(
+        width: 48,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            AuroraMedia(
+              aspectRatio: 4 / 3,
+              placeholderIcon: a.kind == AttachmentKind.document
+                  ? AuroraIcons.attach
+                  : AuroraIcons.picture,
+              child: a.picture == null
+                  ? null
+                  : Image(image: a.picture!, fit: BoxFit.cover),
+            ),
+            if (a.uploading) const AuroraSpinner(),
+          ],
+        ),
+      ),
+    ),
+    title: Text(w.text(a.name)),
+    subtitle: Text(
+      a.uploading
+          ? w.uploading(a.sent)
+          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    ),
+    trailing: a.uploading
+        ? AuroraIconButton.plain(
+            icon: const AuroraIcon(AuroraIcons.close),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    onTap: a.uploading
+        ? null
+        : () => showAuroraDialog<void>(
+            context: context,
+            builder: (_) => _Viewer(
+              c: c,
+              files: shown,
+              start: shown.indexOf(a),
+              onRemove: _remove,
             ),
           ),
-      ],
+  );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showAuroraToast(
+      widget.studio.notices.forDetail(context),
+      Text(w.fileRemoved(w.text(a.name))),
+      actionLabel: Text(w.undo),
+      onAction: () => c.restoreAttachment(removed),
     );
   }
 }
