@@ -114,7 +114,9 @@ extension _Today on _WorkspaceState {
                         TextSpan(
                           text: digits,
                           style: i < 2
-                              ? const TextStyle(fontFeatures: [])
+                              ? const TextStyle(
+                                  fontFeatures: [FontFeature('tnum', 0)],
+                                )
                               : null,
                         ),
                       ],
