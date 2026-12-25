@@ -29,7 +29,7 @@ typedef AuroraLineChange = RawLineChange;
 /// ([AuroraCodeBlock.lines]). It stands on a sunk piece, its name and a copy
 /// button over a hairline.
 ///
-/// Long lines scroll sideways together, or [wrap]. A line a change adds or
+/// Long lines scroll sideways together, by the arrow keys as well, or [wrap]. A line a change adds or
 /// takes away stands on a faint band behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
@@ -51,6 +51,7 @@ class AuroraCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -65,6 +66,7 @@ class AuroraCodeBlock extends StatelessWidget {
     this.label,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.copyable = true,
     this.onCopy,
     this.copyLabel,
@@ -83,6 +85,10 @@ class AuroraCodeBlock extends StatelessWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it offers a copy.
   final bool copyable;
@@ -121,6 +127,7 @@ class AuroraCodeBlock extends StatelessWidget {
       lines: lines,
       lineNumbers: lineNumbers,
       wrap: wrap,
+      textDirection: textDirection,
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: part.text(
@@ -138,7 +145,7 @@ class AuroraCodeBlock extends StatelessWidget {
       rowColor: (change) => _toneOf(c, change).withValues(alpha: 0.1),
       signColor: (change) => _toneOf(c, change),
       builder: (context, details, child) => part.surface(
-        face,
+        face.copyWith(line: details.isFocused ? 1 : 0),
         // Inside the hairline, so that a tinted line ends at it.
         child: Padding(
           padding: const EdgeInsets.all(1),
@@ -216,6 +223,13 @@ class AuroraCodeBlock extends StatelessWidget {
       ..add(StringProperty('label', label, defaultValue: null))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(FlagProperty('copyable', value: copyable, ifFalse: 'no copy'))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onCopy', onCopy))
       ..add(StringProperty('copyLabel', copyLabel, defaultValue: null))

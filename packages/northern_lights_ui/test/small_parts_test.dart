@@ -323,6 +323,38 @@ void main() {
     expect(find.bySemanticsLabel('Done'), findsNothing);
   });
 
+  testWidgets('A long line of code is scrolled by the keys', (tester) async {
+    await show(
+      tester,
+      AuroraCodeBlock(
+        'flutter pub add northern_lights_ui && flutter run --release -d all',
+        copyable: false,
+      ),
+      width: 280,
+    );
+    double line() => tester
+        .widget<AuroraSurface>(find.byType(AuroraSurface).first)
+        .face
+        .line;
+    expect(line(), 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(line(), 1);
+    final scroll = tester
+        .state<ScrollableState>(
+          find.descendant(
+            of: find.byType(AuroraCodeBlock),
+            matching: find.byWidgetPredicate(
+              (w) => w is Scrollable && w.axisDirection == AxisDirection.right,
+            ),
+          ),
+        )
+        .position;
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(scroll.pixels, scroll.maxScrollExtent);
+  });
+
   testWidgets('A long line of code fades where it goes on', (tester) async {
     Iterable<ShaderMaskLayer> fades() =>
         tester.layers.whereType<ShaderMaskLayer>();

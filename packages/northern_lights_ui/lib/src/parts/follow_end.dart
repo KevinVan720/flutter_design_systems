@@ -19,6 +19,9 @@ import 'swap.dart';
 /// dragging over the text with a mouse. Under Reduce Motion the list stands at
 /// its new end at once.
 ///
+/// In a chat, [keepInView] lets a long answer be read from its start: the list
+/// stands still once the question is at the top.
+///
 /// ```dart
 /// AuroraFollowEnd(
 ///   controller: scroll,
@@ -34,6 +37,7 @@ class AuroraFollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -46,6 +50,11 @@ class AuroraFollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat; the next question's key follows anew. Null: the list
+  /// always follows its end, as a log or a feed does.
+  final GlobalKey? keepInView;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -75,6 +84,7 @@ class AuroraFollowEnd extends StatelessWidget {
         : null;
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -192,6 +202,13 @@ class AuroraFollowEnd extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(

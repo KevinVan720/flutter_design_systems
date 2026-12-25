@@ -404,6 +404,9 @@ final Map<String, Widget Function()> everyPart = {
     ],
   ),
   'code': () => AuroraCodeBlock('flutter pub get', label: 'Terminal'),
+  'long code': () => AuroraCodeBlock(
+    'flutter pub add northern_lights_ui && flutter run --release -d chrome',
+  ),
   'sound': () => const AuroraSoundBars(
     levels: [0.2, 0.7, 0.4, 0.9, 0.5],
     position: Duration(seconds: 2),
