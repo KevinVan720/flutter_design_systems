@@ -35,6 +35,21 @@ void main() {
         onSeek: onSeek,
       ),
       recording: LedgerSoundBars.recording,
+      timeline: (entries) => LedgerTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            LedgerTimelineEntry(title: title, when: 'Monday', mark: mark),
+        ],
+      ),
+      surfaces: {
+        'sheet card': (child) => LedgerSheetCard(child: child),
+        'section': (child) =>
+            LedgerSection(head: const Text('Names'), child: child),
+        // Its title is measured with no end to its width.
+        'list row': (child) =>
+            LedgerRow(title: SizedBox(width: 200, child: child)),
+      },
+      textField: () => const LedgerTextField(labelText: 'Name'),
     ),
     loadFonts: ledgerLoadFonts,
   );

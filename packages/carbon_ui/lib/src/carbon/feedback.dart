@@ -181,9 +181,9 @@ double _carbonTagHeight(CarbonTagSize size) => switch (size) {
 
 /// Carbon's tag (`Tag`, `DismissibleTag`): words in `label-01` on a
 /// 16-round pill in its [type]'s colours, 8 in from its ends (12 at `lg`),
-/// at most 208 wide, the text cut with an ellipsis. Words that are cut
-/// show whole as Carbon's definition tooltip does: the tag's words become
-/// a tab stop, and keyboard focus or a press shows them under the tag on
+/// at most 208 wide at 100 % text, the text cut with an ellipsis. Words
+/// that are cut show whole as Carbon's definition tooltip does: the tag's
+/// words become a tab stop, and keyboard focus or a press shows them under the tag on
 /// the high-contrast plane until Escape, a press elsewhere or the focus
 /// leaving. An [icon] (16) stands
 /// 4 before the text. With [onClose] it is Carbon's dismissible tag: a
@@ -322,7 +322,7 @@ class CarbonTag extends StatelessWidget {
         layered,
         minHeight: height,
         minWidth: 32,
-        maxWidth: 208,
+        maxWidth: carbonRem(context, 208),
       ),
       child: carbonLayers(
         layered,
@@ -761,7 +761,7 @@ class _DefinitionNote extends StatelessWidget {
       painter: _CaretPainter(color: c.backgroundInverse, up: below),
     );
     final note = ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 176),
+      constraints: BoxConstraints(maxWidth: carbonRem(context, 176)),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: c.backgroundInverse,

@@ -10,6 +10,7 @@ A code block sets lines of code or any other text whose lines matter, with numbe
 - `String? label`: The name of the file.
 - `bool lineNumbers = false`: Shows the numbers.
 - `bool wrap = false`: Whether a long line goes on under itself instead of scrolling.
+- `TextDirection? textDirection`: Which way the lines run; null: from left to right, as code does.
 - `bool copyable = true`: Whether it offers a copy.
 - `VoidCallback? onCopy`: Called after the code was copied.
 - `String? copyLabel`: The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`, in the reader's language.

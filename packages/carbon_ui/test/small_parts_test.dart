@@ -34,6 +34,18 @@ void main() {
         onSeek: onSeek,
       ),
       recording: CarbonSoundBars.recording,
+      timeline: (entries) => CarbonTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            CarbonTimelineEntry(title: title, mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => CarbonCard(child: child),
+        'list group': (child) => CarbonListGroup(children: [child]),
+        'list row': (child) => CarbonListTile(title: child),
+      },
+      textField: () => const CarbonTextField(labelText: 'Name'),
     ),
     loadFonts: carbonLoadFonts,
   );
