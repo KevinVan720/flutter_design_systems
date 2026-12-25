@@ -91,8 +91,9 @@ NeumorphicApp(
 Every part is yours to restyle, the way Material's are: give the theme a style for a kind of part, or give one part
 its own `style:`.
 
-- **Presets.** Five presets show how far the look goes, each its own structure and its own colours in light and dark mode,
-  as code to copy into your app from `example/lib/presets/neumorphic_presets.dart`.
+- **Presets.** Six presets show how far the look goes, each a style of its own that any colours can be worn in, as code
+  to copy into your app from `example/lib/presets/neumorphic_presets.dart`: Pillow, Console, Pebble, Linen, Moonstone and
+  Hairline.
 - **A style for every part, on the theme.** `NeumorphicThemeData` has a style for every kind of part (`buttonStyle`,
   `textFieldStyle`, `checkboxStyle`, `switchStyle`, `chipStyle`, `appBarStyle`, `listTileStyle` and more, 54 in all).
 - **One part's own style.** A widget's `style:` (`NeumorphicStyle`) wins over the theme's, property by property, each

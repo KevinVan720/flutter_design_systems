@@ -3,12 +3,13 @@
 ### Added
 
 - Where `NeumorphicThemeData.relief` is turned below a fifth, a fine outline takes its place on buttons, fields, switches,
-  cards and the rest, and at 0 shows where each one is at 3:1 against the page. They disappeared into it before.
+  cards and the rest, and at 0 still shows where each one is. They disappeared into the page before.
   `NeumorphicReliefDepth.outline` carries it for a part of your own.
 - `NeumorphicColors.accentMark`, set with `copyWith(pigmentMark:)`: the accent where it is a mark of its own on the
   material, with no words on it (a chosen icon, a switch's slot, a slider's fill, a radio's dot, a dial's scale and point,
   a rating, a progress bar, a chart's series). For an accent that sinks into the wall there. Without it they are drawn in
   the accent, as before.
+- The example's Hairline preset: a tenth of the relief, and a fine line round every part in its place.
 
 ### Fixed
 
