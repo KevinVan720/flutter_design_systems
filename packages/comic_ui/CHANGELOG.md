@@ -1,3 +1,12 @@
+## 5.4.2
+
+### Fixed
+
+- A bar chart's hard shadows follow `ComicThemeData.print`: its direction, depth and colour. They fell 3 px whatever it
+  said.
+- A `ComicThought`'s cloud is drawn in `ComicThemeData.pen`, at its weight and in its hand. It was always an even line
+  of 2.5.
+
 ## 5.4.1
 
 ### Fixed
