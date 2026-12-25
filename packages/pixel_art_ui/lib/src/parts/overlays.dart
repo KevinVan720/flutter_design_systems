@@ -1163,31 +1163,42 @@ class PixelSideSheet extends StatelessWidget {
               room.right * u,
               room.bottom * u,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null || onClose != null) ...[
-                  _PanelHeading(title: title, onClose: onClose, look: look),
-                  const PixelGapY(6),
-                ],
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.text),
-                      child: child,
+            child: RawScrollingBody(
+              minChildHeight: pixelFieldRoom(context),
+              expand: true,
+              top: title != null || onClose != null
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PanelHeading(
+                          title: title,
+                          onClose: onClose,
+                          look: look,
+                        ),
+                        const PixelGapY(6),
+                      ],
+                    )
+                  : null,
+              bottom: footer.isEmpty
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const PixelGapY(8),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: grid.art(4),
+                          runSpacing: grid.art(3),
+                          children: footer,
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                if (footer.isNotEmpty) ...[
-                  const PixelGapY(8),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: grid.art(4),
-                    runSpacing: grid.art(3),
-                    children: footer,
-                  ),
-                ],
-              ],
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.copyWith(color: c.text),
+                child: child,
+              ),
             ),
           ),
         ),
