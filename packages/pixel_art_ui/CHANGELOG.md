@@ -1,3 +1,11 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name under `PixelTextTheme.plain(…, package: …)`: a `Text` or a part's `textStyle` that
+  named another family (`fontFamily: 'Inter'`) was looked for in the plain typeface's package, where it isn't, and was
+  drawn in another font. The plain styles now name their registered family and carry no `package`.
+
 ## 5.2.1
 
 - `PixelListTile.trailing` stands under the title, whole, where it leaves the title no room for its longest word: a long
