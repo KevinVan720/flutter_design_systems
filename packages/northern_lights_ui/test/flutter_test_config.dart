@@ -5,7 +5,9 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
+import 'package:northern_lights_ui/northern_lights_ui.dart';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   if (!kIsWeb) {
@@ -15,5 +17,11 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
       createdByTestHelpers: true,
     );
   }
+  // The program's one drawing off screen is over before a test begins: a short
+  // first test would otherwise end while it still reads its picture.
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    await warmUpNorthernLights();
+  });
   await testMain();
 }
