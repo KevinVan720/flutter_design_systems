@@ -1,3 +1,28 @@
+## next
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `StudioSwap` (a word or an icon changes where it stands),
+  `StudioAnimatedRows` (rows come, go and move over), `StudioCounter` (a number moves to its new value digit by
+  digit), `StudioArrivingText` (text that comes in pieces, what is there never moving), `StudioFollowEnd` (a list that
+  stays at its newest row until the reader scrolls away, with a way back), `StudioWorkMark` (waiting, working, needs
+  you, paused, done, failed), `StudioCodeBlock` (lines with numbers, additions, removals and copying) and
+  `StudioSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- `StudioTimelineEntry.mark` puts a mark of your own, such as a `StudioWorkMark`, on the line.
+  `StudioHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Overpass Mono along, a typeface with letters all as wide, for `StudioCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- A `StudioButton` whose words stand in a widget of their own (a `StudioSwap`, a `StudioCounter`) says them to a screen
+  reader: it had no name. So does a `StudioDisclosure` whose title holds a mark beside its words.
+- `StudioGroove` shows: its two lines were laid out without a width, so the grooves between rows, beside a group's name
+  and in menus were missing.
+
 ## 5.3.3
 
 - `showStudioCommandPalette` opens in the theme round the button that opens it. It took the app's, so a page or a part
