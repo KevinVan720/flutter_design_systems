@@ -1,6 +1,6 @@
-/// Where Clay's typeface comes from. The `clay_ui` package bundles Rubik and sets
-/// [clayFontPackage] to its own name; a host app that bundles the typeface itself
-/// leaves it null.
+/// Where Clay's typefaces come from. The `clay_ui` package bundles Rubik, and
+/// Sono for code, and sets [clayFontPackage] to its own name; a host app that
+/// bundles the typefaces itself leaves it null.
 library;
 
 import 'dart:ui' show FontVariation, FontWeight;
@@ -15,6 +15,11 @@ const String? clayFontPackage = 'clay_ui';
 /// Clay's typeface: Rubik, a sans with slightly rounded corners, set on its
 /// variable weight axis (300 to 900). It speaks Latin, Cyrillic and Hebrew.
 const String clayFontFamily = 'Rubik';
+
+/// The typeface of code: Sono, whose letters are rounded as Rubik's are and all
+/// as wide. A browser has no such typeface of its own to give. One weight,
+/// Latin only.
+const String clayCodeFontFamily = 'Sono';
 
 /// Rubik's capitals as a fraction of its size (its OS/2 cap height, 700, over
 /// its 1000 units per em): what `RawCapCenter` centres a label by.
@@ -41,7 +46,7 @@ List<FontVariation> clayWeight(FontWeight weight) => [
   FontVariation.weight(weight.value.toDouble().clamp(300, 900)),
 ];
 
-/// Loads the typeface Clay bundles and the Lucide icon font its parts draw their
+/// Loads the typefaces Clay bundles and the Lucide icon font its parts draw their
 /// glyphs from into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts, and
@@ -59,6 +64,11 @@ Future<void> clayLoadFonts() => rawLoadFonts({
     clayFontPackage == null
         ? 'assets/fonts/Rubik.ttf'
         : 'packages/$clayFontPackage/assets/fonts/Rubik.ttf',
+  ],
+  clayRegisteredFamily(clayCodeFontFamily): const [
+    clayFontPackage == null
+        ? 'assets/fonts/Sono-Mono.ttf'
+        : 'packages/$clayFontPackage/assets/fonts/Sono-Mono.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

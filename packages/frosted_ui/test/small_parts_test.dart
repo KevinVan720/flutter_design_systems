@@ -5,8 +5,7 @@ import 'package:frosted_ui/frosted_ui.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
-
-const _style = TextStyle(fontSize: 16, height: 1.5);
+import 'package:ui_core_test/small_parts.dart';
 
 Widget _app(Widget child, {double scale = 1}) => FrostedApp(
   home: Builder(
@@ -19,40 +18,38 @@ Widget _app(Widget child, {double scale = 1}) => FrostedApp(
 );
 
 void main() {
-  testWidgets('a word swaps and its width follows', (tester) async {
-    Widget swap(String word) => _app(
-      Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          FrostedSwap<String>(
-            value: word,
-            builder: (context, word) => Text(word, style: _style),
-          ),
-        ],
+  testSmallParts(
+    SmallParts(
+      app: (child, {required brightness, required locale}) => FrostedApp(
+        brightness: brightness,
+        locale: locale,
+        supportedLocales: RawWidgetsLocalizations.supportedLocales,
+        debugShowCheckedModeBanner: false,
+        home: child,
       ),
-    );
-    await tester.pumpWidget(swap('Copy'));
-    await tester.pumpAndSettle();
-    final short = tester.getSize(find.byType(FrostedSwap<String>)).width;
-    await tester.pumpWidget(swap('Copied it'));
-    await tester.pump(const Duration(milliseconds: 60));
-    await tester.pumpWidget(swap('Copy'));
-    await tester.pumpAndSettle();
-    expect(find.text('Copy'), findsOneWidget);
-    expect(find.text('Copied it'), findsNothing);
-    expect(tester.getSize(find.byType(FrostedSwap<String>)).width, short);
-  });
-
-  testWidgets('a mark of work says its state', (tester) async {
-    final semantics = tester.ensureSemantics();
-    for (final state in RawWorkState.values) {
-      await tester.pumpWidget(_app(FrostedWorkMark(state: state)));
-      await tester.pump(const Duration(seconds: 1));
-      final node = tester.getSemantics(find.byType(FrostedWorkMark));
-      expect(node.label, isNotEmpty, reason: '$state');
-    }
-    semantics.dispose();
-  });
+      swap: (value, builder) => FrostedSwap(value: value, builder: builder),
+      animatedRows: (items, builder) =>
+          FrostedAnimatedRows(items: items, itemBuilder: builder),
+      counter: (value) => FrostedCounter.number(value),
+      arrivingText: (text, done) => FrostedArrivingText(text, done: done),
+      followEnd: (controller, newCount, child) => FrostedFollowEnd(
+        controller: controller,
+        newCount: newCount,
+        child: child,
+      ),
+      workMark: (state, size) => FrostedWorkMark(state: state, size: size),
+      codeBlock: (lines, label) =>
+          FrostedCodeBlock.lines(lines, label: label, lineNumbers: true),
+      soundBars: (levels, position, duration, onSeek) => FrostedSoundBars(
+        levels: levels,
+        position: position,
+        duration: duration,
+        onSeek: onSeek,
+      ),
+      recording: FrostedSoundBars.recording,
+    ),
+    loadFonts: frostedLoadFonts,
+  );
 
   testWidgets('glass that comes and goes is never blurred under a fade', (
     tester,
@@ -198,35 +195,6 @@ void main() {
     }
     expect(shown('Stop'), 1);
     expect(least, lessThan(.9), reason: 'it was seen half way');
-  });
-
-  testWidgets('a row comes and goes in its own place', (tester) async {
-    Widget rows(List<String> items) => _app(
-      SizedBox(
-        width: 600,
-        child: FrostedAnimatedRows<String>(
-          items: items,
-          itemBuilder: (context, item) =>
-              SizedBox(width: 600, child: Text(item, style: _style)),
-        ),
-      ),
-    );
-    await tester.pumpWidget(rows(['one']));
-    await tester.pumpAndSettle();
-    final start = tester.getTopLeft(find.text('one')).dx;
-    for (final items in [
-      ['one', 'two'],
-      ['one'],
-    ]) {
-      await tester.pumpWidget(rows(items));
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 16));
-        if (find.text('two').evaluate().isEmpty) continue;
-        expect(tester.getTopLeft(find.text('two')).dx, start);
-      }
-      await tester.pumpAndSettle();
-    }
-    expect(find.text('two'), findsNothing);
   });
 
   testWidgets("the theme's slots reach the small parts", (tester) async {

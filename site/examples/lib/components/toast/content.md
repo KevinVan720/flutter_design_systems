@@ -1,6 +1,14 @@
 # Toast or snackbar
 
-A toast confirms a completed action without interrupting the next one. Put information the reader will need later on the page as well.
+A toast says that something is done, and goes away by itself.
+
+**Use it** for news people can miss, such as a saved draft.
+
+**Use instead:**
+
+- [Banner](../banner/) for a message that stays.
+- [Dialog](../dialog/) for a question that has to be answered.
+- [Swap](../swap/) for an answer of a word or two, where it was made.
 
 ## Confirm a save
 

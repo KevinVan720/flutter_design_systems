@@ -13,6 +13,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
+import '../helpers/timed.dart';
 import '../localizations.dart';
 import '../theme.dart';
 import 'pressable.dart';
@@ -77,6 +78,10 @@ enum MinimalTaskStatus {
 /// done): a checkbox that announces its label and whether it is
 /// [checked], and pads its hit area to the minimum tap target.
 ///
+/// [MinimalStatusIcon.work] marks work that goes on by itself, an upload, a
+/// build, a step: waiting, working, paused, done, failed, or waiting for the
+/// reader. It turns from one state into the next.
+///
 /// ```dart
 /// MinimalStatusIcon(MinimalTaskStatus.done, onPressed: () => toggle(habit))
 /// ```
@@ -92,10 +97,48 @@ class MinimalStatusIcon extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.style,
-  });
+  }) : work = null;
 
-  /// The status it shows.
+  /// The mark of work in the state [work]: a ring while it waits, the ring
+  /// with its half disc turning while it works, two bars while it is paused,
+  /// and a full disc with a question mark, a check or a cross cut out of it
+  /// where it needs the reader, is done or has failed. Each state differs by
+  /// its shape as well as its colour. Under Reduce Motion nothing turns and a
+  /// new state fades in.
+  ///
+  /// A screen reader hears the state in the reader's language
+  /// (`RawWidgetsLocalizations.workStateLabel`), or [semanticLabel]; an empty
+  /// one says nothing, beside words that say it.
+  ///
+  /// ```dart
+  /// const MinimalStatusIcon.work(RawWorkState.working)
+  /// ```
+  const MinimalStatusIcon.work(
+    RawWorkState this.work, {
+    super.key,
+    this.size,
+    this.semanticLabel,
+    this.style,
+  }) : status = work == RawWorkState.done
+           ? MinimalTaskStatus.done
+           : work == RawWorkState.failed
+           ? MinimalTaskStatus.cancelled
+           : work == RawWorkState.paused
+           ? MinimalTaskStatus.paused
+           : work == RawWorkState.waiting
+           ? MinimalTaskStatus.todo
+           : MinimalTaskStatus.active,
+       onPressed = null,
+       checked = null,
+       focusNode = null,
+       autofocus = false;
+
+  /// The status it shows; of a mark for [work], the one nearest to its state.
   final MinimalTaskStatus status;
+
+  /// The state of the work it marks ([MinimalStatusIcon.work]); null: it shows
+  /// [status].
+  final RawWorkState? work;
 
   /// Its size; null takes the style's `iconSize`, else 18.
   final double? size;
@@ -135,6 +178,19 @@ class MinimalStatusIcon extends StatelessWidget {
         MinimalTaskStatus.cancelled => t.textTertiary,
       };
 
+  /// The colour of [work]'s mark in [t]: the waiting states in the quiet
+  /// colour, at work in the warning's as work in progress is, a question for
+  /// the reader in the accent, done in success, failed in the destructive
+  /// colour.
+  static Color colorOfWork(MinimalThemeData t, RawWorkState work) =>
+      switch (work) {
+        RawWorkState.waiting || RawWorkState.paused => t.mutedForeground,
+        RawWorkState.working => t.warningText,
+        RawWorkState.needsYou => t.primary,
+        RawWorkState.done => t.success,
+        RawWorkState.failed => t.destructive,
+      };
+
   /// {@macro minimal.focusNode}
   final FocusNode? focusNode;
 
@@ -145,19 +201,40 @@ class MinimalStatusIcon extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.statusIcon], const {});
-    final label = semanticLabel ?? status.labelIn(context);
     // A mark beside words grows with the reader's text, as they do.
+    final side = size != null
+        ? MediaQuery.textScalerOf(context).scale(size!)
+        : so
+              .boxSize(
+                Size.square(
+                  MediaQuery.textScalerOf(context)
+                      .scale(so.iconSize ?? MinimalIconSize.i18),
+                ),
+              )
+              .shortestSide;
+    if (work case final work?) {
+      return RawWorkMark(
+        state: work,
+        semanticLabel: semanticLabel,
+        motion:
+            style?.motion ??
+            t.components.statusIcon?.motion ??
+            minimalTimed(t, t.motion.slow),
+        turnTime: const Duration(milliseconds: 1600),
+        builder: (context, details) => CustomPaint(
+          size: Size.square(side),
+          painter: _WorkPainter(
+            details,
+            colorOf: (state) => so.iconColor ?? colorOfWork(t, state),
+            stroke: t.iconStroke,
+            sign: t.body.semibold,
+          ),
+        ),
+      );
+    }
+    final label = semanticLabel ?? status.labelIn(context);
     final glyph = SizedBox.square(
-      dimension: size != null
-          ? MediaQuery.textScalerOf(context).scale(size!)
-          : so
-                .boxSize(
-                  Size.square(
-                    MediaQuery.textScalerOf(context)
-                        .scale(so.iconSize ?? MinimalIconSize.i18),
-                  ),
-                )
-                .shortestSide,
+      dimension: side,
       child: CustomPaint(
         painter: _StatusPainter(
           status,
@@ -191,6 +268,7 @@ class MinimalStatusIcon extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<MinimalTaskStatus>('status', status))
+      ..add(EnumProperty<RawWorkState>('work', work, defaultValue: null))
       ..add(DoubleProperty('size', size, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
@@ -208,6 +286,144 @@ class MinimalStatusIcon extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
+
+/// The mark for work, on the status glyphs' ring: what stands in it changes
+/// from one state's sign to the next.
+class _WorkPainter extends CustomPainter {
+  _WorkPainter(
+    this.details, {
+    required this.colorOf,
+    required this.stroke,
+    required this.sign,
+  }) : super(repaint: details.repaint);
+
+  final RawWorkMarkDetails details;
+  final Color Function(RawWorkState state) colorOf;
+  final double stroke;
+
+  /// The question mark's type.
+  final TextStyle sign;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final unit = size.width / 24;
+    final c = size.center(Offset.zero);
+    final w = stroke * unit * 1.1;
+    final r = 9.5 * unit;
+    double share(RawWorkState state) => details.shareOf(state).clamp(0.0, 1.0);
+    Paint line(Color color) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round
+      ..color = color;
+
+    // The ring of the three states without a full disc.
+    var ringed = 0.0;
+    Color? color;
+    for (final state in const [
+      RawWorkState.waiting,
+      RawWorkState.working,
+      RawWorkState.paused,
+    ]) {
+      final there = share(state);
+      if (there == 0) continue;
+      ringed += there;
+      final own = colorOf(state);
+      color = color == null ? own : Color.lerp(color, own, there / ringed);
+    }
+    if (color != null) {
+      canvas.drawCircle(
+        c,
+        r,
+        line(color.withValues(alpha: color.a * math.min(1, ringed))),
+      );
+    }
+
+    final working = share(RawWorkState.working);
+    if (working > 0) {
+      final own = colorOf(RawWorkState.working);
+      canvas.drawArc(
+        Rect.fromCircle(center: c, radius: r - w * 1.6),
+        (details.turn * 2 - 0.5) * math.pi,
+        math.pi,
+        true,
+        Paint()..color = own.withValues(alpha: own.a * working),
+      );
+    }
+    final paused = share(RawWorkState.paused);
+    if (paused > 0) {
+      final own = colorOf(RawWorkState.paused);
+      final bar = line(own.withValues(alpha: own.a * paused));
+      for (final dx in const [-2.8, 2.8]) {
+        canvas.drawLine(
+          c + Offset(dx, -4) * unit,
+          c + Offset(dx, 4) * unit,
+          bar,
+        );
+      }
+    }
+
+    for (final state in const [
+      RawWorkState.needsYou,
+      RawWorkState.done,
+      RawWorkState.failed,
+    ]) {
+      final there = share(state);
+      if (there == 0) continue;
+      canvas.saveLayer(
+        Offset.zero & size,
+        Paint()..color = Color.fromRGBO(0, 0, 0, there),
+      );
+      canvas.drawCircle(c, r + w / 2, Paint()..color = colorOf(state));
+      final cut = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = w * 1.05
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round
+        ..blendMode = BlendMode.clear;
+      switch (state) {
+        case RawWorkState.done:
+          canvas.drawPath(_check(c, unit), cut);
+        case RawWorkState.failed:
+          canvas.drawPath(_cross(c, unit), cut);
+        default:
+          final mark = TextPainter(
+            text: TextSpan(
+              text: details.questionMark,
+              style: TextStyle(
+                fontFamily: sign.fontFamily,
+                fontFamilyFallback: sign.fontFamilyFallback,
+                fontWeight: sign.fontWeight,
+                fontSize: 15 * unit,
+                height: 1,
+                foreground: Paint()..blendMode = BlendMode.dstOut,
+              ),
+            ),
+            textDirection: TextDirection.ltr,
+          )..layout();
+          mark.paint(canvas, c - mark.size.center(Offset.zero));
+          mark.dispose();
+      }
+      canvas.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_WorkPainter old) => true;
+}
+
+/// The check and the cross cut out of a full disc about [c], in the 24-unit
+/// grid.
+Path _check(Offset c, double unit) => Path()
+  ..moveTo(c.dx - 4.2 * unit, c.dy + 0.2 * unit)
+  ..lineTo(c.dx - 1.2 * unit, c.dy + 3.2 * unit)
+  ..lineTo(c.dx + 4.4 * unit, c.dy - 3 * unit);
+
+Path _cross(Offset c, double unit) => Path()
+  ..moveTo(c.dx - 3.4 * unit, c.dy - 3.4 * unit)
+  ..lineTo(c.dx + 3.4 * unit, c.dy + 3.4 * unit)
+  ..moveTo(c.dx + 3.4 * unit, c.dy - 3.4 * unit)
+  ..lineTo(c.dx - 3.4 * unit, c.dy + 3.4 * unit);
 
 class _StatusPainter extends CustomPainter {
   _StatusPainter(this.status, {required this.color, required this.stroke});
@@ -263,13 +479,7 @@ class _StatusPainter extends CustomPainter {
       case MinimalTaskStatus.done:
         canvas.saveLayer(Offset.zero & size, Paint());
         canvas.drawCircle(c, r + w / 2, fill);
-        canvas.drawPath(
-          Path()
-            ..moveTo(c.dx - 4.2 * unit, c.dy + 0.2 * unit)
-            ..lineTo(c.dx - 1.2 * unit, c.dy + 3.2 * unit)
-            ..lineTo(c.dx + 4.4 * unit, c.dy - 3 * unit),
-          knock,
-        );
+        canvas.drawPath(_check(c, unit), knock);
         canvas.restore();
       case MinimalTaskStatus.paused:
         canvas.drawCircle(c, r, line);
@@ -283,17 +493,7 @@ class _StatusPainter extends CustomPainter {
       case MinimalTaskStatus.cancelled:
         canvas.saveLayer(Offset.zero & size, Paint());
         canvas.drawCircle(c, r + w / 2, fill);
-        const arm = 3.4;
-        canvas.drawLine(
-          c + const Offset(-arm, -arm) * unit,
-          c + const Offset(arm, arm) * unit,
-          knock,
-        );
-        canvas.drawLine(
-          c + const Offset(arm, -arm) * unit,
-          c + const Offset(-arm, arm) * unit,
-          knock,
-        );
+        canvas.drawPath(_cross(c, unit), knock);
         canvas.restore();
     }
   }

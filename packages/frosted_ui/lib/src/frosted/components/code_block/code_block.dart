@@ -3,15 +3,20 @@ import 'package:flutter/widgets.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../fonts.dart';
 import '../../glyphs.dart';
 import '../../theme.dart';
 import '../button/button.dart';
 import '../swap/swap.dart';
 
+export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
+
 /// Code to read and to copy: a command, a key, a file, or a change to one
 /// ([FrostedCodeBlock.lines]). It stands on a pane sunk into the glass, its
-/// name and a copy
-/// button over it.
+/// name and a copy button over it.
+///
+/// It is set in DM Mono, a typeface with letters all as wide, that Frosted
+/// brings along: the web has none. [style] and the theme's slot set another.
 ///
 /// Long lines scroll sideways together, or [wrap]. A line a change adds or
 /// takes away stands on its colour behind a `+` or a `−`, and a screen
@@ -77,10 +82,10 @@ class FrostedCodeBlock extends StatelessWidget {
   /// `RawWidgetsLocalizations.copiedLabel`.
   final String? copiedLabel;
 
-  /// This part's style, over the theme's `components.codeBlock`: `fill` the
-  /// panel, `textStyle` the code.
+  /// This part's style, over the theme's `components.codeBlock`:
+  /// `backgroundColor` the panel, `textStyle` the code.
   ///
-  /// Reads only `fill` and `textStyle`.
+  /// Reads only `backgroundColor` and `textStyle`.
   final FrostedStyle? style;
 
   @override
@@ -101,9 +106,14 @@ class FrostedCodeBlock extends StatelessWidget {
       wrap: wrap,
       onCopy: onCopy,
       copiedLabel: copiedWord,
-      textStyle: t.textTheme.mono
-          .copyWith(fontSize: 13, height: 20 / 13, letterSpacing: 0)
-          .merge(own.textStyle),
+      textStyle: TextStyle(
+        fontFamily: frostedFontFamily(frostedCodeFamily),
+        fontFamilyFallback: t.textTheme.mono.fontFamilyFallback,
+        fontSize: 13,
+        height: 20 / 13,
+        fontWeight: FontWeight.w400,
+        color: colors.textPrimary,
+      ).merge(own.textStyle),
       numberStyle: TextStyle(color: colors.textTertiary),
       padding: const EdgeInsets.all(FrostedSpacing.s14),
       rowColor: (change) => change == RawLineChange.added

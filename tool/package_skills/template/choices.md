@@ -12,6 +12,7 @@
 | One subject with its own content and acts | {card} | a {card} in a {card} |
 | The facts of one record | {description-list} | {table} |
 | The same facts of several records | {table}; {data-table} to sort, choose or page | rows spaced into columns by hand |
+| A figure that changes while it is read | {counter} | a text that jumps |
 | A headline figure | {stat-tile} | large text in a {card} |
 | Commands on one thing | {menu} from its button; {action-sheet} on a phone | {select}, or a row of buttons on every item |
 | An answer that is needed before going on (delete, discard) | {dialog} | {bottom-sheet}, {toast} |
@@ -20,11 +21,16 @@
 | A few words or one small control beside what they explain | {popover} | {dialog} |
 | The name of an icon | {tooltip} | {popover} |
 | "Saved", "Deleted" with an Undo | {toast} | {dialog}; {banner} |
+| An answer where the act was made (Copy to Copied) | {swap} in the button | {toast} |
 | Something that stays true for now (offline, unpaid) | {banner} | {toast}: it is gone in seconds |
 | What is wrong with a field | the field's own error text | {toast}, {dialog} |
+| Rows that come and go while the list is open | {animated-rows} | rows that jump |
+| A chat, a log or a feed that grows at its end | {follow-end} round the list | scrolling to the end by hand |
+| Words that come in pieces | {arriving-text} | a new text at every piece |
 | A list with nothing in it yet | {empty-state}, with the first act on it | a blank space |
 | A region that is loading or has failed | {status-view}, or {skeleton} in the shape of what comes | {circular-progress} alone |
 | How far a task has come | {linear-progress} | {meter} |
+| How each of several pieces of work stands (a step, an upload) | {work-mark} in its row or its {timeline} | a {circular-progress} in every row |
 | How much of a limit is used | {meter}, {gauge} | {linear-progress} |
 | Values over time | {line-chart}; {area-chart} for a running total | {bar-chart} with 30 bars |
 | Amounts side by side | {bar-chart} | {pie-chart} |
