@@ -1,0 +1,12 @@
+{
+  "widget": "AuroraLineChart",
+  "parameters": {
+    "series": "The series: each an `AuroraChartSeries` with a label and its points.",
+    "categories": "The names along the x axis, one per point.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "valueFormat": "How a value is written on the axis and in the readout.",
+    "height": "The chart's height.",
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+  },
+  "keyboardNote": "The light rises from the baseline under the picked point, and the readout stands beside it. Arrow keys move the pick."
+}

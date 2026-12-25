@@ -1,0 +1,9 @@
+{
+  "widget": "AuroraCard",
+  "parameters": {
+    "child": "The card's content.",
+    "onTap": "Called when the card is pressed; null: it is no button.",
+    "running": "Whether it stands for something that goes on: it is lit."
+  },
+  "keyboardNote": "While `running`, a card is lit from its lower edge and its colours drift."
+}

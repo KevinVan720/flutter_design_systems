@@ -1,0 +1,12 @@
+{
+  "widget": "showAuroraToast",
+  "parameters": {
+    "context": "A context under an `AuroraToaster` (`AuroraApp` puts one over the app).",
+    "message": "What the toast says: usually a `Text`.",
+    "title": "A heading over the message.",
+    "actionLabel": "The words on the toast's one button.",
+    "onAction": "Called when that button is pressed.",
+    "duration": "How long it shows.",
+    "persist": "Whether it stays until it is closed."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "AuroraButton",
+  "parameters": {
+    "onPressed": "Called when it is pressed; null turns it off.",
+    "child": "The label: usually a `Text`.",
+    "icon": "An icon before the label: usually an `AuroraIcon`.",
+    "onLongPress": "Called when it is held.",
+    "isDestructiveAction": "Whether the action destroys something: red words.",
+    "loading": "Whether work goes on: the light runs round its edge, and it takes no press."
+  },
+  "keyboardNote": "`AuroraButton.primary` is lit from its lower edge, and the light follows the pointer; `AuroraButton.text` shows no face at rest."
+}

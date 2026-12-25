@@ -1,0 +1,9 @@
+{
+  "widget": "AuroraIconButton",
+  "parameters": {
+    "icon": "The icon: usually an `AuroraIcon`.",
+    "semanticLabel": "What it does, for a screen reader.",
+    "onPressed": "Called when it is pressed; null turns it off.",
+    "isSelected": "Whether a toggle is on: it is lit. Null when it is no toggle."
+  }
+}

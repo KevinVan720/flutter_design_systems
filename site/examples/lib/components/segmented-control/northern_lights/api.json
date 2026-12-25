@@ -1,0 +1,11 @@
+{
+  "widget": "AuroraSegmentedButton",
+  "parameters": {
+    "value": "The chosen value.",
+    "onChanged": "Receives the chosen value; null turns it off.",
+    "expanded": "Whether the segments share the whole width.",
+    "semanticLabel": "Names the group for a screen reader.",
+    "segments": "The choices: each an `AuroraSegment` with a value and a label."
+  },
+  "keyboardNote": "The chosen segment is lit, and glides to the next choice."
+}

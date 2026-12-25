@@ -1,0 +1,12 @@
+{
+  "widget": "AuroraScatterChart",
+  "parameters": {
+    "series": "The groups: each an `AuroraChartSeries` of points at x and y.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "formatX": "How an x value is written.",
+    "valueFormat": "How a value is written on the axis and in the readout.",
+    "height": "The chart's height.",
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+  },
+  "keyboardNote": "The nearest point is picked and lit. Groups differ by the shape of their marks."
+}

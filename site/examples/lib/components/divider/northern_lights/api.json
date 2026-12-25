@@ -1,0 +1,6 @@
+{
+  "widget": "AuroraDivider",
+  "parameters": {
+    "indent": "How far it stands in from both ends."
+  }
+}

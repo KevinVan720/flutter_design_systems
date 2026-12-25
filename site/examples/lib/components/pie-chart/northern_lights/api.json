@@ -1,0 +1,12 @@
+{
+  "widget": "AuroraDonutChart",
+  "parameters": {
+    "slices": "The parts: each an `AuroraPieSlice` with a label and a value.",
+    "semanticLabel": "What the chart shows, for a screen reader.",
+    "center": "What stands in the hole.",
+    "size": "The ring's diameter.",
+    "valueFormat": "How a value is written in the readout.",
+    "onActiveSliceChanged": "Receives the picked slice."
+  },
+  "keyboardNote": "The picked part is lit and has a line round it; the others are steps of grey."
+}

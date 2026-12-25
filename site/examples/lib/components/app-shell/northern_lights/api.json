@@ -1,0 +1,11 @@
+{
+  "widget": "AuroraScaffold",
+  "parameters": {
+    "destinations": "The places, each an icon and a label.",
+    "selectedIndex": "The place shown.",
+    "onDestinationSelected": "Receives the chosen place's index.",
+    "header": "The app's name over the rail or the sidebar.",
+    "modeForWidth": "Which navigation a width gets: a bar on a phone, then a rail, then a sidebar.",
+    "body": "The page of the chosen place."
+  }
+}
