@@ -96,8 +96,8 @@ extension _Today on _WorkspaceState {
                 // the words above it.
                 offset: Offset(
                   Directionality.of(context) == TextDirection.ltr
-                      ? -clockStyle.fontSize! * 0.055
-                      : clockStyle.fontSize! * 0.055,
+                      ? -clockStyle.fontSize! * 0.069
+                      : clockStyle.fontSize! * 0.069,
                   0,
                 ),
                 child: Text.rich(
@@ -109,7 +109,14 @@ extension _Today on _WorkspaceState {
                             text: ':',
                             style: TextStyle(color: colors.inkFaint),
                           ),
-                        TextSpan(text: digits),
+                        // Only the seconds change all the time: they keep
+                        // one width, the others stand as in a word.
+                        TextSpan(
+                          text: digits,
+                          style: i < 2
+                              ? const TextStyle(fontFeatures: [])
+                              : null,
+                        ),
                       ],
                     ],
                   ),
@@ -439,14 +446,24 @@ class _RowBox extends StatelessWidget {
   const _RowBox({required this.on});
   final bool on;
   @override
-  Widget build(BuildContext context) => _Shown(
-    child: AuroraCheckbox(
-      value: on,
-      onChanged: (_) {},
-      // What is done has no light: that is for what runs.
-      style: AuroraEffects.plain.asStyle(),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final c = AuroraTheme.of(context).colors;
+    return _Shown(
+      child: AuroraCheckbox(
+        value: on,
+        onChanged: (_) {},
+        // What is done is a quiet grey: light is for what runs.
+        style: on
+            ? AuroraEffects.plain.asStyle().merge(
+                AuroraStyle(
+                  backgroundColor: WidgetStatePropertyAll(c.chosen),
+                  iconColor: WidgetStatePropertyAll(c.inkMuted),
+                ),
+              )
+            : AuroraEffects.plain.asStyle(),
+      ),
+    );
+  }
 }
 
 // A control that only shows a state its row sets: no press, no focus, no room

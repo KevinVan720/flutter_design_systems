@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -118,6 +120,7 @@ class AuroraDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
+                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -242,7 +245,7 @@ class AuroraTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                startsNarrow: auroraStartsNarrow(words, value, long: long),
+                first: auroraFirstOfTime(words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -266,21 +269,24 @@ class AuroraTimeField extends StatelessWidget {
   }
 }
 
-/// Whether a time field that shows [value] begins with an hour of one figure,
-/// as in "9:15". Not exported.
-bool auroraStartsNarrow(
+/// What the first part of a time field that shows [value] is as wide as. Not
+/// exported.
+String auroraFirstOfTime(
   RawWidgetsLocalizations words,
   AuroraTimeOfDay? value, {
   required bool long,
 }) {
-  if (value == null) return false;
   final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
+  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
+  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
+    return '00';
+  }
   final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 && RegExp('^[hHkK](?![hHkK])').hasMatch(pattern);
+  return hour < 10 ? '0' : '00';
 }
 
-/// The box round the parts of a date or a time. With [startsNarrow] the first
-/// part is one figure in a target for two. Not exported.
+/// The box round the parts of a date or a time, the first of which is as wide
+/// as [first]. Not exported.
 Widget auroraSegmentWell(
   BuildContext context,
   List<AuroraStyle?> layers,
@@ -290,12 +296,29 @@ Widget auroraSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  bool startsNarrow = false,
+  String first = '00',
 }) {
   final part = AuroraPart(context, layers, {
     if (!enabled) WidgetState.disabled,
   });
-  final start = startsNarrow ? 2.0 : 11.0;
+  // The first part's words stand where a field's do, whatever room to hit the
+  // part has round it.
+  final painter = TextPainter(
+    text: TextSpan(
+      text: first,
+      style: DefaultTextStyle.of(context).style
+          .merge(_segmentText(part, part.colors.ink)),
+    ),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final box = painter.width + 6;
+  painter.dispose();
+  final target = RawTapTargets.of(context).sizeOn().width;
+  final room = first.length == 1 && !part.isTouch
+      ? target - box
+      : (math.max(target, box) - box) / 2;
+  final double start = math.max(1, 11 - math.max(0, room));
   return AuroraWell(
     layers: layers,
     enabled: enabled,
@@ -326,6 +349,13 @@ Widget auroraSegmentWell(
   );
 }
 
+TextStyle _segmentText(AuroraPart part, Color ink) => part.text(
+  part.theme.textTheme.body.copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  ),
+  part.ink(ink),
+);
+
 /// What stands between the parts of a date. Not exported.
 Widget auroraDateLiteral(
   BuildContext context,
@@ -355,9 +385,11 @@ Widget auroraDateSegment(
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
   // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two.
+  // the room for two. Under a finger that room is wide, and it stays.
   final narrow =
-      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
+      !part.isTouch &&
+      segment.type == RawDateSegmentType.hour &&
+      segment.text.length == 1;
   return RawTapTargetPadding(
     alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
     child: AuroraWellSpot(
@@ -377,11 +409,9 @@ Widget auroraDateSegment(
               heightFactor: 1,
               child: Text(
                 segment.text,
-                style: part.text(
-                  part.theme.textTheme.body.copyWith(
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                  part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
+                style: _segmentText(
+                  part,
+                  segment.isPlaceholder ? c.inkFaint : c.ink,
                 ),
               ),
             ),
