@@ -96,8 +96,14 @@ class StintPane extends StatelessWidget {
       context.findAncestorWidgetOfExactType<StintPane>()?.kind;
 
   @override
-  Widget build(BuildContext context) =>
-      FocusTraversalGroup(policy: StintPaneTraversalPolicy(), child: child);
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    // The look's own way to bring what takes the focus into view.
+    policy: StintPaneTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: child,
+  );
 }
 
 /// A pane's reading order, with each scroll view in it walked whole and
