@@ -26,7 +26,7 @@
 //                                       [--browser path/to/chrome] [--shots dir] [--page 0]
 //
 // First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
-// until the running edition names its palettes, lists six with the look's own chosen, keeps a
+// until the running edition names its palettes, lists six (or those that come with the look) with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
 // what reaches the app (a pointer's on a desktop, a finger's on a phone). Each row of choices is
 // one radiogroup: one tab stop, at the chosen option, and arrow keys, Home and End choose.
@@ -644,6 +644,9 @@ const tapNotes = {
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 
+// A look whose own colours come with its package offers those; every other one has the site's six.
+const enough = (look, number) => lookData[look].shipsPalettes ? number > 1 : number === 6;
+
 async function checkPage(browser) {
   const results = [];
   const record = (width, control, problem) => results.push({edition: '(page)', width, screen: 'stint page',
@@ -685,9 +688,9 @@ async function checkPage(browser) {
       await listed(page);
       const own = await menu(page);
       const names = own.options.map(o => o.name);
-      record(width, 'Accent lists the look\'s six palettes',
-        own.options.length !== 6 ? 'lists ' + own.options.length + ': ' + names.join(', ')
-          : new Set(names).size !== 6 || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
+      record(width, 'Accent lists the look\'s palettes',
+        !enough(first, own.options.length) ? 'lists ' + own.options.length + ': ' + names.join(', ')
+          : new Set(names).size !== names.length || names.some(n => !n) ? 'names repeat or are empty: ' + names.join(', ')
           : !own.options[0].pressed || own.options.slice(1).some(o => o.pressed) ? 'the look\'s own is not the one chosen'
           : own.options.filter(o => o.tabbable).length !== 1 || !own.options[0].tabbable ? 'not one tab stop at the chosen palette'
           : null);
@@ -799,7 +802,7 @@ async function checkPage(browser) {
       await listed(page);
       const next = await menu(page);
       record(width, 'Accent rebuilt for another look',
-        next.options.length === 6 && next.options[0].pressed ? null
+        enough(second, next.options.length) && next.options[0].pressed ? null
           : 'lists ' + next.options.map(o => o.id + (o.pressed ? '*' : '')).join(', '));
     } catch (error) {
       record(width, '(page)', 'the check broke: ' + error.message.split('\n')[0]);
