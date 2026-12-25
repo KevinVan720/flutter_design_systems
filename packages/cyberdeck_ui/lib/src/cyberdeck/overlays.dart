@@ -385,8 +385,10 @@ class _CutDown extends StatelessWidget {
     child: child,
     builder: (context, child) {
       final t = animation.value.clamp(0.0, 1.0);
-      if (t >= 1) return child!;
+      // The same boxes while it opens and once it is open, so what the panel
+      // holds keeps its state; open, they clip nothing.
       return ClipRect(
+        clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
         child: Align(
           alignment: Alignment.topCenter,
           heightFactor: t,

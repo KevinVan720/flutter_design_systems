@@ -7,6 +7,8 @@
   was drawn in another font; its `fontFamilyFallback` was lost the same way. Cyberdeck's text styles now name their
   registered families and carry no `package`, which a style laid over them kept. A style that reaches another of
   Cyberdeck's own typefaces by its bare name takes the registered one: `packages/cyberdeck_ui/Share Tech Mono`.
+- What a dialog holds keeps its state once the dialog is open. It began again: a field in it lost its text and its
+  focus.
 
 ## 5.5.0
 
