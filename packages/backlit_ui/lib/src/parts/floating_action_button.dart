@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
+import '../light/wall.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -10,7 +11,9 @@ import 'common.dart';
 
 /// The page's main action, standing over the page's corner with a lamp behind it.
 ///
-/// It is the page's one lit button. Toasts stay clear of it.
+/// It is the page's one lit button. Toasts stay clear of it. Its light lies on
+/// the wall, under the words and cards of the page; to have it over them, put
+/// the button on a [BacklitWall.clear].
 ///
 /// ```dart
 /// BacklitFloatingActionButton(
@@ -86,7 +89,6 @@ class BacklitFloatingActionButton extends StatelessWidget {
                     ? null
                     : const BacklitLamp(power: 0.6, gap: 13),
               ),
-              over: part.colors.wall,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
                 child: Padding(

@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../light/face.dart';
+import '../light/wall.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -30,6 +31,13 @@ class BacklitToaster extends StatelessWidget {
     padding: const EdgeInsets.all(26),
     constraints: const BoxConstraints(maxWidth: 440),
     toastBuilder: (context, details) => _Toast(details, style),
+    stackBuilder: (context, toasts) => BacklitWall.clear(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: toasts,
+      ),
+    ),
     child: child,
   );
 }

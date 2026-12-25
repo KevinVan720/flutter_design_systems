@@ -88,6 +88,9 @@ abstract final class BacklitIcons {
   /// A triangle that points on.
   static const play = BacklitIconData('M8 5.5v13l10.5-6.5z');
 
+  /// Two bars: hold what plays.
+  static const pause = BacklitIconData('M9 6v12M15 6v12');
+
   /// Two arrows that pass each other.
   static const swap = BacklitIconData(
     'M16 4.5 19.5 8 16 11.5M19.5 8H5M8 12.5 4.5 16 8 19.5M4.5 16H19',

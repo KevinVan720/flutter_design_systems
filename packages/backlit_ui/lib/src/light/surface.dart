@@ -76,7 +76,8 @@ class BacklitSurface extends StatefulWidget {
 
   /// For a piece that floats over the page (a menu, a dialog, a bar): the
   /// colour it floats over. It throws its light there, by itself, and not on
-  /// the wall it was built on.
+  /// the wall it was built on. Where several float side by side they share a
+  /// [BacklitWall.clear].
   final Color? over;
 
   /// The opacity of the piece and its light, as a route opens; the child's is
@@ -252,7 +253,7 @@ class _BacklitSurfaceState extends State<BacklitSurface>
       motion: _motion!,
       colors: theme.colors,
       line: face.lamps == BacklitLamps.danger
-          ? theme.colors.danger
+          ? _dangerLine(theme.colors)
           : _motion!.goal.effects.light == 0
           ? theme.colors.ink
           : theme.focusLine,
@@ -275,6 +276,11 @@ class _BacklitSurfaceState extends State<BacklitSurface>
     );
   }
 }
+
+// Red, and light enough to be seen on a dark button of the light look too.
+Color _dangerLine(BacklitColors colors) => colors.isDark
+    ? colors.danger
+    : Color.lerp(colors.danger, BacklitLamps.danger.lower, 0.5)!;
 
 class _Piece extends SingleChildRenderObjectWidget {
   const _Piece({
@@ -353,9 +359,13 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   }
 
   void _findWall() {
-    if (_look.over != null) return;
-    _wall = RenderBacklitWall.of(this)?..add(this);
+    final wall = RenderBacklitWall.of(this);
+    if (wall == null || _look.over != null && !wall.isClear) return;
+    _wall = wall..add(this);
   }
+
+  // It throws its light by itself, with no wall to do so.
+  bool get _throws => _look.over != null && _wall == null;
 
   void _leaveWall() {
     _wall?.remove(this);
@@ -469,7 +479,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   /// moved.
   void lightMoved() {
     if (!attached || !hasSize) return;
-    if (_look.over != null) {
+    if (_throws) {
       if (_apart && (_halo.layer?.attached ?? false)) {
         _halo.layer!.picture = _recordHalo();
         owner!.requestVisualUpdate();
@@ -518,8 +528,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   }
 
   @override
-  Rect get paintBounds =>
-      _drawnAt(Offset.zero).inflate(_look.over == null ? 0 : reach);
+  Rect get paintBounds => _drawnAt(Offset.zero).inflate(_throws ? reach : 0);
 
   @override
   void paint(PaintingContext context, Offset offset) {
@@ -534,7 +543,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
       }
       _seen = _state;
       if (_apart) {
-        if (_look.over != null) {
+        if (_throws) {
           final halo = PictureLayer(paintBounds.shift(offset));
           _halo.layer = halo;
           _offset = offset;
@@ -549,7 +558,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
       } else {
         _picture.layer = null;
         _halo.layer = null;
-        if (_look.over != null && shines) _paintHalo(context.canvas, offset);
+        if (_throws && shines) _paintHalo(context.canvas, offset);
         _paintFace(context.canvas, offset);
       }
     }
@@ -704,7 +713,6 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
       ..run(m.head, m.busy, both, rtl: _look.textDirection == TextDirection.rtl)
       ..level(m.on, m.level, m.light, upward: face.isUpward)
       ..noOutline(1)
-      ..brought = 0
       ..view(_none)
       ..write(shader);
     canvas.drawRect(
@@ -778,9 +786,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
         wall.softness,
       );
     }
-    n
-      ..brought = 0
-      ..view(place.edges);
+    n.view(place.edges);
     // Its picture is good until a number of it changes, wherever it scrolls.
     final before = _thrown;
     if (before != null && listEquals(_drawn, n.values)) return before;
@@ -796,9 +802,6 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     _throw(n, offset, _look.over!, _whole);
     n
       ..noOutline(_soft)
-      ..brought =
-          (_face.touch == 0 ? _brought : _broughtByAButton) *
-          math.min(_motion.light, 1)
       ..view(_none);
     _drawRound(canvas, n, _drawnAt(offset), reach);
   }
@@ -834,11 +837,6 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
 
   // How softly light ends at an edge.
   static const double _soft = 20;
-
-  // How much of the wall a floating piece brings: a panel half of it, a button
-  // little, so that the words beside it stay clear.
-  static const double _brought = 0.55;
-  static const double _broughtByAButton = 0.3;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

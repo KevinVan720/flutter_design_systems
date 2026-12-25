@@ -39,6 +39,15 @@ class BacklitWall extends StatelessWidget {
     required this.child,
   });
 
+  /// A wall that isn't seen, in front of a page, for pieces that float side by
+  /// side (two buttons over a list): it takes the light of them all, so that
+  /// none lies on the face of the next.
+  const BacklitWall.clear({super.key, this.color, required this.child})
+    : radius = 0,
+      isPainted = false,
+      isBounded = false,
+      softness = 20;
+
   /// Its colour; the theme's wall when null.
   final Color? color;
 
@@ -360,6 +369,9 @@ class RenderBacklitWall extends RenderProxyBox {
     _isBounded = value;
     markNeedsPaint();
   }
+
+  /// Whether it stands unseen in front of a page: [BacklitWall.clear].
+  bool get isClear => !_isPainted && !_isBounded;
 
   /// How far from its outline light begins to end.
   double get softness => _softness;

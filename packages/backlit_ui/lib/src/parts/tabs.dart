@@ -7,7 +7,7 @@ import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'lamp_row.dart';
+import 'even_row.dart';
 
 /// One tab of a [BacklitTabBar].
 ///
@@ -35,8 +35,8 @@ class BacklitTab {
   final bool enabled;
 }
 
-/// A row of tabs: the chosen one lies on a raised panel with a lamp behind it,
-/// which glides to the next.
+/// A row of tabs: the chosen one lies on a raised panel with a lamp behind
+/// it.
 ///
 /// Where the tabs are wider than the page they scroll, and the chosen one is
 /// brought into view.
@@ -86,11 +86,9 @@ class BacklitTabBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, BacklitTheme.of(context).tabStyle];
     final change = onChanged;
-    final row = BacklitLampRow(
-      index: selectedIndex,
+    final row = BacklitEvenRow(
       expand: expand,
       gap: 4,
-      lamp: backlitChosenPanel(context, layers),
       children: [
         for (final (i, tab) in tabs.indexed)
           _Tab(
@@ -189,27 +187,30 @@ class _InViewState extends State<_InView> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// The lamp behind the place that is open.
-const BacklitLamp backlitPlaceLamp = BacklitLamp(power: 0.34, gap: 9);
-
-/// The lit panel under what is chosen in a row or a column of places.
-Widget backlitChosenPanel(
-  BuildContext context,
-  List<BacklitStyle?> layers, {
+/// The face of a tab or a place: nothing at rest, a panel under a pointer, a
+/// raised one with [lamp] behind it while it is [open]. Not exported.
+BacklitFace backlitPlaceFace(
+  BacklitPart part, {
+  required bool open,
   double radius = backlitRound,
-  BacklitLamp lamp = backlitPlaceLamp,
+  BacklitLamp lamp = const BacklitLamp(power: 0.34, gap: 9),
 }) {
-  final part = BacklitPart(context, layers, const {WidgetState.selected});
-  return BacklitSurface(
-    face: part.face(
+  final c = part.colors;
+  if (open) {
+    return part.face(
       BacklitFace(
-        fill: part.colors.raised,
+        fill: c.raised,
         radius: radius,
         touch: 0,
         lamp: part.isPlain ? null : lamp,
       ),
-    ),
-    effects: part.effects,
+    );
+  }
+  return BacklitFace(
+    fill: part.isPlain && part.isPressed ? part.raised : c.panel,
+    radius: radius,
+    opacity: part.isOver || part.isFocused ? 1 : 0,
+    line: part.isFocused ? 1 : 0,
   );
 }
 
@@ -242,19 +243,11 @@ class _Tab extends StatelessWidget {
         part.theme.textTheme.label,
         part.ink(chosen || part.isOver ? c.ink : c.inkMuted),
       );
-      // The chosen tab has the lit panel under it: it shows none of its own.
-      final shown = !chosen && (part.isOver || part.isFocused);
       return BacklitPressable(
         child: BacklitSurface(
           states: part.states,
           effects: part.effects,
-          face: BacklitFace(
-            fill: (part.isPlain && part.isPressed ? part.raised : c.panel)
-                .withValues(alpha: shown ? 1 : 0),
-            radius: backlitRound,
-            touch: chosen ? 0 : 1,
-            line: part.isFocused ? 1 : 0,
-          ),
+          face: backlitPlaceFace(part, open: chosen),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height),
             child: Padding(

@@ -9,7 +9,7 @@ import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'lamp_row.dart';
+import 'even_row.dart';
 import 'select.dart';
 import 'tabs.dart';
 
@@ -38,8 +38,7 @@ class BacklitDestination {
 /// An app's places round its pages: a floating bar on a phone, a narrow rail
 /// on a tablet, a column with names on a desktop.
 ///
-/// The place that is open lies on a raised panel with a lamp behind it, which
-/// glides to the next.
+/// The place that is open lies on a raised panel with a lamp behind it.
 ///
 /// ```dart
 /// BacklitScaffold(
@@ -126,7 +125,7 @@ class BacklitScaffold extends StatelessWidget {
           destination: destinations[details.index],
           names: destinations.map((d) => d.label),
           open: details.index == selectedIndex,
-          wide: details.mode == RawNavigationMode.sidebar,
+          mode: details.mode,
           states: details.states,
           layers: layers,
         ),
@@ -162,7 +161,6 @@ class BacklitScaffold extends StatelessWidget {
         context,
         layers,
         details.destinations,
-        selectedIndex,
         // Away, it leaves no light at the foot of the page.
         away: !showNavigation,
         group: details.group,
@@ -190,6 +188,17 @@ class BacklitScaffold extends StatelessWidget {
     );
   }
 
+  // 240, or as wide as the longest name needs at the reader's text size.
+  double _wideFor(BuildContext context, List<BacklitStyle?> layers) {
+    final part = BacklitPart(context, layers, const {});
+    final names = _widest(
+      context,
+      destinations.map((d) => d.label),
+      part.text(part.theme.textTheme.label, part.colors.ink),
+    );
+    return (names + 104).clamp(240, 340);
+  }
+
   // How far over a phone's bar the page begins to go out.
   static const double _fade = 34;
 
@@ -205,7 +214,7 @@ class BacklitScaffold extends StatelessWidget {
       right: false,
       left: false,
       child: SizedBox(
-        width: wide ? 240 : 92,
+        width: wide ? _wideFor(context, layers) : 92,
         child: Padding(
           padding: wide
               ? const EdgeInsetsDirectional.fromSTEB(20, 30, 20, 24)
@@ -216,15 +225,7 @@ class BacklitScaffold extends StatelessWidget {
               if (wide && top != null) ...[top, const SizedBox(height: 26)],
               Expanded(
                 child: SingleChildScrollView(
-                  child: details.group(
-                    _railPlaces(
-                      context,
-                      layers,
-                      details.destinations,
-                      selectedIndex,
-                      wide: wide,
-                    ),
-                  ),
+                  child: details.group(_railPlaces(details.destinations)),
                 ),
               ),
               if (wide && foot != null) foot,
@@ -251,24 +252,13 @@ class BacklitScaffold extends StatelessWidget {
 Widget _barPiece(
   BuildContext context,
   List<BacklitStyle?> layers,
-  List<Widget> places,
-  int selected, {
+  List<Widget> places, {
   bool away = false,
   Widget Function(Widget child)? group,
 }) {
   final part = BacklitPart(context, layers, const {});
   final c = part.colors;
-  final row = BacklitLampRow(
-    index: selected,
-    expand: true,
-    lamp: backlitChosenPanel(
-      context,
-      layers,
-      radius: 28,
-      lamp: const BacklitLamp(power: 0.24, gap: 7),
-    ),
-    children: places,
-  );
+  final row = BacklitEvenRow(expand: true, children: places);
   return BacklitSurface(
     isWall: true,
     // It hangs over the strip of wall that the page goes out into.
@@ -291,18 +281,10 @@ Widget _barPiece(
 }
 
 // The places of a rail or a sidebar, under each other.
-Widget _railPlaces(
-  BuildContext context,
-  List<BacklitStyle?> layers,
-  List<Widget> places,
-  int selected, {
-  required bool wide,
-}) => BacklitLampRow(
-  index: selected,
+Widget _railPlaces(List<Widget> places) => BacklitEvenRow(
   direction: Axis.vertical,
   expand: true,
   gap: 4,
-  lamp: backlitChosenPanel(context, layers, radius: wide ? 22 : 24),
   children: places,
 );
 
@@ -311,9 +293,9 @@ List<Widget> _places(
   List<BacklitStyle?> layers,
   List<BacklitDestination> destinations,
   int selected,
-  ValueChanged<int>? onSelected, {
-  required bool wide,
-}) => [
+  ValueChanged<int>? onSelected,
+  RawNavigationMode mode,
+) => [
   for (final (index, destination) in destinations.indexed)
     RawButton(
       onPressed: onSelected == null ? null : () => onSelected(index),
@@ -328,7 +310,7 @@ List<Widget> _places(
         destination: destination,
         names: destinations.map((d) => d.label),
         open: index == selected,
-        wide: wide,
+        mode: mode,
         states: states,
         layers: layers,
       ),
@@ -389,9 +371,8 @@ class BacklitNavigationBar extends StatelessWidget {
           destinations,
           selectedIndex,
           onDestinationSelected,
-          wide: false,
+          RawNavigationMode.bar,
         ),
-        selectedIndex,
       ),
     );
   }
@@ -465,17 +446,15 @@ class BacklitNavigationRail extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: _railPlaces(
-                  context,
-                  layers,
                   _places(
                     layers,
                     destinations,
                     selectedIndex,
                     onDestinationSelected,
-                    wide: extended,
+                    extended
+                        ? RawNavigationMode.sidebar
+                        : RawNavigationMode.rail,
                   ),
-                  selectedIndex,
-                  wide: extended,
                 ),
               ),
             ),
@@ -504,7 +483,7 @@ class _Place extends StatelessWidget {
     required this.destination,
     required this.names,
     required this.open,
-    required this.wide,
+    required this.mode,
     required this.states,
     required this.layers,
   });
@@ -514,7 +493,8 @@ class _Place extends StatelessWidget {
   /// Every place's name, which under the icons are all in one size.
   final Iterable<String> names;
 
-  final bool open, wide;
+  final bool open;
+  final RawNavigationMode mode;
   final Set<WidgetState> states;
   final List<BacklitStyle?> layers;
 
@@ -527,17 +507,19 @@ class _Place extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final ink = part.ink(open || part.isOver ? c.ink : c.inkMuted);
-    final shown = !open && (part.isOver || part.isFocused);
+    final wide = mode == RawNavigationMode.sidebar;
+    final bar = mode == RawNavigationMode.bar;
     return BacklitPressable(
       child: BacklitSurface(
         states: part.states,
         effects: part.effects,
-        face: BacklitFace(
-          fill: (part.isPlain && part.isPressed ? part.raised : c.panel)
-              .withValues(alpha: shown ? 1 : 0),
-          radius: wide ? 22 : 28,
-          touch: open ? 0 : 1,
-          line: part.isFocused ? 1 : 0,
+        face: backlitPlaceFace(
+          part,
+          open: open,
+          radius: wide ? 22 : (bar ? 28 : 24),
+          lamp: bar
+              ? const BacklitLamp(power: 0.24, gap: 7)
+              : const BacklitLamp(power: 0.34, gap: 9),
         ),
         child: wide
             ? _row(part, type.label, ink)
@@ -571,21 +553,6 @@ class _Place extends StatelessWidget {
     ),
   );
 
-  double _widest(BuildContext context, TextStyle style) {
-    var most = 0.0;
-    for (final name in names) {
-      final text = TextPainter(
-        text: TextSpan(text: name, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      most = math.max(most, text.width);
-      text.dispose();
-    }
-    return most.ceilToDouble();
-  }
-
   Widget _stack(
     BuildContext context,
     BacklitPart part,
@@ -613,7 +580,7 @@ class _Place extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               child: SizedBox(
-                width: _widest(context, style),
+                width: _widest(context, names, style),
                 child: Text(destination.label, maxLines: 1, softWrap: false),
               ),
             ),
@@ -622,4 +589,20 @@ class _Place extends StatelessWidget {
       ),
     ),
   );
+}
+
+// How wide the longest of [names] is on one line.
+double _widest(BuildContext context, Iterable<String> names, TextStyle style) {
+  var most = 0.0;
+  for (final name in names) {
+    final text = TextPainter(
+      text: TextSpan(text: name, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    most = math.max(most, text.width);
+    text.dispose();
+  }
+  return most.ceilToDouble();
 }

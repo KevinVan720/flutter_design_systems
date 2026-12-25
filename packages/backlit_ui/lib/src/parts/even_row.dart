@@ -2,32 +2,20 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart';
 
-/// Items in a row (or a column) with one lit piece behind the chosen one,
-/// which glides to the next. Not exported.
-class BacklitLampRow extends StatefulWidget {
-  /// [children] with [lamp] behind the one at [index].
-  const BacklitLampRow({
+/// Items in a row (or a column), as wide as their words or as each other. Not
+/// exported.
+class BacklitEvenRow extends MultiChildRenderObjectWidget {
+  /// [children] in a row, or down the page.
+  const BacklitEvenRow({
     super.key,
-    required this.index,
-    required this.lamp,
-    required this.children,
     this.direction = Axis.horizontal,
     this.equal = false,
     this.expand = false,
     this.stacks = false,
     this.gap = 0,
+    required super.children,
   });
-
-  /// Which is chosen; no lamp when it is out of range.
-  final int index;
-
-  /// The piece behind the chosen item, laid out to its size.
-  final Widget lamp;
-
-  /// The items.
-  final List<Widget> children;
 
   /// Along the page, or down it.
   final Axis direction;
@@ -46,144 +34,51 @@ class BacklitLampRow extends StatefulWidget {
   final double gap;
 
   @override
-  State<BacklitLampRow> createState() => _BacklitLampRowState();
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderEvenRow().._set(this, Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderEvenRow)._set(this, Directionality.of(context));
 }
 
-class _BacklitLampRowState extends State<BacklitLampRow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _glide = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 230),
-    value: 1,
-  );
-  late final Animation<double> _way = _glide.drive(
-    CurveTween(curve: const Cubic(0.2, 0.7, 0.2, 1)),
-  );
+class _EvenRowParentData extends ContainerBoxParentData<RenderBox> {}
 
-  @override
-  void didUpdateWidget(BacklitLampRow old) {
-    super.didUpdateWidget(old);
-    if (old.index == widget.index) return;
-    if (RawMotionScope.of(context) == RawMotionMode.full) {
-      (context.findRenderObject() as _RenderLampRow?)?.leave();
-      _glide.forward(from: 0);
-    } else {
-      _glide.value = 1;
-    }
-  }
-
-  @override
-  void dispose() {
-    _glide.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => _LampRow(
-    way: _way,
-    index: widget.index,
-    direction: widget.direction,
-    equal: widget.equal,
-    expand: widget.expand,
-    stacks: widget.stacks,
-    gap: widget.gap,
-    textDirection: Directionality.of(context),
-    children: [widget.lamp, ...widget.children],
-  );
-}
-
-class _LampRow extends MultiChildRenderObjectWidget {
-  const _LampRow({
-    required this.way,
-    required this.index,
-    required this.direction,
-    required this.equal,
-    required this.expand,
-    required this.stacks,
-    required this.gap,
-    required this.textDirection,
-    required super.children,
-  });
-
-  final Animation<double> way;
-  final int index;
-  final Axis direction;
-  final bool equal, expand, stacks;
-  final double gap;
-  final TextDirection textDirection;
-
-  @override
-  _RenderLampRow createRenderObject(BuildContext context) =>
-      _RenderLampRow(way).._set(this);
-
-  @override
-  void updateRenderObject(BuildContext context, _RenderLampRow renderObject) =>
-      renderObject._set(this);
-}
-
-class _LampRowParentData extends ContainerBoxParentData<RenderBox> {}
-
-class _RenderLampRow extends RenderBox
+class _RenderEvenRow extends RenderBox
     with
-        ContainerRenderObjectMixin<RenderBox, _LampRowParentData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _LampRowParentData> {
-  _RenderLampRow(this._way);
-
-  final Animation<double> _way;
-  int _index = -1;
+        ContainerRenderObjectMixin<RenderBox, _EvenRowParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _EvenRowParentData> {
   Axis _axis = Axis.horizontal;
   bool _equal = false, _expand = false, _stacks = false;
   double _gap = 0;
   TextDirection _direction = TextDirection.ltr;
-  // Where the lamp is, and where it left from.
-  Rect? _lamp, _from;
 
-  void _set(_LampRow w) {
-    if (w.index == _index &&
-        w.direction == _axis &&
-        w.equal == _equal &&
-        w.expand == _expand &&
-        w.stacks == _stacks &&
-        w.gap == _gap &&
-        w.textDirection == _direction) {
+  void _set(BacklitEvenRow row, TextDirection direction) {
+    if (row.direction == _axis &&
+        row.equal == _equal &&
+        row.expand == _expand &&
+        row.stacks == _stacks &&
+        row.gap == _gap &&
+        direction == _direction) {
       return;
     }
-    _index = w.index;
-    _axis = w.direction;
-    _equal = w.equal;
-    _expand = w.expand;
-    _stacks = w.stacks;
-    _gap = w.gap;
-    _direction = w.textDirection;
+    _axis = row.direction;
+    _equal = row.equal;
+    _expand = row.expand;
+    _stacks = row.stacks;
+    _gap = row.gap;
+    _direction = direction;
     markNeedsLayout();
-  }
-
-  /// The lamp sets off from where it is now.
-  void leave() => _from = _lamp;
-
-  @override
-  void attach(PipelineOwner owner) {
-    super.attach(owner);
-    _way.addListener(markNeedsLayout);
-  }
-
-  @override
-  void detach() {
-    _way.removeListener(markNeedsLayout);
-    super.detach();
   }
 
   @override
   void setupParentData(RenderBox child) {
-    if (child.parentData is! _LampRowParentData) {
-      child.parentData = _LampRowParentData();
+    if (child.parentData is! _EvenRowParentData) {
+      child.parentData = _EvenRowParentData();
     }
   }
 
-  List<RenderBox> get _items {
-    final all = getChildrenAsList();
-    return all.sublist(1);
-  }
+  List<RenderBox> get _items => getChildrenAsList();
 
   double _gaps(int count) => _gap * math.max(0, count - 1);
 
@@ -258,14 +153,20 @@ class _RenderLampRow extends RenderBox
     }
 
     void put(RenderBox child, Offset at) {
-      if (!dry) (child.parentData! as _LampRowParentData).offset = at;
+      if (!dry) (child.parentData! as _EvenRowParentData).offset = at;
     }
 
     final most = constraints.maxWidth;
-    final gaps = _gaps(items.length);
     final natural = [
       for (final item in items) item.getMaxIntrinsicWidth(double.infinity),
     ];
+    var gaps = _gaps(items.length);
+    if (_expand && most.isFinite) {
+      // The gaps close before a name goes on a second line.
+      final spare = most - natural.reduce((a, b) => a + b);
+      if (spare >= 0) gaps = math.min(gaps, spare);
+    }
+    final gap = items.length > 1 ? gaps / (items.length - 1) : 0.0;
     final stacked =
         _stacks && _minima(items).fold(0.0, (a, b) => a + b) + gaps > most;
     if (_axis == Axis.vertical || stacked) {
@@ -305,31 +206,14 @@ class _RenderLampRow extends RenderBox
       final left = _direction == TextDirection.ltr ? x : whole - x - widths[i];
       measure(item, BoxConstraints.tightFor(width: widths[i], height: height));
       put(item, Offset(left, 0));
-      x += widths[i] + _gap;
+      x += widths[i] + gap;
     }
     return Size(whole, height);
   }
 
   @override
-  void performLayout() {
-    size = constraints.constrain(_place(constraints, dry: false));
-    final lamp = firstChild!;
-    final items = _items;
-    if (_index < 0 || _index >= items.length) {
-      _lamp = _from = null;
-      lamp.layout(BoxConstraints.tight(Size.zero));
-      return;
-    }
-    final chosen = items[_index];
-    final to = (chosen.parentData! as _LampRowParentData).offset & chosen.size;
-    final from = _from;
-    final t = _way.value;
-    if (t >= 1) _from = null;
-    final rect = from == null || t >= 1 ? to : Rect.lerp(from, to, t)!;
-    _lamp = rect;
-    lamp.layout(BoxConstraints.tight(rect.size));
-    (lamp.parentData! as _LampRowParentData).offset = rect.topLeft;
-  }
+  void performLayout() =>
+      size = constraints.constrain(_place(constraints, dry: false));
 
   @override
   double? computeDistanceToActualBaseline(TextBaseline baseline) =>

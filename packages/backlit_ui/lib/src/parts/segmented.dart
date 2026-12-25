@@ -2,12 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../light/face.dart';
-import '../light/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'lamp_row.dart';
+import 'panel_row.dart';
 
 /// One choice of a [BacklitSegmentedButton].
 ///
@@ -39,8 +37,8 @@ class BacklitSegment<T> {
   final bool enabled;
 }
 
-/// A few choices side by side in one opening, of which one holds: a lit panel
-/// lies under it and glides to the next.
+/// A few choices side by side in one opening, of which one holds: it lies on a
+/// panel with a lamp behind it.
 ///
 /// ```dart
 /// BacklitSegmentedButton<int>(
@@ -106,105 +104,26 @@ class BacklitSegmentedButton<T> extends StatelessWidget {
       semanticLabel: semanticLabel,
       minimumSize: Size.zero,
       mouseCursor: BacklitPart.cursor(layers, enabled: change != null),
-      layoutBuilder: (context, items) =>
-          _well(context, layers, items, chosen, off: change == null),
-      itemBuilder: (context, v, states) =>
-          _segment(context, layers, byValue[v]!, states),
-    );
-  }
-
-  Widget _well(
-    BuildContext context,
-    List<BacklitStyle?> layers,
-    List<Widget> items,
-    int chosen, {
-    required bool off,
-  }) {
-    final part = BacklitPart(context, layers, {
-      WidgetState.selected,
-      if (off) WidgetState.disabled,
-    });
-    final c = part.colors;
-    return BacklitSurface(
-      isWall: true,
-      face: BacklitFace.opening(
-        fill: c.open,
-        radius: part.height / 2,
-        touch: 0,
-        opacity: off ? 0.5 : 1,
+      layoutBuilder: (context, items) => backlitPanelRow(
+        BacklitPart(context, layers, const {}),
+        expanded: expanded,
+        off: change == null,
+        children: items,
       ),
-      effects: part.effects,
-      child: Padding(
-        padding: const EdgeInsets.all(4),
-        child: BacklitLampRow(
-          index: chosen,
-          equal: true,
-          expand: expanded,
-          stacks: true,
-          lamp: BacklitSurface(
-            face: BacklitFace(
-              fill: part.look.backgroundColor ?? c.raised,
-              radius: part.height / 2 - 4,
-              touch: 0,
-              opacity: off ? 0.5 : 1,
-              lamp: part.isPlain || off
-                  ? null
-                  : const BacklitLamp(power: 0.2, gap: 6),
-            ),
-            effects: part.effects,
+      itemBuilder: (context, v, states) {
+        final segment = byValue[v]!;
+        final part = BacklitPart(context, layers, states);
+        final on = states.contains(WidgetState.selected);
+        return backlitRowPanel(
+          part,
+          backlitToggleFace(part, on: on, radius: part.height / 2 - 4),
+          label: segment.label,
+          icon: segment.icon,
+          ink: part.ink(
+            on || part.isOver ? part.colors.ink : part.colors.inkMuted,
           ),
-          children: items,
-        ),
-      ),
-    );
-  }
-
-  Widget _segment(
-    BuildContext context,
-    List<BacklitStyle?> layers,
-    BacklitSegment<T> segment,
-    Set<WidgetState> states,
-  ) {
-    final part = BacklitPart(context, layers, states);
-    final c = part.colors;
-    final on = states.contains(WidgetState.selected);
-    final ink = part.ink(on || part.isOver ? c.ink : c.inkMuted);
-    final words = Text(segment.label, textAlign: TextAlign.center);
-    final glyph = segment.icon;
-    // The segment itself shows no panel: the one under it does. The line of
-    // focus goes round the segment.
-    return BacklitSurface(
-      face: BacklitFace(
-        fill: c.raised.withValues(alpha: 0),
-        radius: part.height / 2 - 4,
-        touch: 0,
-        line: part.isFocused ? 1 : 0,
-      ),
-      effects: part.effects,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: part.height - 8),
-        child: Padding(
-          padding: part.padding(const EdgeInsets.symmetric(horizontal: 18)),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
-            child: BacklitWords(
-              style: part.text(part.theme.textTheme.label, ink),
-              textAlign: TextAlign.center,
-              child: glyph == null
-                  ? words
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        glyph,
-                        const SizedBox(width: 7),
-                        Flexible(child: words),
-                      ],
-                    ),
-            ),
-          ),
-        ),
-      ),
+        );
+      },
     );
   }
 

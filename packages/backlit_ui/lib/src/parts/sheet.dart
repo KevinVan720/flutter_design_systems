@@ -107,7 +107,10 @@ Widget? _head(BacklitPart part, Widget? title, VoidCallback? onClose) {
   if (title == null && onClose == null) return null;
   final c = part.colors;
   return Padding(
-    padding: const EdgeInsets.only(bottom: 14),
+    // The cross is taller than the title's line.
+    padding: EdgeInsets.only(
+      bottom: onClose == null ? backlitTitleGap : backlitTitleGap - 7,
+    ),
     child: Row(
       children: [
         Expanded(

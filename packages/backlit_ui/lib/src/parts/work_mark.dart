@@ -10,6 +10,11 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
+/// Where a piece of work stands.
+///
+/// {@category Feedback}
+typedef BacklitWorkState = RawWorkState;
+
 /// A mark that says where a piece of work stands: an upload, a build, a step
 /// of a plan. An empty ring waits; at work it has a dot, and the light runs
 /// round its edge; two bars in it are a pause, a check is done, a cross in a
@@ -22,7 +27,7 @@ import 'rise.dart';
 /// that say it already, give an empty one and the mark is silent.
 ///
 /// ```dart
-/// const BacklitWorkMark(state: RawWorkState.working)
+/// const BacklitWorkMark(state: BacklitWorkState.working)
 /// ```
 ///
 /// {@category Feedback}
@@ -37,7 +42,7 @@ class BacklitWorkMark extends StatelessWidget {
   });
 
   /// Where the work stands.
-  final RawWorkState state;
+  final BacklitWorkState state;
 
   /// Its side, at the reader's normal text size; it grows with the text.
   final double size;

@@ -12,6 +12,18 @@ import 'common.dart';
 import 'kit.dart';
 import 'swap.dart';
 
+/// One line of a [BacklitCodeBlock]: its words, its colours, and what a change
+/// did to it.
+///
+/// {@category Display}
+typedef BacklitCodeLine = RawCodeLine;
+
+/// What a change did to a [BacklitCodeLine]: added it, took it away, or
+/// neither.
+///
+/// {@category Display}
+typedef BacklitLineChange = RawLineChange;
+
 /// Code to read and to copy: a command, a key, a file, or a change to one
 /// ([BacklitCodeBlock.lines]). It stands in an opening, its name and a copy
 /// button over a thin line.
@@ -20,10 +32,10 @@ import 'swap.dart';
 /// takes away stands on a faint band behind a `+` or a `−`, and a screen
 /// reader hears which. The copy leaves out the numbers, the signs and the
 /// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// [BacklitCodeLine.span].
 ///
-/// The code is set in the system's fixed-width font. The web has none to
-/// lend: an app there names a font of its own in [style].
+/// The code is set in Overpass Mono, which the package brings; [style] names
+/// another typeface.
 ///
 /// ```dart
 /// BacklitCodeBlock('flutter pub add backlit_ui', label: 'Terminal')
@@ -60,7 +72,7 @@ class BacklitCodeBlock extends StatelessWidget {
   });
 
   /// The lines, in order.
-  final List<RawCodeLine> lines;
+  final List<BacklitCodeLine> lines;
 
   /// What the code is: its language, a file's name.
   final String? label;

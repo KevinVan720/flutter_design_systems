@@ -129,7 +129,11 @@ class BacklitPopover extends StatelessWidget {
       child: BacklitFloating(
         animation: info.animation,
         style: style,
-        child: SingleChildScrollView(child: content(context, info.close)),
+        child: RawScrollingBody(
+          minChildHeight: backlitFieldRoom(context),
+          childMayScroll: true,
+          child: content(context, info.close),
+        ),
       ),
     ),
   );

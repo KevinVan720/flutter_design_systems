@@ -54,7 +54,7 @@ Future<void> show(
 }
 
 /// The most colour of any pixel of what [show] shows, and how far to the
-/// right the middle of all of it is, from 0 to 1.
+/// right the middle of its light is, from 0 to 1.
 Future<({int most, double at})> colour(WidgetTester tester) async {
   final box =
       _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -75,6 +75,8 @@ Future<({int most, double at})> colour(WidgetTester tester) async {
     final low = r < g ? (r < b ? r : b) : (g < b ? g : b);
     final chroma = top - low;
     if (chroma > most) most = chroma;
+    // The wall has a little colour of its own.
+    if (chroma < 12) continue;
     sum += chroma;
     moment += chroma * (i ~/ 4 % width);
   }
