@@ -391,6 +391,7 @@ class AuroraMonths extends StatelessWidget {
               top: 3,
               bottom: 3,
               child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final through in [before, after])
                     Expanded(

@@ -296,15 +296,23 @@ Widget auroraDateSegment(
           color: here ? c.chosenOver : null,
           borderRadius: BorderRadius.circular(6),
         ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-          child: Text(
-            segment.text,
-            style: part.text(
-              part.theme.textTheme.body.copyWith(
-                fontFeatures: const [FontFeature.tabularFigures()],
+        child: ConstrainedBox(
+          // One figure is as wide to hit as two.
+          constraints: const BoxConstraints(minWidth: 24),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                segment.text,
+                style: part.text(
+                  part.theme.textTheme.body.copyWith(
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                  part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
+                ),
               ),
-              part.ink(segment.isPlaceholder ? c.inkFaint : c.ink),
             ),
           ),
         ),

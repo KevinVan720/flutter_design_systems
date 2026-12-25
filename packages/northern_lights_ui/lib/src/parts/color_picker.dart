@@ -104,12 +104,20 @@ class _AuroraColorPickerState extends State<AuroraColorPicker> {
       areaThumbBuilder: (context, area) => _knob(part, area.states, area.color),
       trackBuilder: (context, channel, color) => SizedBox(
         height: 14,
-        child: CustomPaint(
-          painter: _StripPainter(
-            channel: channel,
-            color: color,
-            mirrored: part.direction == TextDirection.rtl,
-            colors: c,
+        child: LayoutBuilder(
+          builder: (context, box) => OverflowBox(
+            // The knob's middle keeps to the track; the strip goes on to the
+            // edges of the field of shades.
+            maxWidth: box.maxWidth + 2 * _StripPainter.over,
+            minWidth: box.maxWidth + 2 * _StripPainter.over,
+            child: CustomPaint(
+              painter: _StripPainter(
+                channel: channel,
+                color: color,
+                mirrored: part.direction == TextDirection.rtl,
+                colors: c,
+              ),
+            ),
           ),
         ),
       ),
@@ -193,27 +201,28 @@ class _Shades extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final corner = BorderRadius.circular(13);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: corner,
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFFFFFFFF),
-            HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
-          ],
-        ),
-      ),
+    // One clip round both, so that no colour shows at the edge of the dark.
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(13),
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: corner,
-          gradient: const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x00000000), Color(0xFF000000)],
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFFFFFFFF),
+              HSVColor.fromAHSV(1, hue, 1, 1).toColor(),
+            ],
           ),
         ),
-        child: const SizedBox.expand(),
+        child: const DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Color(0x00000000), Color(0xFF000000)],
+            ),
+          ),
+          child: SizedBox.expand(),
+        ),
       ),
     );
   }
@@ -226,6 +235,10 @@ class _StripPainter extends CustomPainter {
     required this.mirrored,
     required this.colors,
   });
+
+  // How far the strip goes on past each end of its track: half the room of a
+  // knob.
+  static const double over = 20;
 
   final RawColorChannel channel;
   final HSVColor color;
@@ -264,7 +277,10 @@ class _StripPainter extends CustomPainter {
     if (mirrored) along = along.reversed.toList();
     canvas.drawRRect(
       strip,
-      Paint()..shader = LinearGradient(colors: along).createShader(box),
+      Paint()
+        ..shader = LinearGradient(
+          colors: along,
+        ).createShader(Rect.fromLTRB(over, 0, size.width - over, size.height)),
     );
   }
 

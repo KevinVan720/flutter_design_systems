@@ -109,9 +109,9 @@ class AuroraOtpField extends StatelessWidget {
             ),
           );
           final tall = scaler.scale(24) + 26;
-          return RawTapTargetPadding(
-            minSize: Size(box.hasBoundedWidth ? box.maxWidth : 0, 0),
+          return Align(
             alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
             child: RawOtpField(
               length: length,
               controller: controller,
