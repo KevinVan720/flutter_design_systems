@@ -58,7 +58,6 @@ class _PlayMessageState extends State<PlayMessage> {
                 onPressed: playOrPause,
                 icon: ClaySwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) =>
                       Icon(playing ? LucideIcons.pause : LucideIcons.play),
                 ),
