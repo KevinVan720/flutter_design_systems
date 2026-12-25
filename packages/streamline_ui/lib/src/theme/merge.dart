@@ -51,7 +51,7 @@ enum StreamlineMerge {
 /// for the kinds of part that differ (their widget types).
 ///
 /// ```dart
-/// StreamlineThemeData.day().copyWith(
+/// StreamlineThemeData.light().copyWith(
 ///   merges: const StreamlineMerges(
 ///     byKind: {StreamlineButton: StreamlineMerge.separate},
 ///   ),

@@ -346,7 +346,7 @@ class _Place extends StatelessWidget {
           : (cv, s, v) {
               final r = _plateIn(s);
               m.flush(cv, stadium(r), v, latch: v.on.clamp(0.0, 1.0));
-              // By night the lamp behind the icon: a soft bloom, no edge.
+              // In dark mode the lamp behind the icon: a soft bloom, no edge.
               final lamp = v.on.clamp(0.0, 1.0);
               if (lamp > 0 && m.night) {
                 final o = r.center;
@@ -882,7 +882,7 @@ class StreamlinePagination extends StatelessWidget {
               return SizedBox(
                 width: fold,
                 // Printed on the dark bank between the keys, not engraved in
-                // the plate: cream reads there by day and by night.
+                // the plate: cream reads there in light and dark mode.
                 child: Center(
                   child: Text(
                     '…',

@@ -98,16 +98,16 @@ class StreamlineEffects with Diagnosticable {
   ///
   /// One upright streak stands exactly under the pointer and follows it; it
   /// fades in within 80 ms and out within 150 ms, and is never there at rest.
-  /// By Space night it is half as strong, since cream on navy shows far more
+  /// In dark mode it is half as strong, since cream on navy shows far more
   /// than white on silver.
   final double reflection;
 
   /// The same reflection in glossy catalin and enamel and in a window's glass,
   /// 0 for none.
   ///
-  /// On a key or a row it shows as much by Space night as by day, and a little
-  /// more on a small key than on a large one; on flat enamel it is round. A
-  /// window's glass keeps it faint, behind what is written there.
+  /// On a key or a row it shows as much in dark mode as in light mode, and a
+  /// little more on a small key than on a large one; on flat enamel it is
+  /// round. A window's glass keeps it faint, behind what is written there.
   final double glossReflection;
 
   /// Speed lines, halftone, portholes and sparkles on large
@@ -126,7 +126,7 @@ class StreamlineEffects with Diagnosticable {
   /// part of its kind, in place of the theme's own.
   ///
   /// ```dart
-  /// StreamlineThemeData.day().copyWith(buttonStyle: StreamlineEffects.plain.asStyle())
+  /// StreamlineThemeData.light().copyWith(buttonStyle: StreamlineEffects.plain.asStyle())
   /// ```
   StreamlineStyle asStyle() => StreamlineStyle(
     slots: {slot: WidgetStatePropertyAll<StreamlineEffects>(this)},

@@ -50,9 +50,9 @@ class _Toast extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final outer = StreamlineTheme.of(context);
-    // The panel is dark glass by day and by night: its words and keys are
-    // the night's.
-    final theme = outer.copyWith(colors: const StreamlineColors.night());
+    // The panel is dark glass in light and dark mode: its words and keys are
+    // the dark theme's.
+    final theme = outer.copyWith(colors: const StreamlineColors.dark());
     final m = Metal(theme);
     final c = theme.colors;
     final t = details.toast;

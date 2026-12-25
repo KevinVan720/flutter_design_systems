@@ -90,7 +90,7 @@ void _cap(Canvas c, Metal m, Rect bar, bool hangs) {
     )
     ..rrect(
       r,
-      // By night chrome shows navy: the cap is the trim's brass.
+      // In dark mode chrome shows navy: the cap is the trim's brass.
       m.night
           ? vgrad(at, [
               m.spec,

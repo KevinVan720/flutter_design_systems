@@ -1,5 +1,5 @@
 name: streamline_ui_example
-description: Streamline examples, a gallery of every component in every state by day and by Space night, and Stint's Today screen.
+description: Streamline examples, a gallery of every component in every state in light and dark mode, and Stint's Today screen.
 publish_to: none
 
 environment:

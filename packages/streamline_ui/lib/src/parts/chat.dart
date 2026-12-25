@@ -30,7 +30,7 @@ typedef StreamlineChatRunPosition = RawChatRunPosition;
 typedef StreamlineChatStatus = RawChatStatus;
 
 /// A message of a conversation on an enamel plaque: yours in custard (brass
-/// by Space night) at the end of the thread, theirs in the enamel of the
+/// in dark mode) at the end of the thread, theirs in the enamel of the
 /// cards at its start.
 ///
 /// The time is printed small under the last of a run. A pilot lamp beside

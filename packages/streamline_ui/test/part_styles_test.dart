@@ -239,7 +239,7 @@ final _parts = <String, _Part>{
 };
 
 void main() {
-  final theme = StreamlineThemeData.night();
+  final theme = StreamlineThemeData.dark();
   final own = const StreamlineStyle(
     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
     foregroundColor: WidgetStatePropertyAll(Color(0xFFFFD9A0)),
@@ -260,7 +260,7 @@ void main() {
 
   testWidgets('a jewel lights in the colour the style gives', (tester) async {
     // By day its glass is red whatever the accent is.
-    final day = StreamlineThemeData.day();
+    final day = StreamlineThemeData.light();
     const teal = StreamlineStyle(
       backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
     );
@@ -396,8 +396,8 @@ void main() {
 
     final faint = <String>{};
     for (final (theme, plate) in [
-      (StreamlineThemeData.day(), const Color(0xFF14393A)),
-      (StreamlineThemeData.night(), const Color(0xFFF6EFDC)),
+      (StreamlineThemeData.light(), const Color(0xFF14393A)),
+      (StreamlineThemeData.dark(), const Color(0xFFF6EFDC)),
     ]) {
       final style = StreamlineStyle(
         backgroundColor: WidgetStatePropertyAll(plate),

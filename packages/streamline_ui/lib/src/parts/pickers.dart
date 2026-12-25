@@ -311,7 +311,7 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
   c.blurred(
     Outline.round(face.shift(Offset(0, (2.8 + 1.6 * lift) * size))),
     (3 + 1.4 * lift) * size,
-    // By night the lamp outshines the knob's shade.
+    // In dark mode the lamp outshines the knob's shade.
     Color.fromRGBO(0, 0, 0, m.night ? 0.6 * (1 - 0.85 * v.focus) : 0.34),
   );
   c.disc(

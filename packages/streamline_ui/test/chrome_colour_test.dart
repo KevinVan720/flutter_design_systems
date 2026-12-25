@@ -5,10 +5,10 @@ import 'package:streamline_ui/streamline_ui.dart';
 
 void main() {
   for (final theme in [
-    StreamlineThemeData.day(),
-    StreamlineThemeData.night(),
+    StreamlineThemeData.light(),
+    StreamlineThemeData.dark(),
   ]) {
-    final name = theme.colors.isDay ? 'day' : 'night';
+    final name = theme.colors.isLight ? 'day' : 'night';
 
     test('grey chrome has no tint, by $name', () {
       final m = Metal(
@@ -44,7 +44,7 @@ void main() {
   }
 
   test('a palette with chrome is another palette', () {
-    const day = StreamlineColors.day();
+    const day = StreamlineColors.light();
     final copper = day.copyWith(chrome: const Color(0xFFB87333));
     expect(copper, isNot(day));
     expect(StreamlineColors.lerp(day, copper, 1), copper);

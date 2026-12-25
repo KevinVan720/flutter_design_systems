@@ -4,9 +4,9 @@ import 'package:flutter/widgets.dart';
 /// Streamline's palette: vitreous enamel, cast catalin, the lamps behind them
 /// and the inks printed on them.
 ///
-/// By day the enamel is cream, the catalin cherry and custard; by Space night
-/// the enamel is navy, the catalin orange and brass. Chrome is not a colour
-/// here: it reflects the room ([highlight] is the lamp it reflects).
+/// In light mode the enamel is cream, the catalin cherry and custard; in dark
+/// mode the enamel is navy, the catalin orange and brass. Chrome is not a
+/// colour here: it reflects the room ([highlight] is the lamp it reflects).
 ///
 /// {@category Theme}
 @immutable
@@ -41,7 +41,7 @@ class StreamlineColors with Diagnosticable {
   });
 
   /// Cream enamel, cherry and custard catalin, a warm lamp.
-  const StreamlineColors.day()
+  const StreamlineColors.light()
     : brightness = Brightness.light,
       page = const Color(0xFFEAE0C8),
       enamel = const Color(0xFFF5EEDD),
@@ -68,8 +68,8 @@ class StreamlineColors with Diagnosticable {
       red = const Color(0xFFE8361C),
       chrome = null;
 
-  /// The Space night: navy enamel, orange and brass catalin, pale gold lamps.
-  const StreamlineColors.night()
+  /// Dark mode: navy enamel, orange and brass catalin, pale gold lamps.
+  const StreamlineColors.dark()
     : brightness = Brightness.dark,
       page = const Color(0xFF19203A),
       enamel = const Color(0xFF222B47),
@@ -96,6 +96,18 @@ class StreamlineColors with Diagnosticable {
       red = const Color(0xFFE8361C),
       chrome = null;
 
+  /// The old name of [StreamlineColors.light].
+  @Deprecated(
+    'Use StreamlineColors.light. This was deprecated after streamline_ui 5.1.1.',
+  )
+  const StreamlineColors.day() : this.light();
+
+  /// The old name of [StreamlineColors.dark].
+  @Deprecated(
+    'Use StreamlineColors.dark. This was deprecated after streamline_ui 5.1.1.',
+  )
+  const StreamlineColors.night() : this.dark();
+
   /// A palette from a few colours, the rest Streamline's own for
   /// [brightness]. The ink on [accent] is the darker or the lighter of
   /// [ink] and [page], whichever reads better on it.
@@ -107,8 +119,8 @@ class StreamlineColors with Diagnosticable {
     Color? ink,
   }) {
     final base = brightness == Brightness.light
-        ? const StreamlineColors.day()
-        : const StreamlineColors.night();
+        ? const StreamlineColors.light()
+        : const StreamlineColors.dark();
     final a = accent ?? base.accent;
     final light = brightness == Brightness.light
         ? (page ?? base.page)
@@ -126,7 +138,7 @@ class StreamlineColors with Diagnosticable {
     );
   }
 
-  /// Day or Space night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The page: enamel on pressed steel.
@@ -153,7 +165,8 @@ class StreamlineColors with Diagnosticable {
   /// Legends engraved in chrome.
   final Color engraved;
 
-  /// The one colour for on and chosen: cherry by day, orange by night.
+  /// The one colour for on and chosen: cherry in light mode, orange in dark
+  /// mode.
   final Color accent;
 
   /// Text and glyphs on [accent].
@@ -177,9 +190,9 @@ class StreamlineColors with Diagnosticable {
   /// The lamp behind a part that has the keyboard focus.
   final Color lamp;
 
-  /// The lamp's core, at the edge where its light is strongest: by day a
+  /// The lamp's core, at the edge where its light is strongest: in light mode a
   /// deep amber, so that the lamp stands at 3:1 from the cream, chrome and
-  /// catalin it lies on even in greyscale; by Space night the lamp itself,
+  /// catalin it lies on even in greyscale; in dark mode the lamp itself,
   /// bright on the dark.
   final Color lampCore;
 
@@ -203,18 +216,22 @@ class StreamlineColors with Diagnosticable {
 
   /// The metal of bezels, trims and chrome keys: its hue and its depth of
   /// colour, over chrome's own light and dark. Copper, brass, or a grey for
-  /// steel without a tint. Null for Streamline's: silver by day, blue steel
-  /// by Space night.
+  /// steel without a tint. Null for Streamline's: silver in light mode, blue
+  /// steel in dark mode.
   final Color? chrome;
 
-  /// Whether this is the day palette's brightness.
-  bool get isDay => brightness == Brightness.light;
+  /// Whether this is the light palette's brightness.
+  bool get isLight => brightness == Brightness.light;
+
+  /// The old name of [isLight].
+  @Deprecated('Use isLight. This was deprecated after streamline_ui 5.1.1.')
+  bool get isDay => isLight;
 
   /// The accent lit from behind through glass, as the switch's I is: a
   /// slider's or meter's fill, a chart's chosen series in a [slot]. The
   /// accent itself where it reads at [litFillContrast] on the slot;
   /// otherwise the accent at full colour, brightened with its hue kept
-  /// until it does. Cherry by day lights to F54449.
+  /// until it does. Cherry in light mode lights to F54449.
   Color get litAccent => _litAccent[this] ??= _lightUp(accent, slot);
 
   /// How far [litAccent] stands from the empty [slot]: 3.4:1, so a fill

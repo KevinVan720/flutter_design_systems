@@ -266,8 +266,8 @@ typedef StreamlineDensity = RawDensity;
 ///
 /// ```dart
 /// StreamlineApp(
-///   theme: StreamlineThemeData.day(),
-///   darkTheme: StreamlineThemeData.night(),
+///   theme: StreamlineThemeData.light(),
+///   darkTheme: StreamlineThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -275,7 +275,8 @@ typedef StreamlineDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class StreamlineThemeData with Diagnosticable {
-  /// A theme of the given parts; Streamline's own by day where one is null.
+  /// A theme of the given parts; Streamline's own in light mode where one is
+  /// null.
   StreamlineThemeData({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -374,27 +375,41 @@ class StreamlineThemeData with Diagnosticable {
     this.skeletonStyle,
     this.timelineStyle,
     this.toastStyle,
-  }) : colors = colors ?? const StreamlineColors.day(),
+  }) : colors = colors ?? const StreamlineColors.light(),
        textTheme =
            textTheme ??
-           StreamlineTextTheme.from(colors ?? const StreamlineColors.day()),
+           StreamlineTextTheme.from(colors ?? const StreamlineColors.light()),
        glyphs = glyphs ?? streamlineGlyphs;
 
   /// Cream enamel and silver chrome.
-  factory StreamlineThemeData.day({
+  factory StreamlineThemeData.light({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
-    colors: const StreamlineColors.day(),
+    colors: const StreamlineColors.light(),
     effects: effects,
   );
 
-  /// The Space night: navy enamel, chrome reflecting a dark sky and warm lamps.
-  factory StreamlineThemeData.night({
+  /// Dark mode: navy enamel, chrome reflecting a dark sky and warm lamps.
+  factory StreamlineThemeData.dark({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
-    colors: const StreamlineColors.night(),
+    colors: const StreamlineColors.dark(),
     effects: effects,
   );
+
+  /// The old name of [StreamlineThemeData.light].
+  @Deprecated(
+    'Use StreamlineThemeData.light. This was deprecated after streamline_ui 5.1.1.',
+  )
+  factory StreamlineThemeData.day({StreamlineEffects effects}) =
+      StreamlineThemeData.light;
+
+  /// The old name of [StreamlineThemeData.dark].
+  @Deprecated(
+    'Use StreamlineThemeData.dark. This was deprecated after streamline_ui 5.1.1.',
+  )
+  factory StreamlineThemeData.night({StreamlineEffects effects}) =
+      StreamlineThemeData.dark;
 
   /// A theme from a few colours, as [StreamlineColors.from] makes them.
   factory StreamlineThemeData.from({
@@ -435,7 +450,7 @@ class StreamlineThemeData with Diagnosticable {
   /// bar unless given. A [StreamlineMergeScope] stands over it.
   ///
   /// ```dart
-  /// StreamlineThemeData.day().copyWith(
+  /// StreamlineThemeData.light().copyWith(
   ///   merges: const StreamlineMerges(
   ///     byKind: {StreamlineButton: StreamlineMerge.separate},
   ///   ),
@@ -718,7 +733,7 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineToaster], under its own.
   final StreamlineStyle? toastStyle;
 
-  /// Day or Space night.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
   /// A copy with the given parts replaced. New [colors] bring the type's inks,
@@ -1186,7 +1201,7 @@ class StreamlineTheme extends InheritedTheme
 
   static final StreamlineThemeData _fallback = StreamlineThemeData();
 
-  /// The nearest theme, or Streamline's day theme when there is none.
+  /// The nearest theme, or Streamline's light theme when there is none.
   static StreamlineThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<StreamlineTheme>()?.data ??
       _fallback;

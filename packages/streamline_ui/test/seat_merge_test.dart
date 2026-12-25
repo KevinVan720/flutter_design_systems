@@ -13,7 +13,7 @@ Widget _app(
   Widget child, {
   StreamlineMerges merges = const StreamlineMerges(),
 }) => StreamlineApp(
-  theme: StreamlineThemeData.day().copyWith(merges: merges),
+  theme: StreamlineThemeData.light().copyWith(merges: merges),
   brightness: Brightness.light,
   home: Center(
     child: RepaintBoundary(
@@ -229,7 +229,7 @@ void main() {
       m.copyWith(fallback: StreamlineMerge.separate).of(null),
       StreamlineMerge.separate,
     );
-    final a = StreamlineThemeData.day();
+    final a = StreamlineThemeData.light();
     final b = a.copyWith(merges: m);
     expect(b.merges, m);
     expect(a.merges, const StreamlineMerges());

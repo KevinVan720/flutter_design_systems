@@ -96,8 +96,8 @@ final _buttons =
 
 void main() {
   final themes = {
-    'night': StreamlineThemeData.night(),
-    'day': StreamlineThemeData.day(),
+    'night': StreamlineThemeData.dark(),
+    'day': StreamlineThemeData.light(),
   };
   const ink = StreamlineStyle(
     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
@@ -166,7 +166,7 @@ void main() {
     Future<Size> at(StreamlineDensity density, [StreamlineStyle? style]) async {
       await tester.pumpWidget(
         _app(
-          StreamlineThemeData.night().copyWith(density: density),
+          StreamlineThemeData.dark().copyWith(density: density),
           build(style),
         ),
       );
@@ -193,7 +193,7 @@ void main() {
     Future<int> framesAfterAPress(StreamlineMotion motion) async {
       final (build, _) = _buttons['button']!;
       await tester.pumpWidget(
-        _app(StreamlineThemeData.night().copyWith(motion: motion), build(null)),
+        _app(StreamlineThemeData.dark().copyWith(motion: motion), build(null)),
       );
       await tester.pumpAndSettle();
       final press = await tester.startGesture(
@@ -214,18 +214,18 @@ void main() {
   test('a typeface of its own stays through a change of colours', () {
     final theme = StreamlineThemeData(
       textTheme: StreamlineTextTheme.from(
-        const StreamlineColors.day(),
+        const StreamlineColors.light(),
         fontFamily: 'Futura',
       ),
-    ).copyWith(colors: const StreamlineColors.night());
+    ).copyWith(colors: const StreamlineColors.dark());
     expect(theme.textTheme.legend.fontFamily, 'Futura');
     expect(
       theme.textTheme.legend.fontFamilyFallback,
       contains('packages/streamline_ui/Noto Kufi Arabic'),
     );
-    expect(theme.textTheme.legend.color, const StreamlineColors.night().ink);
+    expect(theme.textTheme.legend.color, const StreamlineColors.dark().ink);
     expect(
-      StreamlineThemeData.night().textTheme.legend.fontFamily,
+      StreamlineThemeData.dark().textTheme.legend.fontFamily,
       'packages/streamline_ui/Jost',
     );
   });

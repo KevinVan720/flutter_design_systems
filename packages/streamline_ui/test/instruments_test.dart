@@ -659,8 +659,8 @@ void main() {
 
     test("the card's printed words read, lit for the focus too", () {
       for (final theme in [
-        StreamlineThemeData.day(),
-        StreamlineThemeData.night(),
+        StreamlineThemeData.light(),
+        StreamlineThemeData.dark(),
       ]) {
         final c = theme.colors;
         expect(_ratio(c.inkSoft, c.dial), greaterThanOrEqualTo(4.5));
@@ -669,8 +669,8 @@ void main() {
 
     test('series are told apart by hue, none of them the accent', () {
       for (final c in [
-        StreamlineThemeData.day().colors,
-        StreamlineThemeData.night().colors,
+        StreamlineThemeData.light().colors,
+        StreamlineThemeData.dark().colors,
       ]) {
         final hues = [
           for (var i = 0; i < 5; i++)

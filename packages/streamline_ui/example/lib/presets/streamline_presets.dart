@@ -89,8 +89,8 @@ StreamlineThemeData streamlineStyle(StreamlineColors colors) =>
 /// The look's own colours.
 StreamlineColors streamlineColors(Brightness brightness) =>
     brightness == Brightness.dark
-    ? const StreamlineColors.night()
-    : const StreamlineColors.day();
+    ? const StreamlineColors.dark()
+    : const StreamlineColors.light();
 
 /// Vivid: brighter reflections and a stronger lamp.
 StreamlineThemeData vividStyle(StreamlineColors colors) =>
@@ -140,7 +140,7 @@ StreamlineThemeData brushedStyle(StreamlineColors colors) {
 /// with one orange for what matters.
 StreamlineColors brushedColors(Brightness brightness) =>
     brightness == Brightness.dark
-    ? const StreamlineColors.night().copyWith(
+    ? const StreamlineColors.dark().copyWith(
         page: const Color(0xFF141618),
         enamel: const Color(0xFF24272B),
         well: const Color(0xFF070809),
@@ -160,7 +160,7 @@ StreamlineColors brushedColors(Brightness brightness) =>
         cream: const Color(0xFFB4BBC3),
         highlight: const Color(0xFFD5DAE0),
       )
-    : const StreamlineColors.day().copyWith(
+    : const StreamlineColors.light().copyWith(
         page: const Color(0xFFCDD1D5),
         enamel: const Color(0xFFE3E6E9),
         well: const Color(0xFF26292D),

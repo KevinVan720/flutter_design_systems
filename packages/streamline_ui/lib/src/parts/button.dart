@@ -249,7 +249,7 @@ class _Key extends StatelessWidget {
     final ink =
         look.foregroundColor ?? (cast == null ? ownInk : legendOn(c, cast));
     // A key that takes no press: its legend sinks toward its face, so it
-    // reads as unavailable by day as by night.
+    // reads as unavailable in light mode as in dark mode.
     final off = states.contains(WidgetState.disabled);
     final style =
         (kind == _Kind.chrome

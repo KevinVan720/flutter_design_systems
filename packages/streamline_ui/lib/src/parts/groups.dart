@@ -546,8 +546,8 @@ class StreamlineSplitButton extends StatelessWidget {
 
 /// A link: words printed in the accent with a printed underline, as in a
 /// timetable's small print. A mouse brings the lamp's reflection, under the
-/// pointer; pressing deepens the ink by day and lights it by night; keyboard
-/// focus lights the lamp behind the words.
+/// pointer; pressing deepens the ink in light mode and lights it in dark mode;
+/// keyboard focus lights the lamp behind the words.
 ///
 /// ```dart
 /// StreamlineLink(
@@ -621,7 +621,8 @@ class StreamlineLink extends StatelessWidget {
         builder: (context, v) {
           final ink = off
               ? c.inkSoft
-              // Lit by the lamp behind at night, against its light by day.
+              // Lit by the lamp behind in dark mode, against its light in light
+              // mode.
               : Color.lerp(
                   c.accent,
                   m.night ? c.lamp : const Color(0xFF000000),

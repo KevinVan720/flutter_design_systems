@@ -9,7 +9,7 @@ Future<void> main() async {
   runApp(const Example());
 }
 
-/// Streamline's gallery: every part, by day or by night.
+/// Streamline's gallery: every part, in light or dark mode.
 class Example extends StatelessWidget {
   /// The gallery.
   const Example({super.key});

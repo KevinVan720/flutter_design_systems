@@ -51,7 +51,7 @@ class Metal {
   /// The theme's palette.
   final StreamlineColors colors;
 
-  /// Whether this is the Space night.
+  /// Whether this is the dark theme.
   final bool night;
 
   /// The theme's effects.
@@ -73,7 +73,7 @@ class Metal {
   Color get focusLamp => colors.lamp;
 
   /// The lamp's core, where it lights a light surface most (cream, chrome,
-  /// catalin, enamel): deep amber by day.
+  /// catalin, enamel): deep amber in light mode.
   Color get focusCore => colors.lampCore;
 
   /// The colour of on and chosen.
@@ -82,8 +82,8 @@ class Metal {
   /// Custard catalin.
   Color get neutral => colors.neutral;
 
-  /// What chrome's speculars are made of: the sun by day, the cream lamps by
-  /// Space night.
+  /// What chrome's speculars are made of: the sun in light mode, the cream
+  /// lamps in dark mode.
   Color get spec => colors.highlight;
 
   // ---- chrome
@@ -379,8 +379,8 @@ class Metal {
     if (focus > 0) footLamp(c, r, focus);
     final face = seated ? seat(c, r) : bezel(c, r, w, shadow: shadow);
     if (focus > 0) {
-      // A seat's chrome lip is thin: its lamp spills a little onto the
-      // ground round it, so that it reads at 3:1 there too. By day a small
+      // A seat's chrome lip is thin: its lamp spills a little onto the ground
+      // round it, so that it reads at 3:1 there too. In light mode a small
       // part's lamp would be only a lip at its foot: it climbs higher up the
       // rim and spills a little further below, still from below.
       final small = !night && r.height < 40;
@@ -428,7 +428,7 @@ class Metal {
         [
           withA(focusLamp, 0),
           withA(focusLamp, 0.4 * focus),
-          // The core at the lower edge: what reads at 3:1 by day.
+          // The core at the lower edge: what reads at 3:1 in light mode.
           withA(focusCore, 0.95 * focus),
         ],
         [from, (1 + from) / 2, 1],
@@ -671,7 +671,7 @@ class Metal {
   /// In chrome, a mirror, each band of the face is lifted toward the lamp in
   /// one pass: lifting by s and fading that in by the bell is the lamp's
   /// colour at s times the bell. Cream on navy shows far more than white on
-  /// silver, so by Space night it is half as strong.
+  /// silver, so in dark mode it is half as strong.
   ///
   /// In a key's [gloss] its light adds to the face's own (see [_glossDose]).
   /// In a window's [glass], over a dial that fills most of a field, it is the
@@ -738,7 +738,7 @@ class Metal {
   }
 
   // The opacity of the lamp's light added to a glossy face [width] wide. Its
-  // peak lifts a pale face and a dark one alike, by day and by night: 24
+  // peak lifts a pale face and a dark one alike, in light and dark mode: 24
   // levels of 255 where the face is 40 wide or less, 17 where it is 120 or
   // more, since a small key shows less of the reflection.
   double _glossDose(double width) {
@@ -1254,8 +1254,8 @@ class Metal {
     if (v.focus > 0) {
       const warm = Color(0xFFFFB347);
       final deep = night ? accent : const Color(0xFFFF8A3D);
-      // By day the lower edge deepens to the lamp's core, which reads at
-      // 3:1 on the dial in greyscale; by Space night the accent glows, as
+      // In light mode the lower edge deepens to the lamp's core, which reads at
+      // 3:1 on the dial in greyscale; in dark mode the accent glows, as
       // strongly as reads at 3:1 on the navy dial.
       c.rrect(
         face,
@@ -1589,7 +1589,7 @@ class Metal {
       );
   }
 
-  /// How deep the shade on a held piano key is by day.
+  /// How deep the shade on a held piano key is in light mode.
   static const double heldShadeDay = 0.56;
 
   /// The colour of a legend lit from behind through the key: the lamp,
@@ -1697,8 +1697,8 @@ class Metal {
       strength: 1 - held,
     );
     if (held > 0) {
-      // Held down, the key is in the shade of the bank's mouth: by day deep
-      // enough that its backlit legend reads (see [pianoLegend]).
+      // Held down, the key is in the shade of the bank's mouth: in light mode
+      // deep enough that its backlit legend reads (see [pianoLegend]).
       c.rrect(
         face,
         Ink(Color.fromRGBO(0, 0, 0, (night ? 0.3 : heldShadeDay) * held)),
@@ -1846,9 +1846,9 @@ class Metal {
     final lit = ((lean + 1) / 2).clamp(0.0, 1.0);
     final legend = engraved(size: 13).copyWith(letterSpacing: 0);
     label(c, 'O', Offset(mid - dir * p.width / 4, p.center.dy), legend);
-    // On, the I is lit from behind: a clean lamp colour by day, glowing by
-    // Space night. By day its engraved slot outlines it dark, so it reads at
-    // 3:1 or better on the sunk half.
+    // On, the I is lit from behind: a clean lamp colour in light mode, glowing
+    // in dark mode. In light mode its engraved slot outlines it dark, so it
+    // reads at 3:1 or better on the sunk half.
     final at = Offset(mid + dir * p.width / 4, p.center.dy);
     final lamp = legend.copyWith(fontWeight: FontWeight.w700);
     if (!night && lit > 0) {

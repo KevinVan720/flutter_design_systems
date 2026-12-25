@@ -2,15 +2,15 @@
 
 Flutter controls in 1930s-50s streamline chrome: polished bezels and trim, vitreous enamel panels and cast catalin keys
 that travel into their bezels when pressed, lit from behind by one warm lamp. Day is cream enamel and silver chrome; the
-Space night is navy enamel, with chrome that reflects a dark sky and brass lamps.
+Dark mode is navy enamel, with chrome that reflects a dark sky and brass lamps.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop by day: Stint's Today on cream enamel, the timer in a black window, a red Stop key, a chrome Switch task key, glass bars.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone by day: the running timer, the Stop and Switch task keys and the week's bars above today's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in light mode: Stint's Today on cream enamel, the timer in a black window, a red Stop, a chrome Switch task key, glass bars.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in light mode: the running timer, the Stop and Switch task keys and the week's bars above today's plan.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop by the Space night: the same Today on navy enamel, chrome reflecting a dark sky, an orange Stop key and brass lamps.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone by the Space night: the timer, the keys and the week's bars on navy enamel.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in dark mode: the same Today on navy enamel, chrome reflecting a dark sky, an orange Stop key and brass lamps.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in dark mode: the timer, the keys and the week's bars on navy enamel.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [Try it in
@@ -33,8 +33,8 @@ import 'package:streamline_ui/streamline_ui.dart';
 void main() => runApp(
   StreamlineApp(
     title: 'Hello',
-    theme: StreamlineThemeData.day(),
-    darkTheme: StreamlineThemeData.night(),
+    theme: StreamlineThemeData.light(),
+    darkTheme: StreamlineThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: StreamlineButton.primary(
@@ -65,8 +65,8 @@ and `lampGlow`. Focus shows in every one.
 
 ```dart
 StreamlineApp(
-  theme: StreamlineThemeData.day(effects: StreamlineEffects.quiet),
-  darkTheme: StreamlineThemeData.night(effects: StreamlineEffects.quiet),
+  theme: StreamlineThemeData.light(effects: StreamlineEffects.quiet),
+  darkTheme: StreamlineThemeData.dark(effects: StreamlineEffects.quiet),
   home: const Home(),
 )
 ```
@@ -90,14 +90,14 @@ StreamlineButton.chrome(
 )
 
 // Every plain button.
-StreamlineThemeData.day().copyWith(
+StreamlineThemeData.light().copyWith(
   buttonStyle: const StreamlineStyle(
     borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(8))),
   ),
 )
 
 // Every switch, lit in teal.
-StreamlineThemeData.day().copyWith(
+StreamlineThemeData.light().copyWith(
   switchStyle: const StreamlineStyle(
     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
   ),
@@ -118,7 +118,7 @@ and chrome key in copper.
 fast a key goes down and springs back, and `StreamlineTextTheme.from` takes a typeface of your own:
 
 ```dart
-const colors = StreamlineColors.day();
+const colors = StreamlineColors.light();
 
 StreamlineThemeData(
   colors: colors,
@@ -137,7 +137,7 @@ surface. Choose it for a subtree or one part (`StreamlineMergeScope`), or by kin
 enamel container wraps its content in a `StreamlineSeat`, and the parts inside sit in seats as on a card:
 
 ```dart
-StreamlineThemeData.day().copyWith(
+StreamlineThemeData.light().copyWith(
   merges: const StreamlineMerges(byKind: {StreamlineButton: StreamlineMerge.separate}),
 );
 
@@ -146,7 +146,7 @@ StreamlineSeat(child: StreamlineSlider(value: 0.4, onChanged: (v) {}))
 
 ## Your own palette
 
-Streamline ships one palette by day and one by night. Build your own from a few colours; the rest follow:
+Streamline ships one palette in light mode and one in dark mode. Build your own from a few colours; the rest follow:
 
 ```dart
 StreamlineApp(
@@ -175,7 +175,7 @@ ui_core's `RawTapTargetScope` round the app, and Streamline keeps it:
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: StreamlineApp(theme: StreamlineThemeData.day(), home: const Today()),
+  child: StreamlineApp(theme: StreamlineThemeData.light(), home: const Today()),
 )
 ```
 

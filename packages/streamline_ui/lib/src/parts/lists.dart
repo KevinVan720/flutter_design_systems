@@ -108,8 +108,8 @@ class StreamlineListTile extends StatelessWidget {
                   if (subtitle != null)
                     DefaultTextStyle.merge(
                       // Chosen, the plate is latched in and tinted, and the
-                      // small type's soft ink fell under 4.5:1 on it by day;
-                      // the subtitle takes the ink, as the title does.
+                      // small type's soft ink fell under 4.5:1 on it in light
+                      // mode; the subtitle takes the ink, as the title does.
                       style: selected
                           ? theme.textTheme.small.copyWith(color: c.ink)
                           : theme.textTheme.small,
@@ -152,8 +152,8 @@ class StreamlineListTile extends StatelessWidget {
           final r = rr(Offset.zero & s, theme.shapes.row);
           m.flush(cv, r, v, latch: v.on);
           // Chosen, the plate takes the accent's tint, as the sidebar's
-          // current place takes its ink: apart from the rows round it by
-          // day and by night.
+          // current place takes its ink: apart from the rows round it in
+          // light and dark mode.
           if (v.on > 0) {
             cv.rrect(
               r,

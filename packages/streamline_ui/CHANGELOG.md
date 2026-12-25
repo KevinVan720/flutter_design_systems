@@ -1,3 +1,11 @@
+## next
+
+### Deprecated
+
+- `StreamlineThemeData.day` and `.night`, and `StreamlineColors.day` and `.night`, are `.light` and `.dark`, as in the
+  other looks; `StreamlineColors.isDay` is `isLight`. The old names still work.
+- `dart fix --apply` renames them.
+
 ## 5.2.0
 
 - Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`,

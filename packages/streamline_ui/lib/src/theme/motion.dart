@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 ///
 /// ```dart
 /// // Heavy keys, slow to spring back.
-/// StreamlineThemeData.day().copyWith(
+/// StreamlineThemeData.light().copyWith(
 ///   motion: const StreamlineMotion(release: Duration(milliseconds: 420)),
 /// )
 /// ```

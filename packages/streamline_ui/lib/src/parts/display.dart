@@ -443,7 +443,7 @@ class StreamlineAvatar extends StatelessWidget {
               theme.textTheme.legend.copyWith(
                 fontSize: d * 0.34,
                 letterSpacing: d * 0.02,
-                // The plate is cream enamel by day and by night.
+                // The plate is cream enamel in light and dark mode.
                 color: theme.colors.onNeutral,
               ),
               letters,
