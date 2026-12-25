@@ -458,21 +458,19 @@ class _Shown extends StatelessWidget {
   );
 }
 
-// A week in seven bars; where it is [lit], today's from its top.
+// A week in seven bars, today's lit from its top.
 class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.words,
     required this.daily,
     required this.week,
     required this.height,
-    this.lit = true,
   });
   final StintWords words;
   final double height;
 
   /// Its Monday.
   final DateTime week;
-  final bool lit;
   final List<int> daily;
 
   @override
@@ -532,7 +530,7 @@ class _WeekChart extends StatelessWidget {
   }) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final plain = !lit || theme.effects.light == 0;
+    final plain = theme.effects.light == 0;
     return AuroraSurface(
       face: AuroraFace(
         fill: today && plain ? c.ink : c.bar,
