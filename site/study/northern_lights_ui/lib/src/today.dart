@@ -458,21 +458,19 @@ class _Shown extends StatelessWidget {
   );
 }
 
-// A week in seven bars; where it is [lit], today's from its top.
+// A week in seven bars, today's lit from its top.
 class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.words,
     required this.daily,
     required this.week,
     required this.height,
-    this.lit = true,
   });
   final StintWords words;
   final double height;
 
   /// Its Monday.
   final DateTime week;
-  final bool lit;
   final List<int> daily;
 
   @override
@@ -480,47 +478,63 @@ class _WeekChart extends StatelessWidget {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
     final most = daily.fold(1, math.max);
+    final style = theme.textTheme.secondary;
     return SizedBox(
       height: height,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final (i, minutes) in daily.indexed)
-            Expanded(
-              child: Semantics(
-                label:
-                    '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
-                excludeSemantics: true,
-                child: Column(
-                  children: [
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.bottomCenter,
-                        child: FractionallySizedBox(
-                          heightFactor: math.max(minutes / most, 0.03),
-                          child: _bar(
-                            context,
-                            today: addDays(week, i) == studyToday,
-                            empty: minutes == 0,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          // A letter for each day where their short names would touch.
+          final letters =
+              [for (var i = 0; i < 7; i++) words.weekdayShort(addDays(week, i))]
+                  .any(
+                    (name) =>
+                        textWidth(context, name, style) > box.maxWidth / 7 - 6,
+                  );
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, minutes) in daily.indexed)
+                Expanded(
+                  child: Semantics(
+                    label:
+                        '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+                    excludeSemantics: true,
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: Alignment.bottomCenter,
+                            child: FractionallySizedBox(
+                              heightFactor: math.max(minutes / most, 0.03),
+                              child: _bar(
+                                context,
+                                today: addDays(week, i) == studyToday,
+                                empty: minutes == 0,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 9),
+                        Text(
+                          letters
+                              ? words.weekdayNarrow(addDays(week, i))
+                              : words.weekdayShort(addDays(week, i)),
+                          key: ValueKey('today-day-label-$i'),
+                          maxLines: 1,
+                          softWrap: false,
+                          style: style.copyWith(
+                            color: addDays(week, i) == studyToday
+                                ? c.ink
+                                : null,
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 9),
-                    Text(
-                      words.weekdayShort(addDays(week, i)),
-                      key: ValueKey('today-day-label-$i'),
-                      maxLines: 1,
-                      softWrap: false,
-                      style: theme.textTheme.secondary.copyWith(
-                        color: addDays(week, i) == studyToday ? c.ink : null,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -532,7 +546,7 @@ class _WeekChart extends StatelessWidget {
   }) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final plain = !lit || theme.effects.light == 0;
+    final plain = theme.effects.light == 0;
     return AuroraSurface(
       face: AuroraFace(
         fill: today && plain ? c.ink : c.bar,

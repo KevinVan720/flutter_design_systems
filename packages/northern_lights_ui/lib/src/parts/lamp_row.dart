@@ -223,7 +223,7 @@ class _RenderLampRow extends RenderBox
     for (final item in items) item.getMinIntrinsicWidth(double.infinity),
   ];
 
-  // Shares [room] out evenly, but gives none less than its longest word needs.
+  // Shares [room] out evenly, but gives none less than its own of [minima].
   static List<double> _shared(double room, List<double> minima) {
     final widths = List.filled(minima.length, 0.0);
     final open = {for (var i = 0; i < minima.length; i++) i};
@@ -283,10 +283,13 @@ class _RenderLampRow extends RenderBox
     final List<double> widths;
     if (_equal || _expand) {
       final wanted = natural.reduce(math.max) * items.length;
-      widths = _shared(
-        _expand && most.isFinite ? most - gaps : math.min(wanted, most - gaps),
-        _minima(items),
-      );
+      final room = _expand && most.isFinite
+          ? most - gaps
+          : math.min(wanted, most - gaps);
+      // Every name on one line where there is room for that, else none less
+      // than its longest word.
+      final onOneLine = natural.reduce((a, b) => a + b) <= room;
+      widths = _shared(room, onOneLine ? natural : _minima(items));
     } else {
       final sum = natural.reduce((a, b) => a + b);
       final share = sum + gaps <= most ? 1.0 : math.max(0, most - gaps) / sum;

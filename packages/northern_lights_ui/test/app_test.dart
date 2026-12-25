@@ -160,7 +160,7 @@ void main() {
       expect(drawn(words).fontFamilyFallback, ['Noto Sans'], reason: words);
     }
     expect(drawn('packaged').fontFamily, 'packages/my_fonts/Inter');
-    expect(drawn('code').fontFamily, 'monospace');
+    expect(drawn('code').fontFamily, 'packages/northern_lights_ui/Geist Mono');
     final field = tester.widget<EditableText>(find.byType(EditableText));
     expect(field.style.fontFamily, 'Inter');
     await tester.pumpWidget(const SizedBox());
