@@ -11,6 +11,7 @@ import '../chrome_metrics.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../helpers/centred_sheet_route.dart';
+import '../helpers/field_room.dart';
 import '../helpers/kit_paint.dart';
 import '../helpers/sheet_header.dart';
 import '../helpers/styled.dart';
@@ -461,13 +462,20 @@ class MinimalBottomSheet extends StatelessWidget {
           opacity: details.animation.value.clamp(0.0, 1.0),
           child: child,
         ),
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(MinimalSpacing.s48),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: centredWidth),
-                child: _PageCard(floating: true, child: builder(routeContext)),
+        child: RawAboveKeyboard(
+          child: Builder(
+            builder: (routeContext) => SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(MinimalSpacing.s48),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: centredWidth),
+                    child: _PageCard(
+                      floating: true,
+                      child: builder(routeContext),
+                    ),
+                  ),
+                ),
               ),
             ),
           ),
@@ -498,45 +506,48 @@ class MinimalBottomSheet extends StatelessWidget {
     // Bounded (a modal card under its cap), the content takes what the
     // header and footer leave and scrolls inside; composed in a scrolling
     // body, the card is simply as tall as it is.
-    Widget column(bool bounded) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SizedBox.square(dimension: MinimalSpacing.s4),
-        MinimalSheetHeader(
-          title: title,
-          scope: subtitle,
-          close: closable
-              ? MinimalIconButton(
-                  const MinimalGlyph(RawGlyph.close),
-                  semanticLabel: MinimalLocalizations.of(context).close,
-                  variant: MinimalIconButtonVariant.ghost,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                )
-              : null,
-        ),
-        if (bounded) Flexible(child: body) else body,
-        if (hasFooter)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              MinimalChromeMetrics.sheetPad,
-              MinimalSpacing.s16,
-              MinimalChromeMetrics.sheetPad,
-              MinimalSpacing.s12,
-            ),
-            child: Container(
-              padding: const EdgeInsets.only(top: MinimalSpacing.s12),
-              decoration: BoxDecoration(border: Border(top: t.rule)),
-              child: MinimalSheetFooter(
-                accessory: accessory,
-                leading: leading,
-                trailing: trailing,
+    final column = RawScrollingBody(
+      childMayScroll: true,
+      minChildHeight: minimalFieldRoom(context),
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox.square(dimension: MinimalSpacing.s4),
+          MinimalSheetHeader(
+            title: title,
+            scope: subtitle,
+            close: closable
+                ? MinimalIconButton(
+                    const MinimalGlyph(RawGlyph.close),
+                    semanticLabel: MinimalLocalizations.of(context).close,
+                    variant: MinimalIconButtonVariant.ghost,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                  )
+                : null,
+          ),
+        ],
+      ),
+      bottom: hasFooter
+          ? Padding(
+              padding: const EdgeInsets.fromLTRB(
+                MinimalChromeMetrics.sheetPad,
+                MinimalSpacing.s16,
+                MinimalChromeMetrics.sheetPad,
+                MinimalSpacing.s12,
               ),
-            ),
-          )
-        else
-          const SizedBox.square(dimension: MinimalChromeMetrics.sheetPad),
-      ],
+              child: Container(
+                padding: const EdgeInsets.only(top: MinimalSpacing.s12),
+                decoration: BoxDecoration(border: Border(top: t.rule)),
+                child: MinimalSheetFooter(
+                  accessory: accessory,
+                  leading: leading,
+                  trailing: trailing,
+                ),
+              ),
+            )
+          : const SizedBox.square(dimension: MinimalChromeMetrics.sheetPad),
+      child: body,
     );
 
     // The card's own text default, so text that sets no style reads the
@@ -547,14 +558,7 @@ class MinimalBottomSheet extends StatelessWidget {
         width: double.infinity,
         constraints: box == const BoxConstraints() ? null : box,
         decoration: card(t, floating: floating, style: style),
-        child: SafeArea(
-          top: false,
-          bottom: safe,
-          child: LayoutBuilder(
-            builder: (context, constraints) =>
-                column(constraints.hasBoundedHeight),
-          ),
-        ),
+        child: SafeArea(top: false, bottom: safe, child: column),
       ),
     );
   }
@@ -649,16 +653,16 @@ Future<T?> showMinimalBottomSheet<T>(
           gap: gap,
           child: ConstrainedBox(
             constraints: BoxConstraints(maxHeight: maxHeight),
-            child: MinimalBottomSheet(
-              title: title,
-              subtitle: subtitle,
-              leading: leading,
-              trailing: trailing,
-              accessory: accessory,
-              floating: floating,
-              safe: !floating,
-              child: SingleChildScrollView(
-                controller: details.scrollController,
+            child: PrimaryScrollController(
+              controller: details.scrollController,
+              child: MinimalBottomSheet(
+                title: title,
+                subtitle: subtitle,
+                leading: leading,
+                trailing: trailing,
+                accessory: accessory,
+                floating: floating,
+                safe: !floating,
                 child: builder(sheetContext),
               ),
             ),

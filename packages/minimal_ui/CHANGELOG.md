@@ -1,3 +1,11 @@
+## 5.3.1
+
+### Fixed
+
+- Where the window is too short (a phone on its side with its keyboard up), the title, the content and the buttons of a
+  sheet scroll together, with the text being typed in view. The field was squeezed away between them. The command
+  palette stands over the on-screen keyboard, its last rows in reach. They were behind it. Asks for ui_core ^3.12.0.
+
 ## 5.3.0
 
 ### Added
