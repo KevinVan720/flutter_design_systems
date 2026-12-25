@@ -294,8 +294,8 @@ class HologramChip extends StatelessWidget {
     Widget face(Set<WidgetState> states) {
       final look = RawStyleOf(layers, states);
       final on = states.contains(WidgetState.selected);
-      // Chosen or not, a chip's words are in full ink, by day as by night:
-      // its light says whether it is chosen.
+      // Chosen or not, a chip's words are in full ink, in light mode as in dark
+      // mode: its light says whether it is chosen.
       final words =
           look.foregroundColor ??
           hologramWords(

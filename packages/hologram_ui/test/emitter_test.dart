@@ -111,7 +111,7 @@ void main() {
     focus.requestFocus();
     await tester.pumpAndSettle();
     final surface = _surface(tester, find.byType(HologramTextField));
-    final danger = HologramColors.night().toneLight(HologramTone.danger);
+    final danger = HologramColors.dark().toneLight(HologramTone.danger);
     expect(surface.light.light.r, closeTo(danger.r, 1e-6));
     expect(surface.light.light.g, closeTo(danger.g, 1e-6));
     final (rect, paint) = _bar(surface)!;

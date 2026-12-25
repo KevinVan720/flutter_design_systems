@@ -833,7 +833,7 @@ class HologramFloatingButton extends StatelessWidget {
         mouseCursor: hologramCursor(layers),
         builder: (context, states, _) {
           final look = RawStyleOf(layers, states);
-          final ink = c.isNight ? c.ink : c.onSolid;
+          final ink = c.isDark ? c.ink : c.onSolid;
           final side = math.max(
             look.minimumSize?.height ?? 56,
             words == null ? 0.0 : scale.scale(22) + 32,
@@ -986,9 +986,10 @@ class HologramChatBubble extends StatelessWidget {
         // hears the bubble's own label, joined as a list.
         final meta = [?d.timeLabel, ?d.statusLabel].join(' · ');
         final retry = d.retry;
-        // By night a sent bubble is denser light than a received one, as by
-        // day it is the vivid body: the two sides tell apart at a glance.
-        final sent = out && c.isNight
+        // In dark mode a sent bubble is denser light than a received one, as in
+        // light mode it is the vivid body: the two sides tell apart at a
+        // glance.
+        final sent = out && c.isDark
             ? HologramLight.of(
                 HologramSurfaceKind.segment,
                 states,

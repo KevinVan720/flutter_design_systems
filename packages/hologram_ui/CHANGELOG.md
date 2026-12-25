@@ -1,3 +1,14 @@
+## next
+
+### Deprecated
+
+- `HologramThemeData.night` and `.day`, and `HologramColors.night` and `.day`, are `.dark` and `.light`, as in the
+  other looks.
+- `isNight` is `isDark`; `HologramLight.night` is `dark`; `inkByDay` is `inkInLightMode`; `HologramDayStyle`,
+  `dayStyle` and `defaultDayStyle` are `HologramLightModeStyle`, `lightModeStyle` and `defaultLightModeStyle`. The old
+  names still work.
+- `dart fix --apply` renames them.
+
 ## 5.2.0
 
 ### Added

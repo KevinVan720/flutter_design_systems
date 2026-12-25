@@ -12,7 +12,7 @@ import 'sheets/overlays.dart';
 import 'stage.dart';
 import 'stint/today.dart';
 
-/// The gallery: every part in its states, by night or by day, in each
+/// The gallery: every part in its states, in dark or light mode, in each
 /// effects preset. `?day`, `?preset=full|calm|plain`, `?dir=rtl` and
 /// `?lang=ar` (Arabic samples, right to left) in the web address set the
 /// first view, `?ts=2` doubles the text, `?palette=classic` draws the day in
@@ -45,8 +45,8 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
   late final bool _rtl = _q['dir'] == 'rtl' || _ar;
   late final double _ts = double.tryParse(_q['ts'] ?? '') ?? 1;
   late final HologramThemeData? _day = _q['palette'] == 'classic'
-      ? HologramThemeData.day(
-          colors: HologramColors.day(style: HologramDayStyle.ink),
+      ? HologramThemeData.light(
+          colors: HologramColors.light(style: HologramLightModeStyle.ink),
         )
       : null;
 

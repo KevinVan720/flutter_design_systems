@@ -371,7 +371,7 @@ class HologramStepProgress extends StatelessWidget {
                                 child: i < currentStep
                                     ? IconTheme.merge(
                                         data: IconThemeData(
-                                          color: c.isNight ? c.ink : c.onSolid,
+                                          color: c.isDark ? c.ink : c.onSolid,
                                           size: side * 0.55,
                                         ),
                                         child: HologramTheme.glyph(
@@ -492,8 +492,8 @@ class HologramPageDots extends StatelessWidget {
             width: on ? 18 : (hot ? 10 : 6),
             height: 6,
             // A point of light, lit through: the shown page's at full
-            // strength, the others a dim plane in a rim (by night and by
-            // day alike, at 3:1 or more against the room), a hover or
+            // strength, the others a dim plane in a rim (in dark and light
+            // mode alike, at 3:1 or more against the room), a hover or
             // press bringing one up, the keyboard's focus its beam.
             child: HologramSurface(
               kind: HologramSurfaceKind.knob,
@@ -518,9 +518,9 @@ class HologramPageDots extends StatelessWidget {
                           : hot
                           ? 0.5
                           : 0.28,
-                      // By day an unlit point's ring still finds it on the
-                      // page at 3:1: each is a key to its page.
-                      edge: theme.colors.isNight ? 0.6 : 0.95,
+                      // In light mode an unlit point's ring still finds it on
+                      // the page at 3:1: each is a key to its page.
+                      edge: theme.colors.isDark ? 0.6 : 0.95,
                       bloom: 0.0,
                     ),
               states: {...states, if (on) WidgetState.selected},

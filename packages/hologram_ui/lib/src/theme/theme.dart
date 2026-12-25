@@ -109,14 +109,14 @@ typedef HologramDensity = RawDensity;
 
 /// Hologram's theme: its colours, effects, type, motion and part styles.
 ///
-/// [HologramThemeData.night] is the projection in a dark room, the look's
-/// home; [HologramThemeData.day] the same light drawn on a lit table. Each
+/// [HologramThemeData.dark] is the projection in a dark room, the look's
+/// home; [HologramThemeData.light] the same light drawn on a lit table. Each
 /// takes a hue and a chroma for an app's own light, or whole [HologramColors].
 ///
 /// ```dart
 /// HologramApp(
-///   theme: HologramThemeData.day(),
-///   darkTheme: HologramThemeData.night(),
+///   theme: HologramThemeData.light(),
+///   darkTheme: HologramThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -230,14 +230,14 @@ class HologramThemeData with Diagnosticable {
 
   /// The projection in a dark room: light of [hue] at [chroma] (cyan by
   /// default), or [colors] whole.
-  factory HologramThemeData.night({
+  factory HologramThemeData.dark({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
     double chroma = HologramColors.defaultChroma,
     HologramEffects effects = HologramEffects.calm,
     RawTypeface? typeface,
   }) {
-    final c = colors ?? HologramColors.night(hue: hue, chroma: chroma);
+    final c = colors ?? HologramColors.dark(hue: hue, chroma: chroma);
     return HologramThemeData(
       colors: c,
       textTheme: HologramTextTheme.from(c, typeface: typeface),
@@ -248,20 +248,44 @@ class HologramThemeData with Diagnosticable {
   /// The projection drawn on a lit table: lines in [hue]'s deep ink, planes
   /// a pale film, and dense light (the main action, a checked box, a
   /// switch's track) a vivid body with dark words on it.
-  factory HologramThemeData.day({
+  factory HologramThemeData.light({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
     double chroma = HologramColors.defaultChroma,
     HologramEffects effects = HologramEffects.calm,
     RawTypeface? typeface,
   }) {
-    final c = colors ?? HologramColors.day(hue: hue, chroma: chroma);
+    final c = colors ?? HologramColors.light(hue: hue, chroma: chroma);
     return HologramThemeData(
       colors: c,
       textTheme: HologramTextTheme.from(c, typeface: typeface),
       effects: effects,
     );
   }
+
+  /// The old name of [HologramThemeData.dark].
+  @Deprecated(
+    'Use HologramThemeData.dark. This was deprecated after hologram_ui 5.1.2.',
+  )
+  factory HologramThemeData.night({
+    HologramColors? colors,
+    double hue,
+    double chroma,
+    HologramEffects effects,
+    RawTypeface? typeface,
+  }) = HologramThemeData.dark;
+
+  /// The old name of [HologramThemeData.light].
+  @Deprecated(
+    'Use HologramThemeData.light. This was deprecated after hologram_ui 5.1.2.',
+  )
+  factory HologramThemeData.day({
+    HologramColors? colors,
+    double hue,
+    double chroma,
+    HologramEffects effects,
+    RawTypeface? typeface,
+  }) = HologramThemeData.light;
 
   /// The colours.
   final HologramColors colors;
@@ -321,7 +345,7 @@ class HologramThemeData with Diagnosticable {
   /// [HologramMergeScope] stands over it.
   ///
   /// ```dart
-  /// HologramThemeData.night().copyWith(
+  /// HologramThemeData.dark().copyWith(
   ///   merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
   /// )
   /// ```
@@ -630,8 +654,12 @@ class HologramThemeData with Diagnosticable {
   /// A swipe row's overrides (HologramSwipeActions.style).
   final RawStyle? swipeActionsStyle;
 
-  /// Whether this is the night theme.
-  bool get isNight => colors.isNight;
+  /// Whether this is the dark theme.
+  bool get isDark => colors.isDark;
+
+  /// The old name of [isDark].
+  @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.2.')
+  bool get isNight => isDark;
 
   /// A copy with the values given changed.
   HologramThemeData copyWith({
@@ -1201,9 +1229,9 @@ class HologramTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  static final HologramThemeData _fallback = HologramThemeData.night();
+  static final HologramThemeData _fallback = HologramThemeData.dark();
 
-  /// The theme above [context], or the night theme when there is none.
+  /// The theme above [context], or the dark theme when there is none.
   static HologramThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -1223,7 +1251,7 @@ class HologramTheme extends StatelessWidget {
     Widget under = DefaultSelectionStyle(
       cursorColor: colors.light,
       selectionColor: colors.light.withValues(
-        alpha: colors.isNight ? 0.34 : 0.24,
+        alpha: colors.isDark ? 0.34 : 0.24,
       ),
       child: IconTheme(
         data: IconThemeData(color: colors.ink, size: 20),
@@ -1268,7 +1296,7 @@ class _InheritedHologramTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [HologramTheme] that moves to a new [data] (night to day, one hue to
+/// [HologramTheme] that moves to a new [data] (dark to light, one hue to
 /// another) in [HologramMotion.travel]; at once under Reduce Motion.
 ///
 /// {@category Theme}

@@ -12,9 +12,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
 
-/// A link: words in the light's colour that underline on hover, with no
-/// plane of their own; a press drives them harder (the light's core by
-/// night, the ink by day). Keyboard focus burns a bar along their foot.
+/// A link: words in the light's colour that underline on hover, with no plane
+/// of their own; a press drives them harder (the light's core in dark mode, the
+/// ink in light mode). Keyboard focus burns a bar along their foot.
 ///
 /// ```dart
 /// HologramLink(const Text('Open the timesheet'), onPressed: openTimesheet)
@@ -73,13 +73,13 @@ class HologramLink extends StatelessWidget {
           final hot =
               states.contains(WidgetState.hovered) ||
               states.contains(WidgetState.pressed);
-          // A press drives the light harder: by night to its white core,
-          // by day to the deepest ink.
+          // A press drives the light harder: in dark mode to its white core,
+          // in light mode to the deepest ink.
           final pressed = states.contains(WidgetState.pressed);
           final ink = off
               ? c.inkFaint
               : (look.foregroundColor ??
-                    (pressed ? (c.isNight ? c.core : c.ink) : c.light));
+                    (pressed ? (c.isDark ? c.core : c.ink) : c.light));
           return HologramSurface(
             kind: HologramSurfaceKind.quiet,
             // The keyboard's focus only: a link has no plane to light.
@@ -404,7 +404,7 @@ class _Part extends StatelessWidget {
         ? c.inkFaint
         : (look.foregroundColor ??
               (chosen
-                  ? (c.isNight ? c.ink : c.onSolid)
+                  ? (c.isDark ? c.ink : c.onSolid)
                   : states.contains(WidgetState.hovered)
                   ? c.ink
                   : c.inkMuted));
@@ -851,7 +851,7 @@ class HologramSplitButton extends StatelessWidget {
             hologramWords(
               theme,
               states,
-              _primary ? (c.isNight ? c.ink : c.onSolid) : c.ink,
+              _primary ? (c.isDark ? c.ink : c.onSolid) : c.ink,
             );
         return RawTapTargetPadding(
           child: HologramSurface(

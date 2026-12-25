@@ -21,7 +21,7 @@ enum HologramSurfaceKind {
   /// lit edge.
   control,
 
-  /// The screen's main action: the densest light, a vivid body by day.
+  /// The screen's main action: the densest light, a vivid body in light mode.
   primary,
 
   /// No light at rest: a text button, a row, a menu item; light comes with
@@ -79,8 +79,14 @@ class HologramLight with Diagnosticable {
   const HologramLight({
     required this.light,
     required this.core,
-    required this.night,
-    this.inkByDay = false,
+    bool? dark,
+    @Deprecated('Use dark. This was deprecated after hologram_ui 5.1.2.')
+    bool? night,
+    bool? inkInLightMode,
+    @Deprecated(
+      'Use inkInLightMode. This was deprecated after hologram_ui 5.1.2.',
+    )
+    bool? inkByDay,
     this.panel = const Color(0xFF000000),
     this.blank = 0,
     this.fill = 0,
@@ -99,21 +105,36 @@ class HologramLight with Diagnosticable {
     this.cone = 0,
     this.fringe = 0,
     this.radius = 10,
-  });
+  }) : assert(
+         dark != null || night != null,
+         'Say whether the light is emitted in a dark room: dark.',
+       ),
+       dark = dark ?? night ?? false,
+       inkInLightMode = inkInLightMode ?? inkByDay ?? false;
 
-  /// The light's colour by night; the ink of lines by day.
+  /// The light's colour in dark mode; the ink of lines in light mode.
   final Color light;
 
-  /// The hot core by night; the film's tint by day.
+  /// The hot core in dark mode; the film's tint in light mode.
   final Color core;
 
-  /// Whether the light is emitted in a dark room (night) or drawn on a lit
-  /// table (day).
-  final bool night;
+  /// Whether the light is emitted in a dark room (dark mode) or drawn on
+  /// a lit table (light mode).
+  final bool dark;
 
-  /// Whether dense light by day is the deep ink of [light] rather than the
-  /// vivid body of [core] ([HologramDayStyle.ink]).
-  final bool inkByDay;
+  /// Whether dense light in light mode is the deep ink of [light] rather than
+  /// the vivid body of [core] ([HologramLightModeStyle.ink]).
+  final bool inkInLightMode;
+
+  /// The old name of [dark].
+  @Deprecated('Use dark. This was deprecated after hologram_ui 5.1.2.')
+  bool get night => dark;
+
+  /// The old name of [inkInLightMode].
+  @Deprecated(
+    'Use inkInLightMode. This was deprecated after hologram_ui 5.1.2.',
+  )
+  bool get inkByDay => inkInLightMode;
 
   /// The panel a raised surface stands on.
   final Color panel;
@@ -126,8 +147,8 @@ class HologramLight with Diagnosticable {
   /// The plane's light, 0 to 1.
   final double fill;
 
-  /// By day, the plane's vivid body over its film, 0 to 1: 0.5 and over is
-  /// dense light, with dark words on it.
+  /// In light mode, the plane's vivid body over its film, 0 to 1: 0.5 and over
+  /// is dense light, with dark words on it.
   final double ink;
 
   /// The edge line's strength.
@@ -191,9 +212,9 @@ class HologramLight with Diagnosticable {
     HologramTone? tone,
     double? radius,
   }) {
-    final day = !colors.isNight;
-    // Ink by day keeps the amounts its look was drawn with.
-    final ink = colors.inkByDay;
+    final day = !colors.isDark;
+    // Ink in light mode keeps the amounts its look was drawn with.
+    final ink = colors.inkInLightMode;
     final role = ink ? _inkRoles[kind] ?? _roles[kind]! : _roles[kind]!;
     final u = _Amounts.from(_base)..merge(role.night);
     if (day) u.merge(role.day);
@@ -223,12 +244,12 @@ class HologramLight with Diagnosticable {
     // it, gets the same lift a mouse's hover gave, so a touch reads as
     // strongly as a click.
     if ((hovered || pressed) && !disabled) {
-      // By day thin light washes out, so a hover lifts the film and the
-      // edge further than by night.
+      // In light mode thin light washes out, so a hover lifts the film and the
+      // edge further than in dark mode.
       u.fill += day ? 0.14 : (isPrimary ? 0.025 : 0.035);
       u.ink += day ? (ink ? 0.1 : 0.12) : 0;
-      // By day the edge already carries a field's 3:1, so a hover takes it
-      // further than by night to show.
+      // In light mode the edge already carries a field's 3:1, so a hover takes
+      // it further than in dark mode to show.
       u.edge = math.min(
         day ? 1.5 : 1.25,
         u.edge * (day ? 1.45 : 1.3) + (day ? 0.2 : 0.12),
@@ -239,8 +260,8 @@ class HologramLight with Diagnosticable {
     }
     if (pressed && !disabled) {
       if (day && u.ink >= 0.6) {
-        // Dense ink by day (a primary key, a selected tab, a checked box)
-        // has no deeper ink to go to: a press burns it paler, light pushed
+        // Dense ink in light mode (a primary key, a selected tab, a checked
+        // box) has no deeper ink to go to: a press burns it paler, light pushed
         // harder.
         u.ink -= isPrimary ? 0.3 : 0.22;
         u.fill += 0.12;
@@ -302,8 +323,8 @@ class HologramLight with Diagnosticable {
     return HologramLight(
       light: colors.toneLight(t),
       core: colors.toneCore(t),
-      night: !day,
-      inkByDay: ink,
+      dark: !day,
+      inkInLightMode: ink,
       panel: colors.panel,
       blank: _raised.contains(kind) ? 1 : 0,
       fill: u.fill,
@@ -329,7 +350,13 @@ class HologramLight with Diagnosticable {
   HologramLight copyWith({
     Color? light,
     Color? core,
+    bool? dark,
+    @Deprecated('Use dark. This was deprecated after hologram_ui 5.1.2.')
     bool? night,
+    bool? inkInLightMode,
+    @Deprecated(
+      'Use inkInLightMode. This was deprecated after hologram_ui 5.1.2.',
+    )
     bool? inkByDay,
     Color? panel,
     double? blank,
@@ -352,8 +379,8 @@ class HologramLight with Diagnosticable {
   }) => HologramLight(
     light: light ?? this.light,
     core: core ?? this.core,
-    night: night ?? this.night,
-    inkByDay: inkByDay ?? this.inkByDay,
+    dark: dark ?? night ?? this.dark,
+    inkInLightMode: inkInLightMode ?? inkByDay ?? this.inkInLightMode,
     panel: panel ?? this.panel,
     blank: blank ?? this.blank,
     fill: fill ?? this.fill,
@@ -382,8 +409,8 @@ class HologramLight with Diagnosticable {
     return HologramLight(
       light: Color.lerp(a.light, b.light, t)!,
       core: Color.lerp(a.core, b.core, t)!,
-      night: t < 0.5 ? a.night : b.night,
-      inkByDay: t < 0.5 ? a.inkByDay : b.inkByDay,
+      dark: t < 0.5 ? a.dark : b.dark,
+      inkInLightMode: t < 0.5 ? a.inkInLightMode : b.inkInLightMode,
       panel: Color.lerp(a.panel, b.panel, t)!,
       blank: l(a.blank, b.blank),
       fill: l(a.fill, b.fill),
@@ -415,8 +442,8 @@ class HologramLight with Diagnosticable {
       other is HologramLight &&
       other.light == light &&
       other.core == core &&
-      other.night == night &&
-      other.inkByDay == inkByDay &&
+      other.dark == dark &&
+      other.inkInLightMode == inkInLightMode &&
       other.panel == panel &&
       other.blank == blank &&
       other.fill == fill &&
@@ -440,8 +467,8 @@ class HologramLight with Diagnosticable {
   int get hashCode => Object.hashAll([
     light,
     core,
-    night,
-    inkByDay,
+    dark,
+    inkInLightMode,
     panel,
     blank,
     fill,
@@ -467,7 +494,13 @@ class HologramLight with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('light', light))
-      ..add(FlagProperty('inkByDay', value: inkByDay, ifTrue: 'ink by day'))
+      ..add(
+        FlagProperty(
+          'inkInLightMode',
+          value: inkInLightMode,
+          ifTrue: 'ink in light mode',
+        ),
+      )
       ..add(DoubleProperty('fill', fill))
       ..add(DoubleProperty('ink', ink, defaultValue: 0))
       ..add(DoubleProperty('edge', edge))
@@ -541,8 +574,9 @@ const Set<HologramSurfaceKind> _coneKinds = {
   HologramSurfaceKind.sheet,
 };
 
-// Night amounts, then day's changes; lit-when-chosen kinds carry their
-// chosen light. Lengths in logical pixels. From the study's measured roles.
+// Dark mode's amounts, then light mode's changes; lit-when-chosen kinds carry
+// their chosen light. Lengths in logical pixels. From the study's measured
+// roles.
 const Map<HologramSurfaceKind, _Role> _roles = {
   HologramSurfaceKind.plane: _Role(
     {
@@ -558,7 +592,7 @@ const Map<HologramSurfaceKind, _Role> _roles = {
   ),
   HologramSurfaceKind.control: _Role(
     {#fill: 0.065, #edge: 0.72, #bloom: 0.2, #radius: 10.0},
-    // By day the edge is what finds a field on the page: 3:1 against it.
+    // In light mode the edge is what finds a field on the page: 3:1 against it.
     {#fill: 0.86, #edge: 1.05, #bloom: 0.4},
   ),
   HologramSurfaceKind.primary: _Role(
@@ -706,8 +740,8 @@ const Map<HologramSurfaceKind, _Role> _roles = {
   ),
 };
 
-// The ink look by day (HologramDayStyle.ink): night as above, day as the
-// projection drawn in deep ink. Kinds not here draw as above.
+// The ink look in light mode (HologramLightModeStyle.ink): dark mode as above,
+// light mode as the projection drawn in deep ink. Kinds not here draw as above.
 final Map<HologramSurfaceKind, _Role> _inkRoles = {
   HologramSurfaceKind.plane: _Role(
     _roles[HologramSurfaceKind.plane]!.night,

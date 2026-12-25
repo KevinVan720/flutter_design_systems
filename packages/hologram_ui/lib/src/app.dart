@@ -33,13 +33,13 @@ class HologramHost extends StatefulWidget {
   /// What stands in the room.
   final Widget child;
 
-  /// The theme by day ([HologramThemeData.day] when null).
+  /// The theme in light mode ([HologramThemeData.light] when null).
   final HologramThemeData? theme;
 
-  /// The theme by night ([HologramThemeData.night] when null).
+  /// The theme in dark mode ([HologramThemeData.dark] when null).
   final HologramThemeData? darkTheme;
 
-  /// Day or night; the platform's when null.
+  /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   /// The effects dial, over the theme's own.
@@ -97,8 +97,8 @@ class _HologramHostState extends State<HologramHost> {
     final wanted =
         widget.brightness ?? MediaQuery.platformBrightnessOf(context);
     var data = wanted == Brightness.dark
-        ? widget.darkTheme ?? HologramThemeData.night()
-        : widget.theme ?? HologramThemeData.day();
+        ? widget.darkTheme ?? HologramThemeData.dark()
+        : widget.theme ?? HologramThemeData.light();
     final dial = widget.effects;
     if (dial != null) data = data.copyWith(effects: dial);
     return AnimatedHologramTheme(
@@ -294,13 +294,13 @@ class HologramApp extends StatefulWidget {
   /// The app's name for the platform.
   final String title;
 
-  /// The theme by day.
+  /// The theme in light mode.
   final HologramThemeData? theme;
 
-  /// The theme by night.
+  /// The theme in dark mode.
   final HologramThemeData? darkTheme;
 
-  /// Day or night; the platform's when null.
+  /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   /// The effects dial, over the themes' own.
@@ -357,8 +357,8 @@ class _HologramAppState extends State<HologramApp> {
     final data =
         (wanted == Brightness.dark ? widget.darkTheme : widget.theme) ??
         (wanted == Brightness.dark
-            ? HologramThemeData.night()
-            : HologramThemeData.day());
+            ? HologramThemeData.dark()
+            : HologramThemeData.light());
     final color = data.colors.light;
     final config = widget.routerConfig;
     final Widget app = config != null
@@ -443,7 +443,7 @@ class HologramScrollBehavior extends ScrollBehavior {
       controller: details.controller,
       thickness: 4,
       radius: const Radius.circular(2),
-      thumbColor: c.light.withValues(alpha: c.isNight ? 0.5 : 0.6),
+      thumbColor: c.light.withValues(alpha: c.isDark ? 0.5 : 0.6),
       child: child,
     );
   }

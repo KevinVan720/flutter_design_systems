@@ -72,11 +72,11 @@ double _cell(BuildContext context) {
 const double _monthGap = 20;
 
 /// A month calendar: the month and two keys that turn it, the weekdays, the
-/// days as figures. The chosen day is the densest light (by day, its vivid
-/// body with dark figures); today stands in a lit edge; a span is a band of
-/// light between its two ends. Under a pointer a day lights faintly; held by
-/// the keys, its emitter beam lights under it. The arrows move the day, Page
-/// Up and Page Down the month.
+/// days as figures. The chosen day is the densest light (in light mode, its
+/// vivid body with dark figures); today stands in a lit edge; a span is a band
+/// of light between its two ends. Under a pointer a day lights faintly; held by
+/// the keys, its emitter beam lights under it. The arrows move the day, Page Up
+/// and Page Down the month.
 ///
 /// ```dart
 /// HologramCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
@@ -430,14 +430,14 @@ class _Day extends StatelessWidget {
         (!day.enabled
             ? hologramWords(theme, {WidgetState.disabled}, c.inkFaint)
             : chosen
-            ? (c.isNight ? c.ink : c.onSolid)
+            ? (c.isDark ? c.ink : c.onSolid)
             : !day.inMonth
             ? c.inkFaint
             : c.ink);
     // The band of a span: a faint plane lit along its top and its foot, in
     // plain paint cut square at each day's sides, so day after day it joins
     // into one band.
-    final night = theme.isNight;
+    final night = theme.isDark;
     Widget band() => HologramLightPaint(
       painter: (canvas, rect, pen) {
         pen.plane(

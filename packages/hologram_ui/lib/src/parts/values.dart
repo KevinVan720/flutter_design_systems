@@ -371,7 +371,7 @@ class HologramRating extends StatelessWidget {
                   gold,
                   emitterY: emitterY,
                   farY: farY,
-                  fill: theme.isNight
+                  fill: theme.isDark
                       ? (preview ? 0.2 : 0.4)
                       : (preview ? 0.4 : 0.6),
                   body: preview ? 0.35 : (held ? 1 : 0.85),
@@ -548,8 +548,8 @@ class HologramMeter extends StatelessWidget {
                   emitterY: rect.bottom,
                   farY: rect.top,
                   fill: on
-                      ? (theme.isNight ? 0.45 : 0.6)
-                      : (theme.isNight ? 0.06 : 0.35),
+                      ? (theme.isDark ? 0.45 : 0.6)
+                      : (theme.isDark ? 0.06 : 0.35),
                   body: on ? 0.9 : 0,
                   edge: on ? 1 : 0.4,
                   bloom: on ? 0.8 : 0,

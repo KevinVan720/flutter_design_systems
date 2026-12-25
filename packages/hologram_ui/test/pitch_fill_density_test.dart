@@ -135,8 +135,8 @@ final _parts =
 void main() {
   setUpAll(loadSora);
   final themes = {
-    'night': HologramThemeData.night(),
-    'day': HologramThemeData.day(),
+    'night': HologramThemeData.dark(),
+    'day': HologramThemeData.light(),
   };
 
   for (final MapEntry(key: name, value: (build, kind)) in _parts.entries) {
@@ -244,7 +244,7 @@ void main() {
     Future<Size> sizeOf(HologramDensity density, [RawStyle? style]) async {
       await tester.pumpWidget(
         _app(
-          HologramThemeData.night().copyWith(density: density),
+          HologramThemeData.dark().copyWith(density: density),
           Center(
             child: HologramButton(
               onPressed: _nothing,

@@ -1,5 +1,5 @@
-// Every sheet of the gallery passes ui_core_test's shared checks by night and
-// by day, left to right and right to left, on a desk by a pointer and on a
+// Every sheet of the gallery passes ui_core_test's shared checks in dark and
+// light mode, left to right and right to left, on a desk by a pointer and on a
 // phone by a finger at twice the text: each checkbox, radio and switch says
 // what it is, each text field says a name, each control keeps a node of its
 // own and takes a tap where a screen reader outlines it, a pointer over a

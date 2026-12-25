@@ -1246,7 +1246,7 @@ class _TourScrim extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final spot = hole;
-    final dim = theme.colors.room.withValues(alpha: theme.isNight ? 0.72 : 0.6);
+    final dim = theme.colors.room.withValues(alpha: theme.isDark ? 0.72 : 0.6);
     return Stack(
       children: [
         Positioned.fill(

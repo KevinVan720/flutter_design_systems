@@ -271,7 +271,7 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
     final ring = rest.sideColor ?? c.light;
 
     final rim = c.light.withValues(alpha: 0.55);
-    final checker = c.isNight
+    final checker = c.isDark
         ? (const Color(0xFF3A3F46), const Color(0xFF24282E))
         : (const Color(0xFFD9DCE1), const Color(0xFFF4F5F7));
     final rtl = Directionality.of(context) == TextDirection.rtl;

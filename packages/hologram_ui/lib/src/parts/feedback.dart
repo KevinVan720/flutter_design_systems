@@ -278,7 +278,7 @@ class _HologramSkeletonState extends State<HologramSkeleton>
         running: _scan.isAnimating,
         plane:
             look.backgroundColor ??
-            c.light.withValues(alpha: c.isNight ? 0.09 : 0.12),
+            c.light.withValues(alpha: c.isDark ? 0.09 : 0.12),
         line: look.foregroundColor ?? c.light,
         radius: widget.circle
             ? height / 2
@@ -577,8 +577,8 @@ class _HologramSpinnerState extends State<HologramSpinner>
             running: _turn.isAnimating,
             fraction: details.fraction,
             light: light,
-            core: c.isNight ? c.toneCore(widget.tone) : light,
-            track: light.withValues(alpha: c.isNight ? 0.16 : 0.22),
+            core: c.isDark ? c.toneCore(widget.tone) : light,
+            track: light.withValues(alpha: c.isDark ? 0.16 : 0.22),
           ),
         ),
       ),

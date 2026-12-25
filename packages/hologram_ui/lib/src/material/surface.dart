@@ -547,7 +547,7 @@ class RenderHologramSurface extends RenderProxyBox {
     u[39] = 0;
     u[40] = m.drop;
     u[41] = m.dropRow + (rect.top / pitch).floorToDouble();
-    u[42] = l.inkByDay && !l.night ? 1 : 0;
+    u[42] = l.inkInLightMode && !l.night ? 1 : 0;
     u[43] = hologramEmitter(size, l.radius).width / 2;
     u[44] = l.panel.r;
     u[45] = l.panel.g;

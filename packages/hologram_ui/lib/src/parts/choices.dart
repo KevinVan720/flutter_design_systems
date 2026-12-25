@@ -193,7 +193,7 @@ class HologramCheckIndicator extends StatelessWidget {
         markColor ??
         (states.contains(WidgetState.disabled)
             ? c.inkFaint
-            : (c.isNight ? c.ink : c.onSolid));
+            : (c.isDark ? c.ink : c.onSolid));
     final motion = RawMotion.durationOf(
       theme.motion.toggle,
       mode: RawMotionScope.of(context),
@@ -473,7 +473,7 @@ class HologramRadioIndicator extends StatelessWidget {
         markColor ??
         (states.contains(WidgetState.disabled)
             ? c.inkFaint
-            : (c.isNight ? c.ink : c.onSolid));
+            : (c.isDark ? c.ink : c.onSolid));
     return HologramSurface(
       kind: HologramSurfaceKind.box,
       states: states,

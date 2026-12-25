@@ -37,7 +37,7 @@ Color hologramWords(
   Set<WidgetState> states,
   Color rest,
 ) => states.contains(WidgetState.disabled)
-    ? theme.colors.inkFaint.withValues(alpha: theme.isNight ? 0.62 : 0.7)
+    ? theme.colors.inkFaint.withValues(alpha: theme.isDark ? 0.62 : 0.7)
     : rest;
 
 /// Where a control under [child] stands its box in its tap target: a row's

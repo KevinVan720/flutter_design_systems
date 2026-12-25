@@ -15,12 +15,12 @@ enum _Kind { standard, primary, text }
 
 /// A button: a lit edge over a faint plane, its words solid above the light.
 ///
-/// [HologramButton.primary] is the screen's main action, the densest light
-/// (by day a vivid body with dark words); [HologramButton.text] has no light
-/// at rest, only on
-/// hover, press and focus. A destructive action ([isDestructiveAction])
-/// speaks in danger. A press sends one scan pulse up from the emitter; the
-/// keyboard's focus burns the button's bottom edge into a bar.
+/// [HologramButton.primary] is the screen's main action, the densest light (in
+/// light mode a vivid body with dark words); [HologramButton.text] has no light
+/// at rest, only on hover, press and focus. A destructive action
+/// ([isDestructiveAction]) speaks in danger. A press sends one scan pulse up
+/// from the emitter; the keyboard's focus burns the button's bottom edge into a
+/// bar.
 ///
 /// ```dart
 /// HologramButton.primary(onPressed: save, child: const Text('Save'))
@@ -131,7 +131,7 @@ class HologramButton extends StatelessWidget {
         final tone = isDestructiveAction ? HologramTone.danger : null;
         final primary = _kind == _Kind.primary;
         final rest = switch (_kind) {
-          _Kind.primary => c.isNight ? c.ink : c.onSolid,
+          _Kind.primary => c.isDark ? c.ink : c.onSolid,
           _Kind.standard => c.ink,
           _Kind.text => isDestructiveAction ? c.danger : c.light,
         };
@@ -140,7 +140,7 @@ class HologramButton extends StatelessWidget {
             hologramWords(
               theme,
               states,
-              primary && !c.isNight && states.contains(WidgetState.disabled)
+              primary && !c.isDark && states.contains(WidgetState.disabled)
                   ? c.inkFaint
                   : rest,
             );

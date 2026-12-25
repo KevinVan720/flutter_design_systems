@@ -180,7 +180,7 @@ class HologramTable extends StatelessWidget {
                         rule,
                         emitterY: rect.bottom,
                         farY: rect.top,
-                        fill: theme.isNight ? 0.05 : 0.22,
+                        fill: theme.isDark ? 0.05 : 0.22,
                       )
                     : null,
                 foreground: r < rows.length - 1
@@ -352,7 +352,7 @@ class HologramDataTable<R> extends StatelessWidget {
                   c.light,
                   emitterY: rect.bottom,
                   farY: rect.top,
-                  fill: theme.isNight ? 0.35 : 0.55,
+                  fill: theme.isDark ? 0.35 : 0.55,
                   body: 0.8,
                   bloom: 0.6,
                 );
@@ -366,7 +366,7 @@ class HologramDataTable<R> extends StatelessWidget {
                     ..moveTo(x(0.05), r.top + r.height * 0.55)
                     ..lineTo(x(0.38), r.bottom - r.height * 0.08)
                     ..lineTo(x(0.95), r.top + r.height * 0.12),
-                  c.isNight ? c.ink : c.onSolid,
+                  c.isDark ? c.ink : c.onSolid,
                   width: 1.75,
                   cap: StrokeCap.round,
                 );
