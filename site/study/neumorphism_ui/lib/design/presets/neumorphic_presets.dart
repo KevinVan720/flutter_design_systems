@@ -1,4 +1,4 @@
-// Five ways to make Neumorphism an app's own, written with the look's public API only (README "Make it yours"). Each
+// Six ways to make Neumorphism an app's own, written with the look's public API only (README "Make it yours"). Each
 // preset is a style (its relief, corners, depth, density, motion and part shapes, with no colours) and its own colours
 // in light and dark mode: `preset.theme(brightness)` draws it in its own colours, and `preset.style(colors)` draws the
 // same style in any others, such as a brand's (`NeumorphicThemeData.from(background: wall, pigment: brand).colors`).
@@ -37,7 +37,7 @@ class NeumorphicPreset {
   NeumorphicThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the five presets.
+/// The look as it ships, then the six presets.
 const neumorphicPresets = <NeumorphicPreset>[
   NeumorphicPreset(
     id: 'neumorphism',
@@ -92,6 +92,15 @@ const neumorphicPresets = <NeumorphicPreset>[
         'stone, under a cool blue accent.',
     style: moonstoneStyle,
     colors: moonstoneColors,
+  ),
+  NeumorphicPreset(
+    id: 'hairline',
+    name: 'Hairline',
+    description:
+        'The relief let down until almost nothing is left of it, and a fine '
+        'line round every part in its place.',
+    style: hairlineStyle,
+    colors: neumorphismColors,
   ),
 ];
 
@@ -383,3 +392,11 @@ NeumorphicColors moonstoneColors(Brightness brightness) =>
       pigment: const Color(0xFF5E9BF0),
       brightness: brightness,
     ).colors;
+
+/// Hairline: a tenth of the relief. Below a fifth the look draws a fine line round every part in place of the shadows.
+/// Its colours are the look's own.
+NeumorphicThemeData hairlineStyle(NeumorphicColors colors) =>
+    NeumorphicThemeData(
+      colors: colors,
+      relief: NeumorphicReliefStyle.standard.copyWith(intensity: .1),
+    );

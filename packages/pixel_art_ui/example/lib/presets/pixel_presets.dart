@@ -78,8 +78,7 @@ const pixelPresets = <PixelPreset>[
     id: 'handheld',
     name: 'Handheld',
     description:
-        "The four greens of a handheld console's screen and nothing else, on "
-        'flat windows.',
+        "The four greens of a handheld console's screen, on flat windows.",
     style: handheldStyle,
     colors: handheldColors,
   ),

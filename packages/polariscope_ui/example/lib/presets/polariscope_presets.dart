@@ -83,7 +83,7 @@ const polariscopePresets = <PolariscopePreset>[
         'Amber resin in the main action, the chosen item and the focus, and '
         'calm bands at rest.',
     style: amberStyle,
-    colors: amberColors,
+    colors: polariscopeColors,
   ),
 ];
 
@@ -110,18 +110,11 @@ PolariscopeThemeData plainStyle(PolariscopeColors colors) =>
     PolariscopeThemeData(colors: colors, effects: PolariscopeEffects.plain);
 
 /// Amber: the parts that carry meaning moulded in amber resin, and fewer
-/// bands at rest.
+/// bands at rest. The dye brings the main action's amber into any colours.
 PolariscopeThemeData amberStyle(PolariscopeColors colors) =>
-    PolariscopeThemeData(
-      colors: colors,
+    PolariscopeThemeData(colors: colors).copyWith(
       dye: PolariscopeDye.amber,
       effects: PolariscopeEffects.standard.copyWith(
         bands: PolariscopeBands.calm,
       ),
     );
-
-/// The look's own colours, the main action's ink in the dye's amber.
-PolariscopeColors amberColors(Brightness brightness) =>
-    brightness == Brightness.dark
-    ? PolariscopeThemeData.dark(dye: PolariscopeDye.amber).colors
-    : PolariscopeThemeData.light(dye: PolariscopeDye.amber).colors;

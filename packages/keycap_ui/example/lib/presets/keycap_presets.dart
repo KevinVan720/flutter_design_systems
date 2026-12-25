@@ -65,7 +65,7 @@ const keycapPresets = <KeycapPreset>[
     id: 'arcade',
     name: 'Arcade',
     description:
-        'A gaming board, dark by day and by night: a magenta key and a '
+        'A gaming board, dark in light mode too: a magenta key and a '
         'magenta light through the legends.',
     style: arcadeStyle,
     palette: arcadePalette,

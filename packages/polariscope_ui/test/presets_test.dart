@@ -1,5 +1,5 @@
 // Polariscope's presets (example/lib/presets): each builds in light and in dark mode, its style
-// carries no colours, and it draws.
+// carries no colours but a dye's, and it draws.
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
@@ -39,23 +39,31 @@ void main() {
     }
   });
 
-  test('a style carries no colours: in any others it keeps the rest', () {
-    for (final p in polariscopePresets) {
-      for (final b in Brightness.values) {
-        final brand = PolariscopeColors.from(
-          brightness: b,
-          key: b == Brightness.dark
-              ? const Color(0xFF5EEAD4)
-              : const Color(0xFF0F766E),
-        );
-        final worn = p.style(brand), own = p.theme(b);
-        expect(worn.colors, brand, reason: p.name);
-        expect(p.style(own.colors), own, reason: p.name);
-        expect(worn.effects, own.effects, reason: p.name);
-        expect(worn.dye, own.dye, reason: p.name);
+  test(
+    'a style carries no colours but its dye: in any others it keeps the rest',
+    () {
+      for (final p in polariscopePresets) {
+        for (final b in Brightness.values) {
+          final brand = PolariscopeColors.from(
+            brightness: b,
+            key: b == Brightness.dark
+                ? const Color(0xFF5EEAD4)
+                : const Color(0xFF0F766E),
+          );
+          final worn = p.style(brand), own = p.theme(b);
+          final ink = own.dye.inkFor(b);
+          expect(
+            worn.colors,
+            brand.copyWith(key: ink?.$1, onKey: ink?.$2),
+            reason: p.name,
+          );
+          expect(p.style(own.colors), own, reason: p.name);
+          expect(worn.effects, own.effects, reason: p.name);
+          expect(worn.dye, own.dye, reason: p.name);
+        }
       }
-    }
-  });
+    },
+  );
 
   test('Amber dyes the plastic and calms its bands', () {
     for (final b in Brightness.values) {

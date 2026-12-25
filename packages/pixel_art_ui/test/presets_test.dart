@@ -68,7 +68,7 @@ void main() {
     }
   });
 
-  test('Handheld draws in four greens alone', () {
+  test("Handheld's colours are four greens alone", () {
     final greens = {
       const Color(0xFFC8D67A),
       const Color(0xFF9BBC0F),

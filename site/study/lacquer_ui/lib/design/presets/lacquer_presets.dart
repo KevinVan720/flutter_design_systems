@@ -59,6 +59,14 @@ const lacquerPresets = <LacquerPreset>[
         'square notched corners, small square switches, no motion.',
     theme: decoOffice,
   ),
+  LacquerPreset(
+    id: 'silver',
+    name: 'Silver',
+    description:
+        'Silver laid in for brass; in light mode a cool paper, the main '
+        'button in black and red only for what stops or deletes.',
+    theme: silver,
+  ),
 ];
 
 /// Salon: a grand room. Oxblood lacquer and gold on warm ebony in dark mode,
@@ -174,5 +182,34 @@ LacquerThemeData decoOffice(Brightness brightness) {
     switchStyle: const LacquerStyle(
       shape: WidgetStatePropertyAll(RoundedRectangleBorder()),
     ),
+  );
+}
+
+/// Silver: the look's black lacquer with silver laid in for brass. In light
+/// mode the page is a cool, pale paper, and the main button and the chosen row
+/// are black lacquer, so red is left to what stops or deletes.
+LacquerThemeData silver(Brightness brightness) {
+  final own = LacquerThemeData.of(brightness).colors;
+  return LacquerThemeData(
+    colors: brightness == Brightness.dark
+        ? own
+        : own.copyWith(
+            background: const Color(0xFFDFE3E7),
+            surface: const Color(0xFFEEF1F3),
+            raised: const Color(0xFFF8F9FA),
+            sunk: const Color(0xFFF6F8F9),
+            line: const Color(0xFFC5CBD1),
+            lineStrong: const Color(0xFF666D75),
+            text: const Color(0xFF121518),
+            textMuted: const Color(0xFF464D54),
+            textDisabled: const Color(0xFF878E96),
+            textOutsideMonth: const Color(0xFF7A828A),
+            disabled: const Color(0xFFD2D7DC),
+            accent: const Color(0xFF3B434B),
+            lacquer: const Color(0xFF101214),
+            onLacquer: const Color(0xFFF1F4F6),
+            lineOnLacquer: const Color(0xFFC3C8CE),
+          ),
+    ornament: const LacquerOrnament(inlay: LacquerInlay.silver),
   );
 }
