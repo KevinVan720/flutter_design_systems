@@ -1624,6 +1624,7 @@ class NeumorphicSparkline extends StatelessWidget {
               points,
               t.colors,
               rtl: Directionality.of(context) == TextDirection.rtl,
+              relief: t.chartRelief,
               ink: look.foregroundColor,
             ),
           ),
@@ -1651,8 +1652,16 @@ class NeumorphicSparkline extends StatelessWidget {
 }
 
 class _SparkPainter extends CustomPainter {
-  _SparkPainter(List<double> points, this.colors, {this.rtl = false, this.ink})
-    : points = List.unmodifiable(points);
+  _SparkPainter(
+    List<double> points,
+    this.colors, {
+    this.rtl = false,
+    this.relief = 1,
+    this.ink,
+  }) : points = List.unmodifiable(points);
+
+  /// How much relief the knob keeps.
+  final double relief;
   final List<double> points;
   final NeumorphicColors colors;
 
@@ -1712,6 +1721,7 @@ class _SparkPainter extends CustomPainter {
       ink,
       colors,
       rtl: rtl,
+      relief: relief,
     );
   }
 
@@ -1720,5 +1730,6 @@ class _SparkPainter extends CustomPainter {
       !listEquals(points, old.points) ||
       colors != old.colors ||
       rtl != old.rtl ||
+      relief != old.relief ||
       ink != old.ink;
 }

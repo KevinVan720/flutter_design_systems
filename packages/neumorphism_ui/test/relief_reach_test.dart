@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:neumorphism_ui/src/neumorphism/helpers/relief.dart';
 
 /// The pixels [child] draws with [room] of the page round it under [theme], and how wide they are.
 Future<(ByteData, int, int)> _draw(
@@ -145,6 +146,39 @@ final _shown = <String, Widget>{
   ),
 };
 
+/// Charts whose well is given the look's own relief, so only what stands in it follows the theme's.
+final _marks = <String, Widget>{
+  for (final (name, chart) in [
+    (
+      'a column chart',
+      NeumorphicColumnBars(
+        style: _whole,
+        values: const [3, 0, 5],
+        labels: const ['Mon', 'Tue', 'Wed'],
+        semanticLabel: 'Hours',
+      ),
+    ),
+    (
+      'a bar chart',
+      NeumorphicBarChart(
+        style: _whole,
+        semanticLabel: 'Orders',
+        labels: const ['Jan', 'Feb'],
+        series: const [
+          NeumorphicChartSeries('Orders', [12, 20]),
+        ],
+      ),
+    ),
+    (
+      'a sparkline',
+      const NeumorphicSparkline(semanticLabel: 'Orders', values: [3, 5, 4]),
+    ),
+  ])
+    name: SizedBox(width: 320, child: chart),
+};
+
+final _whole = const NeumorphicReliefStyle(distance: 1, intensity: 1).asStyle();
+
 final _controls = <String, Widget>{
   'a button': NeumorphicButton(onPressed: () {}, child: const Text('Save')),
   'an icon button': NeumorphicIconButton(
@@ -187,6 +221,32 @@ void main() {
       expect(of(none), isNot(orderedEquals(of(half))));
     });
   }
+
+  for (final MapEntry(key: name, value: chart) in _marks.entries) {
+    testWidgets("$name's marks follow the relief", (tester) async {
+      Future<List<int>> under(double intensity) async {
+        final (data, _, _) = await _draw(
+          tester,
+          own.copyWith(relief: own.relief.copyWith(intensity: intensity)),
+          chart,
+        );
+        return data.buffer.asUint8List();
+      }
+
+      final full = await under(1), low = await under(.25);
+      expect(low, isNot(orderedEquals(full)));
+      expect(await under(0), isNot(orderedEquals(low)));
+    });
+  }
+
+  test("a chart's marks fade more slowly than its well", () {
+    double marks(double intensity) => own
+        .copyWith(relief: own.relief.copyWith(intensity: intensity))
+        .chartRelief;
+    expect(marks(1), 1);
+    expect(marks(.25), .5);
+    expect(marks(0), 0);
+  });
 
   for (final theme in [own, NeumorphicThemeData.dark()]) {
     final mode = theme == own ? 'light' : 'dark';

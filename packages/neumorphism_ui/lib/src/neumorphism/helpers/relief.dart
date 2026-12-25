@@ -133,9 +133,10 @@ extension NeumorphicThemeRelief on NeumorphicThemeData {
   );
 
   /// How much relief a chart's grooves and marks keep, 1 at the look's own: they are too small to stand further out, so
-  /// a deeper relief shows in them by its [NeumorphicReliefStyle.intensity] alone.
+  /// a deeper relief shows in them by its [NeumorphicReliefStyle.intensity] alone, and too thin to fade as a face does,
+  /// so under a low relief they keep the root of what is left of it.
   double get chartRelief =>
-      reliefDepth.strength * math.min(1, reliefDepth.depth);
+      math.sqrt(reliefDepth.strength * math.min(1, reliefDepth.depth));
 }
 
 /// The relief a part draws under [theme] from its style layers [look]: the theme's relief with the layers' own over it

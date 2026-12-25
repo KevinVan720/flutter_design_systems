@@ -8,9 +8,9 @@
 
 ### Fixed
 
-- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars and rings, the navigation bar,
-  the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were always drawn at
-  full relief.
+- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
+  navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
+  always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
 
 ## 5.5.1
 
