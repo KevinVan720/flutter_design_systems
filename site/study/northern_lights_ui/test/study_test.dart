@@ -35,30 +35,46 @@ void main() {
     await rest(tester);
   }
 
-  for (final width in [390.0, 1440.0]) {
+  for (final width in [360.0, 800.0, 1440.0]) {
     for (final language in StintLanguage.values) {
       for (final scale in [1.0, 2.0]) {
         testWidgets('the pages fit at $width, ${language.name}, ${scale}x', (
           tester,
         ) async {
           window(tester, width);
-          for (final (place, detail) in [
-            (Place.today, false),
-            (Place.tasks, false),
-            (Place.tasks, true),
-            (Place.settings, false),
+          for (final page in [
+            'today',
+            'tasks',
+            'detail',
+            'comments',
+            'projects',
+            'project',
+            'team',
+            'time',
+            'report',
+            'settings',
           ]) {
             await launch(
               tester,
-              StintLaunch(
-                place: place,
-                detail: detail,
-                language: language,
-                scale: scale,
-                appearance: scale == 1 ? Appearance.day : Appearance.night,
+              StintLaunch.fromUri(
+                Uri(
+                  queryParameters: {
+                    'page': page,
+                    'lang': language.name,
+                    'scale': '$scale',
+                    'theme': scale == 1 ? 'light' : 'dark',
+                  },
+                ),
               ),
             );
-            expect(tester.takeException(), isNull, reason: '$place $detail');
+            final wrong = tester.takeException();
+            expect(
+              wrong,
+              isNull,
+              reason: wrong is FlutterError
+                  ? '$page\n${wrong.toStringDeep()}'
+                  : page,
+            );
           }
           await tester.pumpWidget(const SizedBox());
         });
@@ -170,7 +186,7 @@ void main() {
     BuildContext context(String words) => tester.element(find.text(words));
     await tester.tap(find.text(w.appearanceName(Appearance.night)));
     await rest(tester);
-    expect(AuroraTheme.of(context(w.aboutDetail)).isNight, isTrue);
+    expect(AuroraTheme.of(context(w.aboutDetail)).isDark, isTrue);
     await tester.tap(find.text(w.percent(2)));
     await rest(tester);
     expect(MediaQuery.textScalerOf(context(w.aboutDetail)).scale(10), 20);

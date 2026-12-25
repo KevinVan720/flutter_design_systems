@@ -11,7 +11,11 @@ import 'package:ui_core/ui_core.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/projects.dart';
+part 'src/time.dart';
+part 'src/report.dart';
 part 'src/detail.dart';
+part 'src/viewer.dart';
 part 'src/settings.dart';
 
 /// Opens the standalone app and the documentation site's embed with the
@@ -63,11 +67,11 @@ class _StintNorthernLightsState extends State<StintNorthernLights> {
               : TextScaler.linear(settings.scale!),
         ),
         child: AuroraApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
+          theme: _calmed(
+            siteTheme(settings.preset, settings.accent, Brightness.light),
+          ),
+          darkTheme: _calmed(
+            siteTheme(settings.preset, settings.accent, Brightness.dark),
           ),
           brightness: switch (settings.appearance) {
             Appearance.system => null,
@@ -81,17 +85,20 @@ class _StintNorthernLightsState extends State<StintNorthernLights> {
           home: _Workspace(key: workspace, model: model),
           builder: (context, child) => StintTapTargets(
             settings: settings,
-            child: CallbackShortcuts(
-              bindings: {
-                for (final meta in [false, true])
-                  SingleActivator(
-                    LogicalKeyboardKey.keyS,
-                    meta: meta,
-                    control: !meta,
-                  ): () =>
-                      workspace.currentState?.save(),
-              },
-              child: child!,
+            child: RawCommandShortcut(
+              onOpen: () => workspace.currentState?.palette(),
+              child: CallbackShortcuts(
+                bindings: {
+                  for (final meta in [false, true])
+                    SingleActivator(
+                      LogicalKeyboardKey.keyS,
+                      meta: meta,
+                      control: !meta,
+                    ): () =>
+                        workspace.currentState?.save(),
+                },
+                child: child!,
+              ),
             ),
           ),
         ),
@@ -99,6 +106,29 @@ class _StintNorthernLightsState extends State<StintNorthernLights> {
     },
   );
 }
+
+// A workspace has many switches in view at once: the small ones keep only the
+// line on their edge, and the colours are for the place, the row in hand and
+// what runs.
+AuroraThemeData _calmed(AuroraThemeData theme) {
+  final line = AuroraEffects.line.asStyle();
+  return theme.copyWith(
+    tabStyle: line,
+    segmentedStyle: line,
+    chipStyle: line,
+    stepStyle: line,
+  );
+}
+
+bool _touch(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() == RawInput.touch;
+
+// A button in one row with a field is as tall as the field.
+AuroraStyle _besideField(BuildContext context) => AuroraStyle(
+  minimumSize: WidgetStatePropertyAll(
+    Size(44, _touch(context) ? 46 : 42),
+  ),
+);
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});
