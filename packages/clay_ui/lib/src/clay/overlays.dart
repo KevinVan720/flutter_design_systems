@@ -819,75 +819,71 @@ class _SidePanel extends StatelessWidget {
           color: layered.backgroundColor,
           radius: theme.shapeScheme.corners.extraLarge,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(
-              height: 72,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsetsDirectional.only(
-                        start: ClaySpacing.large,
-                      ),
-                      child: Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: Semantics(
-                          header: true,
-                          child: Text(
-                            title ?? '',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.title.copyWith(
-                              color: c.text,
-                            ),
-                          ),
+        child: RawScrollingBody(
+          minChildHeight: clayFieldRoom(context),
+          expand: true,
+          top: SizedBox(
+            height: 72,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.only(
+                      start: ClaySpacing.large,
+                    ),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          title ?? '',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.title.copyWith(color: c.text),
                         ),
                       ),
                     ),
                   ),
-                  Padding(
-                    padding: const EdgeInsetsDirectional.only(
-                      end: ClaySpacing.regular,
-                    ),
-                    child: ClayIconButton(
-                      onPressed: info.close,
-                      tooltip: words.closeButtonLabel,
-                      icon: clayGlyph(context, RawGlyph.close, size: 18),
-                      style: const ClayStyle(
-                        minimumSize: WidgetStatePropertyAll(Size(36, 36)),
-                      ),
+                ),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    end: ClaySpacing.regular,
+                  ),
+                  child: ClayIconButton(
+                    onPressed: info.close,
+                    tooltip: words.closeButtonLabel,
+                    icon: clayGlyph(context, RawGlyph.close, size: 18),
+                    style: const ClayStyle(
+                      minimumSize: WidgetStatePropertyAll(Size(36, 36)),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  ClaySpacing.large,
-                  ClaySpacing.tight,
-                  ClaySpacing.large,
-                  ClaySpacing.large,
+          ),
+          bottom: footer == null
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    ClaySpacing.large,
+                    ClaySpacing.small,
+                    ClaySpacing.large,
+                    ClaySpacing.large,
+                  ),
+                  child: Builder(builder: footer!),
                 ),
-                child: DefaultTextStyle.merge(
-                  style: theme.textTheme.body.copyWith(color: c.text),
-                  child: Builder(builder: builder),
-                ),
-              ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ClaySpacing.large,
+              ClaySpacing.tight,
+              ClaySpacing.large,
+              ClaySpacing.large,
             ),
-            if (footer != null)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  ClaySpacing.large,
-                  ClaySpacing.small,
-                  ClaySpacing.large,
-                  ClaySpacing.large,
-                ),
-                child: Builder(builder: footer!),
-              ),
-          ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.text),
+              child: Builder(builder: builder),
+            ),
+          ),
         ),
       ),
     );
