@@ -88,8 +88,8 @@ final _buttons =
 
 void main() {
   final themes = {
-    'night': PolariscopeThemeData.night(),
-    'day': PolariscopeThemeData.day(),
+    'night': PolariscopeThemeData.dark(),
+    'day': PolariscopeThemeData.light(),
   };
   const ink = PolariscopeStyle(
     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
@@ -170,7 +170,7 @@ void main() {
     ]) async {
       await tester.pumpWidget(
         _app(
-          PolariscopeThemeData.night().copyWith(density: density),
+          PolariscopeThemeData.dark().copyWith(density: density),
           build(style),
         ),
       );
@@ -197,10 +197,7 @@ void main() {
     Future<int> framesAfterAPress(PolariscopeMotion motion) async {
       final (build, _) = _buttons['button']!;
       await tester.pumpWidget(
-        _app(
-          PolariscopeThemeData.night().copyWith(motion: motion),
-          build(null),
-        ),
+        _app(PolariscopeThemeData.dark().copyWith(motion: motion), build(null)),
       );
       await tester.pumpAndSettle();
       final press = await tester.startGesture(

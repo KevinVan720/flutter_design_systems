@@ -1202,7 +1202,7 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   fill: off ? c.annealedInk : c.key,
                   groove: off
                       ? c.annealed
-                      : c.isDay
+                      : c.isLight
                       ? c.inkSoft.withValues(alpha: 0.7)
                       : c.rule,
                 ),

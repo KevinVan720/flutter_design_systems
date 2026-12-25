@@ -15,7 +15,7 @@ import 'style.dart';
 /// contrast holds in every preset: labels sit on relieved material.
 ///
 /// ```dart
-/// PolariscopeThemeData.night(effects: PolariscopeEffects.quiet)
+/// PolariscopeThemeData.dark(effects: PolariscopeEffects.quiet)
 /// ```
 ///
 /// One part, or one kind of part on the theme, takes its own through its

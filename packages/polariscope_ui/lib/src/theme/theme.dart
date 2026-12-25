@@ -174,8 +174,8 @@ typedef PolariscopeDensity = RawDensity;
 ///
 /// ```dart
 /// PolariscopeApp(
-///   theme: PolariscopeThemeData.day(),
-///   darkTheme: PolariscopeThemeData.night(),
+///   theme: PolariscopeThemeData.light(),
+///   darkTheme: PolariscopeThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -183,7 +183,8 @@ typedef PolariscopeDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class PolariscopeThemeData with Diagnosticable {
-  /// A theme of the given parts; Polariscope's own by night where one is null.
+  /// A theme of the given parts; Polariscope's own in dark mode where one is
+  /// null.
   PolariscopeThemeData({
     PolariscopeColors? colors,
     PolariscopeTextTheme? textTheme,
@@ -281,33 +282,51 @@ class PolariscopeThemeData with Diagnosticable {
     this.splitButtonStyle,
     this.checkboxGroupStyle,
     this.radioGroupStyle,
-  }) : colors = colors ?? const PolariscopeColors.night(),
+  }) : colors = colors ?? const PolariscopeColors.dark(),
        textTheme =
            textTheme ??
-           PolariscopeTextTheme.from(colors ?? const PolariscopeColors.night()),
+           PolariscopeTextTheme.from(colors ?? const PolariscopeColors.dark()),
        glyphs = glyphs ?? polariscopeGlyphs;
 
   /// The dark field: black plastic lit by its stress; with a [dye], its key
   /// ink is the dye's.
-  factory PolariscopeThemeData.night({
+  factory PolariscopeThemeData.dark({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
   }) => PolariscopeThemeData(
-    colors: _dyed(const PolariscopeColors.night(), dye),
+    colors: _dyed(const PolariscopeColors.dark(), dye),
     effects: effects,
     dye: dye,
   );
 
   /// The light field: white plastic coloured by its stress; with a [dye], its
   /// key ink is the dye's.
-  factory PolariscopeThemeData.day({
+  factory PolariscopeThemeData.light({
     PolariscopeEffects effects = PolariscopeEffects.standard,
     PolariscopeDye dye = PolariscopeDye.clear,
   }) => PolariscopeThemeData(
-    colors: _dyed(const PolariscopeColors.day(), dye),
+    colors: _dyed(const PolariscopeColors.light(), dye),
     effects: effects,
     dye: dye,
   );
+
+  /// The old name of [PolariscopeThemeData.dark].
+  @Deprecated(
+    'Use PolariscopeThemeData.dark. This was deprecated after polariscope_ui 5.1.1.',
+  )
+  factory PolariscopeThemeData.night({
+    PolariscopeEffects effects,
+    PolariscopeDye dye,
+  }) = PolariscopeThemeData.dark;
+
+  /// The old name of [PolariscopeThemeData.light].
+  @Deprecated(
+    'Use PolariscopeThemeData.light. This was deprecated after polariscope_ui 5.1.1.',
+  )
+  factory PolariscopeThemeData.day({
+    PolariscopeEffects effects,
+    PolariscopeDye dye,
+  }) = PolariscopeThemeData.light;
 
   /// A theme from a few colours, as [PolariscopeColors.from] makes them. With
   /// a [dye] and no [key], the key ink is the dye's.
@@ -341,9 +360,9 @@ class PolariscopeThemeData with Diagnosticable {
   // [colors] with the key ink of [dye]; clear gives back the field's own.
   static PolariscopeColors _dyed(PolariscopeColors colors, PolariscopeDye dye) {
     final dyed = dye.inkFor(colors.brightness);
-    final own = colors.isDay
-        ? const PolariscopeColors.day()
-        : const PolariscopeColors.night();
+    final own = colors.isLight
+        ? const PolariscopeColors.light()
+        : const PolariscopeColors.dark();
     return colors.copyWith(
       key: dyed?.$1 ?? own.key,
       onKey: dyed?.$2 ?? own.onKey,
@@ -655,7 +674,7 @@ class PolariscopeThemeData with Diagnosticable {
   /// The style of every [PolariscopeRadioGroup], under its own.
   final PolariscopeStyle? radioGroupStyle;
 
-  /// Night or day.
+  /// Dark or light.
   Brightness get brightness => colors.brightness;
 
   /// A copy with the given parts replaced. A new [dye] brings its key ink
@@ -1053,7 +1072,7 @@ class PolariscopeTheme extends InheritedTheme
 
   static final PolariscopeThemeData _fallback = PolariscopeThemeData();
 
-  /// The nearest theme, or Polariscope's night theme when there is none.
+  /// The nearest theme, or Polariscope's dark theme when there is none.
   static PolariscopeThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PolariscopeTheme>()?.data ??
       _fallback;

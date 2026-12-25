@@ -26,8 +26,8 @@ void main() {
   test('every preset builds in light and in dark mode, each its own', () {
     for (final b in Brightness.values) {
       final own = b == Brightness.dark
-          ? PolariscopeThemeData.night()
-          : PolariscopeThemeData.day();
+          ? PolariscopeThemeData.dark()
+          : PolariscopeThemeData.light();
       expect(polariscopePresets.first.theme(b), own);
       final seen = {own};
       for (final p in polariscopePresets.skip(1)) {

@@ -20,7 +20,7 @@ MouldOptics opticsOf(BuildContext context, [PolariscopeEffects? effects]) {
   final theme = PolariscopeTheme.of(context);
   final e = effects ?? theme.effects;
   return MouldOptics(
-    lightField: theme.colors.isDay,
+    lightField: theme.colors.isLight,
     orders: e.orders,
     press: e.press,
     silhouette: e.silhouette,

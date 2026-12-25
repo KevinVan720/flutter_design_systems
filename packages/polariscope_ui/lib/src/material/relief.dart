@@ -42,7 +42,7 @@ class Relief extends InheritedWidget {
     (3.4, 1),
   ];
 
-  /// The halo by night, on a dark ground: two strokes, so it never reads as
+  /// The halo in dark mode, on a dark ground: two strokes, so it never reads as
   /// a dark outline where stress or the focus tint lights the plastic behind
   /// the letters.
   static const List<(double, double)> haloNight = [(5.5, 0.3), (3.4, 1)];
@@ -81,7 +81,7 @@ class Relief extends InheritedWidget {
       ReliefPress.bandedOf(context) ??
       PolariscopeTheme.of(context).effects.bands.strength > 0;
 
-  // Below it a ground is dark: its halo is the night's.
+  // Below it a ground is dark: its halo is dark mode's.
   static const double _dark = 0.2;
 
   static const ValueListenable<double> _none = AlwaysStoppedAnimation<double>(

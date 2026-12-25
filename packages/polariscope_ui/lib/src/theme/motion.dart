@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 /// How fast Polariscope's plastic answers.
 ///
 /// ```dart
-/// PolariscopeThemeData.night().copyWith(
+/// PolariscopeThemeData.dark().copyWith(
 ///   motion: const PolariscopeMotion(release: Duration(milliseconds: 600)),
 /// )
 /// ```

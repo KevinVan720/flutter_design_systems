@@ -1,5 +1,5 @@
 // The forms, lists and pickers sheets lay out without an overflow or an error, on a
-// phone and a desktop, by day and by night, at 200% text.
+// phone and a desktop, in light and dark mode, at 200% text.
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';

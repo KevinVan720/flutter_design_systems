@@ -1,5 +1,5 @@
 name: polariscope_ui_example
-description: Polariscope examples, a gallery of every component in every state by day and by night, and Stint's Today screen.
+description: Polariscope examples, a gallery of every component in every state in light and dark mode, and Stint's Today screen.
 publish_to: none
 
 environment:

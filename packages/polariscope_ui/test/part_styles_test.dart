@@ -272,7 +272,7 @@ final _parts = <String, _Part>{
 };
 
 void main() {
-  final theme = PolariscopeThemeData.night();
+  final theme = PolariscopeThemeData.dark();
   const own = PolariscopeStyle(
     backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
     foregroundColor: WidgetStatePropertyAll(Color(0xFFFFD9A0)),
@@ -413,8 +413,8 @@ void main() {
 
     final faint = <String>{};
     for (final (theme, plate) in [
-      (PolariscopeThemeData.day(), const Color(0xFF14393A)),
-      (PolariscopeThemeData.night(), const Color(0xFFF6EFDC)),
+      (PolariscopeThemeData.light(), const Color(0xFF14393A)),
+      (PolariscopeThemeData.dark(), const Color(0xFFF6EFDC)),
     ]) {
       final style = PolariscopeStyle(
         backgroundColor: WidgetStatePropertyAll(plate),

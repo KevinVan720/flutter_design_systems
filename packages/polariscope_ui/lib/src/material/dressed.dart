@@ -36,7 +36,7 @@ enum DressedGround {
 ///   on the ink, where it is another colour; else words on an ink of its own
 ///   are black or white, and so are those on a plate or a pane of its own on
 ///   which the theme's don't read. Such a piece is the other mode's: a dark
-///   card by day is lit as a card by night is, its marks in night's inks.
+///   card in light mode is lit as a card in dark mode is, its marks in dark mode's inks.
 /// * `textStyle` over every line of words.
 /// * `sideColor` for its hairlines.
 /// * `borderRadius` for the corners: a plate's own (what lies on it keeps
@@ -102,9 +102,9 @@ PolariscopeThemeData _themeOf(
   final words = given ?? (turned ? wordsOn(under) : null);
   final base = !turned
       ? c
-      : (c.isDay
-                ? const PolariscopeColors.night()
-                : const PolariscopeColors.day())
+      : (c.isLight
+                ? const PolariscopeColors.dark()
+                : const PolariscopeColors.light())
             .copyWith(
               stage: under,
               selection: c.selection,

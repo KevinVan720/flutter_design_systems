@@ -31,7 +31,7 @@ Widget _app(Widget child, {PolariscopeEffects? effects, bool still = false}) =>
         data: MediaQueryData.fromView(View.of(context))
             .copyWith(disableAnimations: still),
         child: PolariscopeApp(
-          theme: PolariscopeThemeData.day(
+          theme: PolariscopeThemeData.light(
             effects: effects ?? PolariscopeEffects.standard,
           ),
           home: child,
@@ -63,8 +63,8 @@ void main() {
 
   test('the palettes\' own inks stand on the bands at full strength', () {
     for (final c in const [
-      PolariscopeColors.day(),
-      PolariscopeColors.night(),
+      PolariscopeColors.light(),
+      PolariscopeColors.dark(),
     ]) {
       expect(bandCapOf(c), closeTo(1, 0.06));
       for (final ink in [c.ink, c.inkSoft, c.info, c.success, c.warning]) {
@@ -76,7 +76,7 @@ void main() {
   });
 
   test('a fainter reading ink takes strength from the bands', () {
-    const c = PolariscopeColors.day();
+    const c = PolariscopeColors.light();
     final faint = c.copyWith(inkSoft: const Color(0xFF6B7480));
     expect(bandCapOf(faint), lessThan(0.5));
     expect(bandCapOf(faint), greaterThanOrEqualTo(0));
@@ -328,7 +328,7 @@ void main() {
       Color(0xFFFFA826),
       Color(0xFFC2185B),
     ]) {
-      final theme = PolariscopeThemeData.day(dye: PolariscopeDye(colour));
+      final theme = PolariscopeThemeData.light(dye: PolariscopeDye(colour));
       await tester.pumpWidget(
         PolariscopeApp(
           brightness: Brightness.light,

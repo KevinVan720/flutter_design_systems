@@ -94,8 +94,8 @@ PolariscopeThemeData standardStyle(PolariscopeColors colors) =>
 /// The look's own colours.
 PolariscopeColors polariscopeColors(Brightness brightness) =>
     brightness == Brightness.dark
-    ? PolariscopeThemeData.night().colors
-    : PolariscopeThemeData.day().colors;
+    ? PolariscopeThemeData.dark().colors
+    : PolariscopeThemeData.light().colors;
 
 /// Vivid: thick plastic, five orders of colour under a press.
 PolariscopeThemeData vividStyle(PolariscopeColors colors) =>
@@ -123,5 +123,5 @@ PolariscopeThemeData amberStyle(PolariscopeColors colors) =>
 /// The look's own colours, the main action's ink in the dye's amber.
 PolariscopeColors amberColors(Brightness brightness) =>
     brightness == Brightness.dark
-    ? PolariscopeThemeData.night(dye: PolariscopeDye.amber).colors
-    : PolariscopeThemeData.day(dye: PolariscopeDye.amber).colors;
+    ? PolariscopeThemeData.dark(dye: PolariscopeDye.amber).colors
+    : PolariscopeThemeData.light(dye: PolariscopeDye.amber).colors;

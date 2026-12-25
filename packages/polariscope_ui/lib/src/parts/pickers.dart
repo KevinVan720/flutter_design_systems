@@ -384,7 +384,7 @@ class PolariscopeDialPicker extends StatelessWidget {
                       radius: r - band / 2,
                       width: 4,
                       groove: enabled
-                          ? (c.isDay
+                          ? (c.isLight
                                 ? c.inkSoft.withValues(alpha: 0.7)
                                 : c.rule)
                           : c.annealed,

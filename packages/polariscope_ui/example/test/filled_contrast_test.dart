@@ -1,9 +1,9 @@
 // Words on a filled part keep their contrast over its fringes. The parts sheet
-// is drawn twice by night and by day: once at zero orders, where every printed
-// face is flat ink and its words stand out from it, and once as it is, at rest
-// and with each part held down. Each word's colour (its core) is measured
-// against the face round it, from its anti-aliased edge out to 3 px and from
-// 3 to 8 px, past its halo. WCAG 2 relative luminance.
+// is drawn twice in dark and light mode: once at zero orders, where every
+// printed face is flat ink and its words stand out from it, and once as it is,
+// at rest and with each part held down. Each word's colour (its core) is
+// measured against the face round it, from its anti-aliased edge out to 3 px
+// and from 3 to 8 px, past its halo. WCAG 2 relative luminance.
 import 'dart:collection';
 import 'dart:math' as math;
 import 'dart:typed_data';
@@ -560,8 +560,8 @@ void main() {
       expect(await tester.runAsync(PolariscopeMaterial.load), isTrue);
       final ink =
           (brightness == Brightness.dark
-                  ? const PolariscopeColors.night()
-                  : const PolariscopeColors.day())
+                  ? const PolariscopeColors.dark()
+                  : const PolariscopeColors.light())
               .danger;
       final (h0, s0) = _hueSat(ink.r, ink.g, ink.b);
       final parts = {

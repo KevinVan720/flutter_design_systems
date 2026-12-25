@@ -88,7 +88,7 @@ class MouldOptics {
         : (math.max((w + 0.05) / least - 0.05, i), floor: false);
   }
 
-  /// Parallel polarisers (day) rather than crossed (night).
+  /// Parallel polarisers (light mode) rather than crossed (dark mode).
   final bool lightField;
 
   /// Orders a full press shows.
@@ -165,9 +165,10 @@ class MouldPrint {
 /// logical pixels: the look's fine rim.
 const double kOutlineWidth = 1.4;
 
-/// The colour of a line that reads 3.5:1 against [ground]: darker by day
-/// ([light]), lighter by night, the same hue. A part's [Mould.outline] takes
-/// it where the material is not drawn; the material works it out per pixel.
+/// The colour of a line that reads 3.5:1 against [ground]: darker in light mode
+/// ([light]), lighter in dark mode, the same hue. A part's [Mould.outline]
+/// takes it where the material is not drawn; the material works it out per
+/// pixel.
 Color outlineAgainst(Color ground, {required bool light}) {
   double lin(double c) =>
       c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -253,10 +254,11 @@ class Mould {
     this.outline = 0,
   });
 
-  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside
-  /// the outline reads 3.5:1 against the plastic beside it, darker by day and
-  /// lighter by night. For a control known by its outline alone: an empty
-  /// check box, a radio's ring, a switch at off. An annealed part has none.
+  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside the
+  /// outline reads 3.5:1 against the plastic beside it, darker in light mode
+  /// and lighter in dark mode. For a control known by its outline alone: an
+  /// empty check box, a radio's ring, a switch at off. An annealed part has
+  /// none.
   final double outline;
 
   /// The colour the piece holds at rest, or null for the theme's.
@@ -420,7 +422,7 @@ const double kNotchRingReach = 2.75;
 const double _kTintDark = 640;
 const double _kTintLight = 350;
 
-/// The share of the tint over a part's face, by night and by day: a faint
+/// The share of the tint over a part's face, in dark and light mode: a faint
 /// face, so focus reads as the lit edge band and never as a fill. The edge's
 /// own fringe band takes all of it: a small part (a box, a radio, a switch)
 /// shows its focus in its edge round a face that keeps its look, so an
@@ -429,7 +431,7 @@ const double _kTintFaceDark = 0.04;
 const double _kTintFaceLight = 0.06;
 
 /// The share over a focused item's box inside a part (a place on a bar, a
-/// page's dot, a group's key, an accordion's heading), by night and by day:
+/// page's dot, a group's key, an accordion's heading), in dark and light mode:
 /// an item has no moulded edge of its own, so its box's tint is all that
 /// shows its focus.
 const double _kTintItemDark = 0.15;
@@ -1486,10 +1488,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         u[66 + i * 4] = e.$3;
         u[67 + i * 4] = e.$4;
         var band = _edgeBand(p, l.core, gw, gh, radius, e.$3);
-        // By day the light field shows a soft load's first order faintly. A
-        // small round piece (a calendar's day, a page dot, an icon key) is
-        // shallower than the band, which would fade the load everywhere in
-        // it: there its field fades from the load's own depth to the outline.
+        // In light mode the light field shows a soft load's first order
+        // faintly. A small round piece (a calendar's day, a page dot, an icon
+        // key) is shallower than the band, which would fade the load everywhere
+        // in it: there its field fades from the load's own depth to the
+        // outline.
         if (o.lightField &&
             (gw - gh).abs() < 1 &&
             radius >= gw / 2 - 0.5 &&
@@ -1527,7 +1530,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _writeResting(u);
     u[15] *= _presence;
     // The moulded edge draws a part's outline: a small control's, and a
-    // window's, dark enough to find by day.
+    // window's, dark enough to find in light mode.
     if (o.lightField) {
       final least = size.shortestSide;
       u[15] *= m.shape == MouldShape.window || least <= 32 && !m.plate

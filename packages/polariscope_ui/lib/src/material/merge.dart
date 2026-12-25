@@ -53,7 +53,7 @@ PolariscopeMerge mergeOf(BuildContext context, Object? kind) =>
 /// `PolariscopeTextField`...).
 ///
 /// ```dart
-/// PolariscopeThemeData.day().copyWith(
+/// PolariscopeThemeData.light().copyWith(
 ///   merges: const PolariscopeMerges(
 ///     byKind: {PolariscopeCard: PolariscopeMerge.separate},
 ///   ),

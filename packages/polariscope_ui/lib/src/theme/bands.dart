@@ -13,7 +13,7 @@ import 'style.dart';
 /// one kind of part on the theme, takes its own in its style ([asStyle]):
 ///
 /// ```dart
-/// PolariscopeThemeData.day(
+/// PolariscopeThemeData.light(
 ///   effects: PolariscopeEffects.standard.copyWith(
 ///     bands: const PolariscopeBands(strength: 0.5, cover: 0.4),
 ///   ),

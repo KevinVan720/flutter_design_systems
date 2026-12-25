@@ -6,12 +6,12 @@ is the dark field, day the light field. Labels stay solid on annealed plastic un
 every band.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by day: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan, each plate holding pale rainbow bands round a clear middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by day: the running timer and the week's bars above today's plan, the plates in pale rainbow bands, with a navigation bar at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in light mode: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan, each plate holding pale rainbow bands round a clear middle.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in light mode: the running timer and the week's bars above today's plan, the plates in pale rainbow bands, with a navigation bar at the foot.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by night: the same Today in the dark field, each plate banded in deep blue, violet and green round a black middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by night: the timer and the week's bars in the dark field, the plates banded in deep colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in dark mode: the same Today in the dark field, each plate banded in deep blue, violet and green round a black middle.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in dark mode: the timer and the week's bars in the dark field, the plates banded in deep colour.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in
@@ -34,8 +34,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 void main() => runApp(
   PolariscopeApp(
     title: 'Hello',
-    theme: PolariscopeThemeData.day(),
-    darkTheme: PolariscopeThemeData.night(),
+    theme: PolariscopeThemeData.light(),
+    darkTheme: PolariscopeThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: PolariscopeButton.primary(
@@ -69,7 +69,7 @@ bends the piece's bands round it. A `PolariscopeMergeScope` round a part, or rou
 it pieces of their own (`PolariscopeMerge.separate`), and the theme chooses for every part of a kind:
 
 ```dart
-PolariscopeThemeData.day().copyWith(
+PolariscopeThemeData.light().copyWith(
   merges: const PolariscopeMerges(
     byKind: {PolariscopeCard: PolariscopeMerge.separate},
   ),
@@ -86,7 +86,7 @@ pointer moves or the page scrolls, and how fast they `drift` by themselves (Vivi
 card takes its own:
 
 ```dart
-PolariscopeThemeData.day(
+PolariscopeThemeData.light(
   effects: PolariscopeEffects.standard.copyWith(
     bands: const PolariscopeBands(strength: 0.4, cover: 0.4),
   ),
@@ -116,12 +116,12 @@ PolariscopeButton(
 )
 
 // Every plain button.
-PolariscopeThemeData.night().copyWith(
+PolariscopeThemeData.dark().copyWith(
   buttonStyle: PolariscopeBands.none.asStyle(),
 )
 
 // Every card, with square corners.
-PolariscopeThemeData.night().copyWith(
+PolariscopeThemeData.dark().copyWith(
   cardStyle: const PolariscopeStyle(
     borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(4))),
   ),
@@ -139,7 +139,7 @@ of your own that the theme's words don't read on; give a `foregroundColor` to ch
 how fast the plastic answers:
 
 ```dart
-PolariscopeThemeData.night().copyWith(
+PolariscopeThemeData.dark().copyWith(
   density: PolariscopeDensity.compact,
   motion: const PolariscopeMotion(release: Duration(milliseconds: 500)),
 )
@@ -150,12 +150,12 @@ PolariscopeThemeData.night().copyWith(
 The plastic is clear by default. A dye moulds the parts that carry meaning in tinted resin: the ink of primary actions
 and selections, a switch that is on, a chosen radio, a link's underline, the focus glow and a chart's first series. All
 light through dyed resin passes the dye, so a press on it shows fringes in the dye's own colours. Plates, plain keys and
-danger's red stay as they are, and the words on the dyed ink read at 4.5:1 by night and by day.
+danger's red stay as they are, and the words on the dyed ink read at 4.5:1 in dark and light mode.
 
 ```dart
 PolariscopeApp(
-  theme: PolariscopeThemeData.day(dye: PolariscopeDye.amber),
-  darkTheme: PolariscopeThemeData.night(dye: PolariscopeDye.amber),
+  theme: PolariscopeThemeData.light(dye: PolariscopeDye.amber),
+  darkTheme: PolariscopeThemeData.dark(dye: PolariscopeDye.amber),
   home: const Home(),
 )
 ```
@@ -164,7 +164,7 @@ PolariscopeApp(
 
 ## Your own palette
 
-Polariscope ships one palette by day and by night. Build your own from a few colours; the rest follow:
+Polariscope ships one palette in light and dark mode. Build your own from a few colours; the rest follow:
 
 ```dart
 PolariscopeApp(
@@ -190,7 +190,7 @@ much round its face; the rest keep their drawn size and spacing. For a platform'
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: PolariscopeApp(theme: PolariscopeThemeData.day(), home: const Today()),
+  child: PolariscopeApp(theme: PolariscopeThemeData.light(), home: const Today()),
 )
 ```
 

@@ -171,8 +171,8 @@ class _GalleryState extends State<Gallery> {
   Widget build(BuildContext context) => PolariscopeApp(
     title: 'Polariscope',
     brightness: _brightness,
-    theme: PolariscopeThemeData.day(dye: _dye),
-    darkTheme: PolariscopeThemeData.night(dye: _dye),
+    theme: PolariscopeThemeData.light(dye: _dye),
+    darkTheme: PolariscopeThemeData.dark(dye: _dye),
     effects: _effects,
     debugShowCheckedModeBanner: false,
     // `rtl`, `big` (200% text) and `still` (Reduce Motion) in the query
