@@ -1,3 +1,12 @@
+## next
+
+### Fixed
+
+- An app's own font keeps its name inside Terminal. A `Text`, a part's `textStyle` or a part's theme that named one of
+  the app's families (`fontFamily: 'Inter'`) was set in `packages/terminal_ui/Inter`, which no one registers, and was
+  drawn in another font; its `fontFamilyFallback` was lost the same way. Terminal's text styles now name their
+  registered families and carry no `package`, which a style laid over them kept.
+
 ## 5.4.2
 
 - `TermListTile.trailing`: words too long for a line of their own under the title (an e-mail address on a phone) stand
