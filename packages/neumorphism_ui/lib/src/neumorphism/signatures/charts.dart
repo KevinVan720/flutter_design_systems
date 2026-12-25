@@ -111,7 +111,7 @@ class NeumorphicLegend extends StatelessWidget {
                   neumorphicOwnSize(
                     width: 14,
                     height: 10,
-                    child: CustomPaint(painter: _LineSwatch(c.pigment)),
+                    child: CustomPaint(painter: _LineSwatch(c.mark)),
                   )
                 else
                   Container(
@@ -121,7 +121,7 @@ class NeumorphicLegend extends StatelessWidget {
                     decoration: shaped
                         ? ShapeDecoration(
                             color: k.kind == NeumorphicLegendSwatch.live
-                                ? c.pigment
+                                ? c.mark
                                 : c.textSecondary,
                             shape: neumorphicCut(
                               context,
@@ -131,7 +131,7 @@ class NeumorphicLegend extends StatelessWidget {
                           )
                         : BoxDecoration(
                             color: k.kind == NeumorphicLegendSwatch.live
-                                ? c.pigment
+                                ? c.mark
                                 : c.textSecondary,
                             shape: BoxShape.circle,
                           ),
@@ -407,7 +407,7 @@ class _TwoWayPainter extends CustomPainter {
         final end = Radius.circular(round ? math.min(barW / 2, b * k) : 0);
         mark(
           RRect.fromRectAndCorners(r, bottomLeft: end, bottomRight: end),
-          c.pigment,
+          c.mark,
         );
       }
       if (lit && !marked) {
@@ -438,9 +438,9 @@ class _TwoWayPainter extends CustomPainter {
           2,
           3,
         ),
-        neumorphicStrokePaint(c.pigment, 1.5, round: false),
+        neumorphicStrokePaint(c.mark, 1.5, round: false),
       );
-      canvas.drawCircle(Offset(nx, 12), 4.5, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(Offset(nx, 12), 4.5, neumorphicFillPaint(c.mark));
     }
     canvas.restore();
   }
@@ -895,10 +895,10 @@ class _ColumnPainter extends CustomPainter {
               3,
               3,
             ),
-            neumorphicStrokePaint(c.pigment, 1.5, round: false),
+            neumorphicStrokePaint(c.mark, 1.5, round: false),
           );
         }
-        final ink = i == now ? c.pigment : _barInk(c);
+        final ink = i == now ? c.mark : _barInk(c);
         if (h > 0) {
           // In the bars' one flat ink, never a lit, shaded tube: only its edges catch the light and cast a shadow.
           final r = Rect.fromLTWH(x, base - h, w, h);
@@ -1432,7 +1432,7 @@ class _StepPainter extends CustomPainter {
     final nowAt = now != null && readings.isNotEmpty ? readings.last : null;
     if (nowAt != null && nowAt != mark) {
       final at = Offset(_x(nowAt.$1), _y(nowAt.$2));
-      canvas.drawCircle(at, 5.5, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(at, 5.5, neumorphicFillPaint(c.mark));
       canvas.drawCircle(at, 5.5, neumorphicStrokePaint(c.surfaceStart, 2.5));
     }
     if (mark != null) {
@@ -1442,7 +1442,7 @@ class _StepPainter extends CustomPainter {
         Path()..addOval(
           Rect.fromCircle(center: Offset(_x(mark.$1), _y(mark.$2)), radius: 6),
         ),
-        mark == nowAt ? c.pigment : c.text,
+        mark == nowAt ? c.mark : c.text,
         c,
         focused: focused,
         flat: flat,
@@ -1482,10 +1482,10 @@ class _StepPainter extends CustomPainter {
         futureOn = true;
       }
     }
-    canvas.drawPath(past, neumorphicStrokePaint(c.pigment, 2, round: false));
+    canvas.drawPath(past, neumorphicStrokePaint(c.mark, 2, round: false));
     canvas.drawPath(
       neumorphicDashed(future, 4, 5),
-      neumorphicStrokePaint(c.pigment.withValues(alpha: .8), 2, round: false),
+      neumorphicStrokePaint(c.mark.withValues(alpha: .8), 2, round: false),
     );
   }
 

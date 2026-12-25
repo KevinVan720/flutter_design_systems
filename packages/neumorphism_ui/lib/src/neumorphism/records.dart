@@ -266,7 +266,7 @@ class _TimelineRail extends CustomPainter {
       case NeumorphicStepStatus.past:
         canvas.drawCircle(mid, 5 * k, neumorphicFillPaint(c.textTertiary));
       case NeumorphicStepStatus.live:
-        canvas.drawCircle(mid, 7 * k, neumorphicFillPaint(c.pigment));
+        canvas.drawCircle(mid, 7 * k, neumorphicFillPaint(c.mark));
         canvas.drawCircle(mid, 2.5 * k, neumorphicFillPaint(c.onPigment));
       case NeumorphicStepStatus.next:
         canvas.drawCircle(
@@ -583,7 +583,7 @@ class _MeterPainter extends CustomPainter {
     // than the groove beside it. Painted before the mirror: the groove's light is already where the light stands.
     final reach = value * size.width;
     if (reach > 0) {
-      final colour = off ? colors.text : tone ?? colors.pigment;
+      final colour = off ? colors.text : tone ?? colors.mark;
       final span = Rect.fromLTWH(
         rtl ? size.width - reach : 0,
         0,

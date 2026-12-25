@@ -339,7 +339,7 @@ Widget _figure(
               width: 8,
               height: 2,
               child: ColoredBox(
-                color: day.isToday ? c.pigment : const Color(0x00000000),
+                color: day.isToday ? c.mark : const Color(0x00000000),
               ),
             ),
           ),

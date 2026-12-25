@@ -124,7 +124,7 @@ class _DialPainter extends CustomPainter {
         _ => (184.0, 191.0),
       };
       final color = t.on
-          ? c.pigment
+          ? c.mark
           : t.rank == 2
           ? c.text
           : c.quiet;
@@ -144,12 +144,12 @@ class _DialPainter extends CustomPainter {
       if (!flat) {
         canvas.drawPath(
           arc,
-          neumorphicStrokePaint(c.pigment.withValues(alpha: .10), 30 * k),
+          neumorphicStrokePaint(c.mark.withValues(alpha: .10), 30 * k),
         );
       }
       canvas.drawPath(
         arc,
-        neumorphicStrokePaint(c.pigment, 14 * k)
+        neumorphicStrokePaint(c.mark, 14 * k)
           ..shader = _gradient(
             gradFrom.scale(k, k) + (mid - Offset(s.width / 2, s.width / 2)),
             gradTo.scale(k, k) + (mid - Offset(s.width / 2, s.width / 2)),
@@ -232,12 +232,12 @@ class _DialPainter extends CustomPainter {
         elevation: elevation,
       );
       if (flat) canvas.drawOval(box, neumorphicStrokePaint(c.quiet, 1));
-      canvas.drawCircle(b, beadR / 3, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(b, beadR / 3, neumorphicFillPaint(c.mark));
     }
   }
 
   Shader _gradient(Offset a, Offset b) => LinearGradient(
-    colors: [c.pigmentHi, c.pigment],
+    colors: [c.markHi, c.mark],
   ).createShader(Rect.fromPoints(a, b), textDirection: TextDirection.ltr);
 
   @override
@@ -1179,7 +1179,7 @@ class _MiniPainter extends CustomPainter {
     }
     canvas.drawPath(
       neumorphicDialArc(mid.dx, mid.dy, 49 * k, -135, to),
-      neumorphicStrokePaint(live ? c.pigment : c.textSecondary, 8 * k),
+      neumorphicStrokePaint(live ? c.mark : c.textSecondary, 8 * k),
     );
     if (tick != null) {
       canvas.drawLine(
@@ -1583,7 +1583,7 @@ class _KnobPainter extends CustomPainter {
       canvas.drawLine(
         neumorphicDialPoint(mid.dx, mid.dy, 52 * k, a),
         neumorphicDialPoint(mid.dx, mid.dy, 57 * k, a),
-        neumorphicStrokePaint(on ? c.pigment : c.quiet, 2),
+        neumorphicStrokePaint(on ? c.mark : c.quiet, 2),
       );
     }
     final cap = Rect.fromCircle(center: mid, radius: s.width * .34);
@@ -1607,7 +1607,7 @@ class _KnobPainter extends CustomPainter {
     final a = -135 + 270 * value;
     // The pointer stands on the cap, 4 in from its rim: at .3 of the width it straddled the rim, half on the cap.
     final at = neumorphicDialPoint(mid.dx, mid.dy, cap.width / 2 - 3.5 - 4, a);
-    canvas.drawCircle(at, 3.5, neumorphicFillPaint(c.pigment));
+    canvas.drawCircle(at, 3.5, neumorphicFillPaint(c.mark));
   }
 
   @override

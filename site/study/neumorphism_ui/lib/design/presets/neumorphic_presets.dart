@@ -258,13 +258,17 @@ NeumorphicThemeData pebbleStyle(NeumorphicColors colors) {
   );
 }
 
-/// Pebble's colours: a sage stone wall and jade.
+/// Pebble's colours: a sage stone wall and jade, its marks a lighter jade in dark mode.
 NeumorphicColors pebbleColors(Brightness brightness) =>
     NeumorphicThemeData.from(
       background: const Color(0xFFD8DDD5),
       pigment: const Color(0xFF3B7A63),
       brightness: brightness,
-    ).colors;
+    ).colors.copyWith(
+      pigmentMark: brightness == Brightness.dark
+          ? const Color(0xFF6BB598)
+          : null,
+    );
 
 /// Linen: quiet print, calm and roomy. Two density steps taller (controls 56 high, at the look's own widths), small
 /// squared corners (8 px controls), a low relief (depth 0.6, intensity 0.7) in a softer light (blur 1.2) on one-tone faces,
@@ -307,12 +311,17 @@ NeumorphicThemeData linenStyle(NeumorphicColors colors) => NeumorphicThemeData(
   ),
 );
 
-/// Linen's colours: a warm linen wall and ink blue.
-NeumorphicColors linenColors(Brightness brightness) => NeumorphicThemeData.from(
-  background: const Color(0xFFEEEAE2),
-  pigment: const Color(0xFF2F4A7A),
-  brightness: brightness,
-).colors;
+/// Linen's colours: a warm linen wall and ink blue, its marks a lighter blue in dark mode.
+NeumorphicColors linenColors(Brightness brightness) =>
+    NeumorphicThemeData.from(
+      background: const Color(0xFFEEEAE2),
+      pigment: const Color(0xFF2F4A7A),
+      brightness: brightness,
+    ).colors.copyWith(
+      pigmentMark: brightness == Brightness.dark
+          ? const Color(0xFF86A2DA)
+          : null,
+    );
 
 /// Moonstone: dished. Keys, icon keys and fields are concave in their own tones, so each reads pressed into the stone
 /// at a glance, while the act stays a raised face of the cool blue; round icon keys and radios, 30 px squircle checks,

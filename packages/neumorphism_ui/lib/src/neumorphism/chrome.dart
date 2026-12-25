@@ -1119,7 +1119,7 @@ class _TabFace extends StatelessWidget {
             neumorphicIconSlot(
               item.icon,
               size: look.iconSize ?? 22,
-              color: look.foregroundColor ?? (on ? c.pigment : c.textTertiary),
+              color: look.foregroundColor ?? (on ? c.mark : c.textTertiary),
             ),
             // Held by its foot on the icon's shoulder, so a larger text grows it up and away from the icon: held
             // by its top, twice the text hung it down over the whole icon.
@@ -1197,7 +1197,7 @@ class _NavRowFace extends StatelessWidget {
         neumorphicIconSlot(
           item.icon,
           size: look.iconSize ?? 20,
-          color: look.foregroundColor ?? (on ? c.pigment : c.textSecondary),
+          color: look.foregroundColor ?? (on ? c.mark : c.textSecondary),
         ),
         const SizedBox(width: 12),
         Expanded(

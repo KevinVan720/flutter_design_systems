@@ -2102,7 +2102,7 @@ class _NeumorphicRadioOptionState<T> extends State<_NeumorphicRadioOption<T>> {
                                         shape: BoxShape.circle,
                                         color:
                                             look.foregroundColor ??
-                                            t.colors.pigment,
+                                            t.colors.mark,
                                         boxShadow: [
                                           if (selected &&
                                               !NeumorphicFlatScope.of(context))
@@ -3091,14 +3091,14 @@ class _StarPainter extends CustomPainter {
         colors,
         light: (const Offset(-1.2, -1.2) * d, 2.4 * d),
         dark: (const Offset(1.4, 1.4) * d, 3 * d),
-        lightColor: Color.lerp(colors.highlight, colors.pigmentHi, .35),
+        lightColor: Color.lerp(colors.highlight, colors.markHi, .35),
         surface: LinearGradient(
           begin: colors.light,
           end: -colors.light,
           colors: [
-            tone ?? colors.pigmentHi,
-            tone ?? colors.pigment,
-            tone ?? colors.pigmentDk,
+            tone ?? colors.markHi,
+            tone ?? colors.mark,
+            tone ?? colors.markDk,
           ],
           stops: const [0, .55, 1],
         ).createShader(box),

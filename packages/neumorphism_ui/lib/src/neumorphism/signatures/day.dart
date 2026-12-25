@@ -153,13 +153,13 @@ class _NowPainter extends CustomPainter {
   void paint(Canvas canvas, Size s) {
     final y = s.height / 2;
     canvas.drawCircle(Offset(0, y), 9, neumorphicFillPaint(c.ledGlow));
-    canvas.drawCircle(Offset(0, y), 6, neumorphicFillPaint(c.pigment));
+    canvas.drawCircle(Offset(0, y), 6, neumorphicFillPaint(c.mark));
     canvas.drawRRect(
       RRect.fromRectAndRadius(
         Rect.fromLTWH(6, y - 1, s.width - 6, 2),
         const Radius.circular(1),
       ),
-      neumorphicFillPaint(c.pigment),
+      neumorphicFillPaint(c.mark),
     );
   }
 
@@ -1086,7 +1086,7 @@ class NeumorphicPushGroup extends StatelessWidget {
                       child: neumorphicIconSlot(
                         p.icon,
                         size: iconSize,
-                        color: p.selected ? c.pigment : c.text,
+                        color: p.selected ? c.mark : c.text,
                       ),
                     ),
                   ),
