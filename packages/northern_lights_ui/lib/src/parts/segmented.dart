@@ -11,7 +11,7 @@ import 'lamp_row.dart';
 
 /// One choice of an [AuroraSegmentedButton].
 ///
-/// {@category Choices}
+/// {@category Inputs}
 @immutable
 class AuroraSegment<T> {
   /// The choice [value], shown as [label].
@@ -54,7 +54,7 @@ class AuroraSegment<T> {
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraSegmentedButton<T> extends StatelessWidget {
   /// The choices [segments], at [value].
   const AuroraSegmentedButton({

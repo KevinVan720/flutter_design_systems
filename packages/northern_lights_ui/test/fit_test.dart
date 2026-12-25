@@ -159,7 +159,7 @@ final Map<String, Widget Function()> _parts = {
   'number field': () => const AuroraNumberField(
     labelText: 'Copies',
     value: 3,
-    suffixText: 'copies',
+    suffixText: 'sheets',
     onChanged: _any,
   ),
   'one-time code': () =>
@@ -226,6 +226,11 @@ final Map<String, Widget Function()> _parts = {
   ),
   'date field': () =>
       const AuroraDateField(labelText: 'Born', value: null, onChanged: _any),
+  'typed day': () => AuroraDateField(
+    labelText: 'Born',
+    value: DateTime(2026, 6, 18),
+    onChanged: _any,
+  ),
   'time field': () => const AuroraTimeField(
     labelText: 'Starts at',
     value: AuroraTimeOfDay(hour: 9, minute: 15),
@@ -352,7 +357,7 @@ Widget _page(Widget child) => SingleChildScrollView(
 );
 
 void main() {
-  setUpAll(loadFontManifest);
+  setUpAll(auroraLoadFonts);
   setUp(() async {
     await TestWidgetsFlutterBinding.instance.runAsync(AuroraProgram.load);
   });
@@ -456,6 +461,7 @@ void main() {
         onChanged: _any,
       ),
     ),
+    ('a day that is typed', _parts['typed day']!),
   ]) {
     testWidgets('the calendar for $name opens whole on small windows', (
       tester,
@@ -479,4 +485,56 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('the wheels of a time open whole on small windows', (
+    tester,
+  ) async {
+    for (final (window, _) in _windows) {
+      for (final scale in const [1.0, 2.0]) {
+        AuroraTimeOfDay? taken;
+        await _show(
+          tester,
+          _page(
+            AuroraTimeField(
+              labelText: 'Starts at',
+              value: const AuroraTimeOfDay(hour: 9, minute: 15),
+              onChanged: (next) => taken = next,
+            ),
+          ),
+          window: window,
+          scale: scale,
+        );
+        await tester.tap(find.byType(AuroraIcon));
+        await tester.pumpAndSettle();
+        final label = 'wheels on $window, text $scale';
+        final sheet = window.width < window.height;
+        expect(
+          find.byType(AuroraSheet),
+          sheet ? findsOneWidget : findsNothing,
+          reason: label,
+        );
+        expect(tester.takeException(), isNull, reason: label);
+        for (final check in [
+          DesignOverlayCheck(label: label),
+          DesignOverflowCheck(label: label),
+          DesignWordBreakCheck(label: label),
+        ]) {
+          expect(await tester.runDesignCheck(check), hasNoDesignProblems);
+        }
+        await tester.drag(find.text('PM').last, const Offset(0, -70));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('OK'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('OK'));
+        await tester.pumpAndSettle();
+        expect(
+          taken,
+          const AuroraTimeOfDay(hour: 21, minute: 15),
+          reason: label,
+        );
+        expect(find.text('OK'), findsNothing, reason: label);
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 }

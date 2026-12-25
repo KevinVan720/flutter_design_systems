@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -77,6 +79,10 @@ class AuroraBanner extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final ink = part.ink(c.ink);
+    final room = part.padding(
+      EdgeInsetsDirectional.fromSTEB(15, 12, onDismiss == null ? 16 : 6, 12),
+    );
+    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
     return Semantics(
       container: true,
       liveRegion: tone == AuroraTone.danger,
@@ -89,58 +95,63 @@ class AuroraBanner extends StatelessWidget {
           edge: tone == AuroraTone.danger ? c.danger : null,
         ),
         child: Padding(
-          padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(
-              15,
-              12,
-              onDismiss == null ? 16 : 6,
-              12,
-            ),
-          ),
+          padding: EdgeInsets.only(left: room.left, right: room.right),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconTheme.merge(
-                data: IconThemeData(
-                  color: part.iconInk(tone.of(c)),
-                  size: part.look.iconSize ?? 19,
+              Padding(
+                padding: tall,
+                child: IconTheme.merge(
+                  data: IconThemeData(
+                    color: part.iconInk(tone.of(c)),
+                    size: part.look.iconSize ?? 19,
+                  ),
+                  child: icon ?? AuroraIcon(_icon(tone)),
                 ),
-                child: icon ?? AuroraIcon(_icon(tone)),
               ),
               const SizedBox(width: 11),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (title case final words?)
+                child: Padding(
+                  padding: tall,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title case final words?)
+                        DefaultTextStyle(
+                          style: part.text(type.bodyStrong, ink),
+                          child: words,
+                        ),
                       DefaultTextStyle(
-                        style: part.text(type.bodyStrong, ink),
-                        child: words,
+                        style: title == null
+                            ? part.text(type.body, ink)
+                            : type.body.copyWith(color: c.inkMuted),
+                        child: message,
                       ),
-                    DefaultTextStyle(
-                      style: title == null
-                          ? part.text(type.body, ink)
-                          : type.body.copyWith(color: c.inkMuted),
-                      child: message,
-                    ),
-                    if (actions.isNotEmpty) ...[
-                      const SizedBox(height: 11),
-                      Wrap(spacing: 8, runSpacing: 8, children: actions),
+                      if (actions.isNotEmpty) ...[
+                        const SizedBox(height: 11),
+                        Wrap(spacing: 8, runSpacing: 8, children: actions),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
               if (onDismiss != null) ...[
                 const SizedBox(width: 4),
-                AuroraIconButton.plain(
-                  style: const AuroraStyle(
-                    minimumSize: WidgetStatePropertyAll(Size(30, 30)),
-                    iconSize: WidgetStatePropertyAll(16),
+                Padding(
+                  // The cross stands on the first line.
+                  padding: EdgeInsets.only(
+                    top: math.max(0, room.top + 10 - (part.isTouch ? 22 : 15)),
                   ),
-                  icon: const AuroraIcon(AuroraIcons.close),
-                  semanticLabel: RawWidgetsLocalizations.of(context)
-                      .closeButtonLabel,
-                  onPressed: onDismiss,
+                  child: AuroraIconButton.plain(
+                    style: const AuroraStyle(
+                      minimumSize: WidgetStatePropertyAll(Size(30, 30)),
+                      iconSize: WidgetStatePropertyAll(16),
+                    ),
+                    icon: const AuroraIcon(AuroraIcons.close),
+                    semanticLabel: RawWidgetsLocalizations.of(context)
+                        .closeButtonLabel,
+                    onPressed: onDismiss,
+                  ),
                 ),
               ],
             ],

@@ -113,7 +113,7 @@ class AuroraTabBar extends StatelessWidget {
                   .copyWith(scrollbars: false),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: row,
+                child: _InView(index: selectedIndex, child: row),
               ),
             ),
     );
@@ -130,6 +130,63 @@ class AuroraTabBar extends StatelessWidget {
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// Keeps the chosen tab in the middle of a row that is wider than its place, as
+// far as the row's ends let it.
+class _InView extends StatefulWidget {
+  const _InView({required this.index, required this.child});
+
+  final int index;
+  final Widget child;
+
+  @override
+  State<_InView> createState() => _InViewState();
+}
+
+class _InViewState extends State<_InView> {
+  @override
+  void initState() {
+    super.initState();
+    _bring(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(_InView old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    _bring(
+      RawMotionScope.of(context) == RawMotionMode.full
+          ? const Duration(milliseconds: 230)
+          : Duration.zero,
+    );
+  }
+
+  void _bring(Duration duration) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Element? chosen;
+        void find(Element element) {
+          if (element.widget case _Tab(chosen: true)) {
+            chosen = element;
+          } else {
+            element.visitChildren(find);
+          }
+        }
+
+        context.visitChildElements(find);
+        final tab = chosen?.findRenderObject();
+        if (tab == null) return;
+        Scrollable.of(context).position.ensureVisible(
+          tab,
+          alignment: 0.5,
+          duration: duration,
+          curve: const Cubic(0.2, 0.7, 0.2, 1),
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 /// The lit piece under what is chosen in a row or a column of places.

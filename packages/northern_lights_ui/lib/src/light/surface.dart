@@ -50,6 +50,7 @@ class AuroraSurface extends StatefulWidget {
     this.caret,
     this.seed,
     this.opacity,
+    this.overhang = EdgeInsets.zero,
     this.child,
   });
 
@@ -80,6 +81,10 @@ class AuroraSurface extends StatefulWidget {
   /// The opacity of the box and its light, as a route opens; the child's is
   /// its own.
   final Animation<double>? opacity;
+
+  /// How far the box is drawn past [child], off the screen: a sheet's edge
+  /// without its hairline and its corners.
+  final EdgeInsets overhang;
 
   /// What stands on it.
   final Widget? child;
@@ -275,6 +280,7 @@ class _AuroraSurfaceState extends State<AuroraSurface>
       lift: widget.face.lift,
       seed: widget.seed,
       opacity: widget.opacity,
+      overhang: widget.overhang,
       devicePixelRatio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
       highContrast: MediaQuery.maybeHighContrastOf(context) ?? false,
       textDirection: Directionality.maybeOf(context) ?? TextDirection.ltr,
@@ -292,6 +298,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.lift,
     required this.seed,
     required this.opacity,
+    required this.overhang,
     required this.devicePixelRatio,
     required this.highContrast,
     required this.textDirection,
@@ -305,6 +312,7 @@ class _Piece extends SingleChildRenderObjectWidget {
   final double lift;
   final double? seed;
   final Animation<double>? opacity;
+  final EdgeInsets overhang;
   final double devicePixelRatio;
   final bool highContrast;
   final TextDirection textDirection;
@@ -333,6 +341,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   double _lift = 0;
   double? _seed;
   Animation<double>? _opacity;
+  EdgeInsets _overhang = EdgeInsets.zero;
   double _dpr = 1;
   bool _strong = false;
   TextDirection _direction = TextDirection.ltr;
@@ -343,6 +352,10 @@ class RenderAuroraSurface extends RenderProxyBox {
       _opacity = piece.opacity;
       if (attached) _opacity?.addListener(lightMoved);
       markNeedsPaint();
+    }
+    if (piece.overhang != _overhang) {
+      _overhang = piece.overhang;
+      markNeedsLayout();
     }
     if (piece.lights == _lights &&
         piece.isLight == _isLight &&
@@ -428,7 +441,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   void performLayout() {
     super.performLayout();
     final first = _motion.size.isEmpty;
-    _motion.size = size;
+    _motion.size = _drawn;
     if (first) _motion.land();
     final moves = _moves;
     if (moves != _apart) {
@@ -447,11 +460,14 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   @override
   Rect get paintBounds =>
-      (Offset.zero & size).inflate(math.max(_lift * 3, _outer));
+      (-_overhang.topLeft & _drawn).inflate(math.max(_lift * 3, _outer));
+
+  // The box as it is drawn.
+  Size get _drawn => _overhang.inflateSize(size);
 
   @override
   void paint(PaintingContext context, Offset offset) {
-    _offset = offset;
+    _offset = offset - _overhang.topLeft;
     if (!size.isEmpty) {
       if (!_asked && AuroraProgram.programOrNull == null) {
         _asked = true;
@@ -477,14 +493,14 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   double get _alpha => _whole * _motion.alpha;
 
-  double get _corner => math.min(_radius, size.shortestSide / 2);
+  double get _corner => math.min(_radius, _drawn.shortestSide / 2);
 
   void _paintShadow(Canvas canvas) {
     final a = _alpha * (_isLight ? 0.18 : 0.6);
     if (a <= 0) return;
     canvas.drawRRect(
       RRect.fromRectAndRadius(
-        (_offset & size).shift(Offset(0, _lift * 0.4)),
+        (_offset & _drawn).shift(Offset(0, _lift * 0.4)),
         Radius.circular(_corner),
       ),
       Paint()
@@ -494,7 +510,7 @@ class RenderAuroraSurface extends RenderProxyBox {
   }
 
   RRect get _box =>
-      RRect.fromRectAndRadius(_offset & size, Radius.circular(_corner));
+      RRect.fromRectAndRadius(_offset & _drawn, Radius.circular(_corner));
 
   static void _stroke(
     Canvas canvas,
@@ -620,7 +636,7 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   ui.Picture _record() {
     final recorder = ui.PictureRecorder();
-    final rect = _offset & size;
+    final rect = _offset & _drawn;
     final canvas = Canvas(recorder);
     if (_lit) {
       _paintLight(canvas, rect);
@@ -641,8 +657,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     final shader = _shader ??= AuroraProgram.programOrNull!.fragmentShader();
     final m = _motion;
     final n = _numbers;
-    final w = size.width;
-    final h = size.height;
+    final Size(width: w, height: h) = _drawn;
     final r = _corner;
     final effects = m.goal.effects;
     final rise = effects.rise!;

@@ -5,8 +5,11 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'calendar.dart';
+import 'chooser.dart';
 import 'common.dart';
 import 'field.dart';
+import 'time_wheels.dart';
 import 'well.dart';
 
 /// A time of day, an hour and a minute.
@@ -18,7 +21,7 @@ typedef AuroraTimeOfDay = RawTimeOfDay;
 /// order.
 ///
 /// Digits fill it from part to part; the arrow keys change the part they are
-/// on.
+/// on. Its button opens a calendar.
 ///
 /// ```dart
 /// AuroraDateField(
@@ -79,32 +82,48 @@ class AuroraDateField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).textFieldStyle];
+    final words = RawWidgetsLocalizations.of(context);
     final enabled = onChanged != null;
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
       enabled: enabled,
-      child: RawDateField(
-        value: value,
-        onChanged: onChanged,
-        firstDate: firstDate,
-        lastDate: lastDate,
-        semanticLabel: semanticLabel ?? labelText,
-        frameBuilder: (context, states, segments) => auroraSegmentWell(
-          context,
-          layers,
-          segments,
-          icon: AuroraIcons.calendar,
-          enabled: enabled,
-          wrong: errorText != null,
+      child: AuroraChooser(
+        title: labelText ?? semanticLabel ?? words.datePickerHelpText,
+        builder: (context, close) => AuroraCalendar(
+          firstDate: firstDate ?? DateTime(1900),
+          lastDate: lastDate ?? DateTime(2100, 12, 31),
+          selectedDate: value,
+          autofocus: true,
+          onDateChanged: (next) {
+            close();
+            onChanged?.call(next);
+          },
         ),
-        literalBuilder: (context, literal) =>
-            auroraDateLiteral(context, layers, literal, enabled: enabled),
-        segmentBuilder: (context, segment) =>
-            auroraDateSegment(context, layers, segment, enabled: enabled),
+        fieldBuilder: (context, {required isOpen, required open}) =>
+            RawDateField(
+              value: value,
+              onChanged: onChanged,
+              firstDate: firstDate,
+              lastDate: lastDate,
+              semanticLabel: semanticLabel ?? labelText,
+              frameBuilder: (context, states, segments) => auroraSegmentWell(
+                context,
+                layers,
+                segments,
+                icon: AuroraIcons.calendar,
+                iconLabel: words.datePickerHelpText,
+                onOpen: open,
+                enabled: enabled,
+                wrong: errorText != null,
+              ),
+              literalBuilder: (context, literal) =>
+                  auroraDateLiteral(context, layers, literal, enabled: enabled),
+              segmentBuilder: (context, segment) =>
+                  auroraDateSegment(context, layers, segment, enabled: enabled),
+            ),
       ),
     );
   }
@@ -123,7 +142,7 @@ class AuroraDateField extends StatelessWidget {
 }
 
 /// A field a time is typed in: the hours, the minutes and, with
-/// [showSeconds], the seconds.
+/// [showSeconds], the seconds. Its button opens wheels to turn.
 ///
 /// ```dart
 /// AuroraTimeField(
@@ -184,32 +203,51 @@ class AuroraTimeField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).textFieldStyle];
+    final words = RawWidgetsLocalizations.of(context);
+    final long =
+        alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);
     final enabled = onChanged != null;
     return auroraField(
-      layers: layers,
       labelText: labelText,
       helperText: helperText,
       errorText: errorText,
       required: required,
       enabled: enabled,
-      child: RawTimeField(
-        value: value,
-        onChanged: onChanged,
-        showSeconds: showSeconds,
-        alwaysUse24HourFormat: alwaysUse24HourFormat,
-        semanticLabel: semanticLabel ?? labelText,
-        frameBuilder: (context, states, segments) => auroraSegmentWell(
-          context,
-          layers,
-          segments,
-          icon: AuroraIcons.clock,
-          enabled: enabled,
-          wrong: errorText != null,
+      child: AuroraChooser(
+        title: labelText ?? semanticLabel ?? words.timePickerDialHelpText,
+        builder: (context, close) => AuroraTimeWheels(
+          initialValue: value,
+          showSeconds: showSeconds,
+          alwaysUse24HourFormat: long,
+          style: AuroraPart(context, layers, const {}).effects.asStyle(),
+          onCancel: close,
+          onCommit: (next) {
+            close();
+            onChanged?.call(next);
+          },
         ),
-        literalBuilder: (context, literal) =>
-            auroraDateLiteral(context, layers, literal, enabled: enabled),
-        segmentBuilder: (context, segment) =>
-            auroraDateSegment(context, layers, segment, enabled: enabled),
+        fieldBuilder: (context, {required isOpen, required open}) =>
+            RawTimeField(
+              value: value,
+              onChanged: onChanged,
+              showSeconds: showSeconds,
+              alwaysUse24HourFormat: long,
+              semanticLabel: semanticLabel ?? labelText,
+              frameBuilder: (context, states, segments) => auroraSegmentWell(
+                context,
+                layers,
+                segments,
+                icon: AuroraIcons.clock,
+                iconLabel: words.timePickerDialHelpText,
+                onOpen: open,
+                enabled: enabled,
+                wrong: errorText != null,
+              ),
+              literalBuilder: (context, literal) =>
+                  auroraDateLiteral(context, layers, literal, enabled: enabled),
+              segmentBuilder: (context, segment) =>
+                  auroraDateSegment(context, layers, segment, enabled: enabled),
+            ),
       ),
     );
   }
@@ -232,7 +270,9 @@ Widget auroraSegmentWell(
   BuildContext context,
   List<AuroraStyle?> layers,
   Widget segments, {
-  required AuroraIconData icon,
+  AuroraIconData? icon,
+  String? iconLabel,
+  VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
 }) {
@@ -243,7 +283,9 @@ Widget auroraSegmentWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
-    padding: const EdgeInsetsDirectional.fromSTEB(11, 4, 12, 4),
+    padding: part.isTouch
+        ? EdgeInsetsDirectional.fromSTEB(11, 1, icon == null ? 12 : 1, 1)
+        : EdgeInsetsDirectional.fromSTEB(11, 4, icon == null ? 12 : 6, 4),
     child: Row(
       children: [
         Expanded(
@@ -253,8 +295,15 @@ Widget auroraSegmentWell(
             child: segments,
           ),
         ),
-        const SizedBox(width: 8),
-        AuroraIcon(icon, size: 18, color: part.iconInk(part.colors.inkMuted)),
+        if (icon != null) ...[
+          const SizedBox(width: 8),
+          AuroraFieldButton(
+            icon: AuroraIcon(icon),
+            semanticLabel: iconLabel!,
+            onPressed: enabled ? onOpen : null,
+            style: part.effects.asStyle(),
+          ),
+        ],
       ],
     ),
   );

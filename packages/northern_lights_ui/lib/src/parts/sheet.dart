@@ -10,46 +10,6 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// A piece that runs on past the window's edge by [overhang], so that only the
-/// corners away from that edge are round. Not exported.
-class AuroraEdgePiece extends StatelessWidget {
-  /// [child] on a piece with [face].
-  const AuroraEdgePiece({
-    super.key,
-    required this.part,
-    required this.face,
-    required this.overhang,
-    required this.child,
-  });
-
-  /// The part it belongs to.
-  final AuroraPart part;
-
-  /// Its face.
-  final AuroraFace face;
-
-  /// How far it runs on.
-  final EdgeInsets overhang;
-
-  /// What is on it.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    clipBehavior: Clip.none,
-    children: [
-      Positioned(
-        left: -overhang.left,
-        top: -overhang.top,
-        right: -overhang.right,
-        bottom: -overhang.bottom,
-        child: part.surface(face),
-      ),
-      child,
-    ],
-  );
-}
-
 // The grip at a bottom sheet's top: lit while a finger or a pointer holds it.
 class _Grip extends StatelessWidget {
   const _Grip({required this.layers});
@@ -114,12 +74,21 @@ Widget? _head(AuroraPart part, Widget? title, VoidCallback? onClose) {
         ),
         if (onClose != null) ...[
           const SizedBox(width: 8),
-          Builder(
-            builder: (context) => AuroraIconButton.plain(
-              icon: const AuroraIcon(AuroraIcons.close),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .closeButtonLabel,
-              onPressed: onClose,
+          // The cross ends where what is under it ends.
+          Transform.translate(
+            offset: Offset(
+              part.direction == TextDirection.ltr
+                  ? part.height / 2 - 9
+                  : 9 - part.height / 2,
+              0,
+            ),
+            child: Builder(
+              builder: (context) => AuroraIconButton.plain(
+                icon: const AuroraIcon(AuroraIcons.close),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .closeButtonLabel,
+                onPressed: onClose,
+              ),
             ),
           ),
         ],
@@ -192,15 +161,18 @@ class AuroraSheet extends StatelessWidget {
     final layers = [style, AuroraTheme.of(context).sheetStyle];
     final part = AuroraPart(context, layers, const {});
     final padding = part.padding(const EdgeInsets.fromLTRB(20, 0, 20, 20));
-    return AuroraEdgePiece(
-      part: part,
+    return AuroraSurface(
       overhang: const EdgeInsets.only(bottom: 24),
-      face: AuroraFace(
-        fill: part.colors.float,
-        hairline: 0.09,
-        radius: 24,
-        reach: 0,
-        lift: 34,
+      states: part.states,
+      effects: part.effects,
+      face: part.face(
+        AuroraFace(
+          fill: part.colors.float,
+          hairline: 0.09,
+          radius: 24,
+          reach: 0,
+          lift: 34,
+        ),
       ),
       child: SafeArea(
         top: false,
@@ -337,15 +309,18 @@ class AuroraSideSheet extends StatelessWidget {
     ], const {});
     final atLeft =
         (edge == RawSheetEdge.start) == (part.direction == TextDirection.ltr);
-    return AuroraEdgePiece(
-      part: part,
+    return AuroraSurface(
       overhang: EdgeInsets.only(left: atLeft ? 24 : 0, right: atLeft ? 0 : 24),
-      face: AuroraFace(
-        fill: part.colors.float,
-        hairline: 0.09,
-        radius: 24,
-        reach: 0,
-        lift: 34,
+      states: part.states,
+      effects: part.effects,
+      face: part.face(
+        AuroraFace(
+          fill: part.colors.float,
+          hairline: 0.09,
+          radius: 24,
+          reach: 0,
+          lift: 34,
+        ),
       ),
       child: SafeArea(
         child: _body(

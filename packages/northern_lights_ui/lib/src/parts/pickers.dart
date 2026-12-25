@@ -555,6 +555,7 @@ class AuroraWheelPicker extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel,
     this.visibleItemCount = 5,
+    this.autofocus = false,
     this.style,
   });
 
@@ -572,6 +573,9 @@ class AuroraWheelPicker extends StatelessWidget {
 
   /// How many rows a wheel shows.
   final int visibleItemCount;
+
+  /// Whether the first wheel takes the focus when it opens.
+  final bool autofocus;
 
   /// Its look over [AuroraThemeData.pickerStyle]: the light of the wheel that
   /// is held, the face of the row chosen and the words.
@@ -594,6 +598,7 @@ class AuroraWheelPicker extends StatelessWidget {
       onChanged: onChanged,
       itemExtent: row,
       visibleItemCount: visibleItemCount,
+      autofocus: autofocus,
       semanticLabel: semanticLabel,
       itemBuilder: (context, item) => Center(
         child: Text(

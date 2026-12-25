@@ -147,7 +147,7 @@ Widget _labelled(
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraCheckbox extends StatelessWidget {
   /// A checkbox at [value].
   const AuroraCheckbox({
@@ -265,7 +265,7 @@ class AuroraCheckbox extends StatelessWidget {
 ///
 /// [AuroraRadioGroup] gives a whole group its arrows and its name.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraRadio<T> extends StatelessWidget {
   /// The choice [value] of a group at [groupValue].
   const AuroraRadio({
@@ -348,7 +348,7 @@ class AuroraRadio<T> extends StatelessWidget {
 /// A group of choices of which one holds: [AuroraRadio]s with their words,
 /// one stop for the keyboard, with the arrows moving in it.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraRadioGroup<T> extends StatelessWidget {
   /// The choices [options], at [groupValue].
   const AuroraRadioGroup({
@@ -430,7 +430,6 @@ class AuroraRadioGroup<T> extends StatelessWidget {
       ),
     );
     return auroraField(
-      layers: [style, AuroraTheme.of(context).radioStyle],
       labelText: legendText,
       helperText: helperText,
       errorText: errorText,
@@ -533,7 +532,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 
 /// A switch: a grey track whose lower edge lights when it is on.
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraSwitch extends StatelessWidget {
   /// A switch at [value].
   const AuroraSwitch({

@@ -21,7 +21,7 @@ import 'common.dart';
 /// )
 /// ```
 ///
-/// {@category Choices}
+/// {@category Inputs}
 class AuroraSlider extends StatelessWidget {
   /// A slider at [value], from [min] to [max].
   const AuroraSlider({
