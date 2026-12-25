@@ -131,7 +131,12 @@ class _WorkMarkPainter extends CustomPainter {
       glyph,
       ink,
       grid,
-      style: theme.boldStyle,
+      // The grid's size, which grows with the reader's text; a style's doesn't
+      // on a canvas.
+      style: theme.boldStyle.copyWith(
+        fontSize: grid.fontSize,
+        height: grid.heightFactor,
+      ),
     );
     switch (state) {
       case RawWorkState.waiting:

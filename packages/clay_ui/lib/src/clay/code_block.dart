@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'fonts.dart';
+import 'shared/corners.dart';
 import 'shared/glyph_slot.dart';
 import 'surface.dart';
 import 'swap.dart';
@@ -159,7 +160,7 @@ class ClayCodeBlock extends StatelessWidget {
             decoration: ClaySurfaceDecoration.well(
               c,
               color: own.backgroundColor,
-              radius: 20,
+              radius: clayCornerBetween(theme, 20),
             ),
             clipBehavior: Clip.antiAlias,
             child: child,

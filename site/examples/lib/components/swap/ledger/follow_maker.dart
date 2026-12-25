@@ -22,7 +22,6 @@ class _FollowMakerState extends State<FollowMaker> {
           LedgerButton.filled(
             LedgerSwap(
               value: following,
-              alignment: Alignment.center,
               builder: (context, following) =>
                   Text(following ? 'Following' : 'Follow'),
             ),
