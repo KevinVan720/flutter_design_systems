@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -148,9 +149,11 @@ class HologramButton extends StatelessWidget {
             look.padding(dir) ??
             // The vertical room lets a key grow with large text, so its
             // words never touch its edge.
-            EdgeInsets.symmetric(
-              horizontal: _kind == _Kind.text ? 12 : 18,
-              vertical: 6,
+            theme.density.padding(
+              EdgeInsets.symmetric(
+                horizontal: _kind == _Kind.text ? 12 : 18,
+                vertical: 6,
+              ),
             );
         final min = look.minimumSize;
         return RawTapTargetPadding(
@@ -163,11 +166,13 @@ class HologramButton extends StatelessWidget {
             states: states,
             tone: tone,
             color: look.sideColor,
+            effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: min?.width ?? 64),
               child: RawControlBox(
-                minHeight: min?.height ?? theme.controlHeight,
+                minHeight:
+                    min?.height ?? theme.density.height(theme.controlHeight),
                 child: Padding(
                   padding: padding,
                   child: HologramLabel(
@@ -273,7 +278,7 @@ class HologramIconButton extends StatelessWidget {
         final size = look.iconSize ?? hologramGlyphSize(context, 20);
         // The key grows with its glyph at large text.
         final side = math.max(
-          look.minimumSize?.height ?? theme.controlHeight,
+          look.minimumSize?.height ?? theme.density.height(theme.controlHeight),
           size + 16,
         );
         return RawTapTargetPadding(
@@ -283,6 +288,7 @@ class HologramIconButton extends StatelessWidget {
                 : HologramSurfaceKind.segment,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: hologramRadiusOf(look, side / 2),
             child: SizedBox.square(
               dimension: side,

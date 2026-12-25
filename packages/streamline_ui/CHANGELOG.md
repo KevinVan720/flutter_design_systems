@@ -1,3 +1,19 @@
+## 5.2.0
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`,
+  `chromeButtonStyle`, `cardStyle`, `textFieldStyle`, `chipStyle` and so on): a `StreamlineStyle` with the catalin, the
+  enamel or the dial, the words, corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `StreamlineSelect.menuStyle`, `StreamlineMultiSelect.menuStyle` and `StreamlineCombobox.menuStyle`: the style of the
+  list they open.
+- `StreamlineFinish.asStyle()` and `StreamlineEffects.asStyle()`: the polish of the chrome, or all of the light, of one
+  part or of one kind of part. They could only be set for the whole app.
+- `StreamlineColors.chrome`: the metal of bezels, trims and chrome keys in a colour of your own: copper, brass, plain
+  steel. Without it chrome is silver by day and blue steel by Space night, as before.
+- `StreamlineThemeData.density`: lower and narrower controls, `StreamlineDensity.standard` by default.
+- `StreamlineThemeData.motion`: how long a key takes down and back.
+- `StreamlineTextTheme.from` takes a `fontFamily`, and `copyWith(colors:)` keeps it.
+- The example's presets (`example/lib/presets/streamline_presets.dart`), as code to copy: Vivid, Quiet, Plain and Brushed.
+
 ## 5.1.2
 
 - `StreamlineListTile.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a

@@ -25,7 +25,7 @@ void neumorphicChartGroove(
     canvas,
     shape,
     by,
-    color.withValues(alpha: color.a * relief),
+    color.withValues(alpha: math.min(1, color.a * relief)),
     blur: 1.6,
     pad: 12,
   );
@@ -70,13 +70,15 @@ void neumorphicChartRaised(
       ..drawPath(
         shape.shift(Offset(d * side, d)),
         Paint()
-          ..color = c.shadow.withValues(alpha: c.shadow.a * relief)
+          ..color = c.shadow.withValues(alpha: math.min(1, c.shadow.a * relief))
           ..maskFilter = blur,
       )
       ..drawPath(
         shape.shift(Offset(-d * side, -d)),
         Paint()
-          ..color = c.highlight.withValues(alpha: c.highlight.a * relief)
+          ..color = c.highlight.withValues(
+            alpha: math.min(1, c.highlight.a * relief),
+          )
           ..maskFilter = blur,
       );
   }

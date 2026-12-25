@@ -1,3 +1,24 @@
+## 5.3.0
+
+### Added
+
+- `PixelThemeData.pixelSize`: how large a pixel is, 2 by default. Lines, corners, bands, dither, icons, letters, gaps and
+  heights all follow it, so the look stays on one grid: 1.5 is fine, 3 is chunky, 4 is for a title screen or a kiosk.
+- `PixelRelief` and `PixelThemeData.relief`: the band under a key, the bevels, the light in a window and the drop under
+  it, each on its own. `PixelEffects`' three strengths are reliefs too.
+- `PixelRelief.asStyle` and `PixelStyleSlots.relief` set a relief for one kind of part or for one part.
+- `PixelThemeData.density`: more or less room round the words in a control, in whole pixels.
+- The example's presets (`example/lib/presets/pixel_presets.dart`), as code to copy: Quiet, Plain, Chunky and Handheld.
+
+### Fixed
+
+- Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber.
+- `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
+- `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
+  alone, and a screen reader still hears the names.
+- `PixelColors.from`: a status colour the app gives has words that read on it. A dark `warning` kept its dark words, and a
+  pale `danger` its white ones.
+
 ## 5.2.1
 
 - `PixelListTile.trailing` stands under the title, whole, where it leaves the title no room for its longest word: a long

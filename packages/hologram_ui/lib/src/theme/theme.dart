@@ -102,6 +102,11 @@ abstract final class HologramGlyph {
   static const RawGlyph image = RawGlyph('hologram.image');
 }
 
+/// How compact Hologram's controls stand: ui_core's density.
+///
+/// {@category Theme}
+typedef HologramDensity = RawDensity;
+
 /// Hologram's theme: its colours, effects, type, motion and part styles.
 ///
 /// [HologramThemeData.night] is the projection in a dark room, the look's
@@ -126,6 +131,7 @@ class HologramThemeData with Diagnosticable {
     this.effects = HologramEffects.calm,
     this.motion = HologramMotion.standard,
     this.controlHeight = 40,
+    this.density = HologramDensity.standard,
     this.controlRadius = 10,
     this.panelRadius = 14,
     this.tapTargets = defaultTapTargets,
@@ -271,6 +277,12 @@ class HologramThemeData with Diagnosticable {
 
   /// A control's height: a button, a field, a select (40).
   final double controlHeight;
+
+  /// How compact the controls and the rows stand, over [controlHeight]: a
+  /// step down takes 4 from a height and 2 from the room at either side.
+  /// [HologramDensity.compact] suits a screen read with a mouse. A size or a
+  /// padding in a part's style is taken as it is, and tap targets stay.
+  final HologramDensity density;
 
   /// A control's corner radius (10).
   final double controlRadius;
@@ -628,6 +640,7 @@ class HologramThemeData with Diagnosticable {
     HologramEffects? effects,
     HologramMotion? motion,
     double? controlHeight,
+    HologramDensity? density,
     double? controlRadius,
     double? panelRadius,
     RawTapTargets? tapTargets,
@@ -728,6 +741,7 @@ class HologramThemeData with Diagnosticable {
     effects: effects ?? this.effects,
     motion: motion ?? this.motion,
     controlHeight: controlHeight ?? this.controlHeight,
+    density: density ?? this.density,
     controlRadius: controlRadius ?? this.controlRadius,
     panelRadius: panelRadius ?? this.panelRadius,
     tapTargets: tapTargets ?? this.tapTargets,
@@ -841,6 +855,7 @@ class HologramThemeData with Diagnosticable {
       effects: HologramEffects.lerp(a.effects, b.effects, t),
       motion: near.motion,
       controlHeight: l(a.controlHeight, b.controlHeight),
+      density: RawDensity.lerp(a.density, b.density, t),
       controlRadius: l(a.controlRadius, b.controlRadius),
       panelRadius: l(a.panelRadius, b.panelRadius),
       tapTargets: near.tapTargets,
@@ -946,6 +961,7 @@ class HologramThemeData with Diagnosticable {
       other.effects == effects &&
       other.motion == motion &&
       other.controlHeight == controlHeight &&
+      other.density == density &&
       other.controlRadius == controlRadius &&
       other.panelRadius == panelRadius &&
       other.tapTargets == tapTargets &&
@@ -1048,6 +1064,7 @@ class HologramThemeData with Diagnosticable {
     effects,
     motion,
     controlHeight,
+    density,
     controlRadius,
     panelRadius,
     tapTargets,
@@ -1151,6 +1168,13 @@ class HologramThemeData with Diagnosticable {
       ..add(DiagnosticsProperty<HologramColors>('colors', colors))
       ..add(DiagnosticsProperty<HologramEffects>('effects', effects))
       ..add(DoubleProperty('controlHeight', controlHeight, defaultValue: 40))
+      ..add(
+        DiagnosticsProperty<HologramDensity>(
+          'density',
+          density,
+          defaultValue: RawDensity.standard,
+        ),
+      )
       ..add(DoubleProperty('controlRadius', controlRadius, defaultValue: 10))
       ..add(DoubleProperty('panelRadius', panelRadius, defaultValue: 14))
       ..add(

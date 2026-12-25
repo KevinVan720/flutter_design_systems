@@ -171,14 +171,17 @@ class PixelSelect<T extends Object> extends StatelessWidget {
           final look = PixelStyleOf(layers, states);
           final room =
               look.artPadding(grid, Directionality.of(context)) ??
-              pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
+              pixelRoom(
+                theme,
+                pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3),
+              );
           return PixelFocusMark(
             shown: states.contains(WidgetState.focused),
             child: PixelPaint(
-              minSize: look.artMinimumSize(grid) ?? (24, 20),
+              minSize: look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20)),
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 hovered: states.contains(WidgetState.hovered) || field.isOpen,
                 disabled: disabled,
                 error: error != null,
@@ -282,7 +285,7 @@ class PixelMenuWindow extends StatelessWidget {
     return PixelPaint(
       painter: (canvas) => canvas.window(
         colors: c,
-        effects: theme.effects,
+        effects: look.relief(theme.relief),
         ramp: look.ramp(c.surface),
         edge: look.sideColor,
         corner: PixelCorners.medium,
@@ -291,7 +294,9 @@ class PixelMenuWindow extends StatelessWidget {
         lightDepth: 12,
       ),
       child: Padding(
-        padding: EdgeInsets.only(bottom: grid.art(theme.effects.light ? 2 : 0)),
+        padding: EdgeInsets.only(
+          bottom: grid.art(look.relief(theme.relief).drop),
+        ),
         child: travel == null
             ? child
             : AnimatedBuilder(
@@ -364,6 +369,7 @@ class PixelMenuRow extends StatelessWidget {
         states.contains(WidgetState.hovered);
     final disabled = states.contains(WidgetState.disabled);
     final look = PixelStyleOf([style, theme.menuStyle], states);
+    final up = pixelRoom(theme, (left: 6, top: 2, right: 5, bottom: 2)).top;
     final litFace =
         look.overlayColor?.resolve(states) ??
         Color.lerp(c.surface.face, c.surface.light, 0.5)!;
@@ -375,7 +381,7 @@ class PixelMenuRow extends StatelessWidget {
     return RawTapTargetPadding(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
       child: PixelPaint(
-        minSize: (0, 16),
+        minSize: (0, pixelLeast(theme, 16)),
         painter: (canvas) {
           if (!lit || disabled) return;
           canvas
@@ -384,7 +390,7 @@ class PixelMenuRow extends StatelessWidget {
             ..rect(canvas.width - 3, 0, 1, canvas.height, c.focus);
         },
         child: Padding(
-          padding: EdgeInsetsDirectional.fromSTEB(6 * u, 2 * u, 5 * u, 2 * u),
+          padding: EdgeInsetsDirectional.fromSTEB(6 * u, up * u, 5 * u, up * u),
           // Glyphs stand on the label's first line when it wraps.
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

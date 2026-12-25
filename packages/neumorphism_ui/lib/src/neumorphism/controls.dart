@@ -3321,7 +3321,7 @@ class NeumorphicChip extends StatelessWidget {
                   size: look.iconSize ?? 18,
                   color:
                       look.foregroundColor ??
-                      (pigment ? c.pigment : c.textSecondary),
+                      (pigment ? c.mark : c.textSecondary),
                 )
               : selected
               ? const NeumorphicLed()
@@ -5659,18 +5659,15 @@ class _SwitchPainter extends CustomPainter {
       c,
       light: (const Offset(-2, -2), 4),
       dark: (const Offset(2, 2), 4),
-      lightColor: on ? c.pigmentHi.withValues(alpha: .35) : null,
+      lightColor: on ? c.markHi.withValues(alpha: .35) : null,
       tone: neumorphicIsColourSurface(fill, c) ? fill : null,
       darkColor: on
-          ? c.pigmentDk.withValues(alpha: .7)
+          ? c.markDk.withValues(alpha: .7)
           : c.shadowInset.withValues(alpha: c.dark ? .9 : .55),
       surface: fill != null
           ? neumorphicLinearGradient(slot, 145, [fill!, fill!])
           : on
-          ? neumorphicLinearGradient(slot, c.litAngle(145), [
-              c.pigmentDk,
-              c.pigment,
-            ])
+          ? neumorphicLinearGradient(slot, c.litAngle(145), [c.markDk, c.mark])
           : null,
       flat: flat,
       elevation: elevation,
@@ -5751,7 +5748,7 @@ class _SwitchPainter extends CustomPainter {
           Rect.fromCenter(center: knob.center, width: 2, height: 10),
           const Radius.circular(1),
         ),
-        neumorphicFillPaint(c.pigment),
+        neumorphicFillPaint(c.mark),
       );
     } else {
       canvas.drawCircle(
@@ -6276,10 +6273,10 @@ class _SliderPainter extends CustomPainter {
         c,
         light: (const Offset(-3, -3), 7),
         dark: (const Offset(3, 3), 7),
-        tone: fill ?? c.pigment,
+        tone: fill ?? c.mark,
         surface: neumorphicLinearGradient(filled, rtl ? 270 : 90, [
-          fill ?? c.pigmentHi,
-          fill ?? c.pigment,
+          fill ?? c.markHi,
+          fill ?? c.mark,
         ]),
         flat: flat,
         elevation: elevation,

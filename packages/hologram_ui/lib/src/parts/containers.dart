@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -58,6 +59,7 @@ class HologramCard extends StatelessWidget {
         states: states,
         tone: tone,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.panelRadius),
         child: Padding(
           padding:
@@ -146,14 +148,19 @@ class HologramListRow extends StatelessWidget {
         kind: HologramSurfaceKind.segment,
         states: states,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.controlRadius),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: second == null ? 48 : 60),
+          constraints: BoxConstraints(
+            minHeight: theme.density.height(second == null ? 48 : 60),
+          ),
           child: Padding(
             padding:
                 look.padding(Directionality.of(context)) ??
                 padding ??
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                theme.density.padding(
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                ),
             child: Row(
               children: [
                 if (lead != null) ...[
@@ -307,13 +314,16 @@ class HologramChip extends StatelessWidget {
         states: states,
         tone: tone,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, 999),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 30),
+          constraints: BoxConstraints(minHeight: theme.density.height(30)),
           child: Padding(
             padding:
                 look.padding(Directionality.of(context)) ??
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                theme.density.padding(
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                ),
             child: Center(
               widthFactor: 1,
               child: HologramLabel(

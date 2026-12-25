@@ -1,4 +1,4 @@
-// Five ways to make Sketch an app's own, written with the look's public API
+// Six ways to make Sketch an app's own, written with the look's public API
 // only (README "Make it yours"). Each preset is a style and a palette: its
 // style sets everything but the colours (the paper, the pen, the hatching,
 // how the hand wobbles and bows, the corners, a raised part's shadow, the
@@ -43,7 +43,7 @@ class SketchPreset {
   SketchThemeData theme(Brightness brightness) => style(palette(brightness));
 }
 
-/// The look as it ships, then the five presets.
+/// The look as it ships, then the six presets.
 const sketchPresets = <SketchPreset>[
   SketchPreset(
     id: 'sketch',
@@ -97,6 +97,15 @@ const sketchPresets = <SketchPreset>[
         'runs past the corners, dashed fills.',
     style: blueprintStyle,
     palette: blueprintPalette,
+  ),
+  SketchPreset(
+    id: 'charcoal',
+    name: 'Charcoal',
+    description:
+        'Charcoal on toned paper, white chalk on black paper in dark mode: '
+        'soft broad lines and an open hatch.',
+    style: charcoalStyle,
+    palette: charcoalPalette,
   ),
 ];
 
@@ -329,4 +338,47 @@ SketchColors blueprintPalette(Brightness brightness) {
     disabledLine: night ? const Color(0xFF87A2CC) : const Color(0xFF7B93BB),
     disabledFill: night ? const Color(0xFF1C4278) : const Color(0xFFE1E8F2),
   );
+}
+
+/// Charcoal: a stick of charcoal in a loose hand. Soft broad lines a little
+/// steadier than the pencil's, the emphasis drawn close, and an open hatch
+/// that lets the paper through.
+SketchThemeData charcoalStyle(SketchColors colors) => SketchThemeData(
+  colors: colors,
+  pen: SketchPen.charcoal,
+  effects: const SketchEffects(
+    wobble: 0.8,
+    overshoot: 0.6,
+    secondPass: SketchSecondPass.close,
+    hatch: SketchHatch.sparse,
+  ),
+);
+
+/// Charcoal's black on toned paper with a red chalk for the accent; in dark
+/// mode white chalk on black paper.
+SketchColors charcoalPalette(Brightness brightness) {
+  final own = sketchPalette(brightness);
+  return brightness == Brightness.dark
+      ? own.copyWith(
+          paper: const Color(0xFF1B1A19),
+          surface: const Color(0xFF242321),
+          raised: const Color(0xFF302E2B),
+          sunk: const Color(0xFF131211),
+          pencil: const Color(0xFFE9E4DA),
+          text: const Color(0xFFF4F0E8),
+          textMuted: const Color(0xFFBDB5A8),
+          accent: const Color(0xFFE8A07C),
+          onAccent: const Color(0xFF231108),
+        )
+      : own.copyWith(
+          paper: const Color(0xFFD9CDB8),
+          surface: const Color(0xFFE4DAC8),
+          raised: const Color(0xFFEFE8DA),
+          sunk: const Color(0xFFCDC0A9),
+          pencil: const Color(0xFF2A2622),
+          text: const Color(0xFF1E1A17),
+          textMuted: const Color(0xFF4F463C),
+          accent: const Color(0xFF7A2E1D),
+          onAccent: const Color(0xFFFBF4E8),
+        );
 }

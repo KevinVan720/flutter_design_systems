@@ -5,9 +5,12 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
@@ -899,6 +902,7 @@ class StreamlineLineChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series.
@@ -936,8 +940,16 @@ class StreamlineLineChart extends StatelessWidget {
   /// null.
   final String? emptyLabel;
 
+  /// Its style over [StreamlineThemeData.chartStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).chartStyle], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     kind: StreamlineLineChart,
     mark: ChartMark.line,
     series: series,
@@ -998,6 +1010,7 @@ class StreamlineAreaChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series.
@@ -1032,8 +1045,15 @@ class StreamlineAreaChart extends StatelessWidget {
   /// null.
   final String? emptyLabel;
 
+  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// [StreamlineLineChart.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).chartStyle], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     kind: StreamlineAreaChart,
     mark: ChartMark.area,
     series: series,
@@ -1100,6 +1120,7 @@ class StreamlineBarChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series; a point's x is its category's index.
@@ -1132,8 +1153,15 @@ class StreamlineBarChart extends StatelessWidget {
   /// null.
   final String? emptyLabel;
 
+  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// [StreamlineLineChart.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).chartStyle], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     kind: StreamlineBarChart,
     mark: ChartMark.bar,
     series: series,
@@ -1191,6 +1219,7 @@ class StreamlineScatterChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series.
@@ -1222,8 +1251,15 @@ class StreamlineScatterChart extends StatelessWidget {
   /// null.
   final String? emptyLabel;
 
+  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// [StreamlineLineChart.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).chartStyle], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     kind: StreamlineScatterChart,
     mark: ChartMark.scatter,
     series: series,
@@ -1267,6 +1303,7 @@ class StreamlineSparkline extends StatelessWidget {
     required this.semanticLabel,
     this.width = 96,
     this.height = 28,
+    this.style,
   });
 
   /// The values, in order; null where one is missing.
@@ -1281,8 +1318,15 @@ class StreamlineSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
+  /// Its style over [StreamlineThemeData.chartStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).chartStyle], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     return Semantics(
       label: semanticLabel,

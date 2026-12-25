@@ -68,4 +68,6 @@ export 'src/theme/colors.dart';
 export 'src/theme/dye.dart' show PolariscopeDye;
 export 'src/theme/effects.dart';
 export 'src/theme/fonts.dart';
+export 'src/theme/motion.dart';
+export 'src/theme/style.dart';
 export 'src/theme/theme.dart';

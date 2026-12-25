@@ -555,7 +555,7 @@ class _NeumorphicDatePickerState extends State<NeumorphicDatePicker> {
                                                               color: today
                                                                   ? t
                                                                         .colors
-                                                                        .pigment
+                                                                        .mark
                                                                   : const Color(
                                                                       0x00000000,
                                                                     ),

@@ -5,12 +5,14 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'groups.dart';
@@ -32,6 +34,7 @@ class StreamlineAppBar extends StatelessWidget {
     this.actions = const [],
     this.automaticallyImplyLeading = true,
     this.titleSpacing = 20,
+    this.style,
   });
 
   /// The page's name.
@@ -50,13 +53,25 @@ class StreamlineAppBar extends StatelessWidget {
   /// Room before the title when there is no leading key.
   final double titleSpacing;
 
+  /// Its style over [StreamlineThemeData.appBarStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).appBarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final l = RawWidgetsLocalizations.of(context);
     final back =
-        leading ??
+        (leading == null ? null : AppContent(child: leading!)) ??
         (automaticallyImplyLeading && (ModalRoute.canPopOf(context) ?? false)
             ? StreamlineIconButton(
                 flat: true,
@@ -97,7 +112,10 @@ class StreamlineAppBar extends StatelessWidget {
                           ),
                         ),
                 ),
-                for (final action in actions) ...[const Gap(6), action],
+                for (final action in actions) ...[
+                  const Gap(6),
+                  AppContent(child: action),
+                ],
               ],
             ),
           ),
@@ -179,6 +197,7 @@ class StreamlineScaffold extends StatelessWidget {
     this.footer,
     this.showNavigation = true,
     this.modeForWidth = StreamlineScaffold.modeFor,
+    this.style,
   });
 
   /// A bar under 600 wide, a rail under 1024, a sidebar past it.
@@ -215,6 +234,10 @@ class StreamlineScaffold extends StatelessWidget {
   /// Picks the frame for a width.
   final RawNavigationModeForWidth modeForWidth;
 
+  /// Its style over [StreamlineThemeData.scaffoldStyle]: that of its
+  /// navigation, as [StreamlineNavigationRail.style]; the pages keep the app's.
+  final StreamlineStyle? style;
+
   @override
   Widget build(BuildContext context) => RawAdaptiveShell(
     modeForWidth: modeForWidth,
@@ -236,27 +259,37 @@ class StreamlineScaffold extends StatelessWidget {
     },
     // Tab goes through the places' side and then the page, however the two
     // stand beside each other.
-    navigationBuilder: (context, details) => FocusTraversalGroup(
-      child: switch (details.mode) {
-        RawNavigationMode.bar => _BottomBar(
-          places: details.destinations,
-          names: [for (final d in destinations) d.label],
-        ),
-        RawNavigationMode.rail || RawNavigationMode.top => _Side(
-          wide: false,
-          action: action,
-          places: details.destinations,
-          names: [for (final d in destinations) d.label],
-        ),
-        RawNavigationMode.sidebar => _Side(
-          wide: true,
-          header: header,
-          action: action,
-          footer: footer,
-          places: details.destinations,
-          names: [for (final d in destinations) d.label],
-        ),
-      },
+    navigationBuilder: (context, details) => dressed(
+      context,
+      [
+        style,
+        StreamlineTheme.of(context).scaffoldStyle,
+        StreamlineTheme.of(context).navigationStyle,
+      ],
+      (context) => FocusTraversalGroup(
+        child: switch (details.mode) {
+          RawNavigationMode.bar => _BottomBar(
+            places: details.destinations,
+            names: [for (final d in destinations) d.label],
+          ),
+          RawNavigationMode.rail || RawNavigationMode.top => _Side(
+            wide: false,
+            action: action,
+            places: details.destinations,
+            names: [for (final d in destinations) d.label],
+          ),
+          RawNavigationMode.sidebar => _Side(
+            wide: true,
+            header: header,
+            action: action,
+            footer: footer,
+            places: details.destinations,
+            names: [for (final d in destinations) d.label],
+          ),
+        },
+      ),
+      ground: DressedGround.plate,
+      oneInk: true,
     ),
     body: FocusTraversalGroup(child: body),
   );
@@ -571,7 +604,10 @@ class _Side extends StatelessWidget {
                     ),
                     const Gap(24),
                   ],
-                  if (action case final a?) ...[a, const Gap(20)],
+                  if (action case final a?) ...[
+                    AppContent(child: a),
+                    const Gap(20),
+                  ],
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -584,7 +620,7 @@ class _Side extends StatelessWidget {
                       ),
                     ),
                   ),
-                  ?footer,
+                  if (footer case final f?) AppContent(child: f),
                 ],
               ),
             ),
@@ -665,6 +701,7 @@ class StreamlineBreadcrumb extends StatelessWidget {
     super.key,
     required this.crumbs,
     this.semanticLabel,
+    this.style,
   });
 
   /// The pages, from the top down to the current one.
@@ -673,8 +710,18 @@ class StreamlineBreadcrumb extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.breadcrumbStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).breadcrumbStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -765,6 +812,7 @@ class StreamlinePagination extends StatelessWidget {
     required this.count,
     required this.onChanged,
     this.semanticLabel,
+    this.style,
   });
 
   /// The current page, from 0.
@@ -779,8 +827,20 @@ class StreamlinePagination extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.paginationStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).paginationStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -1027,6 +1087,7 @@ class StreamlineNavigationBar extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
+    this.style,
   });
 
   /// The places, in order.
@@ -1038,8 +1099,23 @@ class StreamlineNavigationBar extends StatelessWidget {
   /// Called with the place chosen; null turns them off.
   final ValueChanged<int>? onDestinationSelected;
 
+  /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).navigationStyle],
+    _build,
+    ground: DressedGround.plate,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) => Semantics(
     container: true,
     explicitChildNodes: true,
     role: SemanticsRole.tabBar,
@@ -1080,6 +1156,7 @@ class StreamlineNavigationRail extends StatelessWidget {
     this.header,
     this.action,
     this.footer,
+    this.style,
   });
 
   /// The places, in order.
@@ -1103,8 +1180,23 @@ class StreamlineNavigationRail extends StatelessWidget {
   /// Below the places, in a sidebar.
   final Widget? footer;
 
+  /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).navigationStyle],
+    _build,
+    ground: DressedGround.plate,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) => Semantics(
     // A rail is no tab bar; a sidebar is the navigation menu, as the
     // scaffold's are.
     container: true,
@@ -1154,6 +1246,7 @@ class StreamlineStepProgress extends StatelessWidget {
     super.key,
     required this.steps,
     required this.current,
+    this.style,
   });
 
   /// The steps' names, in order.
@@ -1164,8 +1257,18 @@ class StreamlineStepProgress extends StatelessWidget {
 
   static const double _stud = 30;
 
+  /// Its style over [StreamlineThemeData.stepProgressStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).stepProgressStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;

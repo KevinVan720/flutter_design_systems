@@ -82,9 +82,13 @@ class HologramPen {
 
   double get _raster => theme.effects.raster.clamp(0.0, 2.0);
 
-  /// The raster's pitch in logical pixels: 3, in whole device pixels.
+  /// The raster's pitch in logical pixels ([HologramEffects.pitch]), in
+  /// whole device pixels.
   double get pitch {
-    final px = math.max(2.0, (3 * devicePixelRatio).roundToDouble());
+    final px = math.max(
+      2.0,
+      (theme.effects.pitch * devicePixelRatio).roundToDouble(),
+    );
     return px / devicePixelRatio;
   }
 

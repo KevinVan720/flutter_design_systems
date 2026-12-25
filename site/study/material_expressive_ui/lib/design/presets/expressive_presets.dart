@@ -283,12 +283,19 @@ ExpressiveThemeData monochromeStyle(ExpressiveThemeData palette) {
     chipTheme: chosen,
     tabTheme: chosen,
     listTileTheme: chosen,
+    // The chosen row is filled, so the radio on it takes the row's words' colour.
+    radioRowTheme: ExpressiveComponentThemeData(
+      foregroundColor: chosen.foregroundColor,
+    ),
     segmentedButtonTheme: chosen,
     // A destination's label stands outside its indicator, so the indicator
-    // alone darkens, under the icon's own ink.
+    // alone darkens, and the icon on it takes the page's colour.
     navigationItemTheme: ExpressiveComponentThemeData(
       backgroundColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected) ? c.outline : null,
+      ),
+      iconColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? c.surface : null,
       ),
     ),
   );

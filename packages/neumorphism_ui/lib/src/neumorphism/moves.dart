@@ -515,7 +515,7 @@ class _DotWell extends CustomPainter {
     // An idle dot's floor is shaded toward the quiet ink, enough that a well this small reads at 3:1 on the ground
     // by day and by night: at less it all but vanishes, by night most of all.
     final floor = Color.lerp(c.background, c.textTertiary, .7)!;
-    final pill = tone ?? c.pigment;
+    final pill = tone ?? c.mark;
     final face = Color.lerp(floor, pill, near)!;
     neumorphicPaintPressed(
       canvas,

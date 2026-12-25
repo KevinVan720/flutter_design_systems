@@ -1,3 +1,19 @@
+## 5.2.0
+
+### Added
+
+- `HologramEffects.pitch`: how far apart the scan lines stand, 3 by default; 6 is a coarse raster. The lines are whole
+  device pixels on every screen.
+- `HologramEffects.fill`: how much of its plane a part shows at rest. At 0 a part is its outline alone; the main action, a
+  hover, a press and a choice keep their light.
+- `HologramEffects.asStyle` and `HologramEffects.slot` give one kind of part, or one part, effects of its own.
+- `HologramSparkline.style`, over the theme's `chartStyle`.
+- `HologramThemeData.density`: how compact controls and rows stand, as in the other looks.
+
+### Fixed
+
+- LICENSE lists the files this package ships. It listed Pixel's.
+
 ## 5.1.3
 
 - `HologramListRow.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a

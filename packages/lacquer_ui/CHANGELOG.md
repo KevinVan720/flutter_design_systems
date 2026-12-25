@@ -1,3 +1,8 @@
+## 5.5.3
+
+- The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver laid in for brass; in light mode a cool
+  paper and black lacquer for the main button.
+
 ## 5.5.2
 
 - `LacquerAppBar`: a title too long for its two lines keeps the feet of its letters. Its line cut them off. Asks for

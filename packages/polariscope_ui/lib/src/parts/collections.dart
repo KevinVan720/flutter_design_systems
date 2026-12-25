@@ -4,6 +4,7 @@ import 'dart:ui' show SemanticsRole;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/resting.dart';
 import '../material/item.dart';
@@ -12,6 +13,7 @@ import '../material/selection.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'inputs.dart';
 import 'kit.dart';
@@ -92,6 +94,7 @@ class PolariscopeTable extends StatelessWidget {
     required this.rows,
     this.striped = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The columns.
@@ -106,8 +109,18 @@ class PolariscopeTable extends StatelessWidget {
   /// What a screen reader calls the table.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.tableStyle]: `foregroundColor` and
+  /// `textStyle` (its words), `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).tableStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     Widget cell(int i, Widget child, {required bool header}) => Expanded(
@@ -220,6 +233,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
     this.onActivate,
     this.flexOf,
     this.selectAllLabel = 'Select all',
+    this.style,
   });
 
   /// The rows, columns, sorting, page and choice.
@@ -255,8 +269,19 @@ class PolariscopeDataTable<R> extends StatelessWidget {
       ? RawWidgetsLocalizations.of(context).selectAllButtonLabel
       : selectAllLabel;
 
+  /// Its style over [PolariscopeThemeData.dataTableStyle]: `backgroundColor`
+  /// (the ink of the chosen rows), `foregroundColor` and `textStyle` (its
+  /// words), `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).dataTableStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     int flex(PolariscopeDataColumn<R> column) => flexOf?.call(column) ?? 1;
@@ -504,6 +529,7 @@ class PolariscopeSplitView extends StatelessWidget {
     this.minFirst = 0,
     this.minSecond = 0,
     this.semanticLabel,
+    this.style,
   });
 
   /// The first pane: the start one, or the top one.
@@ -533,12 +559,22 @@ class PolariscopeSplitView extends StatelessWidget {
   /// What a screen reader calls the divider.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.splitViewStyle]: `sideColor` (its
+  /// hairlines), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).splitViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     return RawSplitView(
-      first: first,
-      second: second,
+      first: AppContent(child: first),
+      second: AppContent(child: second),
       axis: axis,
       fraction: fraction,
       initialFraction: initialFraction,
@@ -590,6 +626,7 @@ class PolariscopePageDots extends StatefulWidget {
     required this.page,
     this.onPageChanged,
     this.pageLabel,
+    this.style,
   });
 
   /// How many pages.
@@ -605,6 +642,11 @@ class PolariscopePageDots extends StatefulWidget {
   /// What a screen reader calls a page's dot ('Slide 2 of 5' by default).
   final String Function(int index, int count)? pageLabel;
 
+  /// Its style over [PolariscopeThemeData.pageDotsStyle]: `backgroundColor`
+  /// (the ink of the dot of the page), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopePageDots> createState() => _PageDotsState();
 }
@@ -617,7 +659,12 @@ class _PageDotsState extends State<PolariscopePageDots>
   static const _h = 24.0;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).pageDotsStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     final words = RawWidgetsLocalizations.of(context);
     trimKeys(widget.pageCount);
@@ -758,6 +805,7 @@ class PolariscopeCarousel extends StatelessWidget {
     this.semanticLabel,
     this.showControls = true,
     this.height,
+    this.style,
   });
 
   /// How many slides.
@@ -798,12 +846,22 @@ class PolariscopeCarousel extends StatelessWidget {
   // The plastic round the window.
   static const _bezel = 8.0;
 
+  /// Its style over [PolariscopeThemeData.carouselStyle]: `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).carouselStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     return RawCarousel(
       itemCount: itemCount,
-      itemBuilder: itemBuilder,
+      itemBuilder: (context, i) =>
+          AppContent.builder(builder: (context) => itemBuilder(context, i)),
       controller: controller,
       initialPage: initialPage,
       viewportFraction: viewportFraction,
@@ -961,6 +1019,7 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
     this.longPressToDrag = true,
     this.shrinkWrap = true,
     this.controller,
+    this.style,
   });
 
   /// The rows' items, in order.
@@ -987,8 +1046,19 @@ class PolariscopeReorderableList<T extends Object> extends StatelessWidget {
   /// Its scroll position.
   final ScrollController? controller;
 
+  /// Its style over [PolariscopeThemeData.reorderableListStyle]:
+  /// `foregroundColor` and `textStyle` (its words), `sideColor` (its
+  /// hairlines), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).reorderableListStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return RawReorderableList<T>(
@@ -1100,6 +1170,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
     this.fullSwipe = true,
     this.controller,
     this.onOpenChanged,
+    this.style,
   });
 
   /// The row.
@@ -1120,8 +1191,21 @@ class PolariscopeSwipeActions extends StatelessWidget {
   /// Called when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
 
+  /// Its style over [PolariscopeThemeData.swipeActionsStyle]: `backgroundColor`
+  /// (its keys), `foregroundColor` and `textStyle` (their words),
+  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).swipeActionsStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final words = theme.textTheme.small.copyWith(
@@ -1203,7 +1287,7 @@ class PolariscopeSwipeActions extends StatelessWidget {
           ),
         );
       },
-      child: child,
+      child: AppContent(child: child),
     );
   }
 
@@ -1250,6 +1334,7 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
     this.iconOf,
     this.onActivate,
     this.semanticLabel,
+    this.style,
   });
 
   /// The nodes.
@@ -1267,8 +1352,19 @@ class PolariscopeTree<T extends Object> extends StatelessWidget {
   /// What a screen reader calls the tree.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.treeViewStyle]: `backgroundColor`
+  /// (the ink of the chosen row), `foregroundColor` and `textStyle` (its
+  /// words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).treeViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final reduce = MediaQuery.disableAnimationsOf(context);

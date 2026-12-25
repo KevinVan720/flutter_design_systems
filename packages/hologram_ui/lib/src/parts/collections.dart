@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'feedback.dart' show HologramSpinner;
@@ -109,9 +110,12 @@ class HologramDisclosure extends StatelessWidget {
           return HologramSurface(
             kind: HologramSurfaceKind.quiet,
             states: states,
+            effects: look.effects,
             radius: theme.controlRadius,
             child: ConstrainedBox(
-              constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
+              constraints: BoxConstraints(
+                minHeight: theme.density.height(theme.controlHeight + 4),
+              ),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??
@@ -291,6 +295,7 @@ class HologramAccordion<T> extends StatelessWidget {
           ? HologramSurface(
               kind: HologramSurfaceKind.plane,
               color: look.sideColor,
+              effects: look.effects,
               radius: theme.panelRadius,
               child: Padding(padding: const EdgeInsets.all(4), child: column),
             )
@@ -373,6 +378,7 @@ class HologramListGroup extends StatelessWidget {
         HologramSurface(
           kind: HologramSurfaceKind.plane,
           color: look.sideColor,
+          effects: look.effects,
           radius: theme.panelRadius,
           // A lit row stands inside the group's edge, a gap all round, as
           // a menu's items do, never on it.
@@ -512,6 +518,7 @@ class HologramScrollArea extends StatelessWidget {
             kind: HologramSurfaceKind.track,
             states: {if (lit) WidgetState.selected},
             color: look.sideColor,
+            effects: look.effects,
             radius: 999,
           ),
         );
@@ -648,6 +655,7 @@ class _HologramSplitViewState extends State<HologramSplitView> {
                   if (held) WidgetState.pressed,
                 },
                 color: look.sideColor,
+                effects: look.effects,
                 radius: 999,
               ),
             ),
@@ -715,6 +723,7 @@ class HologramRefreshIndicator extends StatelessWidget {
                 child: HologramSurface(
                   kind: HologramSurfaceKind.float,
                   color: look.sideColor,
+                  effects: look.effects,
                   radius: 20,
                   child: Center(
                     child: HologramSpinner(

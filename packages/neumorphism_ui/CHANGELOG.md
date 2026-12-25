@@ -1,3 +1,24 @@
+## 5.6.0
+
+### Added
+
+- Where `NeumorphicThemeData.relief` is turned below a fifth, a fine outline takes its place on buttons, fields, switches,
+  cards and the rest, and at 0 still shows where each one is. They disappeared into the page before.
+  `NeumorphicReliefDepth.outline` carries it for a part of your own.
+- `NeumorphicColors.accentMark`, set with `copyWith(pigmentMark:)`: the accent where it is a mark of its own on the
+  material, with no words on it (a chosen icon, a switch's slot, a slider's fill, a radio's dot, a dial's scale and point,
+  a rating, a progress bar, a chart's series). For an accent that sinks into the wall there. Without it they are drawn in
+  the accent, as before.
+- The example's Hairline preset: a tenth of the relief, and a fine line round every part in its place.
+
+### Fixed
+
+- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
+  navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
+  always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
+- In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's and
+  a slider's marks sank into the wall.
+
 ## 5.5.1
 
 ### Fixed

@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../app.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -101,6 +102,7 @@ class HologramDialog extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.panelRadius + 4),
         build:
             HologramMerge.resolve(context, kind: HologramDialog) ==

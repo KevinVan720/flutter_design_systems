@@ -3,9 +3,12 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 /// A slider: a knurled chrome knob in a dark slot cut in the enamel, over a
@@ -37,6 +40,7 @@ class StreamlineSlider extends StatelessWidget {
     this.semanticFormatterCallback,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The value.
@@ -76,8 +80,18 @@ class StreamlineSlider extends StatelessWidget {
   static const double _knob = 13.5;
   static const double _height = 36;
 
+  /// Its style over [StreamlineThemeData.sliderStyle]: `backgroundColor` (the
+  /// glass of its run), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).sliderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => SizedBox(
     height: _height,
     child: RawSlider(
       value: value,

@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/colors.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
@@ -94,6 +96,7 @@ class StreamlineBadge extends StatelessWidget {
     this.child,
     this.tone = StreamlineTone.danger,
     this.semanticLabel,
+    this.style,
   });
 
   /// Its words, short: a count. A lamp when null.
@@ -108,8 +111,15 @@ class StreamlineBadge extends StatelessWidget {
   /// What a screen reader says for it.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.badgeStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).badgeStyle], _build);
+
+  Widget _build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
     final m = Metal.of(context);
     final tc = toneColors(theme.colors, tone);
@@ -150,7 +160,7 @@ class StreamlineBadge extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        marked,
+        AppContent(child: marked),
         PositionedDirectional(
           top: words == null ? -2 : -9,
           end: words == null ? -2 : -11,
@@ -229,6 +239,7 @@ class StreamlineStatusView extends StatelessWidget {
     this.tone,
     this.actions = const [],
     this.compact = false,
+    this.style,
   });
 
   /// What happened, short.
@@ -249,8 +260,18 @@ class StreamlineStatusView extends StatelessWidget {
   /// Smaller, for a card or a list.
   final bool compact;
 
+  /// Its style over [StreamlineThemeData.statusViewStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).statusViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
     final c = theme.colors;
     final m = Metal.of(context);
@@ -315,7 +336,7 @@ class StreamlineStatusView extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 spacing: 10,
                 runSpacing: 10,
-                children: actions,
+                children: AppContent.all(actions),
               ),
             ],
           ],
@@ -382,13 +403,22 @@ class _Porthole extends CustomPainter {
 /// {@category Feedback}
 class StreamlineSpinner extends StatefulWidget {
   /// A ring [size] across.
-  const StreamlineSpinner({super.key, this.size = 30, this.semanticLabel});
+  const StreamlineSpinner({
+    super.key,
+    this.size = 30,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// Its width and height.
   final double size;
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [StreamlineThemeData.spinnerStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineSpinner> createState() => _SpinnerState();
@@ -421,7 +451,12 @@ class _SpinnerState extends State<StreamlineSpinner>
   }
 
   @override
-  Widget build(BuildContext context) => RawProgress(
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).spinnerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawProgress(
     semanticLabel: widget.semanticLabel,
     builder: (context, _) {
       final m = Metal.of(context);
@@ -460,7 +495,7 @@ class _Ring extends CustomPainter {
     final ring = face.width / 2 * 0.62;
     final cell = math.max(1.4, face.width / 2 * 0.2);
     final dark = fill(
-      m.night ? const Color(0xFF1A2138) : const Color(0xFF3A4452),
+      m.steel(m.night ? const Color(0xFF1A2138) : const Color(0xFF3A4452)),
     );
     final head = t * _lamps;
     for (var i = 0; i < _lamps; i++) {
@@ -508,6 +543,7 @@ class StreamlineRefreshIndicator extends StatelessWidget {
     required this.onRefresh,
     required this.child,
     this.refreshLabel,
+    this.style,
   });
 
   /// Refreshes the list; the lamps chase until it completes.
@@ -519,8 +555,20 @@ class StreamlineRefreshIndicator extends StatelessWidget {
   /// What a screen reader calls the refresh action.
   final String? refreshLabel;
 
+  /// Its style over [StreamlineThemeData.refreshStyle]: `backgroundColor` (its
+  /// enamel), and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).refreshStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final c = StreamlineTheme.of(context).colors;
     final m = Metal.of(context);
     return RawRefreshIndicator(
@@ -570,7 +618,7 @@ class StreamlineRefreshIndicator extends StatelessWidget {
           ),
         ),
       ),
-      child: child,
+      child: AppContent(child: child),
     );
   }
 }
@@ -604,6 +652,7 @@ class StreamlineTag extends StatelessWidget {
     this.tone = StreamlineTone.neutral,
     this.icon,
     this.onDeleted,
+    this.style,
   });
 
   /// The words printed on it.
@@ -618,8 +667,20 @@ class StreamlineTag extends StatelessWidget {
   /// Takes the tag off; null: it has no close key.
   final VoidCallback? onDeleted;
 
+  /// Its style over [StreamlineThemeData.tagStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).tagStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -791,6 +852,7 @@ class StreamlineBanner extends StatelessWidget {
     this.icon,
     this.actions = const [],
     this.onDismiss,
+    this.style,
   });
 
   /// What it says.
@@ -811,8 +873,21 @@ class StreamlineBanner extends StatelessWidget {
   /// Closes it; null: it has no close key.
   final VoidCallback? onDismiss;
 
+  /// Its style over [StreamlineThemeData.bannerStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).bannerStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -872,7 +947,11 @@ class StreamlineBanner extends StatelessWidget {
                       ),
                       if (actions.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        Wrap(spacing: 10, runSpacing: 10, children: actions),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: AppContent.all(actions),
+                        ),
                       ],
                     ],
                   ),
@@ -939,6 +1018,7 @@ class StreamlineMeter extends StatelessWidget {
     this.optimum,
     this.semanticLabel,
     this.semanticValue,
+    this.style,
   }) : assert(min < max);
 
   /// The measure.
@@ -965,8 +1045,15 @@ class StreamlineMeter extends StatelessWidget {
   /// The measure in words ("72 of 100 seats"); a percentage when null.
   final String? semanticValue;
 
+  /// Its style over [StreamlineThemeData.meterStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawMeter(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).meterStyle], _build);
+
+  Widget _build(BuildContext context) => RawMeter(
     value: value,
     min: min,
     max: max,
@@ -1063,6 +1150,7 @@ class StreamlineSkeleton extends StatelessWidget {
     this.width,
     this.height = 12,
     this.semanticLabel,
+    this.style,
   }) : circle = false;
 
   /// A blank round plate [height] across, for a picture.
@@ -1070,6 +1158,7 @@ class StreamlineSkeleton extends StatelessWidget {
     super.key,
     this.height = 40,
     this.semanticLabel,
+    this.style,
   }) : width = height,
        circle = true;
 
@@ -1085,8 +1174,17 @@ class StreamlineSkeleton extends StatelessWidget {
   /// What is coming, for a screen reader; "Loading" when null.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.skeletonStyle]: its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).skeletonStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => Semantics(
     label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
     excludeSemantics: true,
     child: SizedBox(

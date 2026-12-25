@@ -1,6 +1,7 @@
 import 'package:streamline_ui/streamline_ui.dart';
 
 import 'instruments.dart';
+import 'presets/streamline_presets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,11 +14,17 @@ class Example extends StatelessWidget {
   /// The gallery.
   const Example({super.key});
 
+  // ?preset=brushed draws one of presets/streamline_presets.dart.
+  static final StreamlinePreset _preset = streamlinePresets.firstWhere(
+    (p) => p.id == Uri.base.queryParameters['preset'],
+    orElse: () => streamlinePresets.first,
+  );
+
   @override
   Widget build(BuildContext context) => StreamlineApp(
     title: 'Streamline',
-    theme: StreamlineThemeData.day(),
-    darkTheme: StreamlineThemeData.night(),
+    theme: _preset.theme(Brightness.light),
+    darkTheme: _preset.theme(Brightness.dark),
     // ?b=day or ?b=night picks one; the platform's otherwise.
     brightness: switch (Uri.base.queryParameters['b']) {
       'day' => Brightness.light,

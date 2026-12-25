@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../grid/grid.dart';
 import 'fonts.dart';
+import 'theme.dart' show PixelThemeData;
 
 TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
   final line = tight ? face.tightLine : face.line;
@@ -19,7 +20,8 @@ TextStyle _style(PixelFace face, int scale, {bool tight = false}) {
 
 /// Pixel's type: pixel faces at whole multiples of their pixels.
 ///
-/// Each style is given at Pixel's art pixel of 2 logical pixels: the body is
+/// Each style is given for a pixel of 2 logical pixels, and drawn on the
+/// theme's ([PixelThemeData.pixelSize]): the body is
 /// the 10-pixel face at 20 (one font pixel an art pixel), a title the
 /// 12-pixel face at 24. `PixelTheme.of` hands them out made for the view:
 /// sized so a font pixel is a whole number of device pixels, and climbed to

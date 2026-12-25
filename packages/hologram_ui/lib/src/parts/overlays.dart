@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -69,6 +70,7 @@ class HologramTooltip extends StatelessWidget {
           tooltipBuilder: (context, animation) => HologramSurface(
             kind: HologramSurfaceKind.float,
             color: look.sideColor,
+            effects: look.effects,
             radius: 8,
             build: animation,
             child: Padding(
@@ -123,6 +125,7 @@ class _OverlayCard extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.panelRadius),
         build: info.animation,
         buildDown: info.side == RawPopoverSide.below,
@@ -412,6 +415,7 @@ class _SheetLight extends StatelessWidget {
             child: HologramSurface(
               kind: HologramSurfaceKind.sheet,
               color: look.sideColor,
+              effects: look.effects,
               radius: radius,
               build: animation,
               child: const SizedBox.expand(),
@@ -427,7 +431,9 @@ class _SheetLight extends StatelessWidget {
 // The grip at a bottom sheet's top: a short bar of light, brighter under a
 // pointer or the keyboard's focus.
 class _Grip extends StatelessWidget {
-  const _Grip();
+  const _Grip({this.effects});
+
+  final HologramEffects? effects;
 
   @override
   Widget build(BuildContext context) => RawBottomSheetDragHandle(
@@ -441,6 +447,7 @@ class _Grip extends StatelessWidget {
           child: HologramSurface(
             kind: HologramSurfaceKind.track,
             states: states,
+            effects: effects,
             radius: 2,
           ),
         ),
@@ -556,7 +563,7 @@ class HologramSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Center(child: _Grip()),
+              Center(child: _Grip(effects: look.effects)),
               if (heading)
                 _PanelHeading(title: title, onClose: onClose, look: look),
               Flexible(
@@ -875,6 +882,7 @@ class HologramActionSheet extends StatelessWidget {
               HologramSurface(
                 kind: HologramSurfaceKind.float,
                 color: look.sideColor,
+                effects: look.effects,
                 radius: hologramRadiusOf(look, theme.panelRadius + 2),
                 build: animation,
                 child: Padding(
@@ -1139,6 +1147,7 @@ class _TourCard extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
+        effects: look.effects,
         radius: theme.panelRadius,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
@@ -1252,12 +1261,13 @@ class _TourScrim extends StatelessWidget {
               child: HologramSurface(
                 kind: HologramSurfaceKind.box,
                 color: look.sideColor,
+                effects: look.effects,
                 radius: math.max(radius, 0),
                 light: HologramLight.of(
                   HologramSurfaceKind.box,
                   const {},
                   colors: theme.colors,
-                  effects: theme.effects,
+                  effects: look.effects ?? theme.effects,
                 ).copyWith(fill: 0.0, edge: 0.9, bloom: 0.6),
                 child: const SizedBox.expand(),
               ),

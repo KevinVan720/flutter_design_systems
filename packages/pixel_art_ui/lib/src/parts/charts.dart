@@ -383,7 +383,7 @@ class _Plot extends StatelessWidget {
             PixelPaint(
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: PixelCorners.small,
               ),
               child: Center(child: PixelText(words, style: axis)),
@@ -481,7 +481,7 @@ class _Plot extends StatelessWidget {
         void paint(PixelCanvas canvas) {
           canvas.well(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             corner: PixelCorners.small,
           );
           void across(int x, int y, int w, Color colour) {
@@ -2157,7 +2157,7 @@ class PixelStat extends StatelessWidget {
         return PixelPaint(
           painter: (canvas) => canvas.window(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             ramp: ramp,
             corner: look.cornerSteps(
               PixelCorners.medium,

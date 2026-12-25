@@ -105,7 +105,7 @@ class _PixelProgressBarState extends State<PixelProgressBar>
         painter: (canvas) {
           canvas.well(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             corner: PixelCorners.small,
           );
           final inner = canvas.width - 2;
@@ -115,12 +115,14 @@ class _PixelProgressBarState extends State<PixelProgressBar>
             final fill = (inner * fraction).round();
             final x0 = canvas.rtl ? 1 + inner - fill : 1;
             canvas.rect(x0, 1, fill, canvas.height - 2, ink);
-            if (theme.effects.bevels && fill > 0 && plain) {
+            if (look.relief(theme.relief).bevels && fill > 0 && plain) {
               canvas
                 ..rect(x0, 1, fill, 1, ramp.light)
                 ..rect(x0, canvas.height - 2, fill, 1, ramp.shade);
             }
-            if (theme.effects.light && fill > 4 && fill < inner - 3) {
+            if (look.relief(theme.relief).light &&
+                fill > 4 &&
+                fill < inner - 3) {
               canvas.dither(
                 canvas.rtl ? x0 - 3 : x0 + fill,
                 1,

@@ -1000,8 +1000,8 @@ class _NeumorphicDataInk {
   // the wall and in the well, day and night.
   Color _ink(int series) {
     final base = switch (series % 3) {
-      0 => c.pigment,
-      1 => Color.lerp(c.pigment, c.text, .5)!,
+      0 => c.mark,
+      1 => Color.lerp(c.mark, c.text, .5)!,
       _ => c.textSecondary,
     };
     var ink = base;
@@ -1258,7 +1258,7 @@ class _NeumorphicDataInk {
         const Radius.circular(4),
       ),
     ),
-    error ? c.danger : c.pigment,
+    error ? c.danger : c.mark,
     picked: true,
   );
 

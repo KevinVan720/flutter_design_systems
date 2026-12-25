@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'actions.dart';
 import 'common.dart';
@@ -146,13 +147,14 @@ class _PageKey extends StatelessWidget {
         : (look.foregroundColor ?? (current ? c.ink : c.inkMuted));
     // A key as tall as the controls beside it; larger text, larger.
     final side = math.max(
-      theme.controlHeight,
+      theme.density.height(theme.controlHeight),
       MediaQuery.textScalerOf(context).scale(36),
     );
     return HologramSurface(
       kind: HologramSurfaceKind.segment,
       states: lit,
       color: look.sideColor,
+      effects: look.effects,
       radius: 9,
       child: ConstrainedBox(
         constraints: BoxConstraints(minWidth: side, minHeight: side),
@@ -208,7 +210,7 @@ class HologramPagination extends StatelessWidget {
     );
     final key =
         math.max(
-          theme.controlHeight,
+          theme.density.height(theme.controlHeight),
           MediaQuery.textScalerOf(context).scale(36),
         ) +
         4;
@@ -361,6 +363,7 @@ class HologramStepProgress extends StatelessWidget {
                               if (i > currentStep) WidgetState.disabled,
                             },
                             color: look.sideColor,
+                            effects: look.effects,
                             radius: side / 2,
                             child: SizedBox.square(
                               dimension: side,
@@ -495,6 +498,7 @@ class HologramPageDots extends StatelessWidget {
             child: HologramSurface(
               kind: HologramSurfaceKind.knob,
               color: look.sideColor,
+              effects: look.effects,
               radius: 3,
               light: on
                   ? null
@@ -506,7 +510,7 @@ class HologramPageDots extends StatelessWidget {
                           WidgetState.focused,
                       },
                       colors: theme.colors,
-                      effects: theme.effects,
+                      effects: look.effects ?? theme.effects,
                     ).copyWith(
                       light: look.sideColor,
                       fill: states.contains(WidgetState.pressed)

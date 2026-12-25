@@ -1353,7 +1353,9 @@ class _NavItem extends StatelessWidget {
     final minimum = visual.minimumSize?.resolve(states);
     final selectedIcon = item.selectedIcon;
     final iconColor =
-        foreground ?? colors.icon(selected: selected, enabled: enabled);
+        visual.iconColor?.resolve(states) ??
+        foreground ??
+        colors.icon(selected: selected, enabled: enabled);
     final Widget glyph = selected && selectedIcon != null
         ? expressivePlainIconChild(
             selectedIcon,

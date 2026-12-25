@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'light_paint.dart';
@@ -80,11 +81,19 @@ class HologramWheelPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      style,
+      theme.wheelPickerStyle,
+    ], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.wheelPickerStyle];
     final rest = RawStyleOf(layers, const {});
     final words = theme.textTheme.body.merge(rest.textStyle);
-    final extent = math.max(theme.controlHeight, _lineOf(context, words) + 16);
+    final extent = math.max(
+      theme.density.height(theme.controlHeight),
+      _lineOf(context, words) + 16,
+    );
     final enabled = onChanged != null;
     final off = {if (!enabled) WidgetState.disabled};
     final radius = hologramRadiusOf(rest, theme.controlRadius);
@@ -92,6 +101,7 @@ class HologramWheelPicker extends StatelessWidget {
       kind: HologramSurfaceKind.box,
       states: off,
       color: rest.sideColor,
+      effects: rest.effects,
       radius: radius,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
@@ -136,6 +146,7 @@ class HologramWheelPicker extends StatelessWidget {
                           if (enabled && held) WidgetState.pressed,
                         },
                         color: look.sideColor,
+                        effects: look.effects,
                         radius: math.max(0, radius - 4),
                         child: SizedBox(
                           width: double.infinity,
@@ -248,6 +259,11 @@ class _HologramColorPickerState extends State<HologramColorPicker> {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      widget.style,
+      theme.colorPickerStyle,
+    ], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [widget.style, theme.colorPickerStyle];
     final rest = RawStyleOf(layers, const {});
@@ -566,6 +582,11 @@ class HologramRulerPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      style,
+      theme.rulerPickerStyle,
+    ], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.rulerPickerStyle];
     final enabled = onChanged != null;
@@ -688,6 +709,7 @@ class HologramRulerPicker extends StatelessWidget {
               kind: HologramSurfaceKind.box,
               states: details.states,
               color: look.sideColor,
+              effects: look.effects,
               radius: radius,
               child: Padding(
                 padding: EdgeInsets.symmetric(
@@ -819,6 +841,11 @@ class HologramDialPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      style,
+      theme.dialPickerStyle,
+    ], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.dialPickerStyle];
     final enabled = onChanged != null;
@@ -908,6 +935,7 @@ class HologramDialPicker extends StatelessWidget {
                     kind: HologramSurfaceKind.knob,
                     states: {...dial.states, if (held) WidgetState.pressed},
                     color: look.sideColor,
+                    effects: look.effects,
                     radius: knob / 2,
                     child: SizedBox.square(
                       dimension: knob,

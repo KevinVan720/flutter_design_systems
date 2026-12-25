@@ -2,11 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'entries.dart';
@@ -24,7 +26,11 @@ class _Plate extends StatelessWidget {
     this.rim = 3,
     this.padding = const EdgeInsets.all(18),
     this.small = false,
+    this.look,
   });
+
+  /// The part's own style, whose corners and room go before the plate's.
+  final RawStyleOf? look;
 
   final Widget child;
   final Animation<double>? animation;
@@ -40,10 +46,16 @@ class _Plate extends StatelessWidget {
     final theme = m.theme;
     final c = theme.colors;
     Widget plate = InkPaint(
-      painter: _PlatePainter(m, radius ?? theme.shapes.menu, rim),
+      painter: _PlatePainter(
+        m,
+        (look == null ? null : radiusOf(look!, Directionality.of(context))) ??
+            radius ??
+            theme.shapes.menu,
+        rim,
+      ),
       child: StreamlineSeat(
         child: Padding(
-          padding: padding,
+          padding: look?.padding(Directionality.of(context)) ?? padding,
           child: DefaultTextStyle.merge(
             style: (small ? theme.textTheme.small : theme.textTheme.body)
                 .copyWith(color: c.ink),
@@ -64,6 +76,19 @@ class _Plate extends StatelessWidget {
     return plate;
   }
 }
+
+/// A plate in the style [layers] make: [build] gets them to read its corners
+/// and its room from.
+Widget _dressedPlate(
+  BuildContext context,
+  List<StreamlineStyle?> layers,
+  Widget Function(BuildContext context, RawStyleOf look) build,
+) => dressed(
+  context,
+  layers,
+  (context) => build(context, RawStyleOf(layers, const {})),
+  ground: DressedGround.plate,
+);
 
 class _PlatePainter extends CustomPainter {
   _PlatePainter(this.m, this.radius, this.rim);
@@ -103,6 +128,7 @@ class StreamlineTooltip extends StatelessWidget {
     this.message,
     this.richMessage,
     required this.child,
+    this.style,
   }) : assert(message != null || richMessage != null);
 
   /// The note, in plain words.
@@ -113,6 +139,12 @@ class StreamlineTooltip extends StatelessWidget {
 
   /// What the note is about.
   final Widget child;
+
+  /// Its style over [StreamlineThemeData.tooltipStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -129,17 +161,22 @@ class StreamlineTooltip extends StatelessWidget {
         semanticsTooltip: message ?? '',
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: positionDelegate,
-        tooltipBuilder: (context, animation) => _Plate(
-          animation: animation,
-          above: true,
-          radius: 9,
-          rim: 2,
-          small: true,
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-          child: DefaultTextStyle.merge(
-            maxLines: 4,
-            overflow: TextOverflow.ellipsis,
-            child: richMessage ?? Text(message!),
+        tooltipBuilder: (context, animation) => _dressedPlate(
+          context,
+          [style, StreamlineTheme.of(context).tooltipStyle],
+          (context, look) => _Plate(
+            look: look,
+            animation: animation,
+            above: true,
+            radius: 9,
+            rim: 2,
+            small: true,
+            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+            child: DefaultTextStyle.merge(
+              maxLines: 4,
+              overflow: TextOverflow.ellipsis,
+              child: richMessage ?? Text(message!),
+            ),
           ),
         ),
         child: RawTooltipFocusTrigger(child: child),
@@ -187,6 +224,7 @@ class StreamlinePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.style,
   });
 
   /// Builds the anchor; call the anchor's toggle to open and shut it.
@@ -201,6 +239,12 @@ class StreamlinePopover extends StatelessWidget {
   /// Its widest.
   final double width;
 
+  /// Its style over [StreamlineThemeData.popoverStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
@@ -211,10 +255,17 @@ class StreamlinePopover extends StatelessWidget {
         maxWidth: width,
         maxHeight: info.maxSize.height,
       ),
-      child: _Plate(
-        animation: info.animation,
-        above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: content(context, info.close)),
+      child: _dressedPlate(
+        context,
+        [style, StreamlineTheme.of(context).popoverStyle],
+        (part, look) => _Plate(
+          look: look,
+          animation: info.animation,
+          above: info.side == RawPopoverSide.above,
+          child: SingleChildScrollView(
+            child: AppContent.inked(part, look, content(context, info.close)),
+          ),
+        ),
       ),
     ),
   );
@@ -247,6 +298,7 @@ class StreamlineHoverCard extends StatelessWidget {
     required this.card,
     required this.child,
     this.width = 300,
+    this.style,
   });
 
   /// Builds what the card shows.
@@ -257,6 +309,10 @@ class StreamlineHoverCard extends StatelessWidget {
 
   /// Its widest.
   final double width;
+
+  /// Its style over [StreamlineThemeData.popoverStyle]: as
+  /// [StreamlinePopover.style].
+  final StreamlineStyle? style;
 
   @override
   Widget build(BuildContext context) => RawPopover(
@@ -269,10 +325,17 @@ class StreamlineHoverCard extends StatelessWidget {
         maxWidth: width,
         maxHeight: info.maxSize.height,
       ),
-      child: _Plate(
-        animation: info.animation,
-        above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: Builder(builder: card)),
+      child: _dressedPlate(
+        context,
+        [style, StreamlineTheme.of(context).popoverStyle],
+        (part, look) => _Plate(
+          look: look,
+          animation: info.animation,
+          above: info.side == RawPopoverSide.above,
+          child: SingleChildScrollView(
+            child: AppContent.inked(part, look, Builder(builder: card)),
+          ),
+        ),
       ),
     ),
   );
@@ -394,7 +457,7 @@ Widget _sheetBody(
           alignment: MainAxisAlignment.end,
           overflowAlignment: OverflowBarAlignment.end,
           overflowDirection: VerticalDirection.up,
-          children: footer,
+          children: AppContent.all(footer),
         ),
       ],
     ],
@@ -440,7 +503,19 @@ class StreamlineSheet extends StatelessWidget {
     this.footer = const [],
     this.onClose,
     this.scrollController,
-  });
+    this.style,
+  }) : _own = false;
+
+  // The plate of another part, in that part's style: [child] is its words.
+  const StreamlineSheet._own({required this.child})
+    : title = null,
+      footer = const [],
+      onClose = null,
+      scrollController = null,
+      style = null,
+      _own = true;
+
+  final bool _own;
 
   /// What the sheet holds.
   final Widget child;
@@ -457,8 +532,23 @@ class StreamlineSheet extends StatelessWidget {
   /// The scroll controller a draggable sheet hands its content.
   final ScrollController? scrollController;
 
+  /// Its style over [StreamlineThemeData.sheetStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => _own
+      ? _build(context)
+      : dressed(
+          context,
+          [style, StreamlineTheme.of(context).sheetStyle],
+          _build,
+          ground: DressedGround.plate,
+        );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final r = m.theme.shapes.dialog;
     return InkPaint(
@@ -473,7 +563,7 @@ class StreamlineSheet extends StatelessWidget {
             minimum: const EdgeInsets.only(bottom: 22),
             child: _sheetBody(
               context,
-              child: child,
+              child: _own ? child : AppContent(child: child),
               title: title,
               onClose: onClose,
               footer: footer,
@@ -542,6 +632,7 @@ class StreamlineSideSheet extends StatelessWidget {
     this.footer = const [],
     this.onClose,
     this.edge = RawSheetEdge.end,
+    this.style,
   });
 
   /// What the sheet holds.
@@ -559,8 +650,19 @@ class StreamlineSideSheet extends StatelessWidget {
   /// The edge it slides in from.
   final RawSheetEdge edge;
 
+  /// Its style over [StreamlineThemeData.sheetStyle]: as
+  /// [StreamlineSheet.style].
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).sheetStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final r = m.theme.shapes.dialog;
     final ltr = Directionality.of(context) == TextDirection.ltr;
@@ -583,7 +685,7 @@ class StreamlineSideSheet extends StatelessWidget {
             minimum: const EdgeInsets.only(bottom: 24),
             child: _sheetBody(
               context,
-              child: child,
+              child: AppContent(child: child),
               title: title,
               onClose: onClose,
               footer: footer,
@@ -679,6 +781,7 @@ class StreamlineActionSheet extends StatelessWidget {
     this.title,
     this.message,
     this.cancelLabel,
+    this.style,
   });
 
   /// The choices.
@@ -696,8 +799,21 @@ class StreamlineActionSheet extends StatelessWidget {
   /// The cancel key's legend.
   final Widget? cancelLabel;
 
+  /// Its style over [StreamlineThemeData.actionSheetStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).actionSheetStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -712,7 +828,7 @@ class StreamlineActionSheet extends StatelessWidget {
       for (final a in actions)
         if (a.isDestructiveAction) a,
     ];
-    return StreamlineSheet(
+    return StreamlineSheet._own(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -931,6 +1047,7 @@ class StreamlineCommandPalette extends StatelessWidget {
     required this.commands,
     this.hintText,
     this.onSelected,
+    this.style,
   });
 
   /// The commands, in order.
@@ -942,8 +1059,21 @@ class StreamlineCommandPalette extends StatelessWidget {
   /// Called with the command chosen.
   final ValueChanged<StreamlineCommand>? onSelected;
 
+  /// Its style over [StreamlineThemeData.commandPaletteStyle]:
+  /// `backgroundColor` (its enamel), `foregroundColor` and `textStyle` (its
+  /// words), `borderRadius`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).commandPaletteStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -952,6 +1082,7 @@ class StreamlineCommandPalette extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: _Plate(
+        look: RawStyleOf([style, theme.commandPaletteStyle], const {}),
         radius: theme.shapes.card,
         padding: const EdgeInsets.all(12),
         child: RawCommandPalette(
@@ -978,13 +1109,15 @@ class StreamlineCommandPalette extends StatelessWidget {
           ),
           fieldBuilder: (context, field) => Padding(
             padding: const EdgeInsets.only(bottom: 6),
-            child: StreamlineSearchField(
-              controller: field.controller,
-              focusNode: field.focusNode,
-              hintText:
-                  hintText ??
-                  RawWidgetsLocalizations.of(context).searchFieldLabel,
-              onEditingComplete: field.submit,
+            child: AppContent(
+              child: StreamlineSearchField(
+                controller: field.controller,
+                focusNode: field.focusNode,
+                hintText:
+                    hintText ??
+                    RawWidgetsLocalizations.of(context).searchFieldLabel,
+                onEditingComplete: field.submit,
+              ),
             ),
           ),
           groupBuilder: (context, group) => Padding(
@@ -1131,6 +1264,7 @@ class StreamlineTour extends StatelessWidget {
     required this.child,
     this.onFinish,
     this.onSkip,
+    this.style,
   });
 
   /// The steps, in order.
@@ -1150,6 +1284,12 @@ class StreamlineTour extends StatelessWidget {
 
   /// Called when the rest is skipped.
   final VoidCallback? onSkip;
+
+  /// Its style over [StreamlineThemeData.tourStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([StreamlineFinish.asStyle],
+  /// [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1183,7 +1323,15 @@ class StreamlineTour extends StatelessWidget {
       ),
       cardBuilder: (context, details) => StreamlineTheme(
         data: theme,
-        child: _TourCard(step: steps[details.step], details: details),
+        child: _dressedPlate(
+          context,
+          [style, theme.tourStyle],
+          (_, look) => _TourCard(
+            step: steps[details.step],
+            details: details,
+            look: look,
+          ),
+        ),
       ),
       child: child,
     );
@@ -1223,7 +1371,13 @@ class _Scrim extends CustomPainter {
 }
 
 class _TourCard extends StatelessWidget {
-  const _TourCard({required this.step, required this.details});
+  const _TourCard({
+    required this.step,
+    required this.details,
+    required this.look,
+  });
+
+  final RawStyleOf look;
 
   final StreamlineTourStep step;
   final RawTourDetails details;
@@ -1239,6 +1393,7 @@ class _TourCard extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: _Plate(
+        look: look,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,

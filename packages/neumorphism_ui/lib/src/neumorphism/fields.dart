@@ -1822,10 +1822,10 @@ class _RangeTrack extends CustomPainter {
       colors,
       light: (const Offset(-1, -1), 2),
       dark: (const Offset(1, 1), 2),
-      tone: span ?? colors.pigment,
+      tone: span ?? colors.mark,
       surface: neumorphicLinearGradient(spanBox, 90, [
-        span ?? colors.pigment,
-        span ?? colors.pigment,
+        span ?? colors.mark,
+        span ?? colors.mark,
       ]),
       flat: flat,
       elevation: elevation,

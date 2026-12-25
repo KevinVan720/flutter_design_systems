@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
@@ -85,6 +86,7 @@ class HologramLink extends StatelessWidget {
             states: {
               if (states.contains(WidgetState.focused)) WidgetState.focused,
             },
+            effects: look.effects,
             radius: 4,
             child: DefaultTextStyle.merge(
               style: theme.textTheme.body
@@ -137,6 +139,7 @@ class _GroupFrame extends StatelessWidget {
       kind: HologramSurfaceKind.control,
       states: {if (!enabled) WidgetState.disabled},
       color: style?.sideColor,
+      effects: style?.effects,
       radius: theme.controlRadius,
       // The frame's room above and below its keys is theirs to take a tap
       // over (_Part).
@@ -415,13 +418,17 @@ class _Part extends StatelessWidget {
         kind: HologramSurfaceKind.segment,
         states: lit,
         color: look.sideColor,
+        effects: look.effects,
         radius: theme.controlRadius - 3,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minWidth: iconOnly
-                ? math.max(theme.controlHeight - 6, reach.width)
+                ? math.max(
+                    theme.density.height(theme.controlHeight - 6),
+                    reach.width,
+                  )
                 : 48,
-            minHeight: theme.controlHeight - 6,
+            minHeight: theme.density.height(theme.controlHeight - 6),
           ),
           child: Padding(
             padding: EdgeInsets.symmetric(
@@ -853,11 +860,14 @@ class HologramSplitButton extends StatelessWidget {
                 : HologramSurfaceKind.control,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: theme.controlRadius,
             child: RawControlBox(
-              minHeight: theme.controlHeight,
+              minHeight: theme.density.height(theme.controlHeight),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: main ? 16 : 9),
+                padding: theme.density.padding(
+                  EdgeInsets.symmetric(horizontal: main ? 16 : 9),
+                ),
                 child: Center(
                   widthFactor: 1,
                   child: main
@@ -959,6 +969,7 @@ class HologramKbd extends StatelessWidget {
         child: HologramSurface(
           kind: HologramSurfaceKind.chip,
           color: look.sideColor,
+          effects: look.effects,
           radius: 6,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 24),
@@ -1074,6 +1085,7 @@ class HologramToolbar extends StatelessWidget {
           ? HologramSurface(
               kind: HologramSurfaceKind.plane,
               color: look.sideColor,
+              effects: look.effects,
               radius: theme.controlRadius + 2,
               child: Padding(
                 padding:

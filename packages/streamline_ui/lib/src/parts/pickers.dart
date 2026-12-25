@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 // A finger holding a knob presses it as a key is pressed.
@@ -53,6 +56,7 @@ class StreamlineDialPicker extends StatelessWidget {
     this.onChangeEnd,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The value the knob points to.
@@ -96,8 +100,18 @@ class StreamlineDialPicker extends StatelessWidget {
   /// Whether it takes the focus when first shown.
   final bool autofocus;
 
+  /// Its style over [StreamlineThemeData.dialPickerStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).dialPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
     final scaler = MediaQuery.textScalerOf(context);
@@ -517,6 +531,7 @@ class StreamlineRulerPicker extends StatelessWidget {
     this.onChangeEnd,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The value under the needle.
@@ -563,8 +578,18 @@ class StreamlineRulerPicker extends StatelessWidget {
   static const double _mark = 20;
   static const double _under = 5;
 
+  /// Its style over [StreamlineThemeData.rulerPickerStyle]: `backgroundColor`
+  /// (its needle), `foregroundColor` and `textStyle` (its words), and its own
+  /// light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) =>
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).rulerPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) =>
       LayoutBuilder(builder: (context, box) => _ruler(context, box.maxWidth));
 
   Widget _ruler(BuildContext context, double width) {
@@ -858,6 +883,7 @@ class StreamlineWheelPicker extends StatelessWidget {
     this.semanticLabel,
     this.visibleItemCount = 5,
     this.autofocus = false,
+    this.style,
   });
 
   /// The drums.
@@ -878,8 +904,18 @@ class StreamlineWheelPicker extends StatelessWidget {
   /// Whether the first drum takes the focus when first shown.
   final bool autofocus;
 
+  /// Its style over [StreamlineThemeData.wheelPickerStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).wheelPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final c = m.colors;
     final seated = streamlineSeated(context, StreamlineWheelPicker);

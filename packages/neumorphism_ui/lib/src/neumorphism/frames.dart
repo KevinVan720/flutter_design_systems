@@ -259,6 +259,31 @@ void neumorphicPaintRaised(
     _facePaint(c.background, _formed(box, c, elevation, surface, base)),
   );
   if (!flat && innerHighlight) _paintEdges(canvas, shape, box, c);
+  if (!flat) _paintOutline(canvas, shape, c, elevation, base);
+}
+
+/// The fine line round a surface whose relief is turned low ([NeumorphicReliefDepth.outline]), in the quiet ink a flat
+/// control's outline has. A surface of a colour of its own ([own]) shows without it.
+void _paintOutline(
+  Canvas canvas,
+  Path shape,
+  NeumorphicColors c,
+  NeumorphicReliefDepth elevation,
+  Color? own,
+) {
+  if (elevation.outline <= 0 || neumorphicIsColourSurface(own, c)) return;
+  // A pixel wide, all of it inside the edge: half of one on each side of it would be half as dark.
+  canvas
+    ..save()
+    ..clipPath(shape)
+    ..drawPath(
+      shape,
+      neumorphicStrokePaint(
+        c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+        2,
+      ),
+    )
+    ..restore();
 }
 
 void _paintEdges(
@@ -325,7 +350,10 @@ void neumorphicPaintPressed(
     canvas.restore();
     return;
   }
-  if (elevation.depth == 0) return;
+  if (elevation.depth == 0) {
+    _paintOutline(canvas, shape, c, elevation, tone ?? base);
+    return;
+  }
   Color strength(Color color) =>
       color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
   // A coloured surface keeps its colour: its light and shade inside are its own lighter and darker tones, never the
@@ -361,6 +389,7 @@ void neumorphicPaintPressed(
     pad: pad,
   );
   canvas.restore();
+  _paintOutline(canvas, shape, c, elevation, tone ?? base);
 }
 
 /// A coloured surface's own lighter and darker tones, for the light and shade inside it: the pigment's own when the surface

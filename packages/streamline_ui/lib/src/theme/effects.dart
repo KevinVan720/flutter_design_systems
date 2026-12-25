@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetStatePropertyAll;
+import 'package:ui_core/ui_core.dart';
+
+import 'style.dart';
 
 /// How chrome is polished.
 ///
@@ -13,6 +17,31 @@ enum StreamlineFinish {
 
   /// Brushed metal: the simplest ramp, almost flat.
   brushed,
+}
+
+/// A finish for one part, or one kind of part.
+///
+/// {@category Theme}
+extension StreamlineFinishStyle on StreamlineFinish {
+  /// Carries a part's own finish in its style ([asStyle]).
+  static const RawStyleSlot<StreamlineFinish> slot =
+      RawStyleSlot<StreamlineFinish>('streamline.finish', lerp: _lerp);
+
+  static StreamlineFinish _lerp(
+    StreamlineFinish a,
+    StreamlineFinish b,
+    double t,
+  ) => t < 0.5 ? a : b;
+
+  /// This finish as a part's style: on the part, or on the theme for every
+  /// part of its kind. The rest of its light stays the theme's.
+  ///
+  /// ```dart
+  /// StreamlineButton.chrome(style: StreamlineFinish.brushed.asStyle(), onPressed: open, child: const Text('Open'))
+  /// ```
+  StreamlineStyle asStyle() => StreamlineStyle(
+    slots: {slot: WidgetStatePropertyAll<StreamlineFinish>(this)},
+  );
 }
 
 /// How strongly Streamline's materials answer the light and the pointer.
@@ -88,6 +117,34 @@ class StreamlineEffects with Diagnosticable {
   /// How far a lit lamp's light spills past a part (focus, lit legends),
   /// 0 to 1. The lit gap round a focused part always shows.
   final double lampGlow;
+
+  /// Carries a part's own effects in its style ([asStyle]).
+  static const RawStyleSlot<StreamlineEffects> slot =
+      RawStyleSlot<StreamlineEffects>('streamline.effects', lerp: lerp);
+
+  /// These effects as a part's style: on the part, or on the theme for every
+  /// part of its kind, in place of the theme's own.
+  ///
+  /// ```dart
+  /// StreamlineThemeData.day().copyWith(buttonStyle: StreamlineEffects.plain.asStyle())
+  /// ```
+  StreamlineStyle asStyle() => StreamlineStyle(
+    slots: {slot: WidgetStatePropertyAll<StreamlineEffects>(this)},
+  );
+
+  /// The effects [t] of the way from [a] to [b].
+  static StreamlineEffects lerp(
+    StreamlineEffects a,
+    StreamlineEffects b,
+    double t,
+  ) => StreamlineEffects(
+    finish: t < 0.5 ? a.finish : b.finish,
+    reflection: a.reflection + (b.reflection - a.reflection) * t,
+    glossReflection:
+        a.glossReflection + (b.glossReflection - a.glossReflection) * t,
+    ornament: t < 0.5 ? a.ornament : b.ornament,
+    lampGlow: a.lampGlow + (b.lampGlow - a.lampGlow) * t,
+  );
 
   /// A copy with the given knobs replaced.
   StreamlineEffects copyWith({

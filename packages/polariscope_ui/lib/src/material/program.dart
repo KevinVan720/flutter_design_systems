@@ -59,7 +59,7 @@ abstract final class PolariscopeMaterial {
           'packages/polariscope_ui/shaders/polariscope.frag',
         ),
         _upload(),
-      ]);
+      ], cleanUp: (loaded) => loaded is ui.Image ? loaded.dispose() : null);
       _program = results[0] as ui.FragmentProgram;
       _lut = results[1] as ui.Image;
       _ready.value = true;

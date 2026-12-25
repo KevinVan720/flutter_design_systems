@@ -1,3 +1,8 @@
+## 5.3.3
+
+- The example's Charcoal preset (`example/lib/presets/sketch_presets.dart`): charcoal on toned paper, white chalk on black
+  paper in dark mode.
+
 ## 5.3.2
 
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.

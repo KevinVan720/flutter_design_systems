@@ -71,6 +71,63 @@ StreamlineApp(
 )
 ```
 
+`example/lib/presets/streamline_presets.dart` builds four presets from the look's settings, as code to copy: Vivid, Quiet,
+Plain and Brushed (grey satin panels, small corners and one signal colour).
+
+## One part, one kind, the whole app
+
+Every part takes a `StreamlineStyle`: the catalin it is cast in, its enamel or its dial, its words, corners, padding,
+least size, and its own light. The nearest one wins, field by field: the part's own `style`, then its kind's on the
+theme (`cardStyle`, `textFieldStyle`, `chipStyle`, …), then Streamline's drawing. Each part's `style` lists what it
+follows.
+
+```dart
+// This button.
+StreamlineButton.chrome(
+  style: StreamlineFinish.brushed.asStyle(),
+  onPressed: open,
+  child: const Text('Open'),
+)
+
+// Every plain button.
+StreamlineThemeData.day().copyWith(
+  buttonStyle: const StreamlineStyle(
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(8))),
+  ),
+)
+
+// Every switch, lit in teal.
+StreamlineThemeData.day().copyWith(
+  switchStyle: const StreamlineStyle(
+    backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
+  ),
+)
+```
+
+What you put in a part (a card's content, a dialog's keys, a row's switch) keeps the app's own theme; plain words take the
+part's ink.
+
+`StreamlineFinish.asStyle()` sets how a part's chrome is polished, `StreamlineEffects.asStyle()` all of its light. On
+catalin of your own the legend takes the palette's ink or page, whichever reads, and so do the words on a plate or a field
+of your own that the theme's don't read on; give a `foregroundColor` to choose them yourself.
+
+`StreamlineColors.chrome` is the metal itself: `copyWith(chrome: const Color(0xFFB87333))` on a palette casts every bezel
+and chrome key in copper.
+
+`density` makes the controls lower and narrower (`StreamlineDensity.compact` takes 8 from a height), `motion` sets how
+fast a key goes down and springs back, and `StreamlineTextTheme.from` takes a typeface of your own:
+
+```dart
+const colors = StreamlineColors.day();
+
+StreamlineThemeData(
+  colors: colors,
+  textTheme: StreamlineTextTheme.from(colors, fontFamily: 'Futura'),
+  density: StreamlineDensity.compact,
+  motion: const StreamlineMotion(release: Duration(milliseconds: 420)),
+)
+```
+
 ## Surfaces
 
 On the page a part stands in a chrome bezel of its own; on a card, a dialog or a bar it sits in a seat cut in the

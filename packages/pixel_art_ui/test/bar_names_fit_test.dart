@@ -43,4 +43,47 @@ void main() {
       );
     }
   });
+
+  testWidgets('glyphs stand alone where a word of a name would break', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 900);
+    addTearDown(tester.view.reset);
+    const names = ['Today', 'Tasks', 'Projects', 'Time', 'Settings'];
+    Widget app(double pixel) {
+      final theme = PixelThemeData.day().copyWith(pixelSize: pixel);
+      return PixelApp(
+        debugShowCheckedModeBanner: false,
+        theme: theme,
+        darkTheme: theme,
+        home: Align(
+          alignment: Alignment.bottomCenter,
+          child: PixelNavigationBar(
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            destinations: [
+              for (final name in names)
+                PixelDestination(
+                  icon: const PixelIcon(PixelIcons.home),
+                  label: name,
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    await tester.pumpWidget(app(3));
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsNothing);
+      expect(find.bySemanticsLabel(name), findsOneWidget);
+    }
+    await tester.pumpWidget(app(2));
+    await tester.pumpAndSettle();
+    for (final name in names) {
+      expect(find.text(name), findsOneWidget);
+    }
+  });
 }

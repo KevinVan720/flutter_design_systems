@@ -190,6 +190,7 @@ class NeumorphicColors {
     required this._pigmentInk,
     required this._pigmentInkLit,
     required this._onPigment,
+    this._pigmentMark,
     this._light = Alignment.topLeft,
   });
 
@@ -249,6 +250,9 @@ class NeumorphicColors {
       _pigmentInkLit,
       _onPigment;
 
+  /// The colour given for the marks ([accentMark]), or null.
+  final Color? _pigmentMark;
+
   /// Where the light stands ([NeumorphicLightPlacement.light]).
   final Alignment _light;
 
@@ -293,13 +297,15 @@ class NeumorphicColors {
           pigmentInk: _pigmentInk,
           pigmentInkLit: _pigmentInkLit,
           onPigment: _onPigment,
+          pigmentMark: _pigmentMark,
           light: light,
         );
 
   /// A copy with the given colours replaced. The pigment's six colours go by the names [NeumorphicThemeData.from]
   /// takes its pigment by. [pigment] is the [accent]. [onPigment] is the [onAccent]. [pigmentText] is the [accentText].
   /// [pigmentHi] is the lit end of the pigment's gradient. [pigmentDk] is its deep end. [pigmentTextOnTint] is the
-  /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast.
+  /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast. [pigmentMark] is the
+  /// [accentMark]; a new [pigment] without one draws its marks in itself.
   NeumorphicColors copyWith({
     bool? dark,
     Color? background,
@@ -338,6 +344,7 @@ class NeumorphicColors {
     Color? pigmentText,
     Color? pigmentTextOnTint,
     Color? onPigment,
+    Color? pigmentMark,
   }) => NeumorphicColors._(
     dark: dark ?? this.dark,
     background: background ?? this.background,
@@ -376,6 +383,7 @@ class NeumorphicColors {
     pigmentInk: pigmentText ?? _pigmentInk,
     pigmentInkLit: pigmentTextOnTint ?? _pigmentInkLit,
     onPigment: onPigment ?? _onPigment,
+    pigmentMark: pigmentMark ?? (pigment == null ? _pigmentMark : null),
     light: _light,
   );
 
@@ -424,6 +432,9 @@ class NeumorphicColors {
       pigmentInk: Color.lerp(a._pigmentInk, b._pigmentInk, t)!,
       pigmentInkLit: Color.lerp(a._pigmentInkLit, b._pigmentInkLit, t)!,
       onPigment: Color.lerp(a._onPigment, b._onPigment, t)!,
+      pigmentMark: a._pigmentMark == null && b._pigmentMark == null
+          ? null
+          : Color.lerp(a.accentMark, b.accentMark, t),
       light: Alignment.lerp(a._light, b._light, t)!,
     );
   }
@@ -469,6 +480,7 @@ class NeumorphicColors {
           other._pigmentInk == _pigmentInk &&
           other._pigmentInkLit == _pigmentInkLit &&
           other._onPigment == _onPigment &&
+          other._pigmentMark == _pigmentMark &&
           other._light == _light;
 
   @override
@@ -510,6 +522,7 @@ class NeumorphicColors {
     _pigmentInk,
     _pigmentInkLit,
     _onPigment,
+    _pigmentMark,
     _light,
   ]);
 
@@ -521,6 +534,11 @@ class NeumorphicColors {
 
   /// Accent text on the material's unfilled surfaces.
   Color get accentText => _pigmentInk;
+
+  /// The accent where it is a mark of its own on the material, with no words on it: a chosen icon, a switch's slot, a
+  /// slider's fill, a radio's dot, a dial's scale and point, a rating, a progress bar, a chart's series. It is [accent]
+  /// unless [copyWith] sets it as `pigmentMark`, for an accent that sinks into the wall there.
+  Color get accentMark => _pigmentMark ?? _pigment;
 
   /// A light tint on a line chart's area.
   Color get area => textSecondary.withValues(alpha: dark ? .14 : .18);
@@ -545,6 +563,19 @@ extension NeumorphicPigment on NeumorphicColors {
 
   /// Letters on a filled pigment.
   Color get onPigment => _onPigment;
+
+  /// The pigment as a mark of its own, with no fill round it: a chosen icon, a slider's fill, a dial's lit scale.
+  Color get mark => accentMark;
+
+  /// The lit end of a [mark]'s gradient.
+  Color get markHi => _pigmentMark == null
+      ? _pigmentHi
+      : Color.lerp(_pigmentMark, const Color(0xFFFFFFFF), .2)!;
+
+  /// The deep end of a [mark]'s gradient.
+  Color get markDk => _pigmentMark == null
+      ? _pigmentDk
+      : Color.lerp(_pigmentMark, const Color(0xFF000000), .12)!;
 
   /// The pigment tinted into a pressed surface: one even tint over the whole shape. In dark mode .10, so the pigment's own
   /// text and glyphs keep reading on it everywhere (a radial tint at .16 faded before the glyph; an even one does not).

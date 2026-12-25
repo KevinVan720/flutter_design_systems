@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'light_paint.dart';
@@ -100,12 +101,16 @@ class HologramTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.tableStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final look = RawStyleOf([style, theme.tableStyle], const {});
     final rule = look.sideColor ?? c.light;
     final pad =
         look.padding(Directionality.of(context)) ??
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 10);
+        theme.density.padding(
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        );
     final body = theme.textTheme.body.merge(look.textStyle);
     Widget cell(int i, Widget child, {required bool header}) => Expanded(
       flex: columns[i].flex,
@@ -310,6 +315,8 @@ class HologramDataTable<R> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.dataTableStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.dataTableStyle];
     final rest = RawStyleOf(layers, const {});
@@ -322,7 +329,9 @@ class HologramDataTable<R> extends StatelessWidget {
     );
     final pad =
         rest.padding(Directionality.of(context)) ??
-        const EdgeInsets.symmetric(horizontal: 12, vertical: 10);
+        theme.density.padding(
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        );
     const tick = 18.0;
 
     Widget mark(bool on, Set<WidgetState> states) => ExcludeSemantics(
@@ -459,7 +468,9 @@ class HologramDataTable<R> extends StatelessWidget {
                 null => RawGlyph.sortable,
               };
               return ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 40),
+                constraints: BoxConstraints(
+                  minHeight: theme.density.height(40),
+                ),
                 child: HologramSurface(
                   kind: HologramSurfaceKind.quiet,
                   states: states,
@@ -556,9 +567,12 @@ class HologramDataTable<R> extends StatelessWidget {
                   kind: HologramSurfaceKind.segment,
                   states: states,
                   color: look.sideColor,
+                  effects: look.effects,
                   radius: radius,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: BoxConstraints(
+                      minHeight: theme.density.height(44),
+                    ),
                     child: content,
                   ),
                 ),
@@ -652,6 +666,8 @@ class HologramTreeView<T extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.treeViewStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final layers = [style, theme.treeViewStyle];
     final rest = RawStyleOf(layers, const {});
@@ -712,9 +728,12 @@ class HologramTreeView<T extends Object> extends StatelessWidget {
                   kind: HologramSurfaceKind.segment,
                   states: states,
                   color: look.sideColor,
+                  effects: look.effects,
                   radius: radius,
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 40),
+                    constraints: BoxConstraints(
+                      minHeight: theme.density.height(40),
+                    ),
                     child: Row(
                       children: [
                         SizedBox(
@@ -875,6 +894,8 @@ class HologramTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.timelineStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final look = RawStyleOf([style, theme.timelineStyle], const {});
     final beam = look.sideColor ?? c.light;
@@ -1133,6 +1154,7 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
         animation: animation,
         builder: (context, child) => HologramSurface(
           kind: HologramSurfaceKind.float,
+          effects: rest.effects,
           radius: radius,
           child: child,
         ),
@@ -1143,9 +1165,10 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
         child: HologramSurface(
           kind: HologramSurfaceKind.segment,
           color: rest.sideColor,
+          effects: rest.effects,
           radius: radius,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: BoxConstraints(minHeight: theme.density.height(48)),
             child: Row(
               children: [
                 Expanded(
@@ -1172,6 +1195,7 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
                       child: HologramSurface(
                         kind: HologramSurfaceKind.quiet,
                         states: states,
+                        effects: rest.effects,
                         radius: math.max(0, radius - 4),
                         child: SizedBox.square(
                           dimension: 32,
@@ -1289,6 +1313,7 @@ class HologramSwipeActions extends StatelessWidget {
             tone: tone,
             states: {...details.states, if (details.armed) WidgetState.pressed},
             color: look.sideColor,
+            effects: look.effects,
             radius: radius,
             child: SizedBox.expand(
               child: Center(

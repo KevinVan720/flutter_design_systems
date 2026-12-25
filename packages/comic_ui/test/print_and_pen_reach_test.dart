@@ -45,11 +45,11 @@ bool _same(ByteData a, ByteData b) {
   return true;
 }
 
-/// How many pixels are [color], or as good as.
-int _count(ByteData data, Color color) {
+/// How many pixels are [color], or as good as, from the byte [from] on.
+int _count(ByteData data, Color color, {int from = 0}) {
   final want = [color.r, color.g, color.b].map((v) => (v * 255).round());
   var n = 0;
-  for (var i = 0; i < data.lengthInBytes; i += 4) {
+  for (var i = from; i < data.lengthInBytes; i += 4) {
     var far = 0;
     for (final (c, v) in want.indexed) {
       far += (data.getUint8(i + c) - v).abs();
@@ -113,4 +113,28 @@ void main() {
       expect(_same(own, brush), isFalse);
     });
   }
+
+  testWidgets("a thought's three circles stay open under a brush", (
+    tester,
+  ) async {
+    final theme = ComicThemeData.offset();
+    Future<int> open(ComicPen pen) async {
+      final data = await _draw(
+        tester,
+        theme.copyWith(pen: pen),
+        const ComicThought(Text('Hm.')),
+      );
+      // The last 22 rows: the circles, below the cloud.
+      final wide = tester.getSize(find.byType(ComicThought)).width.ceil();
+      return _count(
+        data,
+        theme.colors.paper,
+        from: data.lengthInBytes - 22 * wide * 4,
+      );
+    }
+
+    final marker = await open(ComicPen.marker);
+    expect(marker, greaterThan(30));
+    expect(await open(ComicPen.brush), greaterThan(marker * .85));
+  });
 }
