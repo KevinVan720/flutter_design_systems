@@ -21,11 +21,11 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint's Today in Northern Lights on a dark desktop: a grey page where only the running timer and the chosen day are lit along their lower edges."
+  - description: "Stint's Today in Northern Lights on a dark desktop: a grey page where only the running timer, its Stop button and what is chosen are lit."
     path: screenshots/desktop_dark.webp
   - description: "The same page on a dark phone: the timer's panel holds a curtain of green and violet light above today's tasks."
     path: screenshots/phone_dark.webp
-  - description: "The same page in the light look: the colours lie on white like pigment, and the main button is lit from below."
+  - description: "The same page in the light look: the colours lie on white like pigment and rise from the running timer's lower edge."
     path: screenshots/desktop_light.webp
   - description: "The light look on a phone: the running timer above today's tasks, with the tab bar at the foot."
     path: screenshots/phone_light.webp

@@ -4,11 +4,11 @@ Flutter controls in neutral greys with coloured light at their edges. The light 
 edge under a press, and rises from the lower edge of what is chosen, running or in use. The rest of the page stays grey.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Northern Lights on a dark desktop: a grey page where only the running timer and the chosen day are lit along their lower edges.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Northern Lights on a dark desktop: a grey page where only the running timer, its Stop button and what is chosen are lit.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same page on a dark phone: the timer's panel holds a curtain of green and violet light above today's tasks.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_light.webp" width="72.7%" alt="The same page in the light look: the colours lie on white like pigment, and the main button is lit from below.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/desktop_light.webp" width="72.7%" alt="The same page in the light look: the colours lie on white like pigment and rise from the running timer's lower edge.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/northern_lights_ui/screenshots/phone_light.webp" width="25.2%" alt="The light look on a phone: the running timer above today's tasks, with the tab bar at the foot.">
 </p>
 
@@ -130,9 +130,9 @@ guideline put ui_core's `RawTapTargetScope` round the app, and the parts keep to
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
 
 ## Licence
 
-BSD 3-Clause. The typeface (SIL Open Font License 1.1) carries its own licence; see
+BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
