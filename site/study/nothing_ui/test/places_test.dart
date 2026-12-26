@@ -120,7 +120,10 @@ void main() {
   ) async {
     final repo = await launch(tester, 1440, 'page=tasks', height: 2000);
     final before = repo.snapshot.tasks.length;
-    await press(tester, find.bySemanticsLabel(w.select).last);
+    // Not scrolled to first: on Flutter 3.47 that takes a list to its end when
+    // the button stands in a bar that stays.
+    await tester.tap(find.bySemanticsLabel(w.select).last);
+    await rest(tester);
     for (final title in ['Proof the studio map', 'Edit the walking route']) {
       // The side list names the task that runs too.
       await tester.tap(find.widgetWithText(NothingListTile, title).last);
