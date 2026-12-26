@@ -780,8 +780,7 @@ class _WeekHours extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = LacquerTheme.of(context);
     final colors = theme.colors, week = mondayOf(studyToday);
-    final maximum = daily.fold(480, (a, b) => a > b ? a : b);
-    final scale = ((maximum + 479) ~/ 480) * 480;
+    final scale = weekScale(daily);
     return LacquerCard(
       key: const ValueKey('today-chart'),
       ornament: LacquerCardOrnament.single,

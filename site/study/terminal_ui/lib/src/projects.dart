@@ -45,7 +45,7 @@ extension _Projects on _ConsoleState {
                         Visibility(
                           visible: c.state == DataState.ready,
                           child: TermPane(
-                            title: Text(w.projects),
+                            title: Text(w.projectDetail),
                             child: TermEmptyState(
                               glyph: Text('>'),
                               title: Text(w.chooseProject),

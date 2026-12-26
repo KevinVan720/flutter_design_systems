@@ -42,8 +42,10 @@ extension _Projects on _WorkspaceState {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       besideBar(
-                        (room) =>
-                            PixelAppBar(title: Text(w.projects), style: room),
+                        (room) => PixelAppBar(
+                          title: Text(w.projectDetail),
+                          style: room,
+                        ),
                       ),
                       Expanded(
                         child: _centred(

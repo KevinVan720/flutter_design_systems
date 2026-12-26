@@ -39,7 +39,7 @@ extension _Projects on _WorkspaceState {
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
                   emptyDetailBuilder: (_) => _Page(
-                    topBar: GlossTopBar(title: Text(w.projects)),
+                    topBar: GlossTopBar(title: Text(w.projectDetail)),
                     scroll: false,
                     body: _centred(
                       Visibility(

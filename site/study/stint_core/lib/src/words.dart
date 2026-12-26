@@ -896,6 +896,7 @@ class StintWords {
     final month = monthNames[end.month - 1];
     if (compact && start.month == end.month) {
       return switch (language) {
+        StintLanguage.en => '${shortDate(start)}–${end.day}',
         StintLanguage.zh => '${shortDate(start)}–${end.day}\u2060日',
         _ => '${number(start.day)}–${number(end.day)}\u00a0$month',
       };
@@ -1538,6 +1539,9 @@ class StintWords {
 
   /// The key that shows a project's tasks in Tasks.
   String get showTasks => _w('Show tasks', 'عرض المهام', '查看任务', 'Ver tareas');
+
+  String get projectDetail =>
+      _w('Project details', 'تفاصيل المشروع', '项目详情', 'Proyecto');
 
   /// What a wide window's empty project pane asks for.
   String get chooseProject =>

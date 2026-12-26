@@ -41,7 +41,7 @@ extension _Projects on _WorkspaceState {
                   emptyDetailBuilder: (_) => _Page(
                     topBar: StudioAppBar(
                       automaticallyImplyLeading: false,
-                      title: Text(w.projects),
+                      title: Text(w.projectDetail),
                     ),
                     scroll: false,
                     body: _centred(

@@ -19,7 +19,7 @@ void main() {
       const en = StintWords(), ar = StintWords(StintLanguage.ar);
       final november = DateTime(2026, 11, 16), newYear = DateTime(2026, 12, 28);
       expect(en.weekRange(november), 'Nov\u00a016 – Nov\u00a022');
-      expect(en.weekRange(november, compact: true), '16–22\u00a0Nov');
+      expect(en.weekRange(november, compact: true), 'Nov\u00a016–22');
       expect(ar.weekRange(november, compact: true), '١٦–٢٢\u00a0نوفمبر');
       expect(
         en.weekRange(DateTime(2026, 11, 30), compact: true),
