@@ -134,6 +134,7 @@ class _BacklitAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -141,6 +142,9 @@ class _BacklitAssistant extends AssistantKit {
   }) => BacklitFollowEnd(
     keepInView: question,
     alignment: wayAt,
+    style: BacklitStyle(
+      padding: WidgetStatePropertyAll(wayIn.copyWith(bottom: 12)),
+    ),
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,
