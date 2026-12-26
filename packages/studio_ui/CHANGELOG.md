@@ -28,6 +28,8 @@
 - The faces of a `StudioAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
   The group grows with the reader's text size: at 200 % its letters were cut off. The count at its end reads "+2" from
   right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.3.4
 
