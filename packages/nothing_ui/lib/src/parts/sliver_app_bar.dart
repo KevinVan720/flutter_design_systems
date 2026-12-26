@@ -219,7 +219,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final small = nothingBarTitle(part);
     final rtl = part.direction == TextDirection.rtl;
     final beside = back == null ? indent : part.height + backGap;
-    return Stack(
+    final bar = Stack(
       fit: StackFit.expand,
       children: [
         if (wraps)
@@ -229,7 +229,12 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
             top: top + _bar - 3 - shrinkOffset,
             child: Padding(
               padding: padding + EdgeInsets.symmetric(horizontal: indent),
-              child: Semantics(header: true, child: Text(title, style: large)),
+              child: Semantics(
+                container: true,
+                sortKey: const OrdinalSortKey(1),
+                header: true,
+                child: Text(title, style: large),
+              ),
             ),
           ),
         Positioned(
@@ -256,12 +261,29 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
           height: _bar,
           child: Row(
             children: [
-              ?back,
+              if (back case final back?)
+                Semantics(
+                  container: true,
+                  explicitChildNodes: true,
+                  sortKey: const OrdinalSortKey(0),
+                  child: back,
+                ),
               const Spacer(),
-              for (final action in actions) ...[
-                const SizedBox(width: 8),
-                action,
-              ],
+              Semantics(
+                container: true,
+                explicitChildNodes: true,
+                textDirection: part.direction,
+                sortKey: const OrdinalSortKey(2),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (final action in actions) ...[
+                      const SizedBox(width: 8),
+                      action,
+                    ],
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -288,6 +310,14 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
         else
           _shrinking(shrinkOffset, beside, rtl: rtl),
       ],
+    );
+    // One thing to a screen reader, as wide as the page: it is read before
+    // what the page holds.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      textDirection: part.direction,
+      child: bar,
     );
   }
 
@@ -333,6 +363,8 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
               scale: 1 - share * way,
               alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
               child: Semantics(
+                container: true,
+                sortKey: const OrdinalSortKey(1),
                 header: true,
                 child: Text(
                   title,

@@ -107,6 +107,8 @@ extension _Settings on _WorkspaceState {
             divisions: 55,
             label: w.duration(p.weekTarget),
             semanticLabel: w.weekTarget,
+            semanticFormatterCallback: (hours) =>
+                w.duration((hours * 60).round()),
             onChanged: (hours) =>
                 p.update(() => p.weekTarget = (hours * 60).round()),
           ),

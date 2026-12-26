@@ -17,6 +17,55 @@ void _activate(WidgetTester tester, Finder words) {
 }
 
 void main() {
+  for (final width in [402.0, 1440.0]) {
+    for (final direction in TextDirection.values) {
+      testWidgets("a page's bar is read before the page, ${width.round()} "
+          '${direction.name}', (tester) async {
+        tester.view
+          ..physicalSize = Size(width, 900)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final semantics = tester.ensureSemantics();
+        Widget button(String label) => NothingIconButton(
+          icon: const NothingIcon(NothingIcons.add),
+          semanticLabel: label,
+          onPressed: _none,
+        );
+        await tester.pumpWidget(
+          NothingApp(
+            builder: (context, page) =>
+                Directionality(textDirection: direction, child: page!),
+            home: CustomScrollView(
+              slivers: [
+                NothingSliverAppBar(
+                  title: 'Hours',
+                  leading: button('Back'),
+                  actions: [button('Find'), button('Add')],
+                ),
+                const NothingSliverPage(
+                  sliver: SliverToBoxAdapter(
+                    child: SizedBox(height: 2000, child: Text('Monday')),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          [
+            for (final node
+                in tester.semantics.simulatedAccessibilityTraversal())
+              if (node.label.isNotEmpty) node.label,
+          ],
+          ['Back', 'Hours', 'Find', 'Add', 'Monday'],
+        );
+        semantics.dispose();
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
   testWidgets("a control at a pressing row's end is reached apart from it", (
     tester,
   ) async {
