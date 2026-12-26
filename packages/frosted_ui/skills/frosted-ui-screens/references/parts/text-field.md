@@ -40,8 +40,10 @@ A text field takes an answer of a few words on one line.
 - `int? maxLength`: The longest the text may grow, in characters.
 - `int? minLines`: The fewest lines the well stands for; null for one.
 - `int? maxLines = 1`: The most lines the well grows to before it scrolls; 1 is a single line, null grows without end (`FrostedTextArea` sets several).
-- `String? suggestion`: How the text could read: the whole of it, with what is typed so far.
+- `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `TextDirection? textDirection`: The direction the text is typed in; null follows the page.
+
+Used with it: [`FrostedButton`](button.md).
 
 ## Name a draft
 
@@ -79,6 +81,129 @@ class _NameDraftState extends State<NameDraft> {
         ),
       ],
     ),
+  );
+}
+```
+
+## Take a suggestion
+
+Type T, S or C. The rest of a sentence shows dimmed after the caret: Tab takes all of it, Alt or Ctrl with the arrow key takes a word, and Escape hides it. By touch, press the small button beside the words.
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+class TakeSuggestion extends StatefulWidget {
+  const TakeSuggestion({super.key});
+  @override
+  State<TakeSuggestion> createState() => _TakeSuggestionState();
+}
+
+class _TakeSuggestionState extends State<TakeSuggestion> {
+  static const phrases = [
+    'Thank you for your help',
+    'See you on Monday',
+    'Could you send me the file?',
+  ];
+
+  String text = '';
+
+  // The whole sentence, not only the rest of it.
+  String? get suggestion => text.isEmpty
+      ? null
+      : phrases.where((phrase) => phrase.startsWith(text)).firstOrNull;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FrostedTextField(
+          labelText: 'Reply',
+          hintText: 'Type T, S or C',
+          suggestion: suggestion,
+          onChanged: (value) => setState(() => text = value),
+        ),
+        const SizedBox(height: 12),
+        Text(text.isEmpty ? 'No reply yet' : text),
+      ],
+    ),
+  );
+}
+```
+
+## Edit in place
+
+Choose the project name and it turns into a field. Enter or leaving the field saves, and Escape puts the old name back. The field and the button are ordinary ones; the example shows how to swap them.
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+
+class EditInPlace extends StatefulWidget {
+  const EditInPlace({super.key});
+  @override
+  State<EditInPlace> createState() => _EditInPlaceState();
+}
+
+class _EditInPlaceState extends State<EditInPlace> {
+  final words = TextEditingController();
+  var name = 'City birds';
+  var editing = false;
+  var edited = false;
+
+  void edit() {
+    words.value = TextEditingValue(
+      text: name,
+      selection: TextSelection(baseOffset: 0, extentOffset: name.length),
+    );
+    setState(() => editing = edited = true);
+  }
+
+  void close({required bool save}) {
+    if (!editing) return;
+    final next = words.text.trim();
+    setState(() {
+      editing = false;
+      if (save && next.isNotEmpty) name = next;
+    });
+  }
+
+  @override
+  void dispose() {
+    words.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 360),
+    child: editing
+        ? CallbackShortcuts(
+            bindings: {
+              const SingleActivator(LogicalKeyboardKey.escape): () =>
+                  close(save: false),
+            },
+            // Leaving the field saves too.
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onFocusChange: (inside) {
+                if (!inside) close(save: true);
+              },
+              child: FrostedTextField(
+                labelText: 'Project name',
+                controller: words,
+                autofocus: true,
+                onSubmitted: (_) => close(save: true),
+              ),
+            ),
+          )
+        : FrostedButton.quiet(
+            autofocus: edited,
+            onPressed: edit,
+            child: Text(name, semanticsLabel: 'Rename $name'),
+          ),
   );
 }
 ```

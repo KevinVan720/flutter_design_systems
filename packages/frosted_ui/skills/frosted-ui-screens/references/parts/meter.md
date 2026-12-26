@@ -21,6 +21,16 @@ A meter shows how much of a limited amount is in use.
 
 ## Its pieces
 
+`FrostedBand(weight, …)`
+
+- `num weight`: The amount the band stands for; its share of the track's width.
+- `FrostedHue? hue`: The band's hue; the prism's when none (a left or kept band needs none).
+- `FrostedBandVariant variant = FrostedBandVariant.hue`: What the band is made of.
+- `String? name`: What the band is called, for the track's semantics.
+- `Widget? label`: Words laid inside the band: a `FrostedSegmentLabel`.
+
+`FrostedBandVariant`: `hue`, `part`, `left`, `kept`, `leave`, `arrive`
+
 `FrostedHue(…)`
 
 - `required Color a`: The first stop of the hue's marks.
@@ -37,7 +47,9 @@ A meter shows how much of a limited amount is in use.
 
 `FrostedMeterSize`: `regular`, `small`
 
-Used with it: [`FrostedButton`](button.md).
+`FrostedTrackSize`: `large`, `small`, `extraSmall`
+
+Used with it: [`FrostedButton`](button.md), [`FrostedTrack`](marks-and-figures.md).
 
 ## Check room capacity
 
@@ -77,5 +89,61 @@ class _CheckCapacityState extends State<CheckCapacity> {
       ],
     ),
   );
+}
+```
+
+## Show what uses the storage
+
+A meter can show several parts, each in its own colour with its name below. Point at a part, tap it or use the arrow keys, and the line above gives its size.
+
+```dart
+import 'package:frosted_ui/frosted_ui.dart';
+
+class SplitStorage extends StatefulWidget {
+  const SplitStorage({super.key});
+  @override
+  State<SplitStorage> createState() => _SplitStorageState();
+}
+
+class _SplitStorageState extends State<SplitStorage> {
+  static const names = ['Photos', 'Videos', 'Documents', 'Free'];
+  static const sizes = [84, 62, 23, 87];
+
+  int? picked;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 440),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            picked == null
+                ? '169 of 256 GB used'
+                : '${names[picked!]}: ${sizes[picked!]} GB',
+          ),
+          const SizedBox(height: 12),
+          FrostedTrack(
+            size: FrostedTrackSize.small,
+            label: 'Storage',
+            legend: true,
+            bands: [
+              for (var i = 0; i < 3; i++)
+                FrostedBand(sizes[i], hue: t.hue(i), name: names[i]),
+              FrostedBand(
+                sizes[3],
+                variant: FrostedBandVariant.left,
+                name: names[3],
+              ),
+            ],
+            formatValue: (size) => '${size.round()} GB',
+            onActiveBandChanged: (i) => setState(() => picked = i),
+          ),
+        ],
+      ),
+    );
+  }
 }
 ```
