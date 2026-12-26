@@ -115,7 +115,12 @@ class OneToolbar extends StatelessWidget {
                 constraints: BoxConstraints(minHeight: part.height(52)),
                 child: Padding(
                   padding: part.padding(EdgeInsets.zero),
-                  child: OneFootScope(floats: true, child: line),
+                  // Its words stop growing where two of them still stand side
+                  // by side on a phone, as the names in a bar of places do.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.3,
+                    child: OneFootScope(floats: true, child: line),
+                  ),
                 ),
               ),
             )

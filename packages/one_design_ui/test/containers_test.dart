@@ -358,6 +358,47 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('avatars have one size, whatever stands in them', (tester) async {
+    for (final (scale, size) in [(1.0, 40.0), (2.0, 60.0)]) {
+      await show(
+        tester,
+        const Row(
+          children: [
+            OneAvatar(initials: 'M', size: 40),
+            OneAvatar(initials: 'WM', size: 40),
+            OneAvatar(initials: '', size: 40),
+          ],
+        ),
+        scale: scale,
+      );
+      for (final avatar in find.byType(OneAvatar).evaluate()) {
+        expect(avatar.size, Size.square(size), reason: 'at $scale');
+      }
+      await show(
+        tester,
+        const OneAvatarGroup(
+          max: 3,
+          semanticLabel: 'Three people',
+          children: [
+            OneAvatar(initials: 'MR'),
+            OneAvatar(initials: 'WM'),
+            OneAvatar(initials: 'IL'),
+          ],
+        ),
+        scale: scale,
+      );
+      // No letters lie under the one before.
+      for (final (under, over) in [('WM', 'MR'), ('IL', 'WM')]) {
+        final face = find.widgetWithText(OneAvatar, over);
+        expect(
+          tester.getRect(find.text(under)).left,
+          greaterThanOrEqualTo(tester.getRect(face).right - 1),
+          reason: '$under at $scale',
+        );
+      }
+    }
+  });
+
   testWidgets('a long value goes under its name', (tester) async {
     await show(tester, _quiet['description list']!());
     expect(

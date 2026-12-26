@@ -48,6 +48,29 @@ void main() {
     });
   });
 
+  testWidgets('A ring says how far it has come', (tester) async {
+    await show(
+      tester,
+      const OneProgressRing(value: 0.4, size: 40, semanticLabel: 'Upload'),
+    );
+    expect(tester.getSize(find.byType(OneProgressRing)), const Size(40, 40));
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Upload')),
+      isSemantics(value: '40'),
+    );
+    // It fills from the top, the way the hands of a clock go.
+    final box = tester.getRect(find.byType(OneProgressRing));
+    final picture = await seen(tester);
+    final right = colorAt(
+      tester,
+      picture,
+      box.centerRight - const Offset(3, 0),
+    );
+    final left = colorAt(tester, picture, box.centerLeft + const Offset(3, 0));
+    expect(near(right, OneThemeData.light().colors.accent, 0.04), isTrue);
+    expect(near(left, right, 0.1), isFalse);
+  });
+
   group('A skeleton', () {
     testWidgets('stands still for someone who asks for less motion', (
       tester,

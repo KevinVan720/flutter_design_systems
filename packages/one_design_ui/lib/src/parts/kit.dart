@@ -97,8 +97,17 @@ class OneAvatar extends StatelessWidget {
   /// Their picture, over the letters once it is there.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// How wide it is. With larger words around it it grows too, up to half as
+  /// wide again.
   final double size;
+
+  /// How wide an avatar of [size] is among the words at [context].
+  static double sizeAt(BuildContext context, double size) =>
+      size *
+      (MediaQuery.textScalerOf(context)
+              .clamp(minScaleFactor: 1, maxScaleFactor: 1.5)
+              .scale(16) /
+          16);
 
   /// Whether they are at something now. Say what in words beside it.
   final bool active;
@@ -119,6 +128,7 @@ class OneAvatar extends StatelessWidget {
     );
     final c = part.colors;
     final picture = image;
+    final size = sizeAt(context, this.size);
     // The same person has the same colour wherever they stand.
     final hue =
         part.look.backgroundColor ??

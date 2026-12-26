@@ -142,6 +142,8 @@ final Map<String, Widget Function()> everyPart = {
   'running bar': () =>
       const OneProgressBar(value: null, semanticLabel: 'Loading'),
   'spinner': () => const OneSpinner(semanticLabel: 'Loading'),
+  'progress ring': () =>
+      const OneProgressRing(value: 0.6, semanticLabel: 'Upload'),
   'bar': () => const OneNavigationBar(
     destinations: _places,
     selectedIndex: 0,

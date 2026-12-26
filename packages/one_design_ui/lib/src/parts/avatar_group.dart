@@ -73,14 +73,15 @@ class OneAvatarGroup extends StatelessWidget {
           style: style,
         ),
     ];
-    final step = size - (overlap ?? size / 7);
+    final wide = OneAvatar.sizeAt(context, size);
+    final step = wide - (overlap ?? size / 7) * wide / size;
     return Semantics(
       container: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
-        height: size,
-        width: size + step * math.max(0, all.length - 1),
+        height: wide,
+        width: wide + step * math.max(0, all.length - 1),
         child: Stack(
           children: [
             // The first lies over the second.
@@ -88,8 +89,8 @@ class OneAvatarGroup extends StatelessWidget {
               PositionedDirectional(
                 start: step * i,
                 top: 0,
-                width: size,
-                height: size,
+                width: wide,
+                height: wide,
                 child: all[i],
               ),
           ],
