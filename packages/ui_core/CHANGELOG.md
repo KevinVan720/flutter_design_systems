@@ -1,3 +1,14 @@
+## next
+
+### Added
+
+- `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
+  sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
+- `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
+  to the region it belongs to. Off unless given.
+- `RawBottomSheetRoute.coversNavigationBar` and the same on `RawBottomSheetPage`: the sheet stands on the screen's
+  foot, over the shell's navigation bar. Off unless given: it stands on the bar.
+
 ## 3.15.0
 
 ### Added
@@ -15,12 +26,6 @@
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
-- `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
-  sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
-- `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
-  to the region it belongs to. Off unless given.
-- `RawBottomSheetRoute.coversNavigationBar` and the same on `RawBottomSheetPage`: the sheet stands on the screen's
-  foot, over the shell's navigation bar. Off unless given: it stands on the bar.
 
 ## 3.14.0
 
