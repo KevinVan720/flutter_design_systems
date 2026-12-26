@@ -20,28 +20,33 @@ extension _Projects on _WorkspaceState {
                   return _teamPage(panes.maxWidth);
                 }
                 final sideBySide = PaneNotices.sideBySideAt(panes.maxWidth);
-                return RawListDetail<String>(
+                return _panes(
                   sideBySide: sideBySide,
-                  selectedItem: c.openedProject,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openProject(null);
-                  },
-                  listWidth: _listWidth,
-                  listBuilder: (_) => sideBySide
-                      ? StintPane.list(child: _projectList(tree: true))
-                      : _projectList(tree: false),
-                  detailRouteBuilder: (builder) =>
-                      NothingPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => sideBySide
-                      ? StintPane.detail(child: _projectPage(id, pushed: false))
-                      : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => _centred(
-                    Visibility(
-                      visible: c.state == DataState.ready,
-                      child: NothingStatusView(
-                        picture: _Pictures.folder,
-                        title: Text(w.chooseProject),
-                        message: Text(w.chooseProjectHelp),
+                  RawListDetail<String>(
+                    sideBySide: sideBySide,
+                    selectedItem: c.openedProject,
+                    onSelectedItemChanged: (id) {
+                      if (id == null) c.openProject(null);
+                    },
+                    listWidth: _listWidth,
+                    listBuilder: (_) => sideBySide
+                        ? StintPane.list(child: _projectList(tree: true))
+                        : _projectList(tree: false),
+                    detailRouteBuilder: (builder) =>
+                        NothingPageRoute<void>(builder: builder),
+                    detailBuilder: (_, id) => sideBySide
+                        ? StintPane.detail(
+                            child: _projectPage(id, pushed: false),
+                          )
+                        : _projectPage(id, pushed: true),
+                    emptyDetailBuilder: (_) => _centred(
+                      Visibility(
+                        visible: c.state == DataState.ready,
+                        child: NothingStatusView(
+                          picture: _Pictures.folder,
+                          title: Text(w.chooseProject),
+                          message: Text(w.chooseProjectHelp),
+                        ),
                       ),
                     ),
                   ),
@@ -349,7 +354,8 @@ extension _Projects on _WorkspaceState {
     (width) => TabbedPage(
       place: place,
       spacing: 16,
-      measure: _reading,
+      measure: width,
+      margins: 2 * margin,
       listWidth: _listWidth,
       tabs: _projectTabs,
       body: dataBody(
@@ -371,7 +377,6 @@ extension _Projects on _WorkspaceState {
         ),
       ),
     ),
-    measure: math.max(0, place - 2 * margin),
   );
 }
 

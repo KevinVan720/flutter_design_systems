@@ -278,6 +278,17 @@ class _WorkspaceState extends State<_Workspace> {
     },
   );
 
+  /// A list with what is open beside it: together no wider than a page, and in
+  /// the middle like one.
+  Widget _panes(Widget panes, {required bool sideBySide}) => Center(
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: sideBySide ? _measure + 2 * margin : double.infinity,
+      ),
+      child: panes,
+    ),
+  );
+
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.loading => Semantics(

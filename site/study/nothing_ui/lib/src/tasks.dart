@@ -18,36 +18,39 @@ extension _Tasks on _WorkspaceState {
                 // A table takes the whole width, and a task opens over it.
                 final table = wide && c.taskLayout == TaskLayout.table;
                 final sideBySide = wide && !table;
-                return RawListDetail<String>(
+                return _panes(
                   sideBySide: sideBySide,
-                  selectedItem: c.draft?.task.id,
-                  onSelectedItemChanged: (id) {
-                    if (id == null) c.openTask(null);
-                  },
-                  listWidth: _listWidth,
-                  listBuilder: (_) => notices.list(
+                  RawListDetail<String>(
                     sideBySide: sideBySide,
-                    child: _under != null && !sideBySide
-                        ? today()
-                        : _taskList(wide: wide, table: table),
-                  ),
-                  detailRouteBuilder: (builder) =>
-                      NothingPageRoute<void>(builder: builder),
-                  detailBuilder: (_, id) => notices.detail(
-                    sideBySide: sideBySide,
-                    child: LayoutBuilder(
-                      builder: (ctx, box) => box.maxWidth < 96
-                          ? const SizedBox.shrink()
-                          : _Editor(key: ValueKey(id), studio: this, id: id),
+                    selectedItem: c.draft?.task.id,
+                    onSelectedItemChanged: (id) {
+                      if (id == null) c.openTask(null);
+                    },
+                    listWidth: _listWidth,
+                    listBuilder: (_) => notices.list(
+                      sideBySide: sideBySide,
+                      child: _under != null && !sideBySide
+                          ? today()
+                          : _taskList(wide: wide, table: table),
                     ),
-                  ),
-                  emptyDetailBuilder: (_) => _centred(
-                    Visibility(
-                      visible: c.hasRowToOpen,
-                      child: NothingStatusView(
-                        picture: _Pictures.check,
-                        title: Text(w.chooseTask),
-                        message: Text(w.chooseTaskHelp),
+                    detailRouteBuilder: (builder) =>
+                        NothingPageRoute<void>(builder: builder),
+                    detailBuilder: (_, id) => notices.detail(
+                      sideBySide: sideBySide,
+                      child: LayoutBuilder(
+                        builder: (ctx, box) => box.maxWidth < 96
+                            ? const SizedBox.shrink()
+                            : _Editor(key: ValueKey(id), studio: this, id: id),
+                      ),
+                    ),
+                    emptyDetailBuilder: (_) => _centred(
+                      Visibility(
+                        visible: c.hasRowToOpen,
+                        child: NothingStatusView(
+                          picture: _Pictures.check,
+                          title: Text(w.chooseTask),
+                          message: Text(w.chooseTaskHelp),
+                        ),
                       ),
                     ),
                   ),

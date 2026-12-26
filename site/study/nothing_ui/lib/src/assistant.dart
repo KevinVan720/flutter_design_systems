@@ -33,7 +33,7 @@ extension _Assistant on _WorkspaceState {
               style: NothingStyle(
                 padding: WidgetStatePropertyAll(
                   phone
-                      ? const EdgeInsetsDirectional.fromSTEB(8, 12, 4, 12)
+                      ? const EdgeInsetsDirectional.fromSTEB(8, 8, 4, 8)
                       : const EdgeInsets.symmetric(vertical: 14),
                 ),
                 textStyle: phone
