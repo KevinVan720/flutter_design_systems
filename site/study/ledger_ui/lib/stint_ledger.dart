@@ -26,6 +26,7 @@ part 'src/register.dart';
 part 'src/record.dart';
 part 'src/time_preferences.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 part 'src/localizations.dart';
 
 /// Opens the studio register with Ledger's bundled typefaces.
@@ -83,8 +84,8 @@ class _LedgerAppState extends State<StintLedger> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (p.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,

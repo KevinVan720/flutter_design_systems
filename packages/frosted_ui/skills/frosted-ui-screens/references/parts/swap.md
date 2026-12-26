@@ -1,6 +1,14 @@
 # Swap: `FrostedSwap`
 
-A swap changes a word, an icon or another small piece where it stands, and its width follows. Use it to answer an action where it was made, such as Copy that turns into Copied; use a toast when the answer needs more words or an Undo.
+A swap changes a word, an icon or another small piece where it stands, and its width follows.
+
+**Use it** for the answer to a press, right where it was made, such as Copy that turns into Copied. A word that never changes is plain text.
+
+**Use instead:**
+
+- [`showFrostedSnackBar`](toast.md) for an answer that needs more words, or an Undo.
+- [`FrostedCounter.number`](counter.md) for a number that goes up and down.
+- [`FrostedWorkMark`](work-mark.md) for the state of a piece of work.
 
 ## How it is made
 
@@ -8,7 +16,7 @@ A swap changes a word, an icon or another small piece where it stands, and its w
 
 - `required T value`: What it shows now. A new value changes what stands here.
 - `required RawSwapBuilder<T> builder`: Builds what a value looks like.
-- `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Where the old and the new meet while the size changes.
+- `AlignmentGeometry? alignment`: Where the old and the new meet while the size changes.
 
 Used with it: [`FrostedButton`](button.md).
 

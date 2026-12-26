@@ -259,7 +259,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: ClayScreen(
+            child: _Page(
               topBar: ClayTopBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

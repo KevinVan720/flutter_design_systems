@@ -70,7 +70,8 @@ class ClayFollowEnd extends StatelessWidget {
 
   /// This part's style, over [ClayThemeData.followEndStyle].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final ClayStyle? style;
 
   @override
@@ -79,6 +80,10 @@ class ClayFollowEnd extends StatelessWidget {
     final semanticLabel = this.semanticLabel ?? words.followEndLabel;
     final newLabel = this.newLabel ?? ClayLocalizations.of(context).newCount;
     final motion = ClayTheme.of(context).motion;
+    final inset =
+        (style?.padding ?? ClayTheme.of(context).followEndStyle?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(ClaySpacing.medium);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -94,7 +99,7 @@ class ClayFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(ClaySpacing.medium),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(

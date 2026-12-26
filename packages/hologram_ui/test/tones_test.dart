@@ -24,13 +24,13 @@ void main() {
         set(
           'hue ${hue.round()}',
           Brightness.dark,
-          HologramColors.night(hue: hue),
+          HologramColors.dark(hue: hue),
         ),
-        for (final style in HologramDayStyle.values)
+        for (final style in HologramLightModeStyle.values)
           set(
             'hue ${hue.round()}, ${style.name}',
             Brightness.light,
-            HologramColors.day(hue: hue, style: style),
+            HologramColors.light(hue: hue, style: style),
           ),
       ],
     ]).verify();

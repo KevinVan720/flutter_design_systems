@@ -1,3 +1,74 @@
+## 5.4.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `PixelSwap` (a word or an icon changes where
+  it stands and its width follows), `PixelAnimatedRows` (rows come, go and move over), `PixelCounter` (a number that
+  moves on digit by digit), `PixelArrivingText` (text that comes in pieces, what is there never moving),
+  `PixelFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `PixelWorkMark` (waiting, working, needs you, paused, done, failed), `PixelCodeBlock` (lines with numbers,
+  additions, removals and copying) and `PixelSoundBars` (a recording drawn as bars, to move through or as it is made).
+  Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words in the
+  app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `PixelWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Pixel Art Mono 10 along, the look's small letters all as wide, for `PixelCodeBlock`: a browser
+  has none. An app's own still wins, in the theme and at the block.
+- `PixelTheme.textScaleOf`: the reader's text size, for what an app draws itself and wants to grow with the text.
+
+### Fixed
+
+- The names in a `PixelNavigationBar` keep clear of each other on a narrow phone in large text, where they ran
+  together: the longest are cut with three dots, and a screen reader still says them whole.
+
+## 5.3.0
+
+### Added
+
+- `PixelThemeData.pixelSize`: how large a pixel is, 2 by default. Lines, corners, bands, dither, icons, letters, gaps
+  and heights all follow it, so the look stays on one grid: 1.5 is fine, 3 is chunky, 4 is for a title screen or a
+  kiosk.
+- `PixelRelief` and `PixelThemeData.relief`: the band under a key, the bevels, the light in a window and the drop under
+  it, each on its own. `PixelEffects`' three strengths are reliefs too.
+- `PixelRelief.asStyle` and `PixelStyleSlots.relief` set a relief for one kind of part or for one part.
+- `PixelThemeData.density`: more or less room round the words in a control, in whole pixels.
+- The example's presets (`example/lib/presets/pixel_presets.dart`), as code to copy: Quiet, Plain, Chunky and Handheld.
+- In a scatter and a line chart each series has a mark of its own (a square, a hollow square, a plus, a cross, a
+  diamond), and in an area chart a dither of its own; the legend shows it. Series read apart in a palette of a few
+  colours too.
+- `PixelFocusMark.color`: the colour of the focus brackets where they lie on a part's own fill. They are drawn longer
+  there and without a shadow.
+
+### Deprecated
+
+- `PixelThemeData.day` and `.night`, and `PixelColors.day` and `.night`, are `.light` and `.dark`, as in the other
+  looks. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- An extended `PixelNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
+  text it ran off the screen.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or
+  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
+- `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
+  alone, and a screen reader still hears the names.
+- `PixelColors.from`: a status colour the app gives has words that read on it. A dark `warning` kept its dark words, and
+  a pale `danger` its white ones.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- Words marked in a field, and the chosen part of a time field, read in dark mode: they were pale on amber. A
+  `PixelColors.selection` of your own is used as you give it.
+- An app's own font keeps its name under `PixelTextTheme.plain(…, package: …)`: a `Text` or a part's `textStyle` that
+  named another family (`fontFamily: 'Inter'`) was looked for in the plain typeface's package, where it isn't, and was
+  drawn in another font. The plain styles now name their registered family and carry no `package`.
+- `PixelSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `PixelDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- Keyboard focus shows on a chosen list row and a chosen segment: its corner brackets take the colour of the words
+  there. The theme's focus colour was lost on the fill.
+
 ## 5.2.1
 
 - `PixelListTile.trailing` stands under the title, whole, where it leaves the title no room for its longest word: a long

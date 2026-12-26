@@ -1190,6 +1190,11 @@ class _StudioTabBarState extends State<StudioTabBar>
                             widthFactor: 1,
                             child: CustomPaint(
                               key: _keys[i],
+                              painter: _TabKeysLight(
+                                color: bar,
+                                on: states.contains(WidgetState.focused),
+                                height: height,
+                              ),
                               foregroundPainter: _TabLegendLight(
                                 color: Color.lerp(
                                   bar,
@@ -1245,6 +1250,50 @@ class _StudioTabBarState extends State<StudioTabBar>
       ),
     );
   }
+}
+
+// The keyboard's light on a tab: it rises out of the groove under the legend, as it does along a row's front edge.
+class _TabKeysLight extends CustomPainter {
+  const _TabKeysLight({
+    required this.color,
+    required this.on,
+    required this.height,
+  });
+  final Color color;
+  final bool on;
+  final double height;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (!on) return;
+    final foot = (height + size.height) / 2;
+    final light = Rect.fromLTRB(
+      -StudioSpacing.tight,
+      foot - math.min(18, height * .45),
+      size.width + StudioSpacing.tight,
+      foot,
+    );
+    canvas
+      ..drawRect(
+        light,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [color.withValues(alpha: 0), color.withValues(alpha: .6)],
+          ).createShader(light),
+      )
+      ..drawRect(
+        Rect.fromLTRB(light.left, foot - 3, light.right, foot + 2),
+        Paint()
+          ..color = color
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_TabKeysLight old) =>
+      old.color != color || old.on != on || old.height != height;
 }
 
 // The brighter centre of the indicator lies in the groove beneath the legend.

@@ -6,6 +6,7 @@ library;
 import 'parts/part_style.dart';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -804,7 +805,11 @@ class GlossLink extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    final inLine =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       role: RawButtonRole.link,
@@ -830,36 +835,38 @@ class GlossLink extends StatelessWidget {
         // Printed words on the porcelain: under the pointer or the keys the
         // porcelain beneath them takes the row's pale glaze, and the keys'
         // the gel's light glowing up from its foot; no edge lights.
-        return RawTapTargetPadding(
-          child: AnimatedGlossSurface(
-            decoration: glossRowGlaze(
-              c,
-              highlight: !disabled && (hovered || pressed) ? 1 : 0,
-              keyed: !disabled && states.contains(WidgetState.focused) ? 1 : 0,
-              radius: glossCorner(theme, RawCorner.extraSmall, 6),
-              corners: corners,
-            ).copyWith(foreground: ink),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: GlossMetrics.borderPadding,
-                vertical: 5,
-              ),
-              child: glossContent(
-                label,
-                style: theme.textTheme.body
-                    .copyWith(
-                      color: ink,
-                      decoration: disabled ? null : TextDecoration.underline,
-                      decorationColor: ink.withValues(alpha: pressed ? 1 : 0.5),
-                      decorationThickness: pressed ? 2 : 1.2,
-                    )
-                    .merge(layered.textStyle),
-              ),
+        final words = AnimatedGlossSurface(
+          decoration: glossRowGlaze(
+            c,
+            highlight: !disabled && (hovered || pressed) ? 1 : 0,
+            keyed: !disabled && states.contains(WidgetState.focused) ? 1 : 0,
+            radius: glossCorner(theme, RawCorner.extraSmall, 6),
+            corners: corners,
+          ).copyWith(foreground: ink),
+          child: Padding(
+            padding: inLine
+                ? EdgeInsets.zero
+                : const EdgeInsets.symmetric(
+                    horizontal: GlossMetrics.borderPadding,
+                    vertical: 5,
+                  ),
+            child: glossContent(
+              label,
+              style: theme.textTheme.body
+                  .copyWith(
+                    color: ink,
+                    decoration: disabled ? null : TextDecoration.underline,
+                    decorationColor: ink.withValues(alpha: pressed ? 1 : 0.5),
+                    decorationThickness: pressed ? 2 : 1.2,
+                  )
+                  .merge(layered.textStyle),
             ),
           ),
         );
+        return inLine ? words : RawTapTargetPadding(child: words);
       },
     );
+    return inLine ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override
@@ -930,8 +937,8 @@ class GlossKbd extends StatelessWidget {
     if (layered.backgroundColor != null) {
       face = face.glazed(layered.backgroundColor!);
     }
-    // By night the cap's letters take the ink: the quiet ink stood at 3.7:1
-    // on the night pearl, 3:1 at its lit top.
+    // In dark mode the cap's letters take the ink: the quiet ink stood at 3.7:1
+    // on dark mode's pearl, 3:1 at its lit top.
     final ink =
         layered.foregroundColor ??
         (c.brightness == Brightness.dark ? c.text : c.textSecondary);

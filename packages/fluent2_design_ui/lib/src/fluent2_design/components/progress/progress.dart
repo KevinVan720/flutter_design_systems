@@ -209,7 +209,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [widget.style, context.fluent2Theme.components.progressBar],
-    child: _buildPart(context),
+    child: LimitedBox(maxWidth: 160, child: _buildPart(context)),
   );
 
   Widget _buildPart(BuildContext context) {
@@ -334,7 +334,7 @@ class _BarPainter extends CustomPainter {
     } else {
       // A third of the track, its ends fading into it, sliding from one
       // bar's width before the start to past the end. The fill fades out
-      // over the track already drawn (the track is see-through by day, so
+      // over the track already drawn (the track is see-through in light mode, so
       // it is never laid twice).
       final w = size.width / 3;
       final phase = moving ? slide.value : 0.5;

@@ -46,7 +46,7 @@ class CyberdeckHost extends StatelessWidget {
   /// The theme in dark mode; [palette]'s in dark mode when null.
   final CyberdeckThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   /// Which decorative HUD layers are painted when [theme] / [darkTheme] are
@@ -274,7 +274,7 @@ class CyberdeckApp extends StatefulWidget {
   /// [CyberdeckThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// Day or night; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// Which decorative HUD layers a theme built from [palette] paints.
@@ -371,6 +371,11 @@ class CyberdeckApp extends StatefulWidget {
 }
 
 class _CyberdeckAppState extends State<CyberdeckApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroController = HeroController();
 
   bool get _usesRouter =>
@@ -397,9 +402,12 @@ class _CyberdeckAppState extends State<CyberdeckApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       effects: widget.effects,
-      child: builder == null
-          ? child ?? const SizedBox.shrink()
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox.shrink()
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

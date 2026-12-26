@@ -113,7 +113,7 @@ FrostedThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ?? FrostedThemeData.opal(brightness);
 
 /// Frosted's own palette, Opal, as a palette choice shows it: its act and
-/// its canvas, by day and by night.
+/// its canvas, in light and dark mode.
 final RawNamedPalette kitOpal = RawNamedPalette(
   id: 'opal',
   label: 'Opal',

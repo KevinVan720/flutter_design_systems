@@ -274,9 +274,9 @@ class _ComicCircularProgressState extends State<ComicCircularProgressIndicator>
                 _motion.value,
                 widget.color ?? look.foregroundColor ?? c.primaryText,
                 look.backgroundColor ?? c.track,
-                // The line's colour, cream at night: the hero burst keeps black because its fill is lit, but this star's
-                // inactive track is navy, and a black contour would sink it into the night ground.
-                look.side?.color ?? look.sideColor ?? c.nightLine,
+                // The line's colour, cream in dark mode: the hero burst keeps black because its fill is lit, but this
+                // star's inactive track is navy, and a black contour would sink it into the dark ground.
+                look.side?.color ?? look.sideColor ?? c.darkModeLine,
                 t.borderWidth(1.5),
               ),
             ),
@@ -471,7 +471,7 @@ class _ComicLinearProgressIndicatorState
                     side:
                         look.side ??
                         BorderSide(
-                          color: look.sideColor ?? c.nightLine,
+                          color: look.sideColor ?? c.darkModeLine,
                           width: t.borderWidth(2),
                         ),
                   ),
@@ -538,7 +538,7 @@ class ComicSkeleton extends StatefulWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// Width, or the available width.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives none).
   final double? width;
 
   /// Height.
@@ -598,40 +598,43 @@ class _ComicSkeletonState extends State<ComicSkeleton>
         label: widget.semanticLabel,
         child: ExcludeSemantics(
           child: RepaintBoundary(
-            child: SizedBox(
-              width: widget.width,
-              height: widget.height,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color:
-                      look.backgroundColor ??
-                      ComicTheme.of(context).colors.track,
-                  shape: comicShapeOr(
-                    look,
-                    ComicTheme.of(context).shapes.small,
-                    ComicTheme.of(context),
-                    RawCorner.small,
-                  ),
-                ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
+            child: LimitedBox(
+              maxWidth: widget.width ?? 160,
+              child: SizedBox(
+                width: widget.width ?? double.infinity,
+                height: widget.height,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color:
+                        look.backgroundColor ??
+                        ComicTheme.of(context).colors.track,
                     shape: comicShapeOr(
                       look,
                       ComicTheme.of(context).shapes.small,
                       ComicTheme.of(context),
                       RawCorner.small,
                     ),
-                    textDirection: Directionality.of(context),
                   ),
-                  child: CustomPaint(
-                    painter: _PulsePainter(
-                      _motion,
-                      look.foregroundColor ??
-                          ComicTheme.of(context).colors.text,
-                      MediaQuery.devicePixelRatioOf(context),
-                      ComicTheme.of(context).screen,
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: comicShapeOr(
+                        look,
+                        ComicTheme.of(context).shapes.small,
+                        ComicTheme.of(context),
+                        RawCorner.small,
+                      ),
+                      textDirection: Directionality.of(context),
                     ),
-                    child: const SizedBox.expand(),
+                    child: CustomPaint(
+                      painter: _PulsePainter(
+                        _motion,
+                        look.foregroundColor ??
+                            ComicTheme.of(context).colors.text,
+                        MediaQuery.devicePixelRatioOf(context),
+                        ComicTheme.of(context).screen,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
                   ),
                 ),
               ),
@@ -672,7 +675,7 @@ class ComicBadge extends StatelessWidget {
         rim = comicBorderSide(
           t,
           comicStyleOf([style, t.components.badgeStyle], const {}),
-          t.colors.nightLine,
+          t.colors.darkModeLine,
           2,
         );
     return Semantics(

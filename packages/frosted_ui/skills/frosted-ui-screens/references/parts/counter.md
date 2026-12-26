@@ -1,12 +1,19 @@
 # Counter: `FrostedCounter.number`
 
-A counter rolls from one number to the next, digit by digit. Use it for a figure that changes in front of the reader, such as a total, a balance or a score; use a stat tile for a figure with its name and its change over time.
+A counter rolls from one number to the next, digit by digit.
+
+**Use it** for a number that changes in front of the reader, such as a total or a score.
+
+**Use instead:**
+
+- [`FrostedStat`](stat-tile.md) for a figure with its name and its change over time.
+- [`FrostedBadge`](badge.md) for a small number beside a name.
 
 ## How it is made
 
 `FrostedCounter.number(amount, …)`
 
-- `num amount`: The amount it stands at, and rolls to when it changes.
+- `num amount`: The number it goes to.
 - `String Function(num)? format`: Writes the number, with a currency or a unit.
 - `TextStyle? textStyle`: A plain number's text style.
 - `Duration? duration`: How long the roll takes; null is the theme's slow timing.

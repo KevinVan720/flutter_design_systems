@@ -45,7 +45,7 @@ typedef CyberdeckDensity = RawDensity;
 /// outline that acts and for the focus; [mark] for a chart's second series.
 ///
 /// ```dart
-/// CyberdeckThemeData.night().colors.fill
+/// CyberdeckThemeData.dark().colors.fill
 /// ```
 @immutable
 class CyberdeckColors with Diagnosticable {
@@ -85,7 +85,7 @@ class CyberdeckColors with Diagnosticable {
        onFocus =
            onFocus ?? (brightness == Brightness.dark ? background : raised);
 
-  /// Night or day.
+  /// Dark or light.
   final Brightness brightness;
 
   /// The page.
@@ -175,13 +175,25 @@ class CyberdeckColors with Diagnosticable {
   /// Words on [danger].
   final Color onDanger;
 
-  /// The night text colours of the default palette, acid.
-  static final CyberdeckColors night = _palettes['acid']!.build(
-    Brightness.dark,
+  /// The dark text colours of the default palette, acid.
+  static final CyberdeckColors dark = _palettes['acid']!.build(Brightness.dark);
+
+  /// The light text colours of the default palette, acid.
+  static final CyberdeckColors light = _palettes['acid']!.build(
+    Brightness.light,
   );
 
-  /// The day text colours of the default palette, acid.
-  static final CyberdeckColors day = _palettes['acid']!.build(Brightness.light);
+  /// The old name of [CyberdeckColors.dark].
+  @Deprecated(
+    'Use CyberdeckColors.dark. This was deprecated after cyberdeck_ui 5.5.0.',
+  )
+  static CyberdeckColors get night => dark;
+
+  /// The old name of [CyberdeckColors.light].
+  @Deprecated(
+    'Use CyberdeckColors.light. This was deprecated after cyberdeck_ui 5.5.0.',
+  )
+  static CyberdeckColors get day => light;
 
   /// A brand's text colours over the default palette: its [fill] for the primary
   /// action and a selection, its [line] for outlines and the focus, both
@@ -201,8 +213,8 @@ class CyberdeckColors with Diagnosticable {
     Color? line,
   }) {
     final base = brightness == Brightness.dark
-        ? CyberdeckColors.night
-        : CyberdeckColors.day;
+        ? CyberdeckColors.dark
+        : CyberdeckColors.light;
     final f = fill ?? base.fill;
     final l = line ?? base.line;
     final onFill =
@@ -379,7 +391,7 @@ class CyberdeckColors with Diagnosticable {
   }
 }
 
-// One palette's inks by night and by day, and its status inks where they
+// One palette's inks in dark and light mode, and its status inks where they
 // differ from the shared ones.
 class _Palette {
   const _Palette({
@@ -390,7 +402,7 @@ class _Palette {
   });
 
   // fill, onFill, fillEdge, line, lineInk, mark, and the focus (null: the
-  // line by night, the fill's edge over the paper by day).
+  // line in dark mode, the fill's edge over the paper in light mode).
   final (int, int, int, int, int, int, int?) night;
   final (int, int, int, int, int, int, int?) day;
   // info, success, warning, danger, onDanger.
@@ -480,7 +492,7 @@ const Map<String, _Palette> _palettes = {
 /// width axis condenses them, and how widely they are tracked.
 ///
 /// ```dart
-/// CyberdeckTextTheme.from(CyberdeckColors.night, lettering: const CyberdeckLettering(capitals: false, condensed: 0.5))
+/// CyberdeckTextTheme.from(CyberdeckColors.dark, lettering: const CyberdeckLettering(capitals: false, condensed: 0.5))
 /// ```
 @immutable
 class CyberdeckLettering with Diagnosticable {
@@ -610,7 +622,7 @@ class CyberdeckTextTheme with Diagnosticable {
   /// condensed, how tracked.
   ///
   /// ```dart
-  /// CyberdeckTextTheme.from(CyberdeckColors.night, typeface: const RawTypeface(family: 'Jost', capHeight: 0.7))
+  /// CyberdeckTextTheme.from(CyberdeckColors.dark, typeface: const RawTypeface(family: 'Jost', capHeight: 0.7))
   /// ```
   factory CyberdeckTextTheme.from(
     CyberdeckColors colors, {
@@ -619,16 +631,14 @@ class CyberdeckTextTheme with Diagnosticable {
   }) {
     final type = typeface ?? saira;
     final own = type == saira;
-    // An app's face goes by its registered name, so Cyberdeck's Arabic face
-    // can follow it from Cyberdeck's own package.
-    final fam = own ? cyberdeckFontFamily : type.fontFamily;
-    final pkg = own ? cyberdeckFontPackage : null;
-    final fallback = own
-        ? const [cyberdeckArabicFontFamily]
-        : [
-            ...type.fallback,
-            cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
-          ];
+    // Every face goes by its registered name and no style by a `package:`: a
+    // style keeps its package under another (TextStyle.merge), which would put
+    // it before an app's own family.
+    final fam = type.fontFamily;
+    final fallback = [
+      if (!own) ...type.fallback,
+      cyberdeckRegisteredFamily(cyberdeckArabicFontFamily),
+    ];
     TextStyle face(
       double size,
       double height, {
@@ -640,7 +650,6 @@ class CyberdeckTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: fam,
-      package: pkg,
       fontFamilyFallback: fallback,
       fontSize: size,
       height: height / size,
@@ -691,8 +700,9 @@ class CyberdeckTextTheme with Diagnosticable {
       ),
       mono: TextStyle(
         inherit: false,
-        fontFamily: own ? cyberdeckMonoFontFamily : fam,
-        package: pkg,
+        fontFamily: own
+            ? cyberdeckRegisteredFamily(cyberdeckMonoFontFamily)
+            : fam,
         fontFamilyFallback: fallback,
         fontSize: 13.5,
         height: 19 / 13.5,
@@ -941,7 +951,7 @@ abstract final class CyberdeckSpacing {
 /// A part's own style `motion` wins over its token here.
 ///
 /// ```dart
-/// CyberdeckThemeData.night().copyWith(motion: CyberdeckMotion.off)
+/// CyberdeckThemeData.dark().copyWith(motion: CyberdeckMotion.off)
 /// ```
 @immutable
 class CyberdeckMotion with Diagnosticable {
@@ -1076,7 +1086,7 @@ class CyberdeckMotion with Diagnosticable {
 /// each drawn by [CyberdeckThemeData.glyphs] like the rest.
 ///
 /// ```dart
-/// CyberdeckThemeData.night().copyWith(glyphs: CyberdeckThemeData.lucide.merge(RawGlyphs({CyberdeckGlyph.empty: (context) => const Text('∅')})))
+/// CyberdeckThemeData.dark().copyWith(glyphs: CyberdeckThemeData.lucide.merge(RawGlyphs({CyberdeckGlyph.empty: (context) => const Text('∅')})))
 /// ```
 abstract final class CyberdeckGlyph {
   /// An empty state's mark: Lucide's inbox.
@@ -1397,7 +1407,7 @@ enum CyberdeckSelection {
 /// own. A part's style can cut any corners of its own.
 ///
 /// ```dart
-/// CyberdeckThemeData.night().copyWith(cuts: CyberdeckCuts.diagonal)
+/// CyberdeckThemeData.dark().copyWith(cuts: CyberdeckCuts.diagonal)
 /// ```
 enum CyberdeckCuts {
   /// All four corners: Cyberdeck's own.
@@ -1423,7 +1433,7 @@ enum CyberdeckCuts {
 /// text colour, following its cut.
 ///
 /// ```dart
-/// CyberdeckThemeData.night().copyWith(lineStyle: CyberdeckLineStyle.dashed)
+/// CyberdeckThemeData.dark().copyWith(lineStyle: CyberdeckLineStyle.dashed)
 /// ```
 enum CyberdeckLineStyle {
   /// One unbroken line: Cyberdeck's own.
@@ -1460,7 +1470,7 @@ enum CyberdeckLineStyle {
 /// [CyberdeckThemeData.focusIndicator]).
 ///
 /// ```dart
-/// CyberdeckThemeData.night(effects: CyberdeckEffects.quiet)
+/// CyberdeckThemeData.dark(effects: CyberdeckEffects.quiet)
 /// ```
 @immutable
 class CyberdeckEffects with Diagnosticable {
@@ -1479,7 +1489,7 @@ class CyberdeckEffects with Diagnosticable {
   /// Every HUD layer active: Cyberdeck's default look.
   ///
   /// ```dart
-  /// CyberdeckThemeData.night(effects: CyberdeckEffects.full)
+  /// CyberdeckThemeData.dark(effects: CyberdeckEffects.full)
   /// ```
   static const CyberdeckEffects full = CyberdeckEffects();
 
@@ -1488,7 +1498,7 @@ class CyberdeckEffects with Diagnosticable {
   /// boxed status readouts.
   ///
   /// ```dart
-  /// CyberdeckThemeData.night(effects: CyberdeckEffects.quiet)
+  /// CyberdeckThemeData.dark(effects: CyberdeckEffects.quiet)
   /// ```
   static const CyberdeckEffects quiet = CyberdeckEffects(
     grid: CyberdeckGrid.faint,
@@ -1503,7 +1513,7 @@ class CyberdeckEffects with Diagnosticable {
   /// The bare controls, with every decorative HUD layer turned off.
   ///
   /// ```dart
-  /// CyberdeckThemeData.night(effects: CyberdeckEffects.plain)
+  /// CyberdeckThemeData.dark(effects: CyberdeckEffects.plain)
   /// ```
   static const CyberdeckEffects plain = CyberdeckEffects(
     grid: CyberdeckGrid.off,
@@ -1791,6 +1801,14 @@ class CyberdeckThemeData with Diagnosticable {
     this.spinnerStyle,
     this.skeletonStyle,
     this.chartStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme = textTheme ?? CyberdeckTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity,
        shapeScheme = cutStyle == null
@@ -1891,37 +1909,63 @@ class CyberdeckThemeData with Diagnosticable {
     required this.spinnerStyle,
     required this.skeletonStyle,
     required this.chartStyle,
+    required this.animatedRowsStyle,
+    required this.arrivingTextStyle,
+    required this.codeBlockStyle,
+    required this.counterStyle,
+    required this.followEndStyle,
+    required this.soundBarsStyle,
+    required this.swapStyle,
+    required this.workMarkStyle,
   });
 
   /// The default palette, acid, in dark mode: Cyberdeck's first theme.
-  factory CyberdeckThemeData.night({
+  factory CyberdeckThemeData.dark({
     RawDensity? density,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => CyberdeckThemeData(
-    colors: CyberdeckColors.night,
+    colors: CyberdeckColors.dark,
     density: density,
     effects: effects,
   );
 
   /// The default palette, acid, in light mode.
-  factory CyberdeckThemeData.day({
+  factory CyberdeckThemeData.light({
     RawDensity? density,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => CyberdeckThemeData(
-    colors: CyberdeckColors.day,
+    colors: CyberdeckColors.light,
     density: density,
     effects: effects,
   );
 
-  /// [brightness]'s theme: [CyberdeckThemeData.night] or
-  /// [CyberdeckThemeData.day].
+  /// The old name of [CyberdeckThemeData.dark].
+  @Deprecated(
+    'Use CyberdeckThemeData.dark. This was deprecated after cyberdeck_ui 5.5.0.',
+  )
+  factory CyberdeckThemeData.night({
+    RawDensity? density,
+    CyberdeckEffects effects,
+  }) = CyberdeckThemeData.dark;
+
+  /// The old name of [CyberdeckThemeData.light].
+  @Deprecated(
+    'Use CyberdeckThemeData.light. This was deprecated after cyberdeck_ui 5.5.0.',
+  )
+  factory CyberdeckThemeData.day({
+    RawDensity? density,
+    CyberdeckEffects effects,
+  }) = CyberdeckThemeData.light;
+
+  /// [brightness]'s theme: [CyberdeckThemeData.dark] or
+  /// [CyberdeckThemeData.light].
   factory CyberdeckThemeData.of(
     Brightness brightness, {
     RawDensity? density,
     CyberdeckEffects effects = CyberdeckEffects.full,
   }) => brightness == Brightness.dark
-      ? CyberdeckThemeData.night(density: density, effects: effects)
-      : CyberdeckThemeData.day(density: density, effects: effects);
+      ? CyberdeckThemeData.dark(density: density, effects: effects)
+      : CyberdeckThemeData.light(density: density, effects: effects);
 
   /// Cyberdeck's own palette, acid, as ui_core's [RawNamedPalette], for an
   /// app's palette picker beside its own: its swatches are the fill, line
@@ -1960,7 +2004,7 @@ class CyberdeckThemeData with Diagnosticable {
     final dark = brightness == Brightness.dark;
     if (palette == defaultPalette) {
       return CyberdeckThemeData(
-        colors: dark ? CyberdeckColors.night : CyberdeckColors.day,
+        colors: dark ? CyberdeckColors.dark : CyberdeckColors.light,
         density: density,
         shapeScheme: shapeScheme,
         effects: effects,
@@ -2351,6 +2395,30 @@ class CyberdeckThemeData with Diagnosticable {
   /// The charts: line, bar, area, donut and sparkline.
   final CyberdeckStyle? chartStyle;
 
+  /// `CyberdeckAnimatedRows`.
+  final CyberdeckStyle? animatedRowsStyle;
+
+  /// `CyberdeckArrivingText`.
+  final CyberdeckStyle? arrivingTextStyle;
+
+  /// `CyberdeckCodeBlock`.
+  final CyberdeckStyle? codeBlockStyle;
+
+  /// `CyberdeckCounter`.
+  final CyberdeckStyle? counterStyle;
+
+  /// `CyberdeckFollowEnd`.
+  final CyberdeckStyle? followEndStyle;
+
+  /// `CyberdeckSoundBars`.
+  final CyberdeckStyle? soundBarsStyle;
+
+  /// `CyberdeckSwap`.
+  final CyberdeckStyle? swapStyle;
+
+  /// `CyberdeckWorkMark`.
+  final CyberdeckStyle? workMarkStyle;
+
   /// How every corner is cut: [shapeScheme]'s corner style.
   RawCornerStyle get cutStyle => shapeScheme.corners.style;
 
@@ -2440,6 +2508,14 @@ class CyberdeckThemeData with Diagnosticable {
     spinnerStyle,
     skeletonStyle,
     chartStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// This with the given settings changed. New [colors] without a
@@ -2538,6 +2614,14 @@ class CyberdeckThemeData with Diagnosticable {
     CyberdeckStyle? spinnerStyle,
     CyberdeckStyle? skeletonStyle,
     CyberdeckStyle? chartStyle,
+    CyberdeckStyle? animatedRowsStyle,
+    CyberdeckStyle? arrivingTextStyle,
+    CyberdeckStyle? codeBlockStyle,
+    CyberdeckStyle? counterStyle,
+    CyberdeckStyle? followEndStyle,
+    CyberdeckStyle? soundBarsStyle,
+    CyberdeckStyle? swapStyle,
+    CyberdeckStyle? workMarkStyle,
   }) => CyberdeckThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? (colors == null ? this.textTheme : null),
@@ -2631,6 +2715,14 @@ class CyberdeckThemeData with Diagnosticable {
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
     chartStyle: chartStyle ?? this.chartStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`: text colours, type, density,
@@ -2736,6 +2828,14 @@ class CyberdeckThemeData with Diagnosticable {
       spinnerStyle: at(74),
       skeletonStyle: at(75),
       chartStyle: at(76),
+      animatedRowsStyle: at(77),
+      arrivingTextStyle: at(78),
+      codeBlockStyle: at(79),
+      counterStyle: at(80),
+      followEndStyle: at(81),
+      soundBarsStyle: at(82),
+      swapStyle: at(83),
+      workMarkStyle: at(84),
     );
   }
 
@@ -2857,7 +2957,7 @@ class CyberdeckThemeData with Diagnosticable {
 /// Material widgets of an app's own under it wear Material's defaults.
 ///
 /// ```dart
-/// CyberdeckTheme(data: CyberdeckThemeData.night(), child: const ShelfHome())
+/// CyberdeckTheme(data: CyberdeckThemeData.dark(), child: const ShelfHome())
 /// ```
 class CyberdeckTheme extends StatelessWidget {
   /// Cyberdeck in [data] for [child].
@@ -2869,7 +2969,7 @@ class CyberdeckTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  static final CyberdeckThemeData _fallback = CyberdeckThemeData.night();
+  static final CyberdeckThemeData _fallback = CyberdeckThemeData.dark();
 
   /// The theme above [context], or the look in dark mode when there is none, as
   /// `Theme.of` falls back to its default.
@@ -2932,11 +3032,11 @@ class _InheritedCyberdeckTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [CyberdeckTheme] that moves to a new [data] (night to day, one palette
+/// [CyberdeckTheme] that moves to a new [data] (dark to light, one palette
 /// to another) in a short linear blend; at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedCyberdeckTheme(data: night ? CyberdeckThemeData.night() : CyberdeckThemeData.day(), child: page)
+/// AnimatedCyberdeckTheme(data: dark ? CyberdeckThemeData.dark() : CyberdeckThemeData.light(), child: page)
 /// ```
 class AnimatedCyberdeckTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.

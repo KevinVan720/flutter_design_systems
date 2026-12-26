@@ -29,6 +29,12 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndInset: (controller, alignment, inset, child) => CarbonFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: CarbonStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => CarbonWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           CarbonCodeBlock.lines(lines, label: label, lineNumbers: true),

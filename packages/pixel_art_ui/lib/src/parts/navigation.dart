@@ -26,10 +26,7 @@ import 'text_field.dart';
 /// An app bar's band: as tall as a bar with keys, so a root page's bar and a
 /// pushed page's are one height. A side column's name stands in one as tall.
 double _barBand(BuildContext context, PixelThemeData theme) =>
-    PixelGrid.of(context).art(
-      math.max(18, pixelLineArt(context, theme.textTheme.label) + 6) +
-          theme.effects.band,
-    );
+    PixelGrid.of(context).art(pixelKeyFace(context, theme) + theme.relief.band);
 
 /// How far a bar's title stands up off its row's middle, in art pixels, so
 /// its capitals' middle is level with its keys' glyphs: a key centres its
@@ -46,8 +43,8 @@ int _titleLift(BuildContext context, PixelThemeData theme, TextStyle title) {
     (size / (face.em * PixelGrid.of(context).unit)).round(),
   );
   final line = pixelLineArt(context, title);
-  final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
-  final band = theme.effects.band;
+  final key = pixelKeyFace(context, theme);
+  final band = theme.relief.band;
   // Both middles below the row's middle, in half art pixels.
   final glyph = -(key + band) + 2 * ((key - 12) ~/ 2) + 11;
   final caps =
@@ -232,7 +229,7 @@ Widget _stackedPlace(
           canvas
             ..well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               corner: PixelCorners.small,
               x: x,
               y: 1,
@@ -260,15 +257,31 @@ Widget _stackedPlace(
               height: grid.art(13),
               child: Center(child: pixelTinted(d.icon, look.glyph(ink))),
             ),
-            const PixelGapY(4),
-            PixelText(
-              d.label,
-              fit: true,
-              textAlign: TextAlign.center,
-              style: look
-                  .text(theme.textTheme.caption)
-                  .copyWith(color: ink, fontSize: _PlaceNameSize.of(context)),
-            ),
+            if (_PlaceNames.shownIn(context)) ...[
+              const PixelGapY(4),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: _PlaceNames.cutIn(context)
+                      ? grid.art(_nameGap ~/ 2)
+                      : 0,
+                ),
+                child: PixelText(
+                  d.label,
+                  fit: !_PlaceNames.cutIn(context),
+                  maxLines: _PlaceNames.cutIn(context) ? 1 : null,
+                  overflow: _PlaceNames.cutIn(context)
+                      ? TextOverflow.ellipsis
+                      : null,
+                  textAlign: TextAlign.center,
+                  style: look
+                      .text(theme.textTheme.caption)
+                      .copyWith(
+                        color: ink,
+                        fontSize: _PlaceNames.sizeIn(context),
+                      ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -306,7 +319,7 @@ Widget _rowPlace(
           canvas
             ..well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               corner: PixelCorners.small,
             )
             // A marker down the row's start, inside the frame.
@@ -347,17 +360,60 @@ Widget _rowPlace(
   );
 }
 
-// The one size a bar gives its places' names.
-class _PlaceNameSize extends InheritedWidget {
-  const _PlaceNameSize({required this.size, required super.child});
+// The least art pixels between two names of a bar.
+const int _nameGap = 4;
+
+// The one size a bar gives its places' names, whether it shows them, and
+// whether the longest are cut.
+class _PlaceNames extends InheritedWidget {
+  const _PlaceNames({
+    required this.size,
+    required this.shown,
+    required this.cut,
+    required super.child,
+  });
 
   final double? size;
+  final bool shown, cut;
 
-  static double? of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_PlaceNameSize>()?.size;
+  static _PlaceNames? _of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PlaceNames>();
+
+  static double? sizeIn(BuildContext context) => _of(context)?.size;
+
+  static bool shownIn(BuildContext context) => _of(context)?.shown ?? true;
+
+  static bool cutIn(BuildContext context) => _of(context)?.cut ?? false;
 
   @override
-  bool updateShouldNotify(_PlaceNameSize oldWidget) => size != oldWidget.size;
+  bool updateShouldNotify(_PlaceNames old) =>
+      size != old.size || shown != old.shown || cut != old.cut;
+}
+
+// How wide each of [words] is on a line, in art pixels.
+List<int> _wordWidths(
+  BuildContext context,
+  Iterable<String> words,
+  TextStyle style,
+  double size,
+) {
+  final grid = PixelGrid.of(context);
+  final base = DefaultTextStyle.of(context).style
+      .merge(style)
+      .copyWith(fontSize: size);
+  return [
+    for (final word in words)
+      () {
+        final painter = TextPainter(
+          text: TextSpan(text: word, style: base),
+          textDirection: Directionality.of(context),
+          maxLines: 1,
+        )..layout();
+        final width = grid.ceil(painter.width);
+        painter.dispose();
+        return width;
+      }(),
+  ];
 }
 
 // Each place's share of a bar (or a step's of a row), in art pixels: even,
@@ -376,25 +432,33 @@ List<int>? _placeShares(
 }) {
   final even = [for (var i = 0; i < count; i++) 1];
   if (size == null || names.length != count) return even;
-  final grid = PixelGrid.of(context);
-  final base = DefaultTextStyle.of(context).style
-      .merge(style)
-      .copyWith(fontSize: size);
-  final widths = <int>[];
-  for (final name in names) {
-    final painter = TextPainter(
-      text: TextSpan(text: name, style: base),
-      textDirection: Directionality.of(context),
-      maxLines: 1,
-    )..layout();
-    widths.add(grid.ceil(painter.width) + padding);
-    painter.dispose();
-  }
+  final widths = [
+    for (final width in _wordWidths(context, names, style, size))
+      width + padding,
+  ];
   if (widths.every((width) => width <= room ~/ count)) return even;
   final need = widths.fold(0, (sum, width) => sum + width);
   if (need > room) return null;
   final rest = (room - need) ~/ count;
   return [for (final width in widths) width + rest];
+}
+
+// Each place's share of a bar too narrow for its names and the gaps between
+// them: the widest give way, down to two thirds of themselves. Null where that
+// is not enough.
+List<int>? _cutShares(List<int> names, int room) {
+  final shares = [for (final width in names) width + _nameGap];
+  var over = shares.fold(0, (sum, share) => sum + share) - room;
+  while (over > 0) {
+    var widest = 0;
+    for (var i = 1; i < shares.length; i++) {
+      if (shares[i] > shares[widest]) widest = i;
+    }
+    shares[widest]--;
+    if ((shares[widest] - _nameGap) * 3 < names[widest] * 2) return null;
+    over--;
+  }
+  return shares;
 }
 
 // The places as keys of their own, for a bar or a rail outside a scaffold.
@@ -506,20 +570,36 @@ class PixelNavigationBar extends StatelessWidget {
                     style,
                     grid.art(room ~/ items.length),
                   );
-            return _PlaceNameSize(
+            final whole = _placeShares(
+              context,
+              names,
+              style,
+              size,
+              room,
+              items.length,
+              padding: _nameGap,
+            );
+            // Too narrow for them all on a line, a name wraps at its spaces.
+            // Where a word would break, the longest names are cut, and where
+            // too little of them would be left the glyphs stand alone.
+            final wraps =
+                whole == null &&
+                _wordWidths(
+                  context,
+                  [for (final name in names) ...name.split(' ')],
+                  style,
+                  size!,
+                ).every((width) => width + _nameGap <= room ~/ items.length);
+            final cut = whole == null && !wraps
+                ? _cutShares(_wordWidths(context, names, style, size!), room)
+                : null;
+            return _PlaceNames(
               size: size,
+              shown: whole != null || wraps || cut != null,
+              cut: cut != null,
               child: PixelFlexRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                flexes:
-                    _placeShares(
-                      context,
-                      names,
-                      style,
-                      size,
-                      room,
-                      items.length,
-                    ) ??
-                    [for (final _ in items) 1],
+                flexes: whole ?? cut ?? [for (final _ in items) 1],
                 children: items,
               ),
             );
@@ -630,10 +710,13 @@ class PixelNavigationRail extends StatelessWidget {
     final face =
         (look.backgroundColor != null ? look.ramp(c.surface) : c.surface).face;
     // The rail widens with its words: a name is never cut by a larger text
-    // size.
+    // size. Extended, it leaves a phone a strip of the page to press on.
     final em = theme.textTheme.caption.fontSize ?? 0;
     final width = extended
-        ? math.max(artWidths.$2, grid.ceil(12 * em))
+        ? math.min(
+            math.max(artWidths.$2, grid.ceil(12 * em)),
+            grid.floor(math.max(0, MediaQuery.widthOf(context) - 56)),
+          )
         : math.max(
             artWidths.$1,
             math.max(grid.ceil(4.5 * em), _widestName(context) + 9),
@@ -1112,7 +1195,7 @@ class _PageKey extends StatelessWidget {
       ...states,
       if (current) WidgetState.selected,
     });
-    final band = look.band(theme.effects.band);
+    final band = look.band(look.relief(theme.relief).band);
     final off = states.contains(WidgetState.disabled) && !current;
     final ramp = look.ramp(current ? c.fill : c.key);
     final state = off
@@ -1139,7 +1222,7 @@ class _PageKey extends StatelessWidget {
             ),
             ramp,
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             state: state,
             front: band,
           ),
@@ -2046,7 +2129,7 @@ Widget _paletteWindow(BuildContext context, PixelStyle? style, Widget child) {
     child: PixelPaint(
       painter: (canvas) => canvas.window(
         colors: c,
-        effects: theme.effects,
+        effects: look.relief(theme.relief),
         ramp: look.ramp(c.surface),
         edge: look.sideColor,
         corner: PixelCorners.medium,
@@ -2056,7 +2139,7 @@ Widget _paletteWindow(BuildContext context, PixelStyle? style, Widget child) {
           grid.art(5),
           grid.art(5),
           grid.art(5),
-          grid.art(5 + (theme.effects.light ? 2 : 0)),
+          grid.art(5 + (look.relief(theme.relief).drop)),
         ),
         child: child,
       ),
@@ -2088,24 +2171,26 @@ Future<void> showPixelCommandPalette(
               PixelScrim(animation: animation, theme: theme),
           builder: (context, details) => PixelTheme(
             data: theme,
-            child: SafeArea(
-              child: Align(
-                alignment: const Alignment(0, -0.6),
-                child: Padding(
-                  padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
-                  child: PixelUnroll(
-                    animation: details.animation,
-                    child: Builder(
-                      builder: (context) => _paletteWindow(
-                        context,
-                        style,
-                        PixelCommandPalette(
-                          commands: commands,
-                          hintText: hintText,
-                          emptyText: emptyText,
-                          autofocus: true,
-                          style: style,
-                        )._body(context, (c) => Navigator.of(context).pop(c)),
+            child: RawAboveKeyboard(
+              child: SafeArea(
+                child: RawSteadyAlign(
+                  alignment: const Alignment(0, -0.6),
+                  child: Padding(
+                    padding: EdgeInsets.all(PixelGrid.of(context).art(8)),
+                    child: PixelUnroll(
+                      animation: details.animation,
+                      child: Builder(
+                        builder: (context) => _paletteWindow(
+                          context,
+                          style,
+                          PixelCommandPalette(
+                            commands: commands,
+                            hintText: hintText,
+                            emptyText: emptyText,
+                            autofocus: true,
+                            style: style,
+                          )._body(context, (c) => Navigator.of(context).pop(c)),
+                        ),
                       ),
                     ),
                   ),

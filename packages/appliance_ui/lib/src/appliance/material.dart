@@ -556,6 +556,7 @@ class ApplianceSurface extends StatelessWidget {
       decoration.resolveCorners(theme, direction),
       theme,
     );
+    final ground = ApplianceGroundScope.of(context);
     // On a panel a key sits in a recess moulded into it, up or pressed: the
     // recess's walls round it, no shade of its own on the panel. An app's
     // own shadows are kept.
@@ -563,7 +564,7 @@ class ApplianceSurface extends StatelessWidget {
         (face.lift > 0 || face.travel > 0) &&
         face.shadows == null &&
         !face.circle &&
-        ApplianceGroundScope.of(context) == ApplianceGround.panel &&
+        ground == ApplianceGround.panel &&
         ApplianceMerge.resolve(context, own: merge, kind: ApplianceSurface) ==
             ApplianceMerge.merge;
     if (seated && face.lift > 0) {
@@ -589,25 +590,21 @@ class ApplianceSurface extends StatelessWidget {
                 data: IconThemeData(color: face.foreground),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: face.foreground),
-                  // What stands in a sunken part rests on its floor.
-                  child: face.lift < 0
-                      ? ApplianceGroundScope(
-                          ground: ApplianceGround.well,
-                          child: child!,
-                        )
-                      : child!,
+                  // What stands in a sunken part rests on its floor; on any
+                  // other it stands on what the part does. In the same boxes
+                  // either way, so it keeps its state as the part moves.
+                  child: ApplianceGroundScope(
+                    ground: face.lift < 0 ? ApplianceGround.well : ground,
+                    child: child!,
+                  ),
                 ),
               ),
             ),
     );
-    if (!seated) return painted;
     return CustomPaint(
-      painter: _SocketPainter(
-        face,
-        theme.colors,
-        direction,
-        theme.moulding.light,
-      ),
+      painter: seated
+          ? _SocketPainter(face, theme.colors, direction, theme.moulding.light)
+          : null,
       child: painted,
     );
   }
@@ -796,7 +793,7 @@ void paintApplianceSurface(
   // drawn round any of them.
   final leak = decoration.focus.a > 0 && raised > 0;
   final window = decoration.lift < -0.4;
-  // The lamp's own light, warmed through the plastic, by day and by night.
+  // The lamp's own light, warmed through the plastic, in light and dark mode.
   final focusLight = decoration.focus.a <= 0
       ? null
       : applianceFocusLight(
@@ -902,7 +899,13 @@ void paintApplianceSurface(
 
   if (focusLight != null && !leak) {
     if (window) {
-      paintApplianceBacklight(canvas, r, focusLight);
+      final (light, wash) = _windowLight(
+        decoration,
+        r.outerRect,
+        colors,
+        focusLight,
+      );
+      paintApplianceBacklight(canvas, r, light, wash: wash);
     } else {
       // A pilot lamp lit in the theme's lamp colour.
       paintApplianceFocusLamp(
@@ -979,7 +982,7 @@ void _paintShapedFace(
   }
   // Focused, a raised key's light leaks softly from under it onto the
   // housing, as on a rounded face.
-  // The lamp's own light, warmed through the plastic, by day and by night.
+  // The lamp's own light, warmed through the plastic, in light and dark mode.
   final focusLight = decoration.focus.a <= 0
       ? null
       : applianceFocusLight(
@@ -1066,7 +1069,8 @@ void _paintShapedFace(
   // it, as on a rounded face.
   if (focusLight != null && !leak) {
     if (decoration.lift < -0.4) {
-      paintApplianceBacklightPath(canvas, outline, rect, focusLight);
+      final (light, wash) = _windowLight(decoration, rect, colors, focusLight);
+      paintApplianceBacklightPath(canvas, outline, rect, light, wash: wash);
     } else {
       paintApplianceFocusLamp(
         canvas,
@@ -1117,6 +1121,19 @@ Color applianceFocusLight(
     warmth,
   )!.withValues(alpha: focus.a);
 }
+
+// The light in a focused window over [rect], and how much of it lies over the
+// whole glass: [warmed], or in light mode, in a window as small as a checked box
+// or a chosen chip, more of the lamp's own deep colour, as the warmed light is
+// lost on so little light plastic.
+(Color, double) _windowLight(
+  ApplianceSurfaceDecoration decoration,
+  Rect rect,
+  ApplianceColors colors,
+  Color warmed,
+) => colors.brightness == Brightness.light && rect.shortestSide < 40
+    ? (Color.lerp(decoration.focus, warmed, 0.45)!, applianceBacklightWash * 2)
+    : (warmed, applianceBacklightWash);
 
 // The native relief or, on a level disabled face, the key's parting-line ink.
 Color? _rimInk(

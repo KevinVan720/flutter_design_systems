@@ -116,6 +116,14 @@ class ComicComponentThemes with Diagnosticable {
     this.splitButtonStyle = const ComicStyle(),
     this.fileUploadStyle = const ComicStyle(),
     this.ratingStyle = const ComicStyle(),
+    this.animatedRowsStyle = const ComicStyle(),
+    this.arrivingTextStyle = const ComicStyle(),
+    this.codeBlockStyle = const ComicStyle(),
+    this.counterStyle = const ComicStyle(),
+    this.followEndStyle = const ComicStyle(),
+    this.soundBarsStyle = const ComicStyle(),
+    this.swapStyle = const ComicStyle(),
+    this.workMarkStyle = const ComicStyle(),
   });
 
   /// A filled button's (`ComicButton.filled`).
@@ -286,6 +294,30 @@ class ComicComponentThemes with Diagnosticable {
   /// A rating's and stars' (`ComicRating`, `ComicStars`).
   final ComicStyle ratingStyle;
 
+  /// A `ComicAnimatedRows`'s.
+  final ComicStyle animatedRowsStyle;
+
+  /// A `ComicArrivingText`'s.
+  final ComicStyle arrivingTextStyle;
+
+  /// A `ComicCodeBlock`'s.
+  final ComicStyle codeBlockStyle;
+
+  /// A `ComicCounter`'s.
+  final ComicStyle counterStyle;
+
+  /// A `ComicFollowEnd`'s.
+  final ComicStyle followEndStyle;
+
+  /// A `ComicSoundBars`'s.
+  final ComicStyle soundBarsStyle;
+
+  /// A `ComicSwap`'s.
+  final ComicStyle swapStyle;
+
+  /// A `ComicWorkMark`'s.
+  final ComicStyle workMarkStyle;
+
   static const List<String> _names = [
     'filledButtonStyle',
     'buttonStyle',
@@ -343,6 +375,14 @@ class ComicComponentThemes with Diagnosticable {
     'splitButtonStyle',
     'fileUploadStyle',
     'ratingStyle',
+    'animatedRowsStyle',
+    'arrivingTextStyle',
+    'codeBlockStyle',
+    'counterStyle',
+    'followEndStyle',
+    'soundBarsStyle',
+    'swapStyle',
+    'workMarkStyle',
   ];
 
   List<ComicStyle> get _all => [
@@ -402,6 +442,14 @@ class ComicComponentThemes with Diagnosticable {
     splitButtonStyle,
     fileUploadStyle,
     ratingStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   static ComicComponentThemes _of(List<ComicStyle> s) => ComicComponentThemes(
@@ -461,6 +509,14 @@ class ComicComponentThemes with Diagnosticable {
     splitButtonStyle: s[53],
     fileUploadStyle: s[54],
     ratingStyle: s[55],
+    animatedRowsStyle: s[56],
+    arrivingTextStyle: s[57],
+    codeBlockStyle: s[58],
+    counterStyle: s[59],
+    followEndStyle: s[60],
+    soundBarsStyle: s[61],
+    swapStyle: s[62],
+    workMarkStyle: s[63],
   );
 
   /// This with the named part themes replaced.
@@ -521,6 +577,14 @@ class ComicComponentThemes with Diagnosticable {
     ComicStyle? splitButtonStyle,
     ComicStyle? fileUploadStyle,
     ComicStyle? ratingStyle,
+    ComicStyle? animatedRowsStyle,
+    ComicStyle? arrivingTextStyle,
+    ComicStyle? codeBlockStyle,
+    ComicStyle? counterStyle,
+    ComicStyle? followEndStyle,
+    ComicStyle? soundBarsStyle,
+    ComicStyle? swapStyle,
+    ComicStyle? workMarkStyle,
   }) => ComicComponentThemes(
     filledButtonStyle: filledButtonStyle ?? this.filledButtonStyle,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -578,6 +642,14 @@ class ComicComponentThemes with Diagnosticable {
     splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
     ratingStyle: ratingStyle ?? this.ratingStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   /// This with each of [other]'s part themes merged over this one's, property by property ([ComicStyle.merge]): what

@@ -494,14 +494,19 @@ RawCommandPalette _palette({
   onSelected: onSelected,
   autofocus: autofocus,
   maxHeight: maxHeight,
-  layoutBuilder: (context, field, results) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      field,
-      const SizedBox(height: KeycapSpacing.small),
-      results,
-    ],
+  layoutBuilder: (context, field, results) => RawScrollingBody(
+    // A row at least; with less, the field scrolls away with the list.
+    minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+    childMayScroll: true,
+    top: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        field,
+        const SizedBox(height: KeycapSpacing.small),
+      ],
+    ),
+    child: results,
   ),
   fieldBuilder: (context, field) => ListenableBuilder(
     listenable: field.focusNode,
@@ -798,6 +803,7 @@ class KeycapHoverCard extends StatelessWidget {
     required this.card,
     this.width = 280,
     this.style,
+    this.controller,
   });
 
   /// What a pointer rests on.
@@ -815,12 +821,17 @@ class KeycapHoverCard extends StatelessWidget {
   /// and `textStyle`.
   final KeycapStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: RawPopoverPlacement(

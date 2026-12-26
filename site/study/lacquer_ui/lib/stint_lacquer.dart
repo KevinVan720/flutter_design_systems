@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'design/theme.dart';
 
 part 'src/workspace.dart';
+part 'src/assistant.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/projects.dart';
@@ -72,8 +73,8 @@ class _StintLacquerState extends State<StintLacquer> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (settings.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,

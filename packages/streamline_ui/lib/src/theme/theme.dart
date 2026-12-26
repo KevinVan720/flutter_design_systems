@@ -7,6 +7,8 @@ import 'colors.dart';
 import 'effects.dart';
 import 'fonts.dart';
 import 'merge.dart';
+import 'motion.dart';
+import 'style.dart';
 
 /// Streamline's type: Jost, a geometric sans of the period's posters and
 /// dials, printed on enamel and engraved in chrome.
@@ -27,8 +29,27 @@ class StreamlineTextTheme with Diagnosticable {
     this.capitals = true,
   });
 
-  /// Streamline's type scale in [colors]' inks.
-  factory StreamlineTextTheme.from(StreamlineColors colors) {
+  /// Streamline's type scale in [colors]' inks, set in [fontFamily] (from
+  /// [fontPackage]) when given: a geometric sans of your own keeps the
+  /// period.
+  factory StreamlineTextTheme.from(
+    StreamlineColors colors, {
+    String? fontFamily,
+    String? fontPackage,
+  }) {
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    const names = TextStyle(
+      fontFamily: streamlineFontFamily,
+      package: streamlineFontPackage,
+      fontFamilyFallback: streamlineFontFamilyFallback,
+    );
+    final family = fontFamily == null
+        ? names.fontFamily
+        : fontPackage == null
+        ? fontFamily
+        : 'packages/$fontPackage/$fontFamily';
     TextStyle jost(
       double size,
       FontWeight weight,
@@ -36,9 +57,8 @@ class StreamlineTextTheme with Diagnosticable {
       double? height,
       double? tracking,
     }) => TextStyle(
-      fontFamily: streamlineFontFamily,
-      fontFamilyFallback: streamlineFontFamilyFallback,
-      package: streamlineFontPackage,
+      fontFamily: family,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       fontWeight: weight,
       height: height,
@@ -80,6 +100,12 @@ class StreamlineTextTheme with Diagnosticable {
       ),
     );
   }
+
+  // The typeface an app set, or null for Streamline's.
+  String? get _ownFace =>
+      body.fontFamily == 'packages/$streamlineFontPackage/$streamlineFontFamily'
+      ? null
+      : body.fontFamily;
 
   /// Hero numbers and page names, in capitals.
   final TextStyle display;
@@ -231,13 +257,18 @@ class StreamlineShapes with Diagnosticable {
   int get hashCode => Object.hash(field, card, menu, row, dialog, bezel);
 }
 
+/// How compact Streamline's controls stand: ui_core's density.
+///
+/// {@category Theme}
+typedef StreamlineDensity = RawDensity;
+
 /// Everything a Streamline part reads: palette, type, shapes, effects and
 /// the glyphs ui_core's parts draw.
 ///
 /// ```dart
 /// StreamlineApp(
-///   theme: StreamlineThemeData.day(),
-///   darkTheme: StreamlineThemeData.night(),
+///   theme: StreamlineThemeData.light(),
+///   darkTheme: StreamlineThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -245,7 +276,8 @@ class StreamlineShapes with Diagnosticable {
 /// {@category Theme}
 @immutable
 class StreamlineThemeData with Diagnosticable {
-  /// A theme of the given parts; Streamline's own by day where one is null.
+  /// A theme of the given parts; Streamline's own in light mode where one is
+  /// null.
   StreamlineThemeData({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -253,27 +285,140 @@ class StreamlineThemeData with Diagnosticable {
     this.effects = StreamlineEffects.standard,
     RawGlyphs? glyphs,
     this.merges = const StreamlineMerges(),
-  }) : colors = colors ?? const StreamlineColors.day(),
+    this.density = StreamlineDensity.standard,
+    this.motion = const StreamlineMotion(),
+    this.buttonStyle,
+    this.primaryButtonStyle,
+    this.chromeButtonStyle,
+    this.textButtonStyle,
+    this.iconButtonStyle,
+    this.toolbarStyle,
+    this.fabStyle,
+    this.cardStyle,
+    this.dialogStyle,
+    this.progressStyle,
+    this.chartStyle,
+    this.chatBubbleStyle,
+    this.segmentedStyle,
+    this.toggleGroupStyle,
+    this.tabsStyle,
+    this.chipStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.colorPickerStyle,
+    this.datePickerStyle,
+    this.timeFieldStyle,
+    this.calendarStyle,
+    this.kbdStyle,
+    this.statStyle,
+    this.avatarStyle,
+    this.descriptionListStyle,
+    this.pageDotsStyle,
+    this.ratingStyle,
+    this.carouselStyle,
+    this.donutChartStyle,
+    this.gaugeStyle,
+    this.heatmapStyle,
+    this.textFieldStyle,
+    this.numberFieldStyle,
+    this.otpFieldStyle,
+    this.inputGroupStyle,
+    this.rangeSliderStyle,
+    this.tagInputStyle,
+    this.fileUploadStyle,
+    this.buttonGroupStyle,
+    this.splitButtonStyle,
+    this.linkStyle,
+    this.checkboxGroupStyle,
+    this.radioGroupStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
+    this.listRowStyle,
+    this.dividerStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.sectionHeaderStyle,
+    this.listGroupStyle,
+    this.treeViewStyle,
+    this.menuStyle,
+    this.selectStyle,
+    this.menuBarStyle,
+    this.appBarStyle,
+    this.scaffoldStyle,
+    this.breadcrumbStyle,
+    this.paginationStyle,
+    this.navigationStyle,
+    this.stepProgressStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.sheetStyle,
+    this.actionSheetStyle,
+    this.commandPaletteStyle,
+    this.tourStyle,
+    this.disclosureStyle,
+    this.accordionStyle,
+    this.splitViewStyle,
+    this.scrollAreaStyle,
+    this.mediaStyle,
+    this.dialPickerStyle,
+    this.rulerPickerStyle,
+    this.wheelPickerStyle,
+    this.readoutStyle,
+    this.sliderStyle,
+    this.badgeStyle,
+    this.statusViewStyle,
+    this.spinnerStyle,
+    this.refreshStyle,
+    this.tagStyle,
+    this.bannerStyle,
+    this.meterStyle,
+    this.skeletonStyle,
+    this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
+    this.toastStyle,
+  }) : colors = colors ?? const StreamlineColors.light(),
        textTheme =
            textTheme ??
-           StreamlineTextTheme.from(colors ?? const StreamlineColors.day()),
+           StreamlineTextTheme.from(colors ?? const StreamlineColors.light()),
        glyphs = glyphs ?? streamlineGlyphs;
 
   /// Cream enamel and silver chrome.
-  factory StreamlineThemeData.day({
+  factory StreamlineThemeData.light({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
-    colors: const StreamlineColors.day(),
+    colors: const StreamlineColors.light(),
     effects: effects,
   );
 
-  /// The Space night: navy enamel, chrome reflecting a dark sky and warm lamps.
-  factory StreamlineThemeData.night({
+  /// Dark mode: navy enamel, chrome reflecting a dark sky and warm lamps.
+  factory StreamlineThemeData.dark({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
-    colors: const StreamlineColors.night(),
+    colors: const StreamlineColors.dark(),
     effects: effects,
   );
+
+  /// The old name of [StreamlineThemeData.light].
+  @Deprecated(
+    'Use StreamlineThemeData.light. This was deprecated after streamline_ui 5.1.2.',
+  )
+  factory StreamlineThemeData.day({StreamlineEffects effects}) =
+      StreamlineThemeData.light;
+
+  /// The old name of [StreamlineThemeData.dark].
+  @Deprecated(
+    'Use StreamlineThemeData.dark. This was deprecated after streamline_ui 5.1.2.',
+  )
+  factory StreamlineThemeData.night({StreamlineEffects effects}) =
+      StreamlineThemeData.dark;
 
   /// A theme from a few colours, as [StreamlineColors.from] makes them.
   factory StreamlineThemeData.from({
@@ -314,7 +459,7 @@ class StreamlineThemeData with Diagnosticable {
   /// bar unless given. A [StreamlineMergeScope] stands over it.
   ///
   /// ```dart
-  /// StreamlineThemeData.day().copyWith(
+  /// StreamlineThemeData.light().copyWith(
   ///   merges: const StreamlineMerges(
   ///     byKind: {StreamlineButton: StreamlineMerge.separate},
   ///   ),
@@ -322,11 +467,310 @@ class StreamlineThemeData with Diagnosticable {
   /// ```
   final StreamlineMerges merges;
 
-  /// Day or Space night.
+  /// How compact the controls stand: a step down takes 4 from a height and 2
+  /// from the room at either end. A size or a padding in a part's style is
+  /// taken as it is, and tap targets stay.
+  final StreamlineDensity density;
+
+  /// How fast the keys answer a touch.
+  final StreamlineMotion motion;
+
+  /// Every [StreamlineButton]'s style, under its own.
+  final StreamlineStyle? buttonStyle;
+
+  /// Every [StreamlineButton.primary]'s style, under its own.
+  final StreamlineStyle? primaryButtonStyle;
+
+  /// Every [StreamlineButton.chrome]'s style, under its own.
+  final StreamlineStyle? chromeButtonStyle;
+
+  /// Every [StreamlineButton.text]'s style, under its own.
+  final StreamlineStyle? textButtonStyle;
+
+  /// Every [StreamlineIconButton]'s style, under its own.
+  final StreamlineStyle? iconButtonStyle;
+
+  /// The style of every [StreamlineToolbar], under its own.
+  final StreamlineStyle? toolbarStyle;
+
+  /// The style of every [StreamlineFloatingActionButton], under its own.
+  final StreamlineStyle? fabStyle;
+
+  /// The style of every [StreamlineCard], under its own.
+  final StreamlineStyle? cardStyle;
+
+  /// The style of every [StreamlineDialog], under its own.
+  final StreamlineStyle? dialogStyle;
+
+  /// The style of every [StreamlineProgressBar], under its own.
+  final StreamlineStyle? progressStyle;
+
+  /// The style of every [StreamlineLineChart] and [StreamlineAreaChart] and [StreamlineBarChart], under its own.
+  final StreamlineStyle? chartStyle;
+
+  /// The style of every [StreamlineChatBubble], under its own.
+  final StreamlineStyle? chatBubbleStyle;
+
+  /// The style of every [StreamlineSegmentedButton], under its own.
+  final StreamlineStyle? segmentedStyle;
+
+  /// The style of every [StreamlineToggleGroup], under its own.
+  final StreamlineStyle? toggleGroupStyle;
+
+  /// The style of every [StreamlineTabBar], under its own.
+  final StreamlineStyle? tabsStyle;
+
+  /// The style of every [StreamlineChip], under its own.
+  final StreamlineStyle? chipStyle;
+
+  /// The style of every [StreamlineTable], under its own.
+  final StreamlineStyle? tableStyle;
+
+  /// The style of every [StreamlineDataTable], under its own.
+  final StreamlineStyle? dataTableStyle;
+
+  /// The style of every [StreamlineColorPicker], under its own.
+  final StreamlineStyle? colorPickerStyle;
+
+  /// The style of every [StreamlineDatePicker] and [StreamlineDateRangePicker] and [StreamlineDateTimePicker], under its own.
+  final StreamlineStyle? datePickerStyle;
+
+  /// The style of every [StreamlineTimePicker] and [StreamlineTimeField] and [StreamlineDateField], under its own.
+  final StreamlineStyle? timeFieldStyle;
+
+  /// The style of every [StreamlineCalendar], under its own.
+  final StreamlineStyle? calendarStyle;
+
+  /// The style of every [StreamlineKbd], under its own.
+  final StreamlineStyle? kbdStyle;
+
+  /// The style of every [StreamlineStat], under its own.
+  final StreamlineStyle? statStyle;
+
+  /// The style of every [StreamlineAvatar], under its own.
+  final StreamlineStyle? avatarStyle;
+
+  /// The style of every [StreamlineDescriptionList], under its own.
+  final StreamlineStyle? descriptionListStyle;
+
+  /// The style of every [StreamlinePageDots], under its own.
+  final StreamlineStyle? pageDotsStyle;
+
+  /// The style of every [StreamlineRating], under its own.
+  final StreamlineStyle? ratingStyle;
+
+  /// The style of every [StreamlineCarousel], under its own.
+  final StreamlineStyle? carouselStyle;
+
+  /// The style of every [StreamlineDonutChart], under its own.
+  final StreamlineStyle? donutChartStyle;
+
+  /// The style of every [StreamlineGauge], under its own.
+  final StreamlineStyle? gaugeStyle;
+
+  /// The style of every [StreamlineHeatmap], under its own.
+  final StreamlineStyle? heatmapStyle;
+
+  /// The style of every [StreamlineSearchField] and [StreamlinePasswordField] and [StreamlineCombobox], under its own.
+  final StreamlineStyle? textFieldStyle;
+
+  /// The style of every [StreamlineNumberField], under its own.
+  final StreamlineStyle? numberFieldStyle;
+
+  /// The style of every [StreamlineOtpField], under its own.
+  final StreamlineStyle? otpFieldStyle;
+
+  /// The style of every [StreamlineInputGroup], under its own.
+  final StreamlineStyle? inputGroupStyle;
+
+  /// The style of every [StreamlineRangeSlider], under its own.
+  final StreamlineStyle? rangeSliderStyle;
+
+  /// The style of every [StreamlineTagInput], under its own.
+  final StreamlineStyle? tagInputStyle;
+
+  /// The style of every [StreamlineFileUpload], under its own.
+  final StreamlineStyle? fileUploadStyle;
+
+  /// The style of every [StreamlineButtonGroup], under its own.
+  final StreamlineStyle? buttonGroupStyle;
+
+  /// The style of every [StreamlineSplitButton], under its own.
+  final StreamlineStyle? splitButtonStyle;
+
+  /// The style of every [StreamlineLink], under its own.
+  final StreamlineStyle? linkStyle;
+
+  /// The style of every [StreamlineCheckboxGroup], under its own.
+  final StreamlineStyle? checkboxGroupStyle;
+
+  /// The style of every [StreamlineRadioGroup], under its own.
+  final StreamlineStyle? radioGroupStyle;
+
+  /// The style of every [StreamlineCheckbox], under its own.
+  final StreamlineStyle? checkboxStyle;
+
+  /// The style of every [StreamlineRadio], under its own.
+  final StreamlineStyle? radioStyle;
+
+  /// The style of every [StreamlineSwitch], under its own.
+  final StreamlineStyle? switchStyle;
+
+  /// The style of every [StreamlineListTile], under its own.
+  final StreamlineStyle? listRowStyle;
+
+  /// The style of every [StreamlineDivider], under its own.
+  final StreamlineStyle? dividerStyle;
+
+  /// The style of every [StreamlineReorderableList], under its own.
+  final StreamlineStyle? reorderableListStyle;
+
+  /// The style of every [StreamlineSwipeActions], under its own.
+  final StreamlineStyle? swipeActionsStyle;
+
+  /// The style of every [StreamlineSectionHeader], under its own.
+  final StreamlineStyle? sectionHeaderStyle;
+
+  /// The style of every [StreamlineListGroup], under its own.
+  final StreamlineStyle? listGroupStyle;
+
+  /// The style of every [StreamlineTree], under its own.
+  final StreamlineStyle? treeViewStyle;
+
+  /// The style of every [StreamlineMenuSurface] and [StreamlineMenu] and [StreamlineContextMenu], under its own.
+  final StreamlineStyle? menuStyle;
+
+  /// The style of every [StreamlineSelect] and [StreamlineMultiSelect], under its own.
+  final StreamlineStyle? selectStyle;
+
+  /// The style of every [StreamlineMenuBar], under its own.
+  final StreamlineStyle? menuBarStyle;
+
+  /// The style of every [StreamlineAppBar], under its own.
+  final StreamlineStyle? appBarStyle;
+
+  /// The style of every [StreamlineScaffold], under its own.
+  final StreamlineStyle? scaffoldStyle;
+
+  /// The style of every [StreamlineBreadcrumb], under its own.
+  final StreamlineStyle? breadcrumbStyle;
+
+  /// The style of every [StreamlinePagination], under its own.
+  final StreamlineStyle? paginationStyle;
+
+  /// The style of every [StreamlineNavigationBar] and [StreamlineNavigationRail], under its own.
+  final StreamlineStyle? navigationStyle;
+
+  /// The style of every [StreamlineStepProgress], under its own.
+  final StreamlineStyle? stepProgressStyle;
+
+  /// The style of every [StreamlineTooltip], under its own.
+  final StreamlineStyle? tooltipStyle;
+
+  /// The style of every [StreamlinePopover] and [StreamlineHoverCard], under its own.
+  final StreamlineStyle? popoverStyle;
+
+  /// The style of every [StreamlineSheet] and [StreamlineSideSheet], under its own.
+  final StreamlineStyle? sheetStyle;
+
+  /// The style of every [StreamlineActionSheet], under its own.
+  final StreamlineStyle? actionSheetStyle;
+
+  /// The style of every [StreamlineCommandPalette], under its own.
+  final StreamlineStyle? commandPaletteStyle;
+
+  /// The style of every [StreamlineTour], under its own.
+  final StreamlineStyle? tourStyle;
+
+  /// The style of every [StreamlineDisclosure], under its own.
+  final StreamlineStyle? disclosureStyle;
+
+  /// The style of every [StreamlineAccordion], under its own.
+  final StreamlineStyle? accordionStyle;
+
+  /// The style of every [StreamlineSplitView], under its own.
+  final StreamlineStyle? splitViewStyle;
+
+  /// The style of every [StreamlineScrollArea], under its own.
+  final StreamlineStyle? scrollAreaStyle;
+
+  /// The style of every [StreamlineMedia], under its own.
+  final StreamlineStyle? mediaStyle;
+
+  /// The style of every [StreamlineDialPicker], under its own.
+  final StreamlineStyle? dialPickerStyle;
+
+  /// The style of every [StreamlineRulerPicker], under its own.
+  final StreamlineStyle? rulerPickerStyle;
+
+  /// The style of every [StreamlineWheelPicker], under its own.
+  final StreamlineStyle? wheelPickerStyle;
+
+  /// The style of every [StreamlineReadout], under its own.
+  final StreamlineStyle? readoutStyle;
+
+  /// The style of every [StreamlineSlider], under its own.
+  final StreamlineStyle? sliderStyle;
+
+  /// The style of every [StreamlineBadge], under its own.
+  final StreamlineStyle? badgeStyle;
+
+  /// The style of every [StreamlineStatusView], under its own.
+  final StreamlineStyle? statusViewStyle;
+
+  /// The style of every [StreamlineSpinner], under its own.
+  final StreamlineStyle? spinnerStyle;
+
+  /// The style of every [StreamlineRefreshIndicator], under its own.
+  final StreamlineStyle? refreshStyle;
+
+  /// The style of every [StreamlineTag], under its own.
+  final StreamlineStyle? tagStyle;
+
+  /// The style of every [StreamlineBanner], under its own.
+  final StreamlineStyle? bannerStyle;
+
+  /// The style of every [StreamlineMeter], under its own.
+  final StreamlineStyle? meterStyle;
+
+  /// The style of every [StreamlineSkeleton], under its own.
+  final StreamlineStyle? skeletonStyle;
+
+  /// The style of every [StreamlineTimeline], under its own.
+  final StreamlineStyle? timelineStyle;
+
+  /// [StreamlineSwap].
+  final StreamlineStyle? swapStyle;
+
+  /// [StreamlineAnimatedRows].
+  final StreamlineStyle? animatedRowsStyle;
+
+  /// [StreamlineCounter].
+  final StreamlineStyle? counterStyle;
+
+  /// [StreamlineArrivingText].
+  final StreamlineStyle? arrivingTextStyle;
+
+  /// [StreamlineFollowEnd].
+  final StreamlineStyle? followEndStyle;
+
+  /// [StreamlineWorkMark].
+  final StreamlineStyle? workMarkStyle;
+
+  /// [StreamlineCodeBlock].
+  final StreamlineStyle? codeBlockStyle;
+
+  /// [StreamlineSoundBars].
+  final StreamlineStyle? soundBarsStyle;
+
+  /// The style of every [StreamlineToaster], under its own.
+  final StreamlineStyle? toastStyle;
+
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced. New [colors] bring the type's inks
-  /// unless [textTheme] is given too.
+  /// A copy with the given parts replaced. New [colors] bring the type's inks,
+  /// in the typeface it is set in, unless [textTheme] is given too.
   StreamlineThemeData copyWith({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -334,18 +778,218 @@ class StreamlineThemeData with Diagnosticable {
     StreamlineEffects? effects,
     RawGlyphs? glyphs,
     StreamlineMerges? merges,
+    StreamlineDensity? density,
+    StreamlineMotion? motion,
+    StreamlineStyle? buttonStyle,
+    StreamlineStyle? primaryButtonStyle,
+    StreamlineStyle? chromeButtonStyle,
+    StreamlineStyle? textButtonStyle,
+    StreamlineStyle? iconButtonStyle,
+    StreamlineStyle? toolbarStyle,
+    StreamlineStyle? fabStyle,
+    StreamlineStyle? cardStyle,
+    StreamlineStyle? dialogStyle,
+    StreamlineStyle? progressStyle,
+    StreamlineStyle? chartStyle,
+    StreamlineStyle? chatBubbleStyle,
+    StreamlineStyle? segmentedStyle,
+    StreamlineStyle? toggleGroupStyle,
+    StreamlineStyle? tabsStyle,
+    StreamlineStyle? chipStyle,
+    StreamlineStyle? tableStyle,
+    StreamlineStyle? dataTableStyle,
+    StreamlineStyle? colorPickerStyle,
+    StreamlineStyle? datePickerStyle,
+    StreamlineStyle? timeFieldStyle,
+    StreamlineStyle? calendarStyle,
+    StreamlineStyle? kbdStyle,
+    StreamlineStyle? statStyle,
+    StreamlineStyle? avatarStyle,
+    StreamlineStyle? descriptionListStyle,
+    StreamlineStyle? pageDotsStyle,
+    StreamlineStyle? ratingStyle,
+    StreamlineStyle? carouselStyle,
+    StreamlineStyle? donutChartStyle,
+    StreamlineStyle? gaugeStyle,
+    StreamlineStyle? heatmapStyle,
+    StreamlineStyle? textFieldStyle,
+    StreamlineStyle? numberFieldStyle,
+    StreamlineStyle? otpFieldStyle,
+    StreamlineStyle? inputGroupStyle,
+    StreamlineStyle? rangeSliderStyle,
+    StreamlineStyle? tagInputStyle,
+    StreamlineStyle? fileUploadStyle,
+    StreamlineStyle? buttonGroupStyle,
+    StreamlineStyle? splitButtonStyle,
+    StreamlineStyle? linkStyle,
+    StreamlineStyle? checkboxGroupStyle,
+    StreamlineStyle? radioGroupStyle,
+    StreamlineStyle? checkboxStyle,
+    StreamlineStyle? radioStyle,
+    StreamlineStyle? switchStyle,
+    StreamlineStyle? listRowStyle,
+    StreamlineStyle? dividerStyle,
+    StreamlineStyle? reorderableListStyle,
+    StreamlineStyle? swipeActionsStyle,
+    StreamlineStyle? sectionHeaderStyle,
+    StreamlineStyle? listGroupStyle,
+    StreamlineStyle? treeViewStyle,
+    StreamlineStyle? menuStyle,
+    StreamlineStyle? selectStyle,
+    StreamlineStyle? menuBarStyle,
+    StreamlineStyle? appBarStyle,
+    StreamlineStyle? scaffoldStyle,
+    StreamlineStyle? breadcrumbStyle,
+    StreamlineStyle? paginationStyle,
+    StreamlineStyle? navigationStyle,
+    StreamlineStyle? stepProgressStyle,
+    StreamlineStyle? tooltipStyle,
+    StreamlineStyle? popoverStyle,
+    StreamlineStyle? sheetStyle,
+    StreamlineStyle? actionSheetStyle,
+    StreamlineStyle? commandPaletteStyle,
+    StreamlineStyle? tourStyle,
+    StreamlineStyle? disclosureStyle,
+    StreamlineStyle? accordionStyle,
+    StreamlineStyle? splitViewStyle,
+    StreamlineStyle? scrollAreaStyle,
+    StreamlineStyle? mediaStyle,
+    StreamlineStyle? dialPickerStyle,
+    StreamlineStyle? rulerPickerStyle,
+    StreamlineStyle? wheelPickerStyle,
+    StreamlineStyle? readoutStyle,
+    StreamlineStyle? sliderStyle,
+    StreamlineStyle? badgeStyle,
+    StreamlineStyle? statusViewStyle,
+    StreamlineStyle? spinnerStyle,
+    StreamlineStyle? refreshStyle,
+    StreamlineStyle? tagStyle,
+    StreamlineStyle? bannerStyle,
+    StreamlineStyle? meterStyle,
+    StreamlineStyle? skeletonStyle,
+    StreamlineStyle? timelineStyle,
+    StreamlineStyle? swapStyle,
+    StreamlineStyle? animatedRowsStyle,
+    StreamlineStyle? counterStyle,
+    StreamlineStyle? arrivingTextStyle,
+    StreamlineStyle? followEndStyle,
+    StreamlineStyle? workMarkStyle,
+    StreamlineStyle? codeBlockStyle,
+    StreamlineStyle? soundBarsStyle,
+    StreamlineStyle? toastStyle,
   }) => StreamlineThemeData(
     colors: colors ?? this.colors,
     textTheme:
         textTheme ??
         (colors != null && colors != this.colors
-            ? StreamlineTextTheme.from(colors)
-                  .copyWith(capitals: this.textTheme.capitals)
+            ? StreamlineTextTheme.from(
+                colors,
+                fontFamily: this.textTheme._ownFace,
+              ).copyWith(capitals: this.textTheme.capitals)
             : this.textTheme),
     shapes: shapes ?? this.shapes,
     effects: effects ?? this.effects,
     glyphs: glyphs ?? this.glyphs,
     merges: merges ?? this.merges,
+    density: density ?? this.density,
+    motion: motion ?? this.motion,
+    buttonStyle: buttonStyle ?? this.buttonStyle,
+    primaryButtonStyle: primaryButtonStyle ?? this.primaryButtonStyle,
+    chromeButtonStyle: chromeButtonStyle ?? this.chromeButtonStyle,
+    textButtonStyle: textButtonStyle ?? this.textButtonStyle,
+    iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    fabStyle: fabStyle ?? this.fabStyle,
+    cardStyle: cardStyle ?? this.cardStyle,
+    dialogStyle: dialogStyle ?? this.dialogStyle,
+    progressStyle: progressStyle ?? this.progressStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    toggleGroupStyle: toggleGroupStyle ?? this.toggleGroupStyle,
+    tabsStyle: tabsStyle ?? this.tabsStyle,
+    chipStyle: chipStyle ?? this.chipStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    datePickerStyle: datePickerStyle ?? this.datePickerStyle,
+    timeFieldStyle: timeFieldStyle ?? this.timeFieldStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    kbdStyle: kbdStyle ?? this.kbdStyle,
+    statStyle: statStyle ?? this.statStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    donutChartStyle: donutChartStyle ?? this.donutChartStyle,
+    gaugeStyle: gaugeStyle ?? this.gaugeStyle,
+    heatmapStyle: heatmapStyle ?? this.heatmapStyle,
+    textFieldStyle: textFieldStyle ?? this.textFieldStyle,
+    numberFieldStyle: numberFieldStyle ?? this.numberFieldStyle,
+    otpFieldStyle: otpFieldStyle ?? this.otpFieldStyle,
+    inputGroupStyle: inputGroupStyle ?? this.inputGroupStyle,
+    rangeSliderStyle: rangeSliderStyle ?? this.rangeSliderStyle,
+    tagInputStyle: tagInputStyle ?? this.tagInputStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
+    buttonGroupStyle: buttonGroupStyle ?? this.buttonGroupStyle,
+    splitButtonStyle: splitButtonStyle ?? this.splitButtonStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    checkboxGroupStyle: checkboxGroupStyle ?? this.checkboxGroupStyle,
+    radioGroupStyle: radioGroupStyle ?? this.radioGroupStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
+    listRowStyle: listRowStyle ?? this.listRowStyle,
+    dividerStyle: dividerStyle ?? this.dividerStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+    treeViewStyle: treeViewStyle ?? this.treeViewStyle,
+    menuStyle: menuStyle ?? this.menuStyle,
+    selectStyle: selectStyle ?? this.selectStyle,
+    menuBarStyle: menuBarStyle ?? this.menuBarStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
+    breadcrumbStyle: breadcrumbStyle ?? this.breadcrumbStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    tourStyle: tourStyle ?? this.tourStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    accordionStyle: accordionStyle ?? this.accordionStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    dialPickerStyle: dialPickerStyle ?? this.dialPickerStyle,
+    rulerPickerStyle: rulerPickerStyle ?? this.rulerPickerStyle,
+    wheelPickerStyle: wheelPickerStyle ?? this.wheelPickerStyle,
+    readoutStyle: readoutStyle ?? this.readoutStyle,
+    sliderStyle: sliderStyle ?? this.sliderStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    spinnerStyle: spinnerStyle ?? this.spinnerStyle,
+    refreshStyle: refreshStyle ?? this.refreshStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    bannerStyle: bannerStyle ?? this.bannerStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    toastStyle: toastStyle ?? this.toastStyle,
   );
 
   @override
@@ -356,11 +1000,215 @@ class StreamlineThemeData with Diagnosticable {
       other.shapes == shapes &&
       other.effects == effects &&
       other.glyphs == glyphs &&
-      other.merges == merges;
+      other.merges == merges &&
+      other.density == density &&
+      other.motion == motion &&
+      other.buttonStyle == buttonStyle &&
+      other.primaryButtonStyle == primaryButtonStyle &&
+      other.chromeButtonStyle == chromeButtonStyle &&
+      other.textButtonStyle == textButtonStyle &&
+      other.iconButtonStyle == iconButtonStyle &&
+      other.toolbarStyle == toolbarStyle &&
+      other.fabStyle == fabStyle &&
+      other.cardStyle == cardStyle &&
+      other.dialogStyle == dialogStyle &&
+      other.progressStyle == progressStyle &&
+      other.chartStyle == chartStyle &&
+      other.chatBubbleStyle == chatBubbleStyle &&
+      other.segmentedStyle == segmentedStyle &&
+      other.toggleGroupStyle == toggleGroupStyle &&
+      other.tabsStyle == tabsStyle &&
+      other.chipStyle == chipStyle &&
+      other.tableStyle == tableStyle &&
+      other.dataTableStyle == dataTableStyle &&
+      other.colorPickerStyle == colorPickerStyle &&
+      other.datePickerStyle == datePickerStyle &&
+      other.timeFieldStyle == timeFieldStyle &&
+      other.calendarStyle == calendarStyle &&
+      other.kbdStyle == kbdStyle &&
+      other.statStyle == statStyle &&
+      other.avatarStyle == avatarStyle &&
+      other.descriptionListStyle == descriptionListStyle &&
+      other.pageDotsStyle == pageDotsStyle &&
+      other.ratingStyle == ratingStyle &&
+      other.carouselStyle == carouselStyle &&
+      other.donutChartStyle == donutChartStyle &&
+      other.gaugeStyle == gaugeStyle &&
+      other.heatmapStyle == heatmapStyle &&
+      other.textFieldStyle == textFieldStyle &&
+      other.numberFieldStyle == numberFieldStyle &&
+      other.otpFieldStyle == otpFieldStyle &&
+      other.inputGroupStyle == inputGroupStyle &&
+      other.rangeSliderStyle == rangeSliderStyle &&
+      other.tagInputStyle == tagInputStyle &&
+      other.fileUploadStyle == fileUploadStyle &&
+      other.buttonGroupStyle == buttonGroupStyle &&
+      other.splitButtonStyle == splitButtonStyle &&
+      other.linkStyle == linkStyle &&
+      other.checkboxGroupStyle == checkboxGroupStyle &&
+      other.radioGroupStyle == radioGroupStyle &&
+      other.checkboxStyle == checkboxStyle &&
+      other.radioStyle == radioStyle &&
+      other.switchStyle == switchStyle &&
+      other.listRowStyle == listRowStyle &&
+      other.dividerStyle == dividerStyle &&
+      other.reorderableListStyle == reorderableListStyle &&
+      other.swipeActionsStyle == swipeActionsStyle &&
+      other.sectionHeaderStyle == sectionHeaderStyle &&
+      other.listGroupStyle == listGroupStyle &&
+      other.treeViewStyle == treeViewStyle &&
+      other.menuStyle == menuStyle &&
+      other.selectStyle == selectStyle &&
+      other.menuBarStyle == menuBarStyle &&
+      other.appBarStyle == appBarStyle &&
+      other.scaffoldStyle == scaffoldStyle &&
+      other.breadcrumbStyle == breadcrumbStyle &&
+      other.paginationStyle == paginationStyle &&
+      other.navigationStyle == navigationStyle &&
+      other.stepProgressStyle == stepProgressStyle &&
+      other.tooltipStyle == tooltipStyle &&
+      other.popoverStyle == popoverStyle &&
+      other.sheetStyle == sheetStyle &&
+      other.actionSheetStyle == actionSheetStyle &&
+      other.commandPaletteStyle == commandPaletteStyle &&
+      other.tourStyle == tourStyle &&
+      other.disclosureStyle == disclosureStyle &&
+      other.accordionStyle == accordionStyle &&
+      other.splitViewStyle == splitViewStyle &&
+      other.scrollAreaStyle == scrollAreaStyle &&
+      other.mediaStyle == mediaStyle &&
+      other.dialPickerStyle == dialPickerStyle &&
+      other.rulerPickerStyle == rulerPickerStyle &&
+      other.wheelPickerStyle == wheelPickerStyle &&
+      other.readoutStyle == readoutStyle &&
+      other.sliderStyle == sliderStyle &&
+      other.badgeStyle == badgeStyle &&
+      other.statusViewStyle == statusViewStyle &&
+      other.spinnerStyle == spinnerStyle &&
+      other.refreshStyle == refreshStyle &&
+      other.tagStyle == tagStyle &&
+      other.bannerStyle == bannerStyle &&
+      other.meterStyle == meterStyle &&
+      other.skeletonStyle == skeletonStyle &&
+      other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
+      other.toastStyle == toastStyle;
 
   @override
-  int get hashCode =>
-      Object.hash(colors, textTheme, shapes, effects, glyphs, merges);
+  int get hashCode => Object.hashAll([
+    colors,
+    textTheme,
+    shapes,
+    effects,
+    glyphs,
+    merges,
+    density,
+    motion,
+    buttonStyle,
+    primaryButtonStyle,
+    chromeButtonStyle,
+    textButtonStyle,
+    iconButtonStyle,
+    toolbarStyle,
+    fabStyle,
+    cardStyle,
+    dialogStyle,
+    progressStyle,
+    chartStyle,
+    chatBubbleStyle,
+    segmentedStyle,
+    toggleGroupStyle,
+    tabsStyle,
+    chipStyle,
+    tableStyle,
+    dataTableStyle,
+    colorPickerStyle,
+    datePickerStyle,
+    timeFieldStyle,
+    calendarStyle,
+    kbdStyle,
+    statStyle,
+    avatarStyle,
+    descriptionListStyle,
+    pageDotsStyle,
+    ratingStyle,
+    carouselStyle,
+    donutChartStyle,
+    gaugeStyle,
+    heatmapStyle,
+    textFieldStyle,
+    numberFieldStyle,
+    otpFieldStyle,
+    inputGroupStyle,
+    rangeSliderStyle,
+    tagInputStyle,
+    fileUploadStyle,
+    buttonGroupStyle,
+    splitButtonStyle,
+    linkStyle,
+    checkboxGroupStyle,
+    radioGroupStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
+    listRowStyle,
+    dividerStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    sectionHeaderStyle,
+    listGroupStyle,
+    treeViewStyle,
+    menuStyle,
+    selectStyle,
+    menuBarStyle,
+    appBarStyle,
+    scaffoldStyle,
+    breadcrumbStyle,
+    paginationStyle,
+    navigationStyle,
+    stepProgressStyle,
+    tooltipStyle,
+    popoverStyle,
+    sheetStyle,
+    actionSheetStyle,
+    commandPaletteStyle,
+    tourStyle,
+    disclosureStyle,
+    accordionStyle,
+    splitViewStyle,
+    scrollAreaStyle,
+    mediaStyle,
+    dialPickerStyle,
+    rulerPickerStyle,
+    wheelPickerStyle,
+    readoutStyle,
+    sliderStyle,
+    badgeStyle,
+    statusViewStyle,
+    spinnerStyle,
+    refreshStyle,
+    tagStyle,
+    bannerStyle,
+    meterStyle,
+    skeletonStyle,
+    timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
+    toastStyle,
+  ]);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -373,6 +1221,20 @@ class StreamlineThemeData with Diagnosticable {
           'merges',
           merges,
           defaultValue: const StreamlineMerges(),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<StreamlineDensity>(
+          'density',
+          density,
+          defaultValue: StreamlineDensity.standard,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<StreamlineMotion>(
+          'motion',
+          motion,
+          defaultValue: const StreamlineMotion(),
         ),
       );
   }
@@ -404,7 +1266,7 @@ class StreamlineTheme extends InheritedTheme
 
   static final StreamlineThemeData _fallback = StreamlineThemeData();
 
-  /// The nearest theme, or Streamline's day theme when there is none.
+  /// The nearest theme, or Streamline's light theme when there is none.
   static StreamlineThemeData of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<StreamlineTheme>()?.data ??
       _fallback;

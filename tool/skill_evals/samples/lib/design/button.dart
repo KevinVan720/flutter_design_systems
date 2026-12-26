@@ -39,7 +39,7 @@ TendFace tendButtonFace(
   final filled = variant == TendButtonVariant.filled;
   final rest = styled.backgroundColor ?? (filled ? tone : c.surface);
   return TendFace(
-    // A press darkens the plate a step (lightens it by night): ink over it.
+    // A press darkens the plate a step (lightens it in dark mode): ink over it.
     fill: states.contains(WidgetState.pressed)
         ? Color.alphaBlend(c.ink.withValues(alpha: .12), rest)
         : rest,

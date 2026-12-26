@@ -1,7 +1,7 @@
 name: pixel_art_ui
 description: >-
   Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
-version: 5.2.1
+version: 5.4.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/pixel_art/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/pixel_art_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - pixel-art
 screenshots:
-  - description: "Pixel on a 1024 × 768 desktop by day: Stint's Today beside a sidebar of places, a running timer, the week's hours as bars, the plan and the team."
+  - description: "Pixel on a 1024 × 768 desktop in light mode: Stint's Today beside a sidebar of places, a running timer, the week's hours as bars, the plan and the team."
     path: screenshots/desktop_light.webp
-  - description: "Pixel on a 375 × 812 phone by day: the running timer and the week's bars above the plan, a bar of places at the foot."
+  - description: "Pixel on a 375 × 812 phone in light mode: the running timer and the week's bars above the plan, a bar of places at the foot."
     path: screenshots/phone_light.webp
-  - description: "Pixel on a 1024 × 768 desktop by night: the same Today on night blue, the timer and the Stop key in amber."
+  - description: "Pixel on a 1024 × 768 desktop in dark mode: the same Today on night blue, the timer and the Stop key in amber."
     path: screenshots/desktop_dark.webp
-  - description: "Pixel on a 375 × 812 phone by night: the timer and the week's bars on night blue, the current day in amber."
+  - description: "Pixel on a 375 × 812 phone in dark mode: the timer and the week's bars on night blue, the current day in amber."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
 
 dev_dependencies:
   cupertino_ui: ^1.0.0
@@ -40,7 +40,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:
@@ -50,6 +50,9 @@ flutter:
     - family: Pixel Art 12
       fonts:
         - asset: assets/fonts/PixelArt12.ttf
+    - family: Pixel Art Mono 10
+      fonts:
+        - asset: assets/fonts/PixelArtMono10.ttf
     - family: Pixel Art Unifont 10
       fonts:
         - asset: assets/fonts/PixelArtUnifont10.ttf

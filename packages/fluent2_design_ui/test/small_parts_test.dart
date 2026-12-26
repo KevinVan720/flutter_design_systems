@@ -29,6 +29,12 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndInset: (controller, alignment, inset, child) => Fluent2FollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: Fluent2Style(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       // Fluent's own signs are thin in their discs: its tick and its question
       // mark differ by 2.3 % of the mark in dark mode.
       workMarkApart: .02,

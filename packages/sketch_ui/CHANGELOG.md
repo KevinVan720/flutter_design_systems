@@ -1,3 +1,40 @@
+## 5.4.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `SketchSwap` (a word or an icon changes where
+  it stands and its width follows), `SketchAnimatedRows` (rows come, go and move over), `SketchCounter` (a number that
+  moves on digit by digit), `SketchArrivingText` (text that comes in pieces, what is there never moving),
+  `SketchFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `SketchWorkMark` (waiting, working, needs you, paused, done, failed), `SketchCodeBlock` (lines with numbers,
+  additions, removals and copying) and `SketchSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `SketchWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Fantasque Sans Mono along, a typeface with letters all as wide, for `SketchCodeBlock`: a browser
+  has none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A disclosure's title keeps clear of its chevron where it fills the row, as in large text on a phone. One that is no
+  plain text (a mark and words) says its own words to a screen reader; it was a button without a name.
+
+## 5.3.3
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room.
+  Asks for ui_core ^3.14.0.
+- The example's Charcoal preset (`example/lib/presets/sketch_presets.dart`): charcoal on toned paper, white chalk on
+  black paper in dark mode.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `SketchSkeleton` and `SketchSparkline` without a `width` fill the width they are given (160 in a `Row`, which gives
+  them none). They drew nothing in a `Column` that lines its children up at the start, and in a `Row`.
+- `SketchDivider` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
+
 ## 5.3.2
 
 - A date field's calendar opens on the side of the field with more room and scrolls where neither side holds it whole.

@@ -775,16 +775,20 @@ class RetroDesktopDivider extends StatelessWidget {
       padding:
           slot((s) => s.padding) ??
           EdgeInsetsDirectional.only(start: indent, end: endIndent),
-      child: SizedBox(
-        height: side?.width ?? t.strokes.hairline,
-        child: ColoredBox(
-          // A fifth of the ink, so the line reads on whatever it crosses: the paper's rule colour, drawn on the
-          // machine's grey, was lighter than the grey by day and the grey itself by night.
-          color:
-              side?.color ??
-              slot((s) => s.sideColor) ??
-              slot((s) => s.backgroundColor) ??
-              t.colors.text.withValues(alpha: .2),
+      child: LimitedBox(
+        maxWidth: 0,
+        child: SizedBox(
+          width: double.infinity,
+          height: side?.width ?? t.strokes.hairline,
+          child: ColoredBox(
+            // A fifth of the ink, so the line reads on whatever it crosses: the paper's rule colour, drawn on the
+            // machine's grey, was lighter than the grey in light mode and the grey itself in dark mode.
+            color:
+                side?.color ??
+                slot((s) => s.sideColor) ??
+                slot((s) => s.backgroundColor) ??
+                t.colors.text.withValues(alpha: .2),
+          ),
         ),
       ),
     );
@@ -800,25 +804,30 @@ class RetroDesktopDivider extends StatelessWidget {
       padding:
           slot((s) => s.padding) ??
           EdgeInsetsDirectional.only(start: indent, end: endIndent),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SizedBox(
-            height: width,
-            child: ColoredBox(
-              color:
-                  side?.color ?? slot((s) => s.sideColor) ?? t.colors.bevelDark,
-              child: const SizedBox(width: double.infinity),
+      child: LimitedBox(
+        maxWidth: 0,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: width,
+              child: ColoredBox(
+                color:
+                    side?.color ??
+                    slot((s) => s.sideColor) ??
+                    t.colors.bevelDark,
+                child: const SizedBox(width: double.infinity),
+              ),
             ),
-          ),
-          SizedBox(
-            height: t.strokes.hairline,
-            child: ColoredBox(
-              color: slot((s) => s.backgroundColor) ?? t.colors.bevelLight,
-              child: const SizedBox(width: double.infinity),
+            SizedBox(
+              height: t.strokes.hairline,
+              child: ColoredBox(
+                color: slot((s) => s.backgroundColor) ?? t.colors.bevelLight,
+                child: const SizedBox(width: double.infinity),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

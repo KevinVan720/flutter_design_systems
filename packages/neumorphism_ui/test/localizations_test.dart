@@ -38,6 +38,9 @@ void main() {
       final words = await _words(tester, Locale(lang));
       final shared = RawWidgetsLocalizations.forLocale(Locale(lang));
       expect(words.chooseDate, shared.datePickerHelpText);
+      expect(words.chooseDates, shared.dateRangePickerHelpText);
+      expect(words.startDate, shared.dateRangeStartLabel);
+      expect(words.endDate, shared.dateRangeEndLabel);
       expect(words.chooseTime, shared.timePickerDialHelpText);
       expect(words.chooseDate, isNot('Choose a date'));
       expect(words.chooseTime, isNot('Choose a time'));
@@ -94,6 +97,7 @@ void main() {
   testWidgets('en: the words and numbers read as they did', (tester) async {
     final words = await _words(tester, const Locale('en'));
     expect(words.chooseDate, 'Choose a date');
+    expect(words.chooseDates, 'Choose dates');
     expect(words.chooseTime, 'Choose a time');
     expect(words.previous, 'Previous');
     expect(words.next, 'Next');

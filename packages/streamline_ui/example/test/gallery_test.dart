@@ -1,4 +1,4 @@
-// The gallery holds on a phone and a desktop, by day and by night, right to
+// The gallery holds on a phone and a desktop, in light and dark mode, right to
 // left and at 200% text, and passes ui_core's shared checks down its whole
 // height; every preset keeps its words readable.
 import 'dart:math' as math;

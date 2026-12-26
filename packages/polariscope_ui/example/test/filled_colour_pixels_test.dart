@@ -50,8 +50,8 @@ Future<List<List<int>>> _key(
       key: _root,
       child: PolariscopeApp(
         brightness: brightness,
-        theme: PolariscopeThemeData.day(effects: effects),
-        darkTheme: PolariscopeThemeData.night(effects: effects),
+        theme: PolariscopeThemeData.light(effects: effects),
+        darkTheme: PolariscopeThemeData.dark(effects: effects),
         home: Center(
           child: SizedBox(
             width: 640,

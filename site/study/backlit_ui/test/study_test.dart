@@ -230,7 +230,7 @@ void main() {
     window(tester, 1440);
     await launch(tester, const StintLaunch(place: Place.settings));
     BuildContext context(String words) => tester.element(find.text(words));
-    await tester.tap(find.text(w.appearanceName(Appearance.night)));
+    await tester.tap(find.text(w.appearanceName(Appearance.dark)));
     await rest(tester);
     expect(BacklitTheme.of(context(w.aboutDetail)).isDark, isTrue);
     await tester.tap(find.text(w.percent(2)));

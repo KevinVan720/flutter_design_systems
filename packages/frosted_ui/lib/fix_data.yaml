@@ -1040,3 +1040,105 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'surface'
+  # light and dark
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'day'
+      inClass: 'FrostedSheens'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'night'
+      inClass: 'FrostedSheens'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      method: 'backdropBoost'
+      inClass: 'FrostedLights'
+      static: true
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'night'
+        newName: 'dark'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      method: 'peaksOver'
+      inClass: 'FrostedLights'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'night'
+        newName: 'dark'
+  - title: "Rename to 'glassStepLight'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'glassStepDay'
+      inClass: 'FrostedChromeMetrics'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'glassStepLight'
+  - title: "Rename to 'glassStepDark'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'glassStepNight'
+      inClass: 'FrostedChromeMetrics'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'glassStepDark'
+  - title: "Rename to 'openingStepLight'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'openingStepDay'
+      inClass: 'FrostedChromeMetrics'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'openingStepLight'
+  - title: "Rename to 'openingStepOffLight'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_ui.dart', 'frosted_parts.dart']
+      field: 'openingStepOffDay'
+      inClass: 'FrostedChromeMetrics'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'openingStepOffLight'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_parts.dart']
+      field: 'day'
+      inClass: 'FrostedClearPatch'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['frosted_parts.dart']
+      field: 'night'
+      inClass: 'FrostedClearPatch'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'dark'

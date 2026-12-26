@@ -59,9 +59,9 @@ behaviour, the toasts, and ui_core's localizations in the app's language (right 
 |---|---|
 | Shell and navigation | app, host, page route, page, scroll behavior, scaffold, screen, app bar, navigation bar, navigation rail, side navigation, tab bar, breadcrumb, pagination, step progress, page dots, toolbar and more |
 | Forms | button, icon button, button group, split button, link, kbd, text field, search field, password field, input group, otp field, number field, select, combobox, tag input, file upload, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble and more |
+| Lists and data | card, list tile, list group, section header, disclosure, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, timeline, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
 | Overlays | dialog, sheet, popover, hover card, tooltip, menu, context menu, tour |
-| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter |
+| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
@@ -71,23 +71,23 @@ Sketch ships one palette, its own, in light and dark mode: warm paper, a graphit
 when it is given no theme).
 
 ```dart
-final day = SketchThemeData(
+final light = SketchThemeData(
   colors: SketchColors.light.copyWith(accent: const Color(0xFF0F766E)),
 );
-final night = SketchThemeData(
+final dark = SketchThemeData(
   colors: SketchColors.dark.copyWith(
     accent: const Color(0xFF6FD1C4),
     onAccent: const Color(0xFF07211E),
   ),
 );
-runApp(SketchApp(theme: day, darkTheme: night, home: const SketchScreen(body: SizedBox())));
+runApp(SketchApp(theme: light, darkTheme: dark, home: const SketchScreen(body: SizedBox())));
 ```
 
 ## Make it yours
 
 Start from a preset below, or from Sketch's own theme, and change what you need.
 
-- **Day and night.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
+- **Light and dark mode.** `SketchApp(brightness:)` (or `SketchHost(brightness:)`) left null follows the device;
   `Brightness.light` or `Brightness.dark` pins it.
 - **Your own colours and typefaces.** `SketchThemeData.from(brightness:, accent:)` builds the colours from a brand's
   colour and can set the typefaces, each apart, as `RawTypeface`s.
@@ -111,8 +111,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   course, a circle not quite closed).
 - **The pencil.** `SketchFrame` draws any widget's frame from a `SketchDecoration` (its paper, its line, a second pass, a
   tint, hatching and a drawn shadow), and `SketchRule` one line along a side.
-- **Presets.** `example/lib/presets/sketch_presets.dart` builds five from the public API, as code to copy: Marker,
-  Draftsman, Print hand, Notebook and Blueprint.
+- **Presets.** `example/lib/presets/sketch_presets.dart` builds six from the public API, as code to copy: Marker,
+  Draftsman, Print hand, Notebook, Blueprint and Charcoal.
 
 ## Good to know
 
@@ -125,7 +125,8 @@ Start from a preset below, or from Sketch's own theme, and change what you need.
   wobble, weight and plain-effects setting reach every icon on the page.
 - **On MaterialApp.** An app that keeps `MaterialApp` (or `CupertinoApp`, or `WidgetsApp`) puts `SketchHost` in its
   `builder` above the navigator.
-- **Fonts.** Caveat (the hand) and Shantell Sans (the print) come with the package and need no setup.
+- **Fonts.** Caveat (the hand), Shantell Sans (the print) and Fantasque Sans Mono (code) come with the package and need
+  no setup.
 - **The shell.** `SketchScaffold` puts its destinations (`SketchDestination`s) at a phone's foot, in a rail from 600
   and in a side column from 1024.
 - **Pages and rows.** A `SketchScreen` holds its top bar, its body (held to `maxWidth` from the start edge) and its
@@ -148,7 +149,7 @@ as the 5.0.0 changelog shows.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Caveat, Shantell Sans and Noto Sans Arabic use the SIL Open Font License
-1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license; `SketchIcons`
-carries the strokes of 105 Lucide icons, redrawn by the pencil, under the same notices. Full notices are in
-`THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Caveat, Shantell Sans, Fantasque Sans Mono and Noto Sans Arabic use the SIL
+Open Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license;
+`SketchIcons` carries the strokes of 105 Lucide icons, redrawn by the pencil, under the same notices. Full notices are
+in `THIRD_PARTY_NOTICES/`.

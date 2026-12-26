@@ -248,10 +248,10 @@ class ComicFocusRing {
 
 /// Colours. Backgrounds first, then what stands on them.
 ///
-/// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary]
-/// are words on a panel; [divider] rules rows apart; [outline] is the contour, which in dark mode is the black edge of a
-/// light fill; [nightLine] is a line that reads on any background, the contour in light mode and the light colour in dark mode (the edge
-/// of [ComicPaletteSwatch]); [primary] fills the thing to press.
+/// For a small part of an app's own: [background] is the page and [card] a panel's fill; [text] and [textSecondary] are
+/// words on a panel; [divider] rules rows apart; [outline] is the contour, which in dark mode is the black edge of a
+/// light fill; [darkModeLine] is a line that reads on any background, the contour in light mode and the light colour in
+/// dark mode (the edge of [ComicPaletteSwatch]); [primary] fills the thing to press.
 @immutable
 class ComicColors with Diagnosticable {
   /// Creates a [ComicColors].
@@ -303,23 +303,30 @@ class ComicColors with Diagnosticable {
     required this.art4,
     required this.artDot,
     required this.art4Dot,
-    required this.nightLine,
+    Color? darkModeLine,
+    @Deprecated('Use darkModeLine. This was deprecated after comic_ui 5.5.0.')
+    Color? nightLine,
     required this.sky,
     required this.window,
     required this.check,
     required this.ray,
     this._scene,
-  });
+  }) : assert(
+         darkModeLine != null || nightLine != null,
+         'Give the line that reads on a dark background: darkModeLine.',
+       ),
+       darkModeLine = darkModeLine ?? nightLine ?? outline;
 
   /// The colour of the Ben-Day screen over the page behind an open surface, its alpha the share of the page the dots
   /// cover, a quarter. Denser, the dots run together into a checker.
   ///
   /// In light mode it's newsprint ([background]) with a little over a quarter of the text's colour ([text]) in it, and
-  /// [ComicScreenScrim] prints it so it only darkens: a dot that lands on a letter leaves it whole. A quiet tone, as the
-  /// night's is; dots in the text's full colour turned the page behind into noise. In dark mode [ComicScreenScrim] first dims
-  /// the page under its own background ([background]), and the dots are the panels' navy ([card]) lifted a thirtieth of the
-  /// way toward the lettering: a quiet screen that keeps the page behind darker than the panel open over it. Cream dots
-  /// made the page behind glare brighter than the dialog, and black ones punched holes in its cream lettering.
+  /// [ComicScreenScrim] prints it so it only darkens: a dot that lands on a letter leaves it whole. A quiet tone, as
+  /// dark mode's is; dots in the text's full colour turned the page behind into noise. In dark mode [ComicScreenScrim]
+  /// first dims the page under its own background ([background]), and the dots are the panels' navy ([card]) lifted a
+  /// thirtieth of the way toward the lettering: a quiet screen that keeps the page behind darker than the panel open
+  /// over it. Cream dots made the page behind glare brighter than the dialog, and black ones punched holes in its cream
+  /// lettering.
   Color get scrim =>
       (dark ? _nightScreen(card, text) : _dayScreen(background, text))
           .withValues(alpha: 0x40 / 0xFF);
@@ -413,8 +420,9 @@ class ComicColors with Diagnosticable {
   /// in the dark, so it's a light grey that reads by itself, with [onPaper] letters.
   final Color inactive;
 
-  /// A chart's own colours, in order: a pie's slices and its key. Each reads on the page and stands apart from the others. At
-  /// night the quiet ones are lit (a grey, the act's pale, paper) where the day's would sink into the dark.
+  /// A chart's own colours, in order: a pie's slices and its key. Each reads on the page and stands apart from the
+  /// others. In dark mode the quiet ones are lit (a grey, the act's pale, paper) where light mode's would sink into the
+  /// dark.
   final List<Color> series;
 
   /// The dots of a shaded panel.
@@ -461,8 +469,12 @@ class ComicColors with Diagnosticable {
   /// The dots laid over [art4].
   final Color art4Dot;
 
-  /// A loose line that must read on a night background: the contour in light mode, the light colour in dark mode.
-  final Color nightLine;
+  /// A loose line that must read on a dark background: the contour in light mode, the light colour in dark mode.
+  final Color darkModeLine;
+
+  /// The old name of [darkModeLine].
+  @Deprecated('Use darkModeLine. This was deprecated after comic_ui 5.5.0.')
+  Color get nightLine => darkModeLine;
 
   /// The scene's sky colour.
   final Color sky;
@@ -532,6 +544,8 @@ class ComicColors with Diagnosticable {
     Color? art4,
     Color? artDot,
     Color? art4Dot,
+    Color? darkModeLine,
+    @Deprecated('Use darkModeLine. This was deprecated after comic_ui 5.5.0.')
     Color? nightLine,
     Color? sky,
     Color? window,
@@ -586,7 +600,7 @@ class ComicColors with Diagnosticable {
     art4: art4 ?? this.art4,
     artDot: artDot ?? this.artDot,
     art4Dot: art4Dot ?? this.art4Dot,
-    nightLine: nightLine ?? this.nightLine,
+    darkModeLine: darkModeLine ?? nightLine ?? this.darkModeLine,
     sky: sky ?? this.sky,
     window: window ?? this.window,
     check: check ?? this.check,
@@ -669,7 +683,7 @@ class ComicColors with Diagnosticable {
       art4: Color.lerp(a.art4, b.art4, t)!,
       artDot: Color.lerp(a.artDot, b.artDot, t)!,
       art4Dot: Color.lerp(a.art4Dot, b.art4Dot, t)!,
-      nightLine: Color.lerp(a.nightLine, b.nightLine, t)!,
+      darkModeLine: Color.lerp(a.darkModeLine, b.darkModeLine, t)!,
       sky: Color.lerp(a.sky, b.sky, t)!,
       window: Color.lerp(a.window, b.window, t)!,
       check: Color.lerp(a.check, b.check, t)!,
@@ -729,7 +743,7 @@ class ComicColors with Diagnosticable {
           other.art4 == art4 &&
           other.artDot == artDot &&
           other.art4Dot == art4Dot &&
-          other.nightLine == nightLine &&
+          other.darkModeLine == darkModeLine &&
           other.sky == sky &&
           other.window == window &&
           other.check == check &&
@@ -785,7 +799,7 @@ class ComicColors with Diagnosticable {
     art4,
     artDot,
     art4Dot,
-    nightLine,
+    darkModeLine,
     sky,
     window,
     check,
@@ -1172,7 +1186,7 @@ ComicColors _dress(_Seed s, {required bool dark}) {
     hint: s.hint,
     track: s.track ?? (dark ? _mix(s.background, s.card, .4) : s.inset),
     inactive: inactive,
-    // By day the contour carries the pale ones; the last is the quieter words' grey, so it's told from the tint.
+    // In light mode the contour carries the pale ones; the last is the quieter words' grey, so it's told from the tint.
     series: dark
         ? [s.caption, s.drama, s.shade, inactive, monogramTertiary, s.paper]
         : [
@@ -1211,7 +1225,7 @@ ComicColors _dress(_Seed s, {required bool dark}) {
         ? _white.withValues(alpha: .09)
         : _white.withValues(alpha: .55),
     art4Dot: _mix(s.shade, _white, .25).withValues(alpha: .35),
-    nightLine: dark ? lit : s.outline,
+    darkModeLine: dark ? lit : s.outline,
     sky: sc?.sky ?? (dark ? _mix(s.background, s.card, .4) : s.shadeTint),
     window: s.caption,
     check: sc?.check ?? (dark ? _mix(s.card, s.shade, .3) : s.shadeTint),
@@ -1275,8 +1289,8 @@ class _Palette {
   final ComicColors day, night;
 }
 
-/// Comic: the concept's own. The Sunday edition in light mode: newsprint gutters, white panels, process blue. The night issue:
-/// black gutters, colour-blue panels, and paper things (balloons, captions, controls) lit like windows.
+/// Comic: the concept's own. The Sunday edition in light mode: newsprint gutters, white panels, process blue. The dark
+/// issue: black gutters, colour-blue panels, and paper things (balloons, captions, controls) lit like windows.
 final _Palette _offset = _Palette(
   const _Seed(
     background: Color(0xFFF3E8CF),
@@ -1483,15 +1497,15 @@ class ComicTextTheme {
     double tracking = .035,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.display.family,
-    package: typeface.display.package,
+    // Every face goes by its registered name and no style by a `package:`: a style keeps its package under another
+    // (TextStyle.merge), which would put it before an app's own family.
+    fontFamily: typeface.display.fontFamily,
     // A glyph the lettering face lacks (an accent, Cyrillic) comes from the text face, then from the platform's own
     // fonts (on the web, the engine's Noto fallbacks): never a box.
-    fontFamilyFallback:
-        typeface.display.package == typeface.text.package &&
-            typeface.text.family != null
-        ? [typeface.text.family!]
-        : null,
+    fontFamilyFallback: switch (typeface.text.fontFamily) {
+      null => null,
+      final text => [text],
+    },
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,
@@ -1510,8 +1524,7 @@ class ComicTextTheme {
     double tracking = 0,
   ]) => TextStyle(
     inherit: false,
-    fontFamily: typeface.text.family,
-    package: typeface.text.package,
+    fontFamily: typeface.text.fontFamily,
     fontSize: size,
     height: _lh(size, ratio),
     letterSpacing: size * tracking,
@@ -1542,8 +1555,8 @@ extension ComicTextStyle on TextStyle {
 /// with [copyWith], [lerp], `==`, `hashCode` and `debugFillProperties`.
 ///
 /// ```dart
-/// final night = ComicThemeData.offset(Brightness.dark);
-/// final other = night.copyWith(colors: night.colors.copyWith(primary: const Color(0xFF7B3FF2)));
+/// final dark = ComicThemeData.offset(Brightness.dark);
+/// final other = dark.copyWith(colors: dark.colors.copyWith(primary: const Color(0xFF7B3FF2)));
 /// ```
 @immutable
 class ComicThemeData with Diagnosticable {
@@ -1632,11 +1645,10 @@ class ComicThemeData with Diagnosticable {
       _run('offset', brightness);
 
   /// Builds a complete print palette from app colours, each printed as given: [primary] is the act (buttons, what is
-  /// chosen). [caption] (the caption boxes) defaults to the look's
-  /// process yellow and [shade] (the group: tabs, covers, links) to its process blue, or, for an act near that blue,
-  /// to whichever of the other runs' group colours stands farthest from it. In dark mode the backgrounds are the night issue's
-  /// in [shade]'s hue (a blue group prints a colour-blue night, a teal one a deep-sea one); in light mode a dark [background]
-  /// keeps its hue on light stock.
+  /// chosen). [caption] (the caption boxes) defaults to the look's process yellow and [shade] (the group: tabs, covers,
+  /// links) to its process blue, or, for an act near that blue, to whichever of the other runs' group colours stands
+  /// farthest from it. In dark mode the backgrounds are the dark issue's in [shade]'s hue (a blue group prints a
+  /// colour-blue dark mode, a teal one a deep-sea one); in light mode a dark [background] keeps its hue on light stock.
   ///
   /// ```dart
   /// ComicThemeData.from(primary: Color(0xffa32d67), caption: Color(0xffffdf57), shade: Color(0xff325e98))
@@ -1817,11 +1829,11 @@ class ComicThemeData with Diagnosticable {
     );
   }
 
-  /// The theme of [palette] at [brightness]: [defaultPalette] gives Comic's own ([ComicThemeData.offset]); an app's
-  /// own is printed as [ComicThemeData.from] prints its seeds (its act, then its captions, its group colour and its page,
-  /// as many as it names): the day from its swatches, the night from its dark swatches, both on its day page, the night
-  /// page in the night group colour's hue. The theme's [id] is the palette's. For a palette whose every colour is the
-  /// app's, build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
+  /// The theme of [palette] at [brightness]: [defaultPalette] gives Comic's own ([ComicThemeData.offset]); an app's own
+  /// is printed as [ComicThemeData.from] prints its seeds (its act, then its captions, its group colour and its page,
+  /// as many as it names): light mode from its swatches, dark mode from its dark swatches, both on its light page, the
+  /// dark page in the dark group colour's hue. The theme's [id] is the palette's. For a palette whose every colour is
+  /// the app's, build its [ComicColors] and hand `copyWith(colors:)` to the host's `light` and `dark` instead.
   ///
   /// ```dart
   /// ComicThemeData.fromPalette(ComicThemeData.defaultPalette, Brightness.dark)
@@ -2115,7 +2127,7 @@ ComicColors _withInks(ComicColors c, Color ink, Color textSecondary) =>
       art4: c.art4,
       artDot: c.artDot,
       art4Dot: c.art4Dot,
-      nightLine: c.nightLine,
+      darkModeLine: c.darkModeLine,
       sky: c.sky,
       window: c.window,
       check: c.check,
@@ -2246,7 +2258,7 @@ class _ComicInstall extends StatelessWidget {
         cursorColor: data.colors.onPaper,
         selectionColor: data.colors.shade.withValues(alpha: .35),
         child: ScrollConfiguration(
-          behavior: ComicScrollBehavior(data.colors.outline),
+          behavior: ComicScrollBehavior(data.colors.darkModeLine),
           child: IconTheme.merge(
             data: IconThemeData(color: scoped.colors.text),
             child: DefaultTextStyle.merge(
@@ -2476,11 +2488,16 @@ class _PanelWipeState extends State<_PanelWipe> {
       child: widget.child,
       builder: (context, child) {
         final share = _curve.value.clamp(0.0, 1.0);
-        if (share >= 1) return child!;
+        final whole = share >= 1;
+        // The same boxes while it comes and once it stands, so what the panel
+        // holds keeps its state; whole, they draw and clip nothing.
         return CustomPaint(
-          foregroundPainter: _WipeRule(share: share, rtl: rtl, ink: ink),
+          foregroundPainter: whole
+              ? null
+              : _WipeRule(share: share, rtl: rtl, ink: ink),
           child: ClipRect(
-            clipper: _WipeClip(share: share, rtl: rtl),
+            clipper: whole ? null : _WipeClip(share: share, rtl: rtl),
+            clipBehavior: whole ? Clip.none : Clip.hardEdge,
             child: child,
           ),
         );
@@ -2588,7 +2605,7 @@ class _AnimatedComicThemeState
       ComicTheme(data: _data!.evaluate(animation), child: widget.child);
 }
 
-/// How a scroll looks under Comic: a thin bar in the contour's colour on a desktop, the stretch on Android, and nothing of
+/// How a scroll looks under Comic: a thin bar in the contour's colour (the light one in dark mode) on a desktop, the stretch on Android, and nothing of
 /// Material's. `ComicTheme` installs it.
 class ComicScrollBehavior extends ScrollBehavior {
   /// A behaviour whose bar is drawn in [thumb].
@@ -2723,7 +2740,8 @@ const comicDarkTones = ComicTones(
   danger: Color(0xffffa7ab),
 );
 
-// Comic's own disabled words on a muted fill, by the fill under them: the inks 1.0 printed there, by day and by night.
+// Comic's own disabled words on a muted fill, by the fill under them: the inks 1.0 printed there, in light and dark
+// mode.
 const Map<int, Color> _ownDayWords = {
   0xFFFFD83A: Color(0xFF737071),
   0xFFFF3E92: Color(0xFF6A6769),
@@ -2746,12 +2764,12 @@ Map<int, Color>? comicDisabledTextColors(ComicColors colors) =>
     ? _ownNightWords
     : null;
 
-// Comic's own night ring: the grey 1.0 drew on the night issue, whose paper controls stand lit on its dark page.
+// Comic's own dark ring: the grey 1.0 drew on the dark issue, whose paper controls stand lit on its dark page.
 const Color _offsetNightFocus = Color(0xFF878989);
 
 // The keyboard's ring: the mix of the page's two inks (its words' and the paper's) that reads best on the ground it
-// reads worst on (page, panel and control). By day that is the words' ink; a dark page with lit paper controls gets
-// the grey between them. Comic's own night keeps 1.0's grey.
+// reads worst on (page, panel and control). In light mode that is the words' ink; a dark page with lit paper controls
+// gets the grey between them. Comic's own dark mode keeps 1.0's grey.
 Color _comicFocusColor(ComicColors colors) {
   if (colors == _offset.night) return _offsetNightFocus;
   final grounds = [colors.background, colors.card, colors.control];
@@ -2765,8 +2783,8 @@ Color _comicFocusColor(ComicColors colors) {
   return best;
 }
 
-// The other print runs' group inks by day (reprint's teal, newsstand's green, pulp's bottle green, sunday's lilac,
-// cosmic's cyan): the choice for an act too near the process blue.
+// The other print runs' group inks in light mode (reprint's teal, newsstand's green, pulp's bottle green, sunday's
+// lilac, cosmic's cyan): the choice for an act too near the process blue.
 const List<Color> _otherGroupInks = [
   Color(0xFF007C8A),
   Color(0xFF0B7F43),
@@ -2814,13 +2832,13 @@ double _comicDistance(Color a, Color b) {
 /// The look's own shorthand for a dark page, inside the library: `brightness == Brightness.dark`. Hidden from the
 /// barrel; a caller reads `brightness`.
 extension ComicDarkPage on ComicColors {
-  /// Whether these are the night colours.
+  /// Whether these are the dark colours.
   bool get dark => brightness == Brightness.dark;
 }
 
 /// The same shorthand on the theme, inside the library.
 extension ComicDarkTheme on ComicThemeData {
-  /// Whether this is the night palette.
+  /// Whether this is the dark palette.
   bool get dark => colors.brightness == Brightness.dark;
 }
 
@@ -2839,15 +2857,16 @@ ComicColors _comicFrom(
   // Keep the grounds in one luminance family, even when given hostile input.
   final Color paperGround, card, well;
   if (dark) {
-    // The night issue's gutters, panels and wells (the look's own run prints them ink-blue) in the group ink's hue, at
-    // their tones and colour: a teal group gives a deep-sea night, a violet one an aubergine one, a grey one charcoal.
+    // The dark issue's gutters, panels and wells (the look's own run prints them ink-blue) in the group ink's hue, at
+    // their tones and colour: a teal group gives a deep-sea dark mode, a violet one an aubergine one, a grey one
+    // charcoal.
     Color night(double tone, double chroma) =>
         RawNeutralTones.of(shade, darkChroma: chroma).tone(tone);
     paperGround = night(4, 15);
     card = night(13, 26);
     well = night(19, 30);
   } else {
-    // A dark neutral by day keeps its hue on light stock: the page stays in the light band, never a grey one.
+    // A dark neutral in light mode keeps its hue on light stock: the page stays in the light band, never a grey one.
     final neutral = RawNeutralTones.of(ground);
     paperGround = neutral.ownTone < 60 ? neutral.tone(92) : ground;
     card = blend(paperGround, anchor, .55);
@@ -2950,7 +2969,7 @@ ComicColors _comicFrom(
     art4: shadeFill,
     artDot: dotTint,
     art4Dot: blend(shadeFill, onShade, .2),
-    nightLine: ink,
+    darkModeLine: ink,
     series: base.series,
   );
 }
@@ -2958,7 +2977,7 @@ ComicColors _comicFrom(
 // The day screen's dot: newsprint with a little over a quarter of the words' ink in it (Comic's own dot).
 const double _dayScreenMix = 0.2699500322341919;
 
-// The night screen's dot: the panels' navy lifted a thirtieth of the way toward the lettering (Comic's own dot).
+// The dark screen's dot: the panels' navy lifted a thirtieth of the way toward the lettering (Comic's own dot).
 const double _nightScreenMix = 0.029076337814331055;
 
 Color _dayScreen(Color ground, Color lettering) =>

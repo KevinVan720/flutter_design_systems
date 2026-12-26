@@ -15,21 +15,23 @@ const double _columnGap = 26;
 extension _Today on _WorkspaceState {
   Widget today() {
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    return NeumorphicScaffold(
+    return _Page(
       topBar: NeumorphicAppBar(
         title: Text(w.greeting),
         subtitle: Text(
           '${w.weekday(studyToday)}${_dot(w)}${w.shortDate(studyToday)}',
         ),
         actions: [
-          NeumorphicTooltip(
-            message: w.takeTour,
-            child: NeumorphicIconButton(
-              const Icon(LucideIcons.circleQuestionMark),
-              semanticLabel: w.takeTour,
-              onPressed: takeTour,
+          // A phone's bar has no place for Settings.
+          if (onBar)
+            NeumorphicTooltip(
+              message: w.settings,
+              child: NeumorphicIconButton(
+                const Icon(LucideIcons.settings2),
+                semanticLabel: w.settings,
+                onPressed: () => go(Place.settings),
+              ),
             ),
-          ),
           KeyedSubtree(key: commandSpot, child: command),
         ],
       ),

@@ -16,6 +16,7 @@ import 'demos/cover.dart';
 import 'demos/foundations.dart';
 import 'demos/frames.dart';
 import 'demos/inventory.dart';
+import 'demos/live.dart';
 import 'demos/panels.dart';
 import 'demos/people.dart';
 import 'demos/print.dart';
@@ -452,6 +453,21 @@ final List<LivePage> livePages = [
     ],
   ),
   (
+    id: 'live',
+    title: 'Work and code',
+    icon: LucideIcons.sparkles,
+    summary: 'Work under way, words as they come, code and sound.',
+    sections: () => [
+      kitSection('Work under way', children: [kitSpecimenWork()]),
+      kitSection('Changes in place', children: [kitSpecimenChanges()]),
+      kitSection('Words as they come', children: [kitSpecimenArriving()]),
+      kitSection('Rows that move', children: [kitSpecimenMovingRows()]),
+      kitSection('The newest line', children: [kitSpecimenNewest()]),
+      kitSection('Code', children: [kitSpecimenCodeBlock()]),
+      kitSection('A voice message', children: [kitSpecimenSound()]),
+    ],
+  ),
+  (
     id: 'print',
     title: 'Print',
     icon: LucideIcons.printer,
@@ -855,7 +871,7 @@ const _paneWords = [
   'The issues you have finished.',
 ];
 
-/// A theme that eases: the same panel moves between day and night over the motion's state duration.
+/// A theme that eases: the same panel moves between light and dark mode over the motion's state duration.
 Widget _easing() => kitState<bool>(
   false,
   (context, night, change) => ComicColumn(
@@ -866,21 +882,21 @@ Widget _easing() => kitState<bool>(
         semanticLabel: kitSay(context, 'Night'),
         onChanged: change,
       ),
-      _eased(night, ComicTheme.of(context).colors.nightLine),
+      _eased(night, ComicTheme.of(context).colors.darkModeLine),
     ],
   ),
 );
 
-/// The eased page in small. Its frame is drawn in the line of the page it stands on (black by day, cream at night), so
-/// it closes on either background; the sample's own line would vanish into a night gutter.
+/// The eased page in small. Its frame is drawn in the line of the page it stands on (black in light mode, cream in dark
+/// mode), so it closes on either background; the sample's own line would vanish into a dark gutter.
 Widget _eased(bool night, Color pageLine) => Builder(
   builder: (context) => AnimatedComicTheme(
     data: kitTheme(night ? Brightness.dark : Brightness.light),
     child: Builder(
       builder: (context) {
         final t = ComicTheme.of(context);
-        // The eased ground is a page in small: by night under a day page and by day under a night one it reads as a
-        // page, not as a slab of the other paper left on this one.
+        // The eased ground is a page in small: in dark mode under a light page and in light mode under a dark one it
+        // reads as a page, not as a slab of the other paper left on this one.
         return DecoratedBox(
           decoration: ShapeDecoration(
             color: t.colors.background,
@@ -945,7 +961,8 @@ Widget _lines() => Builder(
   },
 );
 
-// Each print run's swatch beside its name, as a settings choice shows it: the run's colours by the page's day or night.
+// Each print run's swatch beside its name, as a settings choice shows it: the run's colours by the page's light or
+// dark.
 Widget _palettes() => Wrap(
   spacing: 24,
   runSpacing: 12,

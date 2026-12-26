@@ -31,6 +31,7 @@ import '../theme.dart';
 import 'buttons.dart';
 import '../parts/style_layers.dart';
 import '../parts/child_widgets.dart';
+import '../parts/field_room.dart';
 
 // ---------------------------------------------------------------------------
 // The popup route.
@@ -511,95 +512,81 @@ class ExpressiveDialog extends StatelessWidget {
             const <WidgetState>{},
             c.role(ExpressiveDialogTokens.containerColor),
           ),
-          // The text shrinks (and scrolls) only where the height is bounded:
-          // laid out in place in a scrolling page, the dialog is as tall as
-          // its content.
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              Widget text(Widget child) =>
-                  constraints.hasBoundedHeight ? Flexible(child: child) : child;
-              return IntrinsicWidth(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: <Widget>[
-                    if (icon != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          bottom:
-                              ExpressiveAlertDialogBehavior.iconPaddingBottom,
-                        ),
-                        child: Center(
-                          child: expressivePlainIconChild(
-                            icon!,
-                            size:
-                                theme.iconSize?.resolve(const {}) ??
-                                ExpressiveDialogTokens.iconSize,
-                            color: c.role(ExpressiveDialogTokens.iconColor),
-                          ),
-                        ),
-                      ),
-                    if (title != null)
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          bottom:
-                              ExpressiveAlertDialogBehavior.titlePaddingBottom,
-                        ),
-                        child: Semantics(
-                          header: true,
-                          namesRoute: true,
-                          child: expressiveTextChild(
-                            title!,
-                            textAlign: icon == null
-                                ? TextAlign.start
-                                : TextAlign.center,
-                            style: t.type
-                                .of(ExpressiveDialogTokens.headlineFont)
-                                .merge(theme.textStyle?.resolve(const {}))
-                                .copyWith(
-                                  color: on(
-                                    ExpressiveDialogTokens.headlineColor,
-                                  ),
-                                ),
-                          ),
-                        ),
-                      ),
-                    if (body != null)
-                      text(
-                        Padding(
-                          // The gap to the actions: with none, the
-                          // dialog's own padding ends it.
-                          padding: EdgeInsets.only(
-                            bottom: actions.isEmpty
-                                ? 0
-                                : ExpressiveAlertDialogBehavior
-                                      .textPaddingBottom,
-                          ),
-                          child: SingleChildScrollView(
-                            child: DefaultTextStyle.merge(
-                              style: t.type
-                                  .of(ExpressiveDialogTokens.supportingTextFont)
-                                  .merge(theme.textStyle?.resolve(const {}))
-                                  .copyWith(
-                                    color: on(
-                                      ExpressiveDialogTokens
-                                          .supportingTextColor,
-                                    ),
-                                  ),
-                              child: body,
+          child: IntrinsicWidth(
+            child: RawScrollingBody(
+              minChildHeight: expressiveFieldRoom(context),
+              top: icon == null && title == null
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: <Widget>[
+                        if (icon != null)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: ExpressiveAlertDialogBehavior
+                                  .iconPaddingBottom,
+                            ),
+                            child: Center(
+                              child: expressivePlainIconChild(
+                                icon!,
+                                size:
+                                    theme.iconSize?.resolve(const {}) ??
+                                    ExpressiveDialogTokens.iconSize,
+                                color: c.role(ExpressiveDialogTokens.iconColor),
+                              ),
                             ),
                           ),
-                        ),
+                        if (title != null)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: ExpressiveAlertDialogBehavior
+                                  .titlePaddingBottom,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              namesRoute: true,
+                              child: expressiveTextChild(
+                                title!,
+                                textAlign: icon == null
+                                    ? TextAlign.start
+                                    : TextAlign.center,
+                                style: t.type
+                                    .of(ExpressiveDialogTokens.headlineFont)
+                                    .merge(theme.textStyle?.resolve(const {}))
+                                    .copyWith(
+                                      color: on(
+                                        ExpressiveDialogTokens.headlineColor,
+                                      ),
+                                    ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+              bottom: actions.isEmpty
+                  ? null
+                  : Padding(
+                      padding: EdgeInsets.only(
+                        top: body == null
+                            ? 0
+                            : ExpressiveAlertDialogBehavior.textPaddingBottom,
                       ),
-                    if (actions.isNotEmpty)
-                      Align(
+                      child: Align(
                         alignment: AlignmentDirectional.centerEnd,
                         child: _DialogActions(actions: actions),
                       ),
-                  ],
-                ),
-              );
-            },
+                    ),
+              child: DefaultTextStyle.merge(
+                style: t.type
+                    .of(ExpressiveDialogTokens.supportingTextFont)
+                    .merge(theme.textStyle?.resolve(const {}))
+                    .copyWith(
+                      color: on(ExpressiveDialogTokens.supportingTextColor),
+                    ),
+                child: body ?? const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
       ),

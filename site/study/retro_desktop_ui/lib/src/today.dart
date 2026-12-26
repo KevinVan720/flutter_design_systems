@@ -178,7 +178,7 @@ extension _Today on _WorkspaceState {
     final width = MediaQuery.sizeOf(context).width;
     final Widget page;
     if (desk.desk) {
-      page = RetroDesktopDesktop(
+      page = _Desk(
         active: w.today,
         tiles: [
           RetroDesktopWindowColumn(
@@ -243,7 +243,7 @@ extension _Today on _WorkspaceState {
         ),
       );
     } else {
-      page = RetroDesktopDesktop(
+      page = _Desk(
         active: w.today,
         phoneOrder: [
           w.today,

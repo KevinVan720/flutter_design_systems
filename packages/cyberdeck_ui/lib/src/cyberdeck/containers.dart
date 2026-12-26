@@ -8,6 +8,8 @@
 /// [CyberdeckMedia], and [CyberdeckDescriptionList].
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -1607,6 +1609,7 @@ class CyberdeckTimelineItem {
     this.time,
     this.detail,
     this.active = false,
+    this.mark,
   });
 
   /// Event heading: a [Text] is set in the strong body style; any other
@@ -1621,6 +1624,10 @@ class CyberdeckTimelineItem {
 
   /// Highlights the node diamond in the fill text colour.
   final bool active;
+
+  /// A small mark on the rail in the diamond's place, 20 across at the reader's normal text size: a
+  /// `CyberdeckWorkMark`.
+  final Widget? mark;
 }
 
 /// A vertical bus-spine timeline with 4-point diamond event nodes.
@@ -1648,6 +1655,10 @@ class CyberdeckTimeline extends StatelessWidget {
     final theme = CyberdeckTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
+    final markSize = MediaQuery.textScalerOf(context).scale(20);
+    final rail = items.any((item) => item.mark != null)
+        ? math.max(24.0, markSize + 4)
+        : 24.0;
     return cyberdeckSized(
       layered,
       Column(
@@ -1660,7 +1671,7 @@ class CyberdeckTimeline extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: 24,
+                    width: rail,
                     child: CustomPaint(
                       painter: _TimelineNodePainter(
                         nodeColor: item.active
@@ -1674,7 +1685,14 @@ class CyberdeckTimeline extends StatelessWidget {
                         railWidth: layered.side?.width ?? 1.5,
                         isFirst: i == 0,
                         isLast: i == items.length - 1,
+                        mark: item.mark == null ? null : markSize,
                       ),
+                      child: item.mark == null
+                          ? null
+                          : Align(
+                              alignment: Alignment.topCenter,
+                              child: item.mark,
+                            ),
                     ),
                   ),
                   const SizedBox(width: CyberdeckSpacing.small),
@@ -1741,6 +1759,7 @@ class _TimelineNodePainter extends CustomPainter {
     this.railWidth = 1.5,
     required this.isFirst,
     required this.isLast,
+    this.mark,
   });
 
   final Color nodeColor;
@@ -1749,6 +1768,9 @@ class _TimelineNodePainter extends CustomPainter {
   final bool isFirst;
   final bool isLast;
 
+  /// The height of the mark that stands in the diamond's place, if one does.
+  final double? mark;
+
   @override
   void paint(Canvas canvas, Size size) {
     final cx = size.width / 2;
@@ -1756,6 +1778,12 @@ class _TimelineNodePainter extends CustomPainter {
     final rail = Paint()
       ..color = railColor
       ..strokeWidth = railWidth;
+    if (mark case final mark?) {
+      if (!isLast) {
+        canvas.drawLine(Offset(cx, mark + 2), Offset(cx, size.height), rail);
+      }
+      return;
+    }
     if (!isFirst) canvas.drawLine(Offset(cx, 0), Offset(cx, cy - 5), rail);
     if (!isLast) {
       canvas.drawLine(Offset(cx, cy + 5), Offset(cx, size.height), rail);
@@ -1774,7 +1802,8 @@ class _TimelineNodePainter extends CustomPainter {
       old.railColor != railColor ||
       old.railWidth != railWidth ||
       old.isFirst != isFirst ||
-      old.isLast != isLast;
+      old.isLast != isLast ||
+      old.mark != mark;
 }
 
 /// A 45° cut octagonal avatar badge displaying initials or an image slot.

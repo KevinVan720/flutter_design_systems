@@ -1627,7 +1627,7 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
 
 // A suggestion list's panel, 4 px off its field as a select's list stands
 // off its field; the rows stand inside its edge, so its top and bottom edge
-// and cut corners show by day too. Reads [CyberdeckThemeData.menuStyle].
+// and cut corners show in light mode too. Reads [CyberdeckThemeData.menuStyle].
 Widget _listPanel(BuildContext context, CyberdeckStyle? style, Widget list) {
   final theme = CyberdeckTheme.of(context);
   final c = theme.colors;

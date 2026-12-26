@@ -1,14 +1,15 @@
-## next
+## 5.5.0
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `ClaySwap` (a word or an icon changes where it stands and
-  its width follows), `ClayAnimatedRows` (rows come, go and move over), `ClayCounter` (a number rolls digit by digit),
-  `ClayArrivingText` (text that comes in pieces, what is there never moving), `ClayFollowEnd` (a list that stays at its
-  newest row until the reader scrolls away, with a way back), `ClayWorkMark` (waiting, working, needs you, paused, done,
-  failed), `ClayCodeBlock` (lines with numbers, additions, removals and copying) and `ClaySoundBars` (a recording drawn
-  as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its own
-  words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `ClaySwap` (a word or an icon changes
+  where it stands and its width follows), `ClayAnimatedRows` (rows come, go and move over), `ClayCounter` (a number
+  rolls digit by digit), `ClayArrivingText` (text that comes in pieces, what is there never moving), `ClayFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `ClayWorkMark` (waiting,
+  working, needs you, paused, done, failed), `ClayCodeBlock` (lines with numbers, additions, removals and copying) and
+  `ClaySoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it is
+  done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in the
+  theme.
 - `ClayTimelineEntry.mark` puts a mark of your own, such as a `ClayWorkMark`, on the line. `ClayHoverCard.controller`
   opens the card from a press as well, where there is no pointer.
 - The package brings Sono along, a typeface with letters all as wide, for `ClayCodeBlock`: a browser has none. An app's
@@ -18,6 +19,21 @@
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+
+## 5.4.4
+
+- `ClaySidebar` always leaves a phone at least 56 of the page beside it, to press on. In larger text it grew to 360,
+  as wide as many phones.
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room.
+  Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `ClaySkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- An empty checkbox and a radio button glow round their rim under the keyboard, as a button does, and their middle stays
+  empty. The light filled the middle and hardly showed.
 
 ## 5.4.3
 

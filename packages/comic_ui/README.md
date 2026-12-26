@@ -8,7 +8,7 @@ balloons, across navigation, forms, lists, overlays and charts.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_light.webp" width="25.2%" alt="Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the same list and form in the night issue's dark inks.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Comic on a 1024 × 768 desktop in dark mode: the same list and form in the dark issue's dark inks.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/comic_ui/screenshots/phone_dark.webp" width="25.2%" alt="Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks.">
 </p>
 
@@ -46,10 +46,10 @@ and `lib/gallery.dart` shows every part.
 |---|---|
 | Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, breadcrumb, pagination, page dots, steps, command palette |
 | Forms | buttons, icon and split buttons, button groups, text, password, search and number fields, one-time code, selects, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, date and time pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker |
-| Lists and data | list sections and tiles, swipe actions, tables, description lists, panels, cards, carousel, avatars, the 12-column grid, accordion, message bubble |
+| Lists and data | list sections and tiles, swipe actions, tables, description lists, panels, cards, carousel, avatars, the 12-column grid, accordion, message bubble, animated rows, follow end, code block, sound bars |
 | Comic | speech and thought balloons, captions, bursts, stamps, sound effects, chapter and event panels, covers |
 | Overlays | dialogs, bottom and action sheets, menus, popovers, tooltips, hover cards, tour |
-| Feedback | toasts, snackbars, tags, badges, banners, empty and error states, skeletons, progress indicators, meters |
+| Feedback | toasts, snackbars, tags, badges, banners, empty and error states, skeletons, progress indicators, meters, work mark, swap, counter, arriving text |
 | Charts | line, bar, area and pie charts, sparklines, heatmap, gauge, stat |
 
 ## Colour
@@ -120,11 +120,11 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Bangers and Shantell Sans use the SIL Open Font License 1.1. Lucide icons
-use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
-`THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Bangers, Shantell Sans and Recursive Mono use the SIL Open Font License
+1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are
+in `THIRD_PARTY_NOTICES/`.

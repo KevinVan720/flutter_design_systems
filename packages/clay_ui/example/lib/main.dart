@@ -1,12 +1,11 @@
-// Shelf, a reading list built on Clay: one app you can copy. ClayApp (by
-// day, by night or as the device is, in Clay's palette or one of the app's
-// own, at the reader's text size), ClayScaffold.branches with three
-// places (the dock along a phone's foot, the rail from 600 wide and the
-// sidebar from 1024), each keeping its own pages; the list of books with a
-// pushed page for each, a form that checks its answers, a dialog that asks
-// before a book goes and a toast that brings it back, and the settings. The
-// gallery, every component on a page of its own, is lib/gallery.dart:
-// `flutter run -t lib/gallery.dart`.
+// Shelf, a reading list built on Clay: one app you can copy. ClayApp (in light
+// mode, in dark mode or as the device is, in Clay's palette or one of the app's
+// own, at the reader's text size), ClayScaffold.branches with three places (the
+// dock along a phone's foot, the rail from 600 wide and the sidebar from 1024),
+// each keeping its own pages; the list of books with a pushed page for each, a
+// form that checks its answers, a dialog that asks before a book goes and a
+// toast that brings it back, and the settings. The gallery, every component on
+// a page of its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
 import 'package:clay_ui/clay_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';

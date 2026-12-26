@@ -17,6 +17,9 @@ final presetSamples = setSamples({
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'backlit') return backlitSample(style, palette);
+  if (recipeStyles[id]?.contains(style) ?? false) {
+    return recipeStyleSample(look, style, palette);
+  }
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -193,6 +196,51 @@ ${dark ? '    brightness: Brightness.dark,\n' : ''}    home: const Center(child:
 );''';
 }
 
+// The styles of Pixel, Polariscope and Streamline that are more than one of the
+// look's effects: each comes from the look's presets file, in its own colours
+// or in a palette's.
+const recipeStyles = {
+  'pixel_art': ['chunky', 'handheld'],
+  'polariscope': ['amber'],
+  'streamline': ['brushed'],
+};
+
+String recipeStyleSample(Json look, String style, String palette) {
+  final package = look['package'] as String;
+  final theme = look['theme'] as String;
+  final name = theme.replaceAll('ThemeData', '');
+  final word = '${name[0].toLowerCase()}${name.substring(1)}';
+  final [file, symbol] = ((look['recipeSources'] as Map)[style] as String)
+      .split('#');
+  final own = switch (style) {
+    'chunky' => 'pixelColors',
+    'amber' => 'polariscopeColors',
+    _ => symbol.replaceFirst(RegExp(r'Style$'), 'Colors'),
+  };
+  final first = ((look['paletteOptions'] as List).first as Map)['id'];
+  final worn = palette != 'preset' && palette != first;
+  final colors = worn
+      ? "palettes.${word}Palettes\n        .firstWhere((p) => p.id == '$palette')\n        .theme(brightness)\n        .colors,\n  "
+      : 'preset.${palette == first ? '${word}Colors' : own}(brightness)';
+  final imports = [
+    "import 'package:$package/$package.dart';",
+    if (worn) "import 'palettes.dart' as palettes;",
+    "import 'presets/$file' as preset;",
+  ].join('\n');
+  return '''$imports
+
+$theme themeFor(Brightness brightness) =>
+    preset.$symbol(${worn ? '\n      $colors  ' : colors});
+
+void main() => runApp(
+  ${name}App(
+    theme: themeFor(Brightness.light),
+    darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
 // Pixel's styles are how much decoration shows (its effects); a palette
 // gives the theme its colours.
 String pixelArtSample(Json look, String style, String palette) {
@@ -205,7 +253,7 @@ String pixelArtSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.pixelPalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness$effects)"
-      : 'brightness == Brightness.dark\n    ? PixelThemeData.night(${effects.substring(effects.isEmpty ? 0 : 2)})\n    : PixelThemeData.day(${effects.substring(effects.isEmpty ? 0 : 2)})';
+      : 'brightness == Brightness.dark\n    ? PixelThemeData.dark(${effects.substring(effects.isEmpty ? 0 : 2)})\n    : PixelThemeData.light(${effects.substring(effects.isEmpty ? 0 : 2)})';
   final imports = [
     "import 'package:pixel_art_ui/pixel_art_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",
@@ -242,8 +290,8 @@ String hologramSample(Json look, String style, String palette) {
 
 HologramThemeData themeFor(Brightness brightness) =>
     brightness == Brightness.dark
-    ? HologramThemeData.night($arguments)
-    : HologramThemeData.day($arguments);
+    ? HologramThemeData.dark($arguments)
+    : HologramThemeData.light($arguments);
 
 void main() => runApp(
   HologramApp(
@@ -255,7 +303,7 @@ void main() => runApp(
 }
 
 // Liquid Glass: one style; a site palette is an accent of the study's
-// palettes.dart, a GlassAccent with its tones by day and by night, with and
+// palettes.dart, a GlassAccent with its tones in light and dark mode, with and
 // without Increase Contrast. Blue is the package's own and needs no accent.
 String liquidGlassSample(Json look, String style, String palette) {
   final first = ((look['paletteOptions'] as List).first as Map)['id'];
@@ -301,7 +349,7 @@ String polariscopeSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.polariscopePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
-      : 'brightness == Brightness.dark\n    ? PolariscopeThemeData.night($effects)\n    : PolariscopeThemeData.day($effects)';
+      : 'brightness == Brightness.dark\n    ? PolariscopeThemeData.dark($effects)\n    : PolariscopeThemeData.light($effects)';
   final imports = [
     "import 'package:polariscope_ui/polariscope_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",
@@ -333,7 +381,7 @@ String streamlineSample(Json look, String style, String palette) {
   };
   final theme = named
       ? "palettes.streamlinePalettes\n      .firstWhere((p) => p.id == '$palette')\n      .theme(brightness${effects.isEmpty ? '' : ', $effects'})"
-      : 'brightness == Brightness.dark\n    ? StreamlineThemeData.night($effects)\n    : StreamlineThemeData.day($effects)';
+      : 'brightness == Brightness.dark\n    ? StreamlineThemeData.dark($effects)\n    : StreamlineThemeData.light($effects)';
   final imports = [
     "import 'package:streamline_ui/streamline_ui.dart';",
     if (named) "import 'palettes.dart' as palettes;",

@@ -1,3 +1,13 @@
 {
-  "gap": "Liquid Glass has no combo box; a search field filters a list as iOS does (see Search field)."
+  "widget": "GlassComboBox",
+  "parameters": {
+    "options": "What the list offers.",
+    "value": "The option chosen; its words stand in the field while nothing else is typed.",
+    "onSelected": "Called with the option taken.",
+    "labelOf": "An option's words, in the field and in the list; its `toString` when null.",
+    "iconOf": "A small mark before an option's words in the list.",
+    "hintText": "Words shown while the field is empty.",
+    "requireSelection": "Whether only an option can stand in the field: other words go back to the chosen option's when the field is left.",
+    "semanticLabel": "What a screen reader calls the field."
+  }
 }

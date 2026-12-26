@@ -1,6 +1,6 @@
 /// Papers, the example's own application, opened at each of its ten everyday
 /// screens: an app built on Retro Desktop, at work. Each entry is the whole
-/// app at that screen, by day or by night, read either way; right to left it
+/// app at that screen, in light or dark mode, read either way; right to left it
 /// speaks Hebrew.
 library;
 

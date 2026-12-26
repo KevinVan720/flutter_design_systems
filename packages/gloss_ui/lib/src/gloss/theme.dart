@@ -497,7 +497,8 @@ class GlossColors with Diagnosticable {
   /// in dark mode.
   final Color letterpress;
 
-  /// Whether pressed words carry their line below (day) or above (night).
+  /// Whether pressed words carry their line below (light mode) or above (dark
+  /// mode).
   bool get letterpressBelow => brightness == Brightness.light;
 
   /// A copy with the given colours replaced.
@@ -744,6 +745,16 @@ class GlossTextTheme with Diagnosticable {
         : fontFamily == null
         ? glossFontPackage
         : fontPackage;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: family,
+      package: package,
+      fontFamilyFallback: typeface == null || typeface.fallback.isEmpty
+          ? null
+          : typeface.fallback,
+    );
     TextStyle face(
       double size,
       double height,
@@ -752,11 +763,8 @@ class GlossTextTheme with Diagnosticable {
       Color? color,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      fontFamilyFallback: typeface?.fallback.isEmpty == false
-          ? typeface!.fallback
-          : null,
-      package: package,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       fontWeight: weight,
@@ -967,6 +975,14 @@ class GlossThemeData with Diagnosticable {
     this.sectionHeaderStyle,
     this.timelineStyle,
     this.skeletonStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
     this.ratingStyle,
     this.fileDropStyle,
     this.datePickerStyle,
@@ -1055,8 +1071,8 @@ class GlossThemeData with Diagnosticable {
     final base = brightness == Brightness.dark
         ? const GlossColors.dark()
         : const GlossColors.light();
-    // The finish's hue at each glaze's own tone: a dark finish by day still
-    // gives a light porcelain, a light one by night a dark one.
+    // The finish's hue at each glaze's own tone: a dark finish in light mode
+    // still gives a light porcelain, a light one in dark mode a dark one.
     final neutral = finish == null ? null : RawNeutralTones.of(finish);
     Color tint(Color c) {
       if (neutral == null && bodyTone == 0) return c;
@@ -1387,6 +1403,30 @@ class GlossThemeData with Diagnosticable {
   /// Style for [GlossSkeleton].
   final GlossStyle? skeletonStyle;
 
+  /// Style for `GlossAnimatedRows`.
+  final GlossStyle? animatedRowsStyle;
+
+  /// Style for `GlossArrivingText`.
+  final GlossStyle? arrivingTextStyle;
+
+  /// Style for `GlossCodeBlock`.
+  final GlossStyle? codeBlockStyle;
+
+  /// Style for `GlossCounter`.
+  final GlossStyle? counterStyle;
+
+  /// Style for `GlossFollowEnd`.
+  final GlossStyle? followEndStyle;
+
+  /// Style for `GlossSoundBars`.
+  final GlossStyle? soundBarsStyle;
+
+  /// Style for `GlossSwap`.
+  final GlossStyle? swapStyle;
+
+  /// Style for `GlossWorkMark`.
+  final GlossStyle? workMarkStyle;
+
   /// Style for [GlossRating].
   final GlossStyle? ratingStyle;
 
@@ -1578,6 +1618,14 @@ class GlossThemeData with Diagnosticable {
     GlossStyle? sectionHeaderStyle,
     GlossStyle? timelineStyle,
     GlossStyle? skeletonStyle,
+    GlossStyle? animatedRowsStyle,
+    GlossStyle? arrivingTextStyle,
+    GlossStyle? codeBlockStyle,
+    GlossStyle? counterStyle,
+    GlossStyle? followEndStyle,
+    GlossStyle? soundBarsStyle,
+    GlossStyle? swapStyle,
+    GlossStyle? workMarkStyle,
     GlossStyle? ratingStyle,
     GlossStyle? fileDropStyle,
     GlossStyle? datePickerStyle,
@@ -1704,6 +1752,14 @@ class GlossThemeData with Diagnosticable {
     sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     ratingStyle: ratingStyle ?? this.ratingStyle,
     fileDropStyle: fileDropStyle ?? this.fileDropStyle,
     datePickerStyle: datePickerStyle ?? this.datePickerStyle,
@@ -1812,6 +1868,14 @@ class GlossThemeData with Diagnosticable {
     sectionHeaderStyle,
     timelineStyle,
     skeletonStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
     ratingStyle,
     fileDropStyle,
     datePickerStyle,
@@ -1920,6 +1984,14 @@ class GlossThemeData with Diagnosticable {
     'sectionHeaderStyle',
     'timelineStyle',
     'skeletonStyle',
+    'animatedRowsStyle',
+    'arrivingTextStyle',
+    'codeBlockStyle',
+    'counterStyle',
+    'followEndStyle',
+    'soundBarsStyle',
+    'swapStyle',
+    'workMarkStyle',
     'ratingStyle',
     'fileDropStyle',
     'datePickerStyle',
@@ -2122,6 +2194,22 @@ class GlossThemeData with Diagnosticable {
       ),
       timelineStyle: RawStyle.lerp(a.timelineStyle, b.timelineStyle, t),
       skeletonStyle: RawStyle.lerp(a.skeletonStyle, b.skeletonStyle, t),
+      animatedRowsStyle: RawStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      arrivingTextStyle: RawStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      codeBlockStyle: RawStyle.lerp(a.codeBlockStyle, b.codeBlockStyle, t),
+      counterStyle: RawStyle.lerp(a.counterStyle, b.counterStyle, t),
+      followEndStyle: RawStyle.lerp(a.followEndStyle, b.followEndStyle, t),
+      soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
+      swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
+      workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
       ratingStyle: RawStyle.lerp(a.ratingStyle, b.ratingStyle, t),
       fileDropStyle: RawStyle.lerp(a.fileDropStyle, b.fileDropStyle, t),
       datePickerStyle: RawStyle.lerp(a.datePickerStyle, b.datePickerStyle, t),
@@ -2341,7 +2429,7 @@ class _InheritedGlossTheme extends InheritedTheme
 }
 
 /// [GlossTheme] that moves to each new [data] over [duration], as
-/// `AnimatedTheme` does: day to night, one gel to another. Under Reduce
+/// `AnimatedTheme` does: light to dark, one gel to another. Under Reduce
 /// Motion it changes at once.
 class AnimatedGlossTheme extends ImplicitlyAnimatedWidget {
   /// [child] under a theme that moves to [data].

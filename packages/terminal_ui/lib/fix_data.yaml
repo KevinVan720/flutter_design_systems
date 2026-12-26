@@ -400,3 +400,14 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'face'
         newName: 'builder'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['terminal_ui.dart', 'terminal_parts.dart']
+      field: 'night'
+      inClass: 'TermPalette'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'dark'

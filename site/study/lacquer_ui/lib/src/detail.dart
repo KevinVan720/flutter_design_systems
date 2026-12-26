@@ -257,7 +257,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: LacquerScreen(
+            child: _Page(
               topBar: LacquerAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

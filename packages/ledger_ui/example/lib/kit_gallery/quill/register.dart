@@ -1,7 +1,7 @@
-/// The Register: every entry by day under a search and a filter, the ones
-/// saved in Quill with them; each opens its receipt. Words that match
-/// nothing leave the empty state; a register that cannot load leaves the
-/// error state and its Try again.
+/// The Register: every entry by day under a search and a filter, the
+/// ones saved in Quill with them; each opens its receipt. Words that match
+/// nothing leave the empty state; a register that cannot load leaves the error
+/// state and its Try again.
 library;
 
 import 'package:ledger_ui/ledger_ui.dart';

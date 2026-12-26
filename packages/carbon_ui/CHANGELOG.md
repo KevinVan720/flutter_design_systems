@@ -1,22 +1,32 @@
-## next
+## 5.5.0
 
 ### Added
 
-- Small parts for what changes in front of the reader: `CarbonSwap` (a word or an icon changes where it stands and its
-  width follows), `CarbonAnimatedRows` (rows come, go and move over), `CarbonCounter` (a number rolls digit by digit),
-  `CarbonArrivingText` (text that comes in pieces, what is there never moving), `CarbonFollowEnd` (a list that stays at
-  its newest row until the reader scrolls away, with a way back), `CarbonWorkMark` (waiting, working, needs you, paused,
-  done, failed), `CarbonCodeBlock` (lines with numbers, additions, removals and copying) and `CarbonSoundBars` (a
-  recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
-  Motion, says its own words in the app's language and has a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `CarbonSwap` (a word or an icon changes where
+  it stands and its width follows), `CarbonAnimatedRows` (rows come, go and move over), `CarbonCounter` (a number
+  rolls digit by digit), `CarbonArrivingText` (text that comes in pieces, what is there never moving),
+  `CarbonFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `CarbonWorkMark` (waiting, working, needs you, paused, done, failed), `CarbonCodeBlock` (lines with numbers,
+  additions, removals and copying) and `CarbonSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
 - `CarbonTimelineEntry.mark` puts a mark of your own on the line, such as a `CarbonWorkMark`.
 
-### Fixed
+## 5.4.2
 
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. A field in a popover keeps its text and its focus
+  when the popover changes sides for the keyboard. Asks for ui_core ^3.14.0.
 - A button may be wider the larger the reader's text is, 320 at 100 % and 640 at 200 %, as Carbon's own, whose widths are
   in rem, and its words go on to the next line where the row has no more room. They were cut at 320 even with room
   beside them. `CarbonSplitButton`, `CarbonTag`, `CarbonChip`, the menus, the steps' names, a definition's note and
   `CarbonFileUpload`'s rows grow the same way.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `CarbonSkeleton` and `CarbonSparkline` without a `width` fill the width they are given (160 in a `Row`, which gives
+  them none). They drew nothing in a `Column` that lines its children up at the start, and in a `Row`.
 
 ## 5.4.1
 

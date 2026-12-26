@@ -494,7 +494,7 @@ void main() {
           data: MediaQuery.of(context)
               .copyWith(textScaler: TextScaler.linear(scale)),
           child: PixelTheme(
-            data: PixelThemeData.day(),
+            data: PixelThemeData.light(),
             child: Align(alignment: Alignment.topLeft, child: child),
           ),
         ),
@@ -511,7 +511,7 @@ void main() {
             builder: (context) {
               outer = PixelTheme.of(context).textTheme.body.fontSize!;
               return PixelTheme(
-                data: PixelThemeData.day(),
+                data: PixelThemeData.light(),
                 child: Builder(
                   builder: (context) {
                     inner = PixelTheme.of(context).textTheme.body.fontSize!;
@@ -623,12 +623,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(find.text('Keep'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byType(PixelDialog),
-        matching: find.byType(Scrollable),
-      ),
-      findsOneWidget,
+    final words = find.textContaining('The draft goes.');
+    final top = tester.getTopLeft(words).dy;
+    await tester.dragFrom(
+      tester.getTopLeft(words) + const Offset(20, 8),
+      const Offset(0, -60),
     );
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(words).dy, lessThan(top - 20));
   });
 }

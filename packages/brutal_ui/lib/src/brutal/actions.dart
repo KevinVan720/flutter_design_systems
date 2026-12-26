@@ -5,6 +5,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -535,61 +536,67 @@ class BrutalLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
-    return brutalTapTarget(
-      context,
-      RawStyleOf([style, theme.linkStyle], const {}),
-      child: RawButton(
-        mouseCursor: brutalCursor([style, theme.linkStyle]),
-        onPressed: onPressed,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        role: RawButtonRole.link,
-        semanticLabel: brutalTextOf(label),
-        excludeSemantics: brutalTextOf(label) != null,
-        builder: (context, states, _) {
-          final layered = RawStyleOf([style, theme.linkStyle], states);
-          final disabled = states.contains(WidgetState.disabled);
-          final pressed = states.contains(WidgetState.pressed);
-          final words =
-              layered.foregroundColor ??
-              (disabled
-                  ? c.disabled
-                  : pressed
-                  ? c.paper
-                  : c.foreground);
-          return BrutalSurface(
-            decoration: layered.form(
-              BrutalSurfaceDecoration(
-                fill: pressed
-                    ? c.foreground
-                    : c.foreground.withValues(alpha: 0),
-                border: c.foreground.withValues(alpha: 0),
-                foreground: words,
-                borderWidth: 0,
-                focus: states.contains(WidgetState.focused)
-                    ? theme.focusColorOn(pressed ? c.foreground : c.surface)
-                    : c.foreground.withValues(alpha: 0),
+    // Set in a sentence (a WidgetSpan of a paragraph), it is a run of its
+    // words: the sentence scales it with the reader's text size, and it stands
+    // no taller than the line, where a touch target would open a gap.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
+      mouseCursor: brutalCursor([style, theme.linkStyle]),
+      onPressed: onPressed,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      role: RawButtonRole.link,
+      semanticLabel: brutalTextOf(label),
+      excludeSemantics: brutalTextOf(label) != null,
+      builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.linkStyle], states);
+        final disabled = states.contains(WidgetState.disabled);
+        final pressed = states.contains(WidgetState.pressed);
+        final words =
+            layered.foregroundColor ??
+            (disabled
+                ? c.disabled
+                : pressed
+                ? c.paper
+                : c.foreground);
+        return BrutalSurface(
+          decoration: layered.form(
+            BrutalSurfaceDecoration(
+              fill: pressed ? c.foreground : c.foreground.withValues(alpha: 0),
+              border: c.foreground.withValues(alpha: 0),
+              foreground: words,
+              borderWidth: 0,
+              focus: states.contains(WidgetState.focused)
+                  ? theme.focusColorOn(pressed ? c.foreground : c.surface)
+                  : c.foreground.withValues(alpha: 0),
+            ),
+          ),
+          child: brutalSlot(
+            label,
+            layered.text(
+              theme.textTheme.body.copyWith(
+                color: words,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+                decorationColor: words,
+                // Under a pointer its rule goes heavy.
+                decorationThickness:
+                    theme.borderWidth * (brutalPointed(states) ? 2 : 1),
               ),
             ),
-            child: brutalSlot(
-              label,
-              layered.text(
-                theme.textTheme.body.copyWith(
-                  color: words,
-                  fontWeight: FontWeight.w600,
-                  decoration: TextDecoration.underline,
-                  decorationColor: words,
-                  // Under a pointer its rule goes heavy.
-                  decorationThickness:
-                      theme.borderWidth * (brutalPointed(states) ? 2 : 1),
-                ),
-              ),
-              (w, s) => Text(w, style: s),
-            ),
-          );
-        },
-      ),
+            (w, s) => Text(w, style: s),
+          ),
+        );
+      },
     );
+    return inSentence
+        ? MediaQuery.withNoTextScaling(child: link)
+        : brutalTapTarget(
+            context,
+            RawStyleOf([style, theme.linkStyle], const {}),
+            child: link,
+          );
   }
 
   @override

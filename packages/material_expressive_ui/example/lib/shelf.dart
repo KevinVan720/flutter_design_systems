@@ -1,12 +1,12 @@
 // Shelf, a reading list built on Material Expressive (`flutter run -t
-// lib/shelf.dart`), the app in the README's pictures. ExpressiveApp (by day,
-// by night or as the device is, in Expressive's Baseline or the app's own
-// teal), ExpressiveAppShell with three places (the navigation bar along a
-// phone's bottom edge, the rail from 600 wide and the expanded rail from
-// 1200), each keeping its own pages; the list of books with a pushed page
-// for each, a form that checks its answers, a dialog popped with its answer,
-// and the settings. lib/main.dart is the smallest app; lib/gallery.dart has
-// every component on a page of its own.
+// lib/shelf.dart`), the app in the README's pictures. ExpressiveApp (in light
+// mode, in dark mode or as the device is, in Expressive's Baseline or the app's
+// own teal), ExpressiveAppShell with three places (the navigation bar along a
+// phone's bottom edge, the rail from 600 wide and the expanded rail from 1200),
+// each keeping its own pages; the list of books with a pushed page for each, a
+// form that checks its answers, a dialog popped with its answer, and the
+// settings. lib/main.dart is the smallest app; lib/gallery.dart has every
+// component on a page of its own.
 import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 void main() => runApp(ShelfApp(shelf: Shelf.sample()));
@@ -62,7 +62,7 @@ class ShelfApp extends StatelessWidget {
     shelf: shelf,
     child: ListenableBuilder(
       listenable: shelf,
-      // The one mount: the theme by day and by night (springing between
+      // The one mount: the theme in light and dark mode (springing between
       // them and between palettes), the ground, the snackbars, Expressive's
       // page route, and every part's words (ui_core's shared labels in 30
       // languages, and Material's pickers and fields in each of them).

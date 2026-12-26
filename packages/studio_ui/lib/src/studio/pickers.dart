@@ -348,9 +348,9 @@ class _StudioCalendarState extends State<StudioCalendar> {
             ...states,
             if (end) WidgetState.selected,
           });
-          // A chosen day is lit in its slot: by day the slot glows in the
-          // indicator's light under a dark figure, by night its figure glows
-          // in the dark glass.
+          // A chosen day is lit in its slot: in light mode the slot glows in
+          // the indicator's light under a dark figure, in dark mode its figure
+          // glows in the dark glass.
           final lit = end && day.enabled;
           final litFill = Color.lerp(
             c.display,
@@ -1573,8 +1573,8 @@ Widget _drums(
           ? c.disabled
           : here
           ? c.readoutLit
-          // By day the rows round the chosen one read on the lit glass; by
-          // night they fade into the dark glass and still read.
+          // In light mode the rows round the chosen one read on the lit glass;
+          // in dark mode they fade into the dark glass and still read.
           : c.litReadout
           ? c.onReadoutMuted
           : c.onReadout.withValues(alpha: 0.55);
@@ -2885,7 +2885,7 @@ class _StudioRatingState extends State<StudioRating> {
           _held == i || (here && states.contains(WidgetState.pressed));
       // A rating that takes no score has its lenses dead: the unlit stars
       // in the disabled ink, the lit ones dimmed and without their glow.
-      // By night an unlit star is dark glass whose edge catches the light,
+      // In dark mode an unlit star is dark glass whose edge catches the light,
       // and stands out from the metal, as an unlit lamp's bezel does.
       final edged = !on && !dead && c.brightness == Brightness.dark;
       final star = on

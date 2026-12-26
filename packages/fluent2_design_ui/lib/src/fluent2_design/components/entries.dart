@@ -995,7 +995,10 @@ class Fluent2DateRangePicker extends StatelessWidget {
           ),
         );
         final calendar = FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
+          policy: OrderedTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
           child: FocusTraversalOrder(
             order: const NumericFocusOrder(1),
             child: grid,

@@ -22,6 +22,7 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/corners.dart';
 import 'shared/error_rims.dart';
+import 'shared/focus_glow.dart';
 import 'shared/mound.dart';
 
 /// A Clay checkbox: a small square well pressed into the background; checked, it
@@ -441,27 +442,32 @@ class ClayCheckMark extends StatelessWidget {
         (disabled ? c.textDisabled : c.onColor(fill));
     return SizedBox.square(
       dimension: side,
-      child: AnimatedClaySurface(
-        decoration: face,
-        child: ClaySpring(
-          target: on ? 1 : 0,
-          damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
-          stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
-          builder: (context, t) => _Cup(
-            show: disabled ? 0 : 1 - t,
-            states: states,
-            inset:
-                layered.padding(Directionality.of(context)) ??
-                EdgeInsets.all(side * 0.13),
-            outer: face,
-            child: CustomPaint(
-              painter: value == null
-                  ? _DashPainter(mark.withValues(alpha: t.clamp(0.0, 1.0)))
-                  : ClayCheckPainter(
-                      mark,
-                      progress: t.clamp(0.0, 1.0),
-                      stroke: side / 10,
-                    ),
+      child: _RimGlow(
+        lit: !on && states.contains(WidgetState.focused),
+        face: face,
+        // An empty box keeps its middle empty: its glow lies round it.
+        child: AnimatedClaySurface(
+          decoration: on ? face : face.copyWith(focus: 0),
+          child: ClaySpring(
+            target: on ? 1 : 0,
+            damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
+            stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
+            builder: (context, t) => _Cup(
+              show: disabled ? 0 : 1 - t,
+              states: states,
+              inset:
+                  layered.padding(Directionality.of(context)) ??
+                  EdgeInsets.all(side * 0.13),
+              outer: face,
+              child: CustomPaint(
+                painter: value == null
+                    ? _DashPainter(mark.withValues(alpha: t.clamp(0.0, 1.0)))
+                    : ClayCheckPainter(
+                        mark,
+                        progress: t.clamp(0.0, 1.0),
+                        stroke: side / 10,
+                      ),
+              ),
             ),
           ),
         ),
@@ -478,6 +484,71 @@ class ClayCheckMark extends StatelessWidget {
   }
 }
 
+// The keyboard's focus on a well as small as a box or a ring: the glow lies on
+// the ground round its rim, as round a raised part, for in a well this small a
+// light would fill the middle and read as a mark.
+class _RimGlow extends StatelessWidget {
+  const _RimGlow({required this.lit, required this.face, required this.child});
+
+  final bool lit;
+
+  // The well it lies round.
+  final ClaySurfaceDecoration face;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    return ClaySpring(
+      target: lit ? 1 : 0,
+      damping: theme.motion.colorSpring.dampingRatio,
+      stiffness: theme.motion.colorSpring.stiffness,
+      builder: (context, t) => CustomPaint(
+        painter: _RimGlowPainter(
+          t.clamp(0.0, 1.0),
+          face,
+          theme.shapeScheme.corners.style,
+          Directionality.of(context),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
+class _RimGlowPainter extends CustomPainter {
+  const _RimGlowPainter(this.t, this.face, this.corners, this.direction);
+
+  final double t;
+  final ClaySurfaceDecoration face;
+  final RawCornerStyle corners;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final radius = math.min(face.radius, size.shortestSide / 2);
+    clayPaintFocusGlow(
+      canvas,
+      Offset.zero & size,
+      radius,
+      (face.shape ?? clayStyleOutline(corners, radius, size))?.copyWith(
+        side: BorderSide.none,
+      ),
+      face.focusColor,
+      t,
+      inside: false,
+      textDirection: direction,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_RimGlowPainter old) =>
+      old.t != t ||
+      old.face != face ||
+      old.corners != corners ||
+      old.direction != direction;
+}
+
 // An empty control's pale well inside its deep rim of track: the rim shows
 // its edge, the well keeps it from reading as a filled block. [show]
 // fades it as the control fills. Under the pointer its clay comes up as a
@@ -490,13 +561,6 @@ class _Cup extends StatelessWidget {
     required this.outer,
     required this.child,
   });
-
-  // In error with the keys on it, the mark's edge holds the danger colour
-  // and its rim is too thin for the focus ring inside it: the cup takes the
-  // focus ring instead, just inside the danger one.
-  bool get _ringed =>
-      states.contains(WidgetState.error) &&
-      states.contains(WidgetState.focused);
 
   final double show;
 
@@ -529,7 +593,7 @@ class _Cup extends StatelessWidget {
                     : ClaySurfaceDecoration.well(c),
                 outer,
                 inset,
-              ).copyWith(focus: _ringed ? 1 : 0, focusColor: c.focus),
+              ),
             ),
           ),
         ),
@@ -779,41 +843,45 @@ class ClayRadioMark extends StatelessWidget {
         : math.max(0.0, side - math.max(pad.horizontal, pad.vertical));
     return SizedBox.square(
       dimension: side,
-      child: AnimatedClaySurface(
-        decoration: rimmed,
-        child: ClaySpring(
-          target: chosen ? 1 : 0,
-          damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
-          stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
-          builder: (context, t) {
-            final ball = most * t.clamp(0.0, 1.0);
-            if (ball < 1) {
-              return _Cup(
-                show: disabled ? 0 : 1 - t,
-                states: states,
-                inset: pad ?? EdgeInsets.all(side * 0.13),
-                outer: well,
-                child: const SizedBox.expand(),
+      child: _RimGlow(
+        lit: states.contains(WidgetState.focused),
+        face: rimmed,
+        child: AnimatedClaySurface(
+          decoration: rimmed.copyWith(focus: 0),
+          child: ClaySpring(
+            target: chosen ? 1 : 0,
+            damping: ClayTheme.of(context).motion.colorSpring.dampingRatio,
+            stiffness: ClayTheme.of(context).motion.colorSpring.stiffness,
+            builder: (context, t) {
+              final ball = most * t.clamp(0.0, 1.0);
+              if (ball < 1) {
+                return _Cup(
+                  show: disabled ? 0 : 1 - t,
+                  states: states,
+                  inset: pad ?? EdgeInsets.all(side * 0.13),
+                  outer: well,
+                  child: const SizedBox.expand(),
+                );
+              }
+              // Concentric with the well (family rule 8).
+              final nested = clayNestedIn(
+                disabled
+                    ? ClaySurfaceDecoration.flat(c, color: c.textDisabled)
+                    : ClaySurfaceDecoration.raised(c, color: fill).copyWith(
+                        press: states.contains(WidgetState.pressed) ? 1 : 0,
+                        lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+                      ),
+                well,
+                EdgeInsets.all((side - ball) / 2),
               );
-            }
-            // Concentric with the well (family rule 8).
-            final nested = clayNestedIn(
-              disabled
-                  ? ClaySurfaceDecoration.flat(c, color: c.textDisabled)
-                  : ClaySurfaceDecoration.raised(c, color: fill).copyWith(
-                      press: states.contains(WidgetState.pressed) ? 1 : 0,
-                      lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-                    ),
-              well,
-              EdgeInsets.all((side - ball) / 2),
-            );
-            return Center(
-              child: SizedBox.square(
-                dimension: ball,
-                child: ClaySurface(decoration: nested),
-              ),
-            );
-          },
+              return Center(
+                child: SizedBox.square(
+                  dimension: ball,
+                  child: ClaySurface(decoration: nested),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );

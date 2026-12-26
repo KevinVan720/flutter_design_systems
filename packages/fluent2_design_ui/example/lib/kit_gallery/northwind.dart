@@ -29,7 +29,7 @@ enum KitNorthwindRoot {
   settings,
 }
 
-/// Northwind opened on [root], by day or by night.
+/// Northwind opened on [root], in light or dark mode.
 class KitNorthwind extends StatelessWidget {
   /// Northwind opened on [root].
   const KitNorthwind({required this.brightness, required this.root, super.key});

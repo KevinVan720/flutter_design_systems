@@ -1,0 +1,95 @@
+// At a keyboard: Tab brings the control it goes to into view, wherever the
+// page has been scrolled, and the command palette's field stays where it
+// opened as its list gets shorter.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:studio_ui/studio_ui.dart';
+import 'package:ui_core_test/ui_core_test.dart';
+
+Widget _app(Widget home) =>
+    StudioApp(debugShowCheckedModeBanner: false, home: home);
+
+Widget _button(String label, VoidCallback onPressed) =>
+    StudioButton(Text(label), onPressed: onPressed);
+
+// Parts with a Tab order of their own, which hand on the app's way of bringing
+// a control into view.
+List<Widget> _parts() => [
+  StudioRadioGroup<String>(
+    options: const ['mp3', 'aac'],
+    value: 'mp3',
+    labelOf: (v) => v,
+    onChanged: (_) {},
+  ),
+  StudioSegmentedButton<double>(
+    segments: const [
+      StudioSegment(value: 1, label: Text('1x')),
+      StudioSegment(value: 1.5, label: Text('1.5x')),
+    ],
+    value: 1,
+    onChanged: (_) {},
+  ),
+];
+
+void main() {
+  testWidgets('Tab brings a control scrolled out of sight into view', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 1; i <= 15; i++) _button('Row $i', () {}),
+              ..._parts(),
+              for (var i = 16; i <= 30; i++) _button('Row $i', () {}),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runDesignCheck(const DesignFocusInViewCheck()),
+      hasNoDesignProblems,
+    );
+  });
+
+  testWidgets("the command palette's field stays where it opened", (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      _app(
+        Center(
+          child: Builder(
+            builder: (context) => KeyedSubtree(
+              key: const ValueKey('open'),
+              child: _button(
+                'Open',
+                () => showStudioCommandPalette(
+                  context,
+                  commands: [
+                    for (var i = 0; i < 12; i++)
+                      StudioCommand(label: 'Command $i', onPressed: () {}),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const ValueKey('open')));
+    await tester.pumpAndSettle();
+    expect(
+      await tester.runDesignCheck(
+        const DesignPaletteFieldCheck(queries: ['11', 'zzzz']),
+      ),
+      hasNoDesignProblems,
+    );
+  });
+}

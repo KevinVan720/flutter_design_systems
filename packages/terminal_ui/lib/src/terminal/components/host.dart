@@ -401,6 +401,11 @@ class TermApp extends StatefulWidget {
 }
 
 class _TermAppState extends State<TermApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroController = HeroController();
 
   bool get _usesRouter =>
@@ -428,9 +433,12 @@ class _TermAppState extends State<TermApp> {
       darkTheme: widget.darkTheme,
       palette: widget.palette,
       brightness: widget.brightness,
-      child: builder == null
-          ? child ?? const SizedBox.shrink()
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox.shrink()
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

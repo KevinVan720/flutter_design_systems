@@ -584,9 +584,9 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
     final pill = _Band(
       reach: reach,
       inset: inset,
-      // By day the strip is a step deeper (an empty opening's), so the
-      // glass lit under the choice reads against it; by night the well's own
-      // dark glass reads.
+      // In light mode the strip is a step deeper (an empty opening's), so the
+      // glass lit under the choice reads against it; in dark mode the well's
+      // own dark glass reads.
       band: FrostedGlass(
         material: FrostedMaterial.well,
         radius: BorderRadius.circular(height / 2 + inset),
@@ -953,7 +953,7 @@ class FrostedSwitch extends StatelessWidget {
     final (edge, edges) = side == null
         ? (s.edge, const EdgeInsets.all(FrostedStrokes.regular))
         : s.edgeOf(null, FrostedStrokes.regular);
-    // A token theme by night draws a dark knob (made for a light track); on
+    // A token theme in dark mode draws a dark knob (made for a light track); on
     // the dark glass track it would vanish, so it takes the ink there. A
     // light knob stands as it is.
     final knob =
@@ -966,8 +966,8 @@ class FrostedSwitch extends StatelessWidget {
     // act, so on reads at a glance and the track stays glass (light under
     // it, never filled); the knob is a disc of glass with the glass's own
     // light rim.
-    // By night on is the act's tint on the glass, strong enough to read as
-    // on under a bright knob; by day the track holds it in ink (the main
+    // In dark mode on is the act's tint on the glass, strong enough to read as
+    // on under a bright knob; in light mode the track holds it in ink (the main
     // act's fill, without its lift), its check in the act's light word.
     final dark = t.brightness == Brightness.dark;
     final onWash = t.colorScheme.accent.withValues(alpha: .4);
@@ -993,8 +993,8 @@ class FrostedSwitch extends StatelessWidget {
                 shape: cut == null
                     ? null
                     : FrostedStyleLayers.around(cut, -inset.top),
-                // By night an on knob is lit whole, a disc of light at the
-                // track's end; off, and by day, it is the glass's milk.
+                // In dark mode an on knob is lit whole, a disc of light at the
+                // track's end; off, and in light mode, it is the glass's milk.
                 color: knob.withValues(
                   alpha: knob.a * (dark && value ? 1 : .62),
                 ),
@@ -1009,6 +1009,13 @@ class FrostedSwitch extends StatelessWidget {
     final room = math.max(0.0, size.width - knobSide - inset.horizontal);
     // The act's tint lies on the glass inside the rim, so the lit hairline
     // round the track is the same on and off.
+    final tintShape =
+        FrostedStyleLayers.around(cut, -FrostedChromeMetrics.outline) ??
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            math.max(0, radius - FrostedChromeMetrics.outline),
+          ),
+        );
     final tint = s.overlay == null
         ? Positioned.fill(
             child: Padding(
@@ -1023,17 +1030,23 @@ class FrostedSwitch extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: inked ? null : onWash,
                     gradient: inked ? t.colorScheme.buttonFill : null,
-                    shape:
-                        FrostedStyleLayers.around(
-                          cut,
-                          -FrostedChromeMetrics.outline,
-                        ) ??
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            math.max(0, radius - FrostedChromeMetrics.outline),
-                          ),
-                        ),
+                    shape: tintShape,
                   ),
+                  // Under the keyboard the ink grows a little lighter, as
+                  // the main button does.
+                  child: inked
+                      ? Builder(
+                          builder: (context) => FrostedFade(
+                            opacity: _KnobClearing.keysOf(context) ? 1 : 0,
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                color: frostedInkLight(t, 1),
+                                shape: tintShape,
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ),
@@ -1082,9 +1095,9 @@ class FrostedSwitch extends StatelessWidget {
         child: inside,
       );
     } else {
-      // The track is a recess in a field's language: a well a step deeper
-      // than the glass it stands on, its rim the lit hairline by day and the
-      // night glass's rim by night, never a dark line.
+      // The track is a recess in a field's language: a well a step deeper than
+      // the glass it stands on, its rim the lit hairline in light mode and the
+      // dark glass's rim in dark mode, never a dark line.
       track = FrostedGlass(
         material: frostedOpeningMaterial(
           t,
@@ -1093,7 +1106,7 @@ class FrostedSwitch extends StatelessWidget {
         ),
         radius: BorderRadius.circular(radius),
         shape: cut,
-        // Off, an empty opening: the well a step deeper by day.
+        // Off, an empty opening: the well a step deeper in light mode.
         color: value ? null : frostedOpening(t, enabled: shown),
         overlayColor: s.overlay,
         ring: frostedLitEdge(t, t.controlEdge),
@@ -1149,6 +1162,7 @@ class FrostedSwitch extends StatelessWidget {
                             final level when level < 1 => level,
                             _ => 0,
                           },
+                          keys: FrostedClearing.litOf(context) >= 1,
                           child: control,
                         ),
                       ),
@@ -1848,15 +1862,26 @@ class _RenderCells extends RenderBox
       defaultPaint(context, offset);
 }
 
-// How far a switch's knob clears: the pointer's clearing round its track.
+// How far a switch's knob clears: the pointer's clearing round its track;
+// and whether the keyboard holds the switch, for the ink on its track.
 class _KnobClearing extends InheritedWidget {
-  const _KnobClearing({required this.level, required super.child});
+  const _KnobClearing({
+    required this.level,
+    required this.keys,
+    required super.child,
+  });
 
   final double level;
+  final bool keys;
+
+  static bool keysOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.keys ??
+      false;
 
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.level ?? 0;
 
   @override
-  bool updateShouldNotify(_KnobClearing old) => old.level != level;
+  bool updateShouldNotify(_KnobClearing old) =>
+      old.level != level || old.keys != keys;
 }

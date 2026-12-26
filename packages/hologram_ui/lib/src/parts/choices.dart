@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/prime.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -25,11 +26,14 @@ Widget _beside(
   }
   final theme = HologramTheme.of(context);
   return ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 40),
+    constraints: BoxConstraints(minHeight: theme.density.height(40)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        SizedBox.square(dimension: 40, child: Center(child: control)),
+        SizedBox.square(
+          dimension: theme.density.height(40),
+          child: Center(child: control),
+        ),
         const SizedBox(width: 4),
         Flexible(
           child: DefaultTextStyle(
@@ -127,6 +131,7 @@ class HologramCheckbox extends StatelessWidget {
             value: value,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             markColor: look.iconColor,
           ),
           label,
@@ -155,6 +160,7 @@ class HologramCheckIndicator extends StatelessWidget {
     required this.value,
     required this.states,
     this.color,
+    this.effects,
     this.markColor,
     this.size = 20,
   });
@@ -167,6 +173,9 @@ class HologramCheckIndicator extends StatelessWidget {
 
   /// The light's colour.
   final Color? color;
+
+  /// Its own effects, in place of the theme's.
+  final HologramEffects? effects;
 
   /// The tick's colour.
   final Color? markColor;
@@ -184,7 +193,7 @@ class HologramCheckIndicator extends StatelessWidget {
         markColor ??
         (states.contains(WidgetState.disabled)
             ? c.inkFaint
-            : (c.isNight ? c.ink : c.onSolid));
+            : (c.isDark ? c.ink : c.onSolid));
     final motion = RawMotion.durationOf(
       theme.motion.toggle,
       mode: RawMotionScope.of(context),
@@ -193,6 +202,7 @@ class HologramCheckIndicator extends StatelessWidget {
       kind: HologramSurfaceKind.box,
       states: lit,
       color: color,
+      effects: effects,
       radius: size * 0.26,
       child: SizedBox.square(
         dimension: size,
@@ -408,6 +418,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
                     HologramRadioIndicator(
                       states: states,
                       color: look.sideColor,
+                      effects: look.effects,
                       markColor: look.iconColor,
                     ),
                     Text(widget.option.label),
@@ -433,6 +444,7 @@ class HologramRadioIndicator extends StatelessWidget {
     super.key,
     required this.states,
     this.color,
+    this.effects,
     this.markColor,
     this.size = 20,
   });
@@ -442,6 +454,9 @@ class HologramRadioIndicator extends StatelessWidget {
 
   /// The light's colour.
   final Color? color;
+
+  /// Its own effects, in place of the theme's.
+  final HologramEffects? effects;
 
   /// The centre's colour.
   final Color? markColor;
@@ -458,11 +473,12 @@ class HologramRadioIndicator extends StatelessWidget {
         markColor ??
         (states.contains(WidgetState.disabled)
             ? c.inkFaint
-            : (c.isNight ? c.ink : c.onSolid));
+            : (c.isDark ? c.ink : c.onSolid));
     return HologramSurface(
       kind: HologramSurfaceKind.box,
       states: states,
       color: color,
+      effects: effects,
       radius: size / 2,
       child: SizedBox.square(
         dimension: size,
@@ -547,6 +563,7 @@ class HologramSwitch extends StatelessWidget {
           value: value,
           states: states,
           color: look.sideColor,
+          effects: look.effects,
         );
         if (label == null) {
           return RawTapTargetPadding(
@@ -555,7 +572,7 @@ class HologramSwitch extends StatelessWidget {
           );
         }
         return ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 40),
+          constraints: BoxConstraints(minHeight: theme.density.height(40)),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -595,6 +612,7 @@ class HologramSwitchIndicator extends StatelessWidget {
     required this.value,
     required this.states,
     this.color,
+    this.effects,
   });
 
   /// On or off.
@@ -605,6 +623,9 @@ class HologramSwitchIndicator extends StatelessWidget {
 
   /// The light's colour.
   final Color? color;
+
+  /// Its own effects, in place of the theme's.
+  final HologramEffects? effects;
 
   @override
   Widget build(BuildContext context) {
@@ -620,6 +641,7 @@ class HologramSwitchIndicator extends StatelessWidget {
       kind: HologramSurfaceKind.track,
       states: trackStates,
       color: color,
+      effects: effects,
       radius: 13,
       child: SizedBox(
         width: 46,
@@ -640,6 +662,7 @@ class HologramSwitchIndicator extends StatelessWidget {
                 if (states.contains(WidgetState.disabled)) WidgetState.disabled,
               },
               color: color,
+              effects: effects,
               radius: 9,
               child: const SizedBox.square(dimension: 18),
             ),

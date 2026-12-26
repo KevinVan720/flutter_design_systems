@@ -1,6 +1,6 @@
 import 'package:polariscope_ui/polariscope_ui.dart';
 
-/// The parts are the same plastic: one plate of parts by night and by day,
+/// The parts are the same plastic: one plate of parts in dark and light mode,
 /// side by side (`#/material`), each part cut from the plate and showing its
 /// bands, and three cards at different bands settings. Press and drag them.
 class MaterialSheet extends StatelessWidget {

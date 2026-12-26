@@ -446,6 +446,13 @@ EdgeInsetsGeometry sketchPadding(
   EdgeInsetsGeometry own,
 ) => style.padding(Directionality.maybeOf(context) ?? TextDirection.ltr) ?? own;
 
+/// How tall a field with its label stands at the reader's text size: what a
+/// dialog or a sheet leaves its content before all of it scrolls.
+double sketchFieldRoom(BuildContext context) =>
+    sketchGrownHeight(context, SketchTheme.of(context).fieldHeight) +
+    MediaQuery.textScalerOf(context).scale(16) / 16 * 22 +
+    6;
+
 /// How tall a control [height] tall stands at the reader's text size: every
 /// control grows by the same line, so a field, a select and a button side by
 /// side stay one height. The line is twice the body's size: the pencil's edge

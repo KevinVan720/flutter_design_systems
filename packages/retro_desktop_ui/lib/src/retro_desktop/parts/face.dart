@@ -499,7 +499,7 @@ retroDesktopChiselEdge(
   bool sunken = false,
   bool pressed = false,
 }) {
-  // By night hi sits barely above the grey, and a Chisel button read
+  // In dark mode hi sits barely above the grey, and a Chisel button read
   // as a flat slab; its light step leans halfway to the control line instead.
   final light = c.brightness == Brightness.dark
       ? Color.lerp(c.bevelLight, c.control, .5)!
@@ -706,7 +706,7 @@ class _Face extends StatelessWidget {
     // parent's current grid rather than retaining old snapped coordinates.
     // Chisel's raised bevel lights its top and leading rows white: a check
     // that reads a custom paint over white would start the face a row late.
-    // A sunken one (a chosen chip) starts with its shade row, by night barely
+    // A sunken one (a chosen chip) starts with its shade row, in dark mode barely
     // off the window's grey: read from its pixels it started a row late too.
     // The box is the face, as the eye sees it on the grey ground. Buttons
     // only: a raised surface or window holds items the checks read inside it.
@@ -790,7 +790,7 @@ class _Face extends StatelessWidget {
                 openDepth: openDepth,
                 chisel: bevel ? chiselEdge : null,
                 keepSide: keepSide || !bevel,
-                // By night a raised part's line is lifted off the graphite on its lit sides only, the top and the
+                // In dark mode a raised part's line is lifted off the graphite on its lit sides only, the top and the
                 // start, and falls to the frame's black below and toward the end: a light line all round read as a
                 // glow, not a part lit from the top start. Pressed, it turns in with the bevel: black above and toward
                 // the start, lit below and toward the end (a light line all round read as the plate going flat, not

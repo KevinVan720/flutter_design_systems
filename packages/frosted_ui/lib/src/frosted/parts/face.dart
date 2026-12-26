@@ -19,24 +19,24 @@ export '../materials.dart' show FrostedMaterial;
 
 /// The edge a pane of glass wears, as the look draws it: in light mode the lit
 /// hairline, white light along every side, never a dark line (a pane
-/// stands apart by its blur, its fill and its shadow); in dark mode [night],
-/// the rim the night glass keeps.
-Color frostedLitEdge(FrostedThemeData t, Color night) =>
-    t.isDark ? night : FrostedChromeMetrics.litEdge;
+/// stands apart by its blur, its fill and its shadow); in dark mode [dark],
+/// the rim the dark glass keeps.
+Color frostedLitEdge(FrostedThemeData t, Color dark) =>
+    t.isDark ? dark : FrostedChromeMetrics.litEdge;
 
 /// An empty opening's glass in light mode (an unchosen radio, an unchecked box, a
 /// switch turned off): its well a step deeper, the space behind the glass
 /// tinted with the text colour as a shaded glass act is, so it reads on a pale
 /// canvas (the white well alone stood at 1.0-1.1:1 on it); its rim stays the
 /// lit hairline, never a dark line. One that takes no input stands on paint
-/// ([frostedOpeningMaterial]) at a smaller step, fainter than a live one. By
-/// night the well's own dark glass reads: null.
+/// ([frostedOpeningMaterial]) at a smaller step, fainter than a live one. In
+/// dark mode the well's own dark glass reads: null.
 Color? frostedOpening(FrostedThemeData t, {bool enabled = true}) => t.isDark
     ? null
     : t.colorScheme.textPrimary.withValues(
         alpha: enabled
-            ? FrostedChromeMetrics.openingStepDay
-            : FrostedChromeMetrics.openingStepOffDay,
+            ? FrostedChromeMetrics.openingStepLight
+            : FrostedChromeMetrics.openingStepOffLight,
       );
 
 /// What an opening is made of (a radio's bead, a box's, a switch's track):
@@ -123,7 +123,7 @@ class FrostedClearing extends InheritedWidget {
 /// back. The glass hands 1 to the surfaces it holds, so nothing fades
 /// twice. Without one, glass stands whole.
 ///
-/// What fades as a whole, glass and bare words together ([FrostedGlide]),
+/// What fades as a whole, glass and bare words together (a [FrostedSwap]),
 /// gives [face] 1 and holds [value] at 0 until it has faded in: the glass is
 /// its tint alone under the Opacity, and its frost forms once that is gone.
 class FrostedPresence extends InheritedWidget {
@@ -271,11 +271,11 @@ class _Cleared extends StatefulWidget {
   State<_Cleared> createState() => _ClearedState();
 }
 
-// How far a face under a pointer steps toward the middle by night: white to
+// How far a face under a pointer steps toward the middle in dark mode: white to
 // 94%, black to 6%.
 const double _pointerStep = .06;
 
-// By day the step is nearly twice as far: light glass shades to about
+// In light mode the step is nearly twice as far: light glass shades to about
 // 1.25:1 against its face at rest (at .06 it stood at 1.15:1, too faint to
 // find). A dark face (the ink act) lightens by as much.
 const double _pointerStepDay = .11;
@@ -324,7 +324,7 @@ class _ClearedState extends State<_Cleared> {
     final t = context.frostedTheme;
     // Under a pointer (the rim half lit) the face takes one step toward
     // the middle: white glass shades a little, dark glass and a solid dark
-    // face lighten, so the step shows by day and by night.
+    // face lighten, so the step shows in light and dark mode.
     final step = t.isDark ? _pointerStep : _pointerStepDay;
     final veil = widget.pressed
         ? step * _pressedStep
@@ -342,9 +342,10 @@ class _ClearedState extends State<_Cleared> {
       fit: StackFit.passthrough,
       clipBehavior: Clip.none,
       children: [
-        // By day the keyboard's part rises a little: a close, faint shadow
-        // under it, outside its outline. By night, under the keys only, the
-        // cleared glass glows on the dark behind it, as the ink act's does.
+        // In light mode the keyboard's part rises a little: a close, faint
+        // shadow under it, outside its outline. In dark mode, under the keys
+        // only, the cleared glass glows on the dark behind it, as the ink act's
+        // does.
         placed(
           TweenAnimationBuilder<double>(
             tween: Tween(end: widget.lit),
@@ -412,7 +413,10 @@ List<BoxShadow> frostedLift(FrostedThemeData t, double lit) {
       ? const Color(0x2E2A2464)
       : raised.first.color.withValues(alpha: 1);
   final strength = raised.isEmpty ? .16 : raised.first.color.a;
-  // One close shadow: raised a little, its edge soft but near the part.
+  // One close shadow: raised a little, its edge soft but near the part. Under
+  // the keyboard a second, deeper one, so the part stands clear of its
+  // neighbours at a glance.
+  final keys = _keysOf(lit);
   return [
     BoxShadow(
       color: shade.withValues(alpha: math.min(.16, strength) * lit),
@@ -420,8 +424,22 @@ List<BoxShadow> frostedLift(FrostedThemeData t, double lit) {
       blurRadius: 10 * lit,
       spreadRadius: -2,
     ),
+    if (keys > 0)
+      BoxShadow(
+        color: shade.withValues(alpha: _keysShade * keys),
+        offset: const Offset(0, 4),
+        blurRadius: 12,
+        spreadRadius: -1,
+      ),
   ];
 }
+
+// How deep the keyboard's shadow is in light mode.
+const double _keysShade = .4;
+
+// How far a rim's light [lit] is past a pointer's half: the keyboard's share.
+double _keysOf(double lit) =>
+    ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
 
 // [shadows] cast by [outline], drawn only outside it: glass never shows its
 // own shadow through itself.
@@ -539,16 +557,27 @@ class _RenderRise extends RenderBox {
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
 
+// How much light the ink's face lets through under the keyboard, in light
+// and in dark mode.
+const double _inkDay = .24, _inkNight = .1;
+
+/// What the keyboard's focus lays over ink (the main button, a check or a
+/// switch that is on), whose rim is lit to [lit]: a share of white in light
+/// mode, of black in dark mode, and nothing up to a pointer's half light.
+Color frostedInkLight(FrostedThemeData t, double lit) => t.isDark
+    ? const Color(0xFF000000).withValues(alpha: _inkNight * _keysOf(lit))
+    : const Color(0xFFFFFFFF).withValues(alpha: _inkDay * _keysOf(lit));
+
 // How strongly lit paint glass glows on the dark behind it.
 const double _litGlow = 0.45;
 
 // The light a resting pointer leaves on a part (FrostedFocusRing's).
 const double _pointerLit = 0.5;
 
-// By night the light a part lit by the keyboard casts on the dark behind it:
-// white, soft, outside its outline; none under a pointer's half light.
+// In dark mode the light a part lit by the keyboard casts on the dark behind
+// it: white, soft, outside its outline; none under a pointer's half light.
 List<BoxShadow> _nightGlow(double lit) {
-  final keys = ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
+  final keys = _keysOf(lit);
   if (keys <= 0) return const [];
   return [
     BoxShadow(
@@ -560,9 +589,9 @@ List<BoxShadow> _nightGlow(double lit) {
 }
 
 /// The light a focused part's rim catches, at [lit] (0 to 1): its own [rim]
-/// catching a little more white light, never turned into a hard white line:
-/// by day up to white, by night a little under half again of white over what
-/// it holds at rest. With no [rim], white fading in, softer by night.
+/// catching a little more white light, never turned into a hard white line: in
+/// light mode up to white, in dark mode a little under half again of white over
+/// what it holds at rest. With no [rim], white fading in, softer in dark mode.
 Color frostedRimLight(FrostedThemeData t, Color? rim, double lit) {
   final white = t.isDark ? const Color(0xE6FFFFFF) : const Color(0xFFFFFFFF);
   if (rim == null) return white.withValues(alpha: white.a * lit);
@@ -612,12 +641,20 @@ class FrostedClearPatch extends StatelessWidget {
   final ShapeBorder outline;
 
   /// How much of the milk a full clearing takes away, in light and dark mode.
-  static const double day = .65, night = .45;
+  static const double light = .65, dark = .45;
+
+  /// The old name of [light].
+  @Deprecated('Use light. This was deprecated after frosted_ui 5.6.0.')
+  static const double day = light;
+
+  /// The old name of [dark].
+  @Deprecated('Use dark. This was deprecated after frosted_ui 5.6.0.')
+  static const double night = dark;
 
   /// How much more of the colour behind a full clearing shows.
   static const double colour = 1;
 
-  /// The grey a day clearing draws toward: the brightest of the theme's
+  /// The grey a light clearing draws toward: the brightest of the theme's
   /// glass backgrounds over black, the least background its text is held on.
   static double fixedPoint(FrostedThemeData t) {
     final m = t.materials;
@@ -632,7 +669,7 @@ class FrostedClearPatch extends StatelessWidget {
   /// The matrix of a clearing to [level], and the lift added after it.
   static (List<double>, double) of(FrostedThemeData t, double level) {
     final m = frostedSaturate(1 + colour * level);
-    final k = 1 - (t.isDark ? night : day) * level;
+    final k = 1 - (t.isDark ? dark : light) * level;
     for (var i = 0; i < 15; i++) {
       if (i % 5 < 4) m[i] *= k;
     }
@@ -652,11 +689,16 @@ class FrostedClearPatch extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           BackdropFilter(
-            filter: ui.ColorFilter.matrix([
-              for (var i = 0; i < 20; i++)
-                // The offset column is in 0 to 255.
-                i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
-            ]),
+            // Composed with one that changes nothing: Flutter 3.50 on the web
+            // drops a colour filter on its own while it is still drawn.
+            filter: ui.ImageFilter.compose(
+              outer: ui.ColorFilter.matrix([
+                for (var i = 0; i < 20; i++)
+                  // The offset column is in 0 to 255.
+                  i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
+              ]),
+              inner: ui.ColorFilter.matrix(frostedSaturate(1)),
+            ),
             child: const SizedBox.expand(),
           ),
         ],
@@ -827,7 +869,7 @@ OutlinedBorder _asDrawn(OutlinedBorder outline) {
 /// transparency it is the recipe's opaque fill.
 ///
 /// When a state changes what it paints (a press, a hover, focus, a choice,
-/// an error, day to night), the surface eases from what it shows to the new
+/// an error, light to dark), the surface eases from what it shows to the new
 /// paint over [FrostedMotion.fast]: tint, fill, overlays, edge, sheen, rim and
 /// shadows together, the glass thickening and brightening, never springing.
 /// A change that comes mid-way turns from where the surface is; under Reduce
@@ -998,6 +1040,14 @@ class FrostedGlass extends StatelessWidget {
     );
   }
 
+  // Whether the face is ink: solid paint, dark in light mode and light in
+  // dark mode.
+  bool _isInk(FrostedThemeData t) {
+    final fills = [?color, for (final g in gradients) ...g.colors];
+    return fills.isNotEmpty &&
+        fills.every((c) => c.a > .5 && (c.computeLuminance() > .5) == t.isDark);
+  }
+
   Widget _drawn(BuildContext context, OutlinedBorder cut) {
     final direction = Directionality.maybeOf(context);
     final corners = cut is RoundedRectangleBorder
@@ -1084,6 +1134,7 @@ class FrostedGlass extends StatelessWidget {
     var (ringLit, edgeLit) = (rim, edge);
     var sheenLit = sheen ?? recipe?.sheen;
     var glow = const <BoxShadow>[];
+    var wash = overlayColor;
     if (lit > 0) {
       if (rim != null) {
         if (!frostedRimIsBoundary(rim)) ringLit = frostedRimLight(t, rim, lit);
@@ -1094,11 +1145,17 @@ class FrostedGlass extends StatelessWidget {
       } else if (sheenLit != null && lit > _pointerLit) {
         // Paint with no rim (the ink act), under the keyboard only (a
         // pointer's half light leaves it be): the light it catches along its
-        // top brightens, and by night the lit glass glows on what is behind
+        // top brightens, and in dark mode the lit glass glows on what is behind
         // it.
-        final keys = (lit - _pointerLit) / (1 - _pointerLit);
-        sheenLit = frostedRimLight(t, sheenLit, keys);
+        sheenLit = frostedRimLight(t, sheenLit, _keysOf(lit));
         if (t.isDark) glow = _nightGlow(lit);
+      }
+      // Ink (the main button, a check that is on) is too solid to clear:
+      // under the keyboard its face lets more of the light through instead,
+      // dark ink lighter, light ink a little darker.
+      if (lit > _pointerLit && recipe == null && _isInk(t)) {
+        final through = frostedInkLight(t, lit);
+        wash = wash == null ? through : Color.alphaBlend(wash, through);
       }
     }
     final motion = FrostedMotion.of(context);
@@ -1111,7 +1168,7 @@ class FrostedGlass extends StatelessWidget {
         base: base,
         color: color,
         gradients: gradients,
-        wash: overlayColor,
+        wash: wash,
         edge: edgeLit,
         sheen: caught(sheenLit),
         shade: recipe?.shade,

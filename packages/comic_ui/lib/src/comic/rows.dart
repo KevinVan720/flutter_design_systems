@@ -80,7 +80,9 @@ class ComicRuled extends StatelessWidget {
     final look = comicStyleOf([style, t.components.dividerStyle], const {});
     final side = strong ? null : look.side;
     return _Ruled(
-      color: strong ? c.nightLine : side?.color ?? look.sideColor ?? c.divider,
+      color: strong
+          ? c.darkModeLine
+          : side?.color ?? look.sideColor ?? c.divider,
       thickness: strong ? t.borderWidth(3) : side?.width ?? t.rule(2),
       lights: ComicRowFrame.highlightsOf(context),
       swiped: ComicSwipeRuleAnchor.on(context),
@@ -398,7 +400,7 @@ class ComicKvRow extends StatelessWidget {
                                     side:
                                         look.side ??
                                         BorderSide(
-                                          color: c.nightLine,
+                                          color: c.darkModeLine,
                                           width: t.borderWidth(2),
                                         ),
                                   ),
@@ -1177,6 +1179,8 @@ class _TrailingSort extends StatefulWidget {
 }
 
 class _TrailingSortState extends State<_TrailingSort> {
+  // The part keeps its state as it moves from among the words to beside them.
+  final GlobalKey _held = GlobalKey();
   bool _control = false;
   BuildContext? _part;
 
@@ -1184,6 +1188,7 @@ class _TrailingSortState extends State<_TrailingSort> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _sort());
     final part = Builder(
+      key: _held,
       builder: (context) {
         _part = context;
         return widget.tile.trailing!;
@@ -1690,7 +1695,7 @@ class ComicFacts extends StatelessWidget {
     final look = comicStyleOf([style, t.components.tableStyle], const {});
     final rule =
         look.side ??
-        BorderSide(color: look.sideColor ?? c.nightLine, width: t.rule(2.5));
+        BorderSide(color: look.sideColor ?? c.darkModeLine, width: t.rule(2.5));
     final figure = comicTextStyle(
       t.type.letter(big, lineHeight: 1, tracking: .04),
       look,
@@ -1795,7 +1800,7 @@ class ComicFacts extends StatelessWidget {
                       top:
                           look.side ??
                           BorderSide(
-                            color: look.sideColor ?? c.nightLine,
+                            color: look.sideColor ?? c.darkModeLine,
                             width: t.borderWidth(3),
                           ),
                     ),

@@ -7,6 +7,7 @@ import 'package:neumorphism_ui/neumorphism_ui.dart';
 import 'kit_words.dart';
 import 'kit_grid.dart';
 import 'demos/actions.dart';
+import 'demos/changes.dart' show kitChangesSections;
 import 'demos/chrome.dart' show kitSpecimenNavigationRail;
 import 'demos/moves.dart' show kitSlide;
 import 'demos/collections.dart';
@@ -61,6 +62,7 @@ const liveGalleryPages = <LivePage>[
   ),
   (id: 'overlays', title: 'Popovers and toasts', icon: NeumorphicGlyphs.layers),
   (id: 'records', title: 'Records and status', icon: NeumorphicGlyphs.history),
+  (id: 'changes', title: 'Changes in place', icon: NeumorphicGlyphs.refreshCw),
   (id: 'type', title: 'Type and colour', icon: NeumorphicGlyphs.palette),
   (id: 'relief', title: 'Relief and dials', icon: NeumorphicGlyphs.gauge),
   (id: 'shapes', title: 'Shape roles', icon: NeumorphicGlyphs.shapes),
@@ -2596,6 +2598,7 @@ class _LiveExampleState extends State<LiveExample> {
       'collections' => _stack(kitCollectionsSections()),
       'overlays' => _stack(kitOverlaysSections()),
       'records' => _stack(kitRecordsSections()),
+      'changes' => _stack(kitChangesSections()),
       'type' => _type(),
       'relief' => _relief(),
       _ => _shapes(),

@@ -235,7 +235,7 @@ Widget kitPressTile() => Builder(
               // On paper, as every panel is: an unfilled contour would show the gutter through it.
               color: t.colors.card,
               shape: t.shapes.medium.copyWith(
-                side: BorderSide(color: t.colors.nightLine, width: 2.5),
+                side: BorderSide(color: t.colors.darkModeLine, width: 2.5),
               ),
             ),
             child: Padding(

@@ -1,5 +1,5 @@
-// Folio's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left, by its id (everyday/<id>), at every
+// Folio's everyday screens, each the whole app opened on it, in light or dark
+// mode, left to right or right to left, by its id (everyday/<id>), at every
 // width.
 import 'package:flutter/widgets.dart';
 

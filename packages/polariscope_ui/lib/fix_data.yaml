@@ -40,3 +40,49 @@ transforms:
       - kind: 'renameParameter'
         oldName: 'window'
         newName: 'child'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: 'night'
+      inClass: 'PolariscopeThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: 'day'
+      inClass: 'PolariscopeThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: 'night'
+      inClass: 'PolariscopeColors'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['polariscope_ui.dart']
+      constructor: 'day'
+      inClass: 'PolariscopeColors'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'isLight'"
+    date: 2026-12-25
+    element:
+      uris: ['polariscope_ui.dart']
+      getter: 'isDay'
+      inClass: 'PolariscopeColors'
+    changes:
+      - kind: 'rename'
+        newName: 'isLight'

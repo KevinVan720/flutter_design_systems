@@ -1,14 +1,15 @@
-// A palette's swatch: its colours side by side in an inked square, by day or by night.
+// A palette's swatch: its colours side by side in an inked square, in light or dark mode.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// One palette's swatch: its colours as they print in light or dark mode, side by side in a square with the theme's small
-/// corner, ruled in [ComicColors.nightLine], the contour in light mode and the light line in dark mode, so the square keeps its edge
-/// on the newsprint and on the night page. It takes an icon's size where it stands, so it goes in a [ComicRadio]'s `leading`, a menu
-/// row's or a list tile's `leading` or a segment's `icon`; a screen reader hears the name beside it, not the swatch.
+/// One palette's swatch: its colours as they print in light or dark mode, side by side in a square with the theme's
+/// small corner, ruled in [ComicColors.darkModeLine], the contour in light mode and the light line in dark mode, so the
+/// square keeps its edge on the newsprint and on the dark page. It takes an icon's size where it stands, so it goes in
+/// a [ComicRadio]'s `leading`, a menu row's or a list tile's `leading` or a segment's `icon`; a screen reader hears the
+/// name beside it, not the swatch.
 ///
 /// ```dart
 /// ComicRadioGroup<String>(labelText: 'Palette', options: [for (final palette in [ComicThemeData.defaultPalette, ...ownPalettes]) ComicRadio(palette.id, palette.label, leading: ComicPaletteSwatch(palette))], groupValue: saved, onChanged: choose)
@@ -40,9 +41,9 @@ class ComicPaletteSwatch extends StatelessWidget {
     final t = ComicTheme.of(context);
     final side = size ?? IconTheme.of(context).size ?? 24;
     final colors = palette.swatchesFor(brightness ?? t.brightness);
-    // Inked as a part is, at the theme's small corner; the line that reads on a night page as on the day's.
+    // Inked as a part is, at the theme's small corner; the line that reads on a dark page as on a light one.
     final shape = t.shapes.small.copyWith(
-      side: BorderSide(color: t.colors.nightLine, width: t.borderWidth(2)),
+      side: BorderSide(color: t.colors.darkModeLine, width: t.borderWidth(2)),
     );
     final swatch = SizedBox.square(
       dimension: side,

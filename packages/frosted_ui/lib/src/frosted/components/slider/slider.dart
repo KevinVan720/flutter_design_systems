@@ -279,7 +279,7 @@ class FrostedSlider extends StatelessWidget {
                             FrostedStyleLayers.radiusOf(cut, knob, knob / 2),
                           ),
                           shape: cut,
-                          // A token theme's dark knob by night (made for a
+                          // A token theme's dark knob in dark mode (made for a
                           // switch's light ink) takes the ink on the track.
                           color:
                               s.foreground ??

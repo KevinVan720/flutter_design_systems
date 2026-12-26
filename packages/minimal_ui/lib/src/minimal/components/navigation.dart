@@ -18,12 +18,18 @@ import 'pressable.dart';
 import 'nav_item.dart';
 
 /// The arrow keys walk a column of destinations.
-Widget _walk(Widget child) => Shortcuts(
+Widget _walk(BuildContext context, Widget child) => Shortcuts(
   shortcuts: const <ShortcutActivator, Intent>{
     SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
     SingleActivator(LogicalKeyboardKey.arrowUp): PreviousFocusIntent(),
   },
-  child: FocusTraversalGroup(child: child),
+  child: FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: child,
+  ),
 );
 
 /// The app's top-level places as a narrow rail at a window's start edge —
@@ -128,6 +134,7 @@ class MinimalNavigationRail extends StatelessWidget {
                 child: SingleChildScrollView(
                   clipBehavior: Clip.none,
                   child: _walk(
+                    context,
                     Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -365,6 +372,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
           Expanded(
             child: SingleChildScrollView(
               child: _walk(
+                context,
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: rows,

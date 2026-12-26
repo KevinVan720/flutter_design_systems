@@ -21,9 +21,9 @@ void main() {
   setUpAll(loadSora);
 
   for (final (name, colors) in [
-    ('night', HologramColors.night()),
-    ('day', HologramColors.day(style: HologramDayStyle.vivid)),
-    ('classic day', HologramColors.day(style: HologramDayStyle.ink)),
+    ('night', HologramColors.dark()),
+    ('day', HologramColors.light(style: HologramLightModeStyle.vivid)),
+    ('classic day', HologramColors.light(style: HologramLightModeStyle.ink)),
   ]) {
     test('$name: words read on the room and on a panel', () {
       for (final under in [colors.room, _over(colors.panel, colors.room)]) {
@@ -43,9 +43,9 @@ void main() {
 
   test('day: dense light is brighter than ink and carries dark words', () {
     for (final hue in [0.0, 60, 140, 212, 290]) {
-      final c = HologramColors.day(
+      final c = HologramColors.light(
         hue: hue.toDouble(),
-        style: HologramDayStyle.vivid,
+        style: HologramLightModeStyle.vivid,
       );
       for (final tone in [null, ...HologramTone.values]) {
         final body = c.toneCore(tone);
@@ -66,11 +66,11 @@ void main() {
 
   test('classic day: dense light is the deep ink, white words on it', () {
     for (final hue in [0.0, 60, 140, 212, 290]) {
-      final c = HologramColors.day(
+      final c = HologramColors.light(
         hue: hue.toDouble(),
-        style: HologramDayStyle.ink,
+        style: HologramLightModeStyle.ink,
       );
-      expect(c.inkByDay, isTrue);
+      expect(c.inkInLightMode, isTrue);
       for (final tone in [null, ...HologramTone.values]) {
         // The film's tint stays pale; the ink is the dense light.
         expect(
@@ -88,13 +88,16 @@ void main() {
   });
 
   test('classic is a day: its night is the night of every palette', () {
-    final night = HologramColors.night();
-    expect(night.inkByDay, isFalse);
-    expect(night.copyWith(dayStyle: HologramDayStyle.ink).inkByDay, isFalse);
+    final night = HologramColors.dark();
+    expect(night.inkInLightMode, isFalse);
+    expect(
+      night.copyWith(lightModeStyle: HologramLightModeStyle.ink).inkInLightMode,
+      isFalse,
+    );
     final light = HologramLight.of(
       HologramSurfaceKind.primary,
       const {},
-      colors: night.copyWith(dayStyle: HologramDayStyle.ink),
+      colors: night.copyWith(lightModeStyle: HologramLightModeStyle.ink),
     );
     expect(
       light,
@@ -103,28 +106,28 @@ void main() {
   });
 
   test('classic day draws dense light and knobs in ink', () {
-    final ink = HologramColors.day(style: HologramDayStyle.ink);
-    final vivid = HologramColors.day(style: HologramDayStyle.vivid);
+    final ink = HologramColors.light(style: HologramLightModeStyle.ink);
+    final vivid = HologramColors.light(style: HologramLightModeStyle.vivid);
     HologramLight at(HologramSurfaceKind kind, HologramColors colors) =>
         HologramLight.of(kind, const {}, colors: colors);
     final primary = at(HologramSurfaceKind.primary, ink);
-    expect(primary.inkByDay, isTrue);
+    expect(primary.inkInLightMode, isTrue);
     expect(primary.ink, greaterThanOrEqualTo(0.5));
     expect(primary.light, ink.light);
     // A knob is a dot of ink on a pale track; vivid draws it light.
     expect(at(HologramSurfaceKind.knob, ink).ink, greaterThanOrEqualTo(0.5));
     expect(at(HologramSurfaceKind.knob, vivid).ink, 0);
-    expect(at(HologramSurfaceKind.knob, vivid).inkByDay, isFalse);
+    expect(at(HologramSurfaceKind.knob, vivid).inkInLightMode, isFalse);
     expect(ink, isNot(vivid));
     expect(
-      vivid.copyWith(dayStyle: HologramDayStyle.ink).dayStyle,
-      HologramDayStyle.ink,
+      vivid.copyWith(lightModeStyle: HologramLightModeStyle.ink).lightModeStyle,
+      HologramLightModeStyle.ink,
     );
   });
 
   test('a hue and chroma of their own still fit and still read', () {
     for (final hue in [0.0, 60, 140, 212, 290]) {
-      final c = HologramColors.night(hue: hue.toDouble(), chroma: 0.14);
+      final c = HologramColors.dark(hue: hue.toDouble(), chroma: 0.14);
       expect(_contrast(c.light, c.room), greaterThanOrEqualTo(3));
       expect(c.light.a, 1);
     }
@@ -134,7 +137,7 @@ void main() {
     HologramLight at(Set<WidgetState> states) => HologramLight.of(
       HologramSurfaceKind.control,
       states,
-      colors: HologramColors.night(),
+      colors: HologramColors.dark(),
       effects: HologramEffects.calm,
     );
     final rest = at({});
@@ -163,8 +166,8 @@ void main() {
   });
 
   test('a theme lerps to its ends', () {
-    final a = HologramThemeData.night();
-    final b = HologramThemeData.day();
+    final a = HologramThemeData.dark();
+    final b = HologramThemeData.light();
     expect(HologramThemeData.lerp(a, b, 0), a);
     expect(HologramThemeData.lerp(a, b, 1).colors, b.colors);
     expect(a.copyWith(), a);

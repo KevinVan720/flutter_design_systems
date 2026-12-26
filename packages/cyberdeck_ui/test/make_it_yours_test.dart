@@ -40,7 +40,7 @@ void main() {
     testWidgets('a merged glyph replaces the role wherever a part draws it', (
       tester,
     ) async {
-      final theme = CyberdeckThemeData.night().copyWith(
+      final theme = CyberdeckThemeData.dark().copyWith(
         glyphs: CyberdeckThemeData.lucide.merge(
           RawGlyphs({
             CyberdeckGlyph.empty: (context) =>
@@ -77,7 +77,7 @@ void main() {
     ) async {
       await tester.pumpWidget(
         _app(
-          CyberdeckThemeData.night(),
+          CyberdeckThemeData.dark(),
           const CyberdeckEmptyState(
             icon: SizedBox.square(key: Key('given'), dimension: 8),
             title: Text('Nothing yet'),
@@ -102,7 +102,7 @@ void main() {
         duration: Duration(milliseconds: 400),
         curve: Curves.easeOut,
       );
-      final theme = CyberdeckThemeData.night().copyWith(
+      final theme = CyberdeckThemeData.dark().copyWith(
         motion: const CyberdeckMotion(state: slow),
       );
       await tester.pumpWidget(_app(theme, probe()));
@@ -118,7 +118,7 @@ void main() {
       await tester.pumpWidget(
         MediaQuery(
           data: const MediaQueryData(disableAnimations: true),
-          child: _app(CyberdeckThemeData.night(), probe()),
+          child: _app(CyberdeckThemeData.dark(), probe()),
         ),
       );
       expect(seen, CyberdeckMotion.off);
@@ -129,7 +129,7 @@ void main() {
         var on = false;
         await tester.pumpWidget(
           _app(
-            CyberdeckThemeData.night().copyWith(motion: motion),
+            CyberdeckThemeData.dark().copyWith(motion: motion),
             StatefulBuilder(
               builder: (context, setState) => CyberdeckSwitch(
                 value: on,
@@ -154,7 +154,7 @@ void main() {
 
   group('typeface', () {
     test("Saira is the look's own", () {
-      final theme = CyberdeckThemeData.night();
+      final theme = CyberdeckThemeData.dark();
       expect(theme.textTheme.typeface, CyberdeckTextTheme.saira);
       expect(CyberdeckTextTheme.saira.capHeight, 0.688);
     });
@@ -186,7 +186,7 @@ void main() {
       tester,
     ) async {
       Color? read;
-      final theme = CyberdeckThemeData.night().copyWith(
+      final theme = CyberdeckThemeData.dark().copyWith(
         extensions: RawThemeExtensions(const [_Brand(red)]),
       );
       await tester.pumpWidget(
@@ -204,17 +204,17 @@ void main() {
     });
 
     test('they lerp with the theme', () {
-      final a = CyberdeckThemeData.night().copyWith(
+      final a = CyberdeckThemeData.dark().copyWith(
         extensions: RawThemeExtensions(const [_Brand(red)]),
       );
-      final b = CyberdeckThemeData.night().copyWith(
+      final b = CyberdeckThemeData.dark().copyWith(
         extensions: RawThemeExtensions(const [_Brand(blue)]),
       );
       expect(
         CyberdeckThemeData.lerp(a, b, 0.5).extension<_Brand>()?.accent,
         Color.lerp(red, blue, 0.5),
       );
-      expect(CyberdeckThemeData.night().extension<_Brand>(), isNull);
+      expect(CyberdeckThemeData.dark().extension<_Brand>(), isNull);
     });
   });
 
@@ -225,7 +225,7 @@ void main() {
         const shadow = BoxShadow(color: Color(0xFFFF00FF), blurRadius: 6);
         await tester.pumpWidget(
           _app(
-            CyberdeckThemeData.night(),
+            CyberdeckThemeData.dark(),
             CyberdeckButton(
               onPressed: () {},
               style:
@@ -314,7 +314,7 @@ void main() {
     testWidgets("a styleFrom fill reaches the button's face", (tester) async {
       await tester.pumpWidget(
         _app(
-          CyberdeckThemeData.night(),
+          CyberdeckThemeData.dark(),
           CyberdeckButton(
             onPressed: () {},
             style: CyberdeckButton.styleFrom(fill: violet),

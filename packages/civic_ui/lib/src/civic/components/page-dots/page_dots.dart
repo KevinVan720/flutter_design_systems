@@ -178,8 +178,8 @@ class _Mark extends StatelessWidget {
           effects: true,
           builder: (context, focus, _) {
             // At rest a mark stands in the secondary text colour, 3:1 or
-            // more on either ground (the rule's grey read 2:1 by day, 1.6:1
-            // by night); a pointer over it darkens it toward the shown one.
+            // more on either ground (the rule's grey read 2:1 in light mode, 1.6:1
+            // in dark mode); a pointer over it darkens it toward the shown one.
             final rest = Color.lerp(t.textSecondary, fill, w * 0.6)!;
             final mark = Color.lerp(
               Color.lerp(rest, fill, on)!,

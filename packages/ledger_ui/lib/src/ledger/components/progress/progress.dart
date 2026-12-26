@@ -464,39 +464,42 @@ class _LedgerSkeletonState extends State<LedgerSkeleton>
         ),
       ),
     );
-    final body = Padding(
-      padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: LedgerSpacing.s12,
-        children: [
-          if (widget.avatar)
-            Container(
-              constraints: so.sized(
-                BoxConstraints.tight(const Size.square(_disc)),
+    final body = LimitedBox(
+      maxWidth: 160,
+      child: Padding(
+        padding: so.padding(Directionality.of(context)) ?? EdgeInsets.zero,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: LedgerSpacing.s12,
+          children: [
+            if (widget.avatar)
+              Container(
+                constraints: so.sized(
+                  BoxConstraints.tight(const Size.square(_disc)),
+                ),
+                decoration: BoxDecoration(
+                  color: wash,
+                  shape: BoxShape.circle,
+                  border: so.side == null
+                      ? null
+                      : Border.fromBorderSide(so.side!),
+                ),
               ),
-              decoration: BoxDecoration(
-                color: wash,
-                shape: BoxShape.circle,
-                border: so.side == null
-                    ? null
-                    : Border.fromBorderSide(so.side!),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: LedgerSpacing.s8,
+                children: [
+                  for (var i = 0; i < widget.lines; i++)
+                    bar(
+                      i == widget.lines - 1 && widget.lines > 1 ? .6 : 1,
+                      i == 0 ? _first : _line,
+                    ),
+                ],
               ),
             ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: LedgerSpacing.s8,
-              children: [
-                for (var i = 0; i < widget.lines; i++)
-                  bar(
-                    i == widget.lines - 1 && widget.lines > 1 ? .55 : 1,
-                    i == 0 ? _first : _line,
-                  ),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     return Semantics(

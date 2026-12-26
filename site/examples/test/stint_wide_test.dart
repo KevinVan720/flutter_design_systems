@@ -1,0 +1,221 @@
+// Stint in a window wider than 1440: every page of every edition stands in the
+// middle of the room beside the side list, about as it does at 1440 and at most
+// 1200 wide; a list beside its detail stays at its edge, and so do the bar and
+// the tabs over the team. Left to right and right to left.
+import 'dart:convert';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:design_system_examples/generated/studies.dart' as studies;
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+
+final looks = (jsonDecode(File('../looks.json').readAsStringSync()) as Map).keys
+    .cast<String>()
+    .toList();
+
+/// The pages: a place's own, and what opens in it.
+const pages = {
+  'today': 'page=today',
+  'tasks': 'page=tasks',
+  'a task': 'page=detail',
+  'the table of tasks': 'page=tasks&layout=table',
+  'projects': 'page=projects',
+  'a project': 'page=project',
+  'the team': 'page=team',
+  'the timesheet': 'page=time',
+  'the report': 'page=report',
+  'the assistant': 'page=assistant',
+  'settings': 'page=settings',
+};
+
+/// Pages a look lays out in a column of its own. Liquid Glass sets a list and its
+/// detail in panes without a name here; Fluent 2 keeps the team in its column of
+/// 1120, which begins at the list's edge.
+const own = {
+  'liquid_glass': {'projects', 'a project', 'the team'},
+  'fluent2': {'the team'},
+};
+
+/// The part of the page [element] is in. A list with no detail beside it, as a
+/// table is, is the page.
+StintPaneKind? _paneOf(Element element) {
+  final kind = StintPane.of(element);
+  if (kind != StintPaneKind.list) return kind;
+  var width = 0.0;
+  element.visitAncestorElements((above) {
+    if (above.widget is! StintPane) return true;
+    width = (above.findRenderObject()! as RenderBox).size.width;
+    return false;
+  });
+  return width > 720 ? StintPaneKind.body : kind;
+}
+
+/// Where each text of a page stands, by its words and its turn among the same
+/// words, and which part of the page it is in.
+Map<String, (Rect, StintPaneKind?)> _texts(WidgetTester tester) {
+  final found = <String, (Rect, StintPaneKind?)>{};
+  final seen = <String, int>{};
+  for (final element in find.byType(RichText).evaluate()) {
+    final box = element.renderObject! as RenderParagraph;
+    if (!box.hasSize || box.size.isEmpty) continue;
+    // An icon by its code, and a running timer as one text, whatever it shows.
+    final text = String.fromCharCodes(
+      box.text
+          .toPlainText(includeSemanticsLabels: false)
+          .runes
+          .expand(
+            (rune) => rune >= 0xe000 && rune <= 0xf8ff || rune >= 0xf0000
+                ? 'icon ${rune.toRadixString(16)}'.runes
+                : [rune],
+          ),
+    ).replaceAll(RegExp(r'[\d٠-٩]+:[\d٠-٩]{2}:[\d٠-٩]{2}'), 'timer');
+    final place = MatrixUtils.transformRect(
+      box.getTransformTo(null),
+      Offset.zero & box.size,
+    );
+    if (text.trim().isEmpty || !place.isFinite) continue;
+    var shown = true;
+    element.visitAncestorElements((above) {
+      final widget = above.widget;
+      if (widget is Offstage && widget.offstage) shown = false;
+      return shown;
+    });
+    if (!shown) continue;
+    final turn = seen[text] = (seen[text] ?? 0) + 1;
+    found['"$text"${turn > 1 ? ' ($turn)' : ''}'] = (place, _paneOf(element));
+  }
+  return found;
+}
+
+void main() {
+  for (final look in looks) {
+    testWidgets(
+      '$look: a page stands in the middle of a wide window',
+      (tester) async {
+        addTearDown(tester.view.reset);
+        tester.view.devicePixelRatio = 1;
+        final problems = <String>[];
+        for (final language in [StintLanguage.en, StintLanguage.ar]) {
+          for (final MapEntry(key: name, value: query) in pages.entries) {
+            if (own[look]?.contains(name) ?? false) continue;
+            tester.view.physicalSize = const Size(1440, 1100);
+            final app = await tester.runAsync(
+              () => studies.openStudy(
+                look,
+                StintLaunch.fromUri(
+                  Uri.parse('/?$query&lang=${language.name}'),
+                ),
+              ),
+            );
+            if (app == null) return;
+            await tester.pumpWidget(app);
+            Future<Map<String, (Rect, StintPaneKind?)>> at(double width) async {
+              tester.view.physicalSize = Size(width, 1100);
+              for (var i = 0; i < 4; i++) {
+                await tester.pump(const Duration(milliseconds: 400));
+              }
+              return _texts(tester);
+            }
+
+            final rtl = language == StintLanguage.ar;
+            double start(Rect text) => rtl ? -text.right : text.left;
+            final before = await at(1440);
+            // The looks whose own frame keeps a page in the middle.
+            final ownFrame = find
+                .byWidgetPredicate((pane) => pane is StintPane && pane.centred)
+                .evaluate()
+                .isNotEmpty;
+            for (final width in [1920.0, 2560.0]) {
+              final after = await at(width);
+              final more = width - 1440;
+              final wrong = <String>[];
+              // How far each of the page's own texts stands from where it is at
+              // 1440, counted from the middle of its room.
+              final off = <String, double>{};
+              var page = Rect.zero, first = Rect.zero;
+              for (final MapEntry(key: text, value: (was, pane))
+                  in before.entries) {
+                final now = after[text]?.$1;
+                if (now == null) {
+                  wrong.add('$text is gone');
+                  continue;
+                }
+                final by = start(now) - start(was) + (rtl ? more : 0);
+                // Terminal stands on whole cells.
+                final give = look == 'terminal' ? 12 : 1;
+                bool near(double place) => (by - place).abs() <= give;
+                switch (pane) {
+                  // The app's own bars keep to the window's edges or its middle.
+                  case null:
+                    if (!near(0) && !near(more) && !near(more / 2)) {
+                      wrong.add('$text stands ${by.round()} on');
+                    }
+                  // A list beside its detail keeps its edge, and so do the tabs
+                  // that turn it into the team.
+                  case StintPaneKind.list:
+                    if (!near(0) && !(ownFrame && near(more / 2))) {
+                      wrong.add('$text left the edge by ${by.round()}');
+                    }
+                  case StintPaneKind.body || StintPaneKind.detail:
+                    if (name == 'the team' && (near(0) || near(more))) {
+                      continue;
+                    }
+                    off[text] = by - more / 2;
+                    page = page.isEmpty ? now : page.expandToInclude(now);
+                    first = first.isEmpty ? was : first.expandToInclude(was);
+                }
+              }
+              // A page narrower than its room starts at its edge at 1440 and is
+              // in the middle of a wider window.
+              Finder panes(StintPaneKind kind) => find.byWidgetPredicate(
+                (pane) => pane is StintPane && pane.kind == kind,
+              );
+              final detail = panes(StintPaneKind.detail);
+              final room = tester.getRect(
+                (name == 'a task' || name == 'a project') &&
+                        detail.evaluate().isNotEmpty
+                    ? detail.last
+                    : panes(StintPaneKind.body).last,
+              );
+              // The team's rows are 720 wide, their words shorter.
+              final middle = name == 'the team'
+                  ? ((rtl
+                                ? room.center.dx - page.right
+                                : page.left - room.center.dx) +
+                            360)
+                        .abs()
+                  : (page.center.dx - room.center.dx).abs();
+              for (final MapEntry(key: text, value: by) in off.entries) {
+                // The bar over a page of forms ends where they do.
+                if (by.abs() > 60 &&
+                    (middle > 60 || by < 0 && name != 'settings')) {
+                  wrong.add('$text is ${by.round()} off');
+                }
+              }
+              // Beside a narrow side list a page is a little wider at 1440.
+              if (page.width > math.max(1200, first.width + 1)) {
+                wrong.add('the page is ${page.width.round()} wide');
+              }
+              problems.addAll([
+                for (final line in wrong.take(3))
+                  '$name, ${language.name}, ${width.round()}: $line',
+                if (wrong.length > 3)
+                  '  and ${wrong.length - 3} more; it stands '
+                      '${(page.left - room.left).round()} from the left, '
+                      '${(room.right - page.right).round()} from the right',
+              ]);
+            }
+            await tester.pumpWidget(const SizedBox.shrink());
+            await tester.pump(const Duration(seconds: 1));
+          }
+        }
+        expect(problems, isEmpty, reason: problems.join('\n'));
+      },
+      timeout: const Timeout(Duration(minutes: 10)),
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
+  }
+}

@@ -5,11 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/fonts.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'entries.dart';
@@ -55,6 +58,7 @@ class StreamlineRangeSlider extends StatelessWidget {
     this.startLabel,
     this.endLabel,
     this.semanticFormatterCallback,
+    this.style,
   });
 
   /// The two ends.
@@ -94,8 +98,18 @@ class StreamlineRangeSlider extends StatelessWidget {
   static const double _height = 36;
   static const double _thumb = 2 * _knob + 3;
 
+  /// Its style over [StreamlineThemeData.rangeSliderStyle]: `backgroundColor`
+  /// (the glass of its run), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => SizedBox(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).rangeSliderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => SizedBox(
     height: _height,
     child: RawRangeSlider(
       values: values,
@@ -257,6 +271,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.enabled = true,
+    this.style,
   });
 
   static String _words(Object option) => option.toString();
@@ -303,8 +318,21 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
   /// Whether it takes input.
   final bool enabled;
 
+  /// Its style over [StreamlineThemeData.tagInputStyle]: `backgroundColor` (its
+  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).tagInputStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     // The line's node, for a press on the window round the tags.
     FocusNode? line;
     final error = errorText != null;
@@ -364,13 +392,15 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
           ),
           surfaceBuilder: (context, list) => Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: StreamlineMenuSurface(
-              child: Padding(
-                padding: const EdgeInsets.all(8),
-                child: RimScroll(
-                  clip: false,
-                  rowExtent: menuRowHeight,
-                  child: list,
+            child: AppContent(
+              child: StreamlineMenuSurface(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: RimScroll(
+                    clip: false,
+                    rowExtent: menuRowHeight,
+                    child: list,
+                  ),
                 ),
               ),
             ),
@@ -551,6 +581,7 @@ class StreamlineFileUpload extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.dragging = false,
+    this.style,
   });
 
   /// Opens the picker; null turns the plate off.
@@ -583,8 +614,21 @@ class StreamlineFileUpload extends StatelessWidget {
   /// plate that is off, or wrong, keeps its corner as it is.
   final bool dragging;
 
+  /// Its style over [StreamlineThemeData.fileUploadStyle]: `backgroundColor`
+  /// (its well), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).fileUploadStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -618,10 +662,12 @@ class StreamlineFileUpload extends StatelessWidget {
                     runSpacing: 12,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      StreamlineButton(
-                        onPressed: onPressed,
-                        icon: const StreamlineIcon(StreamlineIcons.upload),
-                        child: Text(buttonLabel),
+                      AppContent.lit(
+                        child: StreamlineButton(
+                          onPressed: onPressed,
+                          icon: const StreamlineIcon(StreamlineIcons.upload),
+                          child: Text(buttonLabel),
+                        ),
                       ),
                       if (message != null)
                         Text(
@@ -655,10 +701,14 @@ class StreamlineFileUpload extends StatelessWidget {
                             ),
                           ),
                           if (onRemoved != null)
-                            StreamlineFieldButton(
-                              icon: const StreamlineIcon(StreamlineIcons.close),
-                              semanticLabel: '$remove ${files[i]}',
-                              onPressed: () => onRemoved!(i),
+                            AppContent.lit(
+                              child: StreamlineFieldButton(
+                                icon: const StreamlineIcon(
+                                  StreamlineIcons.close,
+                                ),
+                                semanticLabel: '$remove ${files[i]}',
+                                onPressed: () => onRemoved!(i),
+                              ),
                             ),
                         ],
                       ),

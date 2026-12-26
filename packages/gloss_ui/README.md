@@ -1,16 +1,16 @@
 # gloss_ui
 
 Gloss is a skeuomorphic design system for Flutter: glossy buttons, recessed panels and sunken fields on glazed
-off-white porcelain, across navigation, forms, lists, overlays and charts, in Gloss's own jade or your colour, by day
-and by night.
+off-white porcelain, across navigation, forms, lists, overlays and charts, in Gloss's own jade or your colour, in light
+and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop by day: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="25.2%" alt="Gloss on a 375 × 812 phone by day: the book list in a recessed panel with status tags, above the bottom bar and its round add button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_light.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop in light mode: the book list in a recessed panel beside the open book's form, and the sidebar with its glossy Add a book button.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_light.webp" width="25.2%" alt="Gloss on a 375 × 812 phone in light mode: the book list in a recessed panel with status tags, above the bottom bar and its round add button.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop by night: the same list and form in the dark theme, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_dark.webp" width="25.2%" alt="Gloss on a 375 × 812 phone by night: the book list and the bottom bar in the dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Gloss on a 1024 × 768 desktop in dark mode: the same list and form in the dark theme, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/gloss_ui/screenshots/phone_dark.webp" width="25.2%" alt="Gloss on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark theme.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/) · [Try it in
@@ -47,14 +47,14 @@ of dinners with every part on its page.
 |---|---|
 | Shell and navigation | app, adaptive shell with a main action key, screen, top bar (large and sliver), tabs, navigation bar, rail and sidebar, breadcrumb, pagination, page dots, steps, menu bar, command palette |
 | Forms | buttons, icon and split buttons, button groups, toggles, links, text, password, search and number fields, one-time code, tag input, selects, combobox, radios, checkboxes, switches, segmented buttons, chips, sliders, stepper, rating, colour picker, file drop, date, time and wheel pickers, calendar, checkbox group, date-time picker, ruler picker, dial picker |
-| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble |
+| Lists and data | recessed wells, list tiles, section headers, swipe rows, reorderable lists, tree, description list, tables, disclosure, carousel, split view, cards, avatars, media, accordion, message bubble, animated rows, follow end, code block, sound bars |
 | Overlays | dialogs, bottom, side and action sheets, menus, popovers, hover cards, tooltips, tour |
-| Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline |
+| Feedback | toasts, tags, badges, banners, skeletons, spinners, progress bars, meters, timeline, work mark, swap, counter, arriving text |
 | Charts | line, area, bar and pie charts, sparklines, heatmap, gauge, stat |
 
 ## Colour
 
-Jade is the default: a deep green gel on porcelain by day and the same objects in low light by night
+Jade is the default: a deep green gel on porcelain in light mode and the same objects in low light in dark mode
 (`GlossThemeData.light()`, `.dark()` or `.jade(brightness)`). `GlossThemeData.from(gel:, finish:, brightness:)`
 builds a whole theme from your gel colour, which the middle of a filled key shows exactly; `finish` tints the
 porcelain. Success stays green in every theme, so it never reads as the gel.
@@ -94,7 +94,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Good to know
 
-- **The app.** `GlossApp` (and `.router`) is a `WidgetsApp` with Gloss installed: its theme by day and by night,
+- **The app.** `GlossApp` (and `.router`) is a `WidgetsApp` with Gloss installed: its theme in light and dark mode,
   the porcelain page, toasts, page motion with iOS's swipe back, and ui_core's words. An app that keeps
   `MaterialApp` or `CupertinoApp` puts `GlossHost` in its `builder:`. Its typefaces come with the package and
   need no setup; a widget test that draws text in them (a golden, say) calls `setUpAll(glossLoadFonts)`. Name
@@ -125,10 +125,10 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Plus Jakarta Sans uses the SIL Open Font License 1.1. Lucide icons use the
-ISC and MIT licenses. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Plus Jakarta Sans and Red Hat Mono use the SIL Open Font License 1.1.
+Lucide icons use the ISC and MIT licenses. Full notices are in `THIRD_PARTY_NOTICES/`.

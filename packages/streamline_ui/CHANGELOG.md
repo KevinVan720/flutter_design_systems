@@ -1,3 +1,59 @@
+## 5.3.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `StreamlineSwap` (a word or an icon changes
+  where it stands and its width follows), `StreamlineAnimatedRows` (rows come, go and move over), `StreamlineCounter`
+  (a number that moves on digit by digit), `StreamlineArrivingText` (text that comes in pieces, what is there never
+  moving), `StreamlineFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `StreamlineWorkMark` (waiting, working, needs you, paused, done, failed), `StreamlineCodeBlock` (lines with numbers,
+  additions, removals and copying) and `StreamlineSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `StreamlineWorkMark` for one, in place of its dot. The line makes room for it,
+  at any text size.
+- The package brings Courier Prime along, a typeface with letters all as wide, for `StreamlineCodeBlock`: a browser
+  has none. An app's own still wins, in the theme and at the block.
+- `StreamlineIcons.pause`.
+
+## 5.2.0
+
+### Added
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`,
+  `chromeButtonStyle`, `cardStyle`, `textFieldStyle`, `chipStyle` and so on): a `StreamlineStyle` with the catalin, the
+  enamel or the dial, the words, corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `StreamlineSelect.menuStyle`, `StreamlineMultiSelect.menuStyle` and `StreamlineCombobox.menuStyle`: the style of the
+  list they open.
+- `StreamlineFinish.asStyle()` and `StreamlineEffects.asStyle()`: the polish of the chrome, or all of the light, of one
+  part or of one kind of part. They could only be set for the whole app.
+- `StreamlineColors.chrome`: the metal of bezels, trims and chrome keys in a colour of your own: copper, brass, plain
+  steel. Without it chrome is silver in light mode and blue steel in dark mode, as before.
+- `StreamlineThemeData.density`: lower and narrower controls, `StreamlineDensity.standard` by default.
+- `StreamlineThemeData.motion`: how long a key takes down and back.
+- `StreamlineTextTheme.from` takes a `fontFamily`, and `copyWith(colors:)` keeps it.
+- The example's presets (`example/lib/presets/streamline_presets.dart`), as code to copy: Vivid, Quiet, Plain and
+  Brushed.
+
+### Deprecated
+
+- `StreamlineThemeData.day` and `.night`, and `StreamlineColors.day` and `.night`, are `.light` and `.dark`, as in the
+  other looks; `StreamlineColors.isDay` is `isLight`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- An extended `StreamlineNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. On a
+  phone 320 wide it left 48.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a sheet
+  scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Streamline: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a
+  `Text`, a part's `textStyle` or a part's theme. They were looked for in `streamline_ui` and drawn in another font.
+- `StreamlineSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+
 ## 5.1.2
 
 - `StreamlineListTile.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a

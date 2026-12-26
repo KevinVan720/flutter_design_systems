@@ -1180,11 +1180,11 @@ final Map<String, DocExample> _examples = {
   'StudioGlyph': (context) => const StudioGlyph(RawGlyph.close, size: 16),
   'AnimatedStudioTheme': (context) {
     const page = Text('Night Desk');
-    Widget room({required bool night}) => AnimatedStudioTheme(
-      data: night ? StudioThemeData.dark() : StudioThemeData.light(),
+    Widget room({required bool dark}) => AnimatedStudioTheme(
+      data: dark ? StudioThemeData.dark() : StudioThemeData.light(),
       child: page,
     );
-    return room(night: true);
+    return room(dark: true);
   },
   // entry.dart
   'StudioSearchField': (context) => StudioSearchField(
@@ -1438,6 +1438,43 @@ final Map<String, DocExample> _examples = {
       child: Center(child: SizedBox(key: searchKey, width: 80, height: 40)),
     );
   },
+  'StudioSwap': (context) {
+    const copied = false;
+    return StudioSwap<bool>(
+      value: copied,
+      builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'),
+    );
+  },
+  'StudioAnimatedRows': (context) {
+    const tasks = ['Read the draft', 'Answer it'];
+    return StudioAnimatedRows<String>(
+      items: tasks,
+      itemBuilder: (context, task) => Text(task),
+      spacing: 12,
+    );
+  },
+  'StudioCounter': (context) => const StudioCounter(value: 1204),
+  'StudioArrivingText': (context) =>
+      StudioArrivingText('The first train leaves at ', done: false),
+  'StudioFollowEnd': (context) {
+    final scroll = _own(ScrollController());
+    const unread = 2;
+    const messages = [Text('Two seats are free.'), Text('Take both.')];
+    return StudioFollowEnd(
+      controller: scroll,
+      newCount: unread,
+      child: ListView(controller: scroll, children: messages),
+    );
+  },
+  'StudioWorkMark': (context) =>
+      const StudioWorkMark(state: RawWorkState.working),
+  'StudioCodeBlock': (context) =>
+      StudioCodeBlock('flutter pub add ui_core', label: 'Terminal'),
+  'StudioSoundBars': (context) => const StudioSoundBars(
+    levels: [.2, .7, .4],
+    position: Duration(seconds: 4),
+    duration: Duration(seconds: 21),
+  ),
 };
 
 /// The bare app each example runs in: the look's host above the navigator,

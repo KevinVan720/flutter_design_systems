@@ -154,9 +154,9 @@ const String comicArtBeanie =
 /// Compact path data for the gallery's mug drawing.
 const String comicArtMug =
     '0 0 100 100\n'
-    '- nightLine 3.2 m r 1|M39 36 C33 30 44 24 38 16\n'
-    '- nightLine 3.2 m r 1|M51 36 C45 30 56 24 50 16\n'
-    '- nightLine 3.2 m r 1|M63 36 C57 30 68 24 62 16\n'
+    '- darkModeLine 3.2 m r 1|M39 36 C33 30 44 24 38 16\n'
+    '- darkModeLine 3.2 m r 1|M51 36 C45 30 56 24 50 16\n'
+    '- darkModeLine 3.2 m r 1|M63 36 C57 30 68 24 62 16\n'
     'paper line 3.2 r r 1|O 50 84 36 7.5\n'
     '- line 6 m b 1|M74 52 C88 50 88 70 70 70\n'
     'shade line 3.2 r r 1|M23 44 L77 44 L72 73 C71 79 65 83 58 83 L42 83 C35 83 29 79 28 73 Z\n'
@@ -229,13 +229,13 @@ const String comicArtTent =
     'caption line 1.8 r b 1|M84 7 L85.4 10.6 L89 12 L85.4 13.4 L84 17 L82.6 13.4 L79 12 L82.6 10.6 Z\n'
     'caption line 1.8 r b 1|M70 24.4 L71 27 L73.6 28 L71 29 L70 31.6 L69 29 L66.4 28 L69 27 Z\n'
     'caption line 1.8 r b 1|M28 28.8 L28.9 31.1 L31.2 32 L28.9 32.9 L28 35.2 L27.1 32.9 L24.8 32 L27.1 31.1 Z\n'
-    'nightLine - 1 m b 1|O 90 34 1.6 1.6 O 44 10 1.6 1.6\n'
-    'onPaper nightLine 3.2 m r 1|M4 88 L96 88\n'
+    'darkModeLine - 1 m b 1|O 90 34 1.6 1.6 O 44 10 1.6 1.6\n'
+    'onPaper darkModeLine 3.2 m r 1|M4 88 L96 88\n'
     'caption line 3.2 r r 1|M12 88 L50 30 L88 88 Z\n'
     'drama - 1 m b 1|O 54 40 0.4 0.4 O 56 43.5 0.5 0.5 O 54 46.9 0.4 0.4 O 58 46.9 0.6 0.6 O 56 50.4 0.5 0.5 O 60 50.4 0.6 0.6 O 54 53.9 0.4 0.4 O 58 53.9 0.6 0.6 O 62 53.9 0.7 0.7 O 56 57.3 0.5 0.5 O 60 57.3 0.6 0.6 O 64 57.3 0.8 0.8 O 54 60.8 0.4 0.4 O 58 60.8 0.6 0.6 O 62 60.8 0.7 0.7 O 66 60.8 0.9 0.9 O 56 64.2 0.5 0.5 O 60 64.2 0.6 0.6 O 64 64.2 0.8 0.8 O 68 64.2 1 1 O 54 67.7 0.4 0.4 O 58 67.7 0.6 0.6 O 62 67.7 0.7 0.7 O 66 67.7 0.9 0.9 O 70 67.7 1.1 1.1 O 56 71.2 0.5 0.5 O 60 71.2 0.6 0.6 O 64 71.2 0.8 0.8 O 68 71.2 1 1 O 72 71.2 1.1 1.1 O 54 74.6 0.4 0.4 O 58 74.6 0.6 0.6 O 62 74.6 0.7 0.7 O 66 74.6 0.9 0.9 O 70 74.6 1.1 1.1 O 74 74.6 1.2 1.2 O 56 78.1 0.5 0.5 O 60 78.1 0.6 0.6 O 64 78.1 0.8 0.8 O 68 78.1 1 1 O 72 78.1 1.1 1.1 O 76 78.1 1.3 1.3 O 54 81.6 0.4 0.4 O 58 81.6 0.6 0.6 O 62 81.6 0.7 0.7 O 66 81.6 0.9 0.9 O 70 81.6 1.1 1.1 O 74 81.6 1.2 1.2 O 78 81.6 1.4 1.4 O 56 85 0.5 0.5 O 60 85 0.6 0.6 O 64 85 0.8 0.8 O 68 85 1 1 O 72 85 1.1 1.1 O 76 85 1.3 1.3 O 80 85 1.4 1.4\n'
     'line line 3.2 r r 1|M50 50 L37 88 L63 88 Z\n'
-    'onPaper nightLine 3 m r 1|M50 30 L46 20 M50 30 L56 21\n'
-    'onPaper nightLine 2 m r 1|M42 17 L44 14 M58 17 L60 14\n';
+    'onPaper darkModeLine 3 m r 1|M50 30 L46 20 M50 30 L56 21\n'
+    'onPaper darkModeLine 2 m r 1|M42 17 L44 14 M58 17 L60 14\n';
 
 /// Compact path data for the gallery's dice drawing.
 const String comicArtDice =
@@ -287,7 +287,7 @@ const String comicArtCake =
     'caption line 2 m b 1|M67.5 8 C63 14 64 20 67.5 20 C71 20 72 14 67.5 8 Z\n'
     'drama line 3.2 r r 1|M16 54 C16 44 24 41 34 41 L66 41 C76 41 84 44 84 54 L84 88 L16 88 Z\n'
     'paper line 2.6 r b 1|M16 58 C22 66 28 66 33 58 C38 66 45 66 50 58 C55 66 62 66 67 58 C72 66 78 66 84 58 L84 52 C84 45 76 42 66 42 L34 42 C24 42 16 45 16 52 Z\n'
-    'onPaper nightLine 3.2 m r 1|M6 88 L94 88\n'
+    'onPaper darkModeLine 3.2 m r 1|M6 88 L94 88\n'
     'potDot - 1 m b 1|O 58 66 0.5 0.5 O 63 66 0.8 0.8 O 68 66 1.1 1.1 O 73 66 1.3 1.3 O 78 66 1.6 1.6 O 55.5 70.3 0.4 0.4 O 60.5 70.3 0.6 0.6 O 65.5 70.3 0.9 0.9 O 70.5 70.3 1.2 1.2 O 75.5 70.3 1.5 1.5 O 80.5 70.3 1.7 1.7 O 58 74.7 0.5 0.5 O 63 74.7 0.8 0.8 O 68 74.7 1.1 1.1 O 73 74.7 1.3 1.3 O 78 74.7 1.6 1.6 O 55.5 79 0.4 0.4 O 60.5 79 0.6 0.6 O 65.5 79 0.9 0.9 O 70.5 79 1.2 1.2 O 75.5 79 1.5 1.5 O 80.5 79 1.7 1.7 O 58 83.3 0.5 0.5 O 63 83.3 0.8 0.8 O 68 83.3 1.1 1.1 O 73 83.3 1.3 1.3 O 78 83.3 1.6 1.6\n';
 
 /// Compact path data for the gallery's cabin drawing.
@@ -318,7 +318,7 @@ const String comicArtCabin =
     'onPaper line 2.2 m b 1|M-38 -44 L-38 -22 M-52 -33 L-24 -33 M38 -44 L38 -22 M24 -33 L52 -33\n'
     'line line 2.6 m b 1|R -11 -38 22 38\n'
     'caption - 1 m b 1|O 6 -18 2 2\n'
-    'onPaper nightLine 4 m r 1|M-94 2 L94 2\n';
+    'onPaper darkModeLine 4 m r 1|M-94 2 L94 2\n';
 
 /// Compact path data for the gallery's rucksack drawing.
 const String comicArtRucksack =
@@ -342,10 +342,10 @@ const String comicArtRucksack =
 /// Compact path data for the gallery's pan drawing.
 const String comicArtPan =
     '0 0 160 100\n'
-    '- nightLine 2.6 m r 1|M50 36 q-4 -5 0 -10\n'
-    '- nightLine 2.6 m r 1|M70 30 q-4 -5 0 -10\n'
-    '- nightLine 2.6 m r 1|M90 30 q-4 -5 0 -10\n'
-    '- nightLine 2.6 m r 1|M110 36 q-4 -5 0 -10\n'
+    '- darkModeLine 2.6 m r 1|M50 36 q-4 -5 0 -10\n'
+    '- darkModeLine 2.6 m r 1|M70 30 q-4 -5 0 -10\n'
+    '- darkModeLine 2.6 m r 1|M90 30 q-4 -5 0 -10\n'
+    '- darkModeLine 2.6 m r 1|M110 36 q-4 -5 0 -10\n'
     'onPaper line 10 m r 1|M130 56 L156 42\n'
     'onPaper wood 4.6 m r 1|M132 55 L155 43\n'
     'line line 3 m b 1|O 80 64 54 24\n'
@@ -455,7 +455,7 @@ const String comicArtBar =
 const String comicArtTins =
     '0 0 360 212\n'
     '- - 1 m b 1|R 0 176 360 36\n'
-    'onPaper nightLine 3 m b 1|M0 198 L360 198\n'
+    'onPaper darkModeLine 3 m b 1|M0 198 L360 198\n'
     'shade line 3 m b 1|R 50 112 58 72\n'
     'paper line 2.4 m b 1|R 50 130 58 34\n'
     'line - 1 m b 1|O 69 142 6.4 4.2\n'

@@ -1,5 +1,5 @@
 // Shelf: a reading list in Lacquer, one file to copy as the start of an app. LacquerApp is the whole app, with no
-// Material (night, day or the device's, in Laque noire or a lacquer of the app's own); LacquerScaffold holds three
+// Material (dark, light or the device's, in Laque noire or a lacquer of the app's own); LacquerScaffold holds three
 // places; the list pushes a book's page, which asks before it removes it; the form checks its fields on Save and takes
 // a date; settings choose the appearance and the lacquer. Run the gallery of every part with
 // `flutter run -t lib/gallery.dart`.
@@ -10,7 +10,7 @@ import 'package:ui_core/ui_core.dart';
 void main() => runApp(const ShelfApp());
 
 /// A lacquer of the app's own, beside Laque noire: its first swatch the page's lacquer, its second the brass, its
-/// third the red lacquer of the main action, by day and by night.
+/// third the red lacquer of the main action, in light and dark mode.
 const RawNamedPalette indigo = RawNamedPalette(
   id: 'indigo',
   label: 'Indigo',
@@ -24,15 +24,15 @@ const List<RawNamedPalette> shelfPalettes = [
   indigo,
 ];
 
-/// Night, day, or as the device is.
+/// Dark, light, or as the device is.
 enum Appearance {
   /// As the device is.
   device,
 
-  /// By night.
+  /// In dark mode.
   night,
 
-  /// By day.
+  /// In light mode.
   day,
 }
 
@@ -87,7 +87,7 @@ class _ShelfAppState extends State<ShelfApp> {
   Widget build(BuildContext context) => LacquerApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
-    // The theme by night and by day in the lacquer chosen, Lacquer's page change, the toasts and ui_core's words.
+    // The theme in dark and light mode in the lacquer chosen, Lacquer's page change, the toasts and ui_core's words.
     palette: palette,
     brightness: switch (appearance) {
       Appearance.device => null,
@@ -351,7 +351,7 @@ class _AddBookPageState extends State<AddBookPage> {
   );
 }
 
-/// Settings: the appearance (the device's, day or night) and the lacquer, Laque noire or the app's own.
+/// Settings: the appearance (the device's, light or dark) and the lacquer, Laque noire or the app's own.
 class SettingsPage extends StatelessWidget {
   /// The settings as they stand, and what changes them.
   const SettingsPage({
@@ -396,7 +396,7 @@ class SettingsPage extends StatelessWidget {
           ),
           const SizedBox(height: LacquerSpacing.extraLarge),
           const LacquerSectionHeader(Text('Lacquer')),
-          // A row a lacquer: its name, and its swatch by night or by day at the row's end.
+          // A row a lacquer: its name, and its swatch in dark or light mode at the row's end.
           LacquerRadioGroup<RawNamedPalette>(
             semanticLabel: 'Lacquer',
             options: shelfPalettes,

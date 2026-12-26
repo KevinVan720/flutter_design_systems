@@ -66,6 +66,8 @@ const _layoutOnly = (
   disables: false,
 );
 
+final _followed = ScrollController();
+
 final _parts = <String, _Part>{
   'ExpressivePressable': _Part(
     (hit) => Builder(
@@ -870,6 +872,49 @@ final _parts = <String, _Part>{
       onRetry: hit,
     ),
   ),
+  // Its copy button; without one it takes no focus.
+  'ExpressiveCodeBlock': _Part(
+    (hit) => ExpressiveCodeBlock(
+      'dart fix --apply',
+      label: 'Terminal',
+      copyable: hit != null,
+      onCopy: hit,
+    ),
+  ),
+  // The arrows move through the sound, as they do on the slider.
+  'ExpressiveSoundBars': _Part(
+    (hit) => SizedBox(
+      width: 240,
+      child: ExpressiveSoundBars(
+        levels: const [.2, .6, 1, .4, .8, .3],
+        position: const Duration(seconds: 2),
+        duration: const Duration(seconds: 6),
+        onSeek: _on(hit),
+        semanticLabel: 'Voice message',
+      ),
+    ),
+    keys: false,
+    pressable: false,
+  ),
+  // The way back is an ExpressiveIconButton that stands there once the reader
+  // has scrolled away (small_parts_test.dart presses it).
+  'ExpressiveFollowEnd': _Part(
+    (hit) => SizedBox(
+      height: 200,
+      child: ExpressiveFollowEnd(
+        controller: _followed,
+        onFollowingChanged: _on(hit),
+        child: ListView(
+          controller: _followed,
+          children: const [Text('Packed the tent'), Text('Left at nine')],
+        ),
+      ),
+    ),
+    focus: _layoutOnly.focus,
+    keys: _layoutOnly.keys,
+    pressable: _layoutOnly.pressable,
+    disables: _layoutOnly.disables,
+  ),
 };
 
 /// A bare field owning its controller and focus, as the parts that hold one
@@ -1135,6 +1180,18 @@ void main() {
           tags: sweepUnless(everydayTurn(row, 1, 3)),
           (tester) async {
             await _size(tester, 390);
+            // A clipboard that answers: a copy is done once it has.
+            final messenger = tester.binding.defaultBinaryMessenger;
+            messenger.setMockMethodCallHandler(
+              SystemChannels.platform,
+              (_) async => null,
+            );
+            addTearDown(
+              () => messenger.setMockMethodCallHandler(
+                SystemChannels.platform,
+                null,
+              ),
+            );
             var hits = 0;
             await tester.pumpWidget(
               _host(part.build(() => hits++), still: true),

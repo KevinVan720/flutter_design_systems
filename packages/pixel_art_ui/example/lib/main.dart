@@ -2,10 +2,13 @@
 //   s=states|today|reading|langs|inputs|pickers|overlays|toast|dialog|menu|field
 //   open=sheet|side|actions|tour (with s=overlays)
 //   night=1  lang=ar (Arabic, right to left)  ts=2 (text size)
+//   preset=quiet|plain|chunky|handheld (presets/pixel_presets.dart)
 //   fx=full|quiet|plain  font=plain (a smooth body face)  form=phone|desktop
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
+import 'presets/pixel_presets.dart';
 import 'sheets/actions.dart';
+import 'sheets/changes.dart';
 import 'sheets/charts.dart';
 import 'sheets/containers.dart';
 import 'sheets/feedback.dart';
@@ -36,8 +39,11 @@ class Gallery extends StatelessWidget {
     final ar = q['lang'] == 'ar';
     final night = q['night'] == '1';
     final ts = double.tryParse(q['ts'] ?? '') ?? 1;
-    final effects =
-        PixelEffects.values.asNameMap()[q['fx']] ?? PixelEffects.full;
+    final effects = PixelEffects.values.asNameMap()[q['fx']];
+    final preset = pixelPresets.firstWhere(
+      (p) => p.id == q['preset'],
+      orElse: () => pixelPresets.first,
+    );
     final plain = q['font'] == 'plain';
     PixelThemeData themed(PixelThemeData t) =>
         plain ? t.copyWith(textTheme: PixelTextTheme.plain('Roboto')) : t;
@@ -47,8 +53,8 @@ class Gallery extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       brightness: night ? Brightness.dark : Brightness.light,
       effects: effects,
-      theme: themed(PixelThemeData.day()),
-      darkTheme: themed(PixelThemeData.night()),
+      theme: themed(preset.theme(Brightness.light)),
+      darkTheme: themed(preset.theme(Brightness.dark)),
       locale: Locale(ar ? 'ar' : 'en'),
       supportedLocales: const [Locale('en'), Locale('ar')],
       home: _Page(
@@ -89,6 +95,7 @@ class _Page extends StatelessWidget {
       'containers' => scroll(const ContainersSheet()),
       'feedback' => scroll(const FeedbackSheet()),
       'sliders' => scroll(const SlidersSheet()),
+      'changes' => scroll(const ChangesSheet()),
       'charts' => scroll(const ChartsSheet()),
       'navigation' => scroll(const NavigationSheet()),
       'reading' => scroll(const ReadingSheet()),

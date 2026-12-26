@@ -20,8 +20,8 @@ double _contrast(Color a, Color b) {
 void main() {
   group('colours', () {
     for (final (name, colors) in [
-      ('night', const PolariscopeColors.night()),
-      ('day', const PolariscopeColors.day()),
+      ('night', const PolariscopeColors.dark()),
+      ('day', const PolariscopeColors.light()),
     ]) {
       test('$name: text and printed faces hold 4.5:1', () {
         for (final ground in [colors.stage, colors.plate, colors.raised]) {

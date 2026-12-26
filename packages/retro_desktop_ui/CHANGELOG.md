@@ -1,3 +1,40 @@
+## 5.6.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `RetroDesktopSwap` (a word or an icon
+  changes where it stands), `RetroDesktopAnimatedRows` (rows come, go and move over), `RetroDesktopCounter` (a number
+  moves to its new value digit by digit), `RetroDesktopArrivingText` (text that comes in pieces, what is there never
+  moving), `RetroDesktopFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way
+  back), `RetroDesktopWorkMark` (waiting, working, needs you, paused, done, failed), `RetroDesktopCodeBlock` (lines
+  with numbers, additions, removals and copying) and `RetroDesktopSoundBars` (a recording drawn as bars, to move
+  through or as it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion,
+  says its own words in the app's language and has a slot in the theme.
+- `RetroDesktopTimelineEntry.mark` puts a mark of your own, such as a `RetroDesktopWorkMark`, on the line.
+- The width of a style's `maximumSize`, or of the theme's `textFieldTheme`, sets how wide a `RetroDesktopTextField`
+  stands, in place of its 520: a chat's field as wide as the chat.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- A `RetroDesktopButton` draws a label that is no plain text, such as a `RetroDesktopSwap`: it stood empty, without a
+  name.
+
+## 5.5.4
+
+- The on-screen keyboard no longer covers part of a side sheet or a popover. Asks for ui_core ^3.14.0.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- What stands in a choice or a row keeps its state as it is pressed and chosen. It began again: a field in it lost its
+  text and its focus.
+- `RetroDesktopSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error. A
+  single line fills the width, and the last of several is 60% wide; both were 65%.
+- `RetroDesktopDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+  `RetroDesktopDivider.etched` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
+- In light mode the focus ring has a thin light line round it, so it shows on the blue desktop, where it was lost. A
+  ring colour of your own is drawn as given.
+
 ## 5.5.3
 
 ### Fixed

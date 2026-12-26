@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -130,6 +131,10 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
+
   /// A square key with [glyph] for its legend, named by [label].
   Widget glyphKey(IconData glyph, String label, VoidCallback? action) =>
       KeycapTooltip(
@@ -196,6 +201,7 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final places = onPhone ? Place.bar : Place.values;
       return KeycapTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -215,14 +221,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: KeycapScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               KeycapDestination(
                 icon: Icon(_places[p.index]),
                 label: Text(w.place(p)),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // Keycap's one main action is its accent key: a new time entry,
@@ -273,6 +279,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -312,6 +319,57 @@ class _StintMark extends StatelessWidget {
           Flexible(child: Text('Stint', style: theme.textTheme.title)),
         ],
       ),
+    );
+  }
+}
+
+/// One of Stint's pages on Keycap's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = KeycapScreen.pageWidth,
+    this.fullBleed = false,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final bool fullBleed;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * KeycapSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        Widget on(Widget child) => Padding(
+          padding: EdgeInsetsDirectional.only(start: beside.start),
+          child: child,
+        );
+        return KeycapScreen(
+          topBar: switch (topBar) {
+            final bar? when fullBleed => WideBar.across(
+              start: beside.start,
+              child: bar,
+            ),
+            final bar? => on(bar),
+            null => null,
+          },
+          scroll: scroll,
+          fullBleed: fullBleed,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: footer,
+          body: on(body),
+        );
+      },
     );
   }
 }

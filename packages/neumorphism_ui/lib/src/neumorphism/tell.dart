@@ -354,7 +354,7 @@ class NeumorphicCircularProgressIndicator extends StatelessWidget {
             builder: (context, phase) => CustomPaint(
               painter: _CircleProgressPainter(
                 t.colors,
-                color ?? look.backgroundColor ?? t.colors.pigment,
+                color ?? look.backgroundColor ?? t.colors.mark,
                 progress,
                 phase,
                 NeumorphicFlatScope.of(context),
@@ -686,7 +686,7 @@ class _LineProgressPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: tone == null
-              ? [colors.pigmentDk, colors.pigment, colors.pigmentHi]
+              ? [colors.markDk, colors.mark, colors.markHi]
               : [
                   Color.lerp(tone, const Color(0xFF000000), .12)!,
                   tone!,
@@ -704,7 +704,7 @@ class _LineProgressPainter extends CustomPainter {
       surface: const LinearGradient(
         colors: [Color(0x00000000), Color(0x00000000)],
       ).createShader(fill),
-      tone: tone ?? colors.pigment,
+      tone: tone ?? colors.mark,
       flat: flat,
       elevation: elevation,
     );
@@ -732,7 +732,7 @@ class _LineProgressPainter extends CustomPainter {
 /// NeumorphicSkeleton.lines(3)
 /// ```
 class NeumorphicSkeleton extends StatelessWidget {
-  /// Creates a [NeumorphicSkeleton.lines].
+  /// Creates the shape of [lines] lines of text.
   const NeumorphicSkeleton.lines(
     this.lines, {
     super.key,
@@ -742,7 +742,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(lines > 0);
 
-  /// Creates a [NeumorphicSkeleton.box].
+  /// Creates the shape of a picture, [aspect] times as wide as it is high.
   const NeumorphicSkeleton.box({
     super.key,
     this.style,
@@ -752,7 +752,7 @@ class NeumorphicSkeleton extends StatelessWidget {
        row = false,
        assert(aspect != null && aspect > 0);
 
-  /// Creates a [NeumorphicSkeleton.row].
+  /// Creates the shape of a list row: a picture and two lines of text beside it.
   const NeumorphicSkeleton.row({super.key, this.style, this.semanticLabel})
     : lines = 2,
       aspect = null,
@@ -914,7 +914,7 @@ class _SkeletonPainter extends CustomPainter {
         Rect.fromLTWH(
           offset,
           (row ? 7 : 0) + i * 22,
-          (size.width - offset) * (i == lines - 1 && lines > 1 ? .65 : 1),
+          (size.width - offset) * (i == lines - 1 && lines > 1 ? .6 : 1),
           12,
         ),
         4,

@@ -30,7 +30,7 @@ void checkContainers({
     (Place.settings, false, ''),
   ];
   for (final size in const [Size(390, 844), Size(1440, 960)]) {
-    for (final appearance in const [Appearance.day, Appearance.night]) {
+    for (final appearance in const [Appearance.light, Appearance.dark]) {
       testWidgets(
         'no $look container sits in another at ${size.width.round()}, '
         '${appearance.name}',

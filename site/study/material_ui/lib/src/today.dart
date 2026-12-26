@@ -152,7 +152,8 @@ extension _Today on _Desk {
     );
     return LayoutBuilder(
       builder: (context, bounds) {
-        final inset = bounds.maxWidth >= 850 ? 28.0 : 16.0;
+        final inset =
+            (bounds.maxWidth >= 850 ? 28.0 : 16.0) + WideWindow.beside(context);
         final width = bounds.maxWidth - 2 * inset;
         final grid = width >= 555 * scale;
         return SizedBox.expand(

@@ -1,5 +1,5 @@
-// Roomtone's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left: the screens the package's golden
+// Roomtone's everyday screens, each the whole app opened on it, in light or
+// dark mode, left to right or right to left: the screens the package's golden
 // tests and its pictures are taken from, at every width.
 import 'package:flutter/widgets.dart';
 

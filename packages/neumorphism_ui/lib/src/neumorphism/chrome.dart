@@ -24,6 +24,7 @@ import 'theme.dart';
 import 'host.dart';
 import 'helpers/cap_label.dart';
 import 'helpers/moulded.dart';
+import 'helpers/relief.dart';
 import 'helpers/corners.dart';
 import 'helpers/slot.dart';
 import 'rows.dart' show NeumorphicListPosition;
@@ -130,9 +131,18 @@ class NeumorphicBrandRow extends StatelessWidget {
 }
 
 class _RailPainter extends CustomPainter {
-  _RailPainter(this.c, this.flat, this.rule, {this.rtl = false});
+  _RailPainter(
+    this.c,
+    this.flat,
+    this.rule,
+    this.elevation, {
+    this.rtl = false,
+  });
   final NeumorphicColors c;
   final bool flat;
+
+  /// The theme's relief: how far the rail's shade falls on the page and how strong it is.
+  final NeumorphicReliefDepth elevation;
 
   /// Whether the rail stands at the right, its page to its left. Under a light at the top left a rail at the left casts
   /// its shade on the page beside it, and a rail at the right its light: its edge toward the page is then its lit side.
@@ -157,7 +167,7 @@ class _RailPainter extends CustomPainter {
   /// The rail drawn for the light at the top left, standing at the right when [rtl].
   void _paintLitFromLeft(Canvas canvas, Size s, bool rtl) {
     final box = Offset.zero & s;
-    if (!flat) {
+    if (!flat && elevation.depth > 0 && elevation.strength > 0) {
       // The rail casts its shade away from the light, to the right. At the left of the window that falls on the
       // page; at its right it falls off the window, and toward the page it casts the light instead, as any raised
       // part does on its lit side: its blurred shade leaked onto the page there, a dark band against the light.
@@ -167,11 +177,17 @@ class _RailPainter extends CustomPainter {
             ? Rect.fromLTRB(-64, 0, s.width, s.height)
             : Rect.fromLTRB(0, 0, s.width + 64, s.height),
       );
+      final shade = rtl ? c.highlight : c.shadow;
       canvas.drawRect(
-        box.shift(Offset(rtl ? -16 : 16, 0)),
+        box.shift(Offset((rtl ? -16 : 16) * elevation.depth, 0)),
         Paint()
-          ..color = rtl ? c.highlight : c.shadow
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 18),
+          ..color = shade.withValues(
+            alpha: math.min(1, shade.a * elevation.strength),
+          )
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            18 * elevation.depth * elevation.blur,
+          ),
       );
       canvas.restore();
     }
@@ -179,8 +195,8 @@ class _RailPainter extends CustomPainter {
       box,
       Paint()
         ..shader = neumorphicLinearGradient(box, 90, [
-          c.surfaceStart,
-          c.surfaceEnd,
+          elevation.wall(c.surfaceStart, c),
+          elevation.wall(c.surfaceEnd, c),
         ]),
     );
     if (!flat && rule > 0) {
@@ -197,11 +213,23 @@ class _RailPainter extends CustomPainter {
         );
       }
     }
+    if (!flat && elevation.outline > 0) {
+      canvas.drawRect(
+        Rect.fromLTWH(rtl ? 0 : s.width - 1, 0, 1, s.height),
+        neumorphicFillPaint(
+          c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+        ),
+      );
+    }
   }
 
   @override
   bool shouldRepaint(_RailPainter o) =>
-      o.c != c || o.flat != flat || o.rule != rule || o.rtl != rtl;
+      o.c != c ||
+      o.flat != flat ||
+      o.rule != rule ||
+      o.elevation != elevation ||
+      o.rtl != rtl;
 }
 
 class _NavRow extends StatelessWidget {
@@ -252,6 +280,7 @@ class _Rail extends StatelessWidget {
         t.colors,
         NeumorphicFlatScope.of(context),
         neumorphicRuleWidth,
+        t.reliefDepth,
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
       child: LayoutBuilder(
@@ -603,7 +632,7 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   /// An accessible name for this navigation region.
   final String? semanticLabel;
 
-  /// The preferred width in logical pixels.
+  /// The preferred width in logical pixels, at most the screen less 56, a strip of the page to press on.
   final double width;
   @override
   Widget build(BuildContext context) {
@@ -640,12 +669,13 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
       label:
           semanticLabel ?? NeumorphicLocalizations.of(context).mainNavigation,
       child: SizedBox(
-        width: width,
+        width: math.min(width, math.max(0, MediaQuery.widthOf(context) - 56)),
         child: CustomPaint(
           painter: _RailPainter(
             t.colors,
             NeumorphicFlatScope.of(context),
             neumorphicRuleWidth,
+            t.reliefDepth,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
           child: SafeArea(
@@ -771,6 +801,7 @@ class NeumorphicNavigationRail extends StatelessWidget {
             t.colors,
             NeumorphicFlatScope.of(context),
             neumorphicRuleWidth,
+            t.reliefDepth,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
           child: SafeArea(
@@ -1008,6 +1039,7 @@ class NeumorphicNavigationBar extends StatelessWidget {
           c,
           NeumorphicFlatScope.of(context),
           t.shapes.corner(t.shapes.slab),
+          t.reliefDepth,
         ),
         child: header == null
             ? tabs
@@ -1087,7 +1119,7 @@ class _TabFace extends StatelessWidget {
             neumorphicIconSlot(
               item.icon,
               size: look.iconSize ?? 22,
-              color: look.foregroundColor ?? (on ? c.pigment : c.textTertiary),
+              color: look.foregroundColor ?? (on ? c.mark : c.textTertiary),
             ),
             // Held by its foot on the icon's shoulder, so a larger text grows it up and away from the icon: held
             // by its top, twice the text hung it down over the whole icon.
@@ -1165,7 +1197,7 @@ class _NavRowFace extends StatelessWidget {
         neumorphicIconSlot(
           item.icon,
           size: look.iconSize ?? 20,
-          color: look.foregroundColor ?? (on ? c.pigment : c.textSecondary),
+          color: look.foregroundColor ?? (on ? c.mark : c.textSecondary),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -1221,20 +1253,11 @@ class _NavRowFace extends StatelessWidget {
 }
 
 class _TabBarPainter extends CustomPainter {
-  _TabBarPainter(
-    this.c,
-    this.flat,
-    this.border, {
-    this.lift = 1,
-    this.shadows,
-    this.side,
-  });
+  _TabBarPainter(this.c, this.flat, this.border, this.elevation, {this.side});
 
-  /// How far the plate's light reaches up the page, times its usual 10: a style's depth; 0 casts none.
-  final double lift;
-
-  /// A style's own shadows, cast in place of the plate's light.
-  final List<BoxShadow>? shadows;
+  /// The relief: how far the plate's light reaches up the page (times its usual 10; 0 casts none) and how strong it is,
+  /// or a style's own shadows, cast in place of the plate's light.
+  final NeumorphicReliefDepth elevation;
 
   /// A style's edge round the plate.
   final BorderSide? side;
@@ -1256,7 +1279,7 @@ class _TabBarPainter extends CustomPainter {
             ),
           ))
         : edge.getOuterPath(box);
-    final cast = shadows;
+    final cast = elevation.shadows;
     if (cast != null) {
       for (final shadow in cast) {
         canvas.drawPath(
@@ -1268,15 +1291,21 @@ class _TabBarPainter extends CustomPainter {
                 : null,
         );
       }
-    } else if (!flat && lift > 0) {
+    } else if (!flat && elevation.depth > 0 && elevation.strength > 0) {
+      final up = elevation.depth;
       // The bar's top edge faces the light: it casts the light up the page, as a raised part's lit side does, and
       // parts from the page by it. A dark shade cast upward would be against the light, and float the bar over the page
       // at rest (laws 2 and 6).
       canvas.drawPath(
-        shape.shift(Offset(0, -10 * lift)),
+        shape.shift(Offset(0, -10 * up)),
         Paint()
-          ..color = c.highlight
-          ..maskFilter = MaskFilter.blur(BlurStyle.normal, 13 * lift),
+          ..color = c.highlight.withValues(
+            alpha: math.min(1, c.highlight.a * elevation.strength),
+          )
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            13 * up * elevation.blur,
+          ),
       );
     }
     canvas.drawPath(
@@ -1284,8 +1313,8 @@ class _TabBarPainter extends CustomPainter {
       Paint()
         ..isAntiAlias = true
         ..shader = neumorphicLinearGradient(box, 180, [
-          c.surfaceStart,
-          c.surfaceEnd,
+          elevation.wall(c.surfaceStart, c),
+          elevation.wall(c.surfaceEnd, c),
         ]),
     );
     if (!flat) {
@@ -1298,6 +1327,15 @@ class _TabBarPainter extends CustomPainter {
           ..addPath(shape, const Offset(0, 1)),
         neumorphicFillPaint(c.innerHighlight),
       );
+      if (elevation.outline > 0 && side == null) {
+        canvas.drawPath(
+          shape,
+          neumorphicStrokePaint(
+            c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+            2,
+          ),
+        );
+      }
       canvas.restore();
     } else {
       canvas.drawRect(
@@ -1322,8 +1360,7 @@ class _TabBarPainter extends CustomPainter {
       o.c != c ||
       o.flat != flat ||
       o.border != border ||
-      o.lift != lift ||
-      !listEquals(o.shadows, shadows) ||
+      o.elevation != elevation ||
       o.side != side;
 }
 
@@ -1627,8 +1664,7 @@ class NeumorphicScaffold extends StatelessWidget {
                 t.colors,
                 NeumorphicFlatScope.of(context),
                 neumorphicCut(context, look, t.shapes.corner(t.shapes.slab)),
-                lift: look.depth ?? 1,
-                shadows: look.shadows,
+                neumorphicElevation(t, look),
                 side: look.side,
               ),
               child: SafeArea(
@@ -1683,7 +1719,13 @@ class NeumorphicScaffold extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 272),
-                  child: FocusTraversalGroup(child: page),
+                  child: FocusTraversalGroup(
+                    policy: ReadingOrderTraversalPolicy(
+                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                          ?.requestFocusCallback,
+                    ),
+                    child: page,
+                  ),
                 ),
                 // Second in the tree, so its shadow falls over the page's wall.
                 PositionedDirectional(
@@ -1692,6 +1734,10 @@ class NeumorphicScaffold extends StatelessWidget {
                   bottom: 0,
                   width: 272,
                   child: FocusTraversalGroup(
+                    policy: ReadingOrderTraversalPolicy(
+                      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                          ?.requestFocusCallback,
+                    ),
                     child: _Rail(
                       head: switch (chrome.brand) {
                         NeumorphicBrand(:final name?, :final mark) =>
@@ -2877,6 +2923,7 @@ class _ShellBar extends StatelessWidget {
         t.colors,
         NeumorphicFlatScope.of(context),
         t.shapes.corner(t.shapes.slab),
+        t.reliefDepth,
       ),
       child: Padding(
         padding:

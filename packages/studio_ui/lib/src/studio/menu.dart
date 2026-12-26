@@ -502,28 +502,31 @@ class StudioCommandPalette extends StatelessWidget {
         ),
       );
     },
-    layoutBuilder: (context, field, results) => Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        field,
-        const SizedBox(height: StudioSpacing.small),
-        Flexible(
-          child: StudioSurface(
-            decoration: StudioTheme.of(context).colors.displayDecoration
-                .copyWith(radius: StudioTheme.of(context).radiusBank),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(
-                StudioTheme.of(context).radiusBank,
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(StudioMetrics.recessInset),
-                child: results,
-              ),
-            ),
+    layoutBuilder: (context, field, results) => RawScrollingBody(
+      // A row at least; with less, the field scrolls away with the list.
+      minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+      childMayScroll: true,
+      top: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          field,
+          const SizedBox(height: StudioSpacing.small),
+        ],
+      ),
+      child: StudioSurface(
+        decoration: StudioTheme.of(context).colors.displayDecoration
+            .copyWith(radius: StudioTheme.of(context).radiusBank),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(
+            StudioTheme.of(context).radiusBank,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.all(StudioMetrics.recessInset),
+            child: results,
           ),
         ),
-      ],
+      ),
     ),
   );
 

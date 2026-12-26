@@ -60,6 +60,7 @@ void _size(WidgetTester tester, double width) {
 /// behaviours and the wheel. Tab reaches them here and they lay out everywhere;
 /// their keys and what they do are held by ui_core's tests and coverage_test.
 const _onCore = {
+  'RetroDesktopSoundBars',
   'RetroDesktopCombobox',
   'RetroDesktopRangeSlider',
   'RetroDesktopCalendar',
@@ -126,6 +127,16 @@ void behaviourTests({required int part, required int parts}) {
     group(entry.key, () {
       testWidgetsAcross('Tab focuses and keyboard activates', (tester) async {
         _size(tester, 390);
+        // A copy waits for the system's clipboard, and a test has none.
+        final messenger = tester.binding.defaultBinaryMessenger
+          ..setMockMethodCallHandler(
+            SystemChannels.platform,
+            (_) async => null,
+          );
+        addTearDown(
+          () =>
+              messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+        );
         var hits = 0;
         if (closingAction) {
           // A dialog action closes its route, so it cannot be activated twice in place.

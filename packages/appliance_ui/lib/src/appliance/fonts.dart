@@ -6,7 +6,7 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Appliance's typeface, or null when the app does.
-/// Every Appliance text style passes it as `TextStyle.package`.
+/// Every Appliance text style names its family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? applianceFontPackage = 'appliance_ui';
 
@@ -24,6 +24,10 @@ const Map<int, String> _weights = {
   500: 'Barlow-Medium.ttf',
   600: 'Barlow-SemiBold.ttf',
 };
+
+/// The typeface of code, every letter as wide as the next: Overpass Mono, from road signs, as Barlow is, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Appliance text.
+const String applianceCodeFontFamily = 'OverpassMono';
 
 /// [family] under the name Flutter registers it by: `Barlow` when the app
 /// bundles it, `packages/appliance_ui/Barlow` from the package. A test that
@@ -55,6 +59,11 @@ Future<void> applianceLoadFonts() => rawLoadFonts({
       applianceFontPackage == null
           ? 'assets/fonts/$file'
           : 'packages/$applianceFontPackage/assets/fonts/$file',
+  ],
+  applianceRegisteredFamily(applianceCodeFontFamily): const [
+    applianceFontPackage == null
+        ? 'assets/fonts/OverpassMono-Regular.ttf'
+        : 'packages/$applianceFontPackage/assets/fonts/OverpassMono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

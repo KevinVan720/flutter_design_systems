@@ -79,6 +79,6 @@ Widget kitSpecimenCarousel() => NeumorphicCarouselView(
 );
 
 /// A carousel's slide: a card of the one wall, a title and a line. Tinted each with its own hue, the slides read as
-/// slabs of other materials laid on the wall (muddy by night).
+/// slabs of other materials laid on the wall (muddy in dark mode).
 Widget kitSlide(String title, String line) =>
     NeumorphicCard(title: Text(title), children: [Text(line)]);

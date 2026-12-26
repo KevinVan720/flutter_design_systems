@@ -521,8 +521,8 @@ class FrostedMaterials {
         raised: dark
             ? black.withValues(alpha: .22)
             : ink.withValues(alpha: .04),
-        // By day a well's rim is the lit hairline, a field's: glass has no
-        // dark edge.
+        // In light mode a well's rim is the lit hairline, a field's: glass has
+        // no dark edge.
         rimColour: dark
             ? white.withValues(alpha: .08)
             : white.withValues(alpha: .85),
@@ -605,9 +605,11 @@ class FrostedBackdrop {
   /// screen through.
   const FrostedBackdrop.dawn() : this._(FrostedBackdropKind.dawn);
 
-  /// A night sky: deep blue into violet, two glows of light low over it and
-  /// a scatter of stars. A dark background: the text that stand straight on it
-  /// (a tab bar's other tabs, a field's label, a heading) take the night's
+  /// A night sky, the partner of [FrostedBackdrop.dawn] and a real night: it
+  /// is not the backdrop for dark mode, and stands behind either. Deep blue
+  /// into violet, two glows of light low over it and a scatter of stars. A
+  /// dark background: the text that stand straight on it
+  /// (a tab bar's other tabs, a field's label, a heading) take dark mode's
   /// light text colour in light mode too, and words on glass keep the glass's
   /// ([FrostedPageForeground]). Glass blurs its stars, and a chosen plate on it
   /// softens them, so no star reads as a mark beside a word.
@@ -653,10 +655,10 @@ class FrostedBackdrop {
   final Decoration? decoration;
 
   /// How light an image's or a decoration's backdrop is where words stand
-  /// straight on it, as an app knows it: a dark one takes the night's light
-  /// text colour in light mode, a light one the day's dark text colour in dark mode. Null measures it;
-  /// the night sky is dark, a plain colour is as light as it is, and the
-  /// dawn is the theme's own.
+  /// straight on it, as an app knows it: a dark one takes dark mode's light
+  /// text colour in light mode, a light one light mode's dark text colour in
+  /// dark mode. Null measures it; the night sky is dark, a plain colour is as
+  /// light as it is, and the dawn is the theme's own.
   final Brightness? brightness;
 
   /// Whether the backdrop is dark enough that light glass over it reads as
@@ -684,7 +686,7 @@ enum FrostedBackdropKind {
   /// The preset's dawn: three glows of its light over its background.
   dawn,
 
-  /// The night sky.
+  /// The night sky, a real night: not the backdrop for dark mode.
   night,
 
   /// An image.

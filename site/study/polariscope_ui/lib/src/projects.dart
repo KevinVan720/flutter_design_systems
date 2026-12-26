@@ -47,9 +47,11 @@ extension _Projects on _WorkspaceState {
                     emptyDetailBuilder: (_) => Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        PolariscopeAppBar(
-                          title: Text(w.projects),
-                          titleSpacing: margin,
+                        besideBar(
+                          PolariscopeAppBar(
+                            title: Text(w.projects),
+                            titleSpacing: margin,
+                          ),
                         ),
                         Expanded(
                           child: SafeArea(
@@ -292,20 +294,22 @@ extension _Projects on _WorkspaceState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PolariscopeAppBar(
-              title: Text(c.projectName(id)),
-              titleSpacing: margin,
-              automaticallyImplyLeading: false,
-              leading: pushed
-                  ? PolariscopeIconButton(
-                      flat: true,
-                      icon: const PolariscopeIcon(PolariscopeIcons.back),
-                      semanticLabel: RawWidgetsLocalizations.of(context)
-                          .backButtonTooltip,
-                      onPressed: () => c.openProject(null),
-                    )
-                  : null,
-              actions: [if (pushed) command],
+            besideBar(
+              PolariscopeAppBar(
+                title: Text(c.projectName(id)),
+                titleSpacing: margin,
+                automaticallyImplyLeading: false,
+                leading: pushed
+                    ? PolariscopeIconButton(
+                        flat: true,
+                        icon: const PolariscopeIcon(PolariscopeIcons.back),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .backButtonTooltip,
+                        onPressed: () => c.openProject(null),
+                      )
+                    : null,
+                actions: [if (pushed) command],
+              ),
             ),
             Expanded(
               child: SafeArea(
@@ -508,6 +512,7 @@ extension _Projects on _WorkspaceState {
         child: SafeArea(
           top: false,
           child: scrolled(
+            edge: true,
             (_) => TabbedPage(
               place: place,
               spacing: 16,

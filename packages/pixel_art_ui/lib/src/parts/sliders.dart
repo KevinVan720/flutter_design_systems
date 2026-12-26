@@ -96,6 +96,7 @@ class PixelRangeSlider extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final layers = [style, theme.sliderStyle];
+    final relief = PixelStyleOf(layers, const {}).relief(theme.relief);
     return SizedBox(
       height: grid.art(14),
       child: RawRangeSlider(
@@ -119,7 +120,7 @@ class PixelRangeSlider extends StatelessWidget {
             const inset = 5;
             canvas.well(
               colors: c,
-              effects: theme.effects,
+              effects: relief,
               corner: PixelCorners.small,
               y: ty,
               h: 5,
@@ -131,7 +132,7 @@ class PixelRangeSlider extends StatelessWidget {
             if (!off && to > from) {
               final fill = PixelStyleOf(layers, const {}).ramp(c.fill);
               canvas.startRect(from, ty + 1, to - from, 3, fill.face);
-              if (theme.effects.bevels) {
+              if (relief.bevels) {
                 canvas.startRect(from, ty + 1, to - from, 1, fill.light);
               }
             } else if (to > from) {
@@ -182,7 +183,7 @@ class PixelRangeSlider extends StatelessWidget {
                     ? Color.lerp(r.light, r.face, 0.5)!
                     : (c.isDark ? const Color(0xFFF4F4FF) : r.light);
                 canvas.shape(t, face, dy: 2);
-                if (theme.effects.bevels && !off) {
+                if (look.relief(theme.relief).bevels && !off) {
                   final (light, shade) = t.erode().bevel(rtl: canvas.rtl);
                   canvas
                     ..runs(light, const Color(0xFFFFFFFF), dy: 2)
@@ -377,14 +378,14 @@ class PixelRating extends StatelessWidget {
                     _starEdges[lit],
                     1,
                     y,
-                    // By night a status ramp's edge is as dark as the page:
+                    // In dark mode a status ramp's edge is as dark as the page:
                     // the star keeps the outline of an unlit one.
                     off
                         ? (c.isDark ? c.textFaint : c.textMuted)
                         : (c.isDark ? look.outline(c.textMuted) : ramp.edge),
                     mirror: rtl,
                   );
-                if (theme.effects.bevels && !off && lit >= 6) {
+                if (look.relief(theme.relief).bevels && !off && lit >= 6) {
                   canvas.rect(rtl ? 7 : 5, y + 3, 1, 2, ramp.light);
                 }
               }
@@ -499,7 +500,7 @@ class PixelMeter extends StatelessWidget {
         painter: (canvas) {
           canvas.well(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             corner: PixelCorners.small,
           );
           // Blocks three wide, a pixel apart, a pixel inside the well.
@@ -511,7 +512,7 @@ class PixelMeter extends StatelessWidget {
             final x = x0 + i * 4;
             if (i < lit) {
               canvas.startRect(x, 2, 3, canvas.height - 4, ramp.face);
-              if (theme.effects.bevels) {
+              if (look.relief(theme.relief).bevels) {
                 canvas.startRect(x, 2, 3, 1, ramp.light);
               }
             } else {

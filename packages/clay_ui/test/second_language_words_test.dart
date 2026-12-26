@@ -130,11 +130,13 @@ void main() {
       expect(find.bySemanticsLabel(RegExp('^3 von 12')), findsOne);
       expect(find.bySemanticsLabel(RegExp('^Schritt 2 von 3')), findsOne);
       expect(find.text('1,5 MB'), findsOne);
-      // A badge's count, still English for want of a ui_core word, keeps the
-      // reader's digits.
+      expect(find.bySemanticsLabel(RegExp('3 neu')), findsOne);
+      // A badge's count is ui_core's words, in the reader's digits.
       await _show(tester, _parts(), locale: const Locale('ar'));
       final arabic = RawWidgetsLocalizations.forLocale(const Locale('ar'));
-      expect(find.bySemanticsLabel('${arabic.formatDecimal(3)} new'), findsOne);
+      expect(arabic.newCountLabel(3), contains(arabic.formatDecimal(3)));
+      expect(arabic.newCountLabel(3), isNot(contains('new')));
+      expect(find.bySemanticsLabel(arabic.newCountLabel(3)), findsOne);
       semantics.dispose();
     },
   );

@@ -19,8 +19,8 @@ void main() {
           },
         );
     const DesignToneCheck(label: 'Polariscope').check([
-      set(Brightness.light, const PolariscopeColors.day()),
-      set(Brightness.dark, const PolariscopeColors.night()),
+      set(Brightness.light, const PolariscopeColors.light()),
+      set(Brightness.dark, const PolariscopeColors.dark()),
     ]).verify();
   });
 }

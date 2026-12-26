@@ -1,6 +1,13 @@
 # Text area: `FrostedTextArea`
 
-Use a text area for a note that can span several lines. Give people room to see the surrounding sentences while they edit.
+A text area takes an answer of several lines.
+
+**Use it** for a note, a message or a description.
+
+**Use instead:**
+
+- [`FrostedTextField`](text-field.md) for an answer of a few words.
+- [`FrostedCodeBlock`](code-block.md) for code to read or copy.
 
 ## How it is made
 

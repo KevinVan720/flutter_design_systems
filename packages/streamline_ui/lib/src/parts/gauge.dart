@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/ink.dart';
 import '../material/metal.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
@@ -46,6 +49,7 @@ class StreamlineGauge extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.valueFormat,
+    this.style,
   }) : assert(min < max, 'min must be less than max');
 
   /// The reading.
@@ -83,8 +87,16 @@ class StreamlineGauge extends StatelessWidget {
   /// as a screen reader says it.
   final RawChartValueFormat? valueFormat;
 
+  /// Its style over [StreamlineThemeData.gaugeStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).gaugeStyle], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineGauge);
     final words = label;

@@ -364,3 +364,42 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'CyberdeckButtonColors'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      constructor: 'night'
+      inClass: 'CyberdeckThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      constructor: 'day'
+      inClass: 'CyberdeckThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      getter: 'night'
+      inClass: 'CyberdeckColors'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['cyberdeck_ui.dart', 'cyberdeck_parts.dart']
+      getter: 'day'
+      inClass: 'CyberdeckColors'
+      static: true
+    changes:
+      - kind: 'rename'
+        newName: 'light'

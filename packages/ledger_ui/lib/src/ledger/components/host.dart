@@ -62,7 +62,7 @@ class LedgerHost extends StatelessWidget {
   /// [LedgerThemeData.light] (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
-  /// The dark theme; null is Ledger's own book by lamplight,
+  /// The dark theme; null is Ledger's own dark book,
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
@@ -223,7 +223,7 @@ class LedgerHost extends StatelessWidget {
         darkData: night,
         duration: LedgerMotion.of(context).slowDuration,
         curve: LedgerMotion.of(context).slowCurve,
-        // The theme of the moment, on its way from day to night.
+        // The theme of the moment, on its way from light to dark.
         child: Builder(
           builder: (context) {
             final now = context.ledgerTheme;

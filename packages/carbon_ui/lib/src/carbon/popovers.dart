@@ -15,6 +15,7 @@ import 'parts/menu.dart';
 import 'parts/styled.dart';
 import 'button.dart' show CarbonButton, CarbonIconButton;
 import 'layer.dart';
+import 'parts/field_room.dart';
 import 'theme.dart';
 
 /// One item of a [CarbonMenu], a [CarbonContextMenu] or a
@@ -391,8 +392,9 @@ class _Card extends StatelessWidget {
       size: const Size(12, 6),
       painter: _TipCaret(color: plane, up: below),
     );
-    // The card takes the room the caret leaves.
-    final room = Flexible(child: card);
+    // The card takes the room the caret leaves, and is the same one when the
+    // popover turns to its trigger's other side: a field in it keeps its text.
+    final room = Flexible(key: const ValueKey('card'), child: card);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: below ? [tip, room] : [room, tip],
@@ -490,7 +492,8 @@ class CarbonPopover extends StatelessWidget {
               : null,
           // Taller than its room (long words, large text), what it holds
           // scrolls inside the plane.
-          child: SingleChildScrollView(
+          child: RawScrollingBody(
+            minChildHeight: carbonFieldRoom(context),
             child: Builder(builder: (context) => content(context, info.close)),
           ),
         ),

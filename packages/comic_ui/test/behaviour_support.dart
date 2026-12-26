@@ -41,6 +41,7 @@ class _Part {
     this.roving = false,
     this.lit = false,
     this.raises = false,
+    this.fades = false,
   });
   final Widget Function(VoidCallback? hit) build;
 
@@ -66,6 +67,9 @@ class _Part {
   /// Its press raises a route (the date field's calendar dialog), whose own scrim fades in as a dialog's does under
   /// Reduce Motion; the still-motion law holds the part's face, so it is not pressed there.
   final bool raises;
+
+  /// Its press changes a word in place, which fades for 150 ms under Reduce Motion and moves nothing.
+  final bool fades;
 }
 
 ValueChanged<T>? _on<T>(VoidCallback? hit) => hit == null ? null : (_) => hit();
@@ -388,6 +392,41 @@ final _parts = <String, _Part>{
   ),
   'ComicListTile': _Part(
     (hit) => ComicListTile(title: const Text('Issue'), onTap: hit),
+  ),
+  // Its press is the copy key; with nothing to copy it has none.
+  'ComicCodeBlock': _Part(
+    (hit) => ComicCodeBlock('Issue 23', copyable: hit != null, onCopy: hit),
+    fades: true,
+  ),
+  // The rows are the app's; its own button comes when the list is scrolled up.
+  'ComicFollowEnd': _Part(
+    (hit) => SizedBox(
+      height: 200,
+      child: Builder(
+        builder: (context) {
+          final lines = _own(ScrollController());
+          return ComicFollowEnd(
+            controller: lines,
+            onFollowingChanged: (_) {},
+            child: ListView(
+              controller: lines,
+              children: [ComicListTile(title: const Text('Issue'), onTap: hit)],
+            ),
+          );
+        },
+      ),
+    ),
+  ),
+  // A slider's keys and drag.
+  'ComicSoundBars': _Part(
+    (hit) => ComicSoundBars(
+      levels: const [.3, .8, .5, .9],
+      position: const Duration(seconds: 3),
+      duration: const Duration(seconds: 9),
+      onSeek: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
   ),
   'ComicPictureCard': _Part(
     (hit) => ComicPictureCard(
@@ -1052,8 +1091,20 @@ void behaviourLaws() {
 /// its targets; a press under Reduce Motion; and its layout at each width.
 void partBehaviours({required bool styled}) {
   group(styled ? 'styled controls' : 'as drawn controls', () {
-    setUp(() => _styled = styled);
-    tearDown(() => _styled = false);
+    final messenger =
+        TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger;
+    setUp(() {
+      _styled = styled;
+      // A copy waits for the system's clipboard, and a test has none.
+      messenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (_) async => null,
+      );
+    });
+    tearDown(() {
+      _styled = false;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, null);
+    });
     for (final (index, MapEntry(key: name, value: part))
         in _parts.entries.indexed) {
       // Every run checks each part on a phone's touch and on a desk's pointer, one as drawn and the other styled,
@@ -1202,6 +1253,9 @@ void partBehaviours({required bool styled}) {
             }
             await tester.pump();
             await tester.pump();
+            if (part.fades) {
+              await tester.pump(const Duration(milliseconds: 160));
+            }
             expect(tester.hasRunningAnimations, isFalse);
             expect(tester.takeException(), isNull);
           },

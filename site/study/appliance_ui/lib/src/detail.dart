@@ -233,7 +233,7 @@ class _EditorState extends State<_TaskEditor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: ApplianceScreen(
+            child: _Page(
               topBar: ApplianceAppBar(
                 title: Text(draft.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

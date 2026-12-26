@@ -28,7 +28,8 @@
 // First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
 // until the running edition names its palettes, lists six (or those that come with the look) with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
-// what reaches the app (a pointer's on a desktop, a finger's on a phone). Each row of choices is
+// what reaches the app (a pointer's on a desktop, a finger's on a phone); another look opens on the
+// page the last one was left on. Each row of choices is
 // one radiogroup: one tab stop, at the chosen option, and arrow keys, Home and End choose.
 //
 // With --shots, the screen as each failing control left it is saved there.
@@ -58,7 +59,7 @@ const {values: args} = parseArgs({
   options: {
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/examples/'},
     editions: {type: 'string'},
-    screens: {type: 'string', default: 'today,tasks,detail,comments,projects,project,team,time,report,settings'},
+    screens: {type: 'string', default: 'today,assistant,tasks,detail,comments,projects,project,team,time,report,settings'},
     widths: {type: 'string', default: '1440,390'},
     jobs: {type: 'string', default: '4'},
     out: {type: 'string'},
@@ -486,6 +487,8 @@ async function run(browser, edition, width) {
   for (const screen of screens) {
     // Flutter's own Material and Cupertino have no report: its address opens the timesheet.
     if (screen === 'report' && lookData[edition]?.reference) continue;
+    // They and Liquid Glass have no assistant: its address opens Today.
+    if (screen === 'assistant' && (lookData[edition]?.reference || edition === 'liquid_glass')) continue;
     let base;
     try {
       base = await open(screen);
@@ -805,6 +808,21 @@ async function checkPage(browser) {
       record(width, 'Accent rebuilt for another look',
         enough(second, next.options.length) && next.options[0].pressed ? null
           : 'lists ' + next.options.map(o => o.id + (o.pressed ? '*' : '')).join(', '));
+
+      // It opens on the page the last one was left on, and the address names that page.
+      await page.goto(address(first) + '&a11y=1', {waitUntil: 'domcontentloaded'});
+      await listed(page);
+      const app = page.frameLocator('#study iframe');
+      const place = ['tab', 'button', 'link'].map(role => app.getByRole(role, {name: /^Settings/})).reduce((a, b) => a.or(b));
+      await place.first().click({timeout: LOAD_MS});
+      const named = () => page.waitForFunction(() => new URL(location.href).searchParams.get('page') === 'settings',
+        null, {timeout: LOAD_MS}).then(() => true, () => false);
+      const left = await named();
+      await page.selectOption('#look', second);
+      await listed(page);
+      const opened = new URL(await page.locator('#study iframe').getAttribute('src')).searchParams.get('page');
+      record(width, 'Another look opens on the same page',
+        !left ? 'the address does not name Settings' : opened !== 'settings' || !await named() ? 'opened on ' + opened : null);
     } catch (error) {
       record(width, '(page)', 'the check broke: ' + error.message.split('\n')[0]);
     } finally {

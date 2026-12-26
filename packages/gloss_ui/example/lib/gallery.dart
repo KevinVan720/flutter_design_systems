@@ -1,11 +1,12 @@
-// The Gloss gallery (`flutter run -t lib/gallery.dart`): Simmer, a week of dinners set in Gloss: the look's Overview, then Today, Recipes, the shopping List and Settings,
-// moved between by the look's own navigation (the bottom bar on a phone, the rail from 600, the sidebar from 1024).
-// The Overview ends in the index of every part's page. A link opens it as the looks' galleries share:
-// `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id (`buttons`, `fields`,
-// `choices`...) or a screen by its name (`overview`, `home`, `recipes`, `shopping`, `settings`), or a scene of one
-// (`/#/scene/recipe`, `filter`, `planner`, `deletePlan`, `search`, `searchNone`, `syncFailed`, `emptyList`);
-// `theme=dark` at night, `dir=rtl` right to left, `text=200` the words at twice the size, `density=comfortable|compact`
-// that density. `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on from the start.
+// The Gloss gallery (`flutter run -t lib/gallery.dart`): Simmer, a week of dinners set in Gloss: the look's Overview,
+// then Today, Recipes, the shopping List and Settings, moved between by the look's own navigation (the bottom bar on a
+// phone, the rail from 600, the sidebar from 1024). The Overview ends in the index of every part's page. A link opens
+// it as the looks' galleries share: `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id
+// (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`, `home`, `recipes`, `shopping`, `settings`),
+// or a scene of one (`/#/scene/recipe`, `filter`, `planner`, `deletePlan`, `search`, `searchNone`, `syncFailed`,
+// `emptyList`); `theme=dark` in dark mode, `dir=rtl` right to left, `text=200` the words at twice the size,
+// `density=comfortable|compact` that density. `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
+// semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:gloss_ui/gloss_ui.dart';
 

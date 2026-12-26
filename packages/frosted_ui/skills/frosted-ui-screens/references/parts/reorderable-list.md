@@ -1,6 +1,14 @@
 # Reorderable list: `FrostedReorderableListView`
 
-Use a reorderable list when the sequence belongs to the reader. Give each item a stable identity so moving a row keeps its text and focus together.
+A reorderable list lets people put its rows in their own order.
+
+**Use it** when the order is theirs to choose, such as the stops of a trip.
+
+**Use instead:**
+
+- [`FrostedDataTable`](data-table.md) for rows sorted by a value.
+- [`FrostedListTile`](list-row.md) for rows in a fixed order.
+- [`FrostedAnimatedRows`](animated-rows.md) for rows that come and go by themselves.
 
 ## How it is made
 

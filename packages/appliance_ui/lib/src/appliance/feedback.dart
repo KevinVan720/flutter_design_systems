@@ -110,21 +110,24 @@ class _ApplianceProgressBarState extends State<ApplianceProgressBar>
     return Semantics(
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
-      child: SizedBox(
-        width: box.width.isFinite ? box.width : null,
-        height: box.height,
-        child: AnimatedBuilder(
-          animation: _sweep,
-          builder: (context, _) => CustomPaint(
-            painter: _SlotBarPainter(
-              slot: layered.backgroundColor ?? c.slot,
-              light: layered.foregroundColor ?? c.signal,
-              shade: c.highlight,
-              from: value == null
-                  ? (_still(context) ? 0 : _sweep.value * 1.4 - 0.4)
-                  : 0,
-              to: value ?? (_still(context) ? 0.5 : _sweep.value * 1.4),
-              rtl: rtl,
+      child: LimitedBox(
+        maxWidth: box.width.isFinite ? box.width : 160,
+        child: SizedBox(
+          width: box.width,
+          height: box.height,
+          child: AnimatedBuilder(
+            animation: _sweep,
+            builder: (context, _) => CustomPaint(
+              painter: _SlotBarPainter(
+                slot: layered.backgroundColor ?? c.slot,
+                light: layered.foregroundColor ?? c.signal,
+                shade: c.highlight,
+                from: value == null
+                    ? (_still(context) ? 0 : _sweep.value * 1.4 - 0.4)
+                    : 0,
+                to: value ?? (_still(context) ? 0.5 : _sweep.value * 1.4),
+                rtl: rtl,
+              ),
             ),
           ),
         ),
@@ -377,7 +380,8 @@ class ApplianceSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null fills the width.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -442,31 +446,36 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: _breath,
-        builder: (context, _) => Container(
-          width: widget.width,
-          height: widget.height,
-          decoration: BoxDecoration(
-            color: Color.lerp(
-              plate,
-              c.well,
-              Curves.easeInOut.transform(_breath.value) * 0.45,
+        builder: (context, _) => LimitedBox(
+          maxWidth: widget.width ?? 160,
+          child: Container(
+            width: widget.width ?? double.infinity,
+            height: widget.height,
+            decoration: BoxDecoration(
+              color: Color.lerp(
+                plate,
+                c.well,
+                Curves.easeInOut.transform(_breath.value) * 0.45,
+              ),
+              shape: widget.circle && outer == null
+                  ? BoxShape.circle
+                  : BoxShape.rectangle,
+              borderRadius:
+                  outer ??
+                  (widget.circle
+                      ? null
+                      : BorderRadius.circular(
+                          math.min(ApplianceSpacing.tight, widget.height / 2),
+                        )),
+              border: side == null
+                  ? Border(
+                      top: BorderSide(
+                        color: c.seamShade.withValues(alpha: 0.5),
+                      ),
+                    )
+                  : Border.fromBorderSide(side),
+              boxShadow: look.shadows,
             ),
-            shape: widget.circle && outer == null
-                ? BoxShape.circle
-                : BoxShape.rectangle,
-            borderRadius:
-                outer ??
-                (widget.circle
-                    ? null
-                    : BorderRadius.circular(
-                        math.min(ApplianceSpacing.tight, widget.height / 2),
-                      )),
-            border: side == null
-                ? Border(
-                    top: BorderSide(color: c.seamShade.withValues(alpha: 0.5)),
-                  )
-                : Border.fromBorderSide(side),
-            boxShadow: look.shadows,
           ),
         ),
       ),

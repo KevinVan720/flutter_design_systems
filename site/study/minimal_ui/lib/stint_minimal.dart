@@ -18,6 +18,7 @@ part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {
@@ -72,8 +73,8 @@ class _AppState extends State<StintMinimal> {
         dark: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',

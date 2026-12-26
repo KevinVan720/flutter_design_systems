@@ -165,11 +165,11 @@ class FrostedOption extends StatelessWidget {
                 ),
               SizedBox.square(
                 dimension: check,
-                // The check is a small bead of glass in a field's language:
-                // a well a step deeper than the menu's glass, its rim the lit
-                // hairline by day and the night glass's rim by night, never a
-                // dark line. Chosen, it takes a little more frost and its tick
-                // is printed in the ink, never a fill of ink.
+                // The check is a small bead of glass in a field's language: a
+                // well a step deeper than the menu's glass, its rim the lit
+                // hairline in light mode and the dark glass's rim in dark mode,
+                // never a dark line. Chosen, it takes a little more frost and
+                // its tick is printed in the ink, never a fill of ink.
                 child: FrostedGlass(
                   material: fill == null
                       ? FrostedMaterial.well

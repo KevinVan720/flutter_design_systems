@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'lists.dart';
 
@@ -82,6 +85,7 @@ class StreamlineDisclosure extends StatelessWidget {
     this.onExpansionChanged,
     this.enabled = true,
     this.maintainState = false,
+    this.style,
   });
 
   /// The lid's title.
@@ -115,8 +119,21 @@ class StreamlineDisclosure extends StatelessWidget {
   /// Whether what it holds stays built while it is shut.
   final bool maintainState;
 
+  /// Its style over [StreamlineThemeData.disclosureStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).disclosureStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final body = _DisclosureBody(disclosure: this);
     return _InAccordion.of(context) ? body : _Panel(child: body);
   }
@@ -169,22 +186,31 @@ class _DisclosureBody extends StatelessWidget {
           final lead = d.leading;
           final trail = d.trailing;
           return ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
+            constraints: BoxConstraints(
+              minHeight: theme.density.height(52, least: 24),
+            ),
             child: MetalPart(
               states: {...states, if (off) WidgetState.disabled},
               travel: (v) => v.press,
               paint: (cv, s, v) =>
                   m.flush(cv, rr(Offset.zero & s, theme.shapes.row), v),
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
+                padding:
+                    RawStyleOf([
+                      d.style,
+                      theme.disclosureStyle,
+                    ], const {}).padding(Directionality.of(context)) ??
+                    theme.density.padding(
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                    ),
                 child: IconTheme.merge(
                   data: IconThemeData(color: c.inkSoft, size: 20),
                   child: Row(
                     children: [
-                      if (lead != null) ...[lead, const Gap(12)],
+                      if (lead != null) ...[
+                        AppContent.orWords(lead),
+                        const Gap(12),
+                      ],
                       Expanded(
                         child: DefaultTextStyle.merge(
                           style: theme.textTheme.label.copyWith(color: ink),
@@ -200,7 +226,7 @@ class _DisclosureBody extends StatelessWidget {
                             color: c.inkSoft,
                           ),
                           maxLines: 1,
-                          child: trail,
+                          child: AppContent.orWords(trail),
                         ),
                       ],
                       const Gap(8),
@@ -244,7 +270,7 @@ class _DisclosureBody extends StatelessWidget {
           ),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body.copyWith(color: c.inkSoft),
-            child: d.child,
+            child: AppContent(child: d.child),
           ),
         ),
       ),
@@ -286,6 +312,7 @@ class StreamlineAccordion<T> extends StatelessWidget {
     this.onExpansionChanged,
     this.multiple = false,
     this.collapsible = true,
+    this.style,
   });
 
   /// The sections.
@@ -307,8 +334,21 @@ class StreamlineAccordion<T> extends StatelessWidget {
   /// Whether the last open section may be shut.
   final bool collapsible;
 
+  /// Its style over [StreamlineThemeData.accordionStyle]: `backgroundColor`
+  /// (its enamel), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawAccordion<T>(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).accordionStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) => RawAccordion<T>(
     expanded: expanded,
     initiallyExpanded: initiallyExpanded,
     onExpansionChanged: onExpansionChanged,
@@ -370,6 +410,7 @@ class StreamlineSplitView extends StatelessWidget {
     this.minFirst = 0,
     this.minSecond = 0,
     this.semanticLabel,
+    this.style,
   });
 
   /// The start (or top) pane.
@@ -400,11 +441,32 @@ class StreamlineSplitView extends StatelessWidget {
   /// What a screen reader calls the grip.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.splitViewStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawSplitView(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).splitViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => RawSplitView(
     // Tab goes through one pane, then the other.
-    first: FocusTraversalGroup(child: first),
-    second: FocusTraversalGroup(child: second),
+    first: FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: AppContent(child: first),
+    ),
+    second: FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: AppContent(child: second),
+    ),
     axis: axis,
     fraction: fraction,
     initialFraction: initialFraction,
@@ -512,6 +574,7 @@ class StreamlineScrollArea extends StatefulWidget {
     this.alwaysShown = false,
     this.focusable = true,
     this.semanticLabel,
+    this.style,
   });
 
   /// The scroll controller [child] scrolls with.
@@ -531,6 +594,10 @@ class StreamlineScrollArea extends StatefulWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// Its style over [StreamlineThemeData.scrollAreaStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineScrollArea> createState() => _ScrollAreaState();
@@ -560,7 +627,12 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).scrollAreaStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     const thick = 14.0;
     final m = Metal.of(context);
     final keys =
@@ -603,7 +675,7 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
           ),
         );
       },
-      child: widget.child,
+      child: AppContent(child: widget.child),
     );
   }
 }
@@ -646,6 +718,7 @@ class StreamlineMedia extends StatelessWidget {
     this.caption,
     this.placeholderIcon = StreamlineIcons.grid,
     this.semanticLabel,
+    this.style,
   });
 
   /// The picture, usually an [Image] with [BoxFit.cover].
@@ -669,13 +742,24 @@ class StreamlineMedia extends StatelessWidget {
 
   static const double _rim = 6;
 
+  /// Its style over [StreamlineThemeData.mediaStyle]: `borderRadius`, and its
+  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).mediaStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
     final radius = porthole ? null : theme.shapes.card;
-    final picture = child;
+    final picture = child == null ? null : AppContent(child: child!);
     final inner = radius == null ? null : math.max(0.0, radius - _rim);
     Widget shown =
         picture ??

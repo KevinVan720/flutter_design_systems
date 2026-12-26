@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
@@ -126,7 +127,7 @@ class HologramTextContextMenu extends StatelessWidget {
   );
 
   // A key of the phone's bar: lit under a press, as wide as [child].
-  static Widget _key({
+  Widget _key({
     required String label,
     required VoidCallback? onPressed,
     required Widget child,
@@ -140,6 +141,9 @@ class HologramTextContextMenu extends StatelessWidget {
       return HologramSurface(
         kind: HologramSurfaceKind.quiet,
         states: states,
+        effects: RawStyleOf([
+          style ?? theme.textContextMenuStyle,
+        ], const {}).effects,
         radius: theme.controlRadius - 2,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 40, minWidth: 40),
@@ -162,7 +166,7 @@ class HologramTextContextMenu extends StatelessWidget {
     },
   );
 
-  static Widget _turn(
+  Widget _turn(
     BuildContext context,
     VoidCallback onPressed, {
     required bool forward,

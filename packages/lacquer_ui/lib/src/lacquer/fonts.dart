@@ -18,6 +18,11 @@ const String lacquerTextFamily = 'Jost';
 /// Lacquer's Arabic: Amiri, a naskh, the fallback under both typefaces.
 const String lacquerArabicFamily = 'Amiri';
 
+/// The typeface of code, its letters all as wide, a typewriter's: Courier
+/// Prime (OFL), Regular, in a smaller file with Latin letters and signs. A
+/// browser has none of its own to give.
+const String lacquerCodeFamily = 'Courier Prime';
+
 /// Jost's and Marcellus's capitals as a fraction of their size (700 over
 /// 1000; 1434 over 2048): what `RawCapCenter` centres a label by.
 const double lacquerCapHeightFactor = 0.7;
@@ -26,6 +31,7 @@ const Map<String, List<String>> _faces = {
   lacquerDisplayFamily: ['Marcellus-Regular.ttf'],
   lacquerTextFamily: ['Jost-400.ttf', 'Jost-500.ttf', 'Jost-600.ttf'],
   lacquerArabicFamily: ['Amiri-Regular.ttf'],
+  lacquerCodeFamily: ['CourierPrime-Regular.ttf'],
 };
 
 /// [family] under the name Flutter registers it by: `Jost` when the app

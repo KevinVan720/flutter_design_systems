@@ -110,7 +110,13 @@ class MouldedItem extends StatelessWidget {
       // the keyboard's focus), readable over the rings.
       inset: inset,
       inside: selected
-          ? SelectionPrint(radius: r, inset: 0, nested: !circle)
+          ? SelectionPrint(
+              radius: r,
+              inset: 0,
+              // A row is wide: a wider band finds it at a glance.
+              pull: circle ? kTintPull : 5,
+              nested: !circle,
+            )
           : const SizedBox.expand(),
       // A chosen item's words keep a halo of the print's ink.
       child: selected

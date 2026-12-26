@@ -1232,7 +1232,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                       child: Row(
                         children: [
                           // An empty ring on the ground; chosen, the same ring holds a dot in the ring's own ink, so
-                          // the chosen one is the one with something in it, by day and by night.
+                          // the chosen one is the one with something in it, in light and dark mode.
                           AnimatedComicShape(
                             shape: comicShapeOr(
                               look,
@@ -1246,7 +1246,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
                                 look,
                                 comicFieldInError(context)
                                     ? t.colors.tones.danger
-                                    : t.colors.nightLine,
+                                    : t.colors.darkModeLine,
                               );
                               final outline =
                                   shape ?? const RoundedRectangleBorder();
@@ -1544,7 +1544,7 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
     final track = comicStyleOf(layers, {
       if (widget.onChanged == null) WidgetState.disabled,
     });
-    final rim = comicBorderSide(t, track, c.nightLine);
+    final rim = comicBorderSide(t, track, c.darkModeLine);
     // One trough at a field's height and rim, the segments side by side in it with no dividers, one width each; the
     // chosen one is a thumb, the trough's own outline moved in by its rim and 4 px, and it slides.
     final shape = comicPartShape(t, track, RawCorner.extraSmall);
@@ -1795,7 +1795,11 @@ class _ComicFileDropState extends State<ComicFileUpload> {
     );
     final c = t.colors;
     final words = ComicLocalizations.of(context);
-    final rim = comicBorderSide(t, look, wrong ? c.tones.danger : c.nightLine);
+    final rim = comicBorderSide(
+      t,
+      look,
+      wrong ? c.tones.danger : c.darkModeLine,
+    );
     final corner = comicCornerInset(t.shapes.small, Directionality.of(context));
     final over = _over || (widget.dragging && widget.onChoose != null);
     final well = DragTarget<Object>(
@@ -1898,7 +1902,9 @@ class _ComicFileDropState extends State<ComicFileUpload> {
                   shape: t.shapes.small.copyWith(
                     // An inked contour, as every box on the page has (a hairline read as a web page's).
                     side: BorderSide(
-                      color: file.error != null ? c.tones.danger : c.nightLine,
+                      color: file.error != null
+                          ? c.tones.danger
+                          : c.darkModeLine,
                       width: t.borderWidth(2),
                     ),
                   ),

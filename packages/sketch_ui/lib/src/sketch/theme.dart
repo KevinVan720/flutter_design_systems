@@ -42,14 +42,14 @@ typedef SketchDensity = RawDensity;
 /// In light mode: warm paper, a graphite pencil for every line, one accent colour (the
 /// accent) for the main action, the focus scribble and what is chosen. In
 /// dark mode: soft dark paper under a lamp, pale pencil lines, a light accent.
-/// Night is designed, not inverted: its paper is warm grey, never black,
+/// Dark mode is designed, not inverted: its paper is warm grey, never black,
 /// and its accents are re-mixed to read on it.
 ///
 /// [SketchColors.light] and [SketchColors.dark] are Sketch's own colours (a
 /// blue one); an app's own palette starts from either with [copyWith].
 ///
 /// ```dart
-/// final night = SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E));
+/// final dark = SketchColors.dark.copyWith(accent: const Color(0xFF6FD1C4), onAccent: const Color(0xFF07211E));
 /// ```
 ///
 /// {@category Theme}
@@ -1215,6 +1215,14 @@ class SketchThemeData with Diagnosticable {
     this.statStyle,
     this.spinnerStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.avatarStyle,
     this.badgeStyle,
     this.mediaStyle,
@@ -1499,6 +1507,30 @@ class SketchThemeData with Diagnosticable {
   /// [SketchTimeline].
   final SketchStyle? timelineStyle;
 
+  /// [SketchSwap].
+  final SketchStyle? swapStyle;
+
+  /// [SketchAnimatedRows].
+  final SketchStyle? animatedRowsStyle;
+
+  /// [SketchCounter].
+  final SketchStyle? counterStyle;
+
+  /// [SketchArrivingText].
+  final SketchStyle? arrivingTextStyle;
+
+  /// [SketchFollowEnd].
+  final SketchStyle? followEndStyle;
+
+  /// [SketchWorkMark].
+  final SketchStyle? workMarkStyle;
+
+  /// [SketchCodeBlock].
+  final SketchStyle? codeBlockStyle;
+
+  /// [SketchSoundBars].
+  final SketchStyle? soundBarsStyle;
+
   /// [SketchAvatar] and [SketchAvatarGroup].
   final SketchStyle? avatarStyle;
 
@@ -1684,6 +1716,14 @@ class SketchThemeData with Diagnosticable {
     SketchStyle? statStyle,
     SketchStyle? spinnerStyle,
     SketchStyle? timelineStyle,
+    SketchStyle? swapStyle,
+    SketchStyle? animatedRowsStyle,
+    SketchStyle? counterStyle,
+    SketchStyle? arrivingTextStyle,
+    SketchStyle? followEndStyle,
+    SketchStyle? workMarkStyle,
+    SketchStyle? codeBlockStyle,
+    SketchStyle? soundBarsStyle,
     SketchStyle? avatarStyle,
     SketchStyle? badgeStyle,
     SketchStyle? mediaStyle,
@@ -1774,6 +1814,14 @@ class SketchThemeData with Diagnosticable {
     statStyle: statStyle ?? this.statStyle,
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
@@ -1887,6 +1935,14 @@ class SketchThemeData with Diagnosticable {
     statStyle,
     spinnerStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     avatarStyle,
     badgeStyle,
     mediaStyle,
@@ -2064,7 +2120,7 @@ class _InheritedSketchTheme extends InheritedTheme
 /// shows text on a paper of their own grey.
 ///
 /// ```dart
-/// AnimatedSketchTheme(data: night ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
+/// AnimatedSketchTheme(data: dark ? SketchThemeData.dark() : SketchThemeData.light(), child: page)
 /// ```
 ///
 /// {@category Theme}
@@ -2106,7 +2162,7 @@ class _AnimatedSketchThemeState extends State<AnimatedSketchTheme>
     _from = SketchThemeData.lerp(_from, _to, _t.value);
     final turns = widget.data.colors.brightness != _from.colors.brightness;
     _to = widget.data;
-    // Day to night turns on one frame: a lerp of the paper and the ink
+    // Light to dark turns on one frame: a lerp of the paper and the ink
     // passes through frames where the words are the paper's own grey.
     if (turns || rawReduceMotionOf(context)) {
       _t

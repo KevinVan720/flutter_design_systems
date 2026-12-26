@@ -324,8 +324,8 @@ class _CheckPainter extends CustomPainter {
       mixed: mixed,
     );
     // Keyboard focus: the end lines inlaid in the face, brass on the well;
-    // on brass, cut through to the well beneath (dark by night, pale by
-    // day), so they show on brass in every light.
+    // on brass, cut through to the well beneath (dark in dark mode, pale in
+    // light mode), so they show on brass in every light.
     if (!off) {
       lacquerPaintEndLines(
         canvas,
@@ -1016,9 +1016,9 @@ class _SwitchPainter extends CustomPainter {
         // Ebony while off, shagreen coming up over it as it turns on.
         lacquerPaintEbony(canvas, inner, c, grain: grain);
         lacquerPaintShagreen(canvas, inner, c, t: on, grain: grain);
-        // The track is ebony by day as by night: its lift goes toward the
-        // light words lacquer carries (the page's dark text on ebony showed
-        // nothing by day).
+        // The track is ebony in light mode as in dark mode: its lift goes
+        // toward the light words lacquer carries (the page's dark text on ebony
+        // showed nothing in light mode).
         canvas.drawRRect(
           inner,
           Paint()
@@ -1101,7 +1101,7 @@ class _SwitchPainter extends CustomPainter {
         );
       }
     }
-    // A disabled knob fades with its track, by day as by night.
+    // A disabled knob fades with its track, in light mode as in dark mode.
     if (off) {
       canvas.saveLayer(null, Paint()..color = const Color(0x73000000));
     }

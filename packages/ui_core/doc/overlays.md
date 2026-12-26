@@ -39,6 +39,7 @@ popover is there again, focus and all, when the route goes.
 | A sheet from the start or the end edge | `RawSideSheetRoute` | |
 | A sheet that covers the screen | `RawSheetRoute` | `PageRoute` |
 | A route's surface kept above the on-screen keyboard | `RawAboveKeyboard` | |
+| A route's surface whose top stays where it opened as it gets shorter (a command palette's) | `RawSteadyAlign` | `Align` |
 | A title, content that scrolls and buttons, in a dialog, a sheet or a popover | `RawScrollingBody` | `AlertDialog.scrollable` |
 | A row of dialog or sheet actions that stacks when it runs out of room | `RawActionBar` | `OverflowBar` |
 

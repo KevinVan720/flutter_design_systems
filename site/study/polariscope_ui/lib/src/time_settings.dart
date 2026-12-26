@@ -450,6 +450,11 @@ extension _TimeAndSettings on _WorkspaceState {
             ],
           ),
         ),
+        PolariscopeListTile(
+          title: Text(w.takeTour),
+          leading: const PolariscopeIcon(PolariscopeIcons.forward),
+          onTap: takeTour,
+        ),
       ],
     );
     Widget column(List<Widget> groups) => Column(
@@ -461,8 +466,17 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ],
     );
-    return screen(
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final page = screen(
       w.settings,
+      leading: phone
+          ? glyphKey(
+              PolariscopeIcons.back,
+              RawWidgetsLocalizations.of(context).backButtonTooltip,
+              () => go(Place.today),
+              flat: true,
+            )
+          : null,
       actions: [command],
       scrolled(
         (width) => width >= 760
@@ -477,6 +491,14 @@ extension _TimeAndSettings on _WorkspaceState {
             // A phone has no keyboard to press the shortcuts on.
             : column([account, prefs, target, if (!phone) shortcuts, about]),
       ),
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
     );
   }
 }

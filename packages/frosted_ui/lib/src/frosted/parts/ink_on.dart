@@ -6,7 +6,7 @@ import '../theme.dart';
 
 /// The ink act's word ([style], coloured: a button's label, a chosen day's
 /// figure) as it sets on its pill or disc. In dark mode, where the word is dark
-/// on a light pill, one cut heavier (700 for 600): light words on the night
+/// on a light pill, one cut heavier (700 for 600): light words on the dark
 /// glass beside it (Cancel's) spread into the dark and read a cut heavier
 /// than a dark word on light, so the act's word read lighter than its
 /// neighbour's. An optical match, not more emphasis. Otherwise [style].

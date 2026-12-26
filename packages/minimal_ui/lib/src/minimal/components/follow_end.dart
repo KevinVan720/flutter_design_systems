@@ -69,7 +69,8 @@ class MinimalFollowEnd extends StatelessWidget {
 
   /// This part's style, over `components.followEnd`.
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final MinimalStyle? style;
 
   @override
@@ -80,6 +81,10 @@ class MinimalFollowEnd extends StatelessWidget {
         style?.motion ??
         context.minimalTheme.components.followEnd?.motion ??
         minimalTimed(context.minimalTheme, context.minimalTheme.motion.slow);
+    final inset =
+        (style?.padding ?? context.minimalTheme.components.followEnd?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(MinimalSpacing.s12);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -92,7 +97,7 @@ class MinimalFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(MinimalSpacing.s12),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(

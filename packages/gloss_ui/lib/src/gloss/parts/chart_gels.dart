@@ -11,8 +11,8 @@ import '../theme.dart';
 import 'corners.dart';
 import 'menu_parts.dart';
 
-/// Gloss's gels for series in turn (jade, lagoon, amber, plum), by day and
-/// by night: the line, bar and pie charts' set.
+/// Gloss's gels for series in turn (jade, lagoon, amber, plum), in light and
+/// dark mode: the line, bar and pie charts' set.
 List<Color> glossSeriesGels(GlossColors c) => c.brightness == Brightness.light
     ? const [
         Color(0xFF1FA77A),

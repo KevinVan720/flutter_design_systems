@@ -13,6 +13,7 @@ import 'actions.dart' show LacquerLink;
 import 'button.dart';
 import 'corners.dart';
 import 'entry_well.dart';
+import 'menu_frame.dart';
 import 'paint.dart';
 import 'plate.dart';
 import 'spring_value.dart';
@@ -1208,14 +1209,15 @@ class LacquerCommandPalette extends StatelessWidget {
           style: theme.textTheme.secondary.copyWith(color: c.textMuted),
         ),
       ),
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          const SizedBox(height: LacquerSpacing.small),
-          Flexible(child: results),
-        ],
+      layoutBuilder: (context, field, results) => RawScrollingBody(
+        // A row at least; with less, the field scrolls away with the list.
+        minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+        childMayScroll: true,
+        top: Padding(
+          padding: const EdgeInsets.only(bottom: LacquerSpacing.small),
+          child: field,
+        ),
+        child: results,
       ),
     );
   }
@@ -1255,13 +1257,16 @@ Widget _palettePanel(Widget child, LacquerStyle? style) {
   final look = RawStyleOf([style], const {});
   return ConstrainedBox(
     constraints: lacquerConstraints(look, maxWidth: 560),
-    child: LacquerMenuPanel(
-      style: style,
-      child: Builder(
-        builder: (context) => Padding(
-          padding:
-              look.padding(Directionality.of(context)) ??
-              const EdgeInsets.all(LacquerSpacing.tight),
+    // It scrolls by itself: the list between the field and the edge.
+    child: Builder(
+      builder: (context) => lacquerMenuFrame(
+        context,
+        style: style,
+        inside: (padding) => Padding(
+          padding: padding.add(
+            look.padding(Directionality.of(context)) ??
+                const EdgeInsets.all(LacquerSpacing.tight),
+          ),
           child: child,
         ),
       ),

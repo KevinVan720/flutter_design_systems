@@ -187,8 +187,8 @@ void main() {
     }) async {
       await tester.pumpWidget(
         StreamlineApp(
-          theme: StreamlineThemeData.day().copyWith(
-            textTheme: StreamlineThemeData.day().textTheme.copyWith(
+          theme: StreamlineThemeData.light().copyWith(
+            textTheme: StreamlineThemeData.light().textTheme.copyWith(
               capitals: capitals,
             ),
           ),
@@ -711,7 +711,7 @@ void main() {
       testWidgets('legends read at 4.5:1 on the face, held or not, '
           '${night ? 'by night' : 'by day'}', (tester) async {
         final m = Metal(
-          night ? StreamlineThemeData.night() : StreamlineThemeData.day(),
+          night ? StreamlineThemeData.dark() : StreamlineThemeData.light(),
         );
         expect(await _legendContrast(tester, m, 0), greaterThan(4.5));
         expect(await _legendContrast(tester, m, 1), greaterThan(4.5));
@@ -722,8 +722,8 @@ void main() {
   group('lit fills and figures', () {
     double luminance(Color c) => c.computeLuminance();
     final palettes = {
-      'day': const StreamlineColors.day(),
-      'night': const StreamlineColors.night(),
+      'day': const StreamlineColors.light(),
+      'night': const StreamlineColors.dark(),
       'a blue accent by day': StreamlineColors.from(
         brightness: Brightness.light,
         accent: const Color(0xFF1F5FAE),
@@ -738,7 +738,7 @@ void main() {
       });
     }
     test('cherry by day lights to a red near the switch\'s I', () {
-      const day = StreamlineColors.day();
+      const day = StreamlineColors.light();
       final lit = HSLColor.fromColor(day.litAccent);
       final cherry = HSLColor.fromColor(day.accent);
       expect((lit.hue - cherry.hue).abs() % 360, lessThan(1));
@@ -748,7 +748,7 @@ void main() {
       test('the figures in a readout read at 4.5:1, lit and dim, '
           '${night ? 'by night' : 'by day'}', () {
         final m = Metal(
-          night ? StreamlineThemeData.night() : StreamlineThemeData.day(),
+          night ? StreamlineThemeData.dark() : StreamlineThemeData.light(),
         );
         for (final lit in [true, false]) {
           expect(
@@ -766,7 +766,7 @@ void main() {
       // focused against the same pixel unfocused, in greyscale, at its best.
       const size = Size(160, 90);
       final m = Metal(
-        night ? StreamlineThemeData.night() : StreamlineThemeData.day(),
+        night ? StreamlineThemeData.dark() : StreamlineThemeData.light(),
       );
       final key = stadium(const Rect.fromLTWH(14, 16, 132, 50));
       final small = stadium(const Rect.fromLTWH(62, 27, 36, 36));
@@ -875,7 +875,7 @@ void main() {
     // Where the red jewel's light is, down a 300 x 76 window: the mean row
     // of its reddest pixels at the window's end.
     Future<double> jewelRow(WidgetTester tester, double? errorLine) async {
-      final m = Metal(StreamlineThemeData.day());
+      final m = Metal(StreamlineThemeData.light());
       const size = Size(300, 76);
       final recorder = ui.PictureRecorder();
       m.window(

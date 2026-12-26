@@ -6,7 +6,7 @@ reading, across a full set of navigation, forms, lists, menus and charts, in two
 its own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the open book's form window, square bevelled fields, a default Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/desktop_light.webp" width="72.7%" alt="Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the book's form window, square bevelled fields, a default Save.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/retro_desktop_ui/screenshots/phone_light.webp" width="25.2%" alt="Retro Desktop on a 375 × 812 phone in light mode: the book list in ruled rows with status tags, above the strip of places.">
 </p>
 <p>
@@ -54,10 +54,10 @@ dialog answered, and settings with the appearance and Retro Desktop's palette be
 | App and shell | app, host, theme, animated retro desktop theme, scroll behavior, app shell, scaffold, app bar, back button, page route and more |
 | The desk | desktop, window, window scope, window shade, toolbar, tool rule, tool note, desk strip, desk icon, folder grid and more |
 | Forms | button, icon button, split button, button group, toggle group, popup button, link, form field, text field, text area, checkbox group, date-time picker, date range field, ruler picker, dial picker and more |
-| Lists and data | list section, list tile, list, task row, checklist, reorderable list view, table, data table, list table, description list, accordion, message bubble and more |
+| Lists and data | list section, list tile, list, task row, checklist, reorderable list view, table, data table, list table, description list, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Words and figures | headline, eyebrow, section header, part head, label, text, kbd, amount, big figure, stats and more |
 | Overlays | dialog, bottom sheet, sheet, action sheet, menu, menu anchor, popover, tooltip, tour |
-| Feedback | snack bar, toaster, banner, alert, tag, badge, flag, linear progress indicator, circular progress indicator, skeleton and more |
+| Feedback | snack bar, toaster, banner, alert, tag, badge, flag, linear progress indicator, circular progress indicator, skeleton, work mark, swap, counter, arriving text and more |
 | Charts | chart, line chart, bar chart, area chart, pie chart, sparkline, scale bar, span bar, hatch bars, day bars, scatter chart, heatmap, gauge, stat and more |
 | Colour | theme data, default palette, colors, palette swatch |
 

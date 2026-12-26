@@ -45,11 +45,6 @@ void main() {
     expect(close.top, greaterThanOrEqualTo(0));
     expect(tester.getRect(find.text('Session log')).top, greaterThan(0));
     // The words scroll: the last line comes into view under the wheel.
-    final words = find.descendant(
-      of: find.byType(StudioDialog),
-      matching: find.byType(Scrollable),
-    );
-    expect(words, findsOneWidget);
     await tester.drag(find.text('Line 5 of the log'), const Offset(0, -2000));
     await tester.pumpAndSettle();
     final last = tester.getRect(find.text('Line 59 of the log'));

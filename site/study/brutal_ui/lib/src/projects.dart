@@ -38,7 +38,7 @@ extension _Projects on _StudioState {
                   detailBuilder: (_, id) => sideBySide
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => BrutalScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: BrutalAppBar(title: Text(w.projects)),
                     scroll: false,
                     body: _centred(
@@ -117,7 +117,7 @@ extension _Projects on _StudioState {
 
   /// The projects under their clients: a tree on a wide window, a group of
   /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => BrutalScreen(
+  Widget _projectList({required bool tree}) => _Page(
     topBar: _projectsBar,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -274,7 +274,7 @@ extension _Projects on _StudioState {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
-        child: BrutalScreen(
+        child: _Page(
           topBar: BrutalAppBar(
             title: Text(c.projectName(id)),
             leading: pushed
@@ -328,6 +328,14 @@ extension _Projects on _StudioState {
                           child: Text(w.moveTo(next)),
                         ),
                       ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: BrutalSpacing.regular,
+                  children: [
+                    _heading(w.brief),
+                    Text(c.briefOf(id), style: type.body),
                   ],
                 ),
                 if (wide)

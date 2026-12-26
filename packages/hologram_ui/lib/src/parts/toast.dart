@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 
@@ -70,6 +71,7 @@ class _Toast extends StatelessWidget {
         states: {if (details.focused) WidgetState.focused},
         tone: tone,
         color: look.sideColor,
+        effects: look.effects,
         build: details.animation,
         child: Padding(
           padding:

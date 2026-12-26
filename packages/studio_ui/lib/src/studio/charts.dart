@@ -198,7 +198,7 @@ abstract class _AxesPainter extends CustomPainter {
   /// line).
   bool get between;
 
-  // Lit figures glow on a dark glass only: by day the glass is light.
+  // Lit figures glow on a dark glass only: in light mode the glass is light.
   bool get _glows => colors.brightness == Brightness.dark;
 
   /// The plot's room inside what is drawn: the scale's gutter at the reading

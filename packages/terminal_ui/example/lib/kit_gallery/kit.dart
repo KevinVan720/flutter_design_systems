@@ -1,5 +1,5 @@
 /// The host every Terminal gallery page and every slipway screen renders
-/// in: a [TermApp], night or paper, its toasts hosted, a finger's floors
+/// in: a [TermApp], dark or paper, its toasts hosted, a finger's floors
 /// under 600 wide and a pointer's above.
 ///
 /// Demos import only the Terminal barrel, this file (with slipway's data),

@@ -192,14 +192,13 @@ Widget retroDesktopHeldWell(
   if (!held) return child;
   final words = sink ? _Sink(child: child) : child;
   if (!t.chisel) {
-    // On whole device pixels, as the frame round it is drawn: a ground at a
-    // fractional edge would leave a pale row against the frame's bevel.
-    // Pressed in is in shadow, by night too: the night's lighter grey sat within a face's own top-to-bottom shading,
-    // so a held toggle read as not held. And its bevel turns in (the light from the top start now falls on its bottom
-    // and end inner edges, the shade on its top and start): a darker ground alone read as a tint, the chosen toggle
-    // the same as a held one beside a raised one. [bleed] carries it over the frame's own bevel above and below, so
-    // the well meets the outline: inside that bevel the frame's light ran over the well's shade (light, then dark, at
-    // its top).
+    // On whole device pixels, as the frame round it is drawn: a ground at a fractional edge would leave a pale row
+    // against the frame's bevel. Pressed in is in shadow, in dark mode too: dark mode's lighter grey sat within a
+    // face's own top-to-bottom shading, so a held toggle read as not held. And its bevel turns in (the light from the
+    // top start now falls on its bottom and end inner edges, the shade on its top and start): a darker ground alone
+    // read as a tint, the chosen toggle the same as a held one beside a raised one. [bleed] carries it over the frame's
+    // own bevel above and below, so the well meets the outline: inside that bevel the frame's light ran over the well's
+    // shade (light, then dark, at its top).
     return RetroDesktopPixelPaint(
       foreground: true,
       painter: _TurnedInPainter(
@@ -211,8 +210,8 @@ Widget retroDesktopHeldWell(
       ),
       child: RetroDesktopPixelPaint(
         painter: _GroundPainter(
-          // A palette whose shade is its words' own ink (one bit, by night)
-          // keeps the face's ground: the bevel turned in tells it, as by day,
+          // A palette whose shade is its words' own ink (one bit, in dark mode)
+          // keeps the face's ground: the bevel turned in tells it, as in light mode,
           // and the words still read.
           switch (c.brightness == Brightness.dark
               ? c.bevelDark

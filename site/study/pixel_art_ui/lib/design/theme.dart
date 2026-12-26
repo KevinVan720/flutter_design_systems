@@ -13,19 +13,22 @@ final siteStyles = <String, String>{
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
 };
 
+/// The theme for [style] on [palette], or in the style's own colours when
+/// [palette] names none.
 PixelThemeData siteTheme(
   String? style,
   String? palette,
   Brightness brightness,
 ) {
-  final base = colors.pixelPalettes
-      .firstWhere(
-        (entry) => entry.id == palette,
-        orElse: () => colors.pixelPalettes.first,
-      )
-      .theme(brightness);
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  return p == null ? base : p.style(base);
+  final worn = colors.pixelPalettes
+      .where((entry) => entry.id == palette)
+      .firstOrNull;
+  if (worn == null) {
+    return p?.theme(brightness) ?? colors.pixelPalettes.first.theme(brightness);
+  }
+  final base = worn.theme(brightness);
+  return p?.style(base.colors) ?? base;
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

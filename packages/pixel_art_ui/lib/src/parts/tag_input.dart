@@ -177,14 +177,14 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
             final look = PixelStyleOf(layers, states);
             final room =
                 look.artPadding(grid, Directionality.of(context)) ??
-                pixelInsetsFor(Directionality.of(context), 3, 3, 3, 3);
+                pixelRoom(theme, (left: 3, top: 3, right: 3, bottom: 3));
             return PixelFocusMark(
               shown: states.contains(WidgetState.focused),
               child: PixelPaint(
-                minSize: (24, 20),
+                minSize: (24, pixelLeast(theme, 20)),
                 painter: (canvas) => canvas.well(
                   colors: theme.colors,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   hovered: states.contains(WidgetState.hovered),
                   disabled: !enabled,
                   error: states.contains(WidgetState.error),

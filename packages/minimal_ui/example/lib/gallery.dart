@@ -1,7 +1,9 @@
-// The Minimal gallery: every part the package exports, live, on pages with plain names, by day and by night, and
-// made yours. The sidebar (a drawer on a phone) moves between the pages; the bar on top opens the Customize panel and
-// switches the appearance, and every page takes the theme the panel sets. Each page stacks the gallery's own demos.
-// Run it with `flutter run -t lib/gallery.dart`; lib/main.dart is the example app.
+// The Minimal gallery: every part the package exports, live, on pages with
+// plain names, in light and dark mode, and made yours. The sidebar (a drawer on
+// a phone) moves between the pages; the bar on top opens the Customize panel
+// and switches the appearance, and every page takes the theme the panel sets.
+// Each page stacks the gallery's own demos. Run it with
+// `flutter run -t lib/gallery.dart`; lib/main.dart is the example app.
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -209,8 +211,8 @@ class GalleryApp extends StatefulWidget {
   });
 
   /// The gallery a link opens: `?page=buttons&appearance=dark&radius=12`
-  /// starts on that page (its name in lower case, words joined by hyphens), by
-  /// night, with those corners, so a page can be linked to directly;
+  /// starts on that page (its name in lower case, words joined by hyphens), in
+  /// dark mode, with those corners, so a page can be linked to directly;
   /// `?app=habits` opens that app, filling the window, and `&screen=habit`
   /// opens it at that screen (everyday_screens.dart lists them); `&dir=rtl`
   /// reads it right to left and `&text=2` shows it at the largest text size

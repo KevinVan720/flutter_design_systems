@@ -42,6 +42,7 @@ import 'chips.dart' show ExpressiveChip;
 import 'progress.dart' show ExpressiveCircularProgressIndicator;
 import 'select.dart' show ExpressiveSelectOption;
 import '../parts/child_widgets.dart';
+import '../parts/field_room.dart';
 
 import '../glyphs.dart';
 
@@ -2301,6 +2302,10 @@ class _MenuPopupState extends State<_MenuPopup>
         ),
       },
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: _MenuPlacement(
           anchor: widget.anchor,
           position: widget.position,
@@ -2309,6 +2314,7 @@ class _MenuPopupState extends State<_MenuPopup>
           matchAnchorWidth: widget.matchAnchorWidth,
           maxHeight: widget.maxHeight,
           clearOfAnchor: widget.clearOfAnchor,
+          keyboard: MediaQuery.viewInsetsOf(context).bottom,
           child: child,
         ),
       ),
@@ -2328,6 +2334,7 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
     required this.matchAnchorWidth,
     required this.maxHeight,
     required this.clearOfAnchor,
+    required this.keyboard,
     super.child,
   });
 
@@ -2339,12 +2346,16 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
   final double? maxHeight;
   final bool clearOfAnchor;
 
+  /// What the on-screen keyboard takes off the window's foot.
+  final double keyboard;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
       _RenderMenuPlacement(anchor, position, scale, textDirection)
         .._matchAnchorWidth = matchAnchorWidth
         .._maxHeight = maxHeight
-        .._clearOfAnchor = clearOfAnchor;
+        .._clearOfAnchor = clearOfAnchor
+        .._keyboard = keyboard;
 
   @override
   void updateRenderObject(
@@ -2358,7 +2369,8 @@ class _MenuPlacement extends SingleChildRenderObjectWidget {
       ..textDirection = textDirection
       ..matchAnchorWidth = matchAnchorWidth
       ..maxHeight = maxHeight
-      ..clearOfAnchor = clearOfAnchor;
+      ..clearOfAnchor = clearOfAnchor
+      ..keyboard = keyboard;
   }
 }
 
@@ -2430,6 +2442,13 @@ class _RenderMenuPlacement extends RenderBox
     markNeedsLayout();
   }
 
+  double _keyboard = 0;
+  set keyboard(double value) {
+    if (value == _keyboard) return;
+    _keyboard = value;
+    markNeedsLayout();
+  }
+
   Offset _offset = Offset.zero;
   Offset _origin = Offset.zero;
 
@@ -2457,10 +2476,20 @@ class _RenderMenuPlacement extends RenderBox
     if (child == null) return;
     const h = ExpressiveMenuBehavior.horizontalMargin;
     const v = ExpressiveMenuBehavior.verticalMargin;
-    final a = _anchor;
+    // The window over the on-screen keyboard, and the anchor's part in it: a
+    // popup whose anchor went behind the keyboard stands on the keyboard.
+    final height = math.max(size.height - _keyboard, 0.0);
+    final a = _keyboard > 0
+        ? Rect.fromLTRB(
+            _anchor.left,
+            math.min(_anchor.top, math.max(height - v, 0.0)),
+            _anchor.right,
+            math.min(_anchor.bottom, height),
+          )
+        : _anchor;
     final maxWidth = math.max(size.width - h - h, 0.0);
     final maxHeight = math.min(
-      math.max(size.height - v - v, 0.0),
+      math.max(height - v - v, 0.0),
       _maxHeight ?? double.infinity,
     );
     double? width;
@@ -2487,7 +2516,7 @@ class _RenderMenuPlacement extends RenderBox
         _clearOfAnchor &&
         (_position == ExpressiveMenuPosition.below ||
             _position == ExpressiveMenuPosition.above);
-    final roomBelow = size.height - v - a.bottom;
+    final roomBelow = height - v - a.bottom;
     final roomAbove = a.top - v;
     if (clear && menu.height > roomBelow && menu.height > roomAbove) {
       child.layout(
@@ -2508,9 +2537,7 @@ class _RenderMenuPlacement extends RenderBox
     final windowX = a.center.dx < size.width / 2
         ? 0.0
         : size.width - menu.width;
-    final windowY = a.center.dy < size.height / 2
-        ? 0.0
-        : size.height - menu.height;
+    final windowY = a.center.dy < height / 2 ? 0.0 : height - menu.height;
     final startToAnchorStart = ltr ? a.left : a.right - menu.width;
     final endToAnchorEnd = ltr ? a.right - menu.width : a.left;
     final startToAnchorEnd = ltr ? a.right : a.left - menu.width;
@@ -2547,7 +2574,7 @@ class _RenderMenuPlacement extends RenderBox
     final y = _pick(
       clear ? _clearSides(a, menu.height, roomBelow, roomAbove) : ys,
       menu.height,
-      size.height,
+      height,
       v,
     );
     _offset = Offset(x, y);
@@ -3322,7 +3349,11 @@ class ExpressivePopoverSurface extends StatelessWidget {
         ExpressiveStandardMenuTokens.itemLabelTextColor,
       ),
       shadowElevation: ExpressiveMenuTokens.containerElevation,
-      child: child,
+      child: RawScrollingBody(
+        minChildHeight: expressiveFieldRoom(context),
+        childMayScroll: true,
+        child: child,
+      ),
     );
   }
 

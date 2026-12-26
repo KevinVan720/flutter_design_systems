@@ -67,7 +67,8 @@ class Fluent2FollowEnd extends StatelessWidget {
 
   /// This part's style, over [Fluent2ComponentThemes.followEnd].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final Fluent2Style? style;
 
   @override
@@ -81,6 +82,10 @@ class Fluent2FollowEnd extends StatelessWidget {
           context.fluent2Theme.motion.normal,
           context.fluent2Theme.motion.easyEase,
         );
+    final inset =
+        (style?.padding ?? context.fluent2Theme.components.followEnd.padding)
+            ?.resolve(const {}) ??
+        EdgeInsets.all(context.fluent2Theme.spacing.m);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -93,7 +98,7 @@ class Fluent2FollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: EdgeInsets.all(context.fluent2Theme.spacing.m),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(

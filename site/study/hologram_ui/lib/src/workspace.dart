@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -217,11 +218,11 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
-      // 'الضبط'.
+      // A phone's bar has room for five: Settings opens from Today there.
       final bar =
           HologramScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      final places = bar ? Place.bar : Place.values;
       return HologramTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -241,17 +242,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: HologramScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               HologramDestination(
                 icon: Icon(_places[p.index]),
-                label: switch (p) {
-                  Place.settings when bar => w.settingsShort,
-                  _ => w.place(p),
-                },
+                label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The one main action, a new time entry: a key over the rail's
@@ -291,6 +289,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -308,12 +307,16 @@ class _Screen extends StatefulWidget {
     this.topBar,
     this.footer,
     this.scroll = true,
+    this.bleed = false,
     this.maxWidth = _measure,
   });
 
   final Widget body;
   final Widget? topBar, footer;
   final bool scroll;
+
+  /// Whether [body] takes the page from edge to edge and sets its own margins.
+  final bool bleed;
   final double maxWidth;
 
   @override
@@ -333,14 +336,23 @@ class _ScreenState extends State<_Screen> {
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final margin = narrow ? 16.0 : 24.0;
-    Widget measured(Widget child) => Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: widget.maxWidth),
-        child: child,
+    // The team's page keeps its bar and its tabs over the list's edge.
+    final team = widget.maxWidth > _measure;
+    Widget measured(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: team ? 0 : WideWindow.beside(context),
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widget.maxWidth),
+          child: child,
+        ),
       ),
     );
-    final body = widget.scroll
+    final body = widget.bleed
+        ? widget.body
+        : widget.scroll
         ? HologramScrollArea(
             controller: scroller,
             child: SingleChildScrollView(
@@ -365,7 +377,15 @@ class _ScreenState extends State<_Screen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.topBar,
+          if (widget.topBar case final bar?)
+            team
+                ? bar
+                : WideBar(
+                    strip: const HologramAppBar(
+                      automaticallyImplyLeading: false,
+                    ),
+                    child: bar,
+                  ),
           Expanded(child: body),
           // The foot, a rule along its top. A toast stands above it, as a
           // Scaffold keeps a snackbar above its footer buttons.

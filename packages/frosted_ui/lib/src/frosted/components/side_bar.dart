@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
@@ -15,7 +17,8 @@ import 'wordmark/wordmark.dart';
 import '../parts/styled.dart';
 import '../parts/words.dart';
 
-/// The desktop sidebar from 1024 wide: a column 240 wide down the window's left
+/// The desktop sidebar from 1024 wide: a column 240 wide (at most the screen less
+/// 56; a parent that sets a width wins) down the window's left
 /// edge in a translucent white over the light, a hairline at its right edge, 28
 /// above its parts, 20 at their start, 16 at their end and 24 under them, 24
 /// between: the app's wordmark ([brand], its mark on the text colour), the main act as
@@ -90,7 +93,15 @@ class FrostedNavigationDrawer extends StatelessWidget {
   @override
   Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [style, FrostedTheme.of(context).components.navigationDrawer],
-    child: _buildPart(context),
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: math.min(
+          FrostedChromeMetrics.sideWidth,
+          math.max(0, MediaQuery.widthOf(context) - 56),
+        ),
+      ),
+      child: _buildPart(context),
+    ),
   );
 
   Widget _buildPart(BuildContext context) {

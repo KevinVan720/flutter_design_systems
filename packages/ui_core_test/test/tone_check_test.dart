@@ -26,7 +26,7 @@ void main() {
             'danger': Color(0xFFB3261E),
           }),
           [
-            'Mint by day: signal (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)',
+            'Mint in light mode: signal (#1F8A70) and ready (#2E8540) are 23 apart (at least 24)',
           ],
         );
       },
@@ -41,8 +41,8 @@ void main() {
           'neutral': Color(0xFF6B7280),
         }),
         [
-          'Copper by night: success (#8B5A2B) and warning (#B7791F) are 19 apart (at least 24)',
-          'Copper by night: info (#64748B) and neutral (#6B7280) are 7 apart (at least 24)',
+          'Copper in dark mode: success (#8B5A2B) and warning (#B7791F) are 19 apart (at least 24)',
+          'Copper in dark mode: info (#64748B) and neutral (#6B7280) are 7 apart (at least 24)',
         ],
       );
     });

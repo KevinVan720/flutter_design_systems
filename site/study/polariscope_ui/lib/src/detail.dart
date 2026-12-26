@@ -411,14 +411,16 @@ class _EditorState extends State<_Editor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PolariscopeAppBar(
-                  title: Text(d.isNew ? w.newTask : w.taskDetail),
-                  leading: PolariscopeIconButton(
-                    flat: true,
-                    icon: const PolariscopeIcon(PolariscopeIcons.back),
-                    semanticLabel: RawWidgetsLocalizations.of(ctx)
-                        .backButtonTooltip,
-                    onPressed: close,
+                widget.studio.besideBar(
+                  PolariscopeAppBar(
+                    title: Text(d.isNew ? w.newTask : w.taskDetail),
+                    leading: PolariscopeIconButton(
+                      flat: true,
+                      icon: const PolariscopeIcon(PolariscopeIcons.back),
+                      semanticLabel: RawWidgetsLocalizations.of(ctx)
+                          .backButtonTooltip,
+                      onPressed: close,
+                    ),
                   ),
                 ),
                 Expanded(

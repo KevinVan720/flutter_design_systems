@@ -98,7 +98,7 @@ abstract final class NeumorphicRadii {
 }
 
 /// The illustration's colours: what the look's relief (a lit building in dark mode) and its sky draw with. They change with
-/// the palette and the night like the rest of the wall, and no part of a page reads them.
+/// the palette and dark mode like the rest of the wall, and no part of a page reads them.
 @immutable
 class NeumorphicArtColors {
   /// The relief's colours, each set by the palette.
@@ -190,6 +190,7 @@ class NeumorphicColors {
     required this._pigmentInk,
     required this._pigmentInkLit,
     required this._onPigment,
+    this._pigmentMark,
     this._light = Alignment.topLeft,
   });
 
@@ -249,6 +250,9 @@ class NeumorphicColors {
       _pigmentInkLit,
       _onPigment;
 
+  /// The colour given for the marks ([accentMark]), or null.
+  final Color? _pigmentMark;
+
   /// Where the light stands ([NeumorphicLightPlacement.light]).
   final Alignment _light;
 
@@ -293,13 +297,15 @@ class NeumorphicColors {
           pigmentInk: _pigmentInk,
           pigmentInkLit: _pigmentInkLit,
           onPigment: _onPigment,
+          pigmentMark: _pigmentMark,
           light: light,
         );
 
   /// A copy with the given colours replaced. The pigment's six colours go by the names [NeumorphicThemeData.from]
   /// takes its pigment by. [pigment] is the [accent]. [onPigment] is the [onAccent]. [pigmentText] is the [accentText].
   /// [pigmentHi] is the lit end of the pigment's gradient. [pigmentDk] is its deep end. [pigmentTextOnTint] is the
-  /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast.
+  /// pigment's text over a tint. Replace them together, so the pigment's text keeps its contrast. [pigmentMark] is the
+  /// [accentMark]; a new [pigment] without one draws its marks in itself.
   NeumorphicColors copyWith({
     bool? dark,
     Color? background,
@@ -338,6 +344,7 @@ class NeumorphicColors {
     Color? pigmentText,
     Color? pigmentTextOnTint,
     Color? onPigment,
+    Color? pigmentMark,
   }) => NeumorphicColors._(
     dark: dark ?? this.dark,
     background: background ?? this.background,
@@ -376,6 +383,7 @@ class NeumorphicColors {
     pigmentInk: pigmentText ?? _pigmentInk,
     pigmentInkLit: pigmentTextOnTint ?? _pigmentInkLit,
     onPigment: onPigment ?? _onPigment,
+    pigmentMark: pigmentMark ?? (pigment == null ? _pigmentMark : null),
     light: _light,
   );
 
@@ -424,6 +432,9 @@ class NeumorphicColors {
       pigmentInk: Color.lerp(a._pigmentInk, b._pigmentInk, t)!,
       pigmentInkLit: Color.lerp(a._pigmentInkLit, b._pigmentInkLit, t)!,
       onPigment: Color.lerp(a._onPigment, b._onPigment, t)!,
+      pigmentMark: a._pigmentMark == null && b._pigmentMark == null
+          ? null
+          : Color.lerp(a.accentMark, b.accentMark, t),
       light: Alignment.lerp(a._light, b._light, t)!,
     );
   }
@@ -469,6 +480,7 @@ class NeumorphicColors {
           other._pigmentInk == _pigmentInk &&
           other._pigmentInkLit == _pigmentInkLit &&
           other._onPigment == _onPigment &&
+          other._pigmentMark == _pigmentMark &&
           other._light == _light;
 
   @override
@@ -510,6 +522,7 @@ class NeumorphicColors {
     _pigmentInk,
     _pigmentInkLit,
     _onPigment,
+    _pigmentMark,
     _light,
   ]);
 
@@ -521,6 +534,11 @@ class NeumorphicColors {
 
   /// Accent text on the material's unfilled surfaces.
   Color get accentText => _pigmentInk;
+
+  /// The accent where it is a mark of its own on the material, with no words on it: a chosen icon, a switch's slot, a
+  /// slider's fill, a radio's dot, a dial's scale and point, a rating, a progress bar, a chart's series. It is [accent]
+  /// unless [copyWith] sets it as `pigmentMark`, for an accent that sinks into the wall there.
+  Color get accentMark => _pigmentMark ?? _pigment;
 
   /// A light tint on a line chart's area.
   Color get area => textSecondary.withValues(alpha: dark ? .14 : .18);
@@ -545,6 +563,19 @@ extension NeumorphicPigment on NeumorphicColors {
 
   /// Letters on a filled pigment.
   Color get onPigment => _onPigment;
+
+  /// The pigment as a mark of its own, with no fill round it: a chosen icon, a slider's fill, a dial's lit scale.
+  Color get mark => accentMark;
+
+  /// The lit end of a [mark]'s gradient.
+  Color get markHi => _pigmentMark == null
+      ? _pigmentHi
+      : Color.lerp(_pigmentMark, const Color(0xFFFFFFFF), .2)!;
+
+  /// The deep end of a [mark]'s gradient.
+  Color get markDk => _pigmentMark == null
+      ? _pigmentDk
+      : Color.lerp(_pigmentMark, const Color(0xFF000000), .12)!;
 
   /// The pigment tinted into a pressed surface: one even tint over the whole shape. In dark mode .10, so the pigment's own
   /// text and glyphs keep reading on it everywhere (a radial tint at .16 faded before the glyph; an even one does not).
@@ -662,7 +693,7 @@ class _Seed {
     surfaceEnd: faceEnd,
     wellStart: wellStart,
     wellEnd: wellEnd,
-    // By night the light side is a faint rim: the ground lifted a little toward the seed's light, never a glow. The
+    // In dark mode the light side is a faint rim: the ground lifted a little toward the seed's light, never a glow. The
     // dark side carries the depth.
     highlight: dark
         ? Color.lerp(ground, highlight.withValues(alpha: 1), .15)!
@@ -726,9 +757,9 @@ _Seed _brandSeed(Color ground, Color pigment, Brightness brightness) {
   const white = Color(0xFFFFFFFF), black = Color(0xFF000000);
   final dark = brightness == Brightness.dark;
   final paper = dark ? black : white, ink = dark ? white : black;
-  // The wall stays in a soft material's band whatever neutral it is given, in that neutral's own hue: a pale plaster
-  // by day (tone 85 to 93), a deep one at night (tone 10 to 20). Its light and shadow need that room either side; a
-  // black named by day made a muddy mid-grey slab, a white at night a grey one.
+  // The wall stays in a soft material's band whatever neutral it is given, in that neutral's own hue: a pale plaster in
+  // light mode (tone 85 to 93), a deep one in dark mode (tone 10 to 20). Its light and shadow need that room either
+  // side; a black named in light mode made a muddy mid-grey slab, a white in dark mode a grey one.
   final neutral = RawNeutralTones.of(Color.alphaBlend(ground, paper));
   final base = neutral.tone(
     dark
@@ -740,7 +771,7 @@ _Seed _brandSeed(Color ground, Color pigment, Brightness brightness) {
   final faceEnd = mix(base, black, dark ? .16 : .035);
   final wellStart = mix(base, black, dark ? .23 : .05);
   final wellEnd = mix(base, white, dark ? .012 : .025);
-  // Words are the wall's own hue at the look's tones: dark by day, pale at night.
+  // Words are the wall's own hue at the look's tones: dark in light mode, pale in dark mode.
   Color word(double day, double night) => neutral.tone(dark ? night : day);
   // The pigment is the fill as given. Its words are white or the wall's near-black, whichever reads better on it.
   final act = Color.alphaBlend(pigment, paper);
@@ -1329,6 +1360,14 @@ class NeumorphicThemeData with Diagnosticable {
     this.scaffoldStyle,
     this.railStyle,
     this.listTileStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.dividerStyle,
     this.progressIndicatorStyle,
     this.skeletonStyle,
@@ -1401,6 +1440,14 @@ class NeumorphicThemeData with Diagnosticable {
     required this.scaffoldStyle,
     required this.railStyle,
     required this.listTileStyle,
+    required this.swapStyle,
+    required this.animatedRowsStyle,
+    required this.counterStyle,
+    required this.arrivingTextStyle,
+    required this.followEndStyle,
+    required this.workMarkStyle,
+    required this.codeBlockStyle,
+    required this.soundBarsStyle,
     required this.dividerStyle,
     required this.progressIndicatorStyle,
     required this.skeletonStyle,
@@ -1677,6 +1724,30 @@ class NeumorphicThemeData with Diagnosticable {
   /// [NeumorphicReorderableListView]): their text, space and height.
   final NeumorphicStyle? listTileStyle;
 
+  /// The style of every [NeumorphicSwap].
+  final NeumorphicStyle? swapStyle;
+
+  /// The style of every [NeumorphicAnimatedRows].
+  final NeumorphicStyle? animatedRowsStyle;
+
+  /// The style of every [NeumorphicCounter].
+  final NeumorphicStyle? counterStyle;
+
+  /// The style of every [NeumorphicArrivingText].
+  final NeumorphicStyle? arrivingTextStyle;
+
+  /// The style of every [NeumorphicFollowEnd].
+  final NeumorphicStyle? followEndStyle;
+
+  /// The style of every [NeumorphicWorkMark].
+  final NeumorphicStyle? workMarkStyle;
+
+  /// The style of every [NeumorphicCodeBlock].
+  final NeumorphicStyle? codeBlockStyle;
+
+  /// The style of every [NeumorphicSoundBars].
+  final NeumorphicStyle? soundBarsStyle;
+
   /// The engraved line's style ([NeumorphicDivider], [NeumorphicEngraved], [NeumorphicRuled]): its crease's colour and
   /// width, and the space round it.
   final NeumorphicStyle? dividerStyle;
@@ -1857,6 +1928,14 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? scaffoldStyle,
     NeumorphicStyle? railStyle,
     NeumorphicStyle? listTileStyle,
+    NeumorphicStyle? swapStyle,
+    NeumorphicStyle? animatedRowsStyle,
+    NeumorphicStyle? counterStyle,
+    NeumorphicStyle? arrivingTextStyle,
+    NeumorphicStyle? followEndStyle,
+    NeumorphicStyle? workMarkStyle,
+    NeumorphicStyle? codeBlockStyle,
+    NeumorphicStyle? soundBarsStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -1923,6 +2002,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle: scaffoldStyle,
     railStyle: railStyle,
     listTileStyle: listTileStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
     dividerStyle: dividerStyle,
     progressIndicatorStyle: progressIndicatorStyle,
     skeletonStyle: skeletonStyle,
@@ -1991,6 +2078,14 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? scaffoldStyle,
     NeumorphicStyle? railStyle,
     NeumorphicStyle? listTileStyle,
+    NeumorphicStyle? swapStyle,
+    NeumorphicStyle? animatedRowsStyle,
+    NeumorphicStyle? counterStyle,
+    NeumorphicStyle? arrivingTextStyle,
+    NeumorphicStyle? followEndStyle,
+    NeumorphicStyle? workMarkStyle,
+    NeumorphicStyle? codeBlockStyle,
+    NeumorphicStyle? soundBarsStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -2059,6 +2154,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
     railStyle: railStyle ?? this.railStyle,
     listTileStyle: listTileStyle ?? this.listTileStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     dividerStyle: dividerStyle ?? this.dividerStyle,
     progressIndicatorStyle:
         progressIndicatorStyle ?? this.progressIndicatorStyle,
@@ -2173,6 +2276,34 @@ class NeumorphicThemeData with Diagnosticable {
       scaffoldStyle: NeumorphicStyle.lerp(a.scaffoldStyle, b.scaffoldStyle, t),
       railStyle: NeumorphicStyle.lerp(a.railStyle, b.railStyle, t),
       listTileStyle: NeumorphicStyle.lerp(a.listTileStyle, b.listTileStyle, t),
+      swapStyle: NeumorphicStyle.lerp(a.swapStyle, b.swapStyle, t),
+      animatedRowsStyle: NeumorphicStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      counterStyle: NeumorphicStyle.lerp(a.counterStyle, b.counterStyle, t),
+      arrivingTextStyle: NeumorphicStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      followEndStyle: NeumorphicStyle.lerp(
+        a.followEndStyle,
+        b.followEndStyle,
+        t,
+      ),
+      workMarkStyle: NeumorphicStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
+      codeBlockStyle: NeumorphicStyle.lerp(
+        a.codeBlockStyle,
+        b.codeBlockStyle,
+        t,
+      ),
+      soundBarsStyle: NeumorphicStyle.lerp(
+        a.soundBarsStyle,
+        b.soundBarsStyle,
+        t,
+      ),
       dividerStyle: NeumorphicStyle.lerp(a.dividerStyle, b.dividerStyle, t),
       progressIndicatorStyle: NeumorphicStyle.lerp(
         a.progressIndicatorStyle,
@@ -2352,6 +2483,14 @@ class NeumorphicThemeData with Diagnosticable {
           other.scaffoldStyle == scaffoldStyle &&
           other.railStyle == railStyle &&
           other.listTileStyle == listTileStyle &&
+          other.swapStyle == swapStyle &&
+          other.animatedRowsStyle == animatedRowsStyle &&
+          other.counterStyle == counterStyle &&
+          other.arrivingTextStyle == arrivingTextStyle &&
+          other.followEndStyle == followEndStyle &&
+          other.workMarkStyle == workMarkStyle &&
+          other.codeBlockStyle == codeBlockStyle &&
+          other.soundBarsStyle == soundBarsStyle &&
           other.dividerStyle == dividerStyle &&
           other.progressIndicatorStyle == progressIndicatorStyle &&
           other.skeletonStyle == skeletonStyle &&
@@ -2422,6 +2561,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle,
     railStyle,
     listTileStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     dividerStyle,
     progressIndicatorStyle,
     skeletonStyle,
@@ -2705,6 +2852,62 @@ class NeumorphicThemeData with Diagnosticable {
         DiagnosticsProperty<NeumorphicStyle>(
           'listTileStyle',
           listTileStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'arrivingTextStyle',
+          arrivingTextStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'workMarkStyle',
+          workMarkStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'soundBarsStyle',
+          soundBarsStyle,
           defaultValue: null,
         ),
       )

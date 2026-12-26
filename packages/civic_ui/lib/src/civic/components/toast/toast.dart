@@ -121,7 +121,7 @@ class _CivicToastView extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.toastStyle], const {});
-    // By night the top bar's band is as dark as the page under it: the
+    // In dark mode the top bar's band is as dark as the page under it: the
     // toast stands on the raised band inside the floating hairline instead,
     // so it reads as its own surface over the page.
     final night = t.isDark;

@@ -192,7 +192,8 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
         child: RawButton(
           onPressed: details.toggle,
           semanticLabel: words,
-          excludeSemantics: true,
+          // A title that is no plain text says its own words.
+          excludeSemantics: words != null,
           mouseCursor: sketchCursor(layers),
           builder: (context, states, _) {
             final layered = RawStyleOf(layers, states);
@@ -219,6 +220,7 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
                       const EdgeInsets.all(SketchSpacing.medium),
                     ),
                     child: Row(
+                      spacing: SketchSpacing.small,
                       children: [
                         Expanded(
                           child: Align(

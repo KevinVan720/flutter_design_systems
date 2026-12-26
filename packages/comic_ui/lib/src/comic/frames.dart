@@ -27,8 +27,8 @@ enum ComicSpeaker {
   /// The narrator's caption fill (`ComicColors.caption`).
   narrator,
 
-  /// A full-colour label: the contour's colour, lettered in paper, in light mode and by
-  /// night (a light control in dark mode read as plain paper).
+  /// A full-colour label: the contour's colour, lettered in paper, in light mode and in
+  /// dark mode (a light control in dark mode read as plain paper).
   fact,
 
   /// Yours: the act's fill (`ComicColors.primary`).
@@ -105,7 +105,7 @@ class ComicCaption extends StatelessWidget {
       t.components.captionStyle,
       t.components.badgeStyle,
     ], const {});
-    final line = comicBorderSide(t, look, t.colors.nightLine);
+    final line = comicBorderSide(t, look, t.colors.darkModeLine);
     final size = tight ? 11.0 : 12.0;
     return comicSized(
       look,
@@ -447,7 +447,7 @@ class ComicPanel extends StatelessWidget {
             t.components.panelStyle,
             t.components.cardStyle,
           ], states),
-          c.nightLine,
+          c.darkModeLine,
           3,
         );
     final (slantStart, slantEnd) = comicSlantInset(context);
@@ -904,7 +904,7 @@ class ComicWell extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.cardStyle], const {});
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     Widget inside = lamp
         ? ComicLetteringScope(c.onCaption, child: child)
         : child;

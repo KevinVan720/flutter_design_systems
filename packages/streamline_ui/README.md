@@ -2,15 +2,15 @@
 
 Flutter controls in 1930s-50s streamline chrome: polished bezels and trim, vitreous enamel panels and cast catalin keys
 that travel into their bezels when pressed, lit from behind by one warm lamp. Day is cream enamel and silver chrome; the
-Space night is navy enamel, with chrome that reflects a dark sky and brass lamps.
+Dark mode is navy enamel, with chrome that reflects a dark sky and brass lamps.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop by day: Stint's Today on cream enamel, the timer in a black window, a red Stop key, a chrome Switch task key, glass bars.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone by day: the running timer, the Stop and Switch task keys and the week's bars above today's plan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_light.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in light mode: Stint's Today on cream enamel, the timer in a black window, a red Stop, a chrome Switch task key, glass bars.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_light.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in light mode: the running timer, the Stop and Switch task keys and the week's bars above today's plan.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop by the Space night: the same Today on navy enamel, chrome reflecting a dark sky, an orange Stop key and brass lamps.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone by the Space night: the timer, the keys and the week's bars on navy enamel.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Streamline on a 1024 × 768 desktop in dark mode: the same Today on navy enamel, chrome reflecting a dark sky, an orange Stop key and brass lamps.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/streamline_ui/screenshots/phone_dark.webp" width="25.2%" alt="Streamline on a 375 × 812 phone in dark mode: the timer, the keys and the week's bars on navy enamel.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/streamline/) · [Try it in
@@ -23,7 +23,8 @@ reference](https://pub.dev/documentation/streamline_ui/latest/)
 flutter pub add streamline_ui
 ```
 
-The typefaces (Jost, and Noto Kufi Arabic for Arabic, Persian and Urdu) and the icons come with the package.
+The typefaces (Jost, Courier Prime for code, and Noto Kufi Arabic for Arabic, Persian and Urdu) and the icons come with
+the package.
 
 ## A first app
 
@@ -33,8 +34,8 @@ import 'package:streamline_ui/streamline_ui.dart';
 void main() => runApp(
   StreamlineApp(
     title: 'Hello',
-    theme: StreamlineThemeData.day(),
-    darkTheme: StreamlineThemeData.night(),
+    theme: StreamlineThemeData.light(),
+    darkTheme: StreamlineThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: StreamlineButton.primary(
@@ -65,9 +66,66 @@ and `lampGlow`. Focus shows in every one.
 
 ```dart
 StreamlineApp(
-  theme: StreamlineThemeData.day(effects: StreamlineEffects.quiet),
-  darkTheme: StreamlineThemeData.night(effects: StreamlineEffects.quiet),
+  theme: StreamlineThemeData.light(effects: StreamlineEffects.quiet),
+  darkTheme: StreamlineThemeData.dark(effects: StreamlineEffects.quiet),
   home: const Home(),
+)
+```
+
+`example/lib/presets/streamline_presets.dart` builds four presets from the look's settings, as code to copy: Vivid, Quiet,
+Plain and Brushed (grey satin panels, small corners and one signal colour).
+
+## One part, one kind, the whole app
+
+Every part takes a `StreamlineStyle`: the catalin it is cast in, its enamel or its dial, its words, corners, padding,
+least size, and its own light. The nearest one wins, field by field: the part's own `style`, then its kind's on the
+theme (`cardStyle`, `textFieldStyle`, `chipStyle`, …), then Streamline's drawing. Each part's `style` lists what it
+follows.
+
+```dart
+// This button.
+StreamlineButton.chrome(
+  style: StreamlineFinish.brushed.asStyle(),
+  onPressed: open,
+  child: const Text('Open'),
+)
+
+// Every plain button.
+StreamlineThemeData.light().copyWith(
+  buttonStyle: const StreamlineStyle(
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(8))),
+  ),
+)
+
+// Every switch, lit in teal.
+StreamlineThemeData.light().copyWith(
+  switchStyle: const StreamlineStyle(
+    backgroundColor: WidgetStatePropertyAll(Color(0xFF1F6F5C)),
+  ),
+)
+```
+
+What you put in a part (a card's content, a dialog's keys, a row's switch) keeps the app's own theme; plain words take the
+part's ink.
+
+`StreamlineFinish.asStyle()` sets how a part's chrome is polished, `StreamlineEffects.asStyle()` all of its light. On
+catalin of your own the legend takes the palette's ink or page, whichever reads, and so do the words on a plate or a field
+of your own that the theme's don't read on; give a `foregroundColor` to choose them yourself.
+
+`StreamlineColors.chrome` is the metal itself: `copyWith(chrome: const Color(0xFFB87333))` on a palette casts every bezel
+and chrome key in copper.
+
+`density` makes the controls lower and narrower (`StreamlineDensity.compact` takes 8 from a height), `motion` sets how
+fast a key goes down and springs back, and `StreamlineTextTheme.from` takes a typeface of your own:
+
+```dart
+const colors = StreamlineColors.light();
+
+StreamlineThemeData(
+  colors: colors,
+  textTheme: StreamlineTextTheme.from(colors, fontFamily: 'Futura'),
+  density: StreamlineDensity.compact,
+  motion: const StreamlineMotion(release: Duration(milliseconds: 420)),
 )
 ```
 
@@ -80,7 +138,7 @@ surface. Choose it for a subtree or one part (`StreamlineMergeScope`), or by kin
 enamel container wraps its content in a `StreamlineSeat`, and the parts inside sit in seats as on a card:
 
 ```dart
-StreamlineThemeData.day().copyWith(
+StreamlineThemeData.light().copyWith(
   merges: const StreamlineMerges(byKind: {StreamlineButton: StreamlineMerge.separate}),
 );
 
@@ -89,7 +147,7 @@ StreamlineSeat(child: StreamlineSlider(value: 0.4, onChanged: (v) {}))
 
 ## Your own palette
 
-Streamline ships one palette by day and one by night. Build your own from a few colours; the rest follow:
+Streamline ships one palette in light mode and one in dark mode. Build your own from a few colours; the rest follow:
 
 ```dart
 StreamlineApp(
@@ -118,7 +176,7 @@ ui_core's `RawTapTargetScope` round the app, and Streamline keeps it:
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: StreamlineApp(theme: StreamlineThemeData.day(), home: const Today()),
+  child: StreamlineApp(theme: StreamlineThemeData.light(), home: const Today()),
 )
 ```
 
@@ -131,15 +189,15 @@ RawTapTargetScope(
 | Text and value input | text field, password field, search field, number field, one-time code field, input group, tag input, combobox, select, multi-select, slider, range slider, dial picker, ruler picker, wheel picker, colour picker, rating, file upload |
 | Choices | checkbox, checkbox group, radio, radio group, switch |
 | Dates and times | calendar, date picker, date range picker, time picker, date and time picker, date field, time field |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, timeline, tree, description list, accordion, disclosure |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, timeline, tree, description list, accordion, disclosure, animated rows, followed list, code block, sound bars |
 | Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat, readout |
 | Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour |
-| Feedback | chat bubble, toast, banner, progress bar, spinner, skeleton, meter, refresh indicator, status view |
+| Feedback | chat bubble, toast, banner, progress bar, spinner, skeleton, meter, refresh indicator, status view, work mark, swap, counter, arriving text |
 | Charts | line, area, bar, scatter and donut charts, heatmap, gauge, sparkline |
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
 
 ## Licence
 

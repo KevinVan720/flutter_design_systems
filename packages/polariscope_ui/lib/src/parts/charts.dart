@@ -5,6 +5,7 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/relief.dart';
 import '../material/resting.dart';
 import '../material/moulding.dart';
@@ -13,6 +14,7 @@ import '../material/surface.dart';
 import '../theme/colors.dart';
 import '../theme/dye.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// One series of a chart: a label and its points.
@@ -818,6 +820,7 @@ class PolariscopeLineChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series.
@@ -853,8 +856,18 @@ class PolariscopeLineChart extends StatelessWidget {
   /// The words in an empty plot.
   final String? emptyLabel;
 
+  /// Its style over [PolariscopeThemeData.chartStyle]: `foregroundColor` and
+  /// `textStyle` (its words), `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => _chart(_Mark.line, yIncludesZero);
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).chartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => _chart(_Mark.line, yIncludesZero);
 
   Widget _chart(_Mark mark, bool zero) => _Cartesian(
     mark: mark,
@@ -899,10 +912,11 @@ class PolariscopeAreaChart extends PolariscopeLineChart {
     super.semanticSummary,
     super.onActivePointChanged,
     super.emptyLabel,
+    super.style,
   }) : super(yIncludesZero: true);
 
   @override
-  Widget build(BuildContext context) => _chart(_Mark.area, true);
+  Widget _build(BuildContext context) => _chart(_Mark.area, true);
 }
 
 /// Values by category: bars printed in the series' inks, every corner
@@ -921,6 +935,7 @@ class PolariscopeBarChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series; point x is the category's index.
@@ -947,8 +962,17 @@ class PolariscopeBarChart extends StatelessWidget {
   /// The words in an empty plot.
   final String? emptyLabel;
 
+  /// Its style over [PolariscopeThemeData.chartStyle]: as
+  /// [PolariscopeLineChart.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).chartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     mark: _Mark.bar,
     series: series,
     semanticLabel: semanticLabel,
@@ -988,6 +1012,7 @@ class PolariscopeScatterChart extends StatelessWidget {
     this.semanticSummary,
     this.onActivePointChanged,
     this.emptyLabel,
+    this.style,
   });
 
   /// The series.
@@ -1014,8 +1039,17 @@ class PolariscopeScatterChart extends StatelessWidget {
   /// The words in an empty plot.
   final String? emptyLabel;
 
+  /// Its style over [PolariscopeThemeData.chartStyle]: as
+  /// [PolariscopeLineChart.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => _Cartesian(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).chartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => _Cartesian(
     mark: _Mark.scatter,
     series: series,
     semanticLabel: semanticLabel,
@@ -1056,6 +1090,7 @@ class PolariscopeSparkline extends StatelessWidget {
     this.color,
     this.width = 96,
     this.height = 28,
+    this.style,
   });
 
   /// The values, in order; null where one is missing.
@@ -1073,8 +1108,18 @@ class PolariscopeSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
+  /// Its style over [PolariscopeThemeData.chartStyle]: `backgroundColor` (the
+  /// ink of its line), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).chartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     return Semantics(
       label: semanticLabel,
@@ -1184,6 +1229,7 @@ class PolariscopeDonutChart extends StatelessWidget {
     this.formatValue,
     this.semanticSummary,
     this.onActiveSliceChanged,
+    this.style,
   });
 
   /// The slices.
@@ -1207,8 +1253,18 @@ class PolariscopeDonutChart extends StatelessWidget {
   /// Called with the picked slice's index, or null.
   final ValueChanged<int?>? onActiveSliceChanged;
 
+  /// Its style over [PolariscopeThemeData.donutChartStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).donutChartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
@@ -1275,7 +1331,9 @@ class PolariscopeDonutChart extends StatelessWidget {
               Positioned.fill(
                 child: Center(
                   child: a == null
-                      ? (center ?? const SizedBox.shrink())
+                      ? (center == null
+                            ? const SizedBox.shrink()
+                            : AppContent.orWords(center!))
                       : ExcludeSemantics(
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
@@ -1418,6 +1476,7 @@ class PolariscopeGauge extends StatelessWidget {
     this.semanticLabel,
     this.semanticValue,
     this.valueFormat,
+    this.style,
   }) : assert(min < max);
 
   /// The reading.
@@ -1456,8 +1515,18 @@ class PolariscopeGauge extends StatelessWidget {
   /// whole percentage of the scale, as a screen reader hears it.
   final PolariscopeChartValueFormat? valueFormat;
 
+  /// Its style over [PolariscopeThemeData.gaugeStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).gaugeStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final words = label;
@@ -1641,6 +1710,7 @@ class PolariscopeHeatmap extends StatelessWidget {
     this.formatValue,
     this.semanticSummary,
     this.onActiveCellChanged,
+    this.style,
   });
 
   /// The values, by row then column; null where one is missing.
@@ -1670,8 +1740,18 @@ class PolariscopeHeatmap extends StatelessWidget {
   /// Called with the picked cell, or null.
   final ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged;
 
+  /// Its style over [PolariscopeThemeData.heatmapStyle]: `backgroundColor` (the
+  /// ink of its cells), `foregroundColor` and `textStyle` (its words), and its
+  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).heatmapStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
@@ -1689,6 +1769,7 @@ class PolariscopeHeatmap extends StatelessWidget {
     });
     final start = widest(rowLabels) + 12;
     final top = (labels.fontSize ?? 12) * 1.4 + 8;
+    final columnRoom = widest(columnLabels) + 8;
     final rows = values.length;
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1732,6 +1813,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                       labels: labels,
                       rowLabels: rowLabels,
                       columnLabels: columnLabels,
+                      columnRoom: columnRoom,
                       focusInk: c.ink,
                     ),
                   ),
@@ -1786,6 +1868,7 @@ class _Cells extends CustomPainter {
     required this.labels,
     required this.rowLabels,
     required this.columnLabels,
+    required this.columnRoom,
     required this.focusInk,
     required this.ground,
   });
@@ -1796,6 +1879,10 @@ class _Cells extends CustomPainter {
   final TextStyle labels;
   final List<String> rowLabels;
   final List<String> columnLabels;
+
+  /// The width a column's name needs, the space to the next one included.
+  /// Columns narrower than that name every second one, or every third.
+  final double columnRoom;
   final Color focusInk;
 
   /// The plate's face: while the chart has the keys' focus the cells are
@@ -1855,7 +1942,7 @@ class _Cells extends CustomPainter {
     final columns = d.columns;
     if (columns > 0) {
       final w = d.cellRect(const RawHeatmapCell(0, 0)).width;
-      final every = math.max(1, (labels.fontSize ?? 12) * 3 ~/ w);
+      final every = math.max(1, (columnRoom / w).ceil());
       for (var column = 0; column < columns; column += every) {
         if (column >= columnLabels.length) break;
         final r = d.cellRect(RawHeatmapCell(0, column));
@@ -1894,6 +1981,7 @@ class _Cells extends CustomPainter {
       old.ink != ink ||
       old.empty != empty ||
       old.labels != labels ||
+      old.columnRoom != columnRoom ||
       old.focusInk != focusInk ||
       old.ground != ground;
 }

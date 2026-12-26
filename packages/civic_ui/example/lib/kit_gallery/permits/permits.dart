@@ -125,10 +125,10 @@ extension PermitsBackLink on BuildContext {
 
 /// How the app looks.
 enum PermitsAppearance {
-  /// By day.
+  /// In light mode.
   light,
 
-  /// By night.
+  /// In dark mode.
   dark,
 
   /// As the device is set.

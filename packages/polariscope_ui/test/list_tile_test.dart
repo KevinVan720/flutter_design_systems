@@ -6,7 +6,7 @@ import 'package:polariscope_ui/src/material/surface.dart';
 
 Widget _app(Widget child, {TextDirection direction = TextDirection.ltr}) =>
     PolariscopeApp(
-      theme: PolariscopeThemeData.day(),
+      theme: PolariscopeThemeData.light(),
       home: Directionality(
         textDirection: direction,
         child: Align(

@@ -101,10 +101,10 @@ enum SteadySync {
 
 /// Light, dark, or the system's.
 enum SteadyAppearance {
-  /// By day.
+  /// In light mode.
   light,
 
-  /// By night.
+  /// In dark mode.
   dark,
 
   /// As the system is.
@@ -200,7 +200,7 @@ class SteadyApp extends StatefulWidget {
   /// A screen it opens over that place.
   final SteadyScene? initialScene;
 
-  /// The app's own theme by day and by night (a preset's); Clay's own at
+  /// The app's own theme in light and dark mode (a preset's); Clay's own at
   /// the chosen density when null.
   final ClayThemeData Function(Brightness brightness)? theme;
 
@@ -837,8 +837,8 @@ class SteadyHabitRow extends StatelessWidget {
                   dimension: 48,
                   child: Center(
                     child: ClayProgressRing(
-                      // Big and thick enough to read at a glance, by day
-                      // and by night: the row's main control.
+                      // Big and thick enough to read at a glance, in light
+                      // and dark mode: the row's main control.
                       value: habit.progress / habit.goal,
                       size: 40,
                       thickness: 5,

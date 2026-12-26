@@ -294,7 +294,7 @@ class _ExpressiveHostState extends State<ExpressiveHost> {
     final motion = RawMotionScope.of(context) == RawMotionMode.full
         ? RawMotionMode.full
         : RawMotionMode.off;
-    // Day to night (or a new palette) springs: the whole theme lerps on the
+    // Light to dark (or a new palette) springs: the whole theme lerps on the
     // default effects spring, as AnimatedExpressiveTheme does, so every
     // colour cross-fades from where it is.
     return RawMotionScope(

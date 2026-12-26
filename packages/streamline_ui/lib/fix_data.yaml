@@ -11,3 +11,49 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'StreamlineSegmentedButton'
+  # light and dark
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['streamline_ui.dart']
+      constructor: 'night'
+      inClass: 'StreamlineThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['streamline_ui.dart']
+      constructor: 'day'
+      inClass: 'StreamlineThemeData'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'dark'"
+    date: 2026-12-25
+    element:
+      uris: ['streamline_ui.dart']
+      constructor: 'night'
+      inClass: 'StreamlineColors'
+    changes:
+      - kind: 'rename'
+        newName: 'dark'
+  - title: "Rename to 'light'"
+    date: 2026-12-25
+    element:
+      uris: ['streamline_ui.dart']
+      constructor: 'day'
+      inClass: 'StreamlineColors'
+    changes:
+      - kind: 'rename'
+        newName: 'light'
+  - title: "Rename to 'isLight'"
+    date: 2026-12-25
+    element:
+      uris: ['streamline_ui.dart']
+      getter: 'isDay'
+      inClass: 'StreamlineColors'
+    changes:
+      - kind: 'rename'
+        newName: 'isLight'

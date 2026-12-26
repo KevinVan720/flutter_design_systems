@@ -576,6 +576,7 @@ class ExpressiveThemeData with Diagnosticable {
     this.splitButtonTheme = const ExpressiveComponentThemeData(),
     this.checkboxTheme = const ExpressiveComponentThemeData(),
     this.radioTheme = const ExpressiveComponentThemeData(),
+    this.radioRowTheme = const ExpressiveComponentThemeData(),
     this.switchTheme = const ExpressiveComponentThemeData(),
     this.sliderTheme = const ExpressiveComponentThemeData(),
     this.numberFieldTheme = const ExpressiveComponentThemeData(),
@@ -881,7 +882,7 @@ class ExpressiveThemeData with Diagnosticable {
   ///
   /// ```dart
   /// final day = ExpressiveThemeData.baseline();
-  /// final highNight = ExpressiveThemeData.baseline(Brightness.dark, 1);
+  /// final highDark = ExpressiveThemeData.baseline(Brightness.dark, 1);
   /// ```
   factory ExpressiveThemeData.baseline([
     Brightness brightness = Brightness.light,
@@ -1112,6 +1113,12 @@ class ExpressiveThemeData with Diagnosticable {
   /// Theme overrides for the radio component.
   final ExpressiveComponentThemeData radioTheme;
 
+  /// Theme overrides for the radio inside an [ExpressiveRadioRow], over
+  /// [radioTheme]: for a chosen row filled in the radio's own colour
+  /// ([listTileTheme]), where the radio needs another. Empty, the radio in a
+  /// row looks as it does alone.
+  final ExpressiveComponentThemeData radioRowTheme;
+
   /// Theme overrides for the switchControl component.
   final ExpressiveComponentThemeData switchTheme;
 
@@ -1312,6 +1319,7 @@ class ExpressiveThemeData with Diagnosticable {
         splitButtonTheme,
         checkboxTheme,
         radioTheme,
+        radioRowTheme,
         switchTheme,
         sliderTheme,
         numberFieldTheme,
@@ -1395,6 +1403,7 @@ class ExpressiveThemeData with Diagnosticable {
         ('splitButtonTheme', splitButtonTheme),
         ('checkboxTheme', checkboxTheme),
         ('radioTheme', radioTheme),
+        ('radioRowTheme', radioRowTheme),
         ('switchTheme', switchTheme),
         ('sliderTheme', sliderTheme),
         ('numberFieldTheme', numberFieldTheme),
@@ -1541,6 +1550,7 @@ class ExpressiveThemeData with Diagnosticable {
     ExpressiveComponentThemeData? splitButtonTheme,
     ExpressiveComponentThemeData? checkboxTheme,
     ExpressiveComponentThemeData? radioTheme,
+    ExpressiveComponentThemeData? radioRowTheme,
     ExpressiveComponentThemeData? switchTheme,
     ExpressiveComponentThemeData? sliderTheme,
     ExpressiveComponentThemeData? numberFieldTheme,
@@ -1634,6 +1644,7 @@ class ExpressiveThemeData with Diagnosticable {
     splitButtonTheme: splitButtonTheme ?? this.splitButtonTheme,
     checkboxTheme: checkboxTheme ?? this.checkboxTheme,
     radioTheme: radioTheme ?? this.radioTheme,
+    radioRowTheme: radioRowTheme ?? this.radioRowTheme,
     switchTheme: switchTheme ?? this.switchTheme,
     sliderTheme: sliderTheme ?? this.sliderTheme,
     numberFieldTheme: numberFieldTheme ?? this.numberFieldTheme,
@@ -1841,6 +1852,11 @@ class ExpressiveThemeData with Diagnosticable {
       checkboxTheme: ExpressiveComponentThemeData.lerp(
         a.checkboxTheme,
         b.checkboxTheme,
+        t,
+      ),
+      radioRowTheme: ExpressiveComponentThemeData.lerp(
+        a.radioRowTheme,
+        b.radioRowTheme,
         t,
       ),
       radioTheme: ExpressiveComponentThemeData.lerp(
