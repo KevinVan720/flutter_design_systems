@@ -81,20 +81,21 @@ bool retroDesktopActiveHere(BuildContext context) =>
     !retroDesktopUnderModal(context);
 
 /// A window's title bar alone, for a raised window the look draws on a surface of its own (a bottom sheet): [title],
-/// a heading for a screen reader, the close box live when [onClose] is given (named [closeLabel] for a screen reader),
+/// a heading for a screen reader (silent without [header], where something else says it), the close box live when [onClose] is given (named [closeLabel] for a screen reader),
 /// striped while the window is the front one. A modal sheet is neither zoomed nor shaded, so it carries no zoom or
 /// shade box, on a desk either.
 Widget retroDesktopTitleBar({
   required Widget title,
   VoidCallback? onClose,
   String? closeLabel,
+  bool header = true,
 }) => RetroDesktopModalWatch(
   builder: (context) => _TitleBar(
     title: title,
     active: retroDesktopActiveHere(context),
     onClose: onClose,
     closeLabel: closeLabel,
-    header: true,
+    header: header,
     modal: true,
   ),
 );
@@ -476,8 +477,14 @@ class _TitleBar extends StatelessWidget {
     final grows = reach && RetroDesktopReach.padsAcross(context);
     // The title's height at a width, and whether it keeps to one line beside its stripes (101 is the boxes, 12 px
     // stripes and their margins).
+    // A title that keeps to one line gives way inside it.
+    final oneLine = switch (title) {
+      Text(maxLines: 1) => true,
+      _ => false,
+    };
     (double, bool) titleFit(double width) {
       final words = TextPainter(
+        maxLines: oneLine ? 1 : null,
         text: TextSpan(
           text: retroDesktopPlainText(title) ?? '',
           style: wordsStyle,
@@ -489,7 +496,8 @@ class _TitleBar extends StatelessWidget {
       // Wherever it would leave its stripes shorter than 12, the title wraps instead (one line with 6 to 12 px runs
       // showed no stripes, and the front window read as an inactive one).
       words.layout(maxWidth: math.max(1, width - 101 - glyph));
-      final striped = words.computeLineMetrics().length <= 1;
+      final striped =
+          !words.didExceedMaxLines && words.computeLineMetrics().length <= 1;
       final height = words.height;
       words.dispose();
       return (

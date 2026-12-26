@@ -1933,6 +1933,10 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopStyle? soundBarsTheme,
     RetroDesktopStyle? swapTheme,
     RetroDesktopStyle? workMarkTheme,
+    RetroDesktopStyle? confirmTheme,
+    RetroDesktopStyle? mentionsTheme,
+    RetroDesktopStyle? imageViewerTheme,
+    RetroDesktopStyle? boardTheme,
   }) => RetroDesktopThemeData._(
     id,
     _palette,
@@ -2019,6 +2023,10 @@ class RetroDesktopThemeData with Diagnosticable {
         soundBars: soundBarsTheme,
         swap: swapTheme,
         workMark: workMarkTheme,
+        confirm: confirmTheme,
+        mentions: mentionsTheme,
+        imageViewer: imageViewerTheme,
+        board: boardTheme,
       ),
     ),
   );
@@ -2279,6 +2287,18 @@ class RetroDesktopThemeData with Diagnosticable {
 
   /// A `RetroDesktopWorkMark`'s appearance.
   RetroDesktopStyle get workMarkTheme => _components.workMark;
+
+  /// A `RetroDesktopSlideToConfirm`'s and a `RetroDesktopHoldToConfirm`'s appearance.
+  RetroDesktopStyle get confirmTheme => _components.confirm;
+
+  /// The appearance of a `RetroDesktopMentions`' list, over [menuTheme]'s.
+  RetroDesktopStyle get mentionsTheme => _components.mentions;
+
+  /// The image viewer's appearance.
+  RetroDesktopStyle get imageViewerTheme => _components.imageViewer;
+
+  /// The cards' appearance on a `RetroDesktopBoard`, over [cardTheme]'s.
+  RetroDesktopStyle get boardTheme => _components.board;
 }
 
 /// [theme] with [motion]: Retro Desktop's own tests time its parts in motions an app does not set (the look is

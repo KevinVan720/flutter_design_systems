@@ -1,12 +1,17 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'controls.dart';
 import 'parts/face.dart';
+import 'parts/hatch.dart';
 import 'parts/layout.dart';
 import 'glyphs.dart';
+import 'pixels.dart';
 import 'theme.dart';
 import 'press.dart';
 import 'rows.dart';
@@ -996,7 +1001,62 @@ class RetroDesktopMeter extends StatelessWidget {
     this.min = 0,
     this.max = 1,
   }) : assert(max > min),
-       assert(value >= min && value <= max);
+       assert(value >= min && value <= max),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       valueText = null;
+
+  /// A meter of several [parts]: bars one after the other in a trough, each in
+  /// a colour and a hatch of its own, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: its row lights up, and
+  /// the others pale.
+  ///
+  /// ```dart
+  /// RetroDesktopMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
+  /// ```
+  const RetroDesktopMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1;
+
+  /// The parts, in order ([RetroDesktopMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty trough.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the trough.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
+  /// What the [parts] come to, at the end of the [label]'s line; null: nothing.
+  final Widget? valueText;
 
   /// {@macro retro_desktop.style}
   ///
@@ -1017,11 +1077,103 @@ class RetroDesktopMeter extends StatelessWidget {
   /// The upper bound of the supported range.
   final double max;
   @override
-  Widget build(BuildContext context) => RetroDesktopLinearProgressIndicator(
-    label: RetroDesktopSlotText(label),
-    style: style,
-    value: (value - min) / (max - min),
-  );
+  Widget build(BuildContext context) => parts != null
+      ? _buildParts(context)
+      : RetroDesktopLinearProgressIndicator(
+          label: RetroDesktopSlotText(label),
+          style: style,
+          value: (value - min) / (max - min),
+        );
+
+  Widget _buildParts(BuildContext context) {
+    final t = RetroDesktopTheme.of(context);
+    final c = t.colors;
+    final given = style?.over(t.progressTheme) ?? t.progressTheme;
+    final so = RawStyleOf([given], const {});
+    final words = t.textTheme.caption
+        .merge(so.textStyle)
+        .copyWith(color: so.foregroundColor);
+    return RawPartsMeter(
+      parts: parts!,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: retroDesktopPlainText(label) ?? '',
+      motion: t.motion.move,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The figure at the end of the label's line, or under it where the two
+          // don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: RetroDesktopSpacing.s8,
+            children: [
+              RetroDesktopSlotText(label, style: t.textTheme.body),
+              if (valueText case final said?)
+                RetroDesktopSlotText(said, style: words),
+            ],
+          ),
+          const SizedBox(height: RetroDesktopSpacing.s6),
+          RawPartsMeterBar(
+            child: retroDesktopSurface(
+              states: {
+                if (details.states.contains(WidgetState.focused))
+                  WidgetState.focused,
+              },
+              sunken: true,
+              style: RetroDesktopStyle(
+                side: given.side,
+                sideColor: given.sideColor,
+                shape: given.shape,
+                borderRadius: given.borderRadius,
+                corners: given.corners,
+              ),
+              component: RetroDesktopStyle(
+                backgroundColor: WidgetStatePropertyAll(
+                  so.backgroundColor ?? c.paper,
+                ),
+              ),
+              padding: const EdgeInsets.all(RetroDesktopSpacing.s2),
+              child: SizedBox(
+                height: 18,
+                width: double.infinity,
+                child: RetroDesktopPixelPaint(
+                  painter: _PartsPainter(
+                    details,
+                    tones: _tones(c, details),
+                    paper: so.backgroundColor ?? c.paper,
+                    line: c.outline,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: RetroDesktopSpacing.s4),
+            _PartsLegend(details: details, words: words),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // Each part's colour, its own or the charts'; while one is picked the others
+  // are paler.
+  static List<Color> _tones(
+    RetroDesktopColors c,
+    RawPartsMeterDetails details,
+  ) => [
+    for (final (i, part) in details.parts.indexed)
+      Color.lerp(
+        part.color ?? c.chartTones[i % c.chartTones.length],
+        c.paper,
+        details.active == null || details.active == i ? 0 : .6,
+      )!,
+  ];
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -1035,8 +1187,178 @@ class RetroDesktopMeter extends StatelessWidget {
         ),
       )
       ..add(StringProperty('label', retroDesktopPlainText(label)))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<Widget>('valueText', valueText, defaultValue: null),
+      )
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('min', min, defaultValue: 0))
       ..add(DoubleProperty('max', max, defaultValue: 1));
   }
+}
+
+// The parts one after the other, each hatched apart, a line at its end; what is
+// free stays empty.
+class _PartsPainter extends RetroDesktopPixelPainter {
+  const _PartsPainter(
+    this.details, {
+    required this.tones,
+    required this.paper,
+    required this.line,
+  });
+
+  final RawPartsMeterDetails details;
+  final List<Color> tones;
+  final Color paper, line;
+
+  @override
+  void paint(RetroDesktopPixelGrid px, Size size) {
+    if (size.isEmpty) return;
+    final rtl = px.direction == TextDirection.rtl;
+    double at(double share) => px.x(size.width * (rtl ? 1 - share : share));
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final from = at(part.start), to = at(part.start + part.share);
+      final bar = Rect.fromLTRB(
+        math.min(from, to),
+        px.y(0),
+        math.max(from, to),
+        px.y(size.height),
+      );
+      if (bar.width <= 0) continue;
+      retroDesktopPaintBar(px.canvas, bar, tones[i], paper, i);
+      // The line between two neighbours, at the part's end.
+      final x = rtl ? bar.left : bar.right - px.hairX;
+      px.fillExact(x, bar.top, x + px.hairX, bar.bottom, line);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PartsPainter old) =>
+      old.details != details ||
+      !listEquals(old.tones, tones) ||
+      old.paper != paper ||
+      old.line != line;
+}
+
+// The parts in words: each one's hatch in a small box, its name and its amount.
+// The picked one's row is lit.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({required this.details, required this.words});
+
+  final RawPartsMeterDetails details;
+  final TextStyle words;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(360);
+        final width = two
+            ? (box.maxWidth - RetroDesktopSpacing.s8) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: RetroDesktopSpacing.s8,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final t = RetroDesktopTheme.of(context);
+    final c = t.colors;
+    final free = i == details.parts.length;
+    final lit = details.active == i;
+    final scaler = MediaQuery.textScalerOf(context);
+    final style = lit ? words.copyWith(color: c.onHighlight) : words;
+    return RawPartsMeterItem(
+      index: i,
+      child: ColoredBox(
+        color: lit ? c.highlight : const Color(0x00000000),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(26, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: RetroDesktopSpacing.s6,
+              vertical: RetroDesktopSpacing.s4,
+            ),
+            child: Row(
+              spacing: RetroDesktopSpacing.s8,
+              children: [
+                SizedBox(
+                  width: scaler.scale(22),
+                  height: scaler.scale(12),
+                  child: DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: BoxDecoration(
+                      border: Border.all(color: c.outline),
+                    ),
+                    child: free
+                        ? ColoredBox(color: c.paper)
+                        : CustomPaint(
+                            painter: _SwatchPainter(
+                              part.color ??
+                                  c.chartTones[i % c.chartTones.length],
+                              c.paper,
+                              i,
+                            ),
+                          ),
+                  ),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: RetroDesktopSpacing.s8,
+                    children: [
+                      Text(part.label, style: style),
+                      Text(part.valueText, style: style),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwatchPainter extends CustomPainter {
+  const _SwatchPainter(this.tone, this.paper, this.index);
+
+  final Color tone, paper;
+  final int index;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      retroDesktopPaintBar(canvas, Offset.zero & size, tone, paper, index);
+
+  @override
+  bool shouldRepaint(_SwatchPainter old) =>
+      old.tone != tone || old.paper != paper || old.index != index;
 }

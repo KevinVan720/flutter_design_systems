@@ -16,6 +16,7 @@ import 'parts/face.dart';
 import 'parts/field_hooks.dart' show retroDesktopMeasured;
 import 'parts/common.dart';
 import 'parts/layout.dart' show RetroDesktopReach;
+import 'parts/list_lines.dart';
 import 'pixels.dart';
 import 'press.dart';
 import 'theme.dart';
@@ -48,6 +49,7 @@ class RetroDesktopTextArea extends StatelessWidget {
     this.errorText,
     this.error,
     this.lines = 4,
+    this.suggestion,
     this.enabled = true,
     this.focusNode,
     this.autofocus = false,
@@ -89,6 +91,13 @@ class RetroDesktopTextArea extends StatelessWidget {
   /// How many lines the box shows.
   final int lines;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// Whether the box takes input.
   final bool enabled;
 
@@ -123,6 +132,7 @@ class RetroDesktopTextArea extends StatelessWidget {
     error: error,
     style: style,
     lines: lines,
+    suggestion: suggestion,
     enabled: enabled,
     focusNode: focusNode,
     autofocus: autofocus,
@@ -159,6 +169,7 @@ class RetroDesktopTextArea extends StatelessWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(IntProperty('lines', lines, defaultValue: 4))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -767,7 +778,7 @@ Widget _optionRow(BuildContext context, Widget words, Set<WidgetState> states) {
       highlighted: lit,
       enabled: !states.contains(WidgetState.disabled),
       shape: const RoundedRectangleBorder(),
-      padding: _optionPadding(t),
+      padding: retroDesktopOptionPadding(t),
       child: Row(
         children: [
           Expanded(child: RetroDesktopCaps(RetroDesktopSlotText(words))),
@@ -785,15 +796,6 @@ Widget _optionRow(BuildContext context, Widget words, Set<WidgetState> states) {
     ),
   );
 }
-
-/// An option's space in a field's list: its text on the field's.
-EdgeInsetsGeometry _optionPadding(RetroDesktopThemeData t) =>
-    EdgeInsetsDirectional.fromSTEB(
-      8 * t.density.horizontal,
-      RetroDesktopSpacing.s8,
-      RetroDesktopSpacing.s8,
-      RetroDesktopSpacing.s8,
-    );
 
 /// A field's list: no space at its sides, so its rows reach the edges.
 // The list hangs past its field's focus ring, on whichever side it opens, so the ring closes round the field (a list on
@@ -989,9 +991,9 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
         states,
       ),
       surfaceBuilder: _listPanel,
-      emptyBuilder: _noMatchesRow,
-      loadingBuilder: _searchingRow,
-      errorBuilder: _failedRows,
+      emptyBuilder: retroDesktopNoMatches,
+      loadingBuilder: retroDesktopSearching,
+      errorBuilder: retroDesktopSearchFailed,
     );
     return _Labelled(
       label: retroDesktopTextOr(label, labelText),
@@ -1063,84 +1065,6 @@ class RetroDesktopCombobox<T extends Object> extends StatelessWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
-}
-
-/// Says in the list that no option fits, on the line an option's text takes.
-Widget _noMatchesRow(BuildContext context) {
-  final t = RetroDesktopTheme.of(context);
-  return _listWide(
-    Padding(
-      padding: _optionPadding(t),
-      child: Text(
-        RawWidgetsLocalizations.of(context).noResultsLabel,
-        style: t.textTheme.body.copyWith(color: t.colors.textSecondary),
-      ),
-    ),
-  );
-}
-
-// A line said in the list stands as wide as the list's options would, the field's width, at its start; not just as wide
-// as its words.
-Widget _listWide(Widget line) => Align(
-  alignment: AlignmentDirectional.centerStart,
-  heightFactor: 1,
-  child: line,
-);
-
-/// Says in the list that the search is still finding options, as the text
-/// that none match are said.
-Widget _searchingRow(BuildContext context) {
-  final t = RetroDesktopTheme.of(context);
-  return _listWide(
-    Padding(
-      padding: _optionPadding(t),
-      child: Text(
-        RawWidgetsLocalizations.of(context).loadingLabel,
-        style: t.textTheme.body.copyWith(color: t.colors.textSecondary),
-      ),
-    ),
-  );
-}
-
-/// Says in the list that the search failed, then a "Try again" row drawn as an
-/// option is: lit while the keys are on it, run by Enter or a press.
-Widget _failedRows(BuildContext context, RawSearchError failed) {
-  final t = RetroDesktopTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: _optionPadding(t),
-        child: ExcludeSemantics(
-          child: Text(
-            words.searchFailedMessage,
-            style: t.textTheme.body.copyWith(color: t.colors.textSecondary),
-          ),
-        ),
-      ),
-      Semantics(
-        button: true,
-        onTap: failed.retry,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            excludeFromSemantics: true,
-            onTap: failed.retry,
-            child: retroDesktopHighlightRow(
-              context,
-              highlighted: failed.focused,
-              shape: const RoundedRectangleBorder(),
-              padding: _optionPadding(t),
-              child: RetroDesktopCaps(Text(words.retryButtonLabel)),
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 }
 
 /// The sunken box round a field with a list behind it, ringed while focused.

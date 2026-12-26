@@ -1,3 +1,17 @@
+## 5.7.0
+
+### Added
+
+- `RetroDesktopSlideToConfirm` and `RetroDesktopHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `RetroDesktopMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `RetroDesktopThumbnail` and `showRetroDesktopImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `RetroDesktopBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `RetroDesktopTextField` and `RetroDesktopTextArea`: how the text could go on, quieter than what is typed.
+- `RetroDesktopDataTable.detailBuilder`: rows that open.
+- `RetroDesktopMeter.parts`: a meter of several parts, each in a colour and a hatch of its own, picked by a pointer, a tap or the arrow
+  keys.
+
 ## 5.6.0
 
 ### Added

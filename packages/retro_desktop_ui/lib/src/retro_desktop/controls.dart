@@ -25,6 +25,7 @@ import 'shapes.dart';
 import 'glyphs.dart';
 
 import 'parts/layout.dart';
+import 'parts/take_key.dart';
 import 'pixels.dart';
 import 'theme.dart';
 import 'parts/caps.dart';
@@ -409,6 +410,7 @@ class RetroDesktopTextField extends StatefulWidget {
     this.leading,
     this.trailing,
     this.lines = 1,
+    this.suggestion,
     this.keyboardType,
     this.labelText,
     this.label,
@@ -470,6 +472,13 @@ class RetroDesktopTextField extends StatefulWidget {
 
   /// The number of visible text or placeholder lines.
   final int lines;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// The platform keyboard requested for this input.
   final TextInputType? keyboardType;
@@ -569,6 +578,7 @@ class RetroDesktopTextField extends StatefulWidget {
         ),
       )
       ..add(IntProperty('lines', lines, defaultValue: 1))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextInputType>(
           'keyboardType',
@@ -832,6 +842,10 @@ class _TextFieldState extends State<RetroDesktopTextField> {
       cursorRadius: Radius.zero,
       cursorOpacityAnimates: false,
       hintText: heard,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textTertiary),
+      suggestionButtonBuilder: (context, take) =>
+          RetroDesktopTakeKey(take: take),
       builder: (context, details) {
         Widget input = ConstrainedBox(
           // RenderEditable rounds line metrics; keep the whole editor's target
@@ -839,7 +853,8 @@ class _TextFieldState extends State<RetroDesktopTextField> {
           constraints: BoxConstraints(minHeight: tall),
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: pad),
-            child: shownHint == null
+            // Suggested words stand where the hint would.
+            child: shownHint == null || details.suggested != null
                 ? details.editableText
                 : RawTextFieldHint(field: details, hint: shownHint),
           ),

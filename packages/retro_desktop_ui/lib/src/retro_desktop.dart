@@ -79,9 +79,13 @@ export 'retro_desktop/tour.dart';
 
 export 'retro_desktop/animated_rows.dart';
 export 'retro_desktop/arriving_text.dart';
+export 'retro_desktop/board.dart';
 export 'retro_desktop/code_block.dart';
+export 'retro_desktop/confirm.dart';
 export 'retro_desktop/counter.dart';
 export 'retro_desktop/follow_end.dart';
+export 'retro_desktop/image_viewer.dart';
+export 'retro_desktop/mentions.dart';
 export 'retro_desktop/sound_bars.dart';
 export 'retro_desktop/swap.dart';
 export 'retro_desktop/work_mark.dart';
@@ -93,6 +97,7 @@ export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart'
     show RawDataTableController, RawDataColumn, RawSortDirection;
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawSplitAction;

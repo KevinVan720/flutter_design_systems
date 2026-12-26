@@ -20,6 +20,7 @@ import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/demos/values.dart';
 import 'kit_gallery/demos/tour.dart';
+import 'kit_gallery/demos/work.dart';
 import 'kit_gallery/kit.dart';
 
 void main() => runApp(const GalleryApp());
@@ -409,6 +410,11 @@ final List<ExamplePage> examplePages = [
       ('A tree of shares', () => [kitSpecimenTreeBars()]),
       ('A gauge', () => [kitSpecimenGauge()]),
     ]),
+  ),
+  (
+    name: 'Board and confirm',
+    icon: RetroDesktopGlyphs.verified,
+    build: kitWorkDemo,
   ),
 ];
 

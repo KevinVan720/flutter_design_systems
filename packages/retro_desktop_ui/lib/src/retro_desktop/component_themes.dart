@@ -115,6 +115,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
     this.soundBars = const RetroDesktopStyle(),
     this.swap = const RetroDesktopStyle(),
     this.workMark = const RetroDesktopStyle(),
+    this.confirm = const RetroDesktopStyle(),
+    this.mentions = const RetroDesktopStyle(),
+    this.imageViewer = const RetroDesktopStyle(),
+    this.board = const RetroDesktopStyle(),
     this.well = const RetroDesktopStyle(),
     this.window = const RetroDesktopStyle(),
   });
@@ -302,6 +306,19 @@ class RetroDesktopComponentThemes with Diagnosticable {
   /// A `RetroDesktopWorkMark`'s appearance.
   final RetroDesktopStyle workMark;
 
+  /// A `RetroDesktopSlideToConfirm`'s and a `RetroDesktopHoldToConfirm`'s
+  /// appearance.
+  final RetroDesktopStyle confirm;
+
+  /// The appearance of a `RetroDesktopMentions`' list, over [menu]'s.
+  final RetroDesktopStyle mentions;
+
+  /// The image viewer's appearance.
+  final RetroDesktopStyle imageViewer;
+
+  /// The cards' appearance on a `RetroDesktopBoard`, over [card]'s.
+  final RetroDesktopStyle board;
+
   static const List<String> _names = [
     'defaultButton',
     'button',
@@ -364,6 +381,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
     'soundBars',
     'swap',
     'workMark',
+    'confirm',
+    'mentions',
+    'imageViewer',
+    'board',
   ];
 
   List<RetroDesktopStyle> get _all => [
@@ -428,6 +449,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
     soundBars,
     swap,
     workMark,
+    confirm,
+    mentions,
+    imageViewer,
+    board,
   ];
 
   static RetroDesktopComponentThemes _of(List<RetroDesktopStyle> s) =>
@@ -493,6 +518,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
         soundBars: s[58],
         swap: s[59],
         workMark: s[60],
+        confirm: s[61],
+        mentions: s[62],
+        imageViewer: s[63],
+        board: s[64],
       );
 
   /// This with the named themes changed.
@@ -558,6 +587,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
     RetroDesktopStyle? soundBars,
     RetroDesktopStyle? swap,
     RetroDesktopStyle? workMark,
+    RetroDesktopStyle? confirm,
+    RetroDesktopStyle? mentions,
+    RetroDesktopStyle? imageViewer,
+    RetroDesktopStyle? board,
   }) => RetroDesktopComponentThemes(
     defaultButton: defaultButton ?? this.defaultButton,
     button: button ?? this.button,
@@ -620,6 +653,10 @@ class RetroDesktopComponentThemes with Diagnosticable {
     soundBars: soundBars ?? this.soundBars,
     swap: swap ?? this.swap,
     workMark: workMark ?? this.workMark,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    imageViewer: imageViewer ?? this.imageViewer,
+    board: board ?? this.board,
   );
 
   /// Between [a] and [b], theme by theme.

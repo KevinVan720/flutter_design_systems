@@ -155,6 +155,12 @@ final _fills = <String, _Fill>{
 /// Parts that paint to the size they are given, so a stretching parent only makes them wider, or that hold their fixed
 /// pieces inside a row of their own. `support.dart`'s `check` holds these at both widths in the other tests.
 const _flows = <String, String>{
+  'RetroDesktopSlideToConfirm': 'its track fills the width at its own height, the thumb a share of neither',
+  'RetroDesktopHoldToConfirm': 'as wide as its words, its fill drawn to that',
+  'RetroDesktopMeter': 'fills the width at its own height; of several parts, the names wrap below',
+  'RetroDesktopBoard': 'fills the box it is given; a column keeps its width and the board scrolls',
+  'RetroDesktopTakeKey':
+      'as wide as its word, no taller than a line of the field',
   'RetroDesktopNumberField': 'as wide as the longest value its range allows, its two buttons keeping their targets; it shrinks only in a narrower slot',
   'RetroDesktopSelect':
       'its value keeps the popup face within the available width',

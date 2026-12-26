@@ -68,6 +68,7 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
     required this.cellText,
     this.cellBuilder,
     this.selectable = true,
+    this.detailBuilder,
     this.onActivate,
     this.selectLabel,
     this.selectAllLabel,
@@ -86,6 +87,11 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
 
   /// Whether rows can be chosen with boxes.
   final bool selectable;
+
+  /// What is inside a row; null for a row with nothing inside. A triangle
+  /// at the row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Called when a row is opened (Enter, or a double press).
   final ValueChanged<R>? onActivate;
@@ -112,10 +118,80 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
       width: math.max(40, RetroDesktopReach.least(context)),
       child: Center(child: child),
     );
+    final opens = detailBuilder != null;
+    final direction = Directionality.of(context);
+    final opener = math.max(24.0, RetroDesktopReach.least(context));
+    // The first column stands close to the triangle, whose own room keeps the
+    // two apart.
+    EdgeInsetsDirectional across(
+      RawDataColumn<R> column,
+    ) => EdgeInsetsDirectional.only(
+      start: opens && !selectable && identical(column, controller.columns.first)
+          ? RetroDesktopSpacing.s4
+          : RetroDesktopSpacing.s8,
+      end: RetroDesktopSpacing.s8,
+    );
+    // The triangle a press opens the row by; a row with nothing inside keeps
+    // its room. The row itself says whether it is open.
+    Widget triangle(RawDataRowDetails<R> row) => SizedBox(
+      width: opener,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Center(
+                child: RetroDesktopTriangleMark(
+                  row.isExpanded
+                      ? AxisDirection.down
+                      : direction == TextDirection.rtl
+                      ? AxisDirection.left
+                      : AxisDirection.right,
+                  size: 10,
+                ),
+              ),
+            ),
+          ),
+        ),
+      },
+    );
     final table = RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      // Open at once, as a folder in a list was.
+      motion: t.motion.move,
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: DecoratedBox(
+          decoration: BoxDecoration(border: Border(bottom: _rule(t))),
+          child: Padding(
+            padding: EdgeInsetsDirectional.only(
+              start:
+                  opener +
+                  (selectable
+                      ? math.max(40, RetroDesktopReach.least(context)) +
+                            RetroDesktopSpacing.s8
+                      : RetroDesktopSpacing.s4),
+              end: RetroDesktopSpacing.s12,
+              top: RetroDesktopSpacing.s8,
+              bottom: RetroDesktopSpacing.s12,
+            ),
+            child: SizedBox(
+              width: double.infinity,
+              child: DefaultTextStyle.merge(
+                style: t.textTheme.body.copyWith(color: c.text),
+                child: detail,
+              ),
+            ),
+          ),
+        ),
+      ),
       headerRowBuilder: (context, cells) => DecoratedBox(
         decoration: BoxDecoration(
           color: c.platinumLight,
@@ -129,6 +205,7 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (opens) SizedBox(width: opener),
                 if (selectable)
                   box(
                     ListenableBuilder(
@@ -164,9 +241,10 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
           t,
           held: states.contains(WidgetState.pressed),
           child: Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: RetroDesktopSpacing.s8,
-              vertical: RetroDesktopSpacing.s6 + RetroDesktopSpacing.px,
+            padding: across(column).add(
+              const EdgeInsets.symmetric(
+                vertical: RetroDesktopSpacing.s6 + RetroDesktopSpacing.px,
+              ),
             ),
             // On the head row's middle line in a head stretched to its row, whichever head stands tallest.
             child: Align(
@@ -202,10 +280,8 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
         ),
       ),
       cellBuilder: (context, row, column) => Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: RetroDesktopSpacing.s8,
-          vertical: RetroDesktopSpacing.s8,
-        ),
+        padding: across(column)
+            .add(const EdgeInsets.symmetric(vertical: RetroDesktopSpacing.s8)),
         child: Align(
           alignment: column.numeric
               ? AlignmentDirectional.centerEnd
@@ -231,7 +307,8 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: lit ? c.highlight : null,
-                border: Border(bottom: _rule(t)),
+                // Open, the line comes under what is inside.
+                border: row.isExpanded ? null : Border(bottom: _rule(t)),
               ),
               child: DefaultTextStyle.merge(
                 style: t.textTheme.body.copyWith(
@@ -241,6 +318,8 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (opens)
+                        RetroDesktopLitRow(lit: lit, child: triangle(row)),
                       if (selectable)
                         box(
                           RetroDesktopCheckbox(
@@ -321,6 +400,12 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
           'selectable',
           value: selectable,
           ifFalse: 'selectable: false',
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))

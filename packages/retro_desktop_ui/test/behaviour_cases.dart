@@ -60,6 +60,8 @@ void _size(WidgetTester tester, double width) {
 /// behaviours and the wheel. Tab reaches them here and they lay out everywhere;
 /// their keys and what they do are held by ui_core's tests and coverage_test.
 const _onCore = {
+  'RetroDesktopMeter',
+  'RetroDesktopBoard',
   'RetroDesktopSoundBars',
   'RetroDesktopCombobox',
   'RetroDesktopRangeSlider',
@@ -86,6 +88,9 @@ final _stepper = <String, Finder Function()>{
   'RetroDesktopNumberField': () => find.byIcon(RetroDesktopGlyphs.plus),
   'RetroDesktopRating': () => find.byType(RetroDesktopRating),
 };
+
+/// Parts that do something of their own where the app wires nothing: a small picture opens the viewer.
+const _neverOff = {'RetroDesktopThumbnail'};
 
 /// The widths of the 2x type and RTL check, each with the platform it runs on every day (four platforms, once each).
 final _everydayAt = <double, TargetPlatform>{
@@ -266,7 +271,7 @@ void behaviourTests({required int part, required int parts}) {
         expect(tester.takeException(), isNull);
       });
 
-      if (!onCore) {
+      if (!onCore && !_neverOff.contains(entry.key)) {
         testWidgetsAcross('disabled parts take no focus or activation', (
           tester,
         ) async {

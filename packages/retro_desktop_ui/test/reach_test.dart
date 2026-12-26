@@ -34,6 +34,7 @@ final _parts = {
 /// a tap or a sweep along the row; the colour picker's field and strips); and the list table, one focus stop whose rows take a finger as the
 /// period's lists did.
 const _byPointer = {
+  'RetroDesktopMeter',
   'RetroDesktopSoundBars',
   'RetroDesktopRangeSlider',
   'RetroDesktopColorPicker',

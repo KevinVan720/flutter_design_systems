@@ -563,6 +563,49 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
       },
     ),
   ),
+  'RetroDesktopMeter': (hit) => RetroDesktopMeter.parts(
+    const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
+    label: const Text('Storage'),
+    total: 256,
+    freeLabel: 'Free',
+    onActivePartChanged: hit == null ? null : (_) => hit(),
+  ),
+  // Without a press of the app's own it opens the image viewer.
+  'RetroDesktopThumbnail': (hit) => AspectRatio(
+    aspectRatio: 3 / 2,
+    child: RetroDesktopThumbnail(
+      images: [
+        RawViewerImage.builder(
+          (context) => const ColoredBox(color: Color(0xFF446688)),
+          size: const Size(300, 200),
+          title: 'A path through birch trees',
+        ),
+      ],
+      index: 0,
+      onPressed: hit,
+    ),
+  ),
+  'RetroDesktopBoard': (hit) => SizedBox(
+    height: 320,
+    child: RetroDesktopBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+        RawBoardColumn(id: 'done', label: 'Done', items: []),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Row(
+        children: [
+          Expanded(child: Text(item)),
+          RetroDesktopIconButton(
+            const Icon(LucideIcons.ellipsis),
+            onPressed: hit,
+            semanticLabel: 'More',
+          ),
+        ],
+      ),
+      onMove: (_) => hit?.call(),
+    ),
+  ),
   'RetroDesktopSoundBars': (hit) => RetroDesktopSoundBars(
     levels: const [.3, .8, .5, .9],
     position: const Duration(seconds: 3),
