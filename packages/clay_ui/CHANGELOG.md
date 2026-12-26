@@ -19,6 +19,10 @@
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+- The faces of a `ClayAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
+- `ClayDateRangePicker` writes a range outside this year in the language's own order, as the date field does: "Sep 7 –
+  Dec 18, 2027", "2027年9月7日" in Chinese. It put the year after the day in every language.
 
 ## 5.4.4
 

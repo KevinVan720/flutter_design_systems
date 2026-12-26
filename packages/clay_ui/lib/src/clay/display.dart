@@ -987,6 +987,16 @@ String _initials(String name, Locale? locale) {
   ].join();
 }
 
+// Initials on a ball [side] across.
+TextStyle _avatarLetters(
+  ClayThemeData theme,
+  RawStyleOf layered,
+  double side, {
+  Color? color,
+}) => theme.textTheme.label
+    .copyWith(color: color, fontSize: side * 0.38, height: 1)
+    .merge(layered.textStyle);
+
 /// A person as a ball of tinted clay: their picture set in it, or their
 /// initials on a pastel picked from their name.
 ///
@@ -1081,13 +1091,12 @@ class ClayAvatar extends StatelessWidget {
                       _initials(name, Localizations.maybeLocaleOf(context)),
                       maxLines: 1,
                       softWrap: false,
-                      style: theme.textTheme.label
-                          .copyWith(
-                            color: layered.foregroundColor ?? c.onColor(fill),
-                            fontSize: side * 0.38,
-                            height: 1,
-                          )
-                          .merge(layered.textStyle),
+                      style: _avatarLetters(
+                        theme,
+                        layered,
+                        side,
+                        color: layered.foregroundColor ?? c.onColor(fill),
+                      ),
                     ),
                   ),
                 ),
@@ -1147,10 +1156,27 @@ class ClayAvatarGroup extends StatelessWidget {
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
     final size = layered.squareOf(this.size);
-    // Each face over a sixth of the one before: enough to read as a group,
-    // little enough that initials stay whole.
-    final step = size * 0.84;
     final count = shown.length + (rest > 0 ? 1 : 0);
+    // Each face over a sixth of the one before: enough to read as a group;
+    // less where the initials would not stay whole.
+    final step = avatarGroupStep(
+      context,
+      step: size * 0.84,
+      face: size,
+      ring: 2,
+      initials: [
+        for (final (i, a) in shown.indexed)
+          if (i < count - 1 && a.image == null)
+            (
+              _initials(a.name, Localizations.maybeLocaleOf(context)),
+              _avatarLetters(
+                theme,
+                RawStyleOf([a.style, theme.avatarStyle], const {}),
+                size,
+              ),
+            ),
+      ],
+    );
     final pad =
         layered.padding(Directionality.of(context)) ??
         const EdgeInsets.all(ClaySpacing.hairline);
@@ -1233,6 +1259,8 @@ class ClayAvatarGroup extends StatelessWidget {
                         child: MediaQuery.withNoTextScaling(
                           child: Text(
                             '+$rest',
+                            // "+2" in either direction.
+                            textDirection: TextDirection.ltr,
                             maxLines: 1,
                             softWrap: false,
                             style: theme.textTheme.caption
