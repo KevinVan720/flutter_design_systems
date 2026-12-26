@@ -82,10 +82,13 @@ String _monthYear(BuildContext context, DateTime month) =>
 String _spokenDay(BuildContext context, DateTime d) =>
     RawWidgetsLocalizations.of(context).formatFullDate(d);
 
-/// "20 Nov 2026": a picker's headline, in the reader's digits and month
-/// text (Arabic's ٢٠ نوفمبر ٢٠٢٦), as its calendar's days and month are.
+/// "20 Nov 2026": a picker's headline, in English the look's own date, in
+/// another language that language's ([RawWidgetsLocalizations.formatMediumDate]:
+/// 2026年11月20日), as its calendar's days and month are.
 String _headlineDay(BuildContext context, DateTime d) {
   final words = RawWidgetsLocalizations.of(context);
+  final language = Localizations.maybeLocaleOf(context)?.languageCode ?? 'en';
+  if (language != 'en') return words.formatMediumDate(d);
   return '${words.formatDecimal(d.day)} ${words.formatShortMonth(d)} '
       '${words.formatYear(d)}';
 }

@@ -13,6 +13,11 @@
 - The package brings Roboto Mono along, a typeface with letters all as wide, for `ExpressiveCodeBlock`: a browser has
   none. An app's own still wins, in the theme and at the block.
 
+### Fixed
+
+- The days over the calendar of `ExpressiveDatePicker` and `ExpressiveDateRangePicker` stand in the language's own
+  order outside English: "2026年9月7日" in Chinese. They were written day first in every language.
+
 ## 5.3.0
 
 ### Added
