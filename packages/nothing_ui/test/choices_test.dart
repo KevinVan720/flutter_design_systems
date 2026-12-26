@@ -124,4 +124,9 @@ void main() {
     );
     expect((line.left - menu.left, menu.right - line.right), (4, 4));
   });
+
+  test('in light a menu is as light as a card', () {
+    final colors = NothingThemeData.light().colors;
+    expect(colors.menu, colors.card);
+  });
 }

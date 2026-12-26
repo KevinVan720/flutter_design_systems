@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 
+import 'support.dart';
+
 void main() {
   const action = NothingIconButton(
     icon: NothingIcon(NothingIcons.search),
@@ -143,6 +145,29 @@ void main() {
       TargetPlatform.iOS,
     }),
   );
+
+  for (final theme in [NothingThemeData.light(), NothingThemeData.dark()]) {
+    testWidgets('the disc under the chosen place is lighter than the bar, '
+        '${theme.colors.brightness.name}', (tester) async {
+      await show(
+        tester,
+        NothingNavigationBar(
+          destinations: const [
+            NothingDestination(label: 'Today', icon: SizedBox()),
+            NothingDestination(label: 'Tasks', icon: SizedBox()),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+        theme: theme,
+      );
+      final chosen = tester.getCenter(find.bySemanticsLabel('Today'));
+      final other = tester.getCenter(find.bySemanticsLabel('Tasks'));
+      final disc = await pixel(tester, chosen);
+      final bar = await pixel(tester, other);
+      expect(disc.r, greaterThan(bar.r + 4 / 255));
+    });
+  }
 
   testWidgets('the bar at the foot leaves the window without fading', (
     tester,
