@@ -23,6 +23,8 @@
 - The faces of a `FrostedAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
 - The figure in a `FrostedNumberField` stands in the middle of its box, with its unit or alone. A short one stood to
   the left.
+- A long figure in a narrow `FrostedNumberField` gets smaller until it is whole, with its unit. It was cut, so that
+  1,200 could read 1,20.
 
 ## 5.7.0
 
