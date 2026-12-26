@@ -259,7 +259,9 @@ void main() {
         ]) {
           expect(await tester.runDesignCheck(check), hasNoDesignProblems);
         }
-        await tester.drag(find.text('PM').last, const Offset(0, -70));
+        await tester.ensureVisible(find.text('AM').last);
+        await tester.pumpAndSettle();
+        await tester.drag(find.text('AM').last, const Offset(0, -70));
         await tester.pumpAndSettle();
         await tester.ensureVisible(find.text('OK'));
         await tester.pumpAndSettle();

@@ -74,7 +74,7 @@ class HyperDataTable<R> extends StatelessWidget {
   /// rows' face, the cells' words and padding, and the cursor.
   final HyperStyle? style;
 
-  static const double _box = 40;
+  static const double _box = 44;
 
   int _flex(HyperDataColumn<R> column) => flexOf?.call(column) ?? 1;
 

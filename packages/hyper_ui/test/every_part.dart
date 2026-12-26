@@ -706,8 +706,8 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
   'dialog': (context) => showHyperDialog<void>(
     context: context,
     builder: (context) => HyperDialog(
-      title: const Text('Delete this task?'),
-      content: const Text('Its time entries stay in the timesheet.'),
+      title: const Text('Rename'),
+      content: const HyperTextField(labelText: 'Name'),
       actions: [
         HyperButton(
           onPressed: () => Navigator.pop(context),
@@ -715,27 +715,21 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
         ),
         HyperButton.primary(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Delete'),
+          child: const Text('Save'),
         ),
       ],
     ),
   ),
   'sheet': (context) => showHyperBottomSheet<void>(
     context: context,
-    title: const Text('Sort'),
-    builder: (context) => const HyperListGroup(
-      children: [
-        HyperListTile(title: Text('By day'), onTap: _none),
-        HyperListTile(title: Text('By name'), onTap: _none),
-      ],
-    ),
+    title: const Text('New task'),
+    actions: const [HyperButton.primary(onPressed: _none, child: Text('Add'))],
+    builder: (context) => const HyperTextField(labelText: 'Name'),
   ),
   'side sheet': (context) => showHyperSideSheet<void>(
     context: context,
     title: const Text('Filters'),
-    builder: (context) => const HyperListGroup(
-      children: [HyperListTile(title: Text('Open studio'), onTap: _none)],
-    ),
+    builder: (context) => const HyperTextField(labelText: 'Name'),
   ),
   'command palette': (context) => showHyperCommandPalette(
     context,

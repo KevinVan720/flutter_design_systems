@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'sheet.dart' show HyperSheetRoute;
 
 /// One choice of an [HyperActionSheet].
 ///
@@ -199,7 +200,7 @@ Future<void> showHyperActionSheet({
   final theme = HyperTheme.of(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<HyperSheetAction>(
-        RawBottomSheetRoute<HyperSheetAction>(
+        HyperSheetRoute<HyperSheetAction>(
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           motion: HyperMotion.sheet,

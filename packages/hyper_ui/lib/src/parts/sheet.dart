@@ -12,6 +12,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'toast.dart';
 
 // The grip at a bottom sheet's top: it grows a little while it is held.
 class _Grip extends StatelessWidget {
@@ -253,7 +254,7 @@ Future<T?> showHyperBottomSheet<T>({
 }) {
   final theme = HyperTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
-    RawBottomSheetRoute<T>(
+    HyperSheetRoute<T>(
       snapSizes: snapSizes,
       motion: HyperMotion.sheet,
       closeMotion: HyperMotion.sheetOut,
@@ -280,6 +281,36 @@ Future<T?> showHyperBottomSheet<T>({
           ),
         ),
       ),
+    ),
+  );
+}
+
+/// The route of a sheet that covers the app's bar and stands at the window's
+/// foot. [RawBottomSheetRoute] stands a sheet on the bar its toaster knows of;
+/// a toaster of the sheet's own knows of none, and shows over the sheet what is
+/// said from it. Not exported.
+class HyperSheetRoute<T> extends RawBottomSheetRoute<T> {
+  /// The route of the sheet [builder] builds.
+  HyperSheetRoute({
+    required super.builder,
+    super.snapSizes,
+    super.motion,
+    super.closeMotion,
+    super.useSafeArea,
+    super.barrierDismissible,
+    super.barrierColor,
+    super.semanticLabel,
+  });
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => HyperToaster(
+    child: Builder(
+      builder: (context) =>
+          super.buildPage(context, animation, secondaryAnimation),
     ),
   );
 }
