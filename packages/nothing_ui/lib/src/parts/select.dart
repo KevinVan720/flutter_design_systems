@@ -542,6 +542,27 @@ class NothingChoiceRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (!chosen) return _build(context, false);
+    final own = Focus.maybeOf(context);
+    return ListenableBuilder(
+      listenable: FocusManager.instance,
+      builder: (context, _) {
+        final at = FocusManager.instance.primaryFocus;
+        return _build(
+          context,
+          own != null &&
+              at != own &&
+              at?.parent == own.parent &&
+              FocusManager.instance.highlightMode ==
+                  FocusHighlightMode.traditional,
+        );
+      },
+    );
+  }
+
+  // [aside]: the arrow keys are at another row, so that one has the pill and
+  // this one, though chosen, only a grey face and its tick.
+  Widget _build(BuildContext context, bool aside) {
     final part = NothingPart(
       context,
       [
@@ -551,11 +572,15 @@ class NothingChoiceRow extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final c = part.colors;
-    final filled = chosen || part.isFocused && !part.isDisabled;
+    final filled = !aside && (chosen || part.isFocused && !part.isDisabled);
     final ink = part.ink(filled ? c.onPlate : c.ink);
     final face = part.face(
       NothingFace(
-        fill: filled ? part.overSolid(c.plate) : part.veil,
+        fill: filled
+            ? part.overSolid(c.plate)
+            : aside
+            ? c.disc
+            : part.veil,
         radius: 21,
       ),
     );

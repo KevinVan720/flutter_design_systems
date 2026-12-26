@@ -305,6 +305,45 @@ void main() {
     expect(pills(), findsOneWidget);
   });
 
+  testWidgets('one row of a select has the pill: where the arrow keys are', (
+    tester,
+  ) async {
+    final c = NothingColors.dark;
+    await show(
+      tester,
+      NothingSelect<String>(
+        value: 'Due date',
+        items: const [
+          NothingSelectItem(value: 'Due date', label: 'Due date'),
+          NothingSelectItem(value: 'Priority', label: 'Priority'),
+        ],
+        onChanged: (_) {},
+      ),
+    );
+    Color fill(String words) => tester
+        .widget<NothingSurface>(
+          find
+              .ancestor(
+                of: find.text(words).last,
+                matching: find.byType(NothingSurface),
+              )
+              .first,
+        )
+        .face
+        .fill;
+    await tester.tap(find.text('Due date'));
+    await tester.pumpAndSettle();
+    expect(fill('Due date'), c.plate);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyEvent(LogicalKeyboardKey.end);
+    await tester.pumpAndSettle();
+    expect(fill('Priority'), c.plate);
+    expect(fill('Due date'), c.disc);
+    await tester.sendKeyEvent(LogicalKeyboardKey.home);
+    await tester.pumpAndSettle();
+    expect(fill('Due date'), c.plate);
+  });
+
   testWidgets('a row\'s value never touches its words', (tester) async {
     for (final width in [340.0, 402.0, 520.0, 700.0]) {
       await show(
