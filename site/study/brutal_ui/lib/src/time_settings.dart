@@ -211,8 +211,8 @@ extension _Timesheet on _StudioState {
     final p = c.settings,
         theme = context.brutalTheme,
         name = w.text(team.first.name);
-    return BrutalScreen(
-      topBar: bar(w.settings),
+    final settings = BrutalScreen(
+      topBar: bar(w.settings, onBack: onPhone ? () => go(Place.today) : null),
       body: _Columns(
         secondFirstOnPhone: true,
         first: Column(
@@ -254,6 +254,11 @@ extension _Timesheet on _StudioState {
                 BrutalListTile(
                   title: Text('Stint'),
                   subtitle: Text(w.aboutDetail),
+                ),
+                BrutalListTile(
+                  leading: const Icon(LucideIcons.circleQuestionMark),
+                  title: Text(w.takeTour),
+                  onTap: takeTour,
                 ),
               ],
             ),
@@ -349,6 +354,19 @@ extension _Timesheet on _StudioState {
         ),
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 
