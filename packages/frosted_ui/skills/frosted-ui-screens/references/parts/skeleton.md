@@ -14,7 +14,7 @@ A skeleton shows the shape of content that is still loading.
 
 `FrostedSkeleton(…)`
 
-- `double? width`: The block's width; null takes the space it is given.
+- `double? width`: The block's width; null fills the width it is given (160 in a `Row`, which gives none).
 - `double height = 16`: The block's height.
 - `OutlinedBorder? shape`: The block's outline; null is the theme's small corner (a line of text a capsule).
 
