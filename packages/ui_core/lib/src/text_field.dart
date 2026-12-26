@@ -2074,9 +2074,29 @@ class _RawTextFieldState extends State<RawTextField>
             child: Actions(
               actions: {
                 DeleteToNextWordBoundaryIntent:
-                    _DeleteWithinText<DeleteToNextWordBoundaryIntent>(this),
+                    _StopAtTextEnd<DeleteToNextWordBoundaryIntent>(this),
                 DeleteToLineBreakIntent:
-                    _DeleteWithinText<DeleteToLineBreakIntent>(this),
+                    _StopAtTextEnd<DeleteToLineBreakIntent>(this),
+                ExtendSelectionToNextWordBoundaryIntent:
+                    _StopAtTextEnd<ExtendSelectionToNextWordBoundaryIntent>(
+                      this,
+                    ),
+                ExtendSelectionToNextWordBoundaryOrCaretLocationIntent:
+                    _StopAtTextEnd<
+                      ExtendSelectionToNextWordBoundaryOrCaretLocationIntent
+                    >(this),
+                ExtendSelectionToLineBreakIntent:
+                    _StopAtTextEnd<ExtendSelectionToLineBreakIntent>(this),
+                ExpandSelectionToLineBreakIntent:
+                    _StopAtTextEnd<ExpandSelectionToLineBreakIntent>(this),
+                ExtendSelectionVerticallyToAdjacentLineIntent:
+                    _StopAtTextEnd<
+                      ExtendSelectionVerticallyToAdjacentLineIntent
+                    >(this),
+                ExtendSelectionVerticallyToAdjacentPageIntent:
+                    _StopAtTextEnd<
+                      ExtendSelectionVerticallyToAdjacentPageIntent
+                    >(this),
               },
               child: editable,
             ),
@@ -2354,10 +2374,10 @@ class _RawTextFieldState extends State<RawTextField>
   }
 }
 
-// Deletes from the caret on, but none of the suggested words after the text.
-class _DeleteWithinText<T extends DirectionalTextEditingIntent>
-    extends Action<T> {
-  _DeleteWithinText(this.field);
+// Keeps a key that moves the caret or deletes on from it out of the suggested
+// words: while they show, the caret is at the text's end already.
+class _StopAtTextEnd<T extends DirectionalTextEditingIntent> extends Action<T> {
+  _StopAtTextEnd(this.field);
 
   final _RawTextFieldState field;
 

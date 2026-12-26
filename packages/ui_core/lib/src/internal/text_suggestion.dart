@@ -50,7 +50,7 @@ class SuggestingController extends TextEditingController {
   static TextSelection _within(TextSelection selection, int length) =>
       selection.end <= length
       ? selection
-      : selection.copyWith(
+      : TextSelection(
           baseOffset: math.min(selection.baseOffset, length),
           extentOffset: math.min(selection.extentOffset, length),
         );

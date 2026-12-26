@@ -74,10 +74,9 @@ void main() {
   RenderEditable render(WidgetTester tester) =>
       tester.state<EditableTextState>(editable).renderEditable;
   // What stands on the screen after the text.
-  String grey(WidgetTester tester) =>
-      render(tester).text!
-          .toPlainText(includePlaceholders: false)
-          .substring(text.text.length);
+  String grey(WidgetTester tester) => render(tester).text!
+      .toPlainText(includeSemanticsLabels: false, includePlaceholders: false)
+      .substring(text.text.length);
 
   Future<void> type(WidgetTester tester, String value, {String? then}) async {
     await tester.showKeyboard(editable);
@@ -226,6 +225,10 @@ void main() {
       expect(text.selection, const TextSelection.collapsed(offset: 3));
     }
     await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    expect(text.selection, const TextSelection.collapsed(offset: 3));
     await tester.sendKeyEvent(LogicalKeyboardKey.delete);
     await tester.sendKeyEvent(LogicalKeyboardKey.keyA);
     await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
