@@ -139,24 +139,21 @@ class _LacquerAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => LacquerFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: RawStyle.from(
-        padding:
-            sides(context) +
-            const EdgeInsets.symmetric(vertical: LacquerSpacing.medium),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
+  }) => LacquerFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: RawStyle.from(
+      padding: wayIn.copyWith(bottom: LacquerSpacing.medium),
     ),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

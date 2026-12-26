@@ -125,6 +125,7 @@ class _PixelAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -132,9 +133,7 @@ class _PixelAssistant extends AssistantKit {
   }) => PixelFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    style: RawStyle.from(
-      padding: sides + EdgeInsets.symmetric(vertical: grid.art(5)),
-    ),
+    style: RawStyle.from(padding: wayIn.copyWith(bottom: grid.art(5))),
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,

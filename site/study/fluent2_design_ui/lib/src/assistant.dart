@@ -86,27 +86,21 @@ class _Fluent2Assistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => Fluent2FollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: Fluent2Style(
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(
-            horizontal: _reach(context),
-            vertical: Fluent2Spacing.m,
-          ),
-        ),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
+  }) => Fluent2FollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: Fluent2Style(
+      padding: WidgetStatePropertyAll(wayIn.copyWith(bottom: Fluent2Spacing.m)),
     ),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override
