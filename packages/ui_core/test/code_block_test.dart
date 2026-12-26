@@ -86,6 +86,34 @@ void main() {
     expect(top('c') - top('b'), 10);
   });
 
+  testWidgets('the room above and below the lines scrolls with them', (
+    tester,
+  ) async {
+    for (final wrap in [false, true]) {
+      await tester.pumpWidget(
+        _host(
+          SizedBox(
+            width: 200,
+            child: RawCodeBlock(
+              lines: RawCodeLine.of('a\nb'),
+              textStyle: const TextStyle(fontSize: 10),
+              padding: const EdgeInsets.fromLTRB(4, 6, 4, 12),
+              wrap: wrap,
+              builder: (context, d, child) => child,
+            ),
+          ),
+        ),
+      );
+      final block = tester.getRect(find.byType(RawCodeBlock));
+      expect(block.height, 6 + 20 + 12);
+      expect(tester.getRect(find.text('a')).top - block.top, 6);
+      expect(block.bottom - tester.getRect(find.text('b')).bottom, 12);
+      if (wrap) continue;
+      // Where a scroll bar stands.
+      expect(tester.getRect(find.byType(SingleChildScrollView)), block);
+    }
+  });
+
   testWidgets('a changed line is said, its number is not', (tester) async {
     final handle = tester.ensureSemantics();
     await tester.pumpWidget(block());
