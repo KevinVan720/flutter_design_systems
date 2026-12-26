@@ -137,7 +137,7 @@ extension _Projects on _WorkspaceState {
                                       : Text(_projectLine(plan)),
                                   trailing: large
                                       ? null
-                                      : _people(plan, most: 3),
+                                      : _people(plan, most: 3, small: true),
                                   onTap: () => c.openProject(plan.project),
                                 ),
                             ]),
@@ -162,17 +162,22 @@ extension _Projects on _WorkspaceState {
   ]);
 
   /// The people on [plan], their avatars overlapping, the lead first.
-  Widget _people(ProjectPlan plan, {int most = 4}) => PixelAvatarGroup(
-    semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
-    max: most,
-    children: [
-      for (final person in plan.members)
-        PixelAvatar(
-          initials: _initials(c.personName(person)),
-          tone: _tone(person),
-        ),
-    ],
-  );
+  /// Small ones leave a row's words their line.
+  Widget _people(ProjectPlan plan, {int most = 4, bool small = false}) =>
+      PixelAvatarGroup(
+        semanticLabel: w.peopleOn(c.peopleOn(plan.project)),
+        max: most,
+        size: small ? 14 : 20,
+        overlap: small ? 3 : 4,
+        children: [
+          for (final person in plan.members)
+            PixelAvatar(
+              initials: _initials(c.personName(person)),
+              tone: _tone(person),
+              size: small ? 14 : 20,
+            ),
+        ],
+      );
 
   /// [words] with [people] at their end; under them where the letters are large.
   Widget _withPeople(Widget words, Widget people) => large
