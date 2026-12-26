@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show SliverConstraints;
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import '../theme/style.dart';
@@ -97,7 +97,7 @@ class NothingSliverAppBar extends StatelessWidget {
       return fits ? height : -1;
     }
 
-    return SliverLayoutBuilder(
+    final bar = SliverLayoutBuilder(
       builder: (context, SliverConstraints constraints) {
         final side = math.max(
           0.0,
@@ -138,6 +138,7 @@ class NothingSliverAppBar extends StatelessWidget {
         );
       },
     );
+    return _AnswersAtOnce(sliver: bar);
   }
 
   @override
@@ -348,4 +349,86 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
 
   @override
   bool shouldRebuild(_LargeTitle old) => true;
+}
+
+// A list that glides takes no touch but the one that stops it, and the bar over
+// it lies in the same list. This lets the bar's buttons answer meanwhile; what
+// is under the bar still only stops.
+class _AnswersAtOnce extends StatefulWidget {
+  const _AnswersAtOnce({required this.sliver});
+
+  final Widget sliver;
+
+  @override
+  State<_AnswersAtOnce> createState() => _AnswersAtOnceState();
+}
+
+class _AnswersAtOnceState extends State<_AnswersAtOnce> {
+  ScrollPosition? _position;
+  final ValueNotifier<bool> _glides = ValueNotifier(false);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final position = Scrollable.maybeOf(context)?.position;
+    if (position == _position) return;
+    _position?.isScrollingNotifier.removeListener(_changed);
+    _position = position?..isScrollingNotifier.addListener(_changed);
+    _glides.value = false;
+  }
+
+  @override
+  void dispose() {
+    _position?.isScrollingNotifier.removeListener(_changed);
+    _glides.dispose();
+    super.dispose();
+  }
+
+  void _changed() {
+    final position = _position!;
+    // The list's own gate. It stays open for a trackpad, and then for the rows
+    // too.
+    final gate = context.findAncestorRenderObjectOfType<RenderIgnorePointer>();
+    _glides.value =
+        position.isScrollingNotifier.value && (gate?.ignoring ?? false);
+    if (_glides.value) position.context.setIgnorePointer(false);
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      _Gate(glides: _glides, child: widget.sliver);
+}
+
+class _Gate extends SingleChildRenderObjectWidget {
+  const _Gate({required this.glides, super.child});
+
+  final ValueListenable<bool> glides;
+
+  @override
+  _RenderGate createRenderObject(BuildContext context) => _RenderGate(glides);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderGate gate) =>
+      gate.glides = glides;
+}
+
+// Takes every touch in the list that its bar does not, while it glides.
+class _RenderGate extends RenderProxySliver {
+  _RenderGate(this.glides);
+
+  ValueListenable<bool> glides;
+
+  @override
+  void performLayout() {
+    super.performLayout();
+    geometry = child!.geometry!.copyWith(
+      hitTestExtent: constraints.viewportMainAxisExtent,
+    );
+  }
+
+  @override
+  bool hitTestSelf({
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) => glides.value;
 }

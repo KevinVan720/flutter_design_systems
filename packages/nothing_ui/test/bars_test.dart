@@ -75,6 +75,75 @@ void main() {
     expect(large.wordSpacing, figure.wordSpacing! * 2);
   });
 
+  testWidgets(
+    'a button in the bar answers while the list still glides, and a '
+    'row only stops it',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(402, 874);
+      addTearDown(tester.view.reset);
+      final pressed = <String>[];
+      await tester.pumpWidget(
+        NothingApp(
+          home: CustomScrollView(
+            slivers: [
+              NothingSliverAppBar(
+                title: 'Tasks',
+                actions: [
+                  NothingIconButton(
+                    icon: const NothingIcon(NothingIcons.search),
+                    semanticLabel: 'Search',
+                    onPressed: () => pressed.add('search'),
+                  ),
+                ],
+              ),
+              NothingSliverListGroup(
+                itemCount: 200,
+                itemBuilder: (_, i) => NothingListTile(
+                  title: Text('Row $i'),
+                  onTap: () => pressed.add('row'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final list = tester
+          .state<ScrollableState>(find.byType(Scrollable))
+          .position;
+      Future<void> swipe() async {
+        await tester.fling(
+          find.byType(CustomScrollView),
+          const Offset(0, -300),
+          2500,
+        );
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(list.isScrollingNotifier.value, isTrue);
+      }
+
+      await swipe();
+      await tester.tap(find.byType(NothingIconButton));
+      expect(pressed, ['search']);
+      await tester.pumpAndSettle();
+
+      await swipe();
+      await tester.tapAt(const Offset(200, 500));
+      final stopped = list.pixels;
+      await tester.pumpAndSettle();
+      expect(pressed, ['search']);
+      expect(list.pixels, moreOrLessEquals(stopped, epsilon: 1));
+
+      await tester.tapAt(const Offset(200, 500));
+      await tester.pumpAndSettle();
+      expect(pressed, ['search', 'row']);
+      await tester.pumpWidget(const SizedBox());
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.android,
+      TargetPlatform.iOS,
+    }),
+  );
+
   testWidgets('the bar at the foot leaves the window without fading', (
     tester,
   ) async {
