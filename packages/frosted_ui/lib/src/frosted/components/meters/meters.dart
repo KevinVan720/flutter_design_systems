@@ -22,6 +22,7 @@ import '../../parts/pane_words.dart';
 import '../../theme.dart';
 import '../marks/marks.dart';
 import '../money/money.dart';
+import '../pressable/pressable.dart';
 
 import 'package:ui_core/ui_core.dart';
 
@@ -612,6 +613,13 @@ class _RenderScaleEnds extends RenderBox
 /// band's width its weight's share of the whole, a pace tick where a budget
 /// stands and captions under it. Frosted's signature.
 ///
+/// With [legend] it is a meter with several colours: the bands' names and
+/// values stand under it, and a pointer, a tap or an arrow key picks one.
+///
+/// ```dart
+/// FrostedTrack(size: FrostedTrackSize.small, legend: true, formatValue: (v) => '$v GB', bands: [FrostedBand(84.2, hue: t.hues.iris, name: 'Photos'), FrostedBand(171.8, variant: FrostedBandVariant.left, name: 'Free')])
+/// ```
+///
 /// ```dart
 /// FrostedTrack(bands: [FrostedBand(20860, hue: t.hues.azure, name: 'Emergency fund'), FrostedBand(5460, variant: FrostedBandVariant.left, name: 'to go')])
 /// ```
@@ -626,12 +634,31 @@ class FrostedTrack extends StatelessWidget {
     this.scaleEnd,
     this.scaleGap = FrostedChromeMetrics.frostedScaleGap,
     this.label,
+    this.legend = false,
+    this.formatValue,
+    this.onActiveBandChanged,
     this.style,
     super.key,
   });
 
   /// The bands, start to end.
   final List<FrostedBand> bands;
+
+  /// Whether each band's name and value stand under the track. Every band but
+  /// the last needs a name; a last one without is what is left, and no part to
+  /// pick.
+  final bool legend;
+
+  /// A band's weight in words ("84.2 GB"), for the [legend] and a screen
+  /// reader; null: its share of the whole.
+  final String Function(double value)? formatValue;
+
+  /// Called with the band a pointer, a tap or an arrow key picks, by its place
+  /// in [bands]; null: none. For a headline that shows its value.
+  final ValueChanged<int?>? onActiveBandChanged;
+
+  // Whether a band can be picked.
+  bool get _picks => legend || onActiveBandChanged != null;
 
   /// How tall the track is.
   final FrostedTrackSize size;
@@ -714,21 +741,18 @@ class FrostedTrack extends StatelessWidget {
     final trackCut = cutOf(starts: true, ends: true);
     final hasScale =
         scaleStart != null || scaleEnd != null || paceLabel != null;
-    return Semantics(
-      label: label ?? _words(),
-      excludeSemantics: true,
-      child: LayoutBuilder(
+    // The track with [shares] of its width, the bands but the one [picked] pale.
+    Widget drawn(
+      List<double> shares, {
+      RawPartsMeterDetails? details,
+      int? picked,
+    }) {
+      return LayoutBuilder(
         builder: (context, constraints) {
           final width = _widthOf(constraints);
           final n = bands.length;
           final gaps = FrostedChromeMetrics.frostedGap * math.max(0, n - 1);
           final room = math.max(0.0, width - gaps);
-          final shares = [
-            for (final band in bands)
-              total > 0
-                  ? math.max(0, band.weight.toDouble()) / total
-                  : (n == 0 ? 0.0 : 1 / n),
-          ];
           double? tickX;
           if (pace != null && n > 0) {
             final f = pace!.clamp(0.0, 1.0);
@@ -791,6 +815,7 @@ class FrostedTrack extends StatelessWidget {
                             child: _BandBox(
                               key: bands[i].key,
                               band: bands[i],
+                              pale: picked != null && picked != i,
                               first: i == 0,
                               last: true,
                               cut: cutOf(starts: i == 0, ends: true),
@@ -802,6 +827,7 @@ class FrostedTrack extends StatelessWidget {
                             child: _BandBox(
                               key: bands[i].key,
                               band: bands[i],
+                              pale: picked != null && picked != i,
                               first: i == 0,
                               last: false,
                               cut: i == 0
@@ -823,12 +849,21 @@ class FrostedTrack extends StatelessWidget {
               ],
             ),
           );
-          if (!hasScale) return track;
+          final bar = details == null
+              ? track
+              : RawPartsMeterBar(
+                  child: FrostedFocusRing(
+                    shown: details.states.contains(WidgetState.focused),
+                    radius: height / 2,
+                    child: track,
+                  ),
+                );
+          if (!hasScale) return bar;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             spacing: scaleGap,
             children: [
-              track,
+              bar,
               FrostedScale(
                 start: scaleStart,
                 trailing: scaleEnd,
@@ -838,7 +873,80 @@ class FrostedTrack extends StatelessWidget {
             ],
           );
         },
-      ),
+      );
+    }
+
+    if (!_picks) {
+      return Semantics(
+        label: label ?? _words(),
+        excludeSemantics: true,
+        child: drawn([
+          for (final band in bands)
+            total > 0
+                ? math.max(0, band.weight.toDouble()) / total
+                : 1 / bands.length,
+        ]),
+      );
+    }
+    // A last band without a name is the rest of the whole.
+    final rest = bands.isNotEmpty && bands.last.name == null;
+    final named = rest ? bands.sublist(0, bands.length - 1) : bands;
+    assert(
+      named.every((band) => band.name != null),
+      'A FrostedTrack whose bands can be picked needs a name for every band '
+      'but the last.',
+    );
+    final format = formatValue;
+    return RawPartsMeter(
+      parts: [
+        for (final band in named)
+          RawMeterPart(band.name ?? '', math.max(0, band.weight.toDouble())),
+      ],
+      total: total,
+      semanticLabel: label ?? '',
+      formatValue: format,
+      onActivePartChanged: onActiveBandChanged,
+      builder: (context, details) {
+        final shares = [for (final part in details.parts) part.share];
+        // Before their first arrow the keys stand on the first band.
+        final first = shares.indexWhere((share) => share > 0);
+        final picked =
+            details.active ??
+            (details.states.contains(WidgetState.focused) && first >= 0
+                ? first
+                : null);
+        final track = drawn(
+          [
+            ...shares,
+            if (rest)
+              math.max(
+                0,
+                1 - shares.fold<double>(0, (sum, share) => sum + share),
+              ),
+          ],
+          details: details,
+          picked: picked,
+        );
+        if (!legend) return track;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: FrostedSpacing.s14,
+          children: [
+            track,
+            _BandNames(
+              bands: named,
+              values: [
+                for (final part in details.parts)
+                  format == null
+                      ? '${FrostedFormat.percent(part.value, total)}%'
+                      : part.valueText,
+              ],
+              picked: picked,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -866,8 +974,98 @@ class FrostedTrack extends StatelessWidget {
           defaultValue: FrostedChromeMetrics.frostedScaleGap,
         ),
       )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(ObjectFlagProperty.has('formatValue', formatValue))
+      ..add(ObjectFlagProperty.has('onActiveBandChanged', onActiveBandChanged))
       ..add(StringProperty('label', label, defaultValue: null));
   }
+}
+
+// The names and values under a track, in two columns where they fit: each row
+// picks its band.
+class _BandNames extends StatelessWidget {
+  const _BandNames({
+    required this.bands,
+    required this.values,
+    required this.picked,
+  });
+
+  final List<FrostedBand> bands;
+  final List<String> values;
+  final int? picked;
+
+  static const double _gap = 26, _inset = 10;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = FrostedTheme.pageOf(context);
+    final motion = FrostedMotion.of(context);
+    final words = t.textTheme.bodyMedium
+        .at(15)
+        .line(20)
+        .c(t.colorScheme.textPrimary);
+    Widget row(int i) => RawPartsMeterItem(
+      index: i,
+      child: AnimatedContainer(
+        duration: motion.fast,
+        curve: motion.curve,
+        constraints: BoxConstraints(
+          minHeight: math.max(32, FrostedBreakpoints.touchTargetOf(context)),
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: _inset, vertical: 6),
+        decoration: BoxDecoration(
+          color: picked == i ? t.glass.tint : t.glass.tint.withValues(alpha: 0),
+          borderRadius: BorderRadius.circular(
+            t.corner(RawCorner.medium, FrostedCorners.r12),
+          ),
+        ),
+        child: Row(
+          spacing: _inset,
+          children: [
+            _swatch(t, bands[i]),
+            Expanded(child: Text(bands[i].name ?? '', style: words)),
+            Text(values[i], style: words.medium.tabular),
+          ],
+        ),
+      ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final width = _widthOf(constraints);
+        final two =
+            width >= MediaQuery.textScalerOf(context).scale(190) * 2 + _gap;
+        final across = two ? (width - _gap) / 2 : width;
+        // Each row's tint reaches past its words, which stand under the
+        // track's ends.
+        return Wrap(
+          spacing: _gap,
+          children: [
+            for (var i = 0; i < bands.length; i++)
+              SizedBox(width: across, child: row(i)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _swatch(FrostedThemeData t, FrostedBand band) =>
+      band.variant == FrostedBandVariant.left
+      ? Container(
+          width: FrostedChromeMetrics.swatch,
+          height: FrostedChromeMetrics.swatch,
+          decoration: BoxDecoration(
+            color: t.glass.track,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: t.colorScheme.textTertiary,
+              width: FrostedChromeMetrics.outline,
+            ),
+          ),
+        )
+      : FrostedSwatch(
+          band.hue ?? t.hues.iris,
+          part: band.variant == FrostedBandVariant.part,
+        );
 }
 
 /// One band's box: its fill by its style, its corners at the track's ends,
@@ -877,9 +1075,13 @@ class _BandBox extends StatelessWidget {
     required this.band,
     required this.first,
     required this.last,
+    this.pale = false,
     this.cut,
     super.key,
   });
+
+  // Whether another band is picked.
+  final bool pale;
 
   final FrostedBand band;
   final bool first;
@@ -890,7 +1092,13 @@ class _BandBox extends StatelessWidget {
   final OutlinedBorder? cut;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => AnimatedOpacity(
+    opacity: pale ? .35 : 1,
+    duration: FrostedMotion.of(context).fast,
+    child: _box(context),
+  );
+
+  Widget _box(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final hue = band.hue ?? t.hues.iris;
     const full = Radius.circular(FrostedCorners.rFull);
