@@ -4,8 +4,8 @@ const _places = [
   Fluent2Icons.home,
   Fluent2Icons.taskListLtr,
   Fluent2Icons.folder,
-  Fluent2Icons.folder,
   Fluent2Icons.clock,
+  Fluent2Icons.sparkle,
   Fluent2Icons.settings,
 ];
 const _activePlaces = [
@@ -13,6 +13,7 @@ const _activePlaces = [
   Fluent2Icons.taskListLtrFilled,
   Fluent2Icons.folderFilled,
   Fluent2Icons.clockFilled,
+  Fluent2Icons.sparkleFilled,
   Fluent2Icons.settingsFilled,
 ];
 
@@ -317,6 +318,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return Fluent2Tour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -337,11 +340,11 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: theme.background,
           child: RawAdaptiveShell(
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_places[p.index]),
@@ -435,7 +438,7 @@ class _WorkspaceState extends State<_Workspace> {
                     top: false,
                     child: Row(
                       children: [
-                        for (final p in Place.values)
+                        for (final (i, p) in places.indexed)
                           Expanded(
                             flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
                                 ? (TextPainter.computeWidth(
@@ -453,7 +456,7 @@ class _WorkspaceState extends State<_Workspace> {
                                           16)
                                       .ceil()
                                 : 1,
-                            child: nav.destinations[p.index],
+                            child: nav.destinations[i],
                           ),
                       ],
                     ),
@@ -549,6 +552,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),
