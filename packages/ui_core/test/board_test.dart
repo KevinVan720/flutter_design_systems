@@ -722,6 +722,47 @@ void main() {
     expect(left('doing'), closeTo(start, 1));
   });
 
+  testWidgets('what the app puts at the top of a column comes into view', (
+    tester,
+  ) async {
+    lists['todo'] = [for (var i = 0; i < 20; i++) 'card $i'];
+    var adding = false;
+    late StateSetter update;
+    await tester.pumpWidget(
+      harness(
+        SizedBox(
+          width: 300,
+          height: 300,
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              update = setState;
+              return RawBoard<String>(
+                columns: [
+                  RawBoardColumn(
+                    id: 'todo',
+                    label: 'To do',
+                    items: lists['todo']!,
+                    top: adding ? const Text('New card') : null,
+                  ),
+                ],
+                labelOf: (item) => item,
+                columnBuilder: (context, column, cards) => cards,
+                itemBuilder: (context, item, details) =>
+                    SizedBox(height: 40, child: Text(item)),
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    await tester.drag(find.text('card 4'), const Offset(0, -150));
+    await tester.pumpAndSettle();
+    expect(find.text('card 0'), findsNothing);
+    update(() => adding = true);
+    await tester.pumpAndSettle();
+    expect(find.text('New card').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('a board with no height says what to do', (tester) async {
     await tester.pumpWidget(
       harness(

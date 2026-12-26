@@ -50,7 +50,7 @@ class RawBoardColumn<T extends Object> {
   final Widget? trailing;
 
   /// What stands above its first card and scrolls with them: a field for a new
-  /// card.
+  /// card. As it appears the column scrolls to it.
   final Widget? top;
 }
 
@@ -521,6 +521,17 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       ],
     ];
     if (!listEquals(keys(oldWidget), keys(widget))) _order++;
+    // What the app puts at a column's top is seen, however far down the column
+    // was: a field alone would come into view without its label.
+    for (final column in widget.columns) {
+      if (column.top == null) continue;
+      if (oldWidget.columns.any((c) => c.id == column.id && c.top == null)) {
+        final cards = _strip(column.id).reveal.controller;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted && cards.hasClients) cards.jumpTo(0);
+        });
+      }
+    }
     final held = _held;
     if (held != null) {
       final place = _placeOf(held.key);
