@@ -141,6 +141,14 @@ void checkParts({
         (label is String ? said == label : said.contains(label));
   }, describeMatch: (_) => 'control "$label"');
 
+  // Words as they are drawn, which a look may set in capitals.
+  Finder drawn(String words) => find.byWidgetPredicate(
+    (widget) =>
+        widget is RichText &&
+        widget.text.toPlainText().toLowerCase().contains(words.toLowerCase()),
+    description: 'the words "$words"',
+  );
+
   Future<void> tap(WidgetTester tester, Pattern label) async {
     final found = control(label);
     expect(found, findsAtLeast(1));
@@ -457,7 +465,7 @@ void checkParts({
       for (final thing in [AssistantThing.week, AssistantThing.brief]) {
         final asked = askFor(thing, w);
         await ask(tester, asked);
-        final question = find.textContaining(asked, findRichText: true).first;
+        final question = drawn(asked).first;
         final top = tester.getTopLeft(question).dy;
         expect(top, inInclusiveRange(0, 250), reason: asked);
         final position = Scrollable.of(tester.element(question)).position;
@@ -511,10 +519,8 @@ void checkParts({
           place = MatrixUtils.transformRect(own, place);
         }
       }
-      final drawn = tester.getCenter(
-        find.textContaining(w.byComment, findRichText: true).last,
-      );
-      expect(place.contains(drawn), isTrue, reason: '$drawn in $place');
+      final seen = tester.getCenter(drawn(w.byComment).last);
+      expect(place.contains(seen), isTrue, reason: '$seen in $place');
     });
 
     for (final (width, scale) in [(820.0, 1.0), (1440.0, 1.0), (1440.0, 1.5)]) {
