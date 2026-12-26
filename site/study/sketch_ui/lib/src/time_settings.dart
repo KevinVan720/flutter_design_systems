@@ -378,6 +378,7 @@ extension _TimeAndSettings on _WorkspaceState {
         child: SketchListTile(
           leading: _Lead(child: Icon(LucideIcons.logOutDir, color: danger)),
           title: Text(w.signOut, style: TextStyle(color: danger)),
+          showChevron: false,
           onTap: signOut,
         ),
       ),
