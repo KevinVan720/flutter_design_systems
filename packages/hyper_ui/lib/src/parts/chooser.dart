@@ -1,7 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import 'calendar.dart' show HyperDayWidth;
 import 'popover.dart';
 import 'select.dart' show hyperOpeningMotion;
 import 'sheet.dart';
@@ -43,10 +46,12 @@ class HyperChooser extends StatefulWidget {
 }
 
 class _HyperChooserState extends State<HyperChooser> {
+  static const double _pad = 14;
+
   bool _sheet = false;
 
-  // A calendar keeps its own width and height; where it has no room under its
-  // field it opens over it.
+  // A calendar keeps its own height; where it has no room under its field it
+  // opens over it.
   static const _placement = RawPopoverPlacement(
     gap: 8,
     align: RawPopoverAlign.start,
@@ -91,10 +96,19 @@ class _HyperChooserState extends State<HyperChooser> {
       child: HyperFloating(
         info: info,
         style: const HyperStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.all(14)),
+          padding: WidgetStatePropertyAll(EdgeInsets.all(_pad)),
         ),
-        child: SingleChildScrollView(
-          child: widget.builder(context, info.close),
+        // In a phone's window a calendar is as wide as its field; in a wider
+        // one it keeps its own width.
+        child: HyperDayWidth(
+          width: MediaQuery.sizeOf(context).width < 600
+              ? (math.min(info.anchorRect.width, info.maxSize.width) -
+                        2 * _pad) /
+                    7
+              : 0,
+          child: SingleChildScrollView(
+            child: widget.builder(context, info.close),
+          ),
         ),
       ),
     ),

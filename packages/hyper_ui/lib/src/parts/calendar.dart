@@ -248,7 +248,12 @@ class HyperMonths extends StatefulWidget {
   final HyperStyle? style;
 
   /// How wide a day is here.
-  static double dayOf(BuildContext context) =>
+  static double dayOf(BuildContext context) => math.max(
+    _ownDayOf(context),
+    context.dependOnInheritedWidgetOfExactType<HyperDayWidth>()?.width ?? 0,
+  );
+
+  static double _ownDayOf(BuildContext context) =>
       (_onTouch(context) ? 49.0 : 42.0) + math.max(0, _figures(context) - 18);
 
   static bool _onTouch(BuildContext context) =>
@@ -260,6 +265,19 @@ class HyperMonths extends StatefulWidget {
 
   @override
   State<HyperMonths> createState() => _HyperMonthsState();
+}
+
+/// How wide a day is at least in the calendars under it: under a field in a
+/// phone's window the days spread as wide as the field. Not exported.
+class HyperDayWidth extends InheritedWidget {
+  /// Days at least [width] wide in [child].
+  const HyperDayWidth({super.key, required this.width, required super.child});
+
+  /// The least width of a day.
+  final double width;
+
+  @override
+  bool updateShouldNotify(HyperDayWidth old) => width != old.width;
 }
 
 class _HyperMonthsState extends State<HyperMonths> {
@@ -276,10 +294,13 @@ class _HyperMonthsState extends State<HyperMonths> {
 
   // From one week to the next: wide apart on a phone held upright, as long as
   // six weeks leave room for what stands round them.
-  static double _weekOf(BuildContext context, double day) =>
-      HyperMonths._onTouch(context) && MediaQuery.sizeOf(context).height >= 760
-      ? math.max(day, 64)
-      : day;
+  static double _weekOf(BuildContext context) {
+    final day = HyperMonths._ownDayOf(context);
+    return HyperMonths._onTouch(context) &&
+            MediaQuery.sizeOf(context).height >= 760
+        ? math.max(day, 64)
+        : day;
+  }
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
@@ -304,7 +325,7 @@ class _HyperMonthsState extends State<HyperMonths> {
     final part = HyperPart(context, layers, const {});
     final words = RawWidgetsLocalizations.of(context);
     final day = HyperMonths.dayOf(context);
-    final week = _weekOf(context, day);
+    final week = _weekOf(context);
     final wheels = _wheels;
     void turn() => _turnWheels(week, words.firstDayOfWeek);
     return ConstrainedBox(

@@ -4,6 +4,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_ui/src/parts/calendar.dart' show HyperMonths;
+import 'package:hyper_ui/src/parts/chooser.dart' show HyperChooser;
+import 'package:hyper_ui/src/parts/popover.dart' show HyperFloating;
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'every_part.dart';
@@ -223,6 +226,48 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
     });
+  }
+
+  for (final (name, field) in [
+    ('a day', everyPart['date picker']!),
+    ('a span of days', everyPart['date range picker']!),
+    ('a day that is typed', everyPart['typed day']!),
+  ]) {
+    testWidgets(
+      'under its field in a narrow window the calendar for $name is as wide',
+      (tester) async {
+        for (final (width, spreads) in [
+          (360.0, true),
+          (402.0, true),
+          (1000.0, false),
+        ]) {
+          for (final direction in TextDirection.values) {
+            await _show(
+              tester,
+              _page(field()),
+              window: Size(width, 900),
+              direction: direction,
+            );
+            await tester.tap(find.byType(HyperIcon).first);
+            await tester.pumpAndSettle();
+            final on = tester.getRect(find.byType(HyperChooser));
+            final piece = tester.getRect(find.byType(HyperFloating));
+            final label = '$width $direction: $on $piece';
+            if (spreads) {
+              expect(piece.left, closeTo(on.left, 0.5), reason: label);
+              expect(piece.right, closeTo(on.right, 0.5), reason: label);
+              // The days go to both its sides.
+              final days = tester.getRect(find.byType(HyperMonths));
+              expect(days.width, closeTo(piece.width - 28, 0.5), reason: label);
+            } else {
+              expect(piece.width, lessThan(on.width), reason: label);
+            }
+            await tester.pumpWidget(const SizedBox());
+          }
+        }
+      },
+      variant: TargetPlatformVariant.only(TargetPlatform.macOS),
+    );
   }
 
   testWidgets('the wheels of a time open whole on small windows', (
