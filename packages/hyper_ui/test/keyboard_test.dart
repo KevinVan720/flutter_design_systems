@@ -85,6 +85,64 @@ void main() {
     expect(met, 30);
   });
 
+  testWidgets('Tab goes through the bar at the top, then through the page', (
+    tester,
+  ) async {
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    HyperIconButton action(HyperIconData icon, String name) => HyperIconButton(
+      icon: HyperIcon(icon),
+      semanticLabel: name,
+      onPressed: () {},
+    );
+    await tester.pumpWidget(
+      _app(
+        CustomScrollView(
+          slivers: [
+            HyperSliverAppBar(
+              title: const Text('Tasks'),
+              actions: [
+                action(HyperIcons.search, 'Search'),
+                action(HyperIcons.add, 'Add'),
+              ],
+            ),
+            HyperSliverPage(
+              sliver: SliverList.list(
+                children: [for (var i = 1; i <= 30; i++) _button('Row $i')],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // What has the focus: a row by its words, a button of the bar by its name.
+    Future<String> tab({bool back = false}) async {
+      if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      final at = FocusManager.instance.primaryFocus!.context! as Element;
+      final button = at.findAncestorWidgetOfExactType<HyperIconButton>();
+      if (button != null) return button.semanticLabel;
+      final row = at.findAncestorWidgetOfExactType<HyperButton>()!;
+      return (row.child! as Text).data!;
+    }
+
+    final rows = [for (var i = 1; i <= 25; i++) 'Row $i'];
+    expect(
+      [for (var i = 0; i < 27; i++) await tab()],
+      ['Search', 'Add', ...rows],
+    );
+    // Rows have gone up behind the bar, and none of them is lost there.
+    expect(
+      [for (var i = 0; i < 26; i++) await tab(back: true)],
+      [...rows.reversed.skip(1), 'Add', 'Search'],
+    );
+  });
+
   testWidgets('a tooltip says the name of its button once', (tester) async {
     final handle = tester.ensureSemantics();
     Widget tip(String message) => HyperTooltip(

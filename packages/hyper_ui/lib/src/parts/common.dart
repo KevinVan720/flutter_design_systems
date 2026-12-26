@@ -236,6 +236,27 @@ class HyperDockScope extends InheritedWidget {
   bool updateShouldNotify(HyperDockScope old) => false;
 }
 
+/// One run of Tab's stops, in the app's own way of going to them: the bar at a
+/// page's top is one, and what goes by under it another. Sorted by their
+/// places alone, the rows that have gone up behind the bar would come before
+/// it, and its buttons between two rows. Not exported.
+class HyperTabRun extends StatelessWidget {
+  /// Round a box or a sliver.
+  const HyperTabRun({super.key, required this.child});
+
+  /// What Tab goes through as one.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(
+      requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+          ?.requestFocusCallback,
+    ),
+    child: child,
+  );
+}
+
 /// A bar of tools: a menu that opens in one stands beside it. Not exported.
 class HyperToolbarScope extends InheritedWidget {
   /// Tells [child].

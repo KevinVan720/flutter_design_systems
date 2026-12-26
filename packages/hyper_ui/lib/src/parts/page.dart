@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
 import 'app_bar.dart';
+import 'common.dart' show HyperTabRun;
 
 /// What a page holds under its [HyperSliverAppBar]: a column in the middle of
 /// the page, no wider than the bar's buttons stand apart.
@@ -21,14 +22,17 @@ import 'app_bar.dart';
 /// ```
 ///
 /// {@category Navigation}
-class HyperSliverPage extends SingleChildRenderObjectWidget {
+class HyperSliverPage extends StatelessWidget {
   /// A column that holds [sliver].
   const HyperSliverPage({
     super.key,
-    required Widget sliver,
+    required this.sliver,
     this.maxWidth = hyperPageWidth,
     this.padding,
-  }) : super(child: sliver);
+  });
+
+  /// What the column holds.
+  final Widget sliver;
 
   /// How wide the column is at most, without its margins. A form reads well at
   /// 640; [double.infinity] takes the whole page.
@@ -37,6 +41,13 @@ class HyperSliverPage extends SingleChildRenderObjectWidget {
   /// The room around it, in place of the page's margins and the room at its
   /// foot.
   final EdgeInsetsGeometry? padding;
+
+  @override
+  Widget build(BuildContext context) => _Page(
+    maxWidth: maxWidth,
+    room: _room(context),
+    child: HyperTabRun(child: sliver),
+  );
 
   EdgeInsets _room(BuildContext context) {
     final given = padding;
@@ -52,16 +63,6 @@ class HyperSliverPage extends SingleChildRenderObjectWidget {
   }
 
   @override
-  RenderSliverEdgeInsetsPadding createRenderObject(BuildContext context) =>
-      _RenderPage(maxWidth, _room(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant RenderSliverEdgeInsetsPadding renderObject,
-  ) => (renderObject as _RenderPage)._set(maxWidth, _room(context));
-
-  @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
@@ -74,6 +75,21 @@ class HyperSliverPage extends SingleChildRenderObjectWidget {
         ),
       );
   }
+}
+
+class _Page extends SingleChildRenderObjectWidget {
+  const _Page({required this.maxWidth, required this.room, super.child});
+
+  final double maxWidth;
+  final EdgeInsets room;
+
+  @override
+  _RenderPage createRenderObject(BuildContext context) =>
+      _RenderPage(maxWidth, room);
+
+  @override
+  void updateRenderObject(BuildContext context, _RenderPage renderObject) =>
+      renderObject._set(maxWidth, room);
 }
 
 class _RenderPage extends RenderSliverEdgeInsetsPadding {

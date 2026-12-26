@@ -548,7 +548,7 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
       style: widget.style,
     );
     final field = widget.searchField;
-    return _PinnedTitle(
+    final sliver = _PinnedTitle(
       bar: _Bar(
         bar: bar,
         titleShows: !large || _small,
@@ -570,6 +570,7 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
             ),
       onField: (height) => _field = height,
     );
+    return HyperTabRun(child: sliver);
   }
 
   Widget _large(BuildContext context) {
