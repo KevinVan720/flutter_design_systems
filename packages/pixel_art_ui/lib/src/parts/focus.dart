@@ -23,6 +23,7 @@ class PixelFocusMark extends StatefulWidget {
     required this.child,
     this.gap = 1,
     this.insets = EdgeInsets.zero,
+    this.color,
   });
 
   /// Whether the brackets show.
@@ -34,6 +35,11 @@ class PixelFocusMark extends StatefulWidget {
   /// Art pixels of the child's box the brackets leave out (a key's band
   /// under it, a shadow), as whole art pixels.
   final EdgeInsets insets;
+
+  /// The brackets' colour; null takes the theme's focus colour. A part whose
+  /// brackets lie on its own fill (a chosen row) gives the ink its words
+  /// take there, and they are drawn longer.
+  final Color? color;
 
   /// The focused part.
   final Widget child;
@@ -94,9 +100,12 @@ class _PixelFocusMarkState extends State<PixelFocusMark>
               i.top.round(),
               canvas.width - i.left.round() - i.right.round(),
               canvas.height - i.top.round() - i.bottom.round(),
-              color: colors.focus,
-              shadow: colors.shadow,
+              color: widget.color ?? colors.focus,
+              shadow: widget.color == null
+                  ? colors.shadow
+                  : const Color(0x00000000),
               gap: widget.gap,
+              arm: widget.color == null ? 3 : 6,
               frame: _frame,
             )
           : null,

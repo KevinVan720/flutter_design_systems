@@ -210,7 +210,8 @@ class HologramSkeleton extends StatefulWidget {
        radius = null,
        circle = true;
 
-  /// Its width; null fills the room.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height; null for a line of body text.
@@ -285,7 +286,10 @@ class _HologramSkeletonState extends State<HologramSkeleton>
             : (widget.radius ?? theme.controlRadius),
         rtl: Directionality.of(context) == TextDirection.rtl,
       ),
-      child: SizedBox(width: widget.width ?? double.infinity, height: height),
+      child: LimitedBox(
+        maxWidth: widget.width ?? 160,
+        child: SizedBox(width: widget.width ?? double.infinity, height: height),
+      ),
     );
     final said = widget.semanticLabel;
     return said == null

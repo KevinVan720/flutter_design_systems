@@ -9,6 +9,13 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'theme.dart' show BrutalMetrics;
+
+/// The thickness of a focus bar by default ([BrutalFocusStyle.width]): the
+/// whole of the hard shadow's lower edge under a raised surface, so the part
+/// the keyboard is on stands out from its neighbours at a glance.
+const double brutalFocusBar = 2 * BrutalMetrics.focusWidth;
+
 /// What fills Brutal's hard shadow.
 enum BrutalShadowFill {
   /// A flat block of the shadow's colour: the look's own.
@@ -197,13 +204,18 @@ enum BrutalFocusForm {
 /// ```
 @immutable
 class BrutalFocusStyle with Diagnosticable {
-  /// A focus mark of [form] in [color].
+  /// A focus mark of [form] in [color]. Where no [width] is given, an outline
+  /// is [BrutalMetrics.focusWidth] wide and a bar twice as thick.
   const BrutalFocusStyle({
     this.form = BrutalFocusForm.bar,
     this.color,
-    this.width = 2,
-    this.gap = 2,
-  });
+    double? width,
+    this.gap = BrutalMetrics.focusGap,
+  }) : width =
+           width ??
+           (identical(form, BrutalFocusForm.bar)
+               ? brutalFocusBar
+               : BrutalMetrics.focusWidth);
 
   /// Its form.
   final BrutalFocusForm form;
@@ -218,7 +230,8 @@ class BrutalFocusStyle with Diagnosticable {
   /// stands inside the cell.
   final double gap;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given fields replaced. A new [form] takes its own
+  /// default width unless this one's was set.
   BrutalFocusStyle copyWith({
     BrutalFocusForm? form,
     Color? color,
@@ -227,7 +240,11 @@ class BrutalFocusStyle with Diagnosticable {
   }) => BrutalFocusStyle(
     form: form ?? this.form,
     color: color ?? this.color,
-    width: width ?? this.width,
+    width:
+        width ??
+        (this.width == BrutalFocusStyle(form: this.form).width
+            ? null
+            : this.width),
     gap: gap ?? this.gap,
   );
 

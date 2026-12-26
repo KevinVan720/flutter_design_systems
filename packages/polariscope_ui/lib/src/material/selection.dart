@@ -22,6 +22,7 @@ class SelectionPrint extends StatelessWidget {
     super.key,
     required this.radius,
     this.inset = 3,
+    this.pull = kTintPull,
     this.nested = true,
   });
 
@@ -31,6 +32,9 @@ class SelectionPrint extends StatelessWidget {
 
   /// How far inside the item's box the print keeps.
   final double inset;
+
+  /// How far the ink pulls back under the focus tint.
+  final double pull;
 
   /// Whether its corners follow the part it sits in. A shape of its own (a
   /// calendar's round day) is not.
@@ -43,7 +47,7 @@ class SelectionPrint extends StatelessWidget {
     // ink pulls back, so the tint shows round it.
     return MouldPrintTint(
       builder: (context, tint) {
-        final at = inset + kTintPull * tint;
+        final at = inset + pull * tint;
         final r = math.max(0.0, radius - at);
         return Padding(
           padding: EdgeInsets.all(at),

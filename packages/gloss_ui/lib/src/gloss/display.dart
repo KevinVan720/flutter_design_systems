@@ -2077,7 +2077,8 @@ class GlossSkeleton extends StatefulWidget {
     this.radius,
   });
 
-  /// Its width; null: the space it has.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -2132,27 +2133,32 @@ class _GlossSkeletonState extends State<GlossSkeleton>
     return Semantics(
       label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: GlossSurface(
-          decoration: well,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              widget.radius ?? widget.height / 2,
-            ),
-            child: AnimatedBuilder(
-              animation: _sweep,
-              builder: (context, _) => DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment(-3 + 6 * _sweep.value, 0),
-                    end: Alignment(-1 + 6 * _sweep.value, 0),
-                    colors: [
-                      const Color(0x00FFFFFF),
-                      light ? const Color(0x59FFFFFF) : const Color(0x14FFFFFF),
-                      const Color(0x00FFFFFF),
-                    ],
+      child: LimitedBox(
+        maxWidth: widget.width ?? 160,
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: GlossSurface(
+            decoration: well,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                widget.radius ?? widget.height / 2,
+              ),
+              child: AnimatedBuilder(
+                animation: _sweep,
+                builder: (context, _) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(-3 + 6 * _sweep.value, 0),
+                      end: Alignment(-1 + 6 * _sweep.value, 0),
+                      colors: [
+                        const Color(0x00FFFFFF),
+                        light
+                            ? const Color(0x59FFFFFF)
+                            : const Color(0x14FFFFFF),
+                        const Color(0x00FFFFFF),
+                      ],
+                    ),
                   ),
                 ),
               ),

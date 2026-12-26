@@ -19,6 +19,9 @@
   of Cyberdeck's own fonts, write it in full: `packages/cyberdeck_ui/Share Tech Mono`.
 - What a dialog holds keeps its state once the dialog is open. It began again: a field in it lost its text and its
   focus.
+- `CyberdeckSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- The corner brackets of the keyboard's focus are longer and thicker on a chosen list row. Its own frame hid most of
+  them.
 
 ## 5.5.0
 

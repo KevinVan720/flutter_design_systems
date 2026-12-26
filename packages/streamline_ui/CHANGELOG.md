@@ -34,6 +34,7 @@
   that sets a traversal policy of its own in its `builder` keeps it.
 - An app's own fonts work inside Streamline: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a
   `Text`, a part's `textStyle` or a part's theme. They were looked for in `streamline_ui` and drawn in another font.
+- `StreamlineSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
 
 ## 5.1.2
 

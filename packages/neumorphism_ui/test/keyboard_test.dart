@@ -38,6 +38,11 @@ void main() {
   testWidgets('Tab brings a control scrolled out of sight into view', (
     tester,
   ) async {
+    // Wide enough for the rail.
+    tester.view
+      ..devicePixelRatio = 1
+      ..physicalSize = const Size(1440, 900);
+    addTearDown(tester.view.reset);
     final page = SingleChildScrollView(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -50,15 +55,14 @@ void main() {
     );
     await tester.pumpWidget(
       _app(
-        NeumorphicAppShell(
-          destinations: const [
-            NeumorphicDestination(label: Text('Home'), icon: SizedBox()),
-            NeumorphicDestination(label: Text('Saved'), icon: SizedBox()),
+        NeumorphicChromeScope(
+          brand: const NeumorphicBrand(name: Text('Notes')),
+          nav: const [
+            NeumorphicNavItem(label: Text('Home'), icon: SizedBox()),
+            NeumorphicNavItem(label: Text('Saved'), icon: SizedBox()),
           ],
-          branches: [
-            (context) => NeumorphicScaffold(scroll: false, body: page),
-            (context) => const SizedBox(),
-          ],
+          selectedIndex: 0,
+          child: NeumorphicScaffold(scroll: false, body: page),
         ),
       ),
     );

@@ -507,55 +507,58 @@ class HologramMeter extends StatelessWidget {
           semanticValue ??
           RawWidgetsLocalizations.of(context).formatPercent(fraction),
       child: ExcludeSemantics(
-        child: SizedBox(
-          height: height,
-          child: HologramLightPaint(
-            painter: (canvas, rect, pen) {
-              // A cell for each place of a count of a few (8 seats: 8
-              // cells), else tenths; fewer where cells would be narrower
-              // than the meter is tall. 3 px apart.
-              const gap = 3.0;
-              final places = max - min;
-              final whole =
-                  places == places.roundToDouble() &&
-                  places >= 2 &&
-                  places <= 20;
-              int fits(int n) =>
-                  (rect.width - gap * (n - 1)) / n >= rect.height ? n : 0;
-              final n = [
-                if (whole) places.round(),
-                10,
-                5,
-              ].map(fits).firstWhere((n) => n > 0, orElse: () => 4);
-              final each = (rect.width - gap * (n - 1)) / n;
-              final lit = (n * fraction).round();
-              for (var i = 0; i < n; i++) {
-                final x = rtl
-                    ? rect.right - (i + 1) * each - i * gap
-                    : rect.left + i * (each + gap);
-                final cell = Path()
-                  ..addRRect(
-                    RRect.fromRectAndRadius(
-                      Rect.fromLTWH(x, rect.top, each, rect.height),
-                      const Radius.circular(2),
-                    ),
+        child: LimitedBox(
+          maxWidth: 160,
+          child: SizedBox(
+            height: height,
+            child: HologramLightPaint(
+              painter: (canvas, rect, pen) {
+                // A cell for each place of a count of a few (8 seats: 8
+                // cells), else tenths; fewer where cells would be narrower
+                // than the meter is tall. 3 px apart.
+                const gap = 3.0;
+                final places = max - min;
+                final whole =
+                    places == places.roundToDouble() &&
+                    places >= 2 &&
+                    places <= 20;
+                int fits(int n) =>
+                    (rect.width - gap * (n - 1)) / n >= rect.height ? n : 0;
+                final n = [
+                  if (whole) places.round(),
+                  10,
+                  5,
+                ].map(fits).firstWhere((n) => n > 0, orElse: () => 4);
+                final each = (rect.width - gap * (n - 1)) / n;
+                final lit = (n * fraction).round();
+                for (var i = 0; i < n; i++) {
+                  final x = rtl
+                      ? rect.right - (i + 1) * each - i * gap
+                      : rect.left + i * (each + gap);
+                  final cell = Path()
+                    ..addRRect(
+                      RRect.fromRectAndRadius(
+                        Rect.fromLTWH(x, rect.top, each, rect.height),
+                        const Radius.circular(2),
+                      ),
+                    );
+                  final on = i < lit;
+                  pen.plane(
+                    canvas,
+                    cell,
+                    on ? ink : c.light,
+                    emitterY: rect.bottom,
+                    farY: rect.top,
+                    fill: on
+                        ? (theme.isDark ? 0.45 : 0.6)
+                        : (theme.isDark ? 0.06 : 0.35),
+                    body: on ? 0.9 : 0,
+                    edge: on ? 1 : 0.4,
+                    bloom: on ? 0.8 : 0,
                   );
-                final on = i < lit;
-                pen.plane(
-                  canvas,
-                  cell,
-                  on ? ink : c.light,
-                  emitterY: rect.bottom,
-                  farY: rect.top,
-                  fill: on
-                      ? (theme.isDark ? 0.45 : 0.6)
-                      : (theme.isDark ? 0.06 : 0.35),
-                  body: on ? 0.9 : 0,
-                  edge: on ? 1 : 0.4,
-                  bloom: on ? 0.8 : 0,
-                );
-              }
-            },
+                }
+              },
+            ),
           ),
         ),
       ),

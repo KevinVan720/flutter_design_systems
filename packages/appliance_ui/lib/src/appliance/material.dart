@@ -899,7 +899,13 @@ void paintApplianceSurface(
 
   if (focusLight != null && !leak) {
     if (window) {
-      paintApplianceBacklight(canvas, r, focusLight);
+      final (light, wash) = _windowLight(
+        decoration,
+        r.outerRect,
+        colors,
+        focusLight,
+      );
+      paintApplianceBacklight(canvas, r, light, wash: wash);
     } else {
       // A pilot lamp lit in the theme's lamp colour.
       paintApplianceFocusLamp(
@@ -1063,7 +1069,8 @@ void _paintShapedFace(
   // it, as on a rounded face.
   if (focusLight != null && !leak) {
     if (decoration.lift < -0.4) {
-      paintApplianceBacklightPath(canvas, outline, rect, focusLight);
+      final (light, wash) = _windowLight(decoration, rect, colors, focusLight);
+      paintApplianceBacklightPath(canvas, outline, rect, light, wash: wash);
     } else {
       paintApplianceFocusLamp(
         canvas,
@@ -1114,6 +1121,19 @@ Color applianceFocusLight(
     warmth,
   )!.withValues(alpha: focus.a);
 }
+
+// The light in a focused window over [rect], and how much of it lies over the
+// whole glass: [warmed], or in light mode, in a window as small as a checked box
+// or a chosen chip, more of the lamp's own deep colour, as the warmed light is
+// lost on so little light plastic.
+(Color, double) _windowLight(
+  ApplianceSurfaceDecoration decoration,
+  Rect rect,
+  ApplianceColors colors,
+  Color warmed,
+) => colors.brightness == Brightness.light && rect.shortestSide < 40
+    ? (Color.lerp(decoration.focus, warmed, 0.45)!, applianceBacklightWash * 2)
+    : (warmed, applianceBacklightWash);
 
 // The native relief or, on a level disabled face, the key's parting-line ink.
 Color? _rimInk(

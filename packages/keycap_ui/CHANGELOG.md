@@ -8,6 +8,12 @@
   that sets a traversal policy of its own in its `builder` keeps it.
 - An app's own fonts work inside Keycap: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
   part's `textStyle` or a part's theme. They were looked for in `keycap_ui` and drawn in another font.
+- `KeycapSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`. `KeycapSkeleton.lines` failed with an error in
+  a `Row`.
+- `KeycapDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- A chosen list row shows the keyboard's light. Its shade covered it, so the focus could not be seen. The light takes
+  the row's own shape: square corners on a row that stands alone.
 
 ## 5.4.0
 

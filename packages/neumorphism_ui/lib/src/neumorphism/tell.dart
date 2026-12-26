@@ -914,7 +914,7 @@ class _SkeletonPainter extends CustomPainter {
         Rect.fromLTWH(
           offset,
           (row ? 7 : 0) + i * 22,
-          (size.width - offset) * (i == lines - 1 && lines > 1 ? .65 : 1),
+          (size.width - offset) * (i == lines - 1 && lines > 1 ? .6 : 1),
           12,
         ),
         4,

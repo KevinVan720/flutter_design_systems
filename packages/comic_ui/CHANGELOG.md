@@ -22,6 +22,10 @@
   with the package twice, and an app's typeface of another package had none to fall back to.
 - A row's `trailing` widget and what a `ComicPanelSwitcher` holds keep their state. Each began again, the first as the
   row found its place, the second as its panel stood: a field in it lost its text and its focus.
+- `ComicSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `ComicDivider` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
+- A button that stands on its print jumps twice as far off it under the keyboard (4 px at the default depth). The step
+  was hard to see beside a button without the focus.
 
 ## 5.5.0
 

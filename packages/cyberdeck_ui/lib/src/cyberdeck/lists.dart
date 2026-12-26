@@ -838,6 +838,16 @@ class CyberdeckDataFrame extends StatelessWidget {
   }
 }
 
+// [CyberdeckPipSpec.row] on a chosen row's block of fill, whose own edge takes
+// part of the brackets away: longer and 5 px deep, so the focus still shows at
+// a glance.
+const _chosenRowPips = CyberdeckPipSpec(
+  gap: Offset(-1, -1),
+  legs: 24,
+  surfaceInset: EdgeInsets.all(CyberdeckSpacing.tight + 2),
+  clipToBox: true,
+);
+
 /// A row: an optional ruled [index] column, a [title], a [subtitle] under it,
 /// a [leading] glyph or thumbnail and a [trailing] mark, over a 1 px rule.
 /// With [onTap] the row is one button; [selected] inverts it into a symmetric
@@ -1208,7 +1218,7 @@ class CyberdeckListTile extends StatelessWidget {
           shown: states.contains(WidgetState.focused),
           color: c.focus,
           border: border,
-          spec: CyberdeckPipSpec.row,
+          spec: on ? _chosenRowPips : CyberdeckPipSpec.row,
           onSurfaceColor: cyberdeckFocusColorOn(c, fill),
           child: ClipPath(
             clipper: ShapeBorderClipper(

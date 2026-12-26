@@ -738,20 +738,26 @@ class NeumorphicEngraved extends StatelessWidget {
     final width = side?.width ?? neumorphicRuleWidth;
     final crease = side?.color;
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(null, 2 * width, (c, flat, width, crease), (
-      canvas,
-      s,
-    ) {
-      neumorphicPaintEngraved(
-        canvas,
-        Offset.zero,
-        s.width,
-        c,
-        flat: flat,
-        thickness: width,
-        crease: crease,
-      );
-    });
+    return LimitedBox(
+      maxWidth: 0,
+      child: SizedBox(
+        width: double.infinity,
+        child: neumorphicPaint(null, 2 * width, (c, flat, width, crease), (
+          canvas,
+          s,
+        ) {
+          neumorphicPaintEngraved(
+            canvas,
+            Offset.zero,
+            s.width,
+            c,
+            flat: flat,
+            thickness: width,
+            crease: crease,
+          );
+        }),
+      ),
+    );
   }
 }
 

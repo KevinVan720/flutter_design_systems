@@ -656,17 +656,50 @@ void neumorphicPaintHollowFocus(
   canvas.restore();
 }
 
-/// Eases a surface's focus, depth and tint together.
-class _FaceTween extends Tween<(double, double, double)> {
+// A pigmented hollow (a checked box) deepened for focus by [f]: the wall's side in the shade in a deep tone of its own
+// [pigment], the far side catching the light in a pale one, so it reads as pressed further in, as an empty box does, and
+// stays one clean colour.
+void _paintPigmentDeeper(
+  Canvas canvas,
+  Path shape,
+  NeumorphicColors c,
+  Color pigment,
+  double f,
+) {
+  final reach = shape.getBounds().shortestSide * .2;
+  final hsl = HSLColor.fromColor(pigment.withValues(alpha: 1));
+  Color tone(double lightness) =>
+      hsl.withLightness(lightness.clamp(0.0, 1.0)).toColor();
+  canvas.save();
+  canvas.clipPath(shape);
+  for (final (way, color) in [
+    (-1.0, tone(hsl.lightness + (1 - hsl.lightness) * .45)),
+    (1.0, tone(hsl.lightness * .55)),
+  ]) {
+    neumorphicPaintInside(
+      canvas,
+      shape,
+      c.lit(Offset(reach, reach)) * way,
+      color.withValues(alpha: .9 * f),
+      blur: reach * .9,
+      pad: reach * 3 + 2,
+    );
+  }
+  canvas.restore();
+}
+
+/// Eases a surface's focus, depth, tint and the keyboard's own share of the focus together.
+class _FaceTween extends Tween<(double, double, double, double)> {
   _FaceTween({super.end});
 
   @override
-  (double, double, double) lerp(double t) {
+  (double, double, double, double) lerp(double t) {
     final a = begin ?? end!, b = end!;
     return (
       a.$1 + (b.$1 - a.$1) * t,
       a.$2 + (b.$2 - a.$2) * t,
       a.$3 + (b.$3 - a.$3) * t,
+      a.$4 + (b.$4 - a.$4) * t,
     );
   }
 }
@@ -688,6 +721,7 @@ class _CastPainter extends CustomPainter {
     this.side,
     this.elevation = const NeumorphicReliefDepth(),
     this.focus = 0,
+    this.keyed = 0,
   });
   final NeumorphicDraw draw;
   final double radius;
@@ -703,8 +737,11 @@ class _CastPainter extends CustomPainter {
   final BorderSide? side;
   final NeumorphicReliefDepth elevation;
 
-  /// How far a focused groove or well has deepened, 0 to 1.
+  /// How far a focused groove or well has deepened, 0 to 1; a pointer over or on it deepens it the same way.
   final double focus;
+
+  /// How much of that the keyboard's focus asked for, 0 to 1.
+  final double keyed;
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
@@ -751,6 +788,11 @@ class _CastPainter extends CustomPainter {
         flat: flat,
         elevation: elevation,
       );
+      // The wall's shade is lost on the pigment of a checked box: its deepening is said in the pigment's own tones.
+      // A coloured field has room for that shade, and words on it.
+      if (tone != null && keyed > 0 && size.shortestSide < 32) {
+        _paintPigmentDeeper(canvas, shape, c, tone, keyed);
+      }
     } else if (depression == 0 &&
         focus > 0 &&
         (draw == NeumorphicDraw.groove || draw == NeumorphicDraw.well)) {
@@ -881,6 +923,7 @@ class _CastPainter extends CustomPainter {
       o.boundary != boundary ||
       o.depression != depression ||
       o.focus != focus ||
+      o.keyed != keyed ||
       o.pressedDraw != pressedDraw ||
       o.border != border ||
       o.fill != fill ||
@@ -1255,7 +1298,7 @@ class NeumorphicSurface extends StatelessWidget {
             cast == NeumorphicSurfaceLevel.groove;
         final pressedDraw = resolve(NeumorphicSurfaceLevel.groove, standing);
         final raisedDraw = resolve(NeumorphicSurfaceLevel.part, standing);
-        final face = TweenAnimationBuilder<(double, double, double)>(
+        final face = TweenAnimationBuilder<(double, double, double, double)>(
           tween: _FaceTween(
             end: (
               focused || held
@@ -1265,12 +1308,13 @@ class NeumorphicSurface extends StatelessWidget {
                   : 0,
               cast == NeumorphicSurfaceLevel.groove ? 1 : 0,
               live ? 1 : 0,
+              focused && !held ? 1 : 0,
             ),
           ),
           duration: motion.state,
           curve: motion.standard,
           builder: (context, value, child) {
-            final (focus, sink, wash) = value;
+            final (focus, sink, wash, keyed) = value;
             final moving = sinks && sink > 0 && sink < 1;
             return CustomPaint(
               painter: _CastPainter(
@@ -1289,6 +1333,7 @@ class NeumorphicSurface extends StatelessWidget {
                 side: edge,
                 elevation: elevation,
                 focus: focus.clamp(0.0, 1.0),
+                keyed: keyed.clamp(0.0, 1.0),
               ),
               child: child,
             );

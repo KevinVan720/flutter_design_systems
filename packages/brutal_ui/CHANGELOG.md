@@ -7,6 +7,12 @@
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
+- `BrutalSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`. `BrutalSkeleton.lines` failed with an error in
+  a `Row`.
+- `BrutalRule` shows in a `Column` that lines its children up at the start. It drew nothing.
+- The focus bar is 4 px thick, twice as thick as before, so the part the keyboard is on stands out from its neighbours.
+  A `width` in your `BrutalFocusStyle` is kept, and the outline stays 2 px.
 
 ## 5.3.4
 

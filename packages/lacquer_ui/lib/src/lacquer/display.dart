@@ -1482,7 +1482,8 @@ class LacquerSkeleton extends StatefulWidget {
   /// A block [width] by [height].
   const LacquerSkeleton({super.key, this.width, this.height = 16, this.style});
 
-  /// Its width; null: as wide as it may.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -1545,19 +1546,22 @@ class _LacquerSkeletonState extends State<LacquerSkeleton>
         animation: _breath,
         builder: (context, _) => lacquerSized(
           layered,
-          SizedBox(
-            width: widget.width ?? double.infinity,
-            height: widget.height,
-            child: DecoratedBox(
-              decoration: ShapeDecoration(
-                // The hairline between rows, at full and half strength: never
-                // louder than a row's own line, on whatever lacquer it stands.
-                color: tone.withValues(
-                  alpha:
-                      tone.a *
-                      (1 - 0.5 * Curves.easeInOut.transform(_breath.value)),
+          LimitedBox(
+            maxWidth: widget.width ?? 160,
+            child: SizedBox(
+              width: widget.width ?? double.infinity,
+              height: widget.height,
+              child: DecoratedBox(
+                decoration: ShapeDecoration(
+                  // The hairline between rows, at full and half strength: never
+                  // louder than a row's own line, on whatever lacquer it stands.
+                  color: tone.withValues(
+                    alpha:
+                        tone.a *
+                        (1 - 0.5 * Curves.easeInOut.transform(_breath.value)),
+                  ),
+                  shape: shape,
                 ),
-                shape: shape,
               ),
             ),
           ),

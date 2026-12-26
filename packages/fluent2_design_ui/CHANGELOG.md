@@ -9,6 +9,9 @@
   a part's `textStyle` or a part's theme. They were looked for in `fluent2_design_ui` and drawn in another font.
 - Typed text falls back to the theme's `fontFamilyFallback`, and figures are set in its `monoTypeface`: both names
   were looked for in Fluent 2's own package.
+- `Fluent2Skeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- `Fluent2ProgressBar` is 160 wide in a `Row`, which gives it no width. The app stopped responding.
+- `Fluent2Divider` shows in a `Column` that lines its children up at the start. It drew nothing.
 
 ## 5.4.0
 

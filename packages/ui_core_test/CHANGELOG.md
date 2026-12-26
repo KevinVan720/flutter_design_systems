@@ -22,6 +22,11 @@
   `packages/my_design/Inter` and the text is drawn in another font: `the text "Oat loaf" is set in
   packages/my_design/Inter, not in Inter`. `families` names the ones the screen's own styles give; one that no text is
   set in is a problem too.
+- `DesignFillWidthCheck`: whether a part without a width fills the width it is given: a placeholder for text still
+  loading, a progress bar, a slider, a text field, a divider. It lays the part out in a `Column` from its start, in one
+  that stretches it, in a `ListView`, in an `Expanded` and, for a part with a width `ofItsOwn`, in a `Row`, and reads
+  how wide it stands and whether it draws anything: `in a Column from its start: 0 wide where there is room for 360`. Of
+  several `lines` of text the last is to be 60% as wide.
 
 ### Changed
 

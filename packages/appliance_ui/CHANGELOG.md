@@ -10,6 +10,11 @@
   a part's `textStyle` or a part's theme. They were looked for in `appliance_ui` and drawn in another font.
 - What stands on a key, a panel or a row keeps its state as it springs back from a press. It began again, more than
   once: a field on a pressed panel lost its text and its focus.
+- `ApplianceSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It drew nothing.
+- `ApplianceDivider` and `ApplianceProgressBar` show in a `Column` that lines its children up at the start. They drew
+  nothing. In a `Row`, which gives it no width, the bar is 160 wide.
+- Keyboard focus shows at a glance on the main button in light mode: the lamp under it shines in its own deep colour.
+  Its pale light was lost on the light housing. A checked box and a chosen chip hold more light too.
 
 ## 5.5.1
 

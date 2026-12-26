@@ -19,6 +19,12 @@
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
+- `FrostedSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `FrostedSparkline` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew
+  nothing in a `Column` that lines its children up at the start, and in a `Row`.
+- Keyboard focus shows at a glance on the main button and every other filled part: its glass lets more light through (in
+  dark mode the white glass gets a little darker), and in light mode a focused part stands higher off the page. Only a
+  thin lit edge told it from its neighbour.
 
 ## 5.6.0
 

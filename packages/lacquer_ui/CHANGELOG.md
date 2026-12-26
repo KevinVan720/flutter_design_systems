@@ -11,6 +11,7 @@
 - An app's own fonts work inside Lacquer: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
   part's `textStyle` or a part's theme. They were looked for in `lacquer_ui` and drawn in another font. To name one of
   Lacquer's own fonts, write it in full: `packages/lacquer_ui/Marcellus`.
+- `LacquerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
 
 ## 5.5.2
 

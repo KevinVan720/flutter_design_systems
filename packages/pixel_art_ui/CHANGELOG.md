@@ -13,6 +13,8 @@
 - In a scatter and a line chart each series has a mark of its own (a square, a hollow square, a plus, a cross, a
   diamond), and in an area chart a dither of its own; the legend shows it. Series read apart in a palette of a few
   colours too.
+- `PixelFocusMark.color`: the colour of the focus brackets where they lie on a part's own fill. They are drawn longer
+  there and without a shadow.
 
 ### Deprecated
 
@@ -39,6 +41,10 @@
 - An app's own font keeps its name under `PixelTextTheme.plain(…, package: …)`: a `Text` or a part's `textStyle` that
   named another family (`fontFamily: 'Inter'`) was looked for in the plain typeface's package, where it isn't, and was
   drawn in another font. The plain styles now name their registered family and carry no `package`.
+- `PixelSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `PixelDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- Keyboard focus shows on a chosen list row and a chosen segment: its corner brackets take the colour of the words
+  there. The theme's focus colour was lost on the fill.
 
 ## 5.2.1
 

@@ -30,6 +30,9 @@
   that sets a traversal policy of its own in its `builder` keeps it.
 - An app's own fonts work inside Hologram: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
   a part's `textStyle` or a part's theme. They were looked for in `hologram_ui` and drawn in another font.
+- `HologramSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `HologramMeter` and `HologramProgress` are 160 wide in a `Row`, which gives them no width. With a meter the app
+  stopped responding; the bar drew nothing.
 
 ## 5.1.3
 

@@ -9,6 +9,10 @@
   that sets a traversal policy of its own in its `builder` keeps it.
 - An app's own fonts work inside Gloss: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
   part's `textStyle` or a part's theme. They were looked for in `gloss_ui` and drawn in another font.
+- `GlossSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`.
+- Keyboard focus shows at a glance on a filled button, a checked box and a switch that is on: the light at the foot of
+  the coloured glass is stronger. It was hard to tell from the glass at rest.
 
 ## 5.3.3
 

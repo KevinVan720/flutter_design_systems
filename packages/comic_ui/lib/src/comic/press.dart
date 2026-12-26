@@ -993,7 +993,12 @@ class ComicHighlight extends StatelessWidget {
           final ringed = t.focusForm == ComicFocusForm.ring;
           final dir = direction ?? TextDirection.ltr;
           final lift = popped && !inside && !ringed
-              ? -t.print.step(comicFocusLift * t.depth * r, dir)
+              ? -t.print.step(
+                  (printed ? comicPrintedFocusLift : comicFocusLift) *
+                      t.depth *
+                      r,
+                  dir,
+                )
               : Offset.zero;
           final step = t.focus.width * r;
           // One tree in every state, only its paint and offset change, so the part (a field, a scrolling list) keeps

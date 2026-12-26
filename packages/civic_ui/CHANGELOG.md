@@ -8,6 +8,7 @@
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
+- `CivicSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
 
 ## 5.4.1
 

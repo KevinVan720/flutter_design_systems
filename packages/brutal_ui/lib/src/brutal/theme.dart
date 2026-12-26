@@ -46,7 +46,8 @@ abstract final class BrutalMetrics {
   /// ([BrutalFocusStyle.gap]).
   static const double focusGap = 2;
 
-  /// The thickness of a focus bar by default ([BrutalFocusStyle.width]).
+  /// The width of a focus outline by default ([BrutalFocusStyle.width]); a bar
+  /// is twice as thick.
   static const double focusWidth = 2;
 
   /// A control's height at [RawDensity.standard], before density.

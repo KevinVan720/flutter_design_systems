@@ -341,7 +341,8 @@ class ExpressiveSkeleton extends StatelessWidget {
        corner = ExpressiveCorner.full,
        circle = false;
 
-  /// The skeleton's width, or the available width when null.
+  /// The skeleton's width; null fills the width it is given (160 in a [Row],
+  /// which gives none).
   final double? width;
 
   /// The skeleton's height.
@@ -426,7 +427,11 @@ class ExpressiveSkeleton extends StatelessWidget {
         ],
       );
     }
-    return ExcludeSemantics(child: _Pulse(child: body));
+    return ExcludeSemantics(
+      child: _Pulse(
+        child: LimitedBox(maxWidth: width ?? 160, child: body),
+      ),
+    );
   }
 
   /// How much of the width a paragraph's last line takes.

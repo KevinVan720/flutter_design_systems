@@ -117,7 +117,10 @@ class Fluent2Divider extends StatelessWidget {
     const end = 8.0;
     final gap = t.spacing.m;
     if (!vertical) {
-      final rule = SizedBox(height: 1, child: line);
+      final rule = LimitedBox(
+        maxWidth: 0,
+        child: SizedBox(width: double.infinity, height: 1, child: line),
+      );
       final Widget body;
       if (label == null) {
         body = rule;

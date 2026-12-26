@@ -9,6 +9,8 @@
 - An app's own fonts work inside Ledger: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
   part's `textStyle` or a part's theme. They were looked for in `ledger_ui` and drawn in another font. To name one of
   Ledger's own fonts, write it in full: `packages/ledger_ui/Instrument Serif`.
+- `LedgerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error. The last of
+  its lines is 60% wide, as in the other design systems here; it was 55%.
 
 ## 5.4.2
 

@@ -536,6 +536,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
           child: PixelFocusMark(
             shown: states.contains(WidgetState.focused),
             gap: on ? -3 : -2,
+            color: on ? ink : null,
             insets: on
                 ? EdgeInsets.only(
                     top: sink.toDouble(),

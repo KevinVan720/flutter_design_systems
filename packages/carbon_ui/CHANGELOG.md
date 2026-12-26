@@ -11,6 +11,8 @@
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
+- `CarbonSkeleton` and `CarbonSparkline` without a `width` fill the width they are given (160 in a `Row`, which gives
+  them none). They drew nothing in a `Column` that lines its children up at the start, and in a `Row`.
 
 ## 5.4.1
 

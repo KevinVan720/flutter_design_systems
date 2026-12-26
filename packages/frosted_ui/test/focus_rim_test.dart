@@ -4,9 +4,9 @@
 // FrostedCleared round itself: lit while the keyboard holds it, half lit under
 // a pointer. A slider answers a pointer in its knob and a menu's row in its
 // own clearing, so neither lights a rim there. A filled button, which has no rim of its own, takes the clearing
-// alone: no hairline is drawn inside its outline. By day a focused part also lifts a
-// little: a close, faint shadow under it, never a smudge round it; by night
-// it does not.
+// alone: no hairline is drawn inside its outline, and its solid glass lets more light through: lighter in light
+// mode, a little darker in dark mode. In light mode a focused part also lifts clear of its neighbours: two close shadows under it, never
+// a smudge round it; in dark mode it does not.
 import 'dart:ui' as ui;
 
 import 'package:flutter/gestures.dart';
@@ -164,7 +164,7 @@ void main() {
 
   for (final mode in Brightness.values) {
     testWidgets(
-      'a filled button catches the light along its top, no line round it '
+      'a filled button lets more light through and has no line round it '
       '(${mode.name})',
       (t) async {
         await _pump(
@@ -174,24 +174,20 @@ void main() {
           ),
           mode,
         );
-        Future<(ui.Color, ui.Color, ui.Color)> edgePixels() async {
+        Future<List<ui.Color>> facePixels() async {
           final face = t.getRect(find.byType(FrostedGlass).first);
-          // The middle of the face's top edge and of its two sides, half a
-          // pixel in.
-          return (
-            await _pixel(t, Offset(face.center.dx, face.top.ceilToDouble())),
-            await _pixel(
-              t,
-              Offset(face.left.ceilToDouble() + 1, face.center.dy),
-            ),
-            await _pixel(
-              t,
-              Offset(face.right.floorToDouble() - 2, face.center.dy),
-            ),
-          );
+          // Its two sides, half a pixel in, and the face 6 further in, clear
+          // of its words.
+          final y = face.center.dy;
+          final start = face.left.ceilToDouble() + 1;
+          final end = face.right.floorToDouble() - 2;
+          return [
+            for (final x in [start, start + 6, end, end - 6])
+              await _pixel(t, Offset(x, y)),
+          ];
         }
 
-        final (restTop, restStart, restEnd) = await edgePixels();
+        final rest = await facePixels();
         await t.sendKeyEvent(LogicalKeyboardKey.tab);
         await t.pumpAndSettle();
         expect(
@@ -199,21 +195,35 @@ void main() {
           isNotEmpty,
           reason: 'Tab focus clears it',
         );
-        final (litTop, litStart, litEnd) = await edgePixels();
-        double lum(ui.Color c) => c.computeLuminance();
-        // Its ink is solid paint with no rim: the sheen along its top catches
-        // more light, and nothing is drawn down its sides.
-        expect(
-          lum(litTop),
-          greaterThanOrEqualTo(lum(restTop)),
-          reason: 'rest $restTop, focused $litTop',
-        );
-        for (final (a, b) in [(restStart, litStart), (restEnd, litEnd)]) {
-          for (final (x, y) in [(a.r, b.r), (a.g, b.g), (a.b, b.b)]) {
+        final lit = await facePixels();
+        // Lighter in light mode, darker in dark mode, enough to see beside one
+        // at rest.
+        final day = mode == Brightness.light;
+        final change = [
+          for (final (i, r) in rest.indexed)
+            lit[i].computeLuminance() - r.computeLuminance(),
+        ];
+        for (final c in change) {
+          expect(
+            day ? c : -c,
+            greaterThan(.02),
+            reason: 'rest $rest, focused $lit',
+          );
+        }
+        // The whole face alike: no line is drawn down its sides.
+        for (final (edge, inside) in [(0, 1), (2, 3)]) {
+          double step(double Function(ui.Color c) of) =>
+              (of(lit[edge]) - of(rest[edge])) -
+              (of(lit[inside]) - of(rest[inside]));
+          for (final d in [
+            step((c) => c.r),
+            step((c) => c.g),
+            step((c) => c.b),
+          ]) {
             expect(
-              (x - y).abs(),
-              lessThanOrEqualTo(2 / 255),
-              reason: 'rest $a, focused $b',
+              d.abs(),
+              lessThanOrEqualTo(3 / 255),
+              reason: 'rest $rest, focused $lit',
             );
           }
         }
@@ -225,7 +235,7 @@ void main() {
     final day = mode == Brightness.light;
     testWidgets(
       day
-          ? 'by day focus lifts the part a little: a close, faint shadow'
+          ? 'in light mode focus lifts the part: a close shadow under it'
           : 'by night focus casts no shadow: the lit glass glows instead',
       (t) async {
         // Shadows as an app draws them, blurred (flutter_test draws them
@@ -285,7 +295,7 @@ void main() {
     );
   }
 
-  test('the day lift is close and faint in every palette', () {
+  test('the lift is close in every palette, deeper for the keyboard', () {
     for (final palette in testPalettes) {
       for (final mode in Brightness.values) {
         final t = testTheme(palette.id, mode);
@@ -294,8 +304,17 @@ void main() {
           expect(lift, isEmpty, reason: '${palette.id} by night');
           continue;
         }
-        expect(lift, hasLength(1), reason: palette.id);
-        final s = lift.single;
+        expect(
+          frostedLift(t, .5),
+          hasLength(1),
+          reason: "${palette.id}: a pointer's",
+        );
+        expect(lift, hasLength(2), reason: palette.id);
+        final keys = lift.last;
+        expect(keys.color.a, inInclusiveRange(.3, .5), reason: palette.id);
+        expect(keys.offset.dy, inInclusiveRange(2, 5), reason: palette.id);
+        expect(keys.blurRadius, inInclusiveRange(8, 14), reason: palette.id);
+        final s = lift.first;
         expect(s.color.a, inInclusiveRange(.08, .18), reason: palette.id);
         expect(s.offset.dy, inInclusiveRange(2, 4), reason: palette.id);
         expect(s.blurRadius, inInclusiveRange(8, 12), reason: palette.id);

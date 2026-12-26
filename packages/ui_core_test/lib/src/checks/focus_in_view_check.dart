@@ -81,10 +81,13 @@ class DesignFocusInViewCheck implements DesignCheck {
         final middle =
             (position.minScrollExtent + position.maxScrollExtent) / 2;
         if (away && i > 0) {
+          // From beside the page (a rail), Tab goes to its first control and
+          // Shift and Tab to its last: the page is at the other end.
+          final toEnd = view != null && _holds(view, from)
+              ? position.pixels < middle
+              : !back;
           position.jumpTo(
-            position.pixels < middle
-                ? position.maxScrollExtent
-                : position.minScrollExtent,
+            toEnd ? position.maxScrollExtent : position.minScrollExtent,
           );
           await _settle(tester, 2);
         }
@@ -98,7 +101,7 @@ class DesignFocusInViewCheck implements DesignCheck {
         if (to is FocusScopeNode ||
             box is! RenderBox ||
             view is! RenderBox ||
-            !_isWithin(box, view)) {
+            !_holds(view, to)) {
           continue;
         }
         pressed++;
@@ -132,6 +135,12 @@ class DesignFocusInViewCheck implements DesignCheck {
     }
     return DesignReport(label, found.toList());
   }
+
+  static bool _holds(RenderObject view, FocusNode? node) =>
+      switch (node?.context?.findRenderObject()) {
+        final RenderObject box => _isWithin(box, view),
+        null => false,
+      };
 
   static Future<void> _tab(WidgetTester tester, {required bool back}) async {
     if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);

@@ -209,7 +209,7 @@ class _Fluent2ProgressBarState extends State<Fluent2ProgressBar>
   @override
   Widget build(BuildContext context) => Fluent2Styled(
     layers: [widget.style, context.fluent2Theme.components.progressBar],
-    child: _buildPart(context),
+    child: LimitedBox(maxWidth: 160, child: _buildPart(context)),
   );
 
   Widget _buildPart(BuildContext context) {
