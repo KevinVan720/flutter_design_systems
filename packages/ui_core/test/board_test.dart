@@ -113,6 +113,7 @@ void main() {
       await gesture.moveBy(by / 10);
       await tester.pump(const Duration(milliseconds: 16));
     }
+    await tester.pump(const Duration(milliseconds: 16));
     await tester.pump(const Duration(milliseconds: 300));
     return gesture;
   }
@@ -184,6 +185,7 @@ void main() {
       );
       expect(tester.getTopLeft(copy.last), const Offset(30, 20 + 55));
       await gesture.up();
+      await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 60));
       final onTheWay = tester.getTopLeft(copy.last);
@@ -485,12 +487,38 @@ void main() {
     expect(width(), 200);
     await tester.pumpWidget(board(size: const Size(200, 400)));
     expect(width(), closeTo(170, .1));
-    await tester.drag(find.text('[todo]'), const Offset(-110, 0));
+    await tester.drag(find.text('[todo]'), const Offset(-130, 0));
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(find.text('[doing]')).dx, closeTo(15, 85));
     final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
     expect(scroll.position.pixels % 180, closeTo(0, .5));
     expect(scroll.position.pixels, greaterThan(0));
+  });
+
+  testWidgets('on a phone a card held at the edge moves the board on, and it '
+      'stops at the column the card went to', (tester) async {
+    await tester.pumpWidget(board(size: const Size(200, 400)));
+    double left(String column) => tester.getTopLeft(find.text('[$column]')).dx;
+    final start = left('todo');
+    final gesture = await drag(
+      tester,
+      'a',
+      const Offset(90, 0),
+      kind: PointerDeviceKind.touch,
+    );
+    for (var i = 0; i < 6; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    // More than half a column on, and still moving.
+    final before = left('todo');
+    expect(before, lessThan(start - 90));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(left('todo'), lessThan(before));
+    expect(columns['doing']!.isTarget, isTrue);
+    await gesture.up();
+    await tester.pumpAndSettle();
+    expect(lists['doing'], contains('a'));
+    expect(left('doing'), closeTo(start, 1));
   });
 
   testWidgets('a board with no height says what to do', (tester) async {

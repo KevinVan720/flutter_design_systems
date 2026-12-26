@@ -226,7 +226,10 @@ const double _boardEdge = 46, _boardSpeed = 720;
 ///   labelOf: (item) => item,
 ///   itemBuilder: (context, item, details) => Text(item),
 ///   columnBuilder: (context, column, cards) => Column(
-///     children: [Text(column.column.label), Expanded(child: cards)],
+///     children: [
+///       Text(column.column.label),
+///       Expanded(child: cards),
+///     ],
 ///   ),
 ///   onMove: (move) {},
 /// )
@@ -818,14 +821,23 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       _landing.value = 0;
       _driveLift(0);
       widget.motion
-          .drive(_landing, 1, mode: RawMotionScope.of(context))
+          .drive(
+            _landing,
+            1,
+            // Under Reduce Motion it is there at once.
+            mode: RawMotionScope.of(context) == RawMotionMode.full
+                ? RawMotionMode.full
+                : RawMotionMode.off,
+          )
           .whenComplete(() {
             if (!mounted || !identical(_held, held)) return;
             setState(() => _held = null);
             _stopFlying();
           });
+      // On a phone the board stops at the column the card went to.
+      final column = widget.columns.indexWhere((c) => c.id == held.to?.column);
+      if (_stops && column >= 0) _showColumn(column);
     });
-    _stopAtColumn();
   }
 
   // Once the app has built with a move or let it be: says where the card is and
@@ -884,20 +896,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     _glideTo(
       position,
       to.clamp(position.minScrollExtent, position.maxScrollExtent).toDouble(),
-    );
-  }
-
-  // On a phone the board stops at a column after a drag moved it on.
-  void _stopAtColumn() {
-    if (!_stops || !_across.hasClients || _width == 0) return;
-    final position = _across.position;
-    final step = _width + widget.columnSpacing;
-    _glideTo(
-      position,
-      ((position.pixels / step).round() * step).clamp(
-        position.minScrollExtent,
-        position.maxScrollExtent,
-      ),
     );
   }
 
@@ -1121,7 +1119,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final stop = key == _current;
     final node = _node(key)..skipTraversal = !stop;
     final slot = widget.slotBuilder;
-    Widget card = RawButton(
+    final card = RawButton(
       focusNode: node,
       enabled: true,
       onPressed: widget.onActivate == null
@@ -1145,23 +1143,26 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
         includeSemantics: false,
         // What stands in the other cards is no tab stop: the board has one.
         descendantsAreTraversable: stop,
-        child: widget.itemBuilder(
-          context,
-          item,
-          RawBoardItemDetails(
-            place: place,
-            states: {
-              ...states.difference(const {WidgetState.disabled}),
-              if (isHeld) WidgetState.dragged,
-            },
-            lift: key == _lifted && !isSlot ? _lift : kAlwaysDismissedAnimation,
+        // Inside the button, so that they are the card's own node's.
+        child: Semantics(
+          customSemanticsActions: _actions(item),
+          child: widget.itemBuilder(
+            context,
+            item,
+            RawBoardItemDetails(
+              place: place,
+              states: {
+                ...states.difference(const {WidgetState.disabled}),
+                if (isHeld) WidgetState.dragged,
+              },
+              lift: key == _lifted && !isSlot
+                  ? _lift
+                  : kAlwaysDismissedAnimation,
+            ),
           ),
         ),
       ),
     );
-    if (_actions(item) case final actions? when actions.isNotEmpty) {
-      card = Semantics(customSemanticsActions: actions, child: card);
-    }
     return _BoardItem(
       key: ValueKey<Object>(key),
       lane: _lane(column.id),
@@ -1345,7 +1346,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       scrollDirection: Axis.horizontal,
       padding: widget.padding,
       physics: _stops
-          ? _ColumnPhysics(step: _width + widget.columnSpacing)
+          ? _ColumnPhysics(
+              step: () => _width + widget.columnSpacing,
+              // While a card moves it on, it stops nowhere.
+              rests: () => !_ticker.isActive,
+            )
           : null,
       child: SizedBox(
         height: constraints.maxHeight - widget.padding.vertical,
@@ -1601,21 +1606,25 @@ class _BoardDrag extends Drag {
   void cancel() => onCancel();
 }
 
-// Comes to rest at the start of a column.
+// Comes to rest at the start of a column, where it [rests] at all. Both are
+// asked for anew: a scroll view keeps its first physics as the board resizes.
 class _ColumnPhysics extends ScrollPhysics {
-  const _ColumnPhysics({required this.step, super.parent});
+  const _ColumnPhysics({required this.step, required this.rests, super.parent});
 
-  final double step;
+  final double Function() step;
+  final bool Function() rests;
 
   @override
   _ColumnPhysics applyTo(ScrollPhysics? ancestor) =>
-      _ColumnPhysics(step: step, parent: buildParent(ancestor));
+      _ColumnPhysics(step: step, rests: rests, parent: buildParent(ancestor));
 
   @override
   Simulation? createBallisticSimulation(
     ScrollMetrics position,
     double velocity,
   ) {
+    if (!rests()) return null;
+    final step = this.step();
     if (step <= 0 ||
         (velocity <= 0 && position.pixels <= position.minScrollExtent) ||
         (velocity >= 0 && position.pixels >= position.maxScrollExtent)) {
