@@ -7,15 +7,21 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: KeycapScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => KeycapAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-              command,
-            ],
+        topBar: WideBar(
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => KeycapAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  glyphKey(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
+                command,
+              ],
+            ),
           ),
         ),
         scroll: false,
@@ -91,6 +97,7 @@ class _KeycapAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -98,12 +105,7 @@ class _KeycapAssistant extends AssistantKit {
   }) => Builder(
     // The way back stands on the page's own edge.
     builder: (context) => KeycapFollowEnd(
-      style: RawStyle.from(
-        padding: EdgeInsets.symmetric(
-          horizontal: margin(context),
-          vertical: 12,
-        ),
-      ),
+      style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
       keepInView: question,
       alignment: wayAt,
       controller: controller,

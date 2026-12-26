@@ -9,7 +9,7 @@ extension _TimeAndSettings on _WorkspaceState {
       onChanged: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
     );
-    return Fluent2Scaffold(
+    return _Page(
       topBar: Fluent2AppBar(title: Text(w.time), actions: [commands]),
       body: data(
         () => LayoutBuilder(
@@ -240,7 +240,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final prefs = c.settings;
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = Fluent2Scaffold(
+    final settings = _Page(
+      narrower: 680 + 64,
       topBar: Fluent2AppBar(
         title: Text(w.settings),
         leading: phone

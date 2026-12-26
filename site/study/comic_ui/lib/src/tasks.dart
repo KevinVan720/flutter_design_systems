@@ -37,7 +37,7 @@ extension _Tasks on _WorkspaceState {
                   // The pane keeps its bar with no task open, so the header's rule
                   // runs the window's width; its panel stands only beside a row
                   // to open.
-                  emptyDetailBuilder: (_) => ComicScaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: ComicAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
@@ -85,7 +85,7 @@ extension _Tasks on _WorkspaceState {
   /// [wide]: a window that takes a table; [table]: the tasks show as one.
   Widget taskList({required bool wide, required bool table}) {
     final rows = c.visible;
-    return ComicScaffold(
+    return _Page(
       // The table's columns grow with their words, as far as the window goes.
       maxWidth:
           ComicScaffold.readableWidth *

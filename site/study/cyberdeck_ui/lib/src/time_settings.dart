@@ -22,7 +22,7 @@ extension _TimeAndSettings on _WorkspaceState {
       onChanged: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
     );
-    return CyberdeckScreen(
+    return _Page(
       topBar: CyberdeckAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -466,7 +466,7 @@ extension _TimeAndSettings on _WorkspaceState {
         onTap: takeTour,
       ),
     ]);
-    final settings = CyberdeckScreen(
+    final settings = _Page(
       topBar: CyberdeckAppBar(
         title: Text(w.settings),
         onBack: onPhone ? () => go(Place.today) : null,

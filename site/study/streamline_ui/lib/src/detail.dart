@@ -421,14 +421,16 @@ class _EditorState extends State<_Editor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                StreamlineAppBar(
-                  title: Text(d.isNew ? w.newTask : w.taskDetail),
-                  leading: StreamlineIconButton(
-                    flat: true,
-                    icon: const StreamlineIcon(StreamlineIcons.back),
-                    semanticLabel: RawWidgetsLocalizations.of(ctx)
-                        .backButtonTooltip,
-                    onPressed: close,
+                widget.studio.besideBar(
+                  StreamlineAppBar(
+                    title: Text(d.isNew ? w.newTask : w.taskDetail),
+                    leading: StreamlineIconButton(
+                      flat: true,
+                      icon: const StreamlineIcon(StreamlineIcons.back),
+                      semanticLabel: RawWidgetsLocalizations.of(ctx)
+                          .backButtonTooltip,
+                      onPressed: close,
+                    ),
                   ),
                 ),
                 Expanded(

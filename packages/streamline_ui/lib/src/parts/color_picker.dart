@@ -84,7 +84,7 @@ class StreamlineColorPicker extends StatefulWidget {
   final List<StreamlineSwatch> swatches;
 
   /// Its style over [StreamlineThemeData.colorPickerStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

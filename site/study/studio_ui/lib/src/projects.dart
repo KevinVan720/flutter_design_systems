@@ -38,7 +38,7 @@ extension _Projects on _WorkspaceState {
                   detailBuilder: (_, id) => sideBySide
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => StudioScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: StudioAppBar(
                       automaticallyImplyLeading: false,
                       title: Text(w.projects),
@@ -97,7 +97,7 @@ extension _Projects on _WorkspaceState {
 
   /// The projects under their clients: a tree on a wide window, a group of
   /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => StudioScreen(
+  Widget _projectList({required bool tree}) => _Page(
     topBar: _projectsBar,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -289,7 +289,7 @@ extension _Projects on _WorkspaceState {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
-        child: StudioScreen(
+        child: _Page(
           topBar: StudioAppBar(
             automaticallyImplyLeading: false,
             title: Text(c.projectName(id)),

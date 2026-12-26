@@ -121,8 +121,8 @@ class StreamlineDisclosure extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.disclosureStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `borderRadius`, `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -336,8 +336,8 @@ class StreamlineAccordion<T> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.accordionStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -442,7 +442,7 @@ class StreamlineSplitView extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.splitViewStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -596,7 +596,7 @@ class StreamlineScrollArea extends StatefulWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.scrollAreaStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -743,7 +743,7 @@ class StreamlineMedia extends StatelessWidget {
   static const double _rim = 6;
 
   /// Its style over [StreamlineThemeData.mediaStyle]: `borderRadius`, and its
-  /// own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

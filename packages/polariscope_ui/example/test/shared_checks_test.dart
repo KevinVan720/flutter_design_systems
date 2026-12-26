@@ -237,7 +237,12 @@ Iterable<String> _faults(
 );
 
 void main() {
-  setUpAll(_fonts);
+  setUpAll(() async {
+    await _fonts();
+    // The parts draw themselves anew once the material is there: loaded here,
+    // so that this never falls into the middle of a check.
+    expect(await PolariscopeMaterial.load(), isTrue);
+  });
   for (final sheet in _sheetNames) {
     for (final v in _variants) {
       testWidgets(

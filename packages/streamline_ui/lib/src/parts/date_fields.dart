@@ -325,8 +325,8 @@ class StreamlineDatePicker extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.datePickerStyle]: `backgroundColor`
   /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1191,8 +1191,8 @@ class StreamlineTimeField extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.timeFieldStyle]: `backgroundColor`
   /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

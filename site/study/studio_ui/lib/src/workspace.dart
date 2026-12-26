@@ -423,7 +423,7 @@ class _WorkspaceState extends State<_Workspace> {
     ),
     fullBleed: true,
     body: Align(
-      alignment: AlignmentDirectional.topStart,
+      alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: maxWidth),
@@ -510,4 +510,35 @@ class _ConsoleGroup extends StatelessWidget {
       StudioListGroup(dividerIndent: dividerIndent, children: children),
     ],
   );
+}
+
+/// One of Stint's pages on Studio's screen: in a wide window in the middle of
+/// its room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * StudioSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: 1200 + margins,
+      builder: (_, beside, width) => StudioScreen(
+        topBar: topBar,
+        scroll: scroll,
+        maxWidth: beside.start == 0 ? 1200 : width - margins,
+        footer: footer,
+        body: body,
+      ),
+    );
+  }
 }

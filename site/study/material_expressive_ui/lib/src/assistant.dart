@@ -2,7 +2,7 @@ part of '../stint_material_expressive.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => AboveKeyboard(
-    child: ExpressiveScaffold(
+    child: _Page(
       scroll: c.state != DataState.ready,
       topBar: ExpressiveAppBar(
         title: Text(w.assistant),
@@ -95,6 +95,7 @@ class _ExpressiveAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -103,8 +104,10 @@ class _ExpressiveAssistant extends AssistantKit {
     keepInView: question,
     alignment: wayAt,
     // On the page's own margin.
-    style: const ExpressiveComponentThemeData(
-      padding: WidgetStatePropertyAll(EdgeInsets.all(ExpressiveSpacing.s16)),
+    style: ExpressiveComponentThemeData(
+      padding: WidgetStatePropertyAll(
+        wayIn.copyWith(bottom: ExpressiveSpacing.s16),
+      ),
     ),
     controller: controller,
     newCount: newCount,

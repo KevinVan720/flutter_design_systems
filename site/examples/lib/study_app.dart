@@ -43,8 +43,9 @@ void runStudy(String look) {
 /// compact), accent (one of the edition's palettes, by id), motion (reduce,
 /// full), bold, targets and reader (1, 0); the app answers each change, its
 /// own Settings page's included, with {type: 'stint-settings', params} in
-/// the same words, and with palettes: the edition's, the look's own first,
-/// each {id, name, swatch}, which the page's accent menu lists.
+/// the same words, with palettes: the edition's, the look's own first, each
+/// {id, name, swatch}, which the page's accent menu lists; and with page, the
+/// app's open page as its address names it, which another look opens on.
 class _Host extends ChangeNotifier {
   _Host(Map<String, String> p)
     : reduceMotion = _flag(p['motion'], on: 'reduce', off: 'full'),
@@ -193,6 +194,7 @@ class _StudyState extends State<_Study> {
     _settings.largerTargets = widget.host.targets;
     web.window.addEventListener('message', _listener);
     _settings.addListener(_post);
+    _settings.page.addListener(_post);
     widget.host.addListener(_post);
     widget.host.addListener(_holdSemantics);
     _holdSemantics();
@@ -239,6 +241,7 @@ class _StudyState extends State<_Study> {
   void dispose() {
     web.window.removeEventListener('message', _listener);
     _settings.removeListener(_post);
+    _settings.page.removeListener(_post);
     widget.host.removeListener(_post);
     widget.host.removeListener(_holdSemantics);
     PaintingBinding.instance.systemFonts.removeListener(_fontsArrived);
@@ -297,7 +300,8 @@ class _StudyState extends State<_Study> {
     _post();
   }
 
-  /// Tells the page the settings in effect, once per batch of changes.
+  /// Tells the page the settings in effect and the app's open page, once per
+  /// batch of changes.
   void _post() {
     if (_posting) return;
     _posting = true;
@@ -308,6 +312,7 @@ class _StudyState extends State<_Study> {
           'type': 'stint-settings',
           'params': widget.host.effective(_settings),
           'palettes': _Host.palettes(_settings),
+          'page': ?_settings.page.value,
         }.jsify(),
         web.window.location.origin.toJS,
       );

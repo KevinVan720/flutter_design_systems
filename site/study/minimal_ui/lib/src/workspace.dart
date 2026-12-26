@@ -440,3 +440,36 @@ EdgeInsets _washPadding(BuildContext context) => EdgeInsets.fromLTRB(
 /// A tile's style with [_washPadding].
 MinimalStyle _washed(BuildContext context) =>
     MinimalStyle(padding: WidgetStatePropertyAll(_washPadding(context)));
+
+/// One of Stint's pages on Minimal's scaffold: in a wide window in the middle
+/// of its room, its bar's words and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth,
+    this.narrower,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double? maxWidth;
+
+  /// The most it takes in a wide window, its margins and all.
+  final double? narrower;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: narrower,
+    builder: (context, beside, width) => MinimalScaffold(
+      topBar: topBar,
+      scroll: scroll,
+      maxWidth: maxWidth ?? (beside.horizontal == 0 ? null : width),
+      footer: footer,
+      body: body,
+    ),
+  );
+}

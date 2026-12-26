@@ -293,7 +293,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: CyberdeckScreen(
+            child: _Page(
               topBar: CyberdeckAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

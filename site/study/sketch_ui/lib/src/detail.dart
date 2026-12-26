@@ -230,7 +230,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: SketchScreen(
+            child: _Page(
               topBar: SketchAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

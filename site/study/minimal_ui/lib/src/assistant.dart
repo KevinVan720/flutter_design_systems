@@ -2,7 +2,7 @@ part of '../stint_minimal.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => KeyboardInPage(
-    child: MinimalScaffold(
+    child: _Page(
       scroll: c.state != DataState.ready,
       topBar: MinimalAppBar(
         title: w.assistant,
@@ -93,6 +93,7 @@ class _MinimalAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -100,9 +101,9 @@ class _MinimalAssistant extends AssistantKit {
   }) => MinimalFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    style: const MinimalStyle(
+    style: MinimalStyle(
       padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: _gutter, vertical: MinimalSpacing.s12),
+        wayIn.copyWith(bottom: MinimalSpacing.s12),
       ),
     ),
     controller: controller,

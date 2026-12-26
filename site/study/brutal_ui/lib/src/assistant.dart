@@ -7,18 +7,21 @@ extension _Assistant on _StudioState {
       context: context,
       removeBottom: true,
       child: BrutalScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => bar(
-            w.assistant,
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                BrutalAppBarAction(
-                  icon: const Icon(LucideIcons.squarePen),
-                  semanticLabel: w.newChat,
-                  onPressed: c.assistant.newChat,
-                ),
-            ],
+        topBar: WideBar(
+          strip: const BrutalAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => bar(
+              w.assistant,
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  BrutalAppBarAction(
+                    icon: const Icon(LucideIcons.squarePen),
+                    semanticLabel: w.newChat,
+                    onPressed: c.assistant.newChat,
+                  ),
+              ],
+            ),
           ),
         ),
         scroll: false,
@@ -94,6 +97,7 @@ class _BrutalAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -101,12 +105,7 @@ class _BrutalAssistant extends AssistantKit {
   }) => Builder(
     // The way back stands on the page's own edge.
     builder: (context) => BrutalFollowEnd(
-      style: RawStyle.from(
-        padding: EdgeInsets.symmetric(
-          horizontal: margin(context),
-          vertical: 12,
-        ),
-      ),
+      style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
       keepInView: question,
       alignment: wayAt,
       controller: controller,

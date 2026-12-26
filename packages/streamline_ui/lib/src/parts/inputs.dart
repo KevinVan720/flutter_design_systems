@@ -125,8 +125,8 @@ class StreamlineCheckbox extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.checkboxStyle]: `backgroundColor` (the
   /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -243,8 +243,8 @@ class StreamlineRadio<T> extends StatefulWidget {
 
   /// Its style over [StreamlineThemeData.radioStyle]: `backgroundColor` (the
   /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -425,8 +425,8 @@ class StreamlineSwitch extends StatefulWidget {
 
   /// Its style over [StreamlineThemeData.switchStyle]: `backgroundColor` (the
   /// light behind its I when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

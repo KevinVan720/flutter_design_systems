@@ -130,22 +130,19 @@ class _NeumorphicAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => NeumorphicFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: RawStyle.from(
-        padding: sides(context) + const EdgeInsets.symmetric(vertical: 12),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
-    ),
+  }) => NeumorphicFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

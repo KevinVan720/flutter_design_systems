@@ -11,7 +11,7 @@ extension _TimeAndSettings on _WorkspaceState {
           ExpressiveTab(label: Text(w.timeView(v))),
       ],
     );
-    return ExpressiveScaffold(
+    return _Page(
       topBar: ExpressiveAppBar(title: Text(w.time), actions: [commandKey]),
       body: data(
         () => LayoutBuilder(
@@ -244,7 +244,8 @@ extension _TimeAndSettings on _WorkspaceState {
     final prefs = c.settings;
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = ExpressiveScaffold(
+    final settings = _Page(
+      narrower: 2 * _settingsColumn + 16 + 2 * ExpressiveChromeMetrics.margin,
       topBar: ExpressiveAppBar(
         title: Text(w.settings),
         leading: phone

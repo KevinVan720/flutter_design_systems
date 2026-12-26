@@ -25,7 +25,7 @@ extension _TimeAndSettings on _WorkspaceState {
           LacquerSegment(value: v, label: Text(w.timeView(v))),
       ],
     );
-    return LacquerScreen(
+    return _Page(
       topBar: LacquerAppBar(title: StintTitle(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -455,7 +455,7 @@ extension _TimeAndSettings on _WorkspaceState {
     ]);
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < _tabletWidth;
-    final page = LacquerScreen(
+    final page = _Page(
       topBar: LacquerAppBar(
         title: StintTitle(w.settings),
         onBack: phone ? () => go(Place.today) : null,

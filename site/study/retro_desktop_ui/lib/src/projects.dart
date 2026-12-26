@@ -417,6 +417,7 @@ extension _Projects on _WorkspaceState {
 
   /// The team: each teammate's role, what they are on now and their week.
   Widget _teamPage(double place) => _Pane(
+    edge: true,
     active: c.openedProject == null,
     window: RetroDesktopWindow(
       title: Text(w.projects),

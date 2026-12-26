@@ -108,7 +108,7 @@ extension _Tasks on _WorkspaceState {
       Positioned.fill(child: _taskPage(wide, table)),
       if (!c.selecting)
         PositionedDirectional(
-          end: 16,
+          end: 16 + (table ? WideWindow.sideOf(context) : 0),
           bottom: 16,
           child: HologramFloatingButton(
             icon: const Icon(LucideIcons.plus),

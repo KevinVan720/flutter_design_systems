@@ -336,11 +336,18 @@ class _ScreenState extends State<_Screen> {
   Widget build(BuildContext context) {
     final narrow = MediaQuery.sizeOf(context).width < 600;
     final margin = narrow ? 16.0 : 24.0;
-    Widget measured(Widget child) => Align(
-      alignment: Alignment.topCenter,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: widget.maxWidth),
-        child: child,
+    // The team's page keeps its bar and its tabs over the list's edge.
+    final team = widget.maxWidth > _measure;
+    Widget measured(Widget child) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: team ? 0 : WideWindow.beside(context),
+      ),
+      child: Align(
+        alignment: Alignment.topCenter,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: widget.maxWidth),
+          child: child,
+        ),
       ),
     );
     final body = widget.bleed
@@ -370,7 +377,15 @@ class _ScreenState extends State<_Screen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ?widget.topBar,
+          if (widget.topBar case final bar?)
+            team
+                ? bar
+                : WideBar(
+                    strip: const HologramAppBar(
+                      automaticallyImplyLeading: false,
+                    ),
+                    child: bar,
+                  ),
           Expanded(child: body),
           // The foot, a rule along its top. A toast stands above it, as a
           // Scaffold keeps a snackbar above its footer buttons.

@@ -405,6 +405,7 @@ extension _Projects on _ConsoleState {
       _projectsBar,
       TabbedPage(
         place: place,
+        margins: 2 * context.termGrid.cellWidth,
         spacing: 12.0,
         measure: 960,
         tabs: _projectTabs,

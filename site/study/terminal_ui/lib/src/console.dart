@@ -197,6 +197,10 @@ class _ConsoleState extends State<_Console> {
         ),
       );
       final across = widestWindow * 3 <= width ? 3 : 2;
+      // A wide window has the console in the middle of it, on the cells.
+      final beside = EdgeInsets.symmetric(
+        horizontal: grid.cols(grid.colsIn(WideWindow.sideOf(ctx))),
+      );
       final body = Semantics(
         container: true,
         explicitChildNodes: true,
@@ -212,15 +216,19 @@ class _ConsoleState extends State<_Console> {
                   ),
                 ],
               )
-            : StintPane.body(
-                child: switch (c.place) {
-                  Place.today => home(),
-                  Place.tasks => queue(),
-                  Place.projects => projectsPlace(),
-                  Place.time => workLog(),
-                  Place.assistant => assistant(),
-                  Place.settings => configuration(),
-                },
+            : Padding(
+                padding: beside,
+                child: StintPane.body(
+                  centred: true,
+                  child: switch (c.place) {
+                    Place.today => home(),
+                    Place.tasks => queue(),
+                    Place.projects => projectsPlace(),
+                    Place.time => workLog(),
+                    Place.assistant => assistant(),
+                    Place.settings => configuration(),
+                  },
+                ),
               ),
       );
       return TermTour(
@@ -254,6 +262,13 @@ class _ConsoleState extends State<_Console> {
                 ),
           ],
           topBar: TermTopBar(
+            style: beside.horizontal == 0
+                ? null
+                : TermStyle(
+                    padding: WidgetStatePropertyAll(
+                      beside + EdgeInsets.symmetric(horizontal: grid.cellWidth),
+                    ),
+                  ),
             title: Text('stint'),
             subtitle: stintText(
               c.signedIn && !(enlarged && phone) ? w.place(c.place) : null,

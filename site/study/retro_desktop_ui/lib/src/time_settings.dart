@@ -97,7 +97,7 @@ extension _Timesheet on _WorkspaceState {
       ),
     );
     return RetroDesktopScaffold(
-      body: RetroDesktopDesktop(
+      body: _Desk(
         active: w.time,
         tiles: switch (view) {
           TimeView.timesheet => [
@@ -254,7 +254,7 @@ extension _Timesheet on _WorkspaceState {
   Widget settings() {
     final s = c.settings;
     final settings = RetroDesktopScaffold(
-      body: RetroDesktopDesktop(
+      body: _Desk(
         active: w.settings,
         phoneOrder: [w.settings, w.weekTarget, w.account, w.about],
         tiles: [

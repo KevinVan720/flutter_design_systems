@@ -27,7 +27,7 @@ class StreamlineToaster extends StatelessWidget {
   final Widget child;
 
   /// Its style over [StreamlineThemeData.toastStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

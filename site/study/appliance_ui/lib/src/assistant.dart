@@ -7,19 +7,22 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: ApplianceScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => ApplianceAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                keyButton(
-                  LucideIcons.squarePen,
-                  w.newChat,
-                  c.assistant.newChat,
-                ),
-              commandKey,
-            ],
+        topBar: WideBar(
+          strip: const ApplianceAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => ApplianceAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  keyButton(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
+                commandKey,
+              ],
+            ),
           ),
         ),
         scroll: false,
@@ -99,6 +102,7 @@ class _ApplianceAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -106,12 +110,7 @@ class _ApplianceAssistant extends AssistantKit {
   }) => Builder(
     // The way back stands on the page's own edge.
     builder: (context) => ApplianceFollowEnd(
-      style: RawStyle.from(
-        padding: EdgeInsets.symmetric(
-          horizontal: margin(context),
-          vertical: 12,
-        ),
-      ),
+      style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
       keepInView: question,
       alignment: wayAt,
       controller: controller,

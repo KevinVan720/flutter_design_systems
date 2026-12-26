@@ -7,15 +7,18 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: ComicScaffold(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => ComicAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-              commands,
-            ],
+        topBar: WideBar(
+          strip: const ComicAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => ComicAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
+                commands,
+              ],
+            ),
           ),
         ),
         scroll: false,
@@ -91,6 +94,7 @@ class _ComicAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -98,12 +102,7 @@ class _ComicAssistant extends AssistantKit {
   }) => Builder(
     // The way back stands on the page's own edge.
     builder: (context) => ComicFollowEnd(
-      style: RawStyle.from(
-        padding: EdgeInsets.symmetric(
-          horizontal: margin(context),
-          vertical: 12,
-        ),
-      ),
+      style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
       keepInView: question,
       alignment: wayAt,
       controller: controller,

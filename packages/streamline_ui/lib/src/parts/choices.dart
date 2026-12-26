@@ -235,8 +235,8 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.segmentedStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -373,7 +373,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.toggleGroupStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -531,8 +531,8 @@ class StreamlineTabBar extends StatefulWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.tabsStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -673,7 +673,7 @@ class StreamlineChip extends StatelessWidget {
   /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the
   /// catalin of its face), `foregroundColor` and `textStyle` (its words),
   /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

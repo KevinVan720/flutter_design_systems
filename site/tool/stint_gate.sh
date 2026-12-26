@@ -16,8 +16,8 @@
 #    then every edition's places in Chinese and Spanish at phone and desktop width, and every edition in each
 #    accent the Stint page offers, light and dark, and every edition's words whole at large text and at each line's
 #    end, notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar,
-#    nothing running off at the sizes the docs page gives Stint, and the keyboard: Tab's way through the panes and
-#    back, the shortcuts and what is heard (all of site/examples/test).
+#    nothing running off at the sizes the docs page gives Stint, every page in the middle of a wide window, and the
+#    keyboard: Tab's way through the panes and back, the shortcuts and what is heard (all of site/examples/test).
 # Then build the site and run site/tool/stint_click_test.mjs (see site/study/README.md).
 set -euo pipefail
 

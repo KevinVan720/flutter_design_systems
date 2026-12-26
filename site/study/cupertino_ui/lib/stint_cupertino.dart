@@ -230,18 +230,25 @@ class _Desk extends State<_Workspace> {
       _IconButton(w.commands, CupertinoIcons.search, commands);
 
   /// A column's own bar beside the sidebar: its [title] centred over the
-  /// column, its [trailing] keys at the column's end.
-  Widget columnBar({String? title, List<Widget> trailing = const []}) =>
-      CupertinoNavigationBar(
-        backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
-        automaticallyImplyLeading: false,
-        // Several bars stand on one page; only a page's own bar flies.
-        transitionBetweenRoutes: false,
-        middle: title == null ? null : Text(title),
-        trailing: trailing.isEmpty
-            ? null
-            : Row(mainAxisSize: MainAxisSize.min, children: trailing),
-      );
+  /// column, its [trailing] keys at the column's end, or [side] further in, over
+  /// the end of a wide window's page.
+  Widget columnBar({
+    String? title,
+    List<Widget> trailing = const [],
+    double side = 0,
+  }) => CupertinoNavigationBar(
+    padding: side == 0
+        ? null
+        : EdgeInsetsDirectional.symmetric(horizontal: 16 + side),
+    backgroundColor: CupertinoColors.systemBackground.resolveFrom(context),
+    automaticallyImplyLeading: false,
+    // Several bars stand on one page; only a page's own bar flies.
+    transitionBetweenRoutes: false,
+    middle: title == null ? null : Text(title),
+    trailing: trailing.isEmpty
+        ? null
+        : Row(mainAxisSize: MainAxisSize.min, children: trailing),
+  );
 
   /// [child] under its column's [bar], the bar taking the window's top
   /// inset.
@@ -321,11 +328,14 @@ class _Desk extends State<_Workspace> {
           Place.time => data(time),
           // On the page's start line, where Today, Tasks and Time begin:
           // centred, the column stood 230 px off it beside the sidebar.
-          Place.settings => Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: settings(),
+          Place.settings => WideStart(
+            width: 760,
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: settings(),
+              ),
             ),
           ),
         },
@@ -426,6 +436,7 @@ class _Desk extends State<_Workspace> {
                                 ? body
                                 : barred(
                                     columnBar(
+                                      side: WideWindow.sideOf(context),
                                       title: title,
                                       trailing: [
                                         if (c.place == Place.tasks) newKey(),
@@ -480,7 +491,10 @@ class _Desk extends State<_Workspace> {
     );
     return LayoutBuilder(
       builder: (context, bounds) => ListView(
-        padding: const EdgeInsets.symmetric(vertical: 8),
+        padding: WideWindow.padding(
+          context,
+          const EdgeInsets.symmetric(vertical: 8),
+        ),
         children: [
           ...header,
           if (bounds.maxWidth >= 820)

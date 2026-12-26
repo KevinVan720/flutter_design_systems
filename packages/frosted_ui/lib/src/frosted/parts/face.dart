@@ -123,7 +123,7 @@ class FrostedClearing extends InheritedWidget {
 /// back. The glass hands 1 to the surfaces it holds, so nothing fades
 /// twice. Without one, glass stands whole.
 ///
-/// What fades as a whole, glass and bare words together ([FrostedGlide]),
+/// What fades as a whole, glass and bare words together (a [FrostedSwap]),
 /// gives [face] 1 and holds [value] at 0 until it has faded in: the glass is
 /// its tint alone under the Opacity, and its frost forms once that is gone.
 class FrostedPresence extends InheritedWidget {

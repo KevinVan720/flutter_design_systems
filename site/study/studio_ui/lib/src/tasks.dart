@@ -52,7 +52,7 @@ extension _TaskDesk on _WorkspaceState {
                   // The status view is a pane of glass of its own: one pane, set
                   // in the middle of the metal.
                   // Its bar stays, so the header runs the window's width.
-                  emptyDetailBuilder: (_) => StudioScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: StudioAppBar(
                       automaticallyImplyLeading: false,
                       title: Text(w.taskDetail),
@@ -103,7 +103,7 @@ extension _TaskDesk on _WorkspaceState {
         matches = c.filters.active && c.data.tasks.isNotEmpty;
     return Stack(
       children: [
-        StudioScreen(
+        _Page(
           topBar: StudioAppBar(
             title: Text(w.tasks),
             automaticallyImplyLeading: false,
@@ -310,7 +310,7 @@ extension _TaskDesk on _WorkspaceState {
         ),
         if (!c.selecting)
           PositionedDirectional(
-            end: 16,
+            end: 16 + (table ? WideWindow.sideOf(context) : 0),
             bottom: 16 + MediaQuery.paddingOf(context).bottom,
             child: StudioFloatingKey.extended(
               icon: const Icon(LucideIcons.plus),

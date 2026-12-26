@@ -153,6 +153,7 @@ class _CivicAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -160,9 +161,8 @@ class _CivicAssistant extends AssistantKit {
   }) => CivicFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    // On the column's edges, not on those of the room beside it.
     style: CivicStyle(
-      padding: WidgetStatePropertyAll(_sides(foot: CivicSpacing.s16)),
+      padding: WidgetStatePropertyAll(wayIn.copyWith(bottom: CivicSpacing.s16)),
     ),
     controller: controller,
     newCount: newCount,

@@ -247,7 +247,7 @@ extension _Today on _WorkspaceState {
     final media = MediaQuery.of(context);
     final margin = ClaySpacing.pageMargin(media.size.width);
     return Align(
-      alignment: AlignmentDirectional.topStart,
+      alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: 1136 + 2 * margin),

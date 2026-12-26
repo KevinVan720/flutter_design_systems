@@ -89,8 +89,8 @@ class StreamlineChatBubble extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.chatBubbleStyle]: `backgroundColor`
   /// (the catalin of the reader's own bubble), `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

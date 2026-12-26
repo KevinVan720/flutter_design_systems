@@ -246,8 +246,8 @@ class StreamlineButtonGroup extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.buttonGroupStyle]: `backgroundColor`
   /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// `minimumSize`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -413,8 +413,8 @@ class StreamlineSplitButton extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.splitButtonStyle]: `backgroundColor`
   /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// `minimumSize`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -586,7 +586,7 @@ class StreamlineLink extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.linkStyle]: `foregroundColor` and
   /// `textStyle` (its words), `mouseCursor`, and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -812,8 +812,8 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.checkboxGroupStyle]: `foregroundColor`
   /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
-  /// when on), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// when on), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -948,8 +948,8 @@ class StreamlineRadioGroup<T> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.radioGroupStyle]: `foregroundColor`
   /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
-  /// when on), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// when on), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

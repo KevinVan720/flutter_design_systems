@@ -79,7 +79,7 @@ class StreamlineDonutChart extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.donutChartStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

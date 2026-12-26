@@ -66,7 +66,7 @@ class StreamlineListTile extends StatelessWidget {
   /// Its style over [StreamlineThemeData.listRowStyle]: `backgroundColor` (the
   /// tint of its plate when chosen), `foregroundColor` and `textStyle` (its
   /// words), `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its
-  /// own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -235,7 +235,7 @@ class StreamlineDivider extends StatelessWidget {
   final double endIndent;
 
   /// Its style over [StreamlineThemeData.dividerStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -322,7 +322,7 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.reorderableListStyle]:
   /// `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -504,8 +504,8 @@ class StreamlineSwipeActions extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.swipeActionsStyle]: `backgroundColor`
   /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -655,7 +655,7 @@ class StreamlineSectionHeader extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.sectionHeaderStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -741,8 +741,8 @@ class StreamlineListGroup extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.listGroupStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -865,8 +865,8 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.treeViewStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

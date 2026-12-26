@@ -2,7 +2,7 @@ part of '../stint_ledger.dart';
 
 extension _Assistant on _BookState {
   Widget assistant() => AboveKeyboard(
-    child: LedgerScreen(
+    child: _Page(
       scrollable: c.state != DataState.ready,
       topBar: ListenableBuilder(
         listenable: c.assistant,
@@ -89,6 +89,7 @@ class _LedgerAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -96,8 +97,9 @@ class _LedgerAssistant extends AssistantKit {
   }) => LedgerFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    // On the column's edges, not on those of the room beside it.
-    style: LedgerStyle(padding: WidgetStatePropertyAll(_sides(foot: 16))),
+    style: LedgerStyle(
+      padding: WidgetStatePropertyAll(wayIn.copyWith(bottom: 16)),
+    ),
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,

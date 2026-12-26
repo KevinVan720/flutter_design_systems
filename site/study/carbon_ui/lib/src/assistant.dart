@@ -2,7 +2,7 @@ part of '../stint_carbon.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => KeyboardInPage(
-    child: CarbonScreen(
+    child: _Page(
       scroll: c.state != DataState.ready,
       maxWidth: _measure,
       // The talk goes up to the bar's own line.
@@ -111,6 +111,7 @@ class _CarbonAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -118,9 +119,10 @@ class _CarbonAssistant extends AssistantKit {
   }) => CarbonFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    // On the column's edges, not on those of the room beside it.
     style: CarbonStyle(
-      padding: WidgetStatePropertyAll(_sides(foot: CarbonSpacing.spacing05)),
+      padding: WidgetStatePropertyAll(
+        wayIn.copyWith(bottom: CarbonSpacing.spacing05),
+      ),
     ),
     controller: controller,
     newCount: newCount,

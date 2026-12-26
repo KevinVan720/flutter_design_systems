@@ -3,51 +3,56 @@ part of '../stint_lacquer.dart';
 extension _Assistant on _WorkspaceState {
   Widget assistant() => AboveKeyboard(
     child: LayoutBuilder(
-      builder: (context, pane) => MediaQuery.removeViewInsets(
-        // The screen makes room for the keyboard as well.
-        context: context,
-        removeBottom: true,
-        child: LacquerScreen(
-          scroll: false,
-          // The talk takes the pane from edge to edge, out under the bar.
-          fullBleed: true,
-          topBar: LacquerAppBar(
-            title: Text(w.assistant),
-            actions: [
-              ListenableBuilder(
-                listenable: c.assistant,
-                builder: (context, _) => c.assistant.entries.isEmpty
-                    ? const SizedBox.shrink()
-                    : glyphKey(
-                        LucideIcons.squarePen,
-                        w.newChat,
-                        c.assistant.newChat,
-                      ),
-              ),
-              // Where it stands on every page, though the talk takes the pane.
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  end: max(
-                    0,
-                    pane.maxWidth -
-                        _measure -
-                        _LacquerAssistant.sides(context).horizontal,
+      builder: (context, pane) => WidePage(
+        widest: _measure + _LacquerAssistant.sides(context).horizontal,
+        builder: (context, beside, width) => MediaQuery.removeViewInsets(
+          // The screen makes room for the keyboard as well.
+          context: context,
+          removeBottom: true,
+          child: LacquerScreen(
+            scroll: false,
+            // The talk takes the pane from edge to edge, out under the bar.
+            fullBleed: true,
+            topBar: WideBar.across(
+              start: beside.start,
+              strip: const LacquerAppBar(title: SizedBox.shrink()),
+              child: LacquerAppBar(
+                title: Text(w.assistant),
+                actions: [
+                  ListenableBuilder(
+                    listenable: c.assistant,
+                    builder: (context, _) => c.assistant.entries.isEmpty
+                        ? const SizedBox.shrink()
+                        : glyphKey(
+                            LucideIcons.squarePen,
+                            w.newChat,
+                            c.assistant.newChat,
+                          ),
                   ),
-                ),
-                child: command,
-              ),
-            ],
-          ),
-          body: c.state == DataState.ready
-              ? AssistantPage(model: c, kit: const _LacquerAssistant())
-              : Padding(
-                  padding:
-                      _LacquerAssistant.sides(context) +
-                      const EdgeInsets.symmetric(
-                        vertical: LacquerSpacing.large,
+                  // Where it stands on every page, though the talk takes the pane.
+                  Padding(
+                    padding: EdgeInsetsDirectional.only(
+                      end: max(
+                        0,
+                        pane.maxWidth - 2 * WideWindow.beside(context) - width,
                       ),
-                  child: dataBody(() => const SizedBox.shrink()),
-                ),
+                    ),
+                    child: command,
+                  ),
+                ],
+              ),
+            ),
+            body: c.state == DataState.ready
+                ? AssistantPage(model: c, kit: const _LacquerAssistant())
+                : Padding(
+                    padding:
+                        _LacquerAssistant.sides(context) +
+                        const EdgeInsets.symmetric(
+                          vertical: LacquerSpacing.large,
+                        ),
+                    child: dataBody(() => const SizedBox.shrink()),
+                  ),
+          ),
         ),
       ),
     ),
@@ -134,24 +139,21 @@ class _LacquerAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => LacquerFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: RawStyle.from(
-        padding:
-            sides(context) +
-            const EdgeInsets.symmetric(vertical: LacquerSpacing.medium),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
+  }) => LacquerFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: RawStyle.from(
+      padding: wayIn.copyWith(bottom: LacquerSpacing.medium),
     ),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

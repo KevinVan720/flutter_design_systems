@@ -46,7 +46,8 @@ class StreamlineKbd extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.kbdStyle]: `backgroundColor` (the
   /// catalin of its cap), `foregroundColor` and `textStyle` (its words), and
-  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -187,8 +188,8 @@ class StreamlineStat extends StatelessWidget {
   final String? historySummary;
 
   /// Its style over [StreamlineThemeData.statStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -398,7 +399,8 @@ class StreamlineAvatar extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.avatarStyle]: `backgroundColor` (the
   /// catalin of its disc), `foregroundColor` and `textStyle` (its words), and
-  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -687,7 +689,7 @@ class StreamlineDescriptionList extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.descriptionListStyle]:
   /// `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -806,7 +808,7 @@ class StreamlinePageDots extends StatelessWidget {
   static const double _cell = 24;
 
   /// Its style over [StreamlineThemeData.pageDotsStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -951,7 +953,7 @@ class StreamlineRating extends StatelessWidget {
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.ratingStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1156,7 +1158,8 @@ class StreamlineCarousel extends StatelessWidget {
   static const double _rim = 5;
 
   /// Its style over [StreamlineThemeData.carouselStyle]: `borderRadius`, and
-  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

@@ -11,7 +11,7 @@ extension _Today on _StudioState {
 
   Widget today() {
     final theme = context.brutalTheme;
-    return BrutalScreen(
+    return _Page(
       topBar: bar(
         w.today,
         spot: commandSpot,

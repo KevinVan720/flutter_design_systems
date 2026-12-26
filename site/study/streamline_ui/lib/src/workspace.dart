@@ -192,14 +192,23 @@ class _WorkspaceState extends State<_Workspace> {
   }) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      StreamlineAppBar(
-        title: Text(title),
-        leading: leading,
-        titleSpacing: margin,
-        actions: actions,
+      besideBar(
+        StreamlineAppBar(
+          title: Text(title),
+          leading: leading,
+          titleSpacing: margin,
+          actions: actions,
+        ),
       ),
       Expanded(child: SafeArea(top: false, child: body)),
     ],
+  );
+
+  /// [bar] over a page in a wide window: its strip runs on to the window's
+  /// edges.
+  Widget besideBar(Widget bar) => WideBar(
+    strip: const StreamlineAppBar(automaticallyImplyLeading: false),
+    child: bar,
   );
 
   /// A page's own margins: 16 on a phone, 24 past it.
@@ -207,17 +216,20 @@ class _WorkspaceState extends State<_Workspace> {
 
   /// [child] scrolled in the page's margins, from the start edge, at most
   /// [measure] wide. It is given its width in whole pixels.
+  /// In a wide window it stands in the middle, or with [edge] at the start.
   Widget scrolled(
     Widget Function(double width) child, {
     double measure = _measure,
+    bool edge = false,
   }) => LayoutBuilder(
     builder: (context, box) {
+      final start = edge ? margin : margin + WideWindow.beside(context);
       final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * margin, measure))
+          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
           .floorToDouble();
       return SingleChildScrollView(
         padding: EdgeInsetsDirectional.fromSTEB(
-          margin,
+          start,
           phone ? 14 : margin,
           0,
           (phone ? 16 : margin) + MediaQuery.paddingOf(context).bottom,
@@ -234,11 +246,12 @@ class _WorkspaceState extends State<_Workspace> {
   /// in: a foot's key lines up with the form above it.
   Widget atBodyEnd(Widget child, {double measure = _measure}) => LayoutBuilder(
     builder: (context, box) {
+      final start = margin + WideWindow.beside(context);
       final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * margin, measure))
+          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
           .floorToDouble();
       return Padding(
-        padding: EdgeInsetsDirectional.only(start: margin),
+        padding: EdgeInsetsDirectional.only(start: start),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: SizedBox(

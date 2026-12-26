@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 void main() {
@@ -44,7 +43,13 @@ void main() {
   });
 
   testWidgets('one that keeps its top passes', (tester) async {
-    await open(tester, (panel) => RawSteadyAlign(child: panel));
+    await open(
+      tester,
+      (panel) => Align(
+        alignment: Alignment.topCenter,
+        child: Padding(padding: const EdgeInsets.only(top: 200), child: panel),
+      ),
+    );
     expect(await tester.runDesignCheck(check), hasNoDesignProblems);
   });
 

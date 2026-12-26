@@ -17,16 +17,38 @@ extension _Assistant on _WorkspaceState {
     ),
   );
 
+  /// [bar] over the window, its trim at the window's start: what stands on it
+  /// keeps to the page.
+  Widget _overPage(CyberdeckAppBar bar) => Builder(
+    builder: (context) {
+      final beside = WideWindow.beside(context);
+      if (beside == 0) return bar;
+      final side = beside + _CyberdeckAssistant.margin(context);
+      return CyberdeckTheme(
+        data: CyberdeckTheme.of(context).copyWith(
+          appBarStyle: CyberdeckStyle(
+            padding: WidgetStatePropertyAll(
+              EdgeInsetsDirectional.fromSTEB(side, 14, side - 8, 14),
+            ),
+          ),
+        ),
+        child: bar,
+      );
+    },
+  );
+
   Widget _assistantScreen(Widget body, {Widget? footer}) => CyberdeckScreen(
     topBar: ListenableBuilder(
       listenable: c.assistant,
-      builder: (_, _) => CyberdeckAppBar(
-        title: Text(w.assistant),
-        actions: [
-          if (c.assistant.entries.isNotEmpty)
-            glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-          command,
-        ],
+      builder: (_, _) => _overPage(
+        CyberdeckAppBar(
+          title: Text(w.assistant),
+          actions: [
+            if (c.assistant.entries.isNotEmpty)
+              glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
+            command,
+          ],
+        ),
       ),
     ),
     scroll: false,
@@ -104,6 +126,7 @@ class _CyberdeckAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -111,12 +134,7 @@ class _CyberdeckAssistant extends AssistantKit {
   }) => Builder(
     // The way back stands on the page's own edge.
     builder: (context) => CyberdeckFollowEnd(
-      style: RawStyle.from(
-        padding: EdgeInsets.symmetric(
-          horizontal: margin(context),
-          vertical: 12,
-        ),
-      ),
+      style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
       keepInView: question,
       alignment: wayAt,
       controller: controller,

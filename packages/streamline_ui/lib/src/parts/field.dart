@@ -397,8 +397,8 @@ class StreamlineTextField extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.textFieldStyle]: `backgroundColor`
   /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

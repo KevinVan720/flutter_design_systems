@@ -3,7 +3,7 @@ part of '../stint_brutal.dart';
 extension _Timesheet on _StudioState {
   Widget time() {
     final view = c.timeView;
-    return BrutalScreen(
+    return _Page(
       topBar: bar(w.time),
       body: loaded(
         () => LayoutBuilder(
@@ -211,7 +211,7 @@ extension _Timesheet on _StudioState {
     final p = c.settings,
         theme = context.brutalTheme,
         name = w.text(team.first.name);
-    final settings = BrutalScreen(
+    final settings = _Page(
       topBar: bar(w.settings, onBack: onPhone ? () => go(Place.today) : null),
       body: _Columns(
         secondFirstOnPhone: true,

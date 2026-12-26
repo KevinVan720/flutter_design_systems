@@ -674,8 +674,8 @@ class StreamlineNumberField extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.numberFieldStyle]: `backgroundColor`
   /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -881,8 +881,8 @@ class StreamlineOtpField extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.otpFieldStyle]: `backgroundColor` (its
   /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1234,8 +1234,8 @@ class StreamlineInputGroup extends StatefulWidget {
 
   /// Its style over [StreamlineThemeData.inputGroupStyle]: `backgroundColor`
   /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

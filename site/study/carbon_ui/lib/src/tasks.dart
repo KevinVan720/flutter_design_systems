@@ -50,7 +50,7 @@ extension _Tasks on _WorkspaceState {
                   ),
                   // The pane keeps its bar with no task open, so the bar runs
                   // the window's width.
-                  emptyDetailBuilder: (_) => CarbonScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: CarbonAppBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
@@ -207,7 +207,7 @@ extension _Tasks on _WorkspaceState {
     if (c.state != DataState.ready || table) {
       return CarbonPullToRefresh(
         onRefresh: c.refresh,
-        child: CarbonScreen(
+        child: _Page(
           topBar: topBar,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +229,7 @@ extension _Tasks on _WorkspaceState {
     // between them, as a list group sets its rows.
     return CarbonPullToRefresh(
       onRefresh: c.refresh,
-      child: CarbonScreen(
+      child: _Page(
         topBar: topBar,
         scroll: false,
         body: CustomScrollView(

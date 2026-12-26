@@ -664,3 +664,36 @@ Fluent2Hue _hue(String project) => switch (project) {
 
 Widget _tip(String message, Widget child) =>
     Fluent2Tooltip(message: message, child: child);
+
+/// One of Stint's pages on Fluent 2's scaffold: in a wide window in the middle of its room,
+/// its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.narrower,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+
+  /// The most it takes in a wide window, its margins and all.
+  final double? narrower;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: narrower,
+    builder: (context, beside, _) => Fluent2Scaffold(
+      topBar: topBar,
+      scroll: scroll,
+      padding: beside.horizontal == 0
+          ? null
+          : Fluent2Scaffold.insetsOf(context).add(beside),
+      footer: footer,
+      body: body,
+    ),
+  );
+}
