@@ -160,12 +160,16 @@ class BacklitFollowEnd extends StatelessWidget {
               fill: part.raised,
               radius: backlitRound,
               gap: 16,
-              // Close to the list, so that its light leaves the rows' words; on a
-              // light panel, as white as itself, light alone shows it.
+              // Close to the list, so that its light leaves the rows' words.
               lamp: part.isPlain
                   ? null
-                  : BacklitLamp(power: c.isDark ? 0.16 : 0.4, gap: 7),
-              edge: part.isPlain ? backlitPlainEdge(part) : null,
+                  : BacklitLamp(power: c.isDark ? 0.16 : 0.3, gap: 7),
+              // Over a white panel light doesn't show a white button.
+              edge: part.isPlain
+                  ? backlitPlainEdge(part)
+                  : c.isDark
+                  ? null
+                  : c.ink.withValues(alpha: 0.24),
             ),
             over: c.wall,
             child: ConstrainedBox(
