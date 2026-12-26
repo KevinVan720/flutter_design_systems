@@ -683,9 +683,14 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void clearPick();
 
+  /// The focus shows, or no longer does.
+  void focusShownChanged() {}
+
   void initPicking() {
     _focusWatch = RawFocusShown((on) {
-      if (mounted && on != _focusShown) setState(() => _focusShown = on);
+      if (!mounted || on == _focusShown) return;
+      setState(() => _focusShown = on);
+      focusShownChanged();
     });
     _node.addListener(_focusChanged);
     RawRangeCursor.ensure();

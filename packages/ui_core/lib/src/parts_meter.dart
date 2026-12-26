@@ -94,8 +94,7 @@ class RawPartsMeterDetails {
   final double total;
 
   /// The part picked, by its place in [parts], or [parts]' length for [free];
-  /// null: none. While the keyboard's focus is on the meter and nothing is
-  /// picked yet, the first: the one an arrow key picks.
+  /// null: none.
   final int? active;
 
   /// The part picked; null: none.
@@ -132,10 +131,10 @@ typedef RawPartsMeterBuilder = Widget Function(
 /// ## Picking a part
 ///
 /// A mouse picks the part, or the name, under it; a tap holds a part until a
-/// tap elsewhere; a finger moves along the bar. The meter is one stop for Tab:
-/// the arrow keys go from part to part, Home and End to the first and the
-/// last, Escape lets go. The builder shows the part picked
-/// ([RawPartsMeterDetails.activePart]).
+/// tap elsewhere; a finger moves along the bar. The meter is one stop for Tab,
+/// which picks the first part: the arrow keys go on from there, Home and End to
+/// the first and the last, and leaving the meter lets go. The builder shows the
+/// part picked ([RawPartsMeterDetails.activePart]).
 ///
 /// ## Screen reader
 ///
@@ -263,6 +262,10 @@ class _RawPartsMeterState extends State<RawPartsMeter>
   List<double> _from = const [];
   double _fromTotal = 0;
   int? _active;
+  // Where the keys are; null: their focus isn't on the meter.
+  int? _keyed;
+  // The keys have only come to the meter, none has moved the pick.
+  bool _arrived = false;
 
   // What a place on the screen is asked for: the bar and the names.
   final Set<BuildContext> _bars = {};
@@ -277,6 +280,17 @@ class _RawPartsMeterState extends State<RawPartsMeter>
 
   @override
   void clearPick() => _setActive(null, null);
+
+  // Coming by keyboard picks the first part, leaving takes the pick back.
+  @override
+  void focusShownChanged() {
+    final on = _focusShown;
+    _keyed = on ? _active ?? _step(-1, 1) : null;
+    _arrived = on;
+    if (on ? _active == null : _active != null && _activeBy == null) {
+      clearPick();
+    }
+  }
 
   @override
   void initState() {
@@ -301,10 +315,13 @@ class _RawPartsMeterState extends State<RawPartsMeter>
     widget.motion.drive(_motion, 1, mode: RawMotionScope.of(context));
     final active = _active;
     if (active != null && !_live(active)) {
-      _active = null;
+      _active = _keyed = _focusShown ? _step(-1, 1) : null;
       _activeBy = null;
       _held = false;
-      widget.onActivePartChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.onActivePartChanged?.call(_active);
+      });
     }
   }
 
@@ -363,12 +380,17 @@ class _RawPartsMeterState extends State<RawPartsMeter>
   // ---- Picking.
 
   void _setActive(int? i, PointerDeviceKind? by, {bool say = false}) {
-    if (i == null) _held = false;
+    if (i == null) {
+      _held = false;
+      by = null;
+      // The pointer has gone, the keys are still here.
+      if (_keyed case final keyed?) i = _live(keyed) ? keyed : _step(-1, 1);
+    }
     final changed = i != _active;
     if (!changed && by == _activeBy) return;
     setState(() {
       _active = i;
-      _activeBy = i == null ? null : by;
+      _activeBy = by;
     });
     if (!changed) return;
     widget.onActivePartChanged?.call(i);
@@ -421,6 +443,13 @@ class _RawPartsMeterState extends State<RawPartsMeter>
     return null;
   }
 
+  // A key, or a screen reader, goes to a part.
+  void _go(int i) {
+    _arrived = false;
+    if (_keyed != null) _keyed = i;
+    _setActive(i, null, say: true);
+  }
+
   KeyEventResult _onKey(LogicalKeyboardKey key) {
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final active = _active;
@@ -439,14 +468,8 @@ class _RawPartsMeterState extends State<RawPartsMeter>
       LogicalKeyboardKey.end => _step(_count, -1) ?? -1,
       _ => null,
     };
-    if (to != null) {
-      if (to >= 0) _setActive(to, null, say: true);
-      return KeyEventResult.handled;
-    }
-    if (key != LogicalKeyboardKey.escape || active == null) {
-      return KeyEventResult.ignored;
-    }
-    clearPick();
+    if (to == null) return KeyEventResult.ignored;
+    if (to >= 0) _go(to);
     return KeyEventResult.handled;
   }
 
@@ -483,9 +506,7 @@ class _RawPartsMeterState extends State<RawPartsMeter>
               share: total <= 0 ? 0 : math.max(0, 1 - start),
             ),
       total: _total(widget),
-      active:
-          _active ??
-          (pickingStates.contains(WidgetState.focused) ? _step(-1, 1) : null),
+      active: _active,
       activeBy: _activeBy,
       states: pickingStates,
     );
@@ -497,11 +518,11 @@ class _RawPartsMeterState extends State<RawPartsMeter>
     final active = _active;
     final next = _step(active ?? -1, 1);
     final previous = _step(active ?? _count, -1);
-    VoidCallback? pickedBy(int? i) =>
-        i == null ? null : () => _setActive(i, null, say: true);
+    VoidCallback? pickedBy(int? i) => i == null ? null : () => _go(i);
     return picking(
       label: widget.semanticLabel,
-      value: active != null
+      // All of it to who comes by keyboard, then the part a key goes to.
+      value: active != null && !_arrived
           ? _said(active, l)
           : [
               for (var i = 0; i < _count; i++)

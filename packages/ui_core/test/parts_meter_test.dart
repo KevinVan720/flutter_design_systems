@@ -135,38 +135,86 @@ void main() {
       final on = direction == TextDirection.ltr
           ? LogicalKeyboardKey.arrowRight
           : LogicalKeyboardKey.arrowLeft;
+      await tester.pumpWidget(const SizedBox());
       await tester.pumpWidget(meter(direction: direction));
-      if (direction == TextDirection.rtl) {
-        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      }
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pump();
-      for (final to in [0, 1, 3, 3]) {
+      for (final to in [1, 3, 3]) {
         await tester.sendKeyEvent(on);
         await tester.pump();
         expect(details.active, to, reason: '$direction');
       }
       await tester.sendKeyEvent(LogicalKeyboardKey.home);
       expect(heard, 0);
-      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-      expect(heard, isNull);
     }
   });
 
-  testWidgets(
-    'the keyboard on it shows the first part before a key picks one',
-    (tester) async {
-      await tester.pumpWidget(meter());
-      expect(details.active, isNull);
-      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
-      await tester.pump();
-      expect(details.active, 0);
-      expect(heard, isNull, reason: 'shown, not picked');
-      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
-      await tester.pump();
-      expect(details.active, 0);
-      expect(heard, 0);
-    },
-  );
+  testWidgets('coming by keyboard picks the first part, leaving lets go', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await tester.pumpWidget(meter());
+    expect(details.active, isNull);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect((details.active, heard), (0, 0));
+    String said() =>
+        tester.getSemantics(find.bySemanticsLabel('Storage')).value;
+    expect(said(), contains('Free'), reason: 'all of it at first');
+    // A mouse passes: the keys' part is back once it has gone.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect((details.active, heard), (1, 1));
+    expect(said(), '25%, Videos: 25 GB');
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(bar(tester, .9));
+    await tester.pump();
+    expect((details.active, heard), (3, 3));
+    await mouse.moveTo(Offset.zero);
+    await tester.pump();
+    expect((details.active, heard), (1, 1));
+    // Escape is left to what holds the meter.
+    expect(await tester.sendKeyEvent(LogicalKeyboardKey.escape), isFalse);
+    expect(heard, 1);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pumpAndSettle();
+    expect((details.active, heard), (null, null));
+    handle.dispose();
+  });
+
+  testWidgets('a part that goes while it is picked is let go after the app '
+      'has built', (tester) async {
+    final parts = ValueNotifier(_parts);
+    addTearDown(parts.dispose);
+    int? shown;
+    await tester.pumpWidget(
+      harness(
+        StatefulBuilder(
+          builder: (context, setState) => ValueListenableBuilder(
+            valueListenable: parts,
+            builder: (context, parts, _) => RawPartsMeter(
+              parts: parts,
+              semanticLabel: 'Storage',
+              onActivePartChanged: (i) => setState(() => shown = i),
+              builder: (context, d) {
+                details = d;
+                return const RawPartsMeterBar(child: SizedBox(height: 10));
+              },
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+    await tester.pump();
+    expect(shown, 1);
+    parts.value = const [RawMeterPart('Photos', 50)];
+    await tester.pump();
+    await tester.pump();
+    expect((details.active, shown), (0, 0));
+  });
 
   testWidgets('right to left the first part is at the right', (tester) async {
     await tester.pumpWidget(meter(direction: TextDirection.rtl));
