@@ -118,7 +118,7 @@ class NothingCommandPalette extends StatelessWidget {
                 ? null
                 : (raw) => chosen(commands[raws.indexOf(raw)]),
             fieldBuilder: (context, field) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
               child: NothingTextField(
                 controller: field.controller,
                 focusNode: field.focusNode,
@@ -128,6 +128,12 @@ class NothingCommandPalette extends StatelessWidget {
                     c.isDark ? Color.lerp(c.panel, c.ink, 0.08) : c.card,
                   ),
                   sideColor: WidgetStatePropertyAll(c.ink.withValues(alpha: 0)),
+                  // Its corner runs along the panel's.
+                  borderRadius: WidgetStatePropertyAll(
+                    BorderRadius.circular(
+                      math.max(part.corners.dialog - 8, part.corners.field),
+                    ),
+                  ),
                 ),
                 hintText:
                     hintText ??

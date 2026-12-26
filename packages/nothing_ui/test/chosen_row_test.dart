@@ -197,6 +197,10 @@ void main() {
       );
       expect(tester.getRect(pill('Today')).left, panel.left + 8);
       expect(tester.getRect(pill('Today')).right, panel.right - 8);
+      expect(
+        tester.getRect(pill('Today')).top,
+        greaterThan(tester.getRect(find.byType(NothingTextField)).bottom),
+      );
       expect(pill('Tasks'), findsNothing);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.pumpAndSettle();
