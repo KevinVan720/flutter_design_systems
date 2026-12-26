@@ -38,7 +38,7 @@ CarbonThemeData siteTheme(
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order. A style draws its
-/// own theme in light and dark mode, so that Gray 90's chip shows Gray 90; with
+/// own theme by day and by night, so that Gray 90's chip shows Gray 90; with
 /// no style, [brightness] picks the theme.
 List<Color> siteSwatches(
   String? style,

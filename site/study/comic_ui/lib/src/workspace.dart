@@ -289,11 +289,11 @@ class _WorkspaceState extends State<_Workspace> {
                 return Container(
                   decoration: BoxDecoration(
                     color: col.card,
-                    // The kit's bars' rule: black in light mode, lit in dark
-                    // mode, where black was lost on the navy.
+                    // The kit's bars' rule: black by day, lit at night, where
+                    // black was lost on the navy.
                     border: Border(
                       top: BorderSide(
-                        color: col.darkModeLine,
+                        color: col.nightLine,
                         width: t.borderWidth(3),
                       ),
                     ),
@@ -336,7 +336,7 @@ class _WorkspaceState extends State<_Workspace> {
                   // The rule ComicNavigationRail ends on.
                   border: BorderDirectional(
                     end: BorderSide(
-                      color: col.darkModeLine,
+                      color: col.nightLine,
                       width: t.borderWidth(3),
                     ),
                   ),

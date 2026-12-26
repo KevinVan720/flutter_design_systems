@@ -1315,8 +1315,7 @@
       "default": "Default",
       "salon": "Salon",
       "brand_house": "Brand house",
-      "deco_office": "Deco office",
-      "silver": "Silver"
+      "deco_office": "Deco office"
     },
     "paletteOptions": [
       {
@@ -1411,8 +1410,7 @@
     "recipeSources": {
       "salon": "lacquer_presets.dart#salon",
       "brand_house": "lacquer_presets.dart#brandHouse",
-      "deco_office": "lacquer_presets.dart#decoOffice",
-      "silver": "lacquer_presets.dart#silver"
+      "deco_office": "lacquer_presets.dart#decoOffice"
     }
   },
   "ledger": {
@@ -1848,8 +1846,7 @@
       "console": "Console",
       "pebble": "Pebble",
       "linen": "Linen",
-      "moonstone": "Moonstone",
-      "hairline": "Hairline"
+      "moonstone": "Moonstone"
     },
     "paletteOptions": [
       {
@@ -1934,8 +1931,7 @@
       "console": "neumorphic_presets.dart#consoleStyle",
       "pebble": "neumorphic_presets.dart#pebbleStyle",
       "linen": "neumorphic_presets.dart#linenStyle",
-      "moonstone": "neumorphic_presets.dart#moonstoneStyle",
-      "hairline": "neumorphic_presets.dart#hairlineStyle"
+      "moonstone": "neumorphic_presets.dart#moonstoneStyle"
     }
   },
   "pixel_art": {
@@ -1949,9 +1945,7 @@
     "styles": {
       "default": "Default",
       "quiet": "Quiet",
-      "plain": "Plain",
-      "chunky": "Chunky",
-      "handheld": "Handheld"
+      "plain": "Plain"
     },
     "paletteOptions": [
       {
@@ -2041,10 +2035,8 @@
     ],
     "parts": {},
     "recipeSources": {
-      "quiet": "pixel_presets.dart#quietStyle",
-      "plain": "pixel_presets.dart#plainStyle",
-      "chunky": "pixel_presets.dart#chunkyStyle",
-      "handheld": "pixel_presets.dart#handheldStyle"
+      "quiet": "pixel_presets.dart",
+      "plain": "pixel_presets.dart"
     }
   },
   "polariscope": {
@@ -2059,8 +2051,7 @@
       "default": "Default",
       "vivid": "Vivid",
       "quiet": "Quiet",
-      "plain": "Plain",
-      "amber": "Amber"
+      "plain": "Plain"
     },
     "paletteOptions": [
       {
@@ -2150,10 +2141,9 @@
     ],
     "parts": {},
     "recipeSources": {
-      "vivid": "polariscope_presets.dart#vividStyle",
-      "quiet": "polariscope_presets.dart#quietStyle",
-      "plain": "polariscope_presets.dart#plainStyle",
-      "amber": "polariscope_presets.dart#amberStyle"
+      "vivid": "polariscope_presets.dart",
+      "quiet": "polariscope_presets.dart",
+      "plain": "polariscope_presets.dart"
     }
   },
   "retro_desktop": {
@@ -2285,8 +2275,7 @@
       "draftsman": "Draftsman",
       "print_hand": "Print hand",
       "notebook": "Notebook",
-      "blueprint": "Blueprint",
-      "charcoal": "Charcoal"
+      "blueprint": "Blueprint"
     },
     "paletteOptions": [
       {
@@ -2383,8 +2372,7 @@
       "draftsman": "sketch_presets.dart#draftsmanStyle",
       "print_hand": "sketch_presets.dart#printHandStyle",
       "notebook": "sketch_presets.dart#notebookStyle",
-      "blueprint": "sketch_presets.dart#blueprintStyle",
-      "charcoal": "sketch_presets.dart#charcoalStyle"
+      "blueprint": "sketch_presets.dart#blueprintStyle"
     }
   },
   "streamline": {
@@ -2399,8 +2387,7 @@
       "default": "Default",
       "vivid": "Vivid",
       "quiet": "Quiet",
-      "plain": "Plain",
-      "brushed": "Brushed"
+      "plain": "Plain"
     },
     "paletteOptions": [
       {
@@ -2489,12 +2476,7 @@
       }
     ],
     "parts": {},
-    "recipeSources": {
-      "vivid": "streamline_presets.dart#vividStyle",
-      "quiet": "streamline_presets.dart#quietStyle",
-      "plain": "streamline_presets.dart#plainStyle",
-      "brushed": "streamline_presets.dart#brushedStyle"
-    }
+    "recipeSources": {}
   },
   "studio": {
     "name": "Studio",

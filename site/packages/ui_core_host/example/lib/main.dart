@@ -1,10 +1,10 @@
-// Two phones side by side: one screen previewed as an Android phone shows it in
-// light mode and as an iPhone in dark mode. Each PreviewFrame scopes its
-// platform and brightness to itself (the screen reads them with
-// PreviewFrame.maybeOf and MediaQuery), and lays the screen out at its
-// platform's PreviewDevice size. Under each screen, a bar drawn from the
-// shell's data (NavTab, ShellAction): the selected tab stands on media, so its
-// page publishes ChromeGround.media and the bar turns dark with it.
+// Two phones side by side: one screen previewed as an Android phone shows it
+// by day and as an iPhone by night. Each PreviewFrame scopes its platform and
+// brightness to itself (the screen reads them with PreviewFrame.maybeOf and
+// MediaQuery), and lays the screen out at its platform's PreviewDevice size.
+// Under each screen, a bar drawn from the shell's data (NavTab, ShellAction):
+// the selected tab stands on media, so its page publishes ChromeGround.media
+// and the bar turns dark with it.
 import 'package:flutter/widgets.dart';
 import 'package:ui_core_host/ui_core_host.dart';
 

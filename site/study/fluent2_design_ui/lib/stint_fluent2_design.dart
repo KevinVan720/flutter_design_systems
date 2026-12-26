@@ -84,8 +84,8 @@ class _AppState extends State<StintFluent2Design> {
         dark: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.light => Brightness.light,
-          Appearance.dark => Brightness.dark,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',

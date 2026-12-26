@@ -226,7 +226,7 @@ class _TaskEditorState extends State<_TaskEditor> {
       children: [
         drop,
         // In a well, as every list of the look stands: its rules are the
-        // paper's, and on the machine's grey they were the grey in dark mode.
+        // paper's, and on the machine's grey they were the grey by night.
         if (files.isNotEmpty)
           RetroDesktopWell(
             child: RetroDesktopList(

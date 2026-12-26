@@ -70,8 +70,8 @@ class _StintTerminalState extends State<StintTerminal> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.light => Brightness.light,
-          Appearance.dark => Brightness.dark,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,

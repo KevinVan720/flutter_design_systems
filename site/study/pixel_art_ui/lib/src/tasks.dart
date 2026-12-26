@@ -527,7 +527,7 @@ extension _Tasks on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StintColumns(
-            minWidth: 160 * letters,
+            minWidth: 160 * em,
             spacing: grid.art(5),
             children: [
               PixelSelect<TaskStatus>(
@@ -552,7 +552,7 @@ extension _Tasks on _WorkspaceState {
           ),
           const PixelGapY(6),
           StintColumns(
-            minWidth: 160 * letters,
+            minWidth: 160 * em,
             spacing: grid.art(5),
             children: [
               PixelCheckboxGroup(

@@ -2,35 +2,37 @@ import 'package:streamline_ui/streamline_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'palettes.dart' as colors;
-import 'presets/streamline_presets.dart' as recipes;
 
+/// Streamline's palettes, its own first.
 final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.streamlinePalettes) entry.named,
 ];
-final _styles = {for (final p in recipes.streamlinePresets) p.id: p};
-final siteStyles = <String, String>{
-  'default': 'Default',
-  for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
+
+const _effects = {
+  'vivid': StreamlineEffects.vivid,
+  'quiet': StreamlineEffects.quiet,
+  'plain': StreamlineEffects.plain,
 };
 
-/// The theme for [style] on [palette], or in the style's own colours when
-/// [palette] names none.
+/// The Style menu: Streamline's effects, from vivid down to plain.
+final siteStyles = <String, String>{
+  'default': 'Default',
+  'vivid': 'Vivid',
+  'quiet': 'Quiet',
+  'plain': 'Plain',
+};
+
+/// The theme for [style] on [palette] by [brightness].
 StreamlineThemeData siteTheme(
   String? style,
   String? palette,
   Brightness brightness,
-) {
-  final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  final worn = colors.streamlinePalettes
-      .where((entry) => entry.id == palette)
-      .firstOrNull;
-  if (worn == null) {
-    return p?.theme(brightness) ??
-        colors.streamlinePalettes.first.theme(brightness);
-  }
-  final base = worn.theme(brightness);
-  return p?.style(base.colors) ?? base;
-}
+) => colors.streamlinePalettes
+    .firstWhere(
+      (entry) => entry.id == palette,
+      orElse: () => colors.streamlinePalettes.first,
+    )
+    .theme(brightness, effects: _effects[style] ?? StreamlineEffects.standard);
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the
 /// roles each palette's own swatches show, in their order.

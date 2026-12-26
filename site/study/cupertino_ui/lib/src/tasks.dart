@@ -412,7 +412,7 @@ extension _Tasks on _Desk {
               constraints: BoxConstraints(
                 maxHeight: math.max(200, info.overlaySize.height - top - 16),
               ),
-              // Raised over the page: in dark mode its colours are the lighter,
+              // Raised over the page: by night its colours are the lighter,
               // elevated ones.
               child: CupertinoUserInterfaceLevel(
                 data: CupertinoUserInterfaceLevelData.elevated,

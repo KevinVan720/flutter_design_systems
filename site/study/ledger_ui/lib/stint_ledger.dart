@@ -83,8 +83,8 @@ class _LedgerAppState extends State<StintLedger> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (p.appearance) {
           Appearance.system => null,
-          Appearance.light => Brightness.light,
-          Appearance.dark => Brightness.dark,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,

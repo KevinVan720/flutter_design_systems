@@ -48,8 +48,8 @@ class _AppState extends State<StintCupertino> {
         supportedLocales: StintLanguage.locales,
         locale: s.language.locale,
         theme: stintCupertinoTheme(s.accent, switch (s.appearance) {
-          Appearance.dark => Brightness.dark,
-          Appearance.light => Brightness.light,
+          Appearance.night => Brightness.dark,
+          Appearance.day => Brightness.light,
           Appearance.system => null,
         }),
         builder: (context, child) => StintTapTargets(
@@ -1124,7 +1124,7 @@ List<Color> stintCupertinoSwatches(String accent, Brightness brightness) {
   ];
 }
 
-/// The palette's accent; in dark mode a lighter tone of its hue wherever the
+/// The palette's accent; by night a lighter tone of its hue wherever the
 /// colour itself would sink into the dark grounds (navy on black), as each
 /// of iOS's system colours carries its own dark variant. The look's own
 /// blue (null here) is the system's, dark variant and all.

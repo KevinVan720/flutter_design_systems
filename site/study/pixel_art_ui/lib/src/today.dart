@@ -22,7 +22,7 @@ extension _Today on _WorkspaceState {
   Widget _todayBody(int width) {
     // Side by side the page takes two columns of even art pixels, so each
     // halves again on the grid: the timer's keys, the week's readings.
-    final wide = grid.art(width) >= 560 * letters;
+    final wide = grid.art(width) >= 560 * em;
     final col = wide ? (width - 8) ~/ 4 * 2 : width;
     final tasks = c.todayTasks;
     // The plan in Maya's order: a row moves by its grip, a long press

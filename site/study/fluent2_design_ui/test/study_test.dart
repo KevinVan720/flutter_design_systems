@@ -372,7 +372,7 @@ void main() {
         await tap(find.text(value).hitTestable().last);
       }
 
-      await choose(w.appearance, w.dark);
+      await choose(w.appearance, w.night);
       await choose(w.languageLabel, 'العربية');
       expect(find.text(ar.preferences), findsOneWidget);
       expect(
