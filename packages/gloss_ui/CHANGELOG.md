@@ -21,6 +21,8 @@
   Flutter's pale grey bar was lost in a light well.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+- The faces of a `GlossAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.3.4
 
