@@ -34,6 +34,8 @@
 - The faces of a `ComicAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. A
   small group's count keeps its figure: it was cut to "+". The count at its end reads "+2" from right to left too; it
   read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.6.0
 
