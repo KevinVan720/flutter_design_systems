@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -18,7 +20,10 @@ import 'theme/theme.dart';
 /// Draws each kind of piece that lets the page through once, too faint to be
 /// seen, after the first picture stands: on the web the first swipe doesn't
 /// wait for it then.
-class OneFirstUse extends StatelessWidget {
+///
+/// Until that is done nothing shows through the pieces of [child], so that the
+/// first picture doesn't wait for it either.
+class OneFirstUse extends StatefulWidget {
   /// Draws them over [child].
   const OneFirstUse({super.key, required this.child});
 
@@ -28,10 +33,35 @@ class OneFirstUse extends StatelessWidget {
   /// Whether it does, as [RawDrawAhead.enabled].
   static bool isOn = kIsWeb && !kDebugMode;
 
-  // The dearest first, each by itself, so that no frame has more than a few.
+  @override
+  State<OneFirstUse> createState() => _OneFirstUseState();
+}
+
+class _OneFirstUseState extends State<OneFirstUse>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _through = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 250),
+    value: OneFirstUse.isOn ? 0 : 1,
+  );
+
+  // A blur is made in steps, and how far it goes decides which: each of these
+  // brings one or two that the ones before it did without, so that no frame has
+  // many.
+  static const List<Widget> _behind = [
+    _Word(),
+    _Behind(0, 0),
+    _Behind(0, 20),
+    _Behind(0, 28),
+    _Behind(2, 0),
+    _Behind(9, 0),
+    _Behind(17, 0),
+    _Glow(),
+    _Piece(_Kind.button),
+    _Piece(_Kind.bar),
+  ];
   static const List<Widget> _layered = [
     _Piece(_Kind.button, shown: 0.5),
-    _Piece(_Kind.button),
     _Piece(_Kind.button, pressed: true),
     _Piece(_Kind.bar, shown: 0.5),
     _Piece(_Kind.bar, cut: true),
@@ -42,6 +72,7 @@ class OneFirstUse extends StatelessWidget {
     _Piece(_Kind.dialog, shown: 0.5),
     _Piece(_Kind.dialog),
     _Piece(_Kind.side),
+    _Word(0.7),
     _Words(),
     _Values(),
   ];
@@ -61,13 +92,109 @@ class OneFirstUse extends StatelessWidget {
     for (final piece in pieces) (_) => piece,
   ];
 
+  late final List<WidgetBuilder> _pieces = [
+    ..._built(_behind),
+    (_) => _Then(_through.forward),
+    ..._built(_layered),
+  ];
+
+  @override
+  void dispose() {
+    _through.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => RawDrawAhead(
-    enabled: isOn,
-    pieces: _built(_layered),
+    enabled: OneFirstUse.isOn,
+    pieces: _pieces,
     windowPieces: _built(_onWindow),
-    child: child,
+    child: OneThrough(far: _through, child: widget.child),
   );
+}
+
+// Does [then] once it is drawn.
+class _Then extends StatefulWidget {
+  const _Then(this.then);
+
+  final VoidCallback then;
+
+  @override
+  State<_Then> createState() => _ThenState();
+}
+
+class _ThenState extends State<_Then> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.then());
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+// A word, as large as it is or [scale] times.
+class _Word extends StatelessWidget {
+  const _Word([this.scale = 1]);
+
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final word = Text('08', style: OneTheme.of(context).textTheme.largeTitle);
+    return Center(
+      child: scale == 1 ? word : Transform.scale(scale: scale, child: word),
+    );
+  }
+}
+
+// What lies behind a bar, blurred so [far] and cut [round].
+class _Behind extends StatelessWidget {
+  const _Behind(this.far, this.round);
+
+  final double far, round;
+
+  @override
+  Widget build(BuildContext context) {
+    // Round all the way it is as wide as high: a circle.
+    final size = Size(round == 28 ? 56 : 320, 56);
+    final blurred = BackdropFilter(
+      filter: ui.ImageFilter.compose(
+        outer: const ColorFilter.matrix(_vivid),
+        inner: ui.ImageFilter.blur(
+          sigmaX: far,
+          sigmaY: far,
+          tileMode: TileMode.mirror,
+        ),
+      ),
+      child: SizedBox.fromSize(size: size),
+    );
+    return Center(
+      child: round == 0
+          ? ClipRect(child: blurred)
+          : ClipRRect(
+              borderRadius: BorderRadius.circular(round),
+              child: blurred,
+            ),
+    );
+  }
+
+  static const List<double> _vivid = [
+    1.2, -0.1, -0.1, 0, 20, //
+    -0.1, 1.2, -0.1, 0, 20, //
+    -0.1, -0.1, 1.2, 0, 20, //
+    0, 0, 0, 1, 0, //
+  ];
+}
+
+// A page's soft colour by itself.
+class _Glow extends StatelessWidget {
+  const _Glow();
+
+  @override
+  Widget build(BuildContext context) =>
+      const OneGlowGround(glow: OneGlow(), child: SizedBox.expand());
 }
 
 enum _Kind { button, bar, menu, dialog, side }
@@ -237,7 +364,7 @@ class _Fades extends StatelessWidget {
               height: 150,
               width: double.infinity,
               child: DecoratedBox(
-                decoration: oneFootFade(OneGroundLook.plain(page)),
+                decoration: OneFootFade(OneGroundLook.plain(page)),
               ),
             ),
           ),

@@ -22,6 +22,24 @@ class OneFading extends InheritedWidget {
   bool updateShouldNotify(OneFading old) => opacity != old.opacity;
 }
 
+/// How much of what they can let through the pieces in [child] let through now.
+/// Not exported.
+class OneThrough extends InheritedWidget {
+  /// Tells [child] how [far] it is.
+  const OneThrough({super.key, required this.far, required super.child});
+
+  /// From 0, nothing, to 1.
+  final Animation<double> far;
+
+  /// How far it is for a piece at [context].
+  static Animation<double> of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneThrough>()?.far ??
+      kAlwaysCompleteAnimation;
+
+  @override
+  bool updateShouldNotify(OneThrough old) => far != old.far;
+}
+
 /// [parent] read through [at], for something that shows earlier or later than
 /// the rest of it moves. Not exported.
 class OneShown extends Animation<double> with AnimationWithParentMixin<double> {

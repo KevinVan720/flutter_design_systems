@@ -7,7 +7,9 @@ import 'package:flutter/widgets.dart';
 import '../theme/colors.dart';
 import '../theme/feel.dart';
 import '../theme/theme.dart';
+import 'fading.dart';
 import 'ground.dart';
+import 'soft.dart';
 
 /// The soft colour behind a page that is about the one who holds it: their day,
 /// their health, a talk. Pages of settings and long lists stay plain.
@@ -138,30 +140,48 @@ class OneGroundLook {
   Color _mix(double share) =>
       Color.lerp(page, color, (strength * share).clamp(0.0, 1.0))!;
 
-  /// Paints it in [box].
-  void paint(Canvas canvas, Rect box) {
+  /// Paints it in [box]; [fine] with a gradient, whose steps can't be seen but
+  /// which a first picture would have to wait for.
+  void paint(Canvas canvas, Rect box, {bool fine = true}) {
     if (strength == 0) {
       canvas.drawRect(box, Paint()..color = page);
       return;
     }
     final middle = place.withinRect(box);
-    const steps = 14;
-    canvas.drawRect(
+    if (fine) {
+      const steps = 14;
+      canvas.drawRect(
+        box,
+        Paint()
+          ..shader = ui.Gradient.radial(
+            Offset.zero,
+            _end,
+            [
+              for (var i = 0; i <= steps; i++)
+                i == steps ? page : _mix(_share(_end * i / steps)),
+            ],
+            [for (var i = 0; i <= steps; i++) i / steps],
+            TileMode.clamp,
+            (Matrix4.translationValues(
+                  middle.dx,
+                  middle.dy,
+                  0,
+                )..scaleByDouble(box.width * _across, box.height * _down, 1, 1))
+                .storage,
+          ),
+      );
+      return;
+    }
+    onePaintNet(
+      canvas,
       box,
-      Paint()
-        ..shader = ui.Gradient.radial(
-          Offset.zero,
-          _end,
-          [
-            for (var i = 0; i <= steps; i++)
-              i == steps ? page : _mix(_share(_end * i / steps)),
-          ],
-          [for (var i = 0; i <= steps; i++) i / steps],
-          TileMode.clamp,
-          (Matrix4.translationValues(middle.dx, middle.dy, 0)
-                ..scaleByDouble(box.width * _across, box.height * _down, 1, 1))
-              .storage,
-        ),
+      columns: 13,
+      rows: 33,
+      colorAt: (at) {
+        final x = (at.dx - middle.dx) / (box.width * _across);
+        final y = (at.dy - middle.dy) / (box.height * _down);
+        return _mix(math.exp(-x * x - y * y));
+      },
     );
   }
 
@@ -201,7 +221,9 @@ class OneGlowGround extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<OneGroundScope>()
         ?.look;
     return CustomPaint(
-      painter: look == null || look == under ? null : _GroundPainter(look),
+      painter: look == null || look == under
+          ? null
+          : _GroundPainter(look, OneThrough.of(context)),
       child: OneGroundScope(
         look: look,
         child: OneGround(
@@ -222,16 +244,20 @@ class OneGlowGround extends StatelessWidget {
 }
 
 class _GroundPainter extends CustomPainter {
-  const _GroundPainter(this.look);
+  _GroundPainter(this.look, this.ready) : super(repaint: ready);
 
   final OneGroundLook look;
 
-  @override
-  void paint(Canvas canvas, Size size) =>
-      look.paint(canvas, Offset.zero & size);
+  // Whether the graphics card knows the gradient.
+  final Animation<double> ready;
 
   @override
-  bool shouldRepaint(_GroundPainter old) => look != old.look;
+  void paint(Canvas canvas, Size size) =>
+      look.paint(canvas, Offset.zero & size, fine: !ready.isDismissed);
+
+  @override
+  bool shouldRepaint(_GroundPainter old) =>
+      look != old.look || ready != old.ready;
 }
 
 /// Tells what fades into a page which colours the page has. Not exported.

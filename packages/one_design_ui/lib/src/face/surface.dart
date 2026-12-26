@@ -295,6 +295,7 @@ class _OneSurfaceState extends State<OneSurface>
       corners: widget.corners,
       overhang: widget.overhang,
       opacity: widget.opacity ?? fading,
+      far: OneThrough.of(context),
       child: fading == null || child == null
           ? child
           : OneFading(
@@ -317,6 +318,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.corners,
     required this.overhang,
     required this.opacity,
+    required this.far,
     super.child,
   });
 
@@ -329,9 +331,11 @@ class _Piece extends SingleChildRenderObjectWidget {
   final OneCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
+  final Animation<double> far;
 
   // How much of what lies behind comes through.
-  double get through => (face.through * glass.through!).clamp(0.0, 1.0);
+  double get through =>
+      (face.through * glass.through! * far.value).clamp(0.0, 1.0);
 
   bool get blurs => through > 0 && glass.blur! > 0;
 
@@ -357,14 +361,27 @@ class RenderOneSurface extends RenderProxyBox {
   final LayerHandle<ClipPathLayer> _smooth = LayerHandle();
   final LayerHandle<BackdropFilterLayer> _behind = LayerHandle();
 
+  late bool _blurs = _piece.blurs;
+
   @override
-  bool get alwaysNeedsCompositing => _piece.blurs;
+  bool get alwaysNeedsCompositing => _blurs;
+
+  void _look() {
+    if (_blurs != _piece.blurs) {
+      _blurs = _piece.blurs;
+      markNeedsCompositingBitsUpdate();
+    }
+    if (_piece.face.through > 0) markNeedsPaint();
+  }
 
   void _set(_Piece piece) {
     final old = _piece;
     _piece = piece;
-    if (old.blurs != piece.blurs) markNeedsCompositingBitsUpdate();
     if (attached) {
+      if (old.far != piece.far) {
+        old.far.removeListener(_look);
+        piece.far.addListener(_look);
+      }
       if (old.numbers != piece.numbers) {
         old.numbers.removeListener(markNeedsPaint);
         piece.numbers.addListener(markNeedsPaint);
@@ -375,6 +392,7 @@ class RenderOneSurface extends RenderProxyBox {
       }
     }
     if (old.overhang != piece.overhang) markNeedsLayout();
+    _look();
     markNeedsPaint();
   }
 
@@ -383,12 +401,15 @@ class RenderOneSurface extends RenderProxyBox {
     super.attach(owner);
     _piece.numbers.addListener(markNeedsPaint);
     _piece.opacity?.addListener(markNeedsPaint);
+    _piece.far.addListener(_look);
+    _look();
   }
 
   @override
   void detach() {
     _piece.numbers.removeListener(markNeedsPaint);
     _piece.opacity?.removeListener(markNeedsPaint);
+    _piece.far.removeListener(_look);
     super.detach();
   }
 
@@ -481,7 +502,7 @@ class RenderOneSurface extends RenderProxyBox {
     final lifted =
         face.lift != OneLift.none && _piece.lift > 0 && alpha > 0.002;
     if (lifted) _paintShadow(context.canvas, outline, shown);
-    if (_piece.blurs && shown > 0.002) {
+    if (_blurs && shown > 0.002) {
       _paintBehind(context, outline, own.withValues(alpha: cover), shown);
     } else {
       _dropBlur();

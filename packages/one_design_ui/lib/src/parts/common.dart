@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 import '../face/face.dart';
 import '../face/glow.dart';
 import '../face/ground.dart';
+import '../face/soft.dart';
 import '../face/surface.dart';
 import '../theme/colors.dart';
 import '../theme/feel.dart';
@@ -162,6 +163,7 @@ class OnePart {
 // How much of the page lies over what goes under the buttons at its top, from the
 // top of the window down.
 const _wayOut = [
+  (0.0, 1.0),
   (0.1, 1.0),
   (0.16, 0.95),
   (0.29, 0.84),
@@ -176,34 +178,47 @@ const _wayOut = [
 /// Paints how what scrolls goes out into [page] under the buttons at the top, in
 /// [box]; [shown] from 0 to 1.
 void onePaintWayOut(Canvas canvas, Rect box, Color page, double shown) =>
-    canvas.drawRect(
-      box,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            for (final (_, share) in _wayOut) _thin(page, share * shown),
-          ],
-          stops: [for (final (at, _) in _wayOut) at],
-        ).createShader(box),
-    );
+    onePaintRows(canvas, box, [
+      for (final (at, share) in _wayOut) (at, _thin(page, share * shown)),
+    ]);
 
 /// How a page goes out under what floats at its foot: it begins well over it,
 /// and hardly to be seen. It takes the lowest [share] of a page that looks like
 /// [ground].
-Decoration oneFootFade(OneGroundLook ground, {double share = 0.2}) =>
-    BoxDecoration(
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          for (final (i, much) in const [0.0, 0.1, 0.38, 0.78, 0.95].indexed)
-            _thin(ground.at(1 - share * (1 - i / 4)), much),
-        ],
-        stops: const [0, 0.25, 0.5, 0.75, 1],
-      ),
-    );
+class OneFootFade extends Decoration {
+  /// The lowest [share] of [ground].
+  const OneFootFade(this.ground, {this.share = 0.2});
+
+  /// The page's colours.
+  final OneGroundLook ground;
+
+  /// How much of the page's height it takes.
+  final double share;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) =>
+      _FootFadePainter(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is OneFootFade && other.ground == ground && other.share == share;
+
+  @override
+  int get hashCode => Object.hash(ground, share);
+}
+
+class _FootFadePainter extends BoxPainter {
+  _FootFadePainter(this.fade);
+
+  final OneFootFade fade;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
+      onePaintRows(canvas, offset & configuration.size!, [
+        for (final (i, much) in const [0.0, 0.1, 0.38, 0.78, 0.95].indexed)
+          (i / 4, _thin(fade.ground.at(1 - fade.share * (1 - i / 4)), much)),
+      ]);
+}
 
 Color _thin(Color color, double much) =>
     color.withValues(alpha: color.a * much);

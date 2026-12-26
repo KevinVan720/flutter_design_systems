@@ -205,7 +205,7 @@ class _OnePageState extends State<OnePage> {
             height: fade,
             child: IgnorePointer(
               child: DecoratedBox(
-                decoration: oneFootFade(
+                decoration: OneFootFade(
                   OneGroundScope.of(context),
                   share: (fade / media.size.height).clamp(0.0, 1.0),
                 ),

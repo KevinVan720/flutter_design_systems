@@ -82,6 +82,52 @@ class OneOutline {
     }
   }
 
+  /// Points along it, from the upper right corner on as the clock goes, seen from
+  /// the corner of [rect], each with the way that leads out of the piece there.
+  /// Next to each corner a side has one more, [along] it.
+  List<(Offset, Offset)> points(double along) {
+    final w = rect.width, h = rect.height;
+    final reach = radius * (1 + smooth);
+    final k = (8 * (1 - (1 - math.sqrt1_2) / (1 + smooth)) - 4) / 3;
+    final all = <(Offset, Offset)>[];
+    // [out] and [on]: the ways the side before the corner and the one after it
+    // look.
+    void corner(bool round, Offset at, Offset out, Offset on, double long) {
+      final e = round ? reach : 0.0;
+      const steps = 8;
+      for (var i = 0; i <= steps; i++) {
+        final t = i / steps, s = 1 - t;
+        // How far the curve still is from the corner along either side.
+        final before = e * (s * s * s + 3 * s * s * t * (1 - k));
+        final after = e * (t * t * t + 3 * t * t * s * (1 - k));
+        // Its way, turned out of the piece.
+        final turnA = s * s * k + 2 * s * t * (1 - k);
+        final turnB = t * t * k + 2 * s * t * (1 - k);
+        final away = e == 0
+            ? out * math.cos(t * math.pi / 2) + on * math.sin(t * math.pi / 2)
+            : out * turnA + on * turnB;
+        all.add((
+          at - on * before - out * after,
+          away / math.max(away.distance, 1e-6),
+        ));
+      }
+      final room = long - 2 * reach;
+      if (room <= 0) return;
+      final step = math.min(along, room / 2);
+      final from = at - out * e;
+      all
+        ..add((from - out * step, on))
+        ..add((from - out * (room - step), on));
+    }
+
+    const up = Offset(0, -1), right = Offset(1, 0);
+    corner(corners.topRight, Offset(w, 0), up, right, h);
+    corner(corners.bottomRight, Offset(w, h), right, -up, w);
+    corner(corners.bottomLeft, Offset(0, h), -up, -right, h);
+    corner(corners.topLeft, Offset.zero, -right, up, w);
+    return all;
+  }
+
   /// It as a path in the place of [rect].
   Path toPath() =>
       smooth < 0.01 ? (Path()..addRRect(circles)) : _path().shift(rect.topLeft);

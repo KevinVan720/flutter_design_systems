@@ -340,7 +340,7 @@ class _OneScaffoldState extends State<OneScaffold> {
         Positioned.fill(
           top: -64,
           child: IgnorePointer(
-            child: DecoratedBox(decoration: oneFootFade(ground)),
+            child: DecoratedBox(decoration: OneFootFade(ground)),
           ),
         ),
         Padding(
