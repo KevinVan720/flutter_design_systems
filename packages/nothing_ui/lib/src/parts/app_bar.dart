@@ -9,6 +9,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 import 'link.dart' show nothingLinkFace;
+import 'page.dart';
 
 /// The bar at the top of a page: its name, a way back and the page's actions.
 ///
@@ -38,6 +39,7 @@ class NothingAppBar extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.automaticallyImplyLeading = true,
+    this.maxWidth = nothingPageWidth,
     this.style,
   });
 
@@ -53,6 +55,11 @@ class NothingAppBar extends StatelessWidget {
   /// Whether a page that can be left gets a button back.
   final bool automaticallyImplyLeading;
 
+  /// How far its name and its buttons stand apart at most: as wide as what the
+  /// page holds, in the middle of the bar. [double.infinity] puts them at the
+  /// bar's ends.
+  final double maxWidth;
+
   /// Its look over [NothingThemeData.appBarStyle]: the face, none unless it is
   /// given, the title's words and the padding.
   final NothingStyle? style;
@@ -65,23 +72,37 @@ class NothingAppBar extends StatelessWidget {
     ], const {});
     final back =
         leading ?? (automaticallyImplyLeading ? nothingBack(context) : null);
+    final margin = nothingPageMargin(context);
+    final phone = margin < 20;
+    final room = part.padding(
+      // As high as the bar whose title shrinks into it.
+      EdgeInsetsDirectional.symmetric(
+        vertical: ((part.isCompact ? 72 : 64) - part.height) / 2,
+      ).add(
+        EdgeInsetsDirectional.only(
+          start:
+              margin +
+              (!phone
+                  ? 0
+                  : back == null
+                  ? 8
+                  : 4),
+          end: margin + (phone ? 4 : 0),
+        ),
+      ),
+    );
     return ColoredBox(
       color: part.look.backgroundColor ?? part.colors.page.withValues(alpha: 0),
       child: SafeArea(
         bottom: false,
-        child: Padding(
-          padding: part.padding(
-            // As high as the bar whose title shrinks into it.
-            EdgeInsetsDirectional.symmetric(vertical: part.isCompact ? 18 : 12)
-                .add(
-                  EdgeInsetsDirectional.only(
-                    start: back == null ? 20 : 16,
-                    end: 16,
-                  ),
-                ),
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: part.height),
+        child: Center(
+          heightFactor: 1,
+          child: Container(
+            padding: room,
+            constraints: BoxConstraints(
+              minHeight: part.height + room.vertical,
+              maxWidth: maxWidth + room.horizontal,
+            ),
             child: Row(
               children: [
                 if (back != null) ...[back, const SizedBox(width: 4)],
@@ -119,6 +140,9 @@ class NothingAppBar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DoubleProperty('maxWidth', maxWidth, defaultValue: nothingPageWidth),
+      )
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );

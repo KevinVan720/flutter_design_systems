@@ -30,8 +30,7 @@ class _ExampleState extends State<Example> {
     return CustomScrollView(
       slivers: [
         const NothingSliverAppBar(title: 'Today'),
-        SliverPadding(
-          padding: const EdgeInsets.all(12),
+        NothingSliverPage(
           sliver: SliverList.list(
             children: [
               NothingCard(
@@ -51,14 +50,11 @@ class _ExampleState extends State<Example> {
               const NothingSectionHeader(title: Text('Settings')),
               NothingListGroup(
                 children: [
-                  NothingListTile(
+                  NothingListTile.toggle(
                     title: const Text('Reminders'),
                     subtitle: const Text('Fifteen minutes before'),
-                    trailing: NothingSwitch(
-                      semanticLabel: 'Reminders',
-                      value: reminders,
-                      onChanged: (on) => setState(() => reminders = on),
-                    ),
+                    value: reminders,
+                    onChanged: (on) => setState(() => reminders = on),
                   ),
                   Padding(
                     padding: const EdgeInsets.all(16),

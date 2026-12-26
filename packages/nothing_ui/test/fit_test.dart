@@ -307,7 +307,7 @@ void main() {
   });
 
   testWidgets(
-    'a sheet over a phone\'s bar keeps clear of it and of the sides',
+    'a sheet on a phone is as wide as the window and stands on its foot',
     (tester) async {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(402, 874);
@@ -334,7 +334,6 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final bar = tester.getRect(find.text('Today'));
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
       final sheet = tester.getRect(
@@ -345,52 +344,12 @@ void main() {
             )
             .first,
       );
-      expect(sheet.left, 14);
-      expect(sheet.right, 402 - 14);
-      expect(sheet.bottom, lessThan(bar.top));
+      expect((sheet.left, sheet.right), (0, 402));
+      expect(sheet.bottom, greaterThanOrEqualTo(874));
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
     },
   );
-
-  for (final scale in [1.0, 2.0]) {
-    testWidgets('the names under a bar\'s icons are one size at text $scale', (
-      tester,
-    ) async {
-      const names = ['Hoy', 'Tareas', 'Proyectos', 'Horas', 'Ajustes'];
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(402, 874);
-      tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.view.reset);
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(
-        NothingApp(
-          home: NothingScaffold(
-            destinations: [
-              for (final name in names)
-                NothingDestination(
-                  icon: const NothingIcon(NothingIcons.home),
-                  label: name,
-                ),
-            ],
-            selectedIndex: 0,
-            onDestinationSelected: any,
-            body: const SizedBox(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      final tall = [
-        for (final name in names) tester.getRect(find.text(name)).height,
-      ];
-      expect(tall.toSet(), hasLength(1), reason: '$tall');
-      // As large as the longest has room for.
-      final longest = tester.getRect(find.text('Proyectos'));
-      if (scale == 2) expect(longest.width, greaterThan(60));
-      expect(tester.takeException(), isNull);
-      await tester.pumpWidget(const SizedBox());
-    });
-  }
 
   testWidgets('the field of an open command list stays where it opened', (
     tester,

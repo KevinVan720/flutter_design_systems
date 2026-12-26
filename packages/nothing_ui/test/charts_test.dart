@@ -198,17 +198,16 @@ void main() {
       });
     }
 
-    testWidgets('the accent is in the highlighted column', (tester) async {
+    testWidgets('only the highlighted column stays light', (tester) async {
       await show(tester, _bars(highlighted: const NothingChartPointRef(0, 4)));
-      final last = await colour(tester);
-      expect(last.most, greaterThan(60));
-      expect(last.at, greaterThan(0.7));
+      expect((await colour(tester)).most, lessThan(12));
+      expect(await lightestAt(tester), greaterThan(0.7));
       await show(
         tester,
         _bars(highlighted: const NothingChartPointRef(0, 4)),
         direction: TextDirection.rtl,
       );
-      expect((await colour(tester)).at, lessThan(0.3));
+      expect(await lightestAt(tester), lessThan(0.3));
     });
 
     testWidgets('the highlighted point of a line has the accent', (
@@ -241,7 +240,7 @@ void main() {
       expect(seen.last, const NothingChartPointRef(0, 4));
       expect(find.text('Fri'), findsOneWidget);
       expect(find.text('4 h'), findsOneWidget);
-      expect((await colour(tester)).most, greaterThan(60));
+      expect(await lightestAt(tester), greaterThan(0.6));
       await mouse.moveTo(Offset.zero);
       await tester.pumpAndSettle();
       expect(seen.last, isNull);
@@ -361,12 +360,17 @@ void main() {
     );
     expect(find.text('All'), findsOneWidget);
     final box = tester.getRect(find.byType(NothingDonutChart));
-    await _mouse(tester, box.centerRight - const Offset(10, 0));
+    final rent = box.centerRight - const Offset(10, 0);
+    final food = box.centerLeft + const Offset(10, 0);
+    final (one, other) = (await pixel(tester, rent), await pixel(tester, food));
+    await _mouse(tester, rent);
     expect(seen.last, 0);
     expect(find.text('Rent'), findsOneWidget);
     expect(find.text('1,200'), findsOneWidget);
     expect(find.text('All'), findsNothing);
-    expect((await colour(tester)).most, greaterThan(60));
+    // The others are faint while one is picked.
+    expect(await pixel(tester, rent), isSameColorAs(one));
+    expect(await pixel(tester, food), isNot(isSameColorAs(other)));
   });
 
   testWidgets('A heatmap picks a cell by a tap and by the keys', (

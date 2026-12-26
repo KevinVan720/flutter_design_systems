@@ -163,12 +163,11 @@ final Map<String, Widget Function()> _wrong = {
   ),
 };
 
-double _shown(WidgetTester tester, Finder of) => tester
+NothingFace _row(WidgetTester tester, Finder of) => tester
     .widget<NothingSurface>(
       find.descendant(of: of, matching: find.byType(NothingSurface)).first,
     )
-    .face
-    .opacity;
+    .face;
 
 void main() {
   buildsEverywhere({
@@ -217,13 +216,16 @@ void main() {
     testWidgets('opens and closes under a mouse', (tester) async {
       await show(tester, row);
       expect(find.text('At the desk.'), findsNothing);
-      expect(_shown(tester, find.byType(NothingDisclosure)), 0);
+      expect(_row(tester, find.byType(NothingDisclosure)).fill.a, 0);
       final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
       await mouse.addPointer(location: Offset.zero);
       addTearDown(mouse.removePointer);
       await mouse.moveTo(tester.getCenter(find.text('Where to pick it up')));
       await tester.pumpAndSettle();
-      expect(_shown(tester, find.byType(NothingDisclosure)), 1);
+      expect(
+        _row(tester, find.byType(NothingDisclosure)).fill.a,
+        greaterThan(0),
+      );
       await mouse.down(tester.getCenter(find.text('Where to pick it up')));
       await mouse.up();
       await tester.pumpAndSettle();
@@ -245,7 +247,7 @@ void main() {
       await show(tester, row);
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.pumpAndSettle();
-      expect(_shown(tester, find.byType(NothingDisclosure)), 1);
+      expect(_row(tester, find.byType(NothingDisclosure)).focus, 1);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
       expect(find.text('At the desk.'), findsOneWidget);

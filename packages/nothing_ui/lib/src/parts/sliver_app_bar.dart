@@ -8,6 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'app_bar.dart';
 import 'common.dart';
+import 'page.dart';
 
 /// The bar at the top of a page that scrolls: the page's name stands large
 /// under it, and shrinks into it as the page scrolls.
@@ -34,6 +35,7 @@ class NothingSliverAppBar extends StatelessWidget {
     this.leading,
     this.actions = const [],
     this.automaticallyImplyLeading = true,
+    this.maxWidth = nothingPageWidth,
     this.style,
   });
 
@@ -49,6 +51,11 @@ class NothingSliverAppBar extends StatelessWidget {
   /// Whether a page that can be left gets a button back.
   final bool automaticallyImplyLeading;
 
+  /// How far its name and its buttons stand apart at most: as wide as what the
+  /// page holds, in the middle of the bar. [double.infinity] puts them at the
+  /// bar's ends.
+  final double maxWidth;
+
   /// Its look over [NothingThemeData.appBarStyle]: the face, the page's own
   /// unless it is given, the name's words and the padding at both sides.
   final NothingStyle? style;
@@ -61,7 +68,12 @@ class NothingSliverAppBar extends StatelessWidget {
     ], const {});
     final back =
         leading ?? (automaticallyImplyLeading ? nothingBack(context) : null);
-    final padding = part.padding(const EdgeInsets.symmetric(horizontal: 16));
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final own = part.padding(
+      EdgeInsets.symmetric(
+        horizontal: nothingPageMargin(context) + (phone ? 4 : 0),
+      ),
+    );
     final scaler = MediaQuery.textScalerOf(context);
     final ink = part.ink(part.colors.ink);
     final large = part.text(part.type.display, ink);
@@ -82,6 +94,11 @@ class NothingSliverAppBar extends StatelessWidget {
 
     return SliverLayoutBuilder(
       builder: (context, SliverConstraints constraints) {
+        final side = math.max(
+          0.0,
+          (constraints.crossAxisExtent - own.horizontal - maxWidth) / 2,
+        );
+        final padding = own + EdgeInsets.symmetric(horizontal: side);
         final width = constraints.crossAxisExtent - padding.horizontal - 8;
         // On a desktop the bar's buttons stand on the same line.
         final room = compact
@@ -98,6 +115,7 @@ class NothingSliverAppBar extends StatelessWidget {
             back: back,
             actions: actions,
             padding: padding,
+            indent: phone ? 4 : 0,
             top: MediaQuery.paddingOf(context).top,
             large: one < 0 ? several : large,
             // The name's own height; null for a short one in a desktop's bar.
@@ -120,6 +138,9 @@ class NothingSliverAppBar extends StatelessWidget {
       ..add(StringProperty('title', title))
       ..add(IntProperty('actions', actions.length, defaultValue: 0))
       ..add(
+        DoubleProperty('maxWidth', maxWidth, defaultValue: nothingPageWidth),
+      )
+      ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
   }
@@ -132,6 +153,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     required this.back,
     required this.actions,
     required this.padding,
+    required this.indent,
     required this.top,
     required this.large,
     required this.below,
@@ -143,6 +165,9 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   final Widget? back;
   final List<Widget> actions;
   final EdgeInsets padding;
+
+  // How far in the name stands from the buttons' edge.
+  final double indent;
   final double top;
   final TextStyle large;
   final double? below;
@@ -150,10 +175,14 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
 
   double get _bar => part.isCompact ? 72 : 64;
 
+  // How far a phone's name stands under the middle of the bar.
+  double get _down => 44 + ((below ?? 43) - 43) / 2;
+
   // How much the name takes under the bar.
   double get _extra => switch (below) {
     null => 10,
-    final height => wraps ? height + 30 : height + 35,
+    // The content begins 53 under the middle of the name's last line.
+    final height => wraps ? height + 34 : height + _down - _bar / 2 + 10,
   };
 
   @override
@@ -167,7 +196,9 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final page = part.look.backgroundColor ?? part.colors.page;
     final small = nothingBarTitle(part);
     final rtl = part.direction == TextDirection.rtl;
-    final beside = back == null ? 4.0 : part.height + (part.isCompact ? 12 : 2);
+    final beside = back == null
+        ? indent
+        : part.height + (part.isCompact ? 12 : 2);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -175,9 +206,9 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
           PositionedDirectional(
             start: 0,
             end: 0,
-            top: top + _bar + 8 - shrinkOffset,
+            top: top + _bar - 2 - shrinkOffset,
             child: Padding(
-              padding: padding + const EdgeInsets.symmetric(horizontal: 4),
+              padding: padding + EdgeInsets.symmetric(horizontal: indent),
               child: Semantics(header: true, child: Text(title, style: large)),
             ),
           ),
@@ -264,8 +295,8 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final inBar = below == null;
     final way = (offset / (inBar ? 40 : _extra - 4)).clamp(0.0, 1.0);
     final share = inBar ? 0.36 : 0.45;
-    final across = 4 + (beside - 4) * (inBar ? 1 : way);
-    final down = inBar ? 0.0 : (_bar + _extra) / 2 * (1 - way);
+    final across = indent + (beside - indent) * (inBar ? 1 : way);
+    final down = inBar ? 0.0 : _down * (1 - way);
     return PositionedDirectional(
       start: _start,
       end: _end,

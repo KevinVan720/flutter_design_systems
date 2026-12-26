@@ -62,7 +62,11 @@ void main() {
 
   testWidgets('corners: the app, one kind of part, one part', (tester) async {
     const card = NothingCard(child: Text('Studio'));
-    double corner() => _face(tester, find.byType(NothingCard)).radius;
+    double corner() {
+      final face = _face(tester, find.byType(NothingCard));
+      return face.corners?.topLeft.x ?? face.radius;
+    }
+
     await show(
       tester,
       card,
@@ -93,7 +97,16 @@ void main() {
         const NothingButton(onPressed: _none, child: Text('Save')),
         theme: NothingThemeData.dark(density: density),
       );
-      return tester.getSize(find.byType(NothingButton)).height;
+      return tester
+          .getSize(
+            find
+                .descendant(
+                  of: find.byType(NothingButton),
+                  matching: find.byType(NothingSurface),
+                )
+                .first,
+          )
+          .height;
     }
 
     expect(

@@ -182,7 +182,6 @@ class NothingScaffold extends StatelessWidget {
     required bool wide,
   }) {
     final top = header;
-    final foot = footer;
     return SafeArea(
       right: false,
       left: false,
@@ -195,8 +194,8 @@ class NothingScaffold extends StatelessWidget {
             children: [
               if (wide && top != null) ...[top, const SizedBox(height: 13)],
               Expanded(
-                child: SingleChildScrollView(
-                  child: details.group(
+                child: _overFoot(
+                  details.group(
                     wide
                         ? _names(context, layers, details.destinations)
                         : _discs(
@@ -207,9 +206,9 @@ class NothingScaffold extends StatelessWidget {
                             direction: Axis.vertical,
                           ),
                   ),
+                  wide ? footer : null,
                 ),
               ),
-              if (wide && foot != null) ...[const SizedBox(height: 13), foot],
             ],
           ),
         ),
@@ -317,6 +316,29 @@ class _Floating extends StatelessWidget {
     child: RawToasterKeepClear(child: child),
   );
 }
+
+// The places with [foot] at the column's end; it scrolls with them where there
+// is no room for both.
+Widget _overFoot(Widget places, Widget? foot) => foot == null
+    ? SingleChildScrollView(child: places)
+    : LayoutBuilder(
+        builder: (context, box) => SingleChildScrollView(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: box.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 13),
+                  child: places,
+                ),
+                foot,
+              ],
+            ),
+          ),
+        ),
+      );
 
 const double _barHeight = 63;
 
@@ -543,8 +565,8 @@ class NothingNavigationRail extends StatelessWidget {
           children: [
             if (header case final top?) ...[top, const SizedBox(height: 13)],
             Expanded(
-              child: SingleChildScrollView(
-                child: extended
+              child: _overFoot(
+                extended
                     ? _names(context, layers, _buttons(layers))
                     : _discs(
                         context,
@@ -553,9 +575,9 @@ class NothingNavigationRail extends StatelessWidget {
                         selectedIndex,
                         direction: Axis.vertical,
                       ),
+                footer,
               ),
             ),
-            ?footer,
           ],
         ),
       ),
@@ -698,7 +720,7 @@ class _Name extends StatelessWidget {
                       badge,
                       style: part.type.secondary.copyWith(
                         color: open
-                            ? c.onMain.withValues(alpha: 0.7)
+                            ? c.onMain.withValues(alpha: 0.76)
                             : c.inkMuted,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

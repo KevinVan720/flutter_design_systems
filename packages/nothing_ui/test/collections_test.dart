@@ -420,7 +420,7 @@ void main() {
       final mouse = await _mouse(tester);
       await mouse.down(tester.getCenter(handle.first));
       await tester.pump(const Duration(milliseconds: 50));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 6; i++) {
         await mouse.moveBy(const Offset(0, 10));
         await tester.pump(const Duration(milliseconds: 30));
       }
@@ -447,7 +447,7 @@ void main() {
         tester.getCenter(find.text('Lisbon')),
       );
       await tester.pump(const Duration(milliseconds: 700));
-      for (var i = 0; i < 8; i++) {
+      for (var i = 0; i < 6; i++) {
         await finger.moveBy(const Offset(0, 10));
         await tester.pump(const Duration(milliseconds: 30));
       }

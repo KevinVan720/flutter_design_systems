@@ -69,6 +69,26 @@ Future<({int most, double at})> colour(WidgetTester tester) async {
   return (most: most, at: sum == 0 ? 0.0 : moment / sum / width);
 }
 
+/// How far to the right the middle of the lightest pixels of what [show] shows
+/// is, from 0 to 1.
+Future<double> lightestAt(WidgetTester tester) async {
+  final box =
+      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  return (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+    final width = image.width;
+    image.dispose();
+    var many = 0, sum = 0;
+    for (var i = 0; i < bytes.lengthInBytes; i += 4) {
+      if (bytes.getUint8(i) < 200) continue;
+      many++;
+      sum += i ~/ 4 % width;
+    }
+    return many == 0 ? 0.0 : sum / many / width;
+  }))!;
+}
+
 /// The colour of what [show] shows at [place], in the window's coordinates.
 Future<Color> pixel(WidgetTester tester, Offset place) async {
   final box =

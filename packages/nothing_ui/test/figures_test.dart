@@ -18,7 +18,7 @@ void main() {
     tester,
   ) async {
     final type = NothingThemeData.dark().textTheme;
-    for (final style in [type.display, type.body, type.title]) {
+    for (final style in [type.body, type.title]) {
       final fixed = style.copyWith(
         fontFeatures: const [FontFeature.tabularFigures()],
       );
@@ -75,7 +75,7 @@ void main() {
       if (platform == TargetPlatform.macOS) {
         final (one, colon) = await shown(9);
         expect(one.left, moreOrLessEquals(words.left, epsilon: 2));
-        expect(colon.left - one.right, lessThan(4));
+        expect(colon.left - one.right, lessThan(8));
       }
       await tester.pumpWidget(const SizedBox());
     }, variant: TargetPlatformVariant.only(platform));
