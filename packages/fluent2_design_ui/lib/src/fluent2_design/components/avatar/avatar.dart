@@ -216,6 +216,9 @@ class Fluent2Avatar extends StatelessWidget {
   // The largest avatar that grows with the reader's text.
   static const double _rowMax = 40;
 
+  static double _sideOf(BuildContext context, double size) =>
+      size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size);
+
   /// The initials' type at [size], Fluent's: caption2Strong to 24,
   /// caption1Strong to 28, body1Strong to 40, subtitle2 to 56, subtitle1
   /// to 96, title3 above.
@@ -270,9 +273,7 @@ class Fluent2Avatar extends StatelessWidget {
     // An avatar in a row's register (up to 40) grows with the reader's text,
     // as the name beside it does, its initials stepping up Fluent's type
     // with it; a larger one is a portrait and keeps its size.
-    final own = this.size > _rowMax
-        ? this.size
-        : MediaQuery.textScalerOf(context).scale(this.size);
+    final own = _sideOf(context, this.size);
     final look = Fluent2StyleOf([style, t.avatarTheme], const {});
     // A style's sizes, as a Material button's, on the avatar's square.
     final size = fluent2IndicatorSize(look, Size.square(own)).shortestSide;
@@ -797,9 +798,36 @@ class Fluent2AvatarGroup extends StatelessWidget {
     final shown = more ? people.take(max - 1).toList() : people;
     final rest = people.length - shown.length;
     final stack = layout == Fluent2AvatarGroupLayout.stack;
+    // As large as its faces, which grow with the reader's text.
+    final size = Fluent2Avatar._sideOf(context, this.size);
     final ring = stack ? (size <= 24 ? 1.0 : 2.0) : 0.0;
-    final step = stack ? size - overlapOf(size) : size + gapOf(size);
     final count = shown.length + (more ? 1 : 0);
+    final letters = Fluent2Avatar.typeOf(
+      t,
+      size,
+    ).merge(Fluent2StyleOf([t.avatarTheme], const {}).textStyle);
+    // Fluent's overlap, less where the next face would cover a letter.
+    final step = stack
+        ? avatarGroupStep(
+            context,
+            step: size - overlapOf(size),
+            face: size,
+            ring: ring,
+            initials: [
+              for (final (i, p) in shown.indexed)
+                if (i < count - 1 && p.image == null)
+                  (
+                    p.initials ??
+                        fluent2Initials(
+                          p.name,
+                          single: size <= 16,
+                          locale: Localizations.maybeLocaleOf(context),
+                        ),
+                    letters,
+                  ),
+            ],
+          )
+        : size + gapOf(size);
     final width = count == 0 ? 0.0 : step * (count - 1) + size + ring * 2;
     Widget disc(Widget child) => Container(
       width: size + ring * 2,
@@ -821,7 +849,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
               name: p.name,
               initials: p.initials,
               image: p.image,
-              size: size,
+              size: this.size,
               color: Fluent2AvatarColor.colorful,
             ),
           ),
@@ -843,6 +871,8 @@ class Fluent2AvatarGroup extends StatelessWidget {
               child: fluent2CapCentred(
                 Text(
                   '+$rest',
+                  // "+2" in either direction.
+                  textDirection: TextDirection.ltr,
                   maxLines: 1,
                   textScaler: TextScaler.noScaling,
                   style: Fluent2Avatar.typeOf(

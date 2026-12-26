@@ -19,6 +19,9 @@
 ### Fixed
 
 - `Fluent2StatusGlyph` grows with the reader's text, as the words beside it do.
+- The faces of a `Fluent2AvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group is as large as its faces at a larger text size; they ran over its edge. The count at its end reads "+2"
+  from right to left too; it read "2+".
 
 ## 5.4.1
 
