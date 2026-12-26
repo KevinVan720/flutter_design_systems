@@ -1597,8 +1597,18 @@ class ComicCalendar extends StatelessWidget {
     return month.year == at.year && month.month == at.month;
   }
 
-  Widget _monthArrow(Widget arrow, {required bool shown}) =>
-      shown ? arrow : Visibility.maintain(visible: false, child: arrow);
+  // An arrow that another month has keeps its space alone: no press, no focus and no word for a screen reader.
+  Widget _monthArrow(Widget arrow, {required bool shown}) => shown
+      ? arrow
+      : ExcludeFocus(
+          child: Visibility(
+            visible: false,
+            maintainState: true,
+            maintainAnimation: true,
+            maintainSize: true,
+            child: arrow,
+          ),
+        );
 
   @override
   Widget build(BuildContext context) {

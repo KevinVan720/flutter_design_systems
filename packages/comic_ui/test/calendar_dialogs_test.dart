@@ -3,6 +3,7 @@
 import 'dart:async';
 
 import 'package:comic_ui/comic_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support.dart';
@@ -162,6 +163,27 @@ void main() {
       );
       expect(days.left - panel.left, lessThanOrEqualTo(32));
     }
+  });
+
+  testWidgets('two months have one arrow back and one on', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await _raise(tester, 1440, _dialogs['a range']!);
+    expect(find.bySemanticsLabel('Previous month'), findsOneWidget);
+    expect(find.bySemanticsLabel('Next month'), findsOneWidget);
+    // The keyboard meets each of them once.
+    final met = <FocusNode, String>{};
+    for (var i = 0; i < 12; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      final node = FocusManager.instance.primaryFocus;
+      final name = node?.context
+          ?.findAncestorWidgetOfExactType<ComicIconButton>()
+          ?.semanticLabel;
+      if (node != null && name != null) met[node] = name;
+    }
+    expect(met.values.where((name) => name == 'Previous month'), hasLength(1));
+    expect(met.values.where((name) => name == 'Next month'), hasLength(1));
+    semantics.dispose();
   });
 
   testWidgets('a range shows two months where there is room, else one', (
