@@ -140,6 +140,29 @@ class FrostedSlideToConfirm extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final way = constraints.maxWidth - height;
+            final style = s.resolveTextStyle(words.c(ink));
+            // In the middle, clear of the knob at both ends; words longer than
+            // that take the room up to the end the knob isn't at.
+            const clearance = FrostedSpacing.s16;
+            final clear = height + _room;
+            final armed = details.isArmed;
+            final atEnd =
+                state == RawWorkState.working ||
+                state == RawWorkState.done ||
+                armed && details.progress > .5;
+            // Armed, the knob has stepped forward.
+            final start =
+                clear + (armed && !atEnd ? way * details.progress : 0);
+            final long =
+                _wordsWidth(context, details.label, style).whole +
+                    (failed ? _signRoom(context) : 0) >
+                constraints.maxWidth - start * 2;
+            final before = !long
+                ? clear
+                : atEnd
+                ? clearance
+                : start;
+            final after = long && !atEnd && !armed ? clearance : clear;
             return Stack(
               alignment: Alignment.center,
               children: [
@@ -156,11 +179,12 @@ class FrostedSlideToConfirm extends StatelessWidget {
                     shown: details.progress > 0,
                   ),
                 ),
-                // Clear of the knob at both ends, so it stands in the middle.
                 Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: height + _room,
-                    vertical: FrostedSpacing.s8,
+                  padding: EdgeInsetsDirectional.only(
+                    start: before,
+                    end: after,
+                    top: FrostedSpacing.s8,
+                    bottom: FrostedSpacing.s8,
                   ),
                   child: ExcludeSemantics(
                     child: Opacity(
@@ -169,9 +193,9 @@ class FrostedSlideToConfirm extends StatelessWidget {
                           : 1,
                       child: _Words(
                         details.label,
-                        style: s.resolveTextStyle(words.c(ink)),
+                        style: style,
                         failed: failed,
-                        width: constraints.maxWidth - (height + _room) * 2,
+                        width: constraints.maxWidth - before - after,
                       ),
                     ),
                   ),
@@ -539,6 +563,34 @@ List<Color> _trailOf(FrostedThemeData t, bool destructive) {
   ];
 }
 
+// What the sign of a failed step takes beside the words.
+double _signRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(16) + FrostedSpacing.s8;
+
+// How wide [text] is on one line, and its widest word.
+({double whole, double word}) _wordsWidth(
+  BuildContext context,
+  String text,
+  TextStyle style,
+) {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: text,
+      style: MediaQuery.boldTextOf(context)
+          ? style.copyWith(fontWeight: FontWeight.bold)
+          : style,
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final widths = (
+    whole: painter.maxIntrinsicWidth,
+    word: painter.minIntrinsicWidth,
+  );
+  painter.dispose();
+  return widths;
+}
+
 // The words on a track or a pill: in the middle, on as many lines as large
 // text takes.
 class _Words extends StatelessWidget {
@@ -560,18 +612,7 @@ class _Words extends StatelessWidget {
   TextStyle _fitted(BuildContext context, double sign) {
     final room = width == null ? 0.0 : width! - sign;
     if (room <= 0) return style;
-    final painter = TextPainter(
-      text: TextSpan(
-        text: text,
-        style: MediaQuery.boldTextOf(context)
-            ? style.copyWith(fontWeight: FontWeight.bold)
-            : style,
-      ),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final word = painter.minIntrinsicWidth;
-    painter.dispose();
+    final word = _wordsWidth(context, text, style).word;
     if (word <= room) return style;
     return style.copyWith(
       fontSize: (style.fontSize ?? kDefaultFontSize) * room / word * .99,
@@ -584,7 +625,7 @@ class _Words extends StatelessWidget {
     final words = frostedCapCentred(
       Text(
         text,
-        style: _fitted(context, failed ? sign + FrostedSpacing.s8 : 0),
+        style: _fitted(context, failed ? _signRoom(context) : 0),
         textAlign: TextAlign.center,
       ),
     );

@@ -118,28 +118,32 @@ class FrostedDataTable<R> extends StatelessWidget {
     // breaking its words.
     final words5 = columns.length * (5 * scaledBody + 2 * FrostedSpacing.s12);
     final grown = scaledBody > body + .01;
-    Widget viewport(Widget child) => LayoutBuilder(
+    // [table] is given how wide its place is where it scrolls.
+    Widget viewport(Widget Function(double? width) table) => LayoutBuilder(
       builder: (context, box) {
         final full = target + 2 * checkInset;
         if (!selectable) {
           if (!grown ||
               !box.hasBoundedWidth ||
               box.maxWidth >= words5 + arrow) {
-            return child;
+            return table(null);
           }
         } else if (!box.hasBoundedWidth) {
-          return _CheckColumn(width: full, child: child);
+          return _CheckColumn(width: full, child: table(null));
         } else {
           final room = box.maxWidth - words5 - arrow;
           if (!grown || room >= target) {
-            return _CheckColumn(width: room.clamp(target, full), child: child);
+            return _CheckColumn(
+              width: room.clamp(target, full),
+              child: table(null),
+            );
           }
         }
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: arrow + (selectable ? full : 0) + words5,
-            child: _CheckColumn(width: full, child: child),
+            child: _CheckColumn(width: full, child: table(box.maxWidth)),
           ),
         );
       },
@@ -167,7 +171,7 @@ class FrostedDataTable<R> extends StatelessWidget {
           ring: t.glass.edge,
           clipChild: true,
           child: viewport(
-            Semantics(
+            (width) => Semantics(
               label: semanticLabel,
               container: true,
               child: RawDataTable<R>(
@@ -175,6 +179,7 @@ class FrostedDataTable<R> extends StatelessWidget {
                 selectable: selectable,
                 onActivate: onActivate,
                 detailBuilder: detailBuilder,
+                viewportWidth: width,
                 motion: RawMotion.timed(
                   duration: t.motion.base,
                   curve: t.motion.curve,
