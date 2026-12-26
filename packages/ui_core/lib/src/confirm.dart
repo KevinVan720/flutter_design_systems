@@ -319,50 +319,6 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
       ),
     );
   }
-
-  /// The properties both widgets show.
-  static void describe(
-    DiagnosticPropertiesBuilder properties, {
-    required String label,
-    required RawConfirmCallback? onConfirm,
-    required String? workingLabel,
-    required String? doneLabel,
-    required RawConfirmErrorCallback? onError,
-    required RawConfirmBuilder builder,
-    required FocusNode? focusNode,
-    required bool autofocus,
-    required RawMotion motion,
-  }) {
-    properties
-      ..add(StringProperty('label', label))
-      ..add(
-        ObjectFlagProperty<RawConfirmCallback>(
-          'onConfirm',
-          onConfirm,
-          ifNull: 'disabled',
-        ),
-      )
-      ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
-      ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
-      ..add(ObjectFlagProperty<RawConfirmErrorCallback>.has('onError', onError))
-      ..add(ObjectFlagProperty<RawConfirmBuilder>.has('builder', builder))
-      ..add(
-        DiagnosticsProperty<FocusNode>(
-          'focusNode',
-          focusNode,
-          defaultValue: null,
-        ),
-      )
-      ..add(
-        FlagProperty(
-          'autofocus',
-          value: autofocus,
-          ifTrue: 'autofocus',
-          defaultValue: false,
-        ),
-      )
-      ..add(DiagnosticsProperty<RawMotion>('motion', motion));
-  }
 }
 
 /// A knob slid to the end of its track to confirm something that should not
@@ -468,19 +424,36 @@ class RawSlideToConfirm extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    _Confirming.describe(
-      properties,
-      label: label,
-      onConfirm: onConfirm,
-      workingLabel: workingLabel,
-      doneLabel: doneLabel,
-      onError: onError,
-      builder: builder,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      motion: motion,
-    );
-    properties.add(DoubleProperty('thumbExtent', thumbExtent));
+    properties
+      ..add(StringProperty('label', label))
+      ..add(
+        ObjectFlagProperty<RawConfirmCallback>(
+          'onConfirm',
+          onConfirm,
+          ifNull: 'disabled',
+        ),
+      )
+      ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
+      ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
+      ..add(ObjectFlagProperty<RawConfirmErrorCallback>.has('onError', onError))
+      ..add(ObjectFlagProperty<RawConfirmBuilder>.has('builder', builder))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'autofocus',
+          value: autofocus,
+          ifTrue: 'autofocus',
+          defaultValue: false,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawMotion>('motion', motion))
+      ..add(DoubleProperty('thumbExtent', thumbExtent));
   }
 }
 
@@ -760,19 +733,36 @@ class RawHoldToConfirm extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    _Confirming.describe(
-      properties,
-      label: label,
-      onConfirm: onConfirm,
-      workingLabel: workingLabel,
-      doneLabel: doneLabel,
-      onError: onError,
-      builder: builder,
-      focusNode: focusNode,
-      autofocus: autofocus,
-      motion: motion,
-    );
-    properties.add(DiagnosticsProperty<Duration>('duration', duration));
+    properties
+      ..add(StringProperty('label', label))
+      ..add(
+        ObjectFlagProperty<RawConfirmCallback>(
+          'onConfirm',
+          onConfirm,
+          ifNull: 'disabled',
+        ),
+      )
+      ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
+      ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
+      ..add(ObjectFlagProperty<RawConfirmErrorCallback>.has('onError', onError))
+      ..add(ObjectFlagProperty<RawConfirmBuilder>.has('builder', builder))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'autofocus',
+          value: autofocus,
+          ifTrue: 'autofocus',
+          defaultValue: false,
+        ),
+      )
+      ..add(DiagnosticsProperty<RawMotion>('motion', motion))
+      ..add(DiagnosticsProperty<Duration>('duration', duration));
   }
 }
 

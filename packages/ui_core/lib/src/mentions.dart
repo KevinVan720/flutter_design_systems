@@ -409,7 +409,7 @@ class RawMentionOption {
   /// A second, quieter line.
   final String? subtitle;
 
-  /// What stands before the title: a face, an icon.
+  /// What stands before the title: an avatar, an icon.
   final Widget? leading;
 
   /// What the piece stands for: the app's own ([RawMention.value]).

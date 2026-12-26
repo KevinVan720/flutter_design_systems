@@ -181,6 +181,7 @@ class RawThumbnail extends StatefulWidget {
     properties
       ..add(IntProperty('index', index))
       ..add(IntProperty('images', images.length))
+      ..add(ObjectFlagProperty<RawThumbnailBuilder>.has('builder', builder))
       ..add(ObjectFlagProperty.has('onPressed', onPressed))
       ..add(
         DiagnosticsProperty<BorderRadius>(
@@ -189,7 +190,15 @@ class RawThumbnail extends StatefulWidget {
           defaultValue: BorderRadius.zero,
         ),
       )
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'));
   }
 }
 
@@ -325,7 +334,7 @@ class _SmallPicture extends StatelessWidget {
 }
 
 /// What a [RawImageViewerRoute]'s [RawImageViewerRoute.layoutBuilder] paints
-/// its bar, its buttons and its ground from.
+/// its bar, its buttons and its background from.
 ///
 /// {@category Overlays & routes}
 @immutable
@@ -351,8 +360,8 @@ class RawImageViewerDetails {
   /// The one shown.
   final int index;
 
-  /// How far the viewer covers the page, from 0 to 1: for its ground, which
-  /// lets the page through while a picture is pulled away.
+  /// How far the viewer covers the page, from 0 to 1: for its background,
+  /// which lets the page through while a picture is pulled away.
   final Animation<double> presence;
 
   /// Whether the bar and the buttons show: a finger's tap on the picture hides
@@ -392,7 +401,7 @@ class RawImageViewerDetails {
   Widget thumbnail(int index) => _SmallPicture(images[index]);
 }
 
-/// Lays out a viewer: the ground, the [pictures], which fill the screen, and
+/// Lays out a viewer: the background, the [pictures], which fill the screen, and
 /// the bar and buttons over them.
 ///
 /// {@category Overlays & routes}

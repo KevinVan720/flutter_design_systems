@@ -26,7 +26,7 @@ abstract interface class MentionsHost {
   /// [field] is gone.
   void detach(MentionsField field);
 
-  /// Whether their list is open: the keys are its.
+  /// Whether their list is open and takes keys before the field.
   bool get isOpen;
 
   /// The list's keys, before the field's own.

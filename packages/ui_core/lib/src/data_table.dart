@@ -592,7 +592,13 @@ class RawDataTable<R> extends StatefulWidget {
           detailRowBuilder,
         ),
       )
-      ..add(DiagnosticsProperty<RawMotion>('motion', motion));
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'motion',
+          motion,
+          defaultValue: const RawMotion.spring(dampingRatio: 1, stiffness: 500),
+        ),
+      );
   }
 }
 

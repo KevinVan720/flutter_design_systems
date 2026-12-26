@@ -332,6 +332,11 @@ class RawBoard<T extends Object> extends StatefulWidget {
       ..add(
         IterableProperty<String>('columns', [for (final c in columns) c.label]),
       )
+      ..add(ObjectFlagProperty.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('itemBuilder', itemBuilder))
+      ..add(ObjectFlagProperty.has('columnBuilder', columnBuilder))
+      ..add(ObjectFlagProperty.has('slotBuilder', slotBuilder))
+      ..add(ObjectFlagProperty.has('keyOf', keyOf))
       ..add(ObjectFlagProperty.has('onMove', onMove))
       ..add(ObjectFlagProperty.has('canMove', canMove))
       ..add(ObjectFlagProperty.has('onActivate', onActivate))
