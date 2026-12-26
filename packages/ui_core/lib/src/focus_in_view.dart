@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -10,7 +11,9 @@ import 'package:flutter/widgets.dart';
 /// Flutter's own scrolls only the way the key goes. On a page the reader has
 /// scrolled with the wheel, Tab then takes the focus to a control above the
 /// view and leaves it there, out of sight. A web page always scrolls to it.
-/// A control already in sight stays where it is.
+/// A control already in sight stays where it is. One it scrolls to stands 12
+/// from the edge of the view, where Flutter's own stands flush with it and the
+/// edge cuts its focus ring or glow; at the ends of the page there may be less.
 ///
 /// A design system's app puts it over its pages, under the app's own
 /// `builder`, so that an app with a policy of its own keeps that:
@@ -36,6 +39,15 @@ void rawFocusInView(
   Duration? duration,
   Curve? curve,
 }) {
+  final before = <ScrollPosition, double>{
+    for (
+      var scrollable = _scrollableRound(node.context);
+      scrollable != null;
+      scrollable = _scrollableRound(scrollable.context)
+    )
+      if (scrollable.position.hasPixels)
+        scrollable.position: scrollable.position.pixels,
+  };
   FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
     node,
     alignmentPolicy: alignmentPolicy,
@@ -70,8 +82,55 @@ void rawFocusInView(
       );
     }
     target ??= object;
+    _leaveRoom(
+      scrollable.position,
+      object,
+      target,
+      from: before[scrollable.position],
+      duration: duration,
+      curve: curve,
+    );
     from = scrollable.context;
   }
+}
+
+ScrollableState? _scrollableRound(BuildContext? context) =>
+    context == null ? null : Scrollable.maybeOf(context);
+
+// How far from the view's edge a control stands that was scrolled to.
+const double _room = 12;
+
+// Scrolls the view at [position] round [object], which stood at [from], on
+// until [target], in [object], has [_room] to the edge it came in at. One in
+// sight, one longer than the view and a page of a page view stay.
+void _leaveRoom(
+  ScrollPosition position,
+  RenderObject object,
+  RenderObject target, {
+  required double? from,
+  Duration? duration,
+  Curve? curve,
+}) {
+  final viewport = RenderAbstractViewport.maybeOf(object);
+  if (viewport == null ||
+      from == null ||
+      position is PageMetrics ||
+      !position.hasContentDimensions) {
+    return;
+  }
+  double toReveal(double alignment) =>
+      viewport.getOffsetToReveal(target, alignment, axis: position.axis).offset;
+  final atStart = toReveal(0);
+  final atEnd = toReveal(1);
+  if (atEnd > atStart || (from >= atEnd && from <= atStart)) return;
+  final room = math.min(_room, (atStart - atEnd) / 2);
+  final to = (from < atEnd ? atEnd + room : atStart - room).clamp(
+    position.minScrollExtent,
+    position.maxScrollExtent,
+  );
+  unawaited(
+    position.moveTo(to, duration: duration, curve: curve ?? Curves.ease),
+  );
 }
 
 // Whether [target], in [object] in the scroll view at [position], is longer
