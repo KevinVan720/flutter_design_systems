@@ -8,6 +8,9 @@
   to the region it belongs to. Off unless given.
 - `RawBottomSheetRoute.coversNavigationBar` and the same on `RawBottomSheetPage`: the sheet stands on the screen's
   foot, over the shell's navigation bar. Off unless given: it stands on the bar.
+- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
+  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
+  the first swipe.
 
 ## 3.15.0
 
