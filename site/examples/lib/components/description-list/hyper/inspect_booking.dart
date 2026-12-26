@@ -18,17 +18,19 @@ class _InspectBookingState extends State<InspectBooking> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          HyperDescriptionList(
-            items: [
-              HyperDescription(
-                term: const Text('Room'),
-                details: Text(second ? 'Loft' : 'Hall'),
-              ),
-              HyperDescription(
-                term: const Text('Day'),
-                details: Text(second ? 'Friday' : 'Monday'),
-              ),
-            ],
+          HyperCard(
+            child: HyperDescriptionList(
+              items: [
+                HyperDescription(
+                  term: const Text('Room'),
+                  details: Text(second ? 'Loft' : 'Hall'),
+                ),
+                HyperDescription(
+                  term: const Text('Day'),
+                  details: Text(second ? 'Friday' : 'Monday'),
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: 12),
           HyperButton(

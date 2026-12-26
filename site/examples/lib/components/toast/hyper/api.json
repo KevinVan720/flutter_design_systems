@@ -1,7 +1,7 @@
 {
   "widget": "showHyperToast",
   "parameters": {
-    "context": "A context below an `HyperToaster`. `HyperApp` already has one.",
+    "context": "A context below a `HyperToaster`. `HyperApp` already has one.",
     "message": "The text of the toast, usually a `Text`.",
     "title": "A heading above the text.",
     "actionLabel": "The text of the toast's button.",

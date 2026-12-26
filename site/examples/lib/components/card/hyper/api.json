@@ -3,7 +3,7 @@
   "parameters": {
     "child": "The content of the card.",
     "onTap": "Called when the card is tapped. Without it the card is not a button.",
-    "running": "Whether the card shows something in progress, such as a running timer."
+    "style": "The levers for this card: `const HyperFeel(give: HyperGive.sink).asStyle()` lets it sink without tilting. `corners`, `lift` and `glass` change its corners, its shadow and its glass."
   },
-  "keyboardNote": "A card with `running: true` has moving colours along its lower edge."
+  "keyboardNote": "On a plain page a card is white and solid. On a `HyperScene` it is clear glass whose edge bends the picture behind it. A card with `onTap` sinks under a finger and tilts towards it."
 }

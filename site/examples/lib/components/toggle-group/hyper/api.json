@@ -1,7 +1,7 @@
 {
   "widget": "HyperToggleGroup",
   "parameters": {
-    "options": "The toggles, in reading order. Each is an `HyperSegment`.",
+    "options": "The toggles, in reading order. Each is a `HyperSegment`.",
     "selected": "The values that are on.",
     "onSelectionChanged": "Called with the values that are on after a press. Null disables the group.",
     "multiSelectionEnabled": "Whether several can be on at once.",

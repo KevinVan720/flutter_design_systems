@@ -10,11 +10,13 @@ class _SaveNoteState extends State<SaveNote> {
   bool saved = false;
 
   @override
-  Widget build(BuildContext context) => Column(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      HyperAppBar(
+  Widget build(BuildContext context) => CustomScrollView(
+    slivers: [
+      HyperSliverAppBar(
         title: const Text('Notes'),
+        subtitle: Text(saved ? 'Saved' : 'Unsaved'),
+        isLarge: true,
+        searchField: const HyperSearchField(hintText: 'Search notes'),
         actions: [
           HyperButton(
             onPressed: () => setState(() => saved = true),
@@ -22,8 +24,13 @@ class _SaveNoteState extends State<SaveNote> {
           ),
         ],
       ),
-      const SizedBox(height: 12),
-      Text(saved ? 'Saved' : 'Unsaved'),
+      HyperSliverPage(
+        sliver: HyperSliverListGroup(
+          itemCount: 12,
+          itemBuilder: (context, i) =>
+              HyperListTile(title: Text('Note ${i + 1}')),
+        ),
+      ),
     ],
   );
 }

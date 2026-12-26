@@ -30,7 +30,8 @@ class _BrowseRoomsState extends State<BrowseRooms> {
           semanticLabel: 'Rooms',
           height: 110,
           itemCount: rooms.length,
-          itemBuilder: (context, i) => Center(child: Text(rooms[i])),
+          itemBuilder: (context, i) =>
+              HyperCard(child: Center(child: Text(rooms[i]))),
         ),
         ListenableBuilder(
           listenable: pages,

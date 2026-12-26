@@ -7,9 +7,13 @@ class ReadPickup extends StatelessWidget {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: const SingleChildScrollView(
-      child: HyperDisclosure(
-        title: Text('Pickup instructions'),
-        child: Text('Collect your parcel at the front desk.'),
+      child: HyperListGroup(
+        children: [
+          HyperDisclosure(
+            title: Text('Pickup instructions'),
+            child: Text('Collect your parcel at the front desk.'),
+          ),
+        ],
       ),
     ),
   );

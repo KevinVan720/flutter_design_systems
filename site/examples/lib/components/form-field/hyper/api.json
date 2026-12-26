@@ -3,8 +3,8 @@
   "parameters": {
     "labelText": "The label above the field.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
+    "errorText": "An error message under the field, which gets a red outline.",
     "onChanged": "Called with the text as it changes."
   },
-  "keyboardNote": "With an error the outline turns red and the message shows under the field."
+  "keyboardNote": "With an error the field gets a red outline and the message stands under it."
 }

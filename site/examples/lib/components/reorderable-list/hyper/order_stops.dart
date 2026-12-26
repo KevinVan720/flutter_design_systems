@@ -24,19 +24,19 @@ class _OrderStopsState extends State<OrderStops> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        HyperReorderableList<String>(
-          items: stops,
-          labelOf: (stop) => stop,
-          onReorder: move,
+        HyperListGroup(
+          children: [
+            HyperReorderableList<String>(
+              items: stops,
+              labelOf: (stop) => stop,
+              onReorder: move,
+            ),
+          ],
         ),
         const SizedBox(height: 12),
-        // Lines up with the text of the rows.
-        Padding(
-          padding: const EdgeInsetsDirectional.only(start: 10),
-          child: HyperButton(
-            onPressed: () => move(0, 1),
-            child: const Text('Move first down'),
-          ),
+        HyperButton(
+          onPressed: () => move(0, 1),
+          child: const Text('Move first down'),
         ),
       ],
     ),

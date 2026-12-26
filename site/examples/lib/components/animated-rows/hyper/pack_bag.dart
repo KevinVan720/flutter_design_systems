@@ -28,31 +28,31 @@ class _PackBagState extends State<PackBag> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          HyperAnimatedRows(
-            items: bag,
-            itemBuilder: (context, item) => HyperListTile(
-              title: Text(item),
-              trailing: const Text('Take out'),
-              onTap: () => takeOut(item),
-            ),
+          HyperListGroup(
+            children: [
+              HyperAnimatedRows(
+                items: bag,
+                itemBuilder: (context, item) => HyperListTile(
+                  title: Text(item),
+                  trailing: const Text('Take out'),
+                  onTap: () => takeOut(item),
+                ),
+              ),
+            ],
           ),
-          // Lines up with the text of the rows.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: Wrap(
-              spacing: 12,
-              runSpacing: 8,
-              children: [
-                HyperButton(
-                  onPressed: spare.isEmpty ? null : add,
-                  child: const Text('Add'),
-                ),
-                HyperButton(
-                  onPressed: () => setState(() => bag = [...bag]..sort()),
-                  child: const Text('Sort'),
-                ),
-              ],
-            ),
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              HyperButton(
+                onPressed: spare.isEmpty ? null : add,
+                child: const Text('Add'),
+              ),
+              HyperButton(
+                onPressed: () => setState(() => bag = [...bag]..sort()),
+                child: const Text('Sort'),
+              ),
+            ],
           ),
         ],
       ),

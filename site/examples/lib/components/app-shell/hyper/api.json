@@ -1,14 +1,16 @@
 {
   "widget": "HyperScaffold",
   "parameters": {
-    "destinations": "The pages to switch between, each with an icon and a label, and `sideIcon` for the list at the side.",
+    "destinations": "The pages to switch between, each with an icon and a label, and a short count in `badge`.",
     "selectedIndex": "The index of the page shown.",
     "onDestinationSelected": "Called with the index of the chosen page.",
-    "floatingAction": "The app's main action, beside a phone's bar.",
+    "floatingAction": "The app's main action, the round button beside a phone's bar.",
     "sideActions": "Buttons at the top of the list at the side.",
     "sideChildren": "What stands under the pages in that list, such as the app's projects.",
     "showNavigation": "Whether a phone's bar shows; it goes away while a page is open over the place.",
-    "bar": "Whether a phone's bar floats or stands at the foot.",
+    "bar": "Whether a phone's bar floats over the page (`HyperBarPlace.floating`) or stands at its foot from side to side (`HyperBarPlace.fixed`).",
+    "backdrop": "A picture behind the page. The bar, the cards and the list at the side are glass over it.",
     "body": "The content of the chosen page."
-  }
+  },
+  "keyboardNote": "In a window at least 760 wide the pages stand in a list at the side. When the list is put away, they stand in a small bar at the top."
 }

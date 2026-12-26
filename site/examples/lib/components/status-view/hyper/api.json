@@ -1,7 +1,7 @@
 {
   "widget": "HyperStatusView",
   "parameters": {
-    "tone": "The kind of message: neutral, success, warning or danger. It sets the icon and its colour; danger adds a red outline.",
+    "tone": "The kind of message: neutral, success, warning or danger. It sets the icon and its colour.",
     "title": "What happened, in a few words.",
     "message": "What to do next.",
     "actions": "Buttons under the message.",

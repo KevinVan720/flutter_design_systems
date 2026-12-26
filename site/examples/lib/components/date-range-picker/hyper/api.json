@@ -8,7 +8,7 @@
     "labelText": "The label above the field.",
     "hintText": "The hint shown until a range is chosen.",
     "helperText": "Help under the field.",
-    "errorText": "An error message under the field. The outline turns red.",
+    "errorText": "An error message under the field, which gets a red outline.",
     "currentDate": "The day marked as today. Null uses the device's date.",
     "focusNode": "The focus node of the field."
   }

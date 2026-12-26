@@ -1,4 +1,7 @@
 {
   "widget": "HyperSectionHeader",
-  "parameters": {}
+  "parameters": {
+    "title": "The words of the heading. A screen reader reads them as a heading.",
+    "trailing": "What stands at the other end, such as a button that shows everything."
+  }
 }

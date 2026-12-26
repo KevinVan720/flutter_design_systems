@@ -24,10 +24,15 @@ class _BrowseFoldersState extends State<BrowseFolders> {
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 440),
     child: SingleChildScrollView(
-      child: HyperTree<String>(
-        semanticLabel: 'Folders',
-        controller: folders,
-        labelOf: (folder) => folder,
+      child: HyperCard(
+        style: const HyperStyle(
+          padding: WidgetStatePropertyAll(EdgeInsets.all(6)),
+        ),
+        child: HyperTree<String>(
+          semanticLabel: 'Folders',
+          controller: folders,
+          labelOf: (folder) => folder,
+        ),
       ),
     ),
   );

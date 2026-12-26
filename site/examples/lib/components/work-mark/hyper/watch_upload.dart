@@ -35,25 +35,25 @@ class _WatchUploadState extends State<WatchUpload> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          const HyperListTile(
-            leading: HyperWorkMark(state: HyperWorkState.done),
-            title: Text('cover.jpg'),
+          HyperListGroup(
+            children: [
+              const HyperListTile(
+                leading: HyperWorkMark(state: HyperWorkState.done),
+                title: Text('cover.jpg'),
+              ),
+              HyperListTile(
+                leading: HyperWorkMark(state: chapter),
+                title: const Text('chapter.pdf'),
+              ),
+              const HyperListTile(
+                leading: HyperWorkMark(state: HyperWorkState.waiting),
+                title: Text('index.pdf'),
+              ),
+            ],
           ),
-          HyperListTile(
-            leading: HyperWorkMark(state: chapter),
-            title: const Text('chapter.pdf'),
-          ),
-          const HyperListTile(
-            leading: HyperWorkMark(state: HyperWorkState.waiting),
-            title: Text('index.pdf'),
-          ),
-          // Lines up with the rows.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 10),
-            child: HyperButton(
-              onPressed: chapter == HyperWorkState.failed ? tryAgain : null,
-              child: const Text('Try again'),
-            ),
+          HyperButton(
+            onPressed: chapter == HyperWorkState.failed ? tryAgain : null,
+            child: const Text('Try again'),
           ),
         ],
       ),

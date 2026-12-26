@@ -5,7 +5,7 @@
     "child": "The content that shows when it is open.",
     "leading": "An icon before the heading.",
     "trailing": "A count or a status after the heading.",
-    "value": "Identifies the section inside an `HyperAccordion`.",
+    "value": "Identifies the section inside a `HyperAccordion`.",
     "expanded": "Whether it is open, when your code keeps that. Null lets the disclosure keep it.",
     "initiallyExpanded": "Whether it is open at first.",
     "onExpansionChanged": "Called with true when it opens and false when it closes.",

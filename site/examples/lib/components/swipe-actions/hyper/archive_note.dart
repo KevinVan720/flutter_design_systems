@@ -22,18 +22,22 @@ class _ArchiveNoteState extends State<ArchiveNote> {
             }),
             child: const Text('Restore note'),
           )
-        : HyperSwipeActions(
-            endActions: [
-              HyperSwipeAction(
-                label: 'Archive',
-                onPressed: () => setState(() => archived = true),
+        : HyperListGroup(
+            children: [
+              HyperSwipeActions(
+                endActions: [
+                  HyperSwipeAction(
+                    label: 'Archive',
+                    onPressed: () => setState(() => archived = true),
+                  ),
+                ],
+                child: HyperListTile(
+                  title: const Text('Route note'),
+                  subtitle: Text(read ? 'Read' : 'Unread'),
+                  onTap: () => setState(() => read = !read),
+                ),
               ),
             ],
-            child: HyperListTile(
-              title: const Text('Route note'),
-              subtitle: Text(read ? 'Read' : 'Unread'),
-              onTap: () => setState(() => read = !read),
-            ),
           ),
   );
 }
