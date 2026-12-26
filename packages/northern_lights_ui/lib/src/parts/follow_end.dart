@@ -38,6 +38,7 @@ class AuroraFollowEnd extends StatelessWidget {
     required this.controller,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -55,6 +56,11 @@ class AuroraFollowEnd extends StatelessWidget {
   /// question of a chat; the next question's key follows anew. Null: the list
   /// always follows its end, as a log or a feed does.
   final GlobalKey? keepInView;
+
+  /// Where the button stands over the list, as far from every edge. At
+  /// [AlignmentDirectional.bottomEnd] it leaves the middle free, for rows with
+  /// buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -85,6 +91,7 @@ class AuroraFollowEnd extends StatelessWidget {
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -97,22 +104,27 @@ class AuroraFollowEnd extends StatelessWidget {
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: 12,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion: auroraChangeMotion,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, swap, child) =>
-                    AuroraRise(presence: swap.presence, rise: 8, child: child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : _button(context, details.toEnd, name, count),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion: auroraChangeMotion,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  // From the edge it stands at.
+                  transitionBuilder: (context, swap, child) => AuroraRise(
+                    presence: swap.presence,
+                    rise: details.alignment.y < 0 ? -8 : 8,
+                    child: child,
+                  ),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : _button(context, details.toEnd, name, count),
+                ),
               ),
             ),
           ),
@@ -207,6 +219,13 @@ class AuroraFollowEnd extends StatelessWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
