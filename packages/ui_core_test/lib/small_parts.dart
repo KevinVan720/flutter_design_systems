@@ -22,6 +22,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -569,7 +570,8 @@ class _Tests {
         expect(start.$2, near(foot), reason: '$locale: from the top');
       }
       handle.dispose();
-    });
+      // With a mouse: the room a finger gets round a flat button is no distance.
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
   // What a surface holds goes on as the surface comes and moves: a tree that
@@ -886,6 +888,41 @@ class _Tests {
         );
       },
     );
+
+    testWidgets('code: a scroll bar stands under the last line, not on it', (
+      tester,
+    ) async {
+      final long = 'final sum = ${List.filled(30, 'part').join(' + ')};';
+      await tester.pumpWidget(
+        page(build([const RawCodeLine('a'), RawCodeLine(long)], 'sum.dart')),
+      );
+      await tester.pumpAndSettle();
+      final text = find.text(long, findRichText: true).first;
+      final room = tester.getRect(
+        find.ancestor(of: text, matching: find.byType(Scrollable)).first,
+      );
+      final bar = find.ancestor(
+        of: text,
+        matching: find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.foregroundPainter is ScrollbarPainter,
+        ),
+      );
+      // Some design systems draw none here.
+      if (bar.evaluate().isEmpty || tester.getRect(bar.first) != room) return;
+      // A bar may grow under the pointer.
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: room.bottomCenter - const Offset(0, 2));
+      addTearDown(mouse.removePointer);
+      await tester.pumpAndSettle();
+      final painter =
+          tester.widget<CustomPaint>(bar.first).foregroundPainter!
+              as ScrollbarPainter;
+      expect(
+        room.bottom - painter.thickness - painter.crossAxisMargin,
+        greaterThanOrEqualTo(tester.getRect(text).bottom - .5),
+        reason: 'more room under the lines: RawCodeBlock.padding',
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
     // A browser has no such typeface of its own: the design system brings one.
     if (fonts) {
