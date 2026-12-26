@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
@@ -128,6 +131,74 @@ void main() {
       });
     });
   }
+
+  testWidgets('A row\'s menu shows its dots alone until it is reached', (
+    tester,
+  ) async {
+    final menu = Completer<void>();
+    var opened = 0;
+    await tester.pumpWidget(
+      WidgetsApp(
+        color: const Color(0xFF000000),
+        pageRouteBuilder: <T>(settings, builder) => PageRouteBuilder<T>(
+          settings: settings,
+          pageBuilder: (context, _, _) => builder(context),
+        ),
+        home: Center(
+          child: StintRowMenu(
+            open: (_) {
+              opened++;
+              return menu.future;
+            },
+            builder: (_, isOpen, open) => StintRowDots(
+              open: isOpen,
+              dots: const SizedBox(key: ValueKey('dots')),
+              child: RawButton(
+                semanticLabel: 'Menu',
+                onPressed: open,
+                builder: (_, _, _) => const SizedBox.square(dimension: 40),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    double shown(Finder part) => tester
+        .widget<FadeTransition>(
+          find.ancestor(of: part, matching: find.byType(FadeTransition)).first,
+        )
+        .opacity
+        .value;
+    final button = find.byType(RawButton),
+        dots = find.byKey(const ValueKey('dots'));
+    void expectFace(bool face) {
+      expect(shown(button), face ? 1 : 0);
+      expect(shown(dots), face ? 0 : 1);
+    }
+
+    expectFace(false);
+    expect(find.bySemanticsLabel('Menu'), findsOneWidget);
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(button));
+    await tester.pumpAndSettle();
+    expectFace(true);
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    expectFace(false);
+
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expectFace(true);
+    menu.complete();
+    await tester.pumpAndSettle();
+    expectFace(false);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expectFace(true);
+  });
 
   testWidgets('A pointer on a list\'s grip rests on the row it moves', (
     tester,
