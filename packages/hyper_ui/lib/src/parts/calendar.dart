@@ -339,9 +339,10 @@ class _HyperMonthsState extends State<HyperMonths> {
               showOutsideDays: false,
               headerBuilder: (context, header) {
                 final place = _placeOf(header.month);
+                final turns = months == 1;
                 // Months side by side share one pair of arrows: back over the
                 // first, on over the last.
-                return _head(
+                final head = _head(
                   part,
                   header.label,
                   back: place <= 0
@@ -358,8 +359,13 @@ class _HyperMonthsState extends State<HyperMonths> {
                           onPressed: header.next,
                         )
                       : null,
-                  onTurn: months == 1 ? turn : null,
+                  onTurn: turns ? turn : null,
                 );
+                // A name that is a button names only itself: the days, which
+                // take the focus together, get theirs here.
+                return turns
+                    ? Semantics(label: header.label, child: head)
+                    : head;
               },
               weekdayBuilder: (context, weekday, label) => SizedBox(
                 height: _names,
@@ -579,46 +585,44 @@ class _MonthButton extends StatelessWidget {
   final VoidCallback onPressed;
 
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
     expanded: isOpen,
-    hint: RawWidgetsLocalizations.of(context).selectYearSemanticsLabel,
-    child: RawButton(
-      onPressed: onPressed,
-      builder: (context, states, _) {
-        final part = HyperPart(context, [
-          HyperTheme.of(context).calendarStyle,
-        ], states);
-        return HyperPressable(
-          child: part.surface(
-            HyperFace(
-              fill: part.colors.wash.withValues(alpha: 0),
-              radius: 12,
-              smooth: HyperFace.softer,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                spacing: 5,
-                children: [
-                  Flexible(child: name),
-                  AnimatedRotation(
-                    turns: isOpen ? 0.5 : 0,
-                    duration: rawReduceMotionOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 200),
-                    child: CustomPaint(
-                      size: const Size(10, 6),
-                      painter: _PointPainter(part.ink(part.colors.ink)),
-                    ),
+    semanticHint: RawWidgetsLocalizations.of(context).selectYearSemanticsLabel,
+    builder: (context, states, _) {
+      final part = HyperPart(context, [
+        HyperTheme.of(context).calendarStyle,
+      ], states);
+      return HyperPressable(
+        child: part.surface(
+          HyperFace(
+            fill: part.colors.wash.withValues(alpha: 0),
+            radius: 12,
+            smooth: HyperFace.softer,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 5,
+              children: [
+                Flexible(child: name),
+                AnimatedRotation(
+                  turns: isOpen ? 0.5 : 0,
+                  duration: rawReduceMotionOf(context)
+                      ? Duration.zero
+                      : const Duration(milliseconds: 200),
+                  child: CustomPaint(
+                    size: const Size(10, 6),
+                    painter: _PointPainter(part.ink(part.colors.ink)),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
-        );
-      },
-    ),
+        ),
+      );
+    },
   );
 }
 

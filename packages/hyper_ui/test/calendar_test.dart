@@ -64,6 +64,37 @@ void main() {
     expect(find.text('August 2027'), findsOneWidget);
   });
 
+  testWidgets('a screen reader hears the month on its button and on the days', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await show(tester, const _Leave());
+    // The days take the focus together, under the month's name.
+    expect(
+      find.semantics.byLabel('June 2026').evaluate().first,
+      isSemantics(
+        label: 'June 2026',
+        isFocusable: true,
+        isButton: false,
+        hasExpandedState: false,
+      ),
+    );
+    for (final open in [false, true]) {
+      expect(
+        tester.getSemantics(find.text('June 2026')),
+        isSemantics(
+          label: 'June 2026',
+          isButton: true,
+          hasExpandedState: true,
+          isExpanded: open,
+        ),
+      );
+      await tester.tap(find.text('June 2026'));
+      await tester.pumpAndSettle();
+    }
+    handle.dispose();
+  });
+
   testWidgets('a month shows its own days alone', (tester) async {
     await show(tester, const _Leave());
     // June 2026 has one 1 and no 31.
