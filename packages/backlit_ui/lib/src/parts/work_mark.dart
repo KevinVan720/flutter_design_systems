@@ -170,9 +170,9 @@ class _SignPainter extends CustomPainter {
     if (paused > 0) {
       for (final x in const [0.4, 0.6]) {
         canvas.drawLine(
-          at(x, 0.5 - 0.15 * paused),
-          at(x, 0.5 + 0.15 * paused),
-          pen(quiet, paused),
+          at(x, 0.5 - 0.17 * paused),
+          at(x, 0.5 + 0.17 * paused),
+          pen(quiet, paused)..strokeWidth = s * 0.11,
         );
       }
     }
