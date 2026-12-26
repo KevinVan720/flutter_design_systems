@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
+part 'src/pictures.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
 part 'src/report.dart';

@@ -39,7 +39,7 @@ extension _Projects on _WorkspaceState {
                     Visibility(
                       visible: c.state == DataState.ready,
                       child: NothingStatusView(
-                        icon: NothingIcons.folder,
+                        picture: _Pictures.folder,
                         title: Text(w.chooseProject),
                         message: Text(w.chooseProjectHelp),
                       ),

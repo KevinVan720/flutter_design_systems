@@ -45,7 +45,7 @@ extension _Tasks on _WorkspaceState {
                     Visibility(
                       visible: c.hasRowToOpen,
                       child: NothingStatusView(
-                        icon: NothingIcons.check,
+                        picture: _Pictures.check,
                         title: Text(w.chooseTask),
                         message: Text(w.chooseTaskHelp),
                       ),
@@ -152,9 +152,7 @@ extension _Tasks on _WorkspaceState {
               () => table && result.isNotEmpty
                   ? _taskTable()
                   : NothingStatusView(
-                      icon: noMatches
-                          ? NothingIcons.search
-                          : NothingIcons.check,
+                      picture: noMatches ? _Pictures.search : _Pictures.check,
                       title: Text(noMatches ? w.noMatches : w.noTasks),
                       message: Text(noMatches ? w.searchHelp : w.allClear),
                       actions: [

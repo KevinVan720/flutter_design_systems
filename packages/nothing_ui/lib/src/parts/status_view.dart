@@ -11,6 +11,9 @@ import 'common.dart';
 /// What a page or a panel says when it has nothing to show: what happened,
 /// and what to do about it.
 ///
+/// A picture of dots, or the icon, stands over the words in a frame; in a
+/// small place the icon has a disc.
+///
 /// ```dart
 /// NothingStatusView(
 ///   icon: NothingIcons.folder,
@@ -30,6 +33,7 @@ class NothingStatusView extends StatelessWidget {
     required this.title,
     this.message,
     this.icon,
+    this.picture,
     this.tone = NothingTone.neutral,
     this.actions = const [],
     this.compact = false,
@@ -44,6 +48,10 @@ class NothingStatusView extends StatelessWidget {
 
   /// The icon over it; the [tone]'s own when null, none for a neutral one.
   final NothingIconData? icon;
+
+  /// A [NothingDotPicture] in the frame, in place of the icon; a [compact] view
+  /// shows the icon.
+  final Widget? picture;
 
   /// What it says has happened.
   final NothingTone tone;
@@ -74,7 +82,9 @@ class NothingStatusView extends StatelessWidget {
           NothingTone.warning => NothingIcons.warning,
           NothingTone.danger => NothingIcons.error,
         };
-    final size = compact ? 40.0 : 52.0;
+    final faint = part.iconInk(
+      tone == NothingTone.neutral ? c.inkFaint : tone.of(c),
+    );
     final more = message;
     return Center(
       heightFactor: 1,
@@ -85,24 +95,57 @@ class NothingStatusView extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              if (glyph != null) ...[
+              if (compact) ...[
+                if (glyph != null) ...[
+                  part.surface(
+                    NothingFace(fill: c.disc, radius: 13),
+                    child: SizedBox.square(
+                      dimension: 40,
+                      child: Center(
+                        child: NothingIcon(
+                          glyph,
+                          size: part.look.iconSize ?? 18,
+                          applyTextScaling: false,
+                          color: part.iconInk(
+                            tone == NothingTone.neutral
+                                ? c.inkMuted
+                                : tone.of(c),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ] else if (picture != null || glyph != null) ...[
                 part.surface(
-                  NothingFace(fill: c.disc, radius: compact ? 13 : 16),
-                  child: SizedBox.square(
-                    dimension: size,
-                    child: Center(
-                      child: NothingIcon(
-                        glyph,
-                        size: part.look.iconSize ?? (compact ? 18 : 22),
-                        applyTextScaling: false,
-                        color: part.iconInk(
-                          tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
+                  NothingFace(
+                    fill: c.disc.withValues(alpha: 0),
+                    line: c.line,
+                    lineWidth: 2,
+                    radius: 17,
+                  ),
+                  child: CustomPaint(
+                    painter: _Corners(c.inkFaint),
+                    child: SizedBox.square(
+                      dimension: part.isCompact ? 100 : 117,
+                      child: Center(
+                        child: DefaultTextStyle.merge(
+                          style: TextStyle(color: faint),
+                          child:
+                              picture ??
+                              NothingIcon(
+                                glyph!,
+                                size: part.look.iconSize ?? 44,
+                                applyTextScaling: false,
+                                color: faint,
+                              ),
                         ),
                       ),
                     ),
                   ),
                 ),
-                SizedBox(height: compact ? 12 : 18),
+                const SizedBox(height: 22),
               ],
               Semantics(
                 header: true,
@@ -149,4 +192,24 @@ class NothingStatusView extends StatelessWidget {
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// A dot in each corner of the frame.
+class _Corners extends CustomPainter {
+  const _Corners(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = color;
+    for (final x in [12.0, size.width - 12]) {
+      for (final y in [12.0, size.height - 12]) {
+        canvas.drawCircle(Offset(x, y), 3, paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Corners old) => old.color != color;
 }

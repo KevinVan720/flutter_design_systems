@@ -35,7 +35,13 @@ extension _Assistant on _WorkspaceState {
                 padding: WidgetStatePropertyAll(
                   phone
                       ? const EdgeInsetsDirectional.fromSTEB(8, 12, 4, 12)
-                      : const EdgeInsetsDirectional.fromSTEB(4, 18, 0, 18),
+                      : EdgeInsets.symmetric(
+                          vertical: 18,
+                          horizontal: math.max(
+                            0,
+                            (box.maxWidth - _measure) / 2 - margin,
+                          ),
+                        ).add(const EdgeInsetsDirectional.only(start: 4)),
                 ),
                 textStyle: phone
                     ? null

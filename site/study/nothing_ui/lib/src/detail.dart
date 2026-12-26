@@ -193,7 +193,7 @@ class _EditorState extends State<_Editor> {
   Widget _comments(NothingThemeData theme) {
     if (c.thread(widget.id).isEmpty) {
       return NothingStatusView(
-        icon: NothingIcons.chat,
+        picture: _Pictures.chat,
         title: Text(w.noComments),
       );
     }

@@ -42,6 +42,7 @@ export 'src/parts/description_list.dart';
 export 'src/parts/dialog.dart';
 export 'src/parts/disclosure.dart';
 export 'src/parts/donut_chart.dart';
+export 'src/parts/dot_picture.dart';
 export 'src/parts/field.dart' show NothingField;
 export 'src/parts/file_upload.dart';
 export 'src/parts/floating_action_button.dart';

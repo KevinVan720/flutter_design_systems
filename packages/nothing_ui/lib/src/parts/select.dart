@@ -237,7 +237,7 @@ class NothingMenuRow extends StatelessWidget {
     super.key,
     required this.label,
     this.states = const {},
-    this.chosen = false,
+    this.chosen,
     this.leading,
     this.trailing,
     this.isDestructiveAction = false,
@@ -250,8 +250,10 @@ class NothingMenuRow extends StatelessWidget {
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether it is the one chosen.
-  final bool chosen;
+  /// Whether it is chosen, in a list where rows can be: a tick stands before
+  /// the words, or keeps its room there. With an icon there it stands at the
+  /// row's end. Null in a list of actions.
+  final bool? chosen;
 
   /// An icon before the words.
   final Widget? leading;
@@ -270,8 +272,16 @@ class NothingMenuRow extends StatelessWidget {
     final part = NothingPart(
       context,
       [style, NothingTheme.of(context).menuStyle],
-      {...states, if (chosen) WidgetState.selected},
+      {...states, if (chosen ?? false) WidgetState.selected},
     );
+    const tick = NothingIcon(NothingIcons.check, size: 22);
+    final lead =
+        leading ??
+        switch (chosen) {
+          null => null,
+          true => tick,
+          false => const SizedBox(width: 22),
+        };
     final c = part.colors;
     final ink = part.ink(isDestructiveAction ? part.danger : c.ink);
     return NothingPressable(
@@ -290,9 +300,9 @@ class NothingMenuRow extends StatelessWidget {
             child: nothingWords(
               Row(
                 children: [
-                  if (leading case final glyph?) ...[
+                  if (lead case final glyph?) ...[
                     glyph,
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 11),
                   ],
                   Expanded(child: label),
                   if (trailing case final end?) ...[
@@ -306,9 +316,9 @@ class NothingMenuRow extends StatelessWidget {
                       child: end,
                     ),
                   ],
-                  if (chosen) ...[
+                  if (leading != null && (chosen ?? false)) ...[
                     const SizedBox(width: 20),
-                    const NothingIcon(NothingIcons.check, size: 20),
+                    tick,
                   ],
                 ],
               ),
@@ -379,8 +389,7 @@ class NothingMenu extends StatelessWidget {
       entries.every((entry) => !entry.isSubmenu),
       'A NothingMenu opens no menu from a menu.',
     );
-    // An icon on one row gives every row its room: the words line up.
-    final icons = entries.any((entry) => entry.leading != null);
+    final kept = nothingRowsWithRoom(entries);
     return RawPopover(
       motion: nothingOpeningMotion,
       arrowKeyNavigation: true,
@@ -396,7 +405,7 @@ class NothingMenu extends StatelessWidget {
           if (entry.divider)
             const NothingMenuLine()
           else
-            _row(context, entry, info, icons: icons),
+            _row(context, entry, info, kept: kept.contains(entry)),
       ], style: style),
     );
   }
@@ -405,7 +414,7 @@ class NothingMenu extends StatelessWidget {
     BuildContext context,
     NothingMenuEntry entry,
     RawPopoverInfo info, {
-    required bool icons,
+    required bool kept,
   }) {
     final run = entry.onPressed;
     return RawButton(
@@ -419,7 +428,7 @@ class NothingMenu extends StatelessWidget {
       semanticLabel: entry.label,
       excludeSemantics: true,
       builder: (context, states, _) =>
-          nothingMenuEntryRow(entry, states, icons: icons, style: style),
+          nothingMenuEntryRow(entry, states, keepsRoom: kept, style: style),
     );
   }
 
@@ -436,18 +445,18 @@ class NothingMenu extends StatelessWidget {
 }
 
 /// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// With [icons] a row without an icon keeps its room, so that the words line
-/// up. Not exported.
+/// With [keepsRoom] a row without an icon or a tick keeps their room, so that
+/// the words line up. Not exported.
 Widget nothingMenuEntryRow(
   NothingMenuEntry entry,
   Set<WidgetState> states, {
-  required bool icons,
+  required bool keepsRoom,
   NothingStyle? style,
 }) => NothingMenuRow(
   label: entry.labelWidget ?? Text(entry.label),
   states: states,
-  chosen: entry.checked ?? false,
-  leading: entry.leading ?? (icons ? const SizedBox(width: 22) : null),
+  chosen: entry.checked ?? (keepsRoom ? false : null),
+  leading: entry.leading,
   trailing: entry.isSubmenu
       ? const NothingIcon(NothingIcons.chevronEnd, size: 20)
       : entry.shortcut == null
@@ -456,6 +465,15 @@ Widget nothingMenuEntryRow(
   isDestructiveAction: entry.isDestructiveAction,
   style: style,
 );
+
+/// The rows of [entries], and of the menus they open, that stand in a menu with
+/// an icon or a tick. Not exported.
+Set<NothingMenuEntry> nothingRowsWithRoom(List<NothingMenuEntry> entries) => {
+  if (entries.any((entry) => entry.leading != null || entry.checked != null))
+    ...entries,
+  for (final entry in entries)
+    if (entry.children case final inner?) ...nothingRowsWithRoom(inner),
+};
 
 /// The piece the rows of a menu stand on. Not exported.
 Widget nothingMenuList(
@@ -491,11 +509,10 @@ class NothingMenuLine extends StatelessWidget {
   const NothingMenuLine({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 6),
-    child: SizedBox(
-      height: 1,
-      child: ColoredBox(color: NothingTheme.of(context).colors.line),
+  Widget build(BuildContext context) => SizedBox(
+    height: 1,
+    child: ColoredBox(
+      color: NothingTheme.of(context).colors.ink.withValues(alpha: 0.07),
     ),
   );
 }

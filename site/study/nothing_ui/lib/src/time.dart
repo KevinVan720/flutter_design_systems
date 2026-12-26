@@ -143,7 +143,7 @@ extension _Time on _WorkspaceState {
     final week = c.week, entries = c.entriesFor(week);
     if (entries.isEmpty) {
       return NothingStatusView(
-        icon: NothingIcons.clock,
+        picture: _Pictures.clock,
         title: Text(w.noEntries),
       );
     }

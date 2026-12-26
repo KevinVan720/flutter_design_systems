@@ -301,7 +301,7 @@ class _WorkspaceState extends State<_Workspace> {
       ),
     ),
     DataState.error => NothingStatusView(
-      icon: NothingIcons.warning,
+      picture: _Pictures.warning,
       title: Text(w.loadError),
       message: Text(w.retryHelp),
       actions: [
@@ -353,7 +353,7 @@ class _WorkspaceState extends State<_Workspace> {
         return SafeArea(
           child: Center(
             child: NothingStatusView(
-              icon: NothingIcons.user,
+              picture: _Pictures.person,
               title: Text(w.signedOut),
               actions: [
                 NothingButton.primary(

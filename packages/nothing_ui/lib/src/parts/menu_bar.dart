@@ -46,17 +46,28 @@ class NothingMenuBar extends StatelessWidget {
   final NothingStyle? style;
 
   @override
-  Widget build(BuildContext context) => RawMenuBar(
-    semanticLabel: semanticLabel,
-    menus: menus,
-    barBuilder: (context, items) => Wrap(spacing: 2, children: items),
-    itemBuilder: (context, entry, level, states) => level == RawMenuLevel.bar
-        ? _place(context, entry, states)
-        : nothingMenuEntryRow(entry, states, icons: false, style: style),
-    dividerBuilder: (context) => const NothingMenuLine(),
-    surfaceBuilder: (context, info, items) =>
-        nothingMenuList(info, items, style: style),
-  );
+  Widget build(BuildContext context) {
+    final kept = {
+      for (final menu in menus)
+        ...nothingRowsWithRoom(menu.children ?? const []),
+    };
+    return RawMenuBar(
+      semanticLabel: semanticLabel,
+      menus: menus,
+      barBuilder: (context, items) => Wrap(spacing: 2, children: items),
+      itemBuilder: (context, entry, level, states) => level == RawMenuLevel.bar
+          ? _place(context, entry, states)
+          : nothingMenuEntryRow(
+              entry,
+              states,
+              keepsRoom: kept.contains(entry),
+              style: style,
+            ),
+      dividerBuilder: (context) => const NothingMenuLine(),
+      surfaceBuilder: (context, info, items) =>
+          nothingMenuList(info, items, style: style),
+    );
+  }
 
   Widget _place(
     BuildContext context,
@@ -151,7 +162,7 @@ class NothingContextMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final icons = entries.any((entry) => entry.leading != null);
+    final kept = nothingRowsWithRoom(entries);
     return RawContextMenu(
       menuChildren: entries,
       semanticLabel: semanticLabel,
@@ -159,7 +170,7 @@ class NothingContextMenu extends StatelessWidget {
       itemBuilder: (context, entry, level, states) => nothingMenuEntryRow(
         entry,
         states,
-        icons: icons && level == RawMenuLevel.menu,
+        keepsRoom: kept.contains(entry),
         style: style,
       ),
       dividerBuilder: (context) => const NothingMenuLine(),
