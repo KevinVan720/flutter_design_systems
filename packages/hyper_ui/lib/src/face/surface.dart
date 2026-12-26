@@ -1,4 +1,6 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
@@ -9,13 +11,18 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/colors.dart';
 import '../theme/feel.dart';
+import '../theme/glass.dart';
 import '../theme/motion.dart';
 import '../theme/theme.dart';
 import 'face.dart';
+import 'fading.dart';
+import 'ground.dart';
+import 'light.dart';
 import 'outline.dart';
 import 'touch.dart';
 
-/// One piece of Hyper: a box of one colour with round corners behind [child].
+/// One piece of Hyper: a box of one colour, or of glass, with round corners
+/// behind [child].
 ///
 /// Every part stands on one or more. It moves from wherever it is to each new
 /// [face], gets a little darker (in the dark look, lighter) under a pointer
@@ -171,11 +178,16 @@ class _HyperSurfaceState extends State<HyperSurface>
   HyperPointer? _pointer;
   HyperColors? _colors;
   late HyperFeel _feel;
+  HyperLightState? _light;
+  bool _lights = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final pointer = widget.tilts ? HyperTouch.maybeOf(context) : null;
+    _light = HyperLightScope.maybeOf(context);
+    final pointer = widget.tilts || _light != null
+        ? HyperTouch.maybeOf(context)
+        : null;
     if (pointer != _pointer) {
       _pointer?.removeListener(_lean);
       _pointer = pointer?..addListener(_lean);
@@ -192,6 +204,7 @@ class _HyperSurfaceState extends State<HyperSurface>
   @override
   void dispose() {
     _pointer?.removeListener(_lean);
+    if (_lights) _light?.release();
     _ticker.dispose();
     _n.dispose();
     super.dispose();
@@ -218,6 +231,7 @@ class _HyperSurfaceState extends State<HyperSurface>
     final first = _colors == null;
     final turned = _colors != colors;
     _colors = colors;
+    _shine();
     final face = widget.face;
     final states = widget.states;
     final off = states.contains(WidgetState.disabled);
@@ -285,6 +299,32 @@ class _HyperSurfaceState extends State<HyperSurface>
     _wake();
   }
 
+  // Turns the light up under a press on glass, and down again after it.
+  void _shine() {
+    final light = _light;
+    if (light == null || _pressed == _lights) return;
+    if (!_pressed) {
+      _lights = false;
+      light.release();
+      return;
+    }
+    if (_feel.glass!.light! <= 0 ||
+        !(_colors!.isScene ||
+            widget.face.material == HyperMaterial.glass ||
+            HyperGround.of(context) == HyperGroundKind.glass)) {
+      return;
+    }
+    final box = context.findRenderObject();
+    final at =
+        _pointer?.position ??
+        (box is RenderBox && box.attached && box.hasSize
+            ? box.localToGlobal(box.size.center(Offset.zero))
+            : null);
+    if (at == null) return;
+    _lights = true;
+    light.press(at);
+  }
+
   // The size and the tilt a press asks for. Under Reduce Motion a piece stays
   // where it is.
   void _give(RawMotionMode mode, {bool land = false}) {
@@ -322,7 +362,9 @@ class _HyperSurfaceState extends State<HyperSurface>
 
   // The pointer moved: the tilt follows it, once a frame.
   void _lean() {
-    if (_asked || !_pressed) return;
+    final at = _pointer?.position;
+    if (_lights && at != null) _light?.light.move(at);
+    if (_asked || !_pressed || !widget.tilts) return;
     _asked = true;
     SchedulerBinding.instance
       ..scheduleFrameCallback((_) {
@@ -351,18 +393,42 @@ class _HyperSurfaceState extends State<HyperSurface>
   }
 
   @override
-  Widget build(BuildContext context) => _Piece(
-    numbers: _n,
-    face: widget.face,
-    wash: widget.wash ?? HyperTheme.of(context).colors.wash,
-    accent: _feel.accent ?? HyperTheme.of(context).colors.accent,
-    isDark: HyperTheme.of(context).colors.isDark,
-    lift: _feel.lift!,
-    corners: widget.corners,
-    overhang: widget.overhang,
-    opacity: widget.opacity,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final colors = HyperTheme.of(context).colors;
+    // The first piece of what fades in fades by itself, and what is on it as
+    // one picture.
+    final fading = HyperFading.maybeOf(context);
+    final child = widget.child;
+    final material = widget.face.material;
+    return _Piece(
+      numbers: _n,
+      face: widget.face,
+      wash: widget.wash ?? colors.wash,
+      accent: _feel.accent ?? colors.accent,
+      isDark: colors.isDark,
+      isScene: colors.isScene,
+      lift: _feel.lift!,
+      glass:
+          material == HyperMaterial.glass ||
+              material == HyperMaterial.card && colors.isScene
+          ? _feel.glass
+          : null,
+      light: _light?.light,
+      group: material == HyperMaterial.glass
+          ? BackdropGroup.of(context)?.backdropKey
+          : null,
+      mirrors: Directionality.maybeOf(context) == TextDirection.rtl,
+      corners: widget.corners,
+      overhang: widget.overhang,
+      opacity: widget.opacity ?? fading,
+      child: fading == null || child == null
+          ? child
+          : HyperFading(
+              opacity: null,
+              child: FadeTransition(opacity: fading, child: child),
+            ),
+    );
+  }
 }
 
 class _Piece extends SingleChildRenderObjectWidget {
@@ -372,7 +438,12 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.wash,
     required this.accent,
     required this.isDark,
+    required this.isScene,
     required this.lift,
+    required this.glass,
+    required this.light,
+    required this.group,
+    required this.mirrors,
     required this.corners,
     required this.overhang,
     required this.opacity,
@@ -382,11 +453,33 @@ class _Piece extends SingleChildRenderObjectWidget {
   final _Numbers numbers;
   final HyperFace face;
   final Color wash, accent;
-  final bool isDark;
+  final bool isDark, isScene;
   final double lift;
+
+  /// Its glass; null for a piece of one colour.
+  final HyperGlass? glass;
+
+  /// What falls on it when a finger presses near it.
+  final HyperLight? light;
+
+  /// Pieces of one group share what they blur.
+  final BackdropKey? group;
+
+  /// Whether light comes from the other side, as the page reads.
+  final bool mirrors;
+
   final HyperCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
+
+  /// Whether what lies behind it is seen through it, blurred.
+  bool get blurs {
+    final own = glass;
+    return own != null &&
+        face.material == HyperMaterial.glass &&
+        own.blur! > 0 &&
+        face.fill.a * own.tint! < 0.995;
+  }
 
   @override
   RenderHyperSurface createRenderObject(BuildContext context) =>
@@ -405,10 +498,20 @@ class RenderHyperSurface extends RenderProxyBox {
 
   _Piece _piece;
   final LayerHandle<TransformLayer> _tilt = LayerHandle();
+  final LayerHandle<ClipRRectLayer> _round = LayerHandle();
+  final LayerHandle<ClipPathLayer> _smooth = LayerHandle();
+  final LayerHandle<BackdropFilterLayer> _behind = LayerHandle();
+
+  // Whether the light was on it in the last frame.
+  bool _lit = false;
+
+  @override
+  bool get alwaysNeedsCompositing => _piece.blurs;
 
   void _set(_Piece piece) {
     final old = _piece;
     _piece = piece;
+    if (old.blurs != piece.blurs) markNeedsCompositingBitsUpdate();
     if (attached) {
       if (old.numbers != piece.numbers) {
         old.numbers.removeListener(markNeedsPaint);
@@ -417,6 +520,10 @@ class RenderHyperSurface extends RenderProxyBox {
       if (old.opacity != piece.opacity) {
         old.opacity?.removeListener(markNeedsPaint);
         piece.opacity?.addListener(markNeedsPaint);
+      }
+      if (old.light != piece.light) {
+        old.light?.removeListener(_light);
+        piece.light?.addListener(_light);
       }
     }
     if (old.overhang != piece.overhang) markNeedsLayout();
@@ -428,19 +535,40 @@ class RenderHyperSurface extends RenderProxyBox {
     super.attach(owner);
     _piece.numbers.addListener(markNeedsPaint);
     _piece.opacity?.addListener(markNeedsPaint);
+    _piece.light?.addListener(_light);
   }
 
   @override
   void detach() {
     _piece.numbers.removeListener(markNeedsPaint);
     _piece.opacity?.removeListener(markNeedsPaint);
+    _piece.light?.removeListener(_light);
     super.detach();
   }
 
   @override
   void dispose() {
     _tilt.layer = null;
+    _dropGlass();
     super.dispose();
+  }
+
+  void _dropGlass() {
+    _round.layer = null;
+    _smooth.layer = null;
+    _behind.layer = null;
+  }
+
+  // The light changed: a piece out of its reach stays as it is.
+  void _light() {
+    final light = _piece.light!;
+    if (_piece.glass == null || !hasSize) return;
+    if (light.strength > 0 &&
+        _box.inflate(HyperLight.reach).contains(globalToLocal(light.at))) {
+      markNeedsPaint();
+    } else if (_lit) {
+      markNeedsPaint();
+    }
   }
 
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
@@ -448,8 +576,8 @@ class RenderHyperSurface extends RenderProxyBox {
   @override
   Rect get paintBounds => _box.inflate(switch (_piece.face.lift) {
     HyperLift.none => 5,
-    HyperLift.low => 40,
-    HyperLift.high => 90,
+    HyperLift.low => 60,
+    HyperLift.high => 100,
   });
 
   Matrix4? get _transform {
@@ -495,7 +623,7 @@ class RenderHyperSurface extends RenderProxyBox {
     }
     final n = _piece.numbers;
     final face = _piece.face;
-    final canvas = context.canvas;
+    final glass = _piece.glass;
     final shown =
         n.opacity.x.clamp(0.0, 1.0) *
         (_piece.opacity?.value ?? 1).clamp(0.0, 1.0);
@@ -505,13 +633,27 @@ class RenderHyperSurface extends RenderProxyBox {
       smooth: face.smooth,
       corners: _piece.corners,
     );
-    final color = n.color;
-    final alpha = color.a * shown;
-    if (face.lift != HyperLift.none && _piece.lift > 0 && alpha > 0.002) {
-      _paintShadow(canvas, outline, shown);
+    final own = n.color;
+    final cover = glass == null ? own.a : math.min(own.a * glass.tint!, 1.0);
+    final alpha = cover * shown;
+    final color = (glass?.color ?? own).withValues(alpha: alpha);
+    final shows = glass == null ? alpha > 0.002 : shown > 0.002;
+    if (face.lift != HyperLift.none && _piece.lift > 0 && shows) {
+      _paintShadow(context.canvas, outline, shown);
     }
-    if (alpha > 0.002) {
-      outline.draw(canvas, Paint()..color = color.withValues(alpha: alpha));
+    if (_piece.blurs && shows) {
+      _paintBehind(context, outline, color, shown);
+    } else {
+      _dropGlass();
+      if (alpha > 0.002) outline.draw(context.canvas, Paint()..color = color);
+    }
+    final canvas = context.canvas;
+    _lit = false;
+    if (glass != null && shows) {
+      _paintLight(canvas, outline, glass.light! * shown);
+      if (face.edge == null && glass.rim! > 0) {
+        _paintRim(canvas, outline, glass.rim! * shown);
+      }
     }
     final edge = face.edge;
     if (edge != null && n.edge.x > 0.05) {
@@ -550,6 +692,169 @@ class RenderHyperSurface extends RenderProxyBox {
     }
   }
 
+  // What lies behind, blurred and a little more vivid, under the tint.
+  void _paintBehind(
+    PaintingContext context,
+    HyperOutline outline,
+    Color tint,
+    double shown,
+  ) {
+    final sigma =
+        (_piece.face.lift == HyperLift.high ? 28.0 : 20.0) *
+        _piece.glass!.blur! *
+        shown;
+    final box = outline.rect;
+    void behind(PaintingContext context, Offset _) {
+      final layer = _behind.layer ??= BackdropFilterLayer();
+      layer
+        ..filter = ui.ImageFilter.compose(
+          outer: ColorFilter.matrix(
+            _under(
+              tint,
+              _piece.isScene || !_piece.isDark
+                  ? 1.3
+                  : _piece.face.lift == HyperLift.high
+                  ? 2.4
+                  : 1.6,
+            ),
+          ),
+          inner: ui.ImageFilter.blur(
+            sigmaX: sigma,
+            sigmaY: sigma,
+            tileMode: TileMode.mirror,
+          ),
+        )
+        ..backdropKey = _piece.group;
+      context.pushLayer(
+        layer,
+        (context, _) => context.canvas.drawRect(
+          box.inflate(1),
+          Paint()..color = const Color(0x00000000),
+        ),
+        Offset.zero,
+      );
+    }
+
+    if (outline.smooth < 0.01) {
+      _smooth.layer = null;
+      _round.layer = context.pushClipRRect(
+        true,
+        Offset.zero,
+        box,
+        outline.toRRect(),
+        behind,
+        oldLayer: _round.layer,
+      );
+    } else {
+      _round.layer = null;
+      _smooth.layer = context.pushClipPath(
+        true,
+        Offset.zero,
+        box,
+        outline.toPath(),
+        behind,
+        oldLayer: _smooth.layer,
+      );
+    }
+  }
+
+  // Colours [by] times as far from their grey, with [tint] over them. Both in
+  // one step: a strong colour is not cut off before the tint calms it.
+  static List<double> _under(Color tint, double by) {
+    final through = 1 - tint.a;
+    final r = 0.2126 * (1 - by) * through;
+    final g = 0.7152 * (1 - by) * through;
+    final b = 0.0722 * (1 - by) * through;
+    final own = by * through;
+    final over = tint.a * 255;
+    return [
+      r + own, g, b, 0, tint.r * over, //
+      r, g + own, b, 0, tint.g * over, //
+      r, g, b + own, 0, tint.b * over, //
+      0, 0, 0, 1, 0, //
+    ];
+  }
+
+  // The light under a finger near it.
+  void _paintLight(Canvas canvas, HyperOutline outline, double strength) {
+    final light = _piece.light;
+    if (light == null || light.strength <= 0 || strength <= 0) return;
+    final at = globalToLocal(light.at) + (outline.rect.topLeft - _box.topLeft);
+    if (!outline.rect.inflate(HyperLight.reach).contains(at)) return;
+    _lit = true;
+    final most =
+        (_piece.isScene
+            ? 0.34
+            : _piece.isDark
+            ? 0.2
+            : 0.5) *
+        math.min(strength, 2) *
+        light.strength;
+    Color white(double share) =>
+        Color.fromRGBO(255, 255, 255, math.min(most * share, 1));
+    canvas.drawPath(
+      outline.toPath(),
+      Paint()
+        ..shader = ui.Gradient.radial(
+          at,
+          HyperLight.reach,
+          [white(1), white(0.42), white(0.1), white(0)],
+          const [0, 0.3, 0.65, 1],
+        ),
+    );
+  }
+
+  // A thin line of light just inside the edge: strong at the corner the light
+  // comes from and at the one across from it, weak at the other two.
+  void _paintRim(Canvas canvas, HyperOutline outline, double strength) {
+    final isCard = _piece.face.material == HyperMaterial.card;
+    final (strong, weak) = _piece.isScene
+        ? (isCard ? 0.34 : 0.62, isCard ? 0.07 : 0.14)
+        : _piece.isDark
+        ? (_piece.face.lift == HyperLift.high ? 0.15 : 0.24, 0.06)
+        : (0.95, 0.4);
+    Color white(double share) => Color.fromRGBO(
+      255,
+      255,
+      255,
+      math.min((weak + (strong - weak) * share) * strength, 1),
+    );
+    final box = outline.rect;
+    final middle = box.center;
+    canvas.drawPath(
+      outline.deflate(0.5).toPath(),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..shader = ui.Gradient.sweep(
+          Offset.zero,
+          [
+            white(0.05),
+            white(0.8),
+            white(0.4),
+            white(0),
+            white(0.3),
+            white(1),
+            white(0.75),
+            white(0.1),
+            white(0.05),
+          ],
+          const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
+          TileMode.clamp,
+          0,
+          2 * math.pi,
+          // Laid over the box, so that its corners stay where they are on a
+          // long bar too.
+          Float64List.fromList([
+            box.width / 2 * (_piece.mirrors ? -1 : 1), 0, 0, 0, //
+            0, box.height / 2, 0, 0, //
+            0, 0, 1, 0, //
+            middle.dx, middle.dy, 0, 1, //
+          ]),
+        ),
+    );
+  }
+
   void _paintShadow(Canvas canvas, HyperOutline outline, double shown) {
     final dark = _piece.isDark;
     final high = _piece.face.lift == HyperLift.high;
@@ -558,8 +863,8 @@ class RenderHyperSurface extends RenderProxyBox {
     final a = glow != null
         ? 0.28
         : high
-        ? (dark ? 0.6 : 0.16)
-        : (dark ? 0.5 : 0.10);
+        ? (dark ? 0.4 : 0.17)
+        : (dark ? 0.3 : 0.12);
     final under = glow ?? const Color(0xFF000000);
     final box = outline.rect;
     HyperOutline moved(double y) => HyperOutline(
@@ -576,16 +881,18 @@ class RenderHyperSurface extends RenderProxyBox {
           ..addRect(box.inflate(120))
           ..addPath(outline.toPath(), Offset.zero),
       );
-    moved(high ? 12 : 4).draw(
+    moved(high ? 10 : 4).draw(
       canvas,
       Paint()
         ..color = under.withValues(alpha: math.min(a * strength, 1))
         ..maskFilter = MaskFilter.blur(
           BlurStyle.normal,
-          high ? 24 : (glow == null ? 11 : 8),
+          high ? 26 : (glow == null ? 17 : 8),
         ),
     );
-    if (glow == null && !dark) {
+    // Glass has its rim; a solid piece gets a hair of shadow, or of light.
+    final solid = _piece.glass == null || _piece.glass!.rim == 0;
+    if (glow == null && !dark && solid) {
       moved(0).draw(
         canvas,
         Paint()
@@ -599,7 +906,7 @@ class RenderHyperSurface extends RenderProxyBox {
       );
     }
     canvas.restore();
-    if (glow == null && dark) {
+    if (glow == null && dark && solid) {
       outline
           .deflate(0.25)
           .draw(

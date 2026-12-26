@@ -95,9 +95,10 @@ class HyperChip extends StatelessWidget {
                 ? hyperAccentFace(part, radius: 100)
                 : HyperFace(
                     fill: switch (part.ground) {
-                      HyperGroundKind.page => c.card,
+                      HyperGroundKind.page => c.isScene ? c.fill : c.card,
                       HyperGroundKind.card => c.buttonOnCard,
                       HyperGroundKind.sheet => c.fillOnSheet,
+                      HyperGroundKind.glass => c.veil,
                     },
                     radius: 100,
                   ),

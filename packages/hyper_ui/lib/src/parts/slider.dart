@@ -8,7 +8,7 @@ import '../face/face.dart';
 import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'choices.dart' show HyperKnob;
+import 'choices.dart' show HyperKnob, hyperKnobOn;
 import 'common.dart';
 
 /// A slider: a thick grey bar filled with the accent as far as its value, with
@@ -126,7 +126,7 @@ class HyperSlider extends StatelessWidget {
               grown:
                   !part.isDisabled &&
                   (part.isOver || details.states.contains(WidgetState.dragged)),
-              color: (part.look.iconColor ?? part.colors.knob).withValues(
+              color: (part.look.iconColor ?? hyperKnobOn(part)).withValues(
                 alpha: part.isDisabled ? 0.8 : 1,
               ),
             ),
@@ -170,6 +170,7 @@ class _Readout extends StatelessWidget {
       child: HyperSurface(
         face: HyperFace(
           fill: theme.colors.menu,
+          material: HyperMaterial.glass,
           radius: 12,
           smooth: HyperFace.soft,
           lift: HyperLift.low,

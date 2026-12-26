@@ -6,8 +6,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The name of a section in small capitals over its card, with something at
-/// its end: a count, a button.
+/// The name of a section over its card, with something at its end: a count, a
+/// button.
 ///
 /// What stands at the end goes under the name where the two have no room side
 /// by side. A screen reader hears the name as a heading.
@@ -26,7 +26,7 @@ class HyperSectionHeader extends StatelessWidget {
     super.key,
     required this.title,
     this.trailing,
-    this.capitals = true,
+    this.capitals = false,
     this.style,
   });
 
@@ -52,7 +52,7 @@ class HyperSectionHeader extends StatelessWidget {
     final type = part.theme.textTheme;
     final end = trailing;
     return Padding(
-      padding: part.padding(const EdgeInsets.fromLTRB(16, 15, 16, 11.5)),
+      padding: part.padding(const EdgeInsets.fromLTRB(16, 8, 16, 8)),
       child: RawBesideOrUnder(
         spacing: 12,
         underSpacing: 2,

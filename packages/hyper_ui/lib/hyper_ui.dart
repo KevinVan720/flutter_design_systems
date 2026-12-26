@@ -1,5 +1,5 @@
-/// Flutter controls in white groups on pale grey, with one blue and corners that
-/// run smoothly into their sides.
+/// Flutter controls in white groups on pale grey, with one blue, corners that
+/// run smoothly into their sides, and glass for what floats.
 library;
 
 export 'package:flutter/widgets.dart';
@@ -8,6 +8,7 @@ export 'src/app.dart';
 export 'src/face/face.dart';
 export 'src/face/ground.dart';
 export 'src/face/outline.dart' show HyperCorners;
+export 'src/face/scene.dart' show HyperBackdrop, HyperScene;
 export 'src/face/surface.dart' show HyperSurface, RenderHyperSurface;
 export 'src/face/touch.dart';
 export 'src/icons/icons.dart' show HyperIcon, HyperIconData, HyperIcons;
@@ -110,6 +111,7 @@ export 'src/parts/work_mark.dart';
 export 'src/scroll_physics.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/feel.dart' show HyperFeel, HyperGive;
+export 'src/theme/glass.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';

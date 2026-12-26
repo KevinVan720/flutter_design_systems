@@ -232,7 +232,7 @@ class HyperClearMark extends StatelessWidget {
             HyperIcons.close,
             size: 10,
             weight: 3.4,
-            color: part.ground.cardColor(c),
+            color: c.isScene ? c.onAccent : c.card,
             applyTextScaling: false,
           ),
         ),

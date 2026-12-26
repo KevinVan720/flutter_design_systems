@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../face/ground.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
@@ -52,9 +53,15 @@ class HyperDialog extends StatelessWidget {
         maxWidth: widest ?? (_isWide(context) ? 380 : 480),
       ),
       child: HyperGround(
-        kind: HyperGroundKind.card,
+        kind: HyperGroundKind.glass,
         child: part.surface(
-          HyperFace(fill: c.float, radius: 36, smooth: HyperFace.softer),
+          HyperFace(
+            fill: c.float,
+            material: HyperMaterial.glass,
+            radius: 36,
+            smooth: HyperFace.softer,
+            lift: HyperLift.high,
+          ),
           child: RawScrollingBody(
             padding: part.padding(const EdgeInsets.fromLTRB(24, 25, 24, 24)),
             minChildHeight: hyperFieldRoom(context),
@@ -186,12 +193,9 @@ class _Place extends StatelessWidget {
             builder: (context, dialog) {
               final t = animation.value;
               if (wide || !moves) {
-                return Opacity(
-                  opacity: (t / 0.5).clamp(0.0, 1.0),
-                  child: Transform.scale(
-                    scale: moves ? 0.8 + 0.2 * t : 1,
-                    child: dialog,
-                  ),
+                return Transform.scale(
+                  scale: moves ? 0.8 + 0.2 * t : 1,
+                  child: dialog,
                 );
               }
               return Transform.translate(
@@ -202,10 +206,20 @@ class _Place extends StatelessWidget {
                 ),
               );
             },
-            child: child,
+            child: wide || !moves
+                ? HyperFading(opacity: animation.drive(_arrival), child: child)
+                : child,
           ),
         ),
       ),
     );
   }
+
+  static final Animatable<double> _arrival = _Arrival();
+}
+
+// All there half way in; a spring may go past its end.
+class _Arrival extends Animatable<double> {
+  @override
+  double transform(double t) => (t / 0.5).clamp(0.0, 1.0);
 }

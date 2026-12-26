@@ -7,7 +7,7 @@ import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'choices.dart' show HyperKnob;
+import 'choices.dart' show HyperKnob, hyperKnobOn;
 import 'slider.dart' show HyperValueTrack;
 
 /// Where the two knobs of an [HyperRangeSlider] stand: its `start` and its
@@ -148,7 +148,7 @@ class HyperRangeSlider extends StatelessWidget {
                 grown:
                     !part.isDisabled &&
                     (part.isOver || states.contains(WidgetState.dragged)),
-                color: (part.look.iconColor ?? part.colors.knob).withValues(
+                color: (part.look.iconColor ?? hyperKnobOn(part)).withValues(
                   alpha: part.isDisabled ? 0.8 : 1,
                 ),
               ),

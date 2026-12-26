@@ -807,6 +807,16 @@ class HyperThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
+  /// This on a page with a ground of its own, as `HyperScene` sets it: the
+  /// colours are [HyperColors.scene]'s for [shade], and the words follow them.
+  HyperThemeData onScene(Color shade) {
+    final now = HyperColors.scene(shade);
+    return copyWith(
+      colors: now,
+      textTheme: hyperRecolored(textTheme, colors, now),
+    );
+  }
+
   List<Object?> get _all => [
     colors,
     textTheme,

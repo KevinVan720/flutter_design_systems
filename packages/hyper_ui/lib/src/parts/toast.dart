@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
+import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
@@ -35,6 +37,10 @@ class HyperToaster extends StatelessWidget {
 class _Toast extends StatelessWidget {
   const _Toast(this.details, this.style);
 
+  static final Animatable<double> _arrival = CurveTween(
+    curve: const Interval(0, 0.5),
+  );
+
   final RawToastDetails details;
   final HyperStyle? style;
 
@@ -55,9 +61,12 @@ class _Toast extends StatelessWidget {
         (toast.actionLabel == null ? null : Text(toast.actionLabel!));
     final run = details.runAction;
     final moves = RawMotionScope.of(context) == RawMotionMode.full;
-    final piece = part.surface(
+    final piece = HyperGround(
+      kind: HyperGroundKind.glass,
+      child: part.surface(
       HyperFace(
         fill: c.menu,
+        material: HyperMaterial.glass,
         radius: 18,
         smooth: HyperFace.soft,
         lift: HyperLift.high,
@@ -107,6 +116,7 @@ class _Toast extends StatelessWidget {
           ),
         ),
       ),
+      ),
     );
     return Semantics(
       // It is swiped away or goes by itself; a screen reader closes it so.
@@ -115,18 +125,18 @@ class _Toast extends StatelessWidget {
         animation: details.animation,
         builder: (context, child) {
           final t = details.animation.value;
-          return Opacity(
-            opacity: (t / 0.5).clamp(0.0, 1.0),
-            child: Transform.translate(
-              offset: Offset(0, moves ? 24 * (1 - t) : 0),
-              child: Transform.scale(
-                scale: moves ? 0.96 + 0.04 * t : 1,
-                child: child,
-              ),
+          return Transform.translate(
+            offset: Offset(0, moves ? 24 * (1 - t) : 0),
+            child: Transform.scale(
+              scale: moves ? 0.96 + 0.04 * t : 1,
+              child: child,
             ),
           );
         },
-        child: piece,
+        child: HyperFading(
+          opacity: details.animation.drive(_arrival),
+          child: piece,
+        ),
       ),
     );
   }

@@ -430,13 +430,16 @@ class HyperIconButton extends StatelessWidget {
           face = HyperFace(fill: part.ground.buttonColor(c), radius: 100);
           ink = part.iconInk(c.ink);
         } else {
-          // In the bar of a page that has scrolled it stands on a white disc.
-          face = HyperFace(
-            fill: bar == null ? c.raised.withValues(alpha: 0) : c.raised,
-            radius: 100,
-            opacity: bar == false ? 0 : 1,
-            lift: bar ?? false ? HyperLift.low : HyperLift.none,
-          );
+          // In the bar of a page that has scrolled it is a disc of glass.
+          face = bar == null
+              ? HyperFace(fill: c.raised.withValues(alpha: 0), radius: 100)
+              : HyperFace(
+                  fill: c.raised,
+                  material: HyperMaterial.glass,
+                  radius: 100,
+                  opacity: bar ? 1 : 0,
+                  lift: HyperLift.low,
+                );
           ink = part.iconInk(c.ink);
         }
         final size =

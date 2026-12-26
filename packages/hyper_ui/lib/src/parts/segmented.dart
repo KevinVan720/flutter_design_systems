@@ -7,6 +7,7 @@ import '../face/ground.dart';
 import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart' show HyperBarScope;
 import 'common.dart';
 import 'pill_row.dart';
 
@@ -127,17 +128,29 @@ class HyperSegmentedButton<T> extends StatelessWidget {
     });
     final c = part.colors;
     final onPage = part.ground == HyperGroundKind.page;
+    final inBar = HyperBarScope.maybeOf(context) != null;
     final radius = part.look.borderRadius?.resolve(part.direction).topLeft.x;
     final corner = radius ?? (part.feel.corners == 0 ? 0.0 : 100.0);
     return HyperReach(
       child: HyperSurface(
         feel: part.feel,
         face: HyperFace(
-          fill: onPage ? c.card : c.cardOnSheet,
+          fill: inBar
+              ? c.bar
+              : onPage
+              ? c.card
+              : c.cardOnSheet,
+          // In a bar at the top it is glass, like the buttons beside it.
+          material: inBar ? HyperMaterial.glass : HyperMaterial.card,
+          lift: inBar ? HyperLift.low : HyperLift.none,
           radius: corner,
           // White on white needs a line round it.
-          edge: c.rule,
-          edgeWidth: part.isStrong ? 1 : 0.5,
+          edge: inBar && !part.isStrong ? null : c.rule,
+          edgeWidth: part.isStrong
+              ? 1
+              : c.isScene
+              ? 0
+              : 0.5,
         ),
         child: Padding(
           // Above and below, the bar's edge belongs to the segments' taps.
@@ -184,6 +197,7 @@ class HyperSegmentedButton<T> extends StatelessWidget {
   ) {
     final part = HyperPart(context, layers, states);
     final c = part.colors;
+    final inBar = HyperBarScope.maybeOf(context) != null;
     final ink = part.ink(c.ink);
     final words = Text(segment.label, textAlign: TextAlign.center);
     final glyph = segment.icon;
@@ -201,7 +215,10 @@ class HyperSegmentedButton<T> extends StatelessWidget {
           line: part.isFocused ? 1 : 0,
         ),
         child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: part.height(39) - 6),
+          constraints: BoxConstraints(
+            minHeight: part.height(inBar ? 42 : 39) - 6,
+            minWidth: inBar ? 102 : 0,
+          ),
           child: Padding(
             padding: part.padding(const EdgeInsets.symmetric(horizontal: 14)),
             child: Center(

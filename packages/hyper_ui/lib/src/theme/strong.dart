@@ -1,5 +1,7 @@
 import 'package:flutter/painting.dart';
 
+import 'colors.dart';
+import 'text_theme.dart';
 import 'theme.dart';
 
 // Not exported.
@@ -18,15 +20,29 @@ HyperThemeData hyperStrong(HyperThemeData data) {
 }
 
 HyperThemeData _stronger(HyperThemeData data) {
-  final was = data.colors;
-  final now = was.strong;
-  if (now == was) return data;
-  Color? ink(Color? color) => color == was.inkMuted
+  final now = data.colors.strong;
+  if (now == data.colors) return data;
+  return data.copyWith(
+    colors: now,
+    textTheme: hyperRecolored(data.textTheme, data.colors, now),
+  );
+}
+
+/// [text] with the inks of [was] turned into those of [now]; a colour the app
+/// set stays.
+HyperTextTheme hyperRecolored(
+  HyperTextTheme text,
+  HyperColors was,
+  HyperColors now,
+) {
+  Color? ink(Color? color) => color == was.ink
+      ? now.ink
+      : color == was.inkMuted
       ? now.inkMuted
       : color == was.inkFaint
       ? now.inkFaint
       : color == was.label
       ? now.label
       : color;
-  return data.copyWith(colors: now, textTheme: data.textTheme.recolored(ink));
+  return text.recolored(ink);
 }

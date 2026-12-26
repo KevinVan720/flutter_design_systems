@@ -14,17 +14,24 @@ enum HyperGroundKind {
   card,
 
   /// A sheet.
-  sheet;
+  sheet,
+
+  /// Glass that floats: a menu, a dialog, a bar.
+  glass;
 
   /// A card's colour on this ground, among [colors].
-  Color cardColor(HyperColors colors) =>
-      this == sheet ? colors.cardOnSheet : colors.card;
+  Color cardColor(HyperColors colors) => switch (this) {
+    page || card => colors.card,
+    sheet => colors.cardOnSheet,
+    glass => colors.veil,
+  };
 
   /// A field's grey on this ground, among [colors].
   Color fillColor(HyperColors colors) => switch (this) {
     page => colors.fill,
     card => colors.fillOnCard,
     sheet => colors.fillOnSheet,
+    glass => colors.veil,
   };
 
   /// The empty part of a slider or a progress bar on this ground, among
@@ -33,6 +40,15 @@ enum HyperGroundKind {
     page => colors.fill,
     card => colors.track,
     sheet => colors.fillOnSheet,
+    glass => colors.veil,
+  };
+
+  /// A line between two rows on this ground, among [colors].
+  Color ruleColor(HyperColors colors) => switch (this) {
+    glass when colors.veil.a < 0.5 => colors.veil.withValues(
+      alpha: colors.veil.a * 1.8,
+    ),
+    _ => colors.rule,
   };
 
   /// A grey button's on this ground, among [colors].
@@ -40,6 +56,7 @@ enum HyperGroundKind {
     page => colors.button,
     card => colors.buttonOnCard,
     sheet => colors.fillOnSheet,
+    glass => colors.veil,
   };
 }
 

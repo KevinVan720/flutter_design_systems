@@ -74,7 +74,7 @@ class HyperListGroup extends StatelessWidget {
             // On the rows' own words.
             style: const HyperStyle(
               padding: WidgetStatePropertyAll(
-                EdgeInsets.fromLTRB(16, 23, 16, 11.5),
+                EdgeInsets.fromLTRB(16, 8, 16, 8),
               ),
             ),
           ),
@@ -217,7 +217,10 @@ class HyperPanel extends StatelessWidget {
   Widget build(BuildContext context) => HyperGround(
     kind: HyperGroundKind.card,
     child: part.surface(
-      HyperFace(fill: part.ground.cardColor(part.colors)),
+      HyperFace(
+        fill: part.ground.cardColor(part.colors),
+        material: HyperMaterial.card,
+      ),
       child: Padding(
         padding: part.padding(EdgeInsets.zero),
         child: Column(

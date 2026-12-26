@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'glass.dart';
 import 'theme.dart';
 
 /// How a card gives way under a finger.
@@ -32,7 +33,7 @@ enum HyperGive {
 }
 
 /// Hyper's levers: the accent, the corners, how a card gives way, how much a
-/// press darkens and how deep the shadows are.
+/// press darkens, how deep the shadows are and how clear the glass is.
 ///
 /// The same object goes in three places, and the nearest one wins, value by
 /// value:
@@ -63,6 +64,7 @@ class HyperFeel with Diagnosticable {
     this.give,
     this.press,
     this.lift,
+    this.glass,
   }) : assert(corners == null || corners >= 0),
        assert(smooth == null || smooth >= 0),
        assert(press == null || press >= 0),
@@ -75,6 +77,7 @@ class HyperFeel with Diagnosticable {
     give: HyperGive.both,
     press: 1,
     lift: 1,
+    glass: HyperGlass.full,
   );
 
   /// The key a part's style gives its own levers under ([RawStyle.slots]).
@@ -110,6 +113,9 @@ class HyperFeel with Diagnosticable {
   /// own; 0 for none.
   final double? lift;
 
+  /// The glass of what floats; [HyperGlass.off] makes it solid.
+  final HyperGlass? glass;
+
   /// This as a part's style: [slot] set to this in every state.
   RawStyle asStyle() =>
       RawStyle(slots: {slot: WidgetStatePropertyAll<HyperFeel>(this)});
@@ -127,6 +133,7 @@ class HyperFeel with Diagnosticable {
           give: other.give ?? give,
           press: other.press ?? press,
           lift: other.lift ?? lift,
+          glass: glass?.merge(other.glass) ?? other.glass,
         );
 
   /// This with the values given changed.
@@ -138,6 +145,7 @@ class HyperFeel with Diagnosticable {
     HyperGive? give,
     double? press,
     double? lift,
+    HyperGlass? glass,
   }) => HyperFeel(
     accent: accent ?? this.accent,
     onAccent: onAccent ?? this.onAccent,
@@ -146,6 +154,7 @@ class HyperFeel with Diagnosticable {
     give: give ?? this.give,
     press: press ?? this.press,
     lift: lift ?? this.lift,
+    glass: glass ?? this.glass,
   );
 
   /// Between [a] and [b].
@@ -164,6 +173,7 @@ class HyperFeel with Diagnosticable {
       give: t < 0.5 ? a.give : b.give,
       press: l(a.press, b.press),
       lift: l(a.lift, b.lift),
+      glass: HyperGlass.lerp(a.glass, b.glass, t),
     );
   }
 
@@ -176,11 +186,12 @@ class HyperFeel with Diagnosticable {
       other.smooth == smooth &&
       other.give == give &&
       other.press == press &&
-      other.lift == lift;
+      other.lift == lift &&
+      other.glass == glass;
 
   @override
   int get hashCode =>
-      Object.hash(accent, onAccent, corners, smooth, give, press, lift);
+      Object.hash(accent, onAccent, corners, smooth, give, press, lift, glass);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -192,13 +203,17 @@ class HyperFeel with Diagnosticable {
       ..add(DoubleProperty('smooth', smooth, defaultValue: null))
       ..add(EnumProperty<HyperGive>('give', give, defaultValue: null))
       ..add(DoubleProperty('press', press, defaultValue: null))
-      ..add(DoubleProperty('lift', lift, defaultValue: null));
+      ..add(DoubleProperty('lift', lift, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<HyperGlass>('glass', glass, defaultValue: null),
+      );
   }
 }
 
 /// The levers of a part whose style is [style], every value but the accent
 /// set: its layers' own over the theme's over [HyperFeel.standard]. [own] is
-/// nearer than all of them. Not exported.
+/// nearer than all of them. Someone who asks for more contrast gets no glass.
+/// Not exported.
 HyperFeel hyperFeelOf(
   BuildContext context, {
   RawStyleOf? style,
@@ -211,5 +226,8 @@ HyperFeel hyperFeelOf(
       if (given is HyperFeel) out = out.merge(given);
     }
   }
-  return out.merge(own);
+  out = out.merge(own);
+  return MediaQuery.maybeHighContrastOf(context) ?? false
+      ? out.copyWith(glass: HyperGlass.off)
+      : out;
 }

@@ -331,7 +331,7 @@ class _HyperAssistant extends AssistantKit {
         spacing: 14,
         children: [
           HyperTile(icon: HyperIcon(icon), color: color),
-          Expanded(child: Text(label, style: _type(context).body)),
+          Expanded(child: Text(label, style: _type(context).bodyStrong)),
         ],
       ),
     );

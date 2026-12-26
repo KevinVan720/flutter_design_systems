@@ -15,6 +15,22 @@ enum HyperLift {
   high,
 }
 
+/// What a piece is made of.
+///
+/// {@category Surfaces}
+enum HyperMaterial {
+  /// Its colour alone.
+  solid,
+
+  /// A card: its colour alone on a plain page, and glass on a page with a
+  /// ground of its own.
+  card,
+
+  /// Glass: what lies behind shows through, blurred. The opacity of the
+  /// colour says how much of it is covered.
+  glass,
+}
+
 /// How one piece looks at one moment: a box of one colour with round corners,
 /// and the lines round it that say something.
 ///
@@ -24,6 +40,7 @@ class HyperFace with Diagnosticable {
   /// A face filled with [fill].
   const HyperFace({
     required this.fill,
+    this.material = HyperMaterial.solid,
     this.radius = 20,
     this.smooth = 0,
     this.opacity = 1,
@@ -43,6 +60,9 @@ class HyperFace with Diagnosticable {
 
   /// Its colour. Its opacity is drawn too.
   final Color fill;
+
+  /// What it is made of.
+  final HyperMaterial material;
 
   /// How deep its corners are; half the shorter side at most.
   final double radius;
@@ -75,6 +95,7 @@ class HyperFace with Diagnosticable {
   /// This with the values given changed.
   HyperFace copyWith({
     Color? fill,
+    HyperMaterial? material,
     double? radius,
     double? smooth,
     double? opacity,
@@ -86,6 +107,7 @@ class HyperFace with Diagnosticable {
     Color? glow,
   }) => HyperFace(
     fill: fill ?? this.fill,
+    material: material ?? this.material,
     radius: radius ?? this.radius,
     smooth: smooth ?? this.smooth,
     opacity: opacity ?? this.opacity,
@@ -101,6 +123,7 @@ class HyperFace with Diagnosticable {
   bool operator ==(Object other) =>
       other is HyperFace &&
       other.fill == fill &&
+      other.material == material &&
       other.radius == radius &&
       other.smooth == smooth &&
       other.opacity == opacity &&
@@ -114,6 +137,7 @@ class HyperFace with Diagnosticable {
   @override
   int get hashCode => Object.hash(
     fill,
+    material,
     radius,
     smooth,
     opacity,
@@ -130,6 +154,13 @@ class HyperFace with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(ColorProperty('fill', fill))
+      ..add(
+        EnumProperty<HyperMaterial>(
+          'material',
+          material,
+          defaultValue: HyperMaterial.solid,
+        ),
+      )
       ..add(DoubleProperty('radius', radius))
       ..add(DoubleProperty('smooth', smooth, defaultValue: 0))
       ..add(DoubleProperty('opacity', opacity, defaultValue: 1))

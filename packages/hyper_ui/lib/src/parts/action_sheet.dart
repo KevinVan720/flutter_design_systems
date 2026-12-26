@@ -92,9 +92,15 @@ class HyperActionSheet extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 480),
         child: HyperGround(
-          kind: HyperGroundKind.card,
+          kind: HyperGroundKind.glass,
           child: part.surface(
-            HyperFace(fill: c.float, radius: 36, smooth: HyperFace.softer),
+            HyperFace(
+              fill: c.float,
+              material: HyperMaterial.glass,
+              radius: 36,
+              smooth: HyperFace.softer,
+              lift: HyperLift.high,
+            ),
             child: Padding(
               padding: part.padding(const EdgeInsets.all(24)),
               child: Column(

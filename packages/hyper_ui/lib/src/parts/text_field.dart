@@ -453,7 +453,7 @@ Widget hyperEntry(
         child: ExcludeSemantics(
           child: Text(
             hintText,
-            style: words.copyWith(
+            style: hyperFirm(words, part).copyWith(
               color: part.isDisabled ? part.colors.inkOff : part.colors.hint,
             ),
             maxLines: oneLine ? 1 : null,

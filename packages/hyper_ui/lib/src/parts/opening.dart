@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../face/ground.dart';
 import 'common.dart';
 
@@ -37,31 +38,36 @@ class HyperOpening extends StatelessWidget {
   /// What is on it.
   final Widget child;
 
+  static final Animatable<double> _arrival = _Arrival();
+
   @override
   Widget build(BuildContext context) {
     final piece = HyperGround(
-      kind: HyperGroundKind.card,
+      kind: HyperGroundKind.glass,
       child: part.surface(face, washes: false, child: child),
     );
     final way = animation;
     if (way == null) return piece;
     final grows = RawMotionScope.of(context) == RawMotionMode.full;
-    return AnimatedBuilder(
-      animation: way,
-      builder: (context, piece) {
-        final t = way.value;
-        return Opacity(
-          opacity: (t / 0.4).clamp(0.0, 1.0),
-          child: Transform.scale(
-            scale: grows ? least + (1 - least) * t : 1,
-            alignment: from,
-            child: piece,
-          ),
-        );
-      },
-      child: piece,
+    return HyperFading(
+      opacity: way.drive(_arrival),
+      child: AnimatedBuilder(
+        animation: way,
+        builder: (context, piece) => Transform.scale(
+          scale: grows ? least + (1 - least) * way.value : 1,
+          alignment: from,
+          child: piece,
+        ),
+        child: piece,
+      ),
     );
   }
+}
+
+// All there before it has its size; a spring may go past its end.
+class _Arrival extends Animatable<double> {
+  @override
+  double transform(double t) => (t / 0.4).clamp(0.0, 1.0);
 }
 
 /// Where a piece opened as [info] says grows from: the corner next to what

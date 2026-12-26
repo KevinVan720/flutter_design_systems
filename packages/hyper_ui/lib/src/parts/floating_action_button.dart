@@ -8,8 +8,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// The page's main action: a round button in the accent, beside the bar at a
-/// phone's foot or over the page's corner.
+/// The page's main action: a round button in the accent over the page's
+/// corner, or of glass, as the bar is, beside the one at a phone's foot.
 ///
 /// It sinks under a finger. Toasts stay clear of it.
 ///
@@ -78,19 +78,31 @@ class HyperFloatingActionButton extends StatelessWidget {
         mouseCursor: HyperPart.cursor(layers, enabled: onPressed != null),
         builder: (context, states, _) {
           final part = HyperPart(context, layers, states);
-          final ink = part.isDisabled
+          final c = part.colors;
+          final docked =
+              HyperDockScope.of(context) && part.look.backgroundColor == null;
+          final ink = docked
+              ? part.iconInk(c.ink)
+              : part.isDisabled
               ? part.onAccent.withValues(alpha: 0.6)
               : part.look.foregroundColor ?? part.onAccent;
           return HyperPressable(
             child: part.surface(
-              hyperAccentFace(part, radius: 100).copyWith(
-                lift: part.isDisabled ? HyperLift.none : HyperLift.low,
-                glow: part.look.backgroundColor ?? part.accent,
-              ),
+              docked
+                  ? HyperFace(
+                      fill: c.bar,
+                      material: HyperMaterial.glass,
+                      radius: 100,
+                      lift: HyperLift.low,
+                    )
+                  : hyperAccentFace(part, radius: 100).copyWith(
+                      lift: part.isDisabled ? HyperLift.none : HyperLift.low,
+                      glow: part.look.backgroundColor ?? part.accent,
+                    ),
               sink: 0.94,
-              wash: const Color(0xFF000000),
+              wash: docked ? null : const Color(0xFF000000),
               child: ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 54, minHeight: 54),
+                constraints: const BoxConstraints(minWidth: 55, minHeight: 55),
                 child: Padding(
                   padding: label == null
                       ? EdgeInsets.zero

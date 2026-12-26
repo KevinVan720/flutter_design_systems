@@ -9,7 +9,7 @@ import '../face/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'choices.dart' show HyperKnob;
+import 'choices.dart' show HyperKnob, hyperKnobOn;
 
 // Fades [child] out towards the ends of [axis], by [length] at each, of which
 // the share [empty] shows nothing.
@@ -387,7 +387,7 @@ class HyperDialPicker extends StatelessWidget {
                         !off &&
                         (part.isOver ||
                             part.states.contains(WidgetState.dragged)),
-                    color: (part.look.iconColor ?? c.knob).withValues(
+                    color: (part.look.iconColor ?? hyperKnobOn(part)).withValues(
                       alpha: off ? 0.8 : 1,
                     ),
                   ),

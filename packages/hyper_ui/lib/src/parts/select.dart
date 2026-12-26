@@ -218,6 +218,7 @@ class HyperMenuPanel extends StatelessWidget {
           : hyperGrowsFrom(opened, part.direction),
       face: HyperFace(
         fill: part.colors.menu,
+        material: HyperMaterial.glass,
         radius: 22,
         smooth: HyperFace.soft,
         lift: HyperLift.high,
@@ -568,7 +569,9 @@ Widget hyperChoiceField(
                   maxLines: shown == null ? 1 : null,
                   overflow: shown == null ? TextOverflow.ellipsis : null,
                   style: part.text(
-                    part.theme.textTheme.body,
+                    shown == null
+                        ? hyperFirm(part.theme.textTheme.body, part)
+                        : part.theme.textTheme.body,
                     part.ink(shown == null ? c.hint : c.ink),
                   ),
                 ),

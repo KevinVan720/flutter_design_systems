@@ -92,7 +92,12 @@ class HyperReorderableList<T extends Object> extends StatelessWidget {
       proxyDecorator: (child, index, animation) => HyperSurface(
         feel: part.feel,
         face: part.face(
-          HyperFace(fill: c.menu, radius: 16, lift: HyperLift.low),
+          HyperFace(
+            fill: c.menu,
+            material: HyperMaterial.glass,
+            radius: 16,
+            lift: HyperLift.low,
+          ),
         ),
         child: child,
       ),

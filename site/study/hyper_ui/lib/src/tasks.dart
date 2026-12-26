@@ -451,7 +451,6 @@ extension _Tasks on _WorkspaceState {
   );
 
   Widget _taskRow(Task t, {required String end, bool plain = false}) {
-    final colors = theme.colors;
     final runs = plain && c.data.timer?.taskId == t.id;
     final choosing = !plain && c.selecting;
     final chosen = c.selected.contains(t.id);
@@ -465,9 +464,13 @@ extension _Tasks on _WorkspaceState {
               semanticLabel: w.text(t.title),
               onChanged: (on) => c.changeTasks([t.id], done: on),
             ),
-      title: Text(
-        w.text(t.title),
-        style: t.done ? TextStyle(color: colors.inkFaint) : null,
+      title: Builder(
+        builder: (context) => Text(
+          w.text(t.title),
+          style: t.done
+              ? TextStyle(color: HyperTheme.of(context).colors.inkFaint)
+              : null,
+        ),
       ),
       // Large text gives the day a place under the name.
       subtitle: Text(

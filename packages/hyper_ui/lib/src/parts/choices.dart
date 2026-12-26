@@ -765,7 +765,9 @@ class _HyperSwitchState extends State<HyperSwitch> {
               ),
               child: HyperKnob(
                 grown: !part.isDisabled && (part.isOver || _held != null),
-                color: (part.look.iconColor ?? c.knob).withValues(
+                color: (part.look.iconColor ??
+                        (value ? hyperKnobOn(part) : c.knob))
+                    .withValues(
                   alpha: part.isDisabled ? 0.85 : 1,
                 ),
               ),
@@ -790,6 +792,11 @@ class _HyperSwitchState extends State<HyperSwitch> {
     );
   }
 }
+
+/// The knob on what is filled with the accent: white, or on a white accent the
+/// colour of its words. Not exported.
+Color hyperKnobOn(HyperPart part) =>
+    part.accent == part.colors.knob ? part.onAccent : part.colors.knob;
 
 /// The white knob of a switch and a slider: it grows a little under a finger
 /// or a pointer. Not exported.

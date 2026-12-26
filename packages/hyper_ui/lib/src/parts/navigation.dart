@@ -5,6 +5,9 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
+import '../face/ground.dart';
+import '../face/scene.dart';
 import '../face/surface.dart';
 import '../icons/icons.dart';
 import '../theme/colors.dart';
@@ -82,6 +85,7 @@ class HyperScaffold extends StatefulWidget {
     this.sideChildren = const [],
     this.showNavigation = true,
     this.bar,
+    this.backdrop,
     this.style,
   });
 
@@ -117,6 +121,11 @@ class HyperScaffold extends StatefulWidget {
   /// [HyperThemeData.bar] when null.
   final HyperBarPlace? bar;
 
+  /// The ground of the open page, behind the bar and the list at the side too;
+  /// the look's plain page when null. Everything on it is glass, as
+  /// [HyperScene] says.
+  final HyperBackdrop? backdrop;
+
   /// The places' look over [HyperThemeData.navigationStyle]: the levers, the
   /// words, the icons and the cursor; [HyperStyle.backgroundColor] in
   /// [WidgetState.selected] is the pill under the open place.
@@ -132,6 +141,13 @@ class HyperScaffold extends StatefulWidget {
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
       ..add(EnumProperty<HyperBarPlace>('bar', bar, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<HyperBackdrop>(
+          'backdrop',
+          backdrop,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
@@ -156,7 +172,12 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => HyperScene(
+    backdrop: widget.backdrop,
+    child: Builder(builder: _shell),
+  );
+
+  Widget _shell(BuildContext context) {
     final layers = [widget.style, HyperTheme.of(context).navigationStyle];
     final place = widget.bar ?? HyperTheme.of(context).bar;
     return LayoutBuilder(
@@ -178,14 +199,13 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           mouseCursor: HyperPart.cursor(layers),
           destinationBuilder: (context, _, details) => _Place(
             destination: widget.destinations[details.index],
-            names: widget.destinations.map((d) => d.label),
             open: details.index == widget.selectedIndex,
             wide: wide,
             states: details.states,
             layers: layers,
           ),
           navigationBuilder: (context, details) => wide
-              ? _list(context, layers, details, open: open)
+              ? _list(context, layers, details, open: open, beside: beside)
               : _dock(context, layers, details, place),
           body: wide ? _page(context, layers, open, beside) : widget.body,
         );
@@ -238,8 +258,8 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                   ignoring: open,
                   child: ExcludeSemantics(
                     excluding: open,
-                    child: Opacity(
-                      opacity: (1 - t).clamp(0.0, 1.0),
+                    child: HyperFading(
+                      opacity: AlwaysStoppedAnimation((1 - t).clamp(0.0, 1.0)),
                       child: Transform.translate(
                         offset: Offset(0, -14 * t),
                         child: Transform.scale(
@@ -265,13 +285,8 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   Widget _small(BuildContext context, List<HyperStyle?> layers) {
     final part = HyperPart(context, layers, const {});
     return RawToasterKeepClear(
-      child: HyperSurface(
-        feel: part.feel,
-        face: HyperFace(
-          fill: part.colors.bar,
-          radius: 100,
-          lift: HyperLift.low,
-        ),
+      child: _GlassBar(
+        part: part,
         child: Padding(
           padding: const EdgeInsets.all(3),
           child: Row(
@@ -371,10 +386,12 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     List<HyperStyle?> layers,
     RawNavigationDetails details, {
     required bool open,
+    required bool beside,
   }) {
     final part = HyperPart(context, layers, const {});
     final toStart = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
     final width = _widthOf(context);
+    final c = part.colors;
     final list = SafeArea(
       child: SizedBox(
         width: width,
@@ -383,7 +400,11 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           child: HyperSurface(
             feel: part.feel,
             face: HyperFace(
-              fill: part.colors.raised,
+              // Beside the page nothing goes on behind it that could be seen.
+              fill: beside && !c.isScene
+                  ? Color.alphaBlend(c.raised, c.page)
+                  : c.raised,
+              material: beside ? HyperMaterial.card : HyperMaterial.glass,
               radius: 20 * part.feel.corners!,
               lift: HyperLift.low,
             ),
@@ -452,9 +473,11 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                 ? SizedBox(width: width)
                 : Transform.translate(
                     offset: Offset((width + 20) * toStart * (1 - t), 0),
-                    child: Opacity(
-                      opacity: (t * 1.4).clamp(0.0, 1.0),
-                      child: child,
+                    child: HyperFading(
+                      opacity: AlwaysStoppedAnimation(
+                        (t * 1.4).clamp(0.0, 1.0),
+                      ),
+                      child: child!,
                     ),
                   ),
             child: list,
@@ -496,7 +519,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
               ),
             ),
           ColoredBox(
-            color: c.bar.withValues(alpha: 1),
+            color: c.isScene ? c.bar : Color.alphaBlend(c.bar, c.page),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -522,7 +545,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                   end: Alignment.bottomCenter,
                   colors: [
                     c.page.withValues(alpha: 0),
-                    c.page.withValues(alpha: 0.9),
+                    c.page.withValues(alpha: c.isScene ? 0 : 0.62),
                   ],
                 ),
               ),
@@ -531,12 +554,17 @@ class _HyperScaffoldState extends State<HyperScaffold> {
         ),
         Padding(
           padding: EdgeInsets.fromLTRB(12, 20, 12, math.max(25.5, foot)),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Flexible(child: bar),
-              if (action != null) ...[const SizedBox(width: 12), action],
-            ],
+          // The two blur what lies behind them together.
+          child: BackdropGroup(
+            child: HyperDockScope(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Flexible(child: bar),
+                  if (action != null) ...[const SizedBox(width: 12), action],
+                ],
+              ),
+            ),
           ),
         ),
       ],
@@ -554,7 +582,7 @@ Widget _pill(HyperPart part, List<HyperStyle?> layers, {required bool held}) {
       fill: own ?? (held ? c.held : c.chosen),
       radius: part.feel.corners == 0 ? 0 : 100,
       edge: const Color(0x99FFFFFF),
-      edgeWidth: held && !c.isDark ? 1 : 0,
+      edgeWidth: held ? 1 : 0,
     ),
   );
 }
@@ -593,14 +621,9 @@ class _BarPiece extends StatelessWidget {
     final whole = group == null ? row : group!(row);
     if (fixed) return SizedBox(width: double.infinity, child: whole);
     return ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: 70.0 * places.length + 15),
-      child: HyperSurface(
-        feel: part.feel,
-        face: HyperFace(
-          fill: part.colors.bar,
-          radius: part.feel.corners == 0 ? 0 : 100,
-          lift: HyperLift.low,
-        ),
+      constraints: BoxConstraints(maxWidth: 82.0 * places.length + 15),
+      child: _GlassBar(
+        part: part,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 7.5),
           child: whole,
@@ -608,6 +631,29 @@ class _BarPiece extends StatelessWidget {
       ),
     );
   }
+}
+
+// The pill of glass an app's places stand on.
+class _GlassBar extends StatelessWidget {
+  const _GlassBar({required this.part, required this.child});
+
+  final HyperPart part;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => HyperGround(
+    kind: HyperGroundKind.glass,
+    child: HyperSurface(
+      feel: part.feel,
+      face: HyperFace(
+        fill: part.colors.bar,
+        material: HyperMaterial.glass,
+        radius: part.feel.corners == 0 ? 0 : 100,
+        lift: HyperLift.low,
+      ),
+      child: child,
+    ),
+  );
 }
 
 /// An app's places in a row, for a phone's foot: a grey pill lies under the
@@ -681,7 +727,6 @@ class HyperNavigationBar extends StatelessWidget {
                 mouseCursor: HyperPart.cursor(layers, enabled: choose != null),
                 builder: (context, states, _) => _Place(
                   destination: destination,
-                  names: destinations.map((d) => d.label),
                   open: index == selectedIndex,
                   wide: false,
                   states: states,
@@ -790,7 +835,6 @@ class HyperNavigationRail extends StatelessWidget {
                         ),
                         builder: (context, states, _) => _Place(
                           destination: destination,
-                          names: destinations.map((d) => d.label),
                           open: index == selectedIndex,
                           wide: extended,
                           states: states,
@@ -871,7 +915,6 @@ class HyperSideItem extends StatelessWidget {
             label: label,
             badge: badge,
           ),
-          names: const [],
           open: selected,
           wide: true,
           fills: true,
@@ -894,7 +937,6 @@ class HyperSideItem extends StatelessWidget {
 class _Place extends StatelessWidget {
   const _Place({
     required this.destination,
-    required this.names,
     required this.open,
     required this.wide,
     required this.states,
@@ -903,10 +945,6 @@ class _Place extends StatelessWidget {
   });
 
   final HyperDestination destination;
-
-  /// Every place's name, which under the icons are all in one size.
-  final Iterable<String> names;
-
   final bool open, wide;
 
   /// Whether it brings its own face when it is open: no pill lies under it.
@@ -938,7 +976,7 @@ class _Place extends StatelessWidget {
         ),
         child: wide
             ? _row(part, ink)
-            : _stack(context, part, part.text(type.caption, ink)),
+            : _stack(part, part.text(type.caption, ink)),
       ),
     );
   }
@@ -983,26 +1021,7 @@ class _Place extends StatelessWidget {
     ),
   );
 
-  double _widest(BuildContext context, TextStyle style) {
-    var most = 0.0;
-    for (final name in names) {
-      final text = TextPainter(
-        text: TextSpan(text: name, style: style),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      most = math.max(most, text.width);
-      text.dispose();
-    }
-    return most.ceilToDouble();
-  }
-
-  Widget _stack(
-    BuildContext context,
-    HyperPart part,
-    TextStyle style,
-  ) => ConstrainedBox(
+  Widget _stack(HyperPart part, TextStyle style) => ConstrainedBox(
     constraints: const BoxConstraints(minHeight: 54),
     child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
@@ -1029,13 +1048,14 @@ class _Place extends StatelessWidget {
             else
               destination.icon,
             const SizedBox(height: 2.5),
-            // One line: where a long name has no room, all of them step down
-            // together, each being as wide as the longest.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              child: SizedBox(
-                width: _widest(context, style),
-                child: Text(destination.label, maxLines: 1, softWrap: false),
+            // Small words in a small place: they grow by a third at most, and
+            // end in dots where they have no room.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: Text(
+                destination.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
             ),
           ],

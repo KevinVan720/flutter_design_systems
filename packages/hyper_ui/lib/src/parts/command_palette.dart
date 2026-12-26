@@ -111,6 +111,7 @@ class HyperCommandPalette extends StatelessWidget {
         animation: animation,
         face: HyperFace(
           fill: c.menu,
+          material: HyperMaterial.glass,
           radius: 28,
           smooth: HyperFace.soft,
           lift: HyperLift.high,

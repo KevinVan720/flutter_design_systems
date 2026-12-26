@@ -33,14 +33,15 @@ Future<void> hyperLoadFonts() => rawLoadFonts({
   ],
 });
 
-/// Hyper's type: Reddit Sans in two weights, regular for what is large or
-/// long and medium for what is read first.
+/// Hyper's type: Reddit Sans in two weights, a light one for what is large or
+/// long and a firm one for what is read first or pressed.
 ///
 /// {@category Theme}
 @immutable
 class HyperTextTheme with Diagnosticable {
   /// Every style given.
   const HyperTextTheme({
+    required this.figure,
     required this.display,
     required this.largeTitle,
     required this.headline,
@@ -91,8 +92,17 @@ class HyperTextTheme with Diagnosticable {
       leadingDistribution: TextLeadingDistribution.even,
       decoration: TextDecoration.none,
     );
+    // What is read first and what is pressed.
+    const firm = 620.0;
     return HyperTextTheme(
       typeface: type,
+      figure: face(
+        92,
+        100,
+        weight: 250,
+        tracking: -0.02,
+        features: const [FontFeature.tabularFigures()],
+      ),
       display: face(
         46,
         56,
@@ -101,21 +111,25 @@ class HyperTextTheme with Diagnosticable {
         features: const [FontFeature.tabularFigures()],
       ),
       largeTitle: face(32, 42, weight: 400, tracking: -0.003),
-      headline: face(20, 26, weight: 500),
-      title: face(18, 24, weight: 500),
-      heading: face(13.4, 18, weight: 500, color: colors.label),
-      body: face(17, 22),
-      bodyStrong: face(17, 22, weight: 500),
-      reading: face(16.3, 22),
+      headline: face(20, 26, weight: firm),
+      title: face(18, 24, weight: firm),
+      heading: face(14.3, 19, weight: firm, color: colors.label),
+      body: face(17, 22, weight: 430),
+      bodyStrong: face(17, 22, weight: firm),
+      reading: face(16.3, 22, weight: 440),
       secondary: face(14.3, 18.6, color: colors.inkMuted),
-      label: face(17, 22, weight: 500),
-      control: face(14.3, 19, weight: 500),
-      caption: face(11.5, 14, weight: 500),
+      label: face(17, 22, weight: firm),
+      control: face(14.3, 19, weight: firm),
+      caption: face(11.5, 14, weight: firm),
     );
   }
 
   /// The face every style is set in.
   final RawTypeface typeface;
+
+  /// The one thing a page with a ground of its own is about, very large and
+  /// thin: the degrees on a weather page.
+  final TextStyle figure;
 
   /// A figure shown large: a running clock.
   final TextStyle display;
@@ -129,7 +143,7 @@ class HyperTextTheme with Diagnosticable {
   /// A dialog's title, and a page's name in its bar.
   final TextStyle title;
 
-  /// The name over a group of rows, set in capitals.
+  /// The name over a group of rows.
   final TextStyle heading;
 
   /// Words in a field and on a card.
@@ -158,6 +172,7 @@ class HyperTextTheme with Diagnosticable {
     TextStyle of(TextStyle style) => style.copyWith(color: ink(style.color));
     return HyperTextTheme(
       typeface: typeface,
+      figure: of(figure),
       display: of(display),
       largeTitle: of(largeTitle),
       headline: of(headline),
@@ -176,6 +191,7 @@ class HyperTextTheme with Diagnosticable {
   /// A copy with the styles given changed.
   HyperTextTheme copyWith({
     RawTypeface? typeface,
+    TextStyle? figure,
     TextStyle? display,
     TextStyle? largeTitle,
     TextStyle? headline,
@@ -190,6 +206,7 @@ class HyperTextTheme with Diagnosticable {
     TextStyle? caption,
   }) => HyperTextTheme(
     typeface: typeface ?? this.typeface,
+    figure: figure ?? this.figure,
     display: display ?? this.display,
     largeTitle: largeTitle ?? this.largeTitle,
     headline: headline ?? this.headline,
@@ -205,6 +222,7 @@ class HyperTextTheme with Diagnosticable {
   );
 
   List<TextStyle> get _all => [
+    figure,
     display,
     largeTitle,
     headline,
@@ -225,6 +243,7 @@ class HyperTextTheme with Diagnosticable {
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
     return HyperTextTheme(
       typeface: t < 0.5 ? a.typeface : b.typeface,
+      figure: s(a.figure, b.figure),
       display: s(a.display, b.display),
       largeTitle: s(a.largeTitle, b.largeTitle),
       headline: s(a.headline, b.headline),

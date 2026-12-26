@@ -303,6 +303,7 @@ class HyperToggleGroup<T> extends StatelessWidget {
           part,
           HyperFace(
             fill: part.ground == HyperGroundKind.page ? c.card : c.cardOnSheet,
+            material: HyperMaterial.card,
             radius: 100,
             edge: c.rule,
             edgeWidth: part.isStrong ? 1 : 0.5,

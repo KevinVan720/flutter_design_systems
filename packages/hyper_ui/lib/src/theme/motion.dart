@@ -22,6 +22,9 @@ abstract final class HyperMotion {
   /// A press going.
   static const pressOut = RawMotion.spring(dampingRatio: 0.99, stiffness: 439);
 
+  /// The light on glass going, once the finger is off it.
+  static const lightOut = RawMotion.spring(dampingRatio: 1, stiffness: 120);
+
   /// A pointer coming.
   static const hoverIn = RawMotion.spring(dampingRatio: 1, stiffness: 110);
 

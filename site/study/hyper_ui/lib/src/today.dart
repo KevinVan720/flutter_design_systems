@@ -1,5 +1,40 @@
 part of '../stint_hyper.dart';
 
+// The sky Today stands on, by day and in the dark look.
+const _lightSky = HyperBackdrop(
+      shade: Color(0xFF2B5C98),
+      picture: _Sky('sky_light', [Color(0xFF3F74B4), Color(0xFF6B9ACB)]),
+    ),
+    _darkSky = HyperBackdrop(
+      shade: Color(0xFF16273E),
+      picture: _Sky('sky_dark', [Color(0xFF0D1828), Color(0xFF24384F)]),
+    );
+
+class _Sky extends StatelessWidget {
+  const _Sky(this.name, this.colors);
+  final String name;
+
+  // Its colours from top to bottom, there before the picture is.
+  final List<Color> colors;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: colors,
+      ),
+    ),
+    child: Image.asset(
+      'assets/$name.webp',
+      package: 'stint_hyper',
+      fit: BoxFit.cover,
+      errorBuilder: (_, _, _) => const SizedBox(),
+    ),
+  );
+}
+
 extension _Today on _WorkspaceState {
   Widget today() => screen(
     title: wide ? w.greeting : w.today,
@@ -24,13 +59,20 @@ extension _Today on _WorkspaceState {
         ),
     ],
     slivers: (width) => [
-      SliverToBoxAdapter(child: dataBody(() => _todayBody(width))),
+      SliverToBoxAdapter(
+        // Its words are those of the sky, not of the plain pages.
+        child: Builder(
+          builder: (context) => dataBody(
+            () => _todayBody(width, HyperTheme.of(context)),
+          ),
+        ),
+      ),
     ],
   );
 
-  Widget _todayBody(double width) {
-    final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
-    final pair = _pair();
+  Widget _todayBody(double width, HyperThemeData theme) {
+    final timer = KeyedSubtree(key: timerSpot, child: _timerHead(theme));
+    final pair = _pair(theme.textTheme);
     final plan = KeyedSubtree(key: planSpot, child: _plan());
     final week = KeyedSubtree(key: weekSpot, child: _week());
     final feed = _feed(), people = _people();
@@ -45,23 +87,32 @@ extension _Today on _WorkspaceState {
       spacing: _gap,
       children: [for (final cards in all) Expanded(child: stack(cards))],
     );
+    // The timer stands on the sky itself, over the cards.
+    Widget under(Widget cards) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [timer, SizedBox(height: wide ? 40 : 28), cards],
+    );
     if (width >= 940 * em) {
-      return columns([
-        [timer, pair, blocks],
-        [plan, feed],
-        [week, people, later],
-      ]);
+      return under(
+        columns([
+          [pair, blocks, later],
+          [plan, feed],
+          [week, people],
+        ]),
+      );
     }
     if (width >= 620 * em) {
-      return columns([
-        [timer, pair, week, blocks],
-        [plan, people, later, feed],
-      ]);
+      return under(
+        columns([
+          [pair, week, blocks],
+          [plan, people, later, feed],
+        ]),
+      );
     }
-    return stack([timer, pair, plan, week, people, blocks, later, feed]);
+    return under(stack([pair, plan, week, people, blocks, later, feed]));
   }
 
-  Widget _timerCard() {
+  Widget _timerHead(HyperThemeData theme) {
     final timer = c.data.timer, task = c.currentTask('maya');
     final active = timer != null && task != null;
     final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
@@ -85,9 +136,8 @@ extension _Today on _WorkspaceState {
                 value,
                 key: const ValueKey('today-timer-digits'),
                 maxLines: 1,
-                style: type.display.copyWith(
-                  color: active ? colors.ink : colors.inkFaint,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                style: type.figure.copyWith(
+                  color: active ? colors.ink : colors.inkMuted,
                 ),
               ),
             ),
@@ -109,26 +159,23 @@ extension _Today on _WorkspaceState {
       ],
       builder: (context, anchor) => main
           ? HyperButton.primary(
+              size: HyperButtonSize.medium,
               onPressed: choices.isEmpty ? null : anchor.toggle,
               child: Text(w.startTimer),
             )
           : HyperButton(
+              size: HyperButtonSize.medium,
               onPressed: choices.isEmpty ? null : anchor.toggle,
               child: Text(w.switchTask),
             ),
     );
 
-    return HyperCard(
+    return Padding(
       key: const ValueKey('today-timer-card'),
+      padding: EdgeInsets.only(top: wide ? 8 : 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            active ? w.since(timer.start) : w.stoppedTimer,
-            textAlign: TextAlign.center,
-            style: type.secondary,
-          ),
-          const SizedBox(height: 2),
           if (timer == null)
             clock(c.repository.now())
           else
@@ -137,42 +184,48 @@ extension _Today on _WorkspaceState {
               initialData: c.repository.now(),
               builder: (_, time) => clock(time.data!),
             ),
-          const SizedBox(height: 2),
           Text(
             active ? w.text(task.title) : w.chooseTask,
             textAlign: TextAlign.center,
             style: type.title,
           ),
+          const SizedBox(height: 2),
           Text(
-            active ? c.projectName(task.project) : '',
+            active
+                ? '${c.projectName(task.project)}${w.dot}'
+                      '${w.since(timer.start)}'
+                : w.stoppedTimer,
             textAlign: TextAlign.center,
-            style: type.secondary,
+            style: type.secondary.copyWith(color: colors.ink),
           ),
-          const SizedBox(height: 16),
-          active
-              ? StintPair(
-                  first: pick(main: false),
-                  second: HyperButton.primary(
-                    onPressed: c.stopTimer,
-                    child: Text(w.stopTimer),
-                  ),
-                  spacing: 12,
-                  runSpacing: 10,
-                )
-              : pick(main: true),
+          const SizedBox(height: 18),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 10,
+            children: active
+                ? [
+                    pick(main: false),
+                    HyperButton.primary(
+                      size: HyperButtonSize.medium,
+                      onPressed: c.stopTimer,
+                      child: Text(w.stopTimer),
+                    ),
+                  ]
+                : [pick(main: true)],
+          ),
         ],
       ),
     );
   }
 
   // The week and the next task, as two cards to press.
-  Widget _pair() {
+  Widget _pair(HyperTextTheme type) {
     final minutes = c.totalMinutes(mondayOf(studyToday));
     final target = c.settings.weekTarget;
     final next = c.todayTasks
         .where((t) => !t.done && t.id != c.data.timer?.taskId)
         .firstOrNull;
-    final type = theme.textTheme;
     final week = HyperCard(
       onTap: () => go(Place.time),
       child: Column(

@@ -213,6 +213,29 @@ class _RenderReach extends RenderShiftedBox {
   }
 }
 
+/// [own] as firm as a row's first line: the words in an empty field.
+TextStyle hyperFirm(TextStyle own, HyperPart part) {
+  final firm = part.theme.textTheme.bodyStrong;
+  return own.copyWith(
+    fontWeight: firm.fontWeight,
+    fontVariations: firm.fontVariations,
+  );
+}
+
+/// The row of an app's places at a phone's foot: the round button that stands
+/// in it is glass too. Not exported.
+class HyperDockScope extends InheritedWidget {
+  /// Tells [child].
+  const HyperDockScope({super.key, required super.child});
+
+  /// Whether [context] is in one.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HyperDockScope>() != null;
+
+  @override
+  bool updateShouldNotify(HyperDockScope old) => false;
+}
+
 /// White or black, whichever shows better on [color].
 Color hyperOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)

@@ -189,6 +189,7 @@ class HyperReadout extends StatelessWidget {
               child: HyperSurface(
                 face: HyperFace(
                   fill: c.menu,
+                  material: HyperMaterial.glass,
                   radius: 14 * part.feel.corners!,
                   smooth: HyperFace.soft,
                   lift: HyperLift.low,

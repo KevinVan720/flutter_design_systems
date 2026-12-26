@@ -16,7 +16,8 @@ import 'row_layout.dart';
 ///
 /// It stands on a card ([HyperListGroup]) and gets darker from side to side
 /// under a finger. With [showArrow] an arrow at its end says that it opens a
-/// page.
+/// page. A [HyperListTile.choice] opens a choice, a [HyperListTile.link] does
+/// something at once, and a [HyperListTile.hint] says something about the page.
 ///
 /// ```dart
 /// HyperListTile(
@@ -45,7 +46,66 @@ class HyperListTile extends StatelessWidget {
     this.focusNode,
     this.statesController,
     this.style,
-  });
+  }) : _kind = _RowKind.row;
+
+  /// A row that opens a choice, with what is chosen, [value], and a double
+  /// arrow at its end.
+  const HyperListTile.choice({
+    super.key,
+    required this.title,
+    Widget? value,
+    this.subtitle,
+    this.leading,
+    this.onTap,
+    this.enabled = true,
+    this.semanticLabel,
+    this.focusNode,
+    this.statesController,
+    this.style,
+  }) : _kind = _RowKind.choice,
+       trailing = value,
+       showArrow = false,
+       selected = false,
+       onLongPress = null;
+
+  /// A row that does something at once, its words in the accent.
+  const HyperListTile.link({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.leading,
+    this.trailing,
+    this.onTap,
+    this.enabled = true,
+    this.semanticLabel,
+    this.focusNode,
+    this.statesController,
+    this.style,
+  }) : _kind = _RowKind.link,
+       showArrow = false,
+       selected = false,
+       onLongPress = null;
+
+  /// A line that says something about the page under it, on a grey piece of its
+  /// own and in smaller words: "Finish setting up".
+  const HyperListTile.hint({
+    super.key,
+    required this.title,
+    this.leading,
+    this.trailing,
+    this.showArrow = true,
+    this.onTap,
+    this.semanticLabel,
+    this.focusNode,
+    this.statesController,
+    this.style,
+  }) : _kind = _RowKind.hint,
+       subtitle = null,
+       selected = false,
+       enabled = true,
+       onLongPress = null;
+
+  final _RowKind _kind;
 
   /// Its first line.
   final Widget title;
@@ -129,6 +189,8 @@ class HyperListTile extends StatelessWidget {
   }
 }
 
+enum _RowKind { row, choice, link, hint }
+
 class _Row extends StatelessWidget {
   const _Row({required this.tile, required this.part});
 
@@ -142,7 +204,12 @@ class _Row extends StatelessWidget {
     final least = part.look.minimumSize;
     final place = HyperRowPlace.of(context);
     final second = tile.subtitle;
-    final arrow = tile.showArrow;
+    final hint = tile._kind == _RowKind.hint;
+    final mark = tile.showArrow
+        ? const HyperRowArrow()
+        : tile._kind == _RowKind.choice
+        ? const HyperRowArrow(opensChoice: true)
+        : null;
     final end = tile.trailing;
     final value = part.isDisabled ? c.inkOff : c.inkFaint;
     final words = end == null
@@ -158,11 +225,13 @@ class _Row extends StatelessWidget {
     return HyperSurface(
       states: part.states,
       feel: part.feel,
-      corners: part.isFocused ? HyperCorners.all : place.corners,
+      corners: part.isFocused || hint ? HyperCorners.all : place.corners,
       face: part
           .face(
             HyperFace(
-              fill: tile.selected
+              fill: hint
+                  ? part.ground.fillColor(c)
+                  : tile.selected
                   ? Color.alphaBlend(c.wash.withValues(alpha: 0.06), c.card)
                   : c.card.withValues(alpha: 0),
               lineGap: -5,
@@ -172,7 +241,7 @@ class _Row extends StatelessWidget {
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: least?.width ?? 0,
-          minHeight: least?.height ?? part.height(56),
+          minHeight: least?.height ?? part.height(hint ? 50 : 56),
         ),
         child: Padding(
           padding: part.padding(
@@ -197,7 +266,13 @@ class _Row extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   DefaultTextStyle(
-                    style: part.text(type.bodyStrong, part.ink(c.ink)),
+                    style: part.text(
+                      hint ? type.secondary : type.bodyStrong,
+                      part.ink(switch (tile._kind) {
+                        _RowKind.link => part.accent,
+                        _ => c.ink,
+                      }),
+                    ),
                     child: tile.title,
                   ),
                   if (second != null)
@@ -209,16 +284,16 @@ class _Row extends StatelessWidget {
                     ),
                 ],
               ),
-              end: !arrow
+              end: mark == null
                   ? words
                   : words == null
-                  ? const HyperRowArrow()
+                  ? mark
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Flexible(child: words),
                         const SizedBox(width: 8),
-                        const HyperRowArrow(),
+                        mark,
                       ],
                     ),
             ),
@@ -229,16 +304,20 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// The arrow at the end of a row that opens a page. Not exported.
+/// The arrow at the end of a row that opens a page, or the double one of a row
+/// that opens a choice. Not exported.
 class HyperRowArrow extends StatelessWidget {
   /// The arrow.
-  const HyperRowArrow({super.key});
+  const HyperRowArrow({super.key, this.opensChoice = false});
+
+  /// Whether it is the double one.
+  final bool opensChoice;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsetsDirectional.only(end: 4),
     child: HyperIcon(
-      HyperIcons.go,
+      opensChoice ? HyperIcons.updown : HyperIcons.go,
       size: 15,
       color: HyperTheme.of(context).colors.mark,
       applyTextScaling: false,

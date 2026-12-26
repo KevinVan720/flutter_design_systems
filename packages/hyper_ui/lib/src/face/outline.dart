@@ -44,7 +44,8 @@ class HyperOutline {
     corners: corners,
   );
 
-  RRect get _circles {
+  /// It with corners that are quarter circles.
+  RRect toRRect() {
     final r = Radius.circular(radius);
     return RRect.fromRectAndCorners(
       rect,
@@ -60,7 +61,7 @@ class HyperOutline {
     if (radius <= 0 || corners == HyperCorners.none) {
       canvas.drawRect(rect, paint);
     } else if (smooth < 0.01) {
-      canvas.drawRRect(_circles, paint);
+      canvas.drawRRect(toRRect(), paint);
     } else {
       canvas
         ..save()
@@ -72,7 +73,7 @@ class HyperOutline {
 
   /// It as a path in the place of [rect].
   Path toPath() => smooth < 0.01
-      ? (Path()..addRRect(_circles))
+      ? (Path()..addRRect(toRRect()))
       : _path().shift(rect.topLeft);
 
   static final LinkedHashMap<Object, Path> _known = LinkedHashMap();

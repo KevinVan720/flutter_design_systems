@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -17,14 +18,22 @@ class HyperDivider extends StatelessWidget {
   final double indent;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.symmetric(horizontal: indent),
-    child: SizedBox(
-      height: MediaQuery.maybeHighContrastOf(context) ?? false ? 1 : 0.5,
-      width: double.infinity,
-      child: ColoredBox(color: HyperTheme.of(context).colors.rule),
-    ),
-  );
+  Widget build(BuildContext context) {
+    final colors = HyperTheme.of(context).colors;
+    final strong = MediaQuery.maybeHighContrastOf(context) ?? false;
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: indent),
+      child: SizedBox(
+        height: strong ? 1 : 0.5,
+        width: double.infinity,
+        child: ColoredBox(
+          color: strong
+              ? colors.rule
+              : HyperGround.of(context).ruleColor(colors),
+        ),
+      ),
+    );
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -216,7 +225,8 @@ class HyperTile extends StatelessWidget {
           child: Center(
             child: IconTheme.merge(
               data: IconThemeData(
-                color: hyperOn(fill),
+                // White on every colour, as a row of tiles is read by.
+                color: const Color(0xFFFFFFFF),
                 size: size * 0.68,
                 applyTextScaling: false,
               ),

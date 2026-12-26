@@ -2,6 +2,7 @@
 library;
 
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -9,6 +10,8 @@ import 'package:flutter/scheduler.dart' show SchedulerPhase;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/ground.dart';
+import '../face/scene.dart';
 import '../icons/icons.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
@@ -91,8 +94,8 @@ class HyperAppBar extends StatelessWidget {
   /// edges.
   final double maxWidth;
 
-  /// Its look over [HyperThemeData.appBarStyle]: the face, none unless it is
-  /// given, the title's words and the padding.
+  /// Its look over [HyperThemeData.appBarStyle]: the face, the title's words
+  /// and the padding. Without a face of its own the page fades out under it.
   final HyperStyle? style;
 
   @override
@@ -145,22 +148,26 @@ class _Bar extends StatelessWidget {
     return HyperBarScope(
       isOver: face > 0,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
-          Positioned.fill(
-            child: HyperSprung(
-              value: face,
-              motion: HyperMotion.pressOut,
-              effects: true,
-              builder: (context, t, _) => ColoredBox(
-                color: (part.look.backgroundColor ?? part.colors.page)
-                    .withValues(
-                      alpha: part.look.backgroundColor == null
-                          ? t.clamp(0.0, 1.0)
-                          : null,
-                    ),
+          if (part.look.backgroundColor case final own?)
+            Positioned.fill(child: ColoredBox(color: own))
+          else
+            Positioned(
+              left: 0,
+              right: 0,
+              top: 0,
+              bottom: -_BarVeil.past,
+              child: IgnorePointer(
+                child: HyperSprung(
+                  value: face,
+                  motion: HyperMotion.pressOut,
+                  effects: true,
+                  builder: (context, t, _) =>
+                      _BarVeil(part: part, shown: t.clamp(0.0, 1.0)),
+                ),
               ),
             ),
-          ),
           SafeArea(
             bottom: false,
             child: _column(
@@ -250,6 +257,105 @@ class _Bar extends StatelessWidget {
       ),
     );
   }
+}
+
+// What a page that has scrolled goes under at its bar: it gets fainter step by
+// step, up to a little past the bar, and no edge is seen.
+class _BarVeil extends StatelessWidget {
+  const _BarVeil({required this.part, required this.shown});
+
+  final HyperPart part;
+  final double shown;
+
+  // How far it reaches past the bar's foot.
+  static const double past = 40;
+
+  @override
+  Widget build(BuildContext context) {
+    if (shown <= 0.002) return const SizedBox.expand();
+    final c = part.colors;
+    final (ground, share) = switch (part.ground) {
+      _ when c.isScene => (c.page, 0.4),
+      HyperGroundKind.page || HyperGroundKind.glass => (c.page, 1.0),
+      HyperGroundKind.card => (c.card, 1.0),
+      HyperGroundKind.sheet => (c.sheet, 1.0),
+    };
+    Color at(double alpha) => ground.withValues(alpha: alpha * share * shown);
+    final veil = DecoratedBox(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [at(1), at(0.985), at(0.74), at(0.35), at(0)],
+          stops: const [0, 0.45, 0.64, 0.81, 1],
+        ),
+      ),
+      child: const SizedBox.expand(),
+    );
+    final blur = part.feel.glass!.blur!;
+    if (!c.isScene || blur <= 0) return veil;
+    // On a picture it is blurred away, a little at the bar's foot and wholly
+    // behind the title, and goes some of the way back into the picture.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        for (final (sigma, none, all) in const [
+          (3.0, 0.97, 0.74),
+          (11.0, 0.8, 0.46),
+        ])
+          ClipRect(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(
+                sigmaX: sigma * blur * shown,
+                sigmaY: sigma * blur * shown,
+                tileMode: TileMode.mirror,
+              ),
+              child: CustomPaint(
+                painter: _Melt(none, all),
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+        ShaderMask(
+          blendMode: BlendMode.dstIn,
+          shaderCallback: (box) => LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              for (final alpha in const [0.56, 0.5, 0.34, 0.14, 0.0])
+                Color.fromRGBO(0, 0, 0, alpha * shown),
+            ],
+            stops: const [0, 0.45, 0.64, 0.81, 1],
+          ).createShader(box),
+          child: const HyperGroundSlice(),
+        ),
+      ],
+    );
+  }
+}
+
+// Inside a blurred layer: takes the blur out again towards the foot, so that
+// it has no edge there. [none] and [all] are shares of the height.
+class _Melt extends CustomPainter {
+  const _Melt(this.none, this.all);
+
+  final double none, all;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRect(
+    Offset.zero & size,
+    Paint()
+      ..blendMode = BlendMode.dstIn
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: const [Color(0xFF000000), Color(0x00000000)],
+        stops: [all, none],
+      ).createShader(Offset.zero & size),
+  );
+
+  @override
+  bool shouldRepaint(_Melt old) => none != old.none || all != old.all;
 }
 
 // [child] over a page's content of at most [width], in the middle.
@@ -448,9 +554,13 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
               children: [
                 Semantics(
                   header: true,
-                  child: DefaultTextStyle(
-                    style: type.largeTitle,
-                    child: widget.largeTitle ?? widget.title,
+                  // Large already: it grows by a tenth at most.
+                  child: MediaQuery.withClampedTextScaling(
+                    maxScaleFactor: 1.1,
+                    child: DefaultTextStyle(
+                      style: type.largeTitle,
+                      child: widget.largeTitle ?? widget.title,
+                    ),
                   ),
                 ),
                 if (under != null)

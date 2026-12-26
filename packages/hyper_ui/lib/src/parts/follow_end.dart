@@ -152,7 +152,12 @@ class HyperFollowEnd extends StatelessWidget {
         final least = part.look.minimumSize;
         return HyperPressable(
           child: part.surface(
-            HyperFace(fill: c.menu, radius: 100, lift: HyperLift.low),
+            HyperFace(
+              fill: c.menu,
+              material: HyperMaterial.glass,
+              radius: 100,
+              lift: HyperLift.low,
+            ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: least?.width ?? 44,

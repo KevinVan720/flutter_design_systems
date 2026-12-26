@@ -621,7 +621,7 @@ class _Choice extends StatelessWidget {
   Widget build(BuildContext context) => HyperMenu(
     semanticLabel: name,
     entries: entries,
-    builder: (context, anchor) => HyperListTile(
+    builder: (context, anchor) => HyperListTile.choice(
       leading: leading,
       title: Text(name),
       subtitle: error == null
@@ -630,18 +630,7 @@ class _Choice extends StatelessWidget {
               error!,
               style: TextStyle(color: HyperTheme.of(context).colors.danger),
             ),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 4,
-        children: [
-          Flexible(child: Text(value)),
-          HyperIcon(
-            HyperIcons.updown,
-            size: 18,
-            color: HyperTheme.of(context).colors.mark,
-          ),
-        ],
-      ),
+      value: Text(value),
       onTap: anchor.toggle,
     ),
   );

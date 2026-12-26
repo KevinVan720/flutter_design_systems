@@ -424,6 +424,11 @@ class _WorkspaceState extends State<_Workspace> {
           semanticLabel: w.newTask,
           onPressed: create,
         ),
+        backdrop: c.place != Place.today
+            ? null
+            : theme.colors.isDark
+            ? _darkSky
+            : _lightSky,
         // The same on every page; a page has its own at its top.
         sideActions: [
           HyperMenu(
@@ -444,7 +449,7 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         ],
         sideChildren: [
-          HyperSectionHeader(title: Text(w.projects), capitals: false),
+          HyperSectionHeader(title: Text(w.projects)),
           for (final project in projects)
             HyperSideItem(
               icon: _projectTile(project.id),

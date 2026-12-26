@@ -9,7 +9,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A part of a page on a white card (in the dark look, a dark grey one).
+/// A part of a page on a white card (in the dark look, a dark grey one; on a
+/// page with a ground of its own, one of glass).
 ///
 /// With [onTap] the whole card is pressed: it sinks a little and tilts toward
 /// the finger, as [HyperFeel.give] says.
@@ -72,7 +73,10 @@ class HyperCard extends StatelessWidget {
   Widget _panel(HyperPart part) => HyperGround(
     kind: HyperGroundKind.card,
     child: part.surface(
-      HyperFace(fill: part.ground.cardColor(part.colors)),
+      HyperFace(
+        fill: part.ground.cardColor(part.colors),
+        material: HyperMaterial.card,
+      ),
       sink: 0.96,
       tilts: onTap != null,
       child: Padding(

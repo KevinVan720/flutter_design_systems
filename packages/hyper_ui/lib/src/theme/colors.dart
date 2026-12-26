@@ -53,6 +53,8 @@ class HyperColors with Diagnosticable {
     required this.bars,
     required this.wash,
     required this.scrim,
+    required this.veil,
+    this.isScene = false,
   });
 
   /// The light look: white cards on a pale grey page.
@@ -60,14 +62,14 @@ class HyperColors with Diagnosticable {
     brightness: Brightness.light,
     page: Color(0xFFF3F3F3),
     card: Color(0xFFFFFFFF),
-    sheet: Color(0xFFF7F7F7),
+    sheet: Color(0xFFF3F3F3),
     cardOnSheet: Color(0xFFFFFFFF),
-    float: Color(0xFFFFFFFF),
-    menu: Color(0xF7FFFFFF),
-    bar: Color(0xEDFCFCFC),
-    chosen: Color(0xFFEBEBEB),
-    held: Color(0xFFDCDCDE),
-    raised: Color(0xFFFBFBFB),
+    float: Color(0xB0FFFFFF),
+    menu: Color(0xB0FFFFFF),
+    bar: Color(0x94FFFFFF),
+    chosen: Color(0x14000000),
+    held: Color(0x29000000),
+    raised: Color(0x94FFFFFF),
     fill: Color(0xFFE5E5E5),
     fillOnCard: Color(0xFFF0F0F0),
     fillOnSheet: Color(0xFFE8E8E8),
@@ -82,7 +84,7 @@ class HyperColors with Diagnosticable {
     inkFaint: Color(0xFF999999),
     hint: Color(0xFF9A9A9A),
     inkOff: Color(0xFFB2B2B2),
-    label: Color(0xFF8897A5),
+    label: Color(0xFF8C9DB0),
     mark: Color(0xFFB2B2B2),
     accent: Color(0xFF3482FF),
     onAccent: Color(0xFFFFFFFF),
@@ -93,7 +95,8 @@ class HyperColors with Diagnosticable {
     grip: Color(0xFFDEDEDE),
     bars: Color(0xFFDFE3EA),
     wash: Color(0xFF000000),
-    scrim: Color(0x4D000000),
+    scrim: Color(0x33000000),
+    veil: Color(0x11000000),
   );
 
   /// The dark look: dark grey cards on a black page.
@@ -101,17 +104,17 @@ class HyperColors with Diagnosticable {
     brightness: Brightness.dark,
     page: Color(0xFF000000),
     card: Color(0xFF242424),
-    sheet: Color(0xFF1C1C1C),
-    cardOnSheet: Color(0xFF292929),
-    float: Color(0xFF242424),
-    menu: Color(0xFA2B2B2D),
-    bar: Color(0xF0262628),
-    chosen: Color(0xFF404042),
-    held: Color(0xFF505053),
-    raised: Color(0xFF2A2A2C),
+    sheet: Color(0xFF242424),
+    cardOnSheet: Color(0xFF434343),
+    float: Color(0xAB3C3D41),
+    menu: Color(0xAB3C3D41),
+    bar: Color(0x80000000),
+    chosen: Color(0x24FFFFFF),
+    held: Color(0x42FFFFFF),
+    raised: Color(0x99161616),
     fill: Color(0xFF292929),
     fillOnCard: Color(0xFF383838),
-    fillOnSheet: Color(0xFF333333),
+    fillOnSheet: Color(0xFF434343),
     button: Color(0xFF2D2D2D),
     buttonOnCard: Color(0xFF434343),
     buttonInk: Color(0xFFD9D9D9),
@@ -123,7 +126,7 @@ class HyperColors with Diagnosticable {
     inkFaint: Color(0x66FFFFFF),
     hint: Color(0xFF808080),
     inkOff: Color(0xFF6A6A6A),
-    label: Color(0xFF7A8590),
+    label: Color(0xFF787E96),
     mark: Color(0xFF6A6A6A),
     accent: Color(0xFF277AF7),
     onAccent: Color(0xFFFFFFFF),
@@ -134,8 +137,59 @@ class HyperColors with Diagnosticable {
     grip: Color(0xFF4A4A4A),
     bars: Color(0xFF4A4D53),
     wash: Color(0xFFFFFFFF),
-    scrim: Color(0x99000000),
+    scrim: Color(0x33000000),
+    veil: Color(0x1FFFFFFF),
   );
+
+  /// The look on a page with a ground of its own, a picture or a colour: words
+  /// are white, and cards, bars and menus are glass tinted with [shade], a deep
+  /// colour out of the ground. `HyperScene` puts a page in it.
+  factory HyperColors.scene(Color shade) {
+    final deep = shade.withValues(alpha: 1);
+    Color white(double share) => Color.fromRGBO(255, 255, 255, share);
+    Color tint(double share) => deep.withValues(alpha: share);
+    return HyperColors(
+      brightness: Brightness.dark,
+      isScene: true,
+      page: deep,
+      card: tint(0.32),
+      sheet: tint(0.76),
+      cardOnSheet: white(0.12),
+      float: tint(0.66),
+      menu: tint(0.66),
+      bar: tint(0.42),
+      chosen: white(0.22),
+      held: white(0.34),
+      raised: tint(0.36),
+      fill: white(0.15),
+      fillOnCard: white(0.13),
+      fillOnSheet: white(0.13),
+      button: white(0.17),
+      buttonOnCard: white(0.17),
+      buttonInk: white(1),
+      off: white(0.24),
+      track: white(0.2),
+      knob: white(1),
+      ink: white(1),
+      inkMuted: white(0.84),
+      inkFaint: white(0.72),
+      hint: white(0.72),
+      inkOff: white(0.45),
+      label: white(0.84),
+      mark: white(0.66),
+      accent: white(1),
+      onAccent: Color.lerp(deep, const Color(0xFF000000), 0.2)!,
+      danger: const Color(0xFFFFB3AC),
+      success: const Color(0xFF9BEBB4),
+      warning: const Color(0xFFFFDC85),
+      rule: white(0.16),
+      grip: white(0.4),
+      bars: white(0.34),
+      wash: white(1),
+      scrim: const Color(0x4D000000),
+      veil: white(0.14),
+    );
+  }
 
   /// Light or dark.
   final Brightness brightness;
@@ -152,7 +206,8 @@ class HyperColors with Diagnosticable {
   /// A card or a group of rows on a sheet.
   final Color cardOnSheet;
 
-  /// A dialog.
+  /// A dialog. Its opacity, as a menu's and a bar's, is how much of what lies
+  /// behind the glass is covered.
   final Color float;
 
   /// A menu, and the note at the foot of a page.
@@ -161,7 +216,8 @@ class HyperColors with Diagnosticable {
   /// The bar with an app's places.
   final Color bar;
 
-  /// The pill under the open place, and under the chosen segment.
+  /// The pill under the open place and under the chosen segment, thinly over
+  /// what they stand on.
   final Color chosen;
 
   /// That pill while a finger carries it.
@@ -248,6 +304,12 @@ class HyperColors with Diagnosticable {
   /// What dims the page under a dialog or a sheet.
   final Color scrim;
 
+  /// A field, a grey button or a card on glass, laid thinly over it.
+  final Color veil;
+
+  /// Whether the page has a ground of its own, on which cards are glass.
+  final bool isScene;
+
   /// Whether this is the dark look.
   bool get isDark => brightness == Brightness.dark;
 
@@ -255,13 +317,16 @@ class HyperColors with Diagnosticable {
   Color get accentOff => fade(accent);
 
   /// [color] for a part that can't be used: most of it gone into the card.
-  Color fade(Color color) => Color.lerp(color, card, 0.7)!;
+  Color fade(Color color) => isScene
+      ? color.withValues(alpha: color.a * 0.4)
+      : Color.lerp(color, card, 0.7)!;
 
   /// These colours for someone who asks their system for more contrast: quiet
   /// words, lines, empty parts and the colours come close to the [ink].
   HyperColors get strong {
+    final ground = card.withValues(alpha: 1);
     Color toInk(double share) =>
-        Color.lerp(card, ink.withValues(alpha: 1), share)!;
+        Color.lerp(ground, ink.withValues(alpha: 1), share)!;
     Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.6 : 0.54)!;
     return copyWith(
       inkMuted: toInk(0.9),
@@ -281,8 +346,9 @@ class HyperColors with Diagnosticable {
       success: vivid(success),
       warning: vivid(warning),
       buttonOnCard: isDark ? fillOnSheet : null,
-      // The words on it are lighter, so what is chosen gets darker.
-      chosen: isDark ? Color.lerp(chosen, const Color(0xFF000000), 0.26) : null,
+      // Nothing shows through a card any more.
+      card: isScene ? ground : null,
+      sheet: isScene ? ground : null,
     );
   }
 
@@ -325,6 +391,8 @@ class HyperColors with Diagnosticable {
     Color? bars,
     Color? wash,
     Color? scrim,
+    Color? veil,
+    bool? isScene,
   }) => HyperColors(
     brightness: brightness ?? this.brightness,
     page: page ?? this.page,
@@ -363,6 +431,8 @@ class HyperColors with Diagnosticable {
     bars: bars ?? this.bars,
     wash: wash ?? this.wash,
     scrim: scrim ?? this.scrim,
+    veil: veil ?? this.veil,
+    isScene: isScene ?? this.isScene,
   );
 
   List<Color> get _all => [
@@ -402,6 +472,7 @@ class HyperColors with Diagnosticable {
     bars,
     wash,
     scrim,
+    veil,
   ];
 
   /// Between [a] and [b].
@@ -446,6 +517,8 @@ class HyperColors with Diagnosticable {
       bars: l(a.bars, b.bars),
       wash: l(a.wash, b.wash),
       scrim: l(a.scrim, b.scrim),
+      veil: l(a.veil, b.veil),
+      isScene: t < 0.5 ? a.isScene : b.isScene,
     );
   }
 
@@ -453,16 +526,18 @@ class HyperColors with Diagnosticable {
   bool operator ==(Object other) =>
       other is HyperColors &&
       other.brightness == brightness &&
+      other.isScene == isScene &&
       listEquals(other._all, _all);
 
   @override
-  int get hashCode => Object.hash(brightness, Object.hashAll(_all));
+  int get hashCode => Object.hash(brightness, isScene, Object.hashAll(_all));
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
     properties
       ..add(EnumProperty<Brightness>('brightness', brightness))
+      ..add(FlagProperty('isScene', value: isScene, ifTrue: 'scene'))
       ..add(ColorProperty('page', page))
       ..add(ColorProperty('card', card))
       ..add(ColorProperty('ink', ink))
