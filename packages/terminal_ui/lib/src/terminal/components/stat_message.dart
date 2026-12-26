@@ -7,6 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../grid.dart';
+import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'button.dart';
@@ -332,7 +333,11 @@ class TermMessageBubble extends StatelessWidget {
                         sideColor: WidgetStatePropertyAll(theme.accent),
                       )
                     : null,
-                child: Text(text, style: theme.textStyle.copyWith(color: ink)),
+                child: Text(
+                  text,
+                  style: theme.textStyle.copyWith(color: ink),
+                  strutStyle: termStrut(theme.textStyle),
+                ),
               ),
               if (d.closesRun && (meta.isNotEmpty || glyph != null))
                 Padding(
