@@ -464,6 +464,58 @@ void checkParts({
       }
     });
 
+    testWidgets('a new chat is a list of its own to a screen reader', (
+      tester,
+    ) async {
+      List<SemanticsNode> nodes() {
+        final all = <SemanticsNode>[];
+        void visit(SemanticsNode node) {
+          all.add(node);
+          node.visitChildren((child) {
+            visit(child);
+            return true;
+          });
+        }
+
+        visit(
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
+        );
+        return all;
+      }
+
+      await open(tester, 'page=assistant', height: 700);
+      for (final thing in [AssistantThing.week, AssistantThing.brief]) {
+        await ask(tester, askFor(thing, w));
+      }
+      // A browser keeps the offset of a node for as long as there is one.
+      final scrolled = {
+        for (final node in nodes())
+          if ((node.getSemanticsData().scrollPosition ?? 0) > 0) node.id,
+      };
+      expect(scrolled, isNotEmpty);
+      await tap(tester, w.newChat);
+      await ask(tester, askFor(AssistantThing.reminder, w));
+      expect(nodes().map((node) => node.id).where(scrolled.contains), isEmpty);
+      // Its buttons are heard where they are drawn.
+      final button = control(w.byComment).evaluate().last;
+      var place = button.rect;
+      for (SemanticsNode? node = button; node != null; node = node.parent) {
+        if (node.transform case final own?) {
+          place = MatrixUtils.transformRect(own, place);
+        }
+      }
+      final drawn = tester.getCenter(
+        find.textContaining(w.byComment, findRichText: true).last,
+      );
+      expect(place.contains(drawn), isTrue, reason: '$drawn in $place');
+    });
+
     for (final (width, scale) in [(820.0, 1.0), (1440.0, 1.0), (1440.0, 1.5)]) {
       testWidgets('a planned time stands in one line at ${width.round()}, '
           '$scale', (tester) async {
