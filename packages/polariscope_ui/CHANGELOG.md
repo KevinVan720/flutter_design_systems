@@ -15,6 +15,18 @@
 - The package brings Azeret Mono along, a typeface with letters all as wide, for `PolariscopeCodeBlock`: a browser has
   none. An app's own still wins, in the theme and at the block.
 - `PolariscopeIcons.pause`.
+- `PolariscopeHeatmap` shows its scale's key under the grid: the steps, with the least and the greatest value at their
+  ends. `showLegend: false` leaves it out.
+
+### Changed
+
+- A row's handle in a `PolariscopeReorderableList` is its six dots at rest. Its plate comes under the pointer, a
+  finger and the keyboard focus.
+
+### Fixed
+
+- The faces of a `PolariscopeAvatarGroup` overlap less where one would cover its neighbour's initials, at any text
+  size. The count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.2.0
 

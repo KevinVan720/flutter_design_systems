@@ -546,6 +546,27 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
   }
 }
 
+// How much of a disc stays clear at each side of its initials.
+const double _avatarAside = 0.21;
+
+// Each letter on its own: initials are not a word. A count stays whole, and its
+// mark keeps it "+2" in either direction.
+String _avatarInitials(BuildContext context, String letters) =>
+    letters.startsWith('+')
+    ? '\u{200E}$letters'
+    : [
+        for (final letter in letters.characters.take(3))
+          upperCaseFor(letter, Localizations.maybeLocaleOf(context)),
+      ].join();
+
+// Initials on a disc [size] across.
+TextStyle _avatarLetters(PolariscopeThemeData theme, double size) =>
+    theme.textTheme.label.copyWith(
+      fontSize: size * 0.38,
+      height: 1,
+      fontVariations: const [FontVariation.weight(620)],
+    );
+
 /// A person or a team as a round plastic disc: their picture, or their
 /// initials in the ink.
 ///
@@ -611,24 +632,15 @@ class PolariscopeAvatar extends StatelessWidget {
       face = MediaQuery.withNoTextScaling(
         child: Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: size * 0.21,
+            horizontal: size * _avatarAside,
             vertical: size * 0.12,
           ),
           child: Center(
             child: FittedBox(
               fit: BoxFit.scaleDown,
               child: ReliefText(
-                // Each letter on its own: initials are not a word.
-                [
-                  for (final letter in letters.characters.take(3))
-                    upperCaseFor(letter, Localizations.maybeLocaleOf(context)),
-                ].join(),
-                style: theme.textTheme.label.copyWith(
-                  color: c.ink,
-                  fontSize: size * 0.38,
-                  height: 1,
-                  fontVariations: const [FontVariation.weight(620)],
-                ),
+                _avatarInitials(context, letters),
+                style: _avatarLetters(theme, size).copyWith(color: c.ink),
                 maxLines: 1,
               ),
             ),
@@ -692,7 +704,25 @@ class PolariscopeAvatarGroup extends StatelessWidget {
       ...shown,
       if (rest > 0) PolariscopeAvatar(initials: '+$rest', size: size),
     ];
-    final step = size - overlap;
+    final theme = PolariscopeTheme.of(context);
+    // The disc on top ends short of the letters of the one under it.
+    final step = avatarGroupStep(
+      context,
+      step: size - overlap,
+      face: size,
+      ring: 0,
+      initials: [
+        for (final disc in discs.skip(1))
+          if (disc case PolariscopeAvatar(child: null, :final initials?))
+            (
+              _avatarInitials(context, initials),
+              _avatarLetters(theme, disc.size).merge(
+                RawStyleOf([disc.style, theme.avatarStyle], const {}).textStyle,
+              ),
+            ),
+      ],
+      drawnWidth: (width) => math.min(width, size * (1 - 2 * _avatarAside)),
+    );
     return Semantics(
       container: true,
       label: semanticLabel,
