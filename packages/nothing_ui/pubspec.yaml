@@ -21,13 +21,13 @@ environment:
 resolution: workspace
 
 screenshots:
-  - description: "Stint's Today in Nothing on a dark desktop: dark grey cards on a black page, the running timer in large dotted figures, and yellow only for what runs now."
+  - description: "Stint's Today in Nothing on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots."
     path: screenshots/desktop_dark.webp
-  - description: "The same page on a dark phone: the date in a slab serif, the running timer in dots, and a floating bar of icons at the foot."
+  - description: "The same page on a dark phone: the greeting in a slab serif, the dial of the running timer and a floating bar of icons at the foot."
     path: screenshots/phone_dark.webp
   - description: "The same page in the light look: white cards on pale grey, with a black button for the main action."
     path: screenshots/desktop_light.webp
-  - description: "The light look on a phone: the running timer above today's tasks, with the floating bar at the foot."
+  - description: "The light look on a phone: the dial of the running timer above its task, with the floating bar at the foot."
     path: screenshots/phone_light.webp
 
 dependencies:

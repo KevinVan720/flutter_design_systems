@@ -360,7 +360,7 @@ class _NothingTextFieldState extends State<NothingTextField> {
         ],
       ],
     );
-    // A button stands on the last line, where the text goes on.
+    // A button stands on the last line of several, where the text goes on.
     final line =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height! +
@@ -369,7 +369,9 @@ class _NothingTextFieldState extends State<NothingTextField> {
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: button
           ? Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
+              crossAxisAlignment: oneLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.end,
               children: [
                 Expanded(child: text),
                 const SizedBox(width: 4),

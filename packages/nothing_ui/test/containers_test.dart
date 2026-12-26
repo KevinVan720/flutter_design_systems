@@ -213,6 +213,38 @@ void main() {
       child: Text('At the desk.'),
     );
 
+    for (final direction in TextDirection.values) {
+      testWidgets('what it opens keeps the sides an app gives it, '
+          '${direction.name}', (tester) async {
+        await show(
+          tester,
+          const NothingDisclosure(
+            title: Text('Where to pick it up'),
+            initiallyExpanded: true,
+            style: NothingStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(4, 7, 12, 7),
+              ),
+            ),
+            child: Text('At the desk.'),
+          ),
+          direction: direction,
+        );
+        final title = tester.getRect(find.text('Where to pick it up'));
+        final body = tester.getRect(find.text('At the desk.'));
+        final box = tester.getRect(find.byType(NothingDisclosure));
+        final ltr = direction == TextDirection.ltr;
+        expect(
+          ltr ? body.left - box.left : box.right - body.right,
+          closeTo(4, 0.1),
+        );
+        expect(
+          ltr ? title.left : title.right,
+          closeTo(ltr ? body.left : body.right, 0.1),
+        );
+      });
+    }
+
     testWidgets('opens and closes under a mouse', (tester) async {
       await show(tester, row);
       expect(find.text('At the desk.'), findsNothing);

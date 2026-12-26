@@ -8,8 +8,8 @@ final sitePalettes = <RawNamedPalette>[
     RawNamedPalette(
       id: p.id,
       label: p.label,
-      swatches: [p.accent],
-      darkSwatches: [p.accent],
+      swatches: siteSwatches(null, p.id, Brightness.light),
+      darkSwatches: siteSwatches(null, p.id, Brightness.dark),
     ),
 ];
 

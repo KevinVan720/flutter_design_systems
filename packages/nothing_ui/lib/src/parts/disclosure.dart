@@ -77,13 +77,17 @@ class NothingDisclosure extends StatelessWidget {
   final bool maintainState;
 
   /// Its look over [NothingThemeData.disclosureStyle]: the row's face, the words, the icons, the corner, the padding,
-  /// the least size and the cursor.
+  /// which what it opens keeps at the sides, the least size and the cursor.
   final NothingStyle? style;
+
+  static const _room = EdgeInsets.symmetric(horizontal: 16, vertical: 7);
 
   @override
   Widget build(BuildContext context) {
     final theme = NothingTheme.of(context);
     final layers = [style, theme.disclosureStyle];
+    final room = NothingPart(context, layers, const {}).padding(_room);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawDisclosure(
       value: value,
       expanded: expanded,
@@ -126,9 +130,9 @@ class NothingDisclosure extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             // Under the row's words.
-            leading == null ? 16 : 46,
+            (rtl ? room.right : room.left) + (leading == null ? 0 : 30),
             2,
-            16,
+            rtl ? room.left : room.right,
             14,
           ),
           child: DefaultTextStyle(
@@ -153,9 +157,7 @@ class NothingDisclosure extends StatelessWidget {
           minHeight: least?.height ?? 48,
         ),
         child: Padding(
-          padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-          ),
+          padding: part.padding(_room),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(quiet), size: 18),
             child: Row(

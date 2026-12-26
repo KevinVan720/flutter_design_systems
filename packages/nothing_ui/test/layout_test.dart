@@ -48,6 +48,36 @@ void main() {
     });
   }
 
+  for (final density in NothingDensity.values) {
+    testWidgets('a button at the end of one line stands in its middle, '
+        '${density.name}', (tester) async {
+      await show(
+        tester,
+        const SizedBox(width: 280, child: NothingPasswordField()),
+        theme: NothingThemeData.light(density: density),
+      );
+      expect(
+        tester.getCenter(find.byType(NothingFieldButton)).dy,
+        closeTo(tester.getCenter(find.byType(NothingTextField)).dy, 0.6),
+      );
+    });
+
+    testWidgets('an hour of one figure stands at its colon under a pointer, '
+        '${density.name}', (tester) async {
+      await show(
+        tester,
+        NothingTimeField(
+          value: const NothingTimeOfDay(hour: 9, minute: 30),
+          onChanged: (_) {},
+        ),
+        theme: NothingThemeData.light(density: density),
+      );
+      final hour = tester.getRect(find.text('9'));
+      final colon = tester.getRect(find.text(':'));
+      expect(colon.left - hour.right, lessThan(5));
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
     testWidgets('page dots stand evenly round the open one', (tester) async {
       for (final page in [0, 2, 4]) {

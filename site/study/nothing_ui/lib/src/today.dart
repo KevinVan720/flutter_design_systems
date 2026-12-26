@@ -512,7 +512,8 @@ class _Widget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final type = NothingTheme.of(context).textTheme;
+    final theme = NothingTheme.of(context);
+    final type = theme.textTheme;
     final name = Text(
       upperCaseFor(over, Localizations.maybeLocaleOf(context)),
       semanticsLabel: over,
@@ -526,7 +527,9 @@ class _Widget extends StatelessWidget {
         onTap: onTap,
         style: NothingStyle(
           padding: const WidgetStatePropertyAll(EdgeInsets.all(20)),
-          borderRadius: WidgetStatePropertyAll(BorderRadius.circular(28)),
+          borderRadius: WidgetStatePropertyAll(
+            BorderRadius.circular(theme.corners.dialog),
+          ),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -546,7 +549,7 @@ class _Widget extends StatelessWidget {
         style: NothingStyle(
           padding: const WidgetStatePropertyAll(EdgeInsets.all(16)),
           borderRadius: WidgetStatePropertyAll(
-            BorderRadius.circular(foot == null ? 999 : 28),
+            BorderRadius.circular(foot == null ? 999 : theme.corners.dialog),
           ),
         ),
         child: foot == null

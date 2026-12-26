@@ -47,7 +47,7 @@ class NothingKbd extends StatelessWidget {
               label,
               semanticsLabel: semanticLabel,
               maxLines: 1,
-              style: theme.textTheme.caption.copyWith(color: c.inkMuted),
+              style: theme.textTheme.caption.copyWith(color: c.ink),
             ),
           ),
         ),

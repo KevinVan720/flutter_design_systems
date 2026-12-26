@@ -333,7 +333,7 @@ Widget nothingSegmentWell(
   final box = painter.width + 6;
   painter.dispose();
   final target = RawTapTargets.of(context).sizeOn().width;
-  final room = first.length == 1 && part.isCompact
+  final room = first.length == 1 && _isPointed(context)
       ? target - box
       : (math.max(target, box) - box) / 2;
   // A part has 3 round its words.
@@ -369,6 +369,10 @@ Widget nothingSegmentWell(
     ),
   );
 }
+
+// Whether a pointer picks the parts, and not a finger, which needs more room.
+bool _isPointed(BuildContext context) =>
+    RawTapTargets.of(context).inputOn() != RawInput.touch;
 
 TextStyle _segmentText(NothingPart part, Color ink) => part.text(
   part.type.body.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
@@ -406,7 +410,7 @@ Widget nothingDateSegment(
   // An hour of one figure stands at the colon after it, not in the middle of
   // the room for two. Under a finger that room is wide, and it stays.
   final narrow =
-      part.isCompact &&
+      _isPointed(context) &&
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
   return RawTapTargetPadding(

@@ -2074,15 +2074,15 @@
         "name": "Yellow",
         "day": [
           "#fec700",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#fec700",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       },
       {
@@ -2090,15 +2090,15 @@
         "name": "Red",
         "day": [
           "#d71921",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#d71921",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       },
       {
@@ -2106,15 +2106,15 @@
         "name": "Orange",
         "day": [
           "#ff7a1a",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#ff7a1a",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       },
       {
@@ -2122,15 +2122,15 @@
         "name": "Green",
         "day": [
           "#7bc96f",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#7bc96f",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       },
       {
@@ -2138,15 +2138,15 @@
         "name": "Blue",
         "day": [
           "#8fb6f0",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#8fb6f0",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       },
       {
@@ -2154,15 +2154,15 @@
         "name": "Violet",
         "day": [
           "#b69cf0",
-          "#1c1c1c",
+          "#000000",
           "#fcfcfc",
-          "#f2f2f2"
+          "#f1f1f1"
         ],
         "night": [
           "#b69cf0",
-          "#f2f2f2",
-          "#2e2e2e",
-          "#1c1c1c"
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
         ]
       }
     ],
@@ -2174,7 +2174,7 @@
       "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
       "typeface": "the typeface of every word but page names. Geist by default.",
       "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
-      "buttonStyle and one for each other part": "the colours, corners, edge, padding and text of one kind of part."
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
     },
     "parts": {
       "NothingDotPicture": "nothing_ui/NothingDotPicture-class.html",

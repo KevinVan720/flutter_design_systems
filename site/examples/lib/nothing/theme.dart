@@ -1,5 +1,6 @@
 import 'package:nothing_ui/nothing_ui.dart';
 import 'package:stint_nothing/design/theme.dart';
+export 'package:nothing_ui/nothing_ui.dart' show nothingLoadFonts;
 
 Widget wrapLook(
   Brightness brightness,

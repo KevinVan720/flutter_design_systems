@@ -188,12 +188,25 @@ class _NothingAssistant extends AssistantKit {
     ],
   );
 
+  // Its mark and its steps stand on the edge of the answer's words.
   @override
   Widget fold({
     required Widget title,
     required Widget mark,
     required Widget child,
-  }) => NothingDisclosure(title: title, leading: mark, child: child);
+  }) => _Outset(
+    start: 12,
+    child: NothingDisclosure(
+      title: title,
+      leading: mark,
+      style: const NothingStyle(
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        ),
+      ),
+      child: child,
+    ),
+  );
 
   @override
   Widget card(BuildContext context, Widget child) => NothingCard(child: child);
@@ -360,7 +373,11 @@ class _NothingAssistant extends AssistantKit {
               minLines: 1,
               maxLines: 5,
               style: NothingStyle(
-                borderRadius: WidgetStatePropertyAll(BorderRadius.circular(28)),
+                borderRadius: WidgetStatePropertyAll(
+                  BorderRadius.circular(
+                    NothingTheme.of(context).corners.dialog,
+                  ),
+                ),
               ),
             ),
           ),
@@ -522,4 +539,54 @@ class _CardBars extends StatelessWidget {
       ),
     );
   }
+}
+
+// Room for a control whose words or icon stand on the page's edge while its
+// face reaches past it at the start.
+class _Outset extends SingleChildRenderObjectWidget {
+  const _Outset({required this.start, required Widget super.child});
+  final double start;
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderOutset(start, Directionality.of(context));
+  @override
+  void updateRenderObject(BuildContext context, _RenderOutset box) => box
+    ..start = start
+    ..direction = Directionality.of(context);
+}
+
+class _RenderOutset extends RenderShiftedBox {
+  _RenderOutset(this._start, this._direction) : super(null);
+  double _start;
+  set start(double value) {
+    if (value == _start) return;
+    _start = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _direction;
+  set direction(TextDirection value) {
+    if (value == _direction) return;
+    _direction = value;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    child!.layout(
+      BoxConstraints.tightFor(width: constraints.maxWidth + _start),
+      parentUsesSize: true,
+    );
+    size = constraints.constrain(
+      Size(constraints.maxWidth, child!.size.height),
+    );
+    (child!.parentData! as BoxParentData).offset = Offset(
+      _direction == TextDirection.ltr ? -_start : 0,
+      0,
+    );
+  }
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      hitTestChildren(result, position: position);
 }

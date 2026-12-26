@@ -7,12 +7,12 @@ The look follows the interface of Nothing OS 5. The package is independent: Noth
 it.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Nothing on a dark desktop: dark grey cards on a black page, the running timer in large dotted figures, and yellow only for what runs now.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same page on a dark phone: the date in a slab serif, the running timer in dots, and a floating bar of icons at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Stint's Today in Nothing on a dark desktop: the running timer as a dial of fine strokes with a yellow hand, and the day's figures made of dots.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_dark.webp" width="25.2%" alt="The same page on a dark phone: the greeting in a slab serif, the dial of the running timer and a floating bar of icons at the foot.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/desktop_light.webp" width="72.7%" alt="The same page in the light look: white cards on pale grey, with a black button for the main action.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_light.webp" width="25.2%" alt="The light look on a phone: the running timer above today's tasks, with the floating bar at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/nothing_ui/screenshots/phone_light.webp" width="25.2%" alt="The light look on a phone: the dial of the running timer above its task, with the floating bar at the foot.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/) · [Try it in
