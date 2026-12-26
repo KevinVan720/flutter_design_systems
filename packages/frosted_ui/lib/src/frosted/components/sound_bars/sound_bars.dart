@@ -85,6 +85,7 @@ class FrostedSoundBars extends StatelessWidget {
                 t.colorScheme.textPrimary.withValues(alpha: .4),
             heard: own.backgroundColor ?? t.colorScheme.accent,
             focus: t.colorScheme.accent,
+            corner: t.corner(RawCorner.small, FrostedCorners.r10),
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         );
@@ -131,6 +132,7 @@ class _BarsPainter extends CustomPainter {
     required this.waiting,
     required this.heard,
     required this.focus,
+    required this.corner,
     required this.rtl,
   });
 
@@ -138,6 +140,7 @@ class _BarsPainter extends CustomPainter {
   final Color waiting;
   final Color heard;
   final Color focus;
+  final double corner;
   final bool rtl;
 
   @override
@@ -176,7 +179,7 @@ class _BarsPainter extends CustomPainter {
       ..restore();
     if (details.states.contains(WidgetState.focused)) {
       canvas.drawRRect(
-        RRect.fromRectAndRadius(whole.inflate(4), const Radius.circular(10)),
+        RRect.fromRectAndRadius(whole.inflate(4), Radius.circular(corner)),
         Paint()
           ..color = focus
           ..style = PaintingStyle.stroke

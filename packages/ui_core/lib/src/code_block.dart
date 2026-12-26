@@ -8,8 +8,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'focus_shown.dart';
 import 'internal/announce.dart';
 import 'localizations.dart';
+import 'motion.dart';
 
 /// What a change does to a line of code.
 ///
@@ -62,10 +64,18 @@ class RawCodeLine {
 @immutable
 class RawCodeBlockDetails {
   /// A block's details; the block makes them.
-  const RawCodeBlockDetails({required this.copied, required this.copy});
+  const RawCodeBlockDetails({
+    required this.copied,
+    required this.isFocused,
+    required this.copy,
+  });
 
   /// Whether the code was copied a moment ago: true for two seconds.
   final bool copied;
+
+  /// Whether the keyboard is on the lines, to scroll them: draw the design
+  /// system's focus round them.
+  final bool isFocused;
 
   /// Puts the code on the clipboard.
   final VoidCallback copy;
@@ -79,7 +89,14 @@ class RawCodeBlockDetails {
 /// [RawCodeLine.change]) stand before it, and [rowColor] runs under the whole
 /// row. Long lines scroll sideways together, or [wrap]. [builder] puts the
 /// frame, a caption and the copy button round them. Code reads from left to
-/// right in every language.
+/// right in every language; words that are no code (a changed text) take the
+/// [textDirection] of their own.
+///
+/// ## Keyboard
+///
+/// Lines wider than the block are a stop for Tab
+/// ([RawCodeBlockDetails.isFocused]): Left and Right scroll them, Home goes to
+/// their start and End to their end.
 ///
 /// ## Copying
 ///
@@ -111,6 +128,7 @@ class RawCodeBlock extends StatefulWidget {
     this.numberStyle,
     this.lineNumbers = false,
     this.wrap = false,
+    this.textDirection,
     this.rowColor,
     this.signColor,
     this.padding = EdgeInsets.zero,
@@ -134,6 +152,10 @@ class RawCodeBlock extends StatefulWidget {
 
   /// Whether a long line goes on under itself instead of scrolling.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. From
+  /// right to left the numbers and the signs stand at the right.
+  final TextDirection? textDirection;
 
   /// The colour under a changed row; null: none.
   final Color? Function(RawLineChange change)? rowColor;
@@ -177,6 +199,13 @@ class RawCodeBlock extends StatefulWidget {
       ..add(IntProperty('lines', lines.length))
       ..add(FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'numbered'))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wraps'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<TextStyle>('textStyle', textStyle))
       ..add(
         DiagnosticsProperty<TextStyle>(
@@ -205,8 +234,54 @@ class RawCodeBlock extends StatefulWidget {
   }
 }
 
+enum _Sideways { left, right, start, end }
+
+// Scrolls the lines a step, or to an end of them.
+class _SidewaysIntent extends Intent {
+  const _SidewaysIntent(this.way);
+
+  final _Sideways way;
+}
+
 class _RawCodeBlockState extends State<RawCodeBlock> {
   Timer? _copied;
+
+  final ScrollController _sideways = ScrollController();
+  late final RawFocusShown _focus = RawFocusShown((_) => setState(() {}));
+
+  // Whether the lines are wider than their room.
+  bool _scrolls = false;
+
+  // How far a press of an arrow scrolls, as Flutter's own keys do.
+  static const double _step = 50;
+
+  bool _onMetrics(ScrollMetricsNotification notification) {
+    final metrics = notification.metrics;
+    if (notification.depth == 0) {
+      final scrolls = metrics.maxScrollExtent - metrics.minScrollExtent > 0.5;
+      if (scrolls != _scrolls) setState(() => _scrolls = scrolls);
+    }
+    return false;
+  }
+
+  void _scroll(_SidewaysIntent intent) {
+    final position = _sideways.position;
+    final onward = position.axisDirection == AxisDirection.right
+        ? _step
+        : -_step;
+    position.moveTo(
+      switch (intent.way) {
+        _Sideways.left => position.pixels - onward,
+        _Sideways.right => position.pixels + onward,
+        _Sideways.start => position.minScrollExtent,
+        _Sideways.end => position.maxScrollExtent,
+      },
+      duration: rawReduceMotionOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 100),
+      curve: Curves.easeInOut,
+    );
+  }
 
   Future<void> _copy() async {
     final text = RawCodeLine.textOf(widget.lines);
@@ -228,6 +303,8 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
   @override
   void dispose() {
     _copied?.cancel();
+    _focus.dispose();
+    _sideways.dispose();
     super.dispose();
   }
 
@@ -257,10 +334,31 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
     return width;
   }
 
+  // [lines], scrolling sideways where they are wider than their room.
+  Widget _scrollable(Widget lines) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _onMetrics,
+        child: LayoutBuilder(
+          builder: (context, room) => SingleChildScrollView(
+            controller: _sideways,
+            scrollDirection: Axis.horizontal,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minWidth: room.hasBoundedWidth ? room.maxWidth : 0,
+              ),
+              child: IntrinsicWidth(child: lines),
+            ),
+          ),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final code = DefaultTextStyle.of(context).style.merge(widget.textStyle);
     final quiet = code.merge(widget.numberStyle);
+    // Every line as high as the first, whichever typeface its script falls back
+    // to.
+    final strut = StrutStyle.fromTextStyle(code, forceStrutHeight: true);
     final words = RawWidgetsLocalizations.of(context);
     final numbers = widget.lineNumbers ? _numbers : null;
     final signed = widget.lines.any((line) => line.change != null);
@@ -277,6 +375,7 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
       final text = Text.rich(
         line.span ?? TextSpan(text: line.text),
         style: code,
+        strutStyle: strut,
         softWrap: widget.wrap,
       );
       final row = Padding(
@@ -290,11 +389,11 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
                   child: SizedBox(
                     width: cell * (longest + 2),
                     child: Padding(
-                      padding: EdgeInsets.only(right: cell * 2),
+                      padding: EdgeInsetsDirectional.only(end: cell * 2),
                       child: Text(
                         numbers[i],
                         style: quiet,
-                        textAlign: TextAlign.right,
+                        textAlign: TextAlign.end,
                         softWrap: false,
                       ),
                     ),
@@ -333,26 +432,47 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (var i = 0; i < widget.lines.length; i++) row(i)],
     );
-    if (!widget.wrap) {
-      final still = lines;
-      lines = LayoutBuilder(
-        builder: (context, room) => SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: room.hasBoundedWidth ? room.maxWidth : 0,
-            ),
-            child: IntrinsicWidth(child: still),
-          ),
+    if (!widget.wrap) lines = _scrollable(lines);
+    final scrolls = _scrolls && !widget.wrap;
+    lines = FocusableActionDetector(
+      enabled: scrolls,
+      includeFocusSemantics: scrolls,
+      onFocusChange: _focus.onFocusChange,
+      shortcuts: const {
+        SingleActivator(LogicalKeyboardKey.arrowLeft): _SidewaysIntent(
+          _Sideways.left,
         ),
-      );
-    }
+        SingleActivator(LogicalKeyboardKey.arrowRight): _SidewaysIntent(
+          _Sideways.right,
+        ),
+        SingleActivator(LogicalKeyboardKey.home): _SidewaysIntent(
+          _Sideways.start,
+        ),
+        SingleActivator(LogicalKeyboardKey.end): _SidewaysIntent(_Sideways.end),
+      },
+      actions: {
+        _SidewaysIntent: CallbackAction<_SidewaysIntent>(
+          onInvoke: (intent) {
+            _scroll(intent);
+            return null;
+          },
+        ),
+      },
+      child: lines,
+    );
     return widget.builder(
       context,
-      RawCodeBlockDetails(copied: _copied != null, copy: _copy),
+      RawCodeBlockDetails(
+        copied: _copied != null,
+        isFocused: _focus.value,
+        copy: _copy,
+      ),
       Padding(
         padding: EdgeInsets.only(top: padding.top, bottom: padding.bottom),
-        child: Directionality(textDirection: TextDirection.ltr, child: lines),
+        child: Directionality(
+          textDirection: widget.textDirection ?? TextDirection.ltr,
+          child: lines,
+        ),
       ),
     );
   }

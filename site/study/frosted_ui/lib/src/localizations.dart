@@ -61,6 +61,10 @@ class _ArabicGlass extends FrostedLocalizationsEn {
   @override
   String get send => w.send;
   @override
+  String get stop => w.stopTimer;
+  @override
+  String get dictate => w.speak;
+  @override
   String get tryAgain => 'إعادة المحاولة';
   @override
   String get sections => 'الأقسام';
@@ -151,6 +155,10 @@ class _ChineseGlass extends FrostedLocalizationsEn {
   @override
   String get send => words.send;
   @override
+  String get stop => words.stopTimer;
+  @override
+  String get dictate => words.speak;
+  @override
   String get filters => words.filters;
   @override
   bool get alwaysUse24HourFormat => true;
@@ -239,6 +247,10 @@ class _SpanishGlass extends FrostedLocalizationsEn {
   String get done => words.done;
   @override
   String get send => words.send;
+  @override
+  String get stop => words.stopTimer;
+  @override
+  String get dictate => words.speak;
   @override
   String get filters => words.filters;
   @override

@@ -18,6 +18,8 @@ final _table = RawDataTableController<String>(
   columns: [RawDataColumn<String>(id: 'n', label: 'Name', sortKey: (s) => s)],
 );
 
+final _chat = ScrollController();
+
 final _range = RawCalendarController(
   firstDate: DateTime(2026, 6),
   lastDate: DateTime(2026, 7, 31),
@@ -608,5 +610,38 @@ final behaviourParts = <String, LawPart>{
     keys: false,
     pressable: false,
     disables: false,
+  ),
+  // Tab reaches its copy button.
+  'Fluent2CodeBlock': LawPart(
+    (hit) => Fluent2CodeBlock('let a = 1;', onCopy: hit),
+    keys: false,
+    disables: false,
+  ),
+  // The list's own rows take the focus; the way back stands only while the
+  // reader is away from the end.
+  'Fluent2FollowEnd': LawPart(
+    (hit) => SizedBox(
+      height: 100,
+      child: Fluent2FollowEnd(
+        controller: _chat,
+        onFollowingChanged: lawOn(hit),
+        child: ListView(controller: _chat, children: const [Text('One')]),
+      ),
+    ),
+    keys: false,
+    focus: false,
+    pressable: false,
+    disables: false,
+  ),
+  // The arrow keys move through it.
+  'Fluent2SoundBars': LawPart(
+    (hit) => Fluent2SoundBars(
+      levels: const [.4, .8, .3],
+      position: const Duration(seconds: 1),
+      duration: const Duration(seconds: 4),
+      onSeek: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
   ),
 };

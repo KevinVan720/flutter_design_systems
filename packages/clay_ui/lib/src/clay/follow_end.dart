@@ -27,6 +27,7 @@ class ClayFollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -39,6 +40,12 @@ class ClayFollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat: a long answer is then read from its start. The next
+  /// question's key follows anew. Null: the list always follows its end, as a
+  /// log or a feed does.
+  final GlobalKey? keepInView;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -68,6 +75,7 @@ class ClayFollowEnd extends StatelessWidget {
     final motion = ClayTheme.of(context).motion;
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -129,6 +137,13 @@ class ClayFollowEnd extends StatelessWidget {
         ),
       )
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(
