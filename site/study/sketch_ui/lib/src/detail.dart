@@ -272,15 +272,15 @@ class _EditorState extends State<_Editor> {
                           value: TaskView.details,
                           label: w.details,
                         ),
-                        // Sketch's tabs take a glyph before their words:
-                        // the count of what is unread stands there, circled.
                         SketchSegment(
                           value: TaskView.comments,
                           label: w.comments,
                           semanticLabel: unread == 0
                               ? null
                               : '${w.comments}${w.unreadSuffix(unread)}',
-                          icon: unread == 0 ? null : SketchBadge(count: unread),
+                          badge: unread == 0
+                              ? null
+                              : SketchBadge(count: unread),
                         ),
                       ],
                     ),

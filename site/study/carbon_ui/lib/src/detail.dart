@@ -287,12 +287,12 @@ class _EditorState extends State<_Editor> {
                           value: TaskView.details,
                           label: w.details,
                         ),
-                        // A tab's words are plain: the count of what is
-                        // unread stands before them.
                         CarbonSegment(
                           value: TaskView.comments,
                           label: w.comments,
-                          icon: unread == 0 ? null : CarbonBadge(count: unread),
+                          badge: unread == 0
+                              ? null
+                              : CarbonBadge(count: unread),
                           semanticLabel: unread == 0
                               ? null
                               : '${w.comments}${w.unreadSuffix(unread)}',
