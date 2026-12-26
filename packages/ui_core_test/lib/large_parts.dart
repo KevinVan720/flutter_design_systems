@@ -1058,6 +1058,23 @@ class _Tests {
       });
     }
 
+    testWidgets('meter: coming by keyboard picks the first part, the first '
+        'arrow the second, leaving lets go', (tester) async {
+      sized(tester, const Size(402, 800));
+      final heard = <int?>[];
+      await tester.pumpWidget(page(at(heard.add)));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(heard, [0]);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(heard, [0, 1]);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pumpAndSettle();
+      expect(heard, [0, 1, null]);
+    });
+
     fits('meter', () => at((_) {}));
   }
 }
