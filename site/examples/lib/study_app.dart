@@ -84,8 +84,8 @@ class _Host extends ChangeNotifier {
   Map<String, String> effective(StintSettings s) {
     final device = WidgetsBinding.instance.platformDispatcher;
     final night = switch (s.appearance) {
-      Appearance.day => false,
-      Appearance.night => true,
+      Appearance.light => false,
+      Appearance.dark => true,
       Appearance.system => device.platformBrightness == Brightness.dark,
     };
     final features = device.accessibilityFeatures;
@@ -260,8 +260,8 @@ class _StudyState extends State<_Study> {
     final scale = double.tryParse(p['scale'] ?? '');
     final language = StintLanguage.values.asNameMap()[p['lang']];
     final theme = switch (p['theme']) {
-      'day' => Appearance.day,
-      'night' => Appearance.night,
+      'day' => Appearance.light,
+      'night' => Appearance.dark,
       _ => null,
     };
     final density = switch (p['density']) {

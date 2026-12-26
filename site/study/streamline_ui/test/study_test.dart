@@ -441,7 +441,7 @@ void main() {
       await press(tester, withWords(StreamlineButton, apply).last);
     }
 
-    await pick(en.appearance, en.appearanceName(Appearance.night), en.apply);
+    await pick(en.appearance, en.appearanceName(Appearance.dark), en.apply);
     await pick(en.languageLabel, 'العربية', en.apply);
     const ar = StintWords(StintLanguage.ar);
     final ctx = tester.element(say(ar.aboutDetail));
