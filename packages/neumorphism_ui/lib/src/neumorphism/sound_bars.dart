@@ -163,6 +163,7 @@ class _GroovesPainter extends CustomPainter {
           RRect.fromRectAndRadius(whole.inflate(6), Radius.circular(corner)),
         ),
         colors,
+        alone: true,
       );
     }
     final each = size.width / count;

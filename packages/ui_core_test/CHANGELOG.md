@@ -10,6 +10,11 @@
   moving under Reduce Motion, an app's own typeface kept by its name, a part that fills the width it is given, and a
   focus that shows and is brought into view. Asks for the ui_core that has these parts.
 
+### Fixed
+
+- The check that Tab brings what it reaches into view begins in the page's own scope. In a bare app it could take the
+  focus out of the page first and then say that Tab reaches no control.
+
 ## 2.5.0
 
 ### Added

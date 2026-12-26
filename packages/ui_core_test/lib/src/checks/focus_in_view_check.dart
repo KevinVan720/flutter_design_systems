@@ -70,7 +70,10 @@ class DesignFocusInViewCheck implements DesignCheck {
       (true, false),
     ]) {
       final key = back ? 'Shift and Tab' : 'Tab';
-      FocusManager.instance.primaryFocus?.unfocus();
+      // The page's own scope is where Tab begins. Taken from it too, the focus
+      // could go above the app, where no key is heard.
+      final focused = FocusManager.instance.primaryFocus;
+      if (focused is! FocusScopeNode) focused?.unfocus();
       position.jumpTo(
         back ? position.maxScrollExtent : position.minScrollExtent,
       );

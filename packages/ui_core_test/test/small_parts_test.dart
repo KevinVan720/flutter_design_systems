@@ -90,6 +90,15 @@ class _Bars extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (details.states.contains(WidgetState.focused)) {
+      canvas.drawRect(
+        (Offset.zero & size).inflate(4),
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
     final step = size.width / math.max(1, details.bars.length);
     for (final (i, level) in details.bars.indexed) {
       final along = (i + .5) * step;
@@ -170,7 +179,12 @@ void main() => testSmallParts(
             ),
             // The page has the focus, as a route's has.
             child: Overlay.wrap(
-              child: FocusScope(autofocus: true, child: child),
+              child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: rawFocusInView,
+                ),
+                child: FocusScope(autofocus: true, child: child),
+              ),
             ),
           ),
         ),

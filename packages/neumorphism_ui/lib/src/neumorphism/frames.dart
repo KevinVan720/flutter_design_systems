@@ -621,7 +621,7 @@ void neumorphicPaintFocusLift(
 
 /// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
 /// radio found by its edge reads in dark mode as in light mode.
-const double _nightSocketLip = 2.4;
+const double _darkSocketLip = 2.4;
 
 /// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
 /// carries the depth. In dark mode that shade is lost on the dark background, so the lip along the bottom and end lifts from
@@ -633,11 +633,15 @@ Color? _deeperLip(NeumorphicColors c, double focus) => c.dark && focus > 0
 /// Keyboard focus on a hollow that has no deeper inset of its own (a switch's slot, a slider's groove): it stays a
 /// hollow and goes a little deeper, one more long, soft shade inside its edge, as a field's well deepens. No light pair
 /// and no line, and nothing outside the edge, so a focused hollow never reads as a slab. [amount] eases it in and out.
+///
+/// [alone]: the hollow is all that shows the focus, with no knob that rises in it. In dark mode, where a shade is lost, its
+/// far edge then takes the light, as a focused field's does.
 void neumorphicPaintHollowFocus(
   Canvas canvas,
   Path shape,
   NeumorphicColors c, {
   double amount = 1,
+  bool alone = false,
 }) {
   if (amount <= 0) return;
   final box = shape.getBounds();
@@ -645,6 +649,20 @@ void neumorphicPaintHollowFocus(
   final shade = c.shadowInset;
   canvas.save();
   canvas.clipPath(shape);
+  if (alone && c.dark) {
+    neumorphicPaintInside(
+      canvas,
+      shape,
+      c.lit(Offset(-reach, -reach)),
+      Color.lerp(
+        c.background,
+        c.highlight,
+        _darkSocketLip + 2.6,
+      )!.withValues(alpha: amount),
+      blur: reach * 2.5 / 2,
+      pad: reach * 3 + 2,
+    );
+  }
   neumorphicPaintInside(
     canvas,
     shape,
@@ -772,7 +790,7 @@ class _CastPainter extends CustomPainter {
         c,
         light: (Offset(-3 - 2 * f, -3 - 2 * f), 5 + 5 * f),
         lightColor: c.dark
-            ? Color.lerp(c.background, c.highlight, _nightSocketLip + 2.6 * f)
+            ? Color.lerp(c.background, c.highlight, _darkSocketLip + 2.6 * f)
             : _deeperLip(c, f),
         dark: (Offset(3 + 3 * f, 3 + 3 * f), 5 + 7 * f),
         darkColor: c.shadowInset.withValues(
