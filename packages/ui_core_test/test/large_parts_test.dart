@@ -161,6 +161,9 @@ Widget _viewer(
   );
 }
 
+// Small enough for a word of the test's wide letters in half a phone.
+const _small = TextStyle(fontSize: 9);
+
 void main() => testLargeParts(
   LargeParts(
     app: (child, {required brightness, required locale}) {
@@ -271,9 +274,10 @@ void main() => testLargeParts(
           for (final cell in cells) Expanded(child: cell),
         ],
       ),
-      headerBuilder: (context, column, sort, states) => Text(column.label),
+      headerBuilder: (context, column, sort, states) =>
+          Text(column.label, style: _small),
       cellBuilder: (context, row, column) =>
-          Text(column.id == 'name' ? row : '40'),
+          Text(column.id == 'name' ? row : '40', style: _small),
       rowBuilder: (context, details, cells) => Row(
         children: [
           if (details.toggleExpanded case final toggle?)
@@ -325,11 +329,9 @@ void main() => testLargeParts(
                 for (final (i, part) in all.indexed)
                   RawPartsMeterItem(
                     index: i,
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(part.label)),
-                        Text(part.valueText),
-                      ],
+                    child: Wrap(
+                      spacing: 8,
+                      children: [Text(part.label), Text(part.valueText)],
                     ),
                   ),
               ],

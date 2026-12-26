@@ -26,6 +26,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -163,6 +164,24 @@ Finder _named(String name) => find.byElementPredicate((element) {
   return [said.label, said.tooltip].contains(name);
 }, description: 'named "$name"');
 
+// The words that stand on two lines with a line's end inside them, though a
+// phone 320 wide has room for them whole.
+List<String> _tornWords(WidgetTester tester) => [
+  for (final paragraph
+      in tester.allRenderObjects.whereType<RenderParagraph>().toSet())
+    if (paragraph.hasSize && !paragraph.debugNeedsLayout)
+      for (final word in RegExp(
+        r'[^\s\-–/]+',
+      ).allMatches(paragraph.text.toPlainText()))
+        if (paragraph.getBoxesForSelection(
+              TextSelection(baseOffset: word.start, extentOffset: word.end),
+            )
+            case final boxes
+            when boxes.map((box) => box.top.round()).toSet().length > 1 &&
+                boxes.fold(0.0, (sum, box) => sum + box.right - box.left) < 200)
+          word[0]!,
+];
+
 class _Tests {
   const _Tests(this.parts);
 
@@ -204,7 +223,8 @@ class _Tests {
   }
 
   // Large text on a small phone, in the language with the longest words and in
-  // one that runs right to left, light and dark: nothing overflows.
+  // one that runs right to left, light and dark: nothing overflows, no word is
+  // torn.
   void fits(
     String name,
     Widget Function() build, {
@@ -225,6 +245,7 @@ class _Tests {
         await tester.pumpAndSettle();
         await then?.call(tester);
         expect(tester.takeException(), isNull);
+        expect(_tornWords(tester), isEmpty);
       });
     }
   }
@@ -646,6 +667,52 @@ class _Tests {
           reason: 'nothing travels',
         );
       }
+    });
+
+    testWidgets('board: what is in a card keeps its state as the card is '
+        'pointed at, pressed and focused', (tester) async {
+      sized(tester, _desk);
+      final now = lists();
+      await tester.pumpWidget(
+        page(
+          live(
+            now,
+            itemBuilder: (context, item) => Row(
+              children: [
+                Expanded(child: Text(item)),
+                StatefulBuilder(
+                  key: ValueKey('in $item'),
+                  builder: (context, _) => const SizedBox.square(dimension: 24),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final inside = find.byKey(const ValueKey('in Order paper'));
+      final state = tester.state(inside);
+      Future<void> stays(String when) async {
+        await tester.pump(const Duration(milliseconds: 60));
+        expect(tester.state(inside), same(state), reason: when);
+        await tester.pumpAndSettle();
+        expect(tester.state(inside), same(state), reason: when);
+      }
+
+      final at = tester.getCenter(inside);
+      final hand = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await hand.addPointer(location: Offset.zero);
+      addTearDown(hand.removePointer);
+      await hand.moveTo(at);
+      await stays('pointed at');
+      await hand.down(at);
+      await stays('pressed');
+      await hand.up();
+      await stays('let go');
+      await hand.moveTo(const Offset(1090, 790));
+      await stays('left');
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await stays('focused');
     });
 
     testWidgets('board: Tab goes from a card to its own button, then to the '
