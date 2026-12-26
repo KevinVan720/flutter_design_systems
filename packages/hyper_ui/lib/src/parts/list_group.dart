@@ -169,6 +169,13 @@ class HyperSliverListGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: face.fill,
         borderRadius: BorderRadius.circular(face.radius),
+        border: switch (face.edge) {
+          final edge? when face.edgeWidth > 0 => Border.all(
+            color: edge,
+            width: face.edgeWidth,
+          ),
+          _ => null,
+        },
       ),
       sliver: SliverList.builder(
         itemCount: itemCount,

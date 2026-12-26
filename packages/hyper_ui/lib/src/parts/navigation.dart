@@ -760,6 +760,8 @@ class _GlassBar extends StatelessWidget {
         fill: fill ?? part.colors.bar,
         material: HyperMaterial.glass,
         radius: part.feel.corners == 0 ? 0 : 100,
+        edge: part.isStrong ? part.colors.rule : null,
+        edgeWidth: part.isStrong ? 1 : 0,
         lift: HyperLift.low,
       ),
       child: child,
