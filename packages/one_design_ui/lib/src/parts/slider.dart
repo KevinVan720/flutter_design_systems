@@ -114,24 +114,35 @@ class OneSlider extends StatelessWidget {
         thumbSize: Size.square(knob),
         trackBuilder: (context, details) {
           final part = OnePart(context, layers, details.states);
-          return OneValueTrack(
-            part: part,
-            fraction: details.fraction,
-            inset: details.inset,
-            thickness: stepped ? 2 : at,
-            steps: stepped ? divisions : null,
-            warnFrom: warnFrom == null
-                ? null
-                : ((warnFrom! - min) / (max - min)).clamp(0.0, 1.0),
+          // Held, the bar gets thicker and shows the value by itself.
+          return OneSprung(
+            value: _isHeld(part) ? 1 : 0,
+            motion: OneMotion.grow,
+            builder: (context, held, _) => OneValueTrack(
+              part: part,
+              fraction: details.fraction,
+              inset: details.inset,
+              thickness: stepped ? 2 + (at - 3) * held : at * (1 + 0.45 * held),
+              steps: stepped ? divisions : null,
+              warnFrom: warnFrom == null
+                  ? null
+                  : ((warnFrom! - min) / (max - min)).clamp(0.0, 1.0),
+            ),
           );
         },
-        thumbBuilder: (context, details) => OneRingKnob(
-          part: OnePart(context, layers, {
+        thumbBuilder: (context, details) {
+          final part = OnePart(context, layers, {
             ...details.states,
             ...details.thumbStates,
-          }),
-          size: knob,
-        ),
+          });
+          return OneSprung(
+            value: _isHeld(part) ? 0 : 1,
+            motion: OneMotion.grow,
+            builder: (context, shows, child) =>
+                Transform.scale(scale: shows.clamp(0.0, 1.0), child: child),
+            child: OneRingKnob(part: part, size: knob, halo: false),
+          );
+        },
         valueIndicatorBuilder: shown == null
             ? null
             : (context, details) => _Readout(shown),
@@ -154,11 +165,20 @@ class OneSlider extends StatelessWidget {
   }
 }
 
+bool _isHeld(OnePart part) =>
+    !part.isDisabled &&
+    (part.isPressed || part.states.contains(WidgetState.dragged));
+
 /// A slider's knob: a ring in the accent, with a soft disc round it while it is
 /// held. Not exported.
 class OneRingKnob extends StatelessWidget {
   /// The knob of [part], [size] wide.
-  const OneRingKnob({super.key, required this.part, this.size = 20});
+  const OneRingKnob({
+    super.key,
+    required this.part,
+    this.size = 20,
+    this.halo = true,
+  });
 
   /// The slider.
   final OnePart part;
@@ -166,13 +186,14 @@ class OneRingKnob extends StatelessWidget {
   /// How wide it is.
   final double size;
 
+  /// Whether it has the disc.
+  final bool halo;
+
   @override
   Widget build(BuildContext context) {
     final c = part.colors;
     final ring = part.isDisabled ? c.fade(part.accent) : part.accent;
-    final held =
-        !part.isDisabled &&
-        (part.isPressed || part.states.contains(WidgetState.dragged));
+    final held = halo && _isHeld(part);
     return Stack(
       clipBehavior: Clip.none,
       alignment: Alignment.center,
@@ -221,13 +242,13 @@ class _Readout extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: OneSurface(
-        face: OneFace(fill: theme.colors.segment, radius: 100),
+        face: OneFace(fill: theme.colors.toast, radius: 100),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           child: Text(
             words,
             style: oneWeight(theme.textTheme.secondary, 600).copyWith(
-              color: theme.colors.onSegment,
+              color: theme.colors.onToast,
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
@@ -305,17 +326,19 @@ class OneValueTrack extends StatelessWidget {
                     ),
                   ),
                 ),
-              CustomSingleChildLayout(
-                delegate: _ValueLayout(
-                  start: start,
-                  end: fraction,
-                  inset: inset,
-                  direction: part.direction,
-                ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
+              // The value ends straight: a knob covers it, or the bar shows it
+              // by itself.
+              ClipRRect(
+                borderRadius: BorderRadius.circular(radius),
+                child: CustomSingleChildLayout(
+                  delegate: _ValueLayout(
+                    start: start,
+                    end: fraction,
+                    inset: inset,
+                    direction: part.direction,
+                  ),
+                  child: ColoredBox(
                     color: part.isDisabled ? c.fade(fill) : fill,
-                    borderRadius: BorderRadius.circular(radius),
                   ),
                 ),
               ),

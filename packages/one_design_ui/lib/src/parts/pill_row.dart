@@ -7,9 +7,9 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/motion.dart';
 
-/// Items in a row (or a column) with a pill under the chosen one, which goes to
-/// the next. A finger that takes the pill carries it along the row, and it
-/// chooses where it is let go. Not exported.
+/// Items in a row (or a column) with a pill under the chosen one, which is under
+/// the next at once and grows to its size there. A finger that takes the pill
+/// carries it along the row, and it chooses where it is let go. Not exported.
 class OnePillRow extends StatefulWidget {
   /// [children] with [pill] under the one at [index].
   const OnePillRow({
@@ -62,14 +62,22 @@ class OnePillRow extends StatefulWidget {
   State<OnePillRow> createState() => _OnePillRowState();
 }
 
-class _OnePillRowState extends State<OnePillRow>
-    with SingleTickerProviderStateMixin {
+class _OnePillRowState extends State<OnePillRow> with TickerProviderStateMixin {
   // Where the pill is, in items: 1.5 is half way between the second and the
   // third.
   late final AnimationController _at = AnimationController.unbounded(
     vsync: this,
     value: widget.index.toDouble(),
   );
+  // How far it has grown where it came.
+  late final AnimationController _grown = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+  late final Animation<double> _size = Tween<double>(
+    begin: 0.94,
+    end: 1,
+  ).animate(_grown);
   bool _held = false;
   bool _carried = false;
 
@@ -84,11 +92,12 @@ class _OnePillRowState extends State<OnePillRow>
   void didUpdateWidget(OnePillRow old) {
     super.didUpdateWidget(old);
     if (old.index == widget.index) return;
-    if (old.index < 0 || old.index >= old.children.length || !_hasPill) {
-      _at.value = widget.index.toDouble();
-    } else {
-      _go();
-    }
+    // Let go by a finger it is there already, or nearly.
+    if (_hasPill && (_at.value - widget.index).abs() < 0.5) return _go();
+    _at.value = widget.index.toDouble();
+    if (RawMotionScope.of(context) != RawMotionMode.full) return;
+    _grown.value = 0;
+    OneMotion.pill.drive(_grown, 1, mode: RawMotionMode.full);
   }
 
   void _go() => OneMotion.pill.drive(
@@ -137,6 +146,7 @@ class _OnePillRowState extends State<OnePillRow>
   @override
   void dispose() {
     _at.dispose();
+    _grown.dispose();
     super.dispose();
   }
 
@@ -152,7 +162,10 @@ class _OnePillRowState extends State<OnePillRow>
       stacks: widget.stacks,
       gap: widget.gap,
       textDirection: Directionality.of(context),
-      children: [widget.pill(context, _held), ...widget.children],
+      children: [
+        ScaleTransition(scale: _size, child: widget.pill(context, _held)),
+        ...widget.children,
+      ],
     );
     if (widget.onCarried == null) return row;
     return RawGestureDetector(

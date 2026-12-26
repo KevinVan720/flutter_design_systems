@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../face/ground.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
@@ -58,7 +59,7 @@ class OneDialog extends StatelessWidget {
       child: OneGround(
         kind: OneGroundKind.sheet,
         child: part.surface(
-          OneFace(fill: c.float),
+          OneFace(fill: c.float, through: OneFace.dialogThrough),
           child: RawScrollingBody(
             padding: EdgeInsets.zero,
             minChildHeight: oneFieldRoom(context),
@@ -201,17 +202,11 @@ class _Place extends StatelessWidget {
     final moves = RawMotionScope.of(context) == RawMotionMode.full;
     final dialog = AnimatedBuilder(
       animation: animation,
-      builder: (context, dialog) {
-        final t = animation.value;
-        return Opacity(
-          opacity: (t / 0.7).clamp(0.0, 1.0),
-          child: Transform.translate(
-            offset: Offset(0, moves ? 30 * (1 - t) : 0),
-            child: dialog,
-          ),
-        );
-      },
-      child: child,
+      builder: (context, dialog) => Transform.translate(
+        offset: Offset(0, moves ? 35 * (1 - animation.value) : 0),
+        child: dialog,
+      ),
+      child: OneFading(opacity: OneShown(animation, _shown), child: child),
     );
     return RawAboveKeyboard(
       child: SafeArea(
@@ -230,6 +225,9 @@ class _Place extends StatelessWidget {
     );
   }
 }
+
+// All there before it stands, and gone before it is down again.
+double _shown(double t) => (t - 0.1) / 0.7;
 
 /// Puts a card under [from], over it where there is no room under it, and in
 /// the middle of the window without one. Not exported.

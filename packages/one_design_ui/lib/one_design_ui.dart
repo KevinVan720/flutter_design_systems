@@ -110,6 +110,7 @@ export 'src/parts/work_mark.dart';
 export 'src/scroll_physics.dart';
 export 'src/theme/colors.dart';
 export 'src/theme/feel.dart' show OneFeel;
+export 'src/theme/glass.dart';
 export 'src/theme/style.dart';
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';

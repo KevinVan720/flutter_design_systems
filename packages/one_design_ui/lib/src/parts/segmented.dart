@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -39,8 +40,8 @@ class OneSegment<T> {
   final bool enabled;
 }
 
-/// A few choices side by side on one grey bar, of which one holds: a dark pill
-/// lies under it, goes to the next, and can be carried there by a finger.
+/// A few choices side by side on one pale bar, of which one holds: it is bold
+/// on a grey pill, which a finger can carry to another.
 ///
 /// ```dart
 /// OneSegmentedButton<int>(
@@ -130,7 +131,9 @@ class OneSegmentedButton<T> extends StatelessWidget {
     return OneSurface(
       feel: part.feel,
       face: OneFace(
-        fill: part.ground.fillColor(c),
+        fill: part.ground == OneGroundKind.card
+            ? c.segments
+            : part.ground.cardColor(c),
         radius: corner,
         edge: c.rule,
         edgeWidth: part.isStrong ? 1 : 0,
@@ -197,7 +200,7 @@ class OneSegmentedButton<T> extends StatelessWidget {
             heightFactor: 1,
             child: OneWords(
               style: part.text(
-                part.isSelected ? type : oneWeight(type, 400),
+                oneWeight(type, part.isSelected ? 700 : 400),
                 ink,
               ),
               textAlign: TextAlign.center,

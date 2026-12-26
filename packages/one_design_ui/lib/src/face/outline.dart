@@ -52,7 +52,8 @@ class OneOutline {
     corners: corners,
   );
 
-  RRect get _circles {
+  /// It with quarter circles for corners.
+  RRect get circles {
     final r = Radius.circular(radius);
     return RRect.fromRectAndCorners(
       rect,
@@ -68,7 +69,7 @@ class OneOutline {
     if (radius <= 0 || corners == OneCorners.none) {
       canvas.drawRect(rect, paint);
     } else if (smooth < 0.01) {
-      canvas.drawRRect(_circles, paint);
+      canvas.drawRRect(circles, paint);
     } else {
       canvas
         ..save()
@@ -79,9 +80,8 @@ class OneOutline {
   }
 
   /// It as a path in the place of [rect].
-  Path toPath() => smooth < 0.01
-      ? (Path()..addRRect(_circles))
-      : _path().shift(rect.topLeft);
+  Path toPath() =>
+      smooth < 0.01 ? (Path()..addRRect(circles)) : _path().shift(rect.topLeft);
 
   static final LinkedHashMap<Object, Path> _known = LinkedHashMap();
 

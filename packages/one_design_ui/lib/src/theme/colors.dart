@@ -29,6 +29,7 @@ class OneColors with Diagnosticable {
     required this.chosen,
     required this.fill,
     required this.fillOnSheet,
+    required this.segments,
     required this.segment,
     required this.onSegment,
     required this.tint,
@@ -92,13 +93,15 @@ class OneColors with Diagnosticable {
       sheet: breath(base.sheet, dark ? 0.05 : 0.04),
       cardOnSheet: breath(base.cardOnSheet, dark ? 0.06 : 0.015),
       side: breath(base.side, dark ? 0.05 : 0.04),
-      float: breath(base.float, dark ? 0.06 : 0.05),
+      float: breath(base.float, dark ? 0.06 : 0.04),
       menu: breath(base.menu, dark ? 0.06 : 0.02),
       bar: breath(base.bar, dark ? 0.06 : 0.02),
       chosen: breath(base.chosen, 0.1),
       fill: breath(base.fill, 0.1),
       fillOnSheet: breath(base.fillOnSheet, 0.1),
       cell: breath(base.cell, 0.04),
+      segments: breath(base.segments, 0.06),
+      segment: breath(base.segment, 0.1),
       track: breath(base.track, 0.1),
       rule: breath(base.rule, 0.06),
     );
@@ -148,14 +151,15 @@ class OneColors with Diagnosticable {
     sheet: Color(0xFFF6F6F7),
     cardOnSheet: Color(0xFFFCFCFE),
     side: Color(0xFFF6F6F7),
-    float: Color(0xFFF0F0F2),
+    float: Color(0xFFFCFCFE),
     menu: Color(0xFFFDFDFE),
     bar: Color(0xFFFBFBFC),
     chosen: Color(0xFFE3E3E6),
     fill: Color(0xFFE4E4E6),
     fillOnSheet: Color(0xFFDCDCDF),
-    segment: Color(0xFF69696B),
-    onSegment: Color(0xFFFCFCFE),
+    segments: Color(0xFFF0F0F2),
+    segment: Color(0xFFD3D3D5),
+    onSegment: Color(0xFF000000),
     tint: Color(0xFFE5EAF6),
     toast: Color(0xFF747378),
     onToast: Color(0xFFFFFFFF),
@@ -182,8 +186,8 @@ class OneColors with Diagnosticable {
     dots: Color(0xFFA4A4A8),
     outline: Color(0xFFC9C9CD),
     grip: Color(0xFFC9C9CD),
-    wash: Color(0x17000000),
-    scrim: Color(0x4D000000),
+    wash: Color(0x14000000),
+    scrim: Color(0x30000000),
   );
 
   /// The dark look: dark grey groups on a black page.
@@ -194,14 +198,15 @@ class OneColors with Diagnosticable {
     sheet: Color(0xFF1B1B1C),
     cardOnSheet: Color(0xFF262628),
     side: Color(0xFF1B1B1C),
-    float: Color(0xFF262626),
-    menu: Color(0xFF2E2E2E),
+    float: Color(0xFF2F2F31),
+    menu: Color(0xFF303031),
     bar: Color(0xFF282829),
     chosen: Color(0xFF343434),
     fill: Color(0xFF39393B),
     fillOnSheet: Color(0xFF424244),
-    segment: Color(0xFFDCDCDE),
-    onSegment: Color(0xFF171719),
+    segments: Color(0xFF262628),
+    segment: Color(0xFF4A4A4D),
+    onSegment: Color(0xFFFCFCFE),
     tint: Color(0xFF0B1427),
     toast: Color(0xFF4A4A4C),
     onToast: Color(0xFFFFFFFF),
@@ -229,7 +234,7 @@ class OneColors with Diagnosticable {
     outline: Color(0xFF5A5A5D),
     grip: Color(0xFF55555A),
     wash: Color(0x1AFFFFFF),
-    scrim: Color(0x8C000000),
+    scrim: Color(0xA6000000),
   );
 
   /// Light or dark.
@@ -269,7 +274,10 @@ class OneColors with Diagnosticable {
   /// The same on a sheet or in a dialog.
   final Color fillOnSheet;
 
-  /// The chosen one of a few segments.
+  /// The bar under a few segments on a card.
+  final Color segments;
+
+  /// The chosen one of them.
   final Color segment;
 
   /// Words on [segment].
@@ -402,6 +410,7 @@ class OneColors with Diagnosticable {
     Color? chosen,
     Color? fill,
     Color? fillOnSheet,
+    Color? segments,
     Color? segment,
     Color? onSegment,
     Color? tint,
@@ -445,6 +454,7 @@ class OneColors with Diagnosticable {
     chosen: chosen ?? this.chosen,
     fill: fill ?? this.fill,
     fillOnSheet: fillOnSheet ?? this.fillOnSheet,
+    segments: segments ?? this.segments,
     segment: segment ?? this.segment,
     onSegment: onSegment ?? this.onSegment,
     tint: tint ?? this.tint,
@@ -489,6 +499,7 @@ class OneColors with Diagnosticable {
     chosen,
     fill,
     fillOnSheet,
+    segments,
     segment,
     onSegment,
     tint,
@@ -538,6 +549,7 @@ class OneColors with Diagnosticable {
       chosen: l(a.chosen, b.chosen),
       fill: l(a.fill, b.fill),
       fillOnSheet: l(a.fillOnSheet, b.fillOnSheet),
+      segments: l(a.segments, b.segments),
       segment: l(a.segment, b.segment),
       onSegment: l(a.onSegment, b.onSegment),
       tint: l(a.tint, b.tint),
@@ -596,6 +608,7 @@ class OneColors with Diagnosticable {
       ..add(ColorProperty('chosen', chosen))
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('fillOnSheet', fillOnSheet))
+      ..add(ColorProperty('segments', segments))
       ..add(ColorProperty('segment', segment))
       ..add(ColorProperty('onSegment', onSegment))
       ..add(ColorProperty('tint', tint))

@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -232,6 +233,7 @@ class OneButton extends StatelessWidget {
         return OnePressable(
           child: part.surface(
             _face(part, kind),
+            sinks: true,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth:
@@ -271,8 +273,15 @@ class OneButton extends StatelessWidget {
 
   OneFace _face(OnePart part, _Kind kind) {
     final c = part.colors;
+    // On the page itself a button stands out a little.
+    final lift = part.ground == OneGroundKind.page && !part.isDisabled
+        ? OneLift.slight
+        : OneLift.none;
     if (kind == _Kind.primary) {
-      return oneAccentFace(part, color: isDestructiveAction ? c.danger : null);
+      return oneAccentFace(
+        part,
+        color: isDestructiveAction ? c.danger : null,
+      ).copyWith(lift: lift);
     }
     final fill = part.ground.fillColor(c);
     return OneFace(
@@ -282,6 +291,7 @@ class OneButton extends StatelessWidget {
           ? c.fade(fill)
           : fill,
       radius: 100,
+      lift: kind == _Kind.text ? OneLift.none : lift,
     );
   }
 
@@ -457,6 +467,7 @@ class OneIconButton extends StatelessWidget {
         final size = part.look.minimumSize ?? own;
         final button = part.surface(
           face,
+          sinks: true,
           child: ConstrainedBox(
             constraints: BoxConstraints(
               minWidth: size.width,
@@ -541,15 +552,20 @@ class OneFootScope extends InheritedWidget {
   bool updateShouldNotify(OneFootScope old) => floats != old.floats;
 }
 
-/// Three quarters of a ring that turn: work that goes on. Not exported.
+/// Four dots going round, nearer to each other on one side than on the other,
+/// with one ahead of the rest. Under Reduce Motion they stand still. Not
+/// exported.
 class OneTurning extends StatefulWidget {
-  /// A ring in [color], [size] wide.
-  const OneTurning({super.key, required this.color, this.size = 18});
+  /// Dots in [color], on a circle that fits into [size].
+  const OneTurning({super.key, required this.color, this.lead, this.size = 18});
 
-  /// Its colour.
+  /// Their colour.
   final Color color;
 
-  /// How wide it is.
+  /// The colour of the one ahead; [color] when null.
+  final Color? lead;
+
+  /// How wide the place is they go round in.
   final double size;
 
   @override
@@ -560,7 +576,7 @@ class _OneTurningState extends State<OneTurning>
     with SingleTickerProviderStateMixin {
   late final AnimationController _turn = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 1),
+    duration: const Duration(milliseconds: 1060),
   );
 
   @override
@@ -582,31 +598,35 @@ class _OneTurningState extends State<OneTurning>
   @override
   Widget build(BuildContext context) => SizedBox.square(
     dimension: widget.size,
-    child: CustomPaint(painter: _RingPainter(_turn, widget.color)),
+    child: CustomPaint(
+      painter: _DotsPainter(_turn, widget.color, widget.lead ?? widget.color),
+    ),
   );
 }
 
-class _RingPainter extends CustomPainter {
-  const _RingPainter(this.turn, this.color) : super(repaint: turn);
+class _DotsPainter extends CustomPainter {
+  const _DotsPainter(this.turn, this.color, this.lead) : super(repaint: turn);
 
   final Animation<double> turn;
-  final Color color;
+  final Color color, lead;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final line = size.width * 0.133;
-    canvas.drawArc(
-      (Offset.zero & size).deflate(line / 2),
-      (turn.value - 0.25) * 2 * math.pi,
-      1.5 * math.pi,
-      false,
-      Paint()
-        ..color = color.withValues(alpha: color.a * 0.85)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = line,
-    );
+    final middle = size.center(Offset.zero);
+    final way = turn.value * 2 * math.pi;
+    // Nearest to the middle while the first is at the left.
+    final far = size.width * (0.261 - 0.105 * math.cos(way));
+    for (var i = 3; i >= 0; i--) {
+      final at = math.pi + way - i * math.pi / 2;
+      canvas.drawCircle(
+        middle + Offset(math.cos(at), math.sin(at)) * far,
+        size.width * 0.0855,
+        Paint()..color = i == 0 ? lead : color,
+      );
+    }
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) => color != old.color;
+  bool shouldRepaint(_DotsPainter old) =>
+      color != old.color || lead != old.lead;
 }

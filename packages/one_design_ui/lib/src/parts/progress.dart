@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../theme/colors.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -12,8 +13,8 @@ import 'slider.dart';
 /// How far some work has come: a grey bar with round ends, filled with the
 /// accent.
 ///
-/// With a null [value] a piece of the accent runs along it; under Reduce Motion
-/// it stands still.
+/// With a null [value] pieces of the accent run along it, one after another;
+/// under Reduce Motion one stands still.
 ///
 /// {@category Feedback}
 class OneProgressBar extends StatefulWidget {
@@ -51,11 +52,9 @@ class OneProgressBar extends StatefulWidget {
 
 class _OneProgressBarState extends State<OneProgressBar>
     with SingleTickerProviderStateMixin {
-  static const Curve _along = Cubic(0.45, 0.05, 0.55, 0.95);
-
   late final AnimationController _run = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: const Duration(milliseconds: 1980),
   );
 
   @override
@@ -124,31 +123,92 @@ class _OneProgressBarState extends State<OneProgressBar>
       );
     }
     if (still) return from(0.3, 0.7);
-    return AnimatedBuilder(
-      animation: _run,
-      builder: (context, _) {
-        final head = _along.transform(_run.value) * 1.36;
-        return from((head - 0.36).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
-      },
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        from(0, 0),
+        CustomPaint(
+          painter: _RunsPainter(
+            _run,
+            part.look.backgroundColor ?? part.accent,
+            part.direction,
+            isRound: part.feel.corners != 0,
+          ),
+        ),
+      ],
     );
   }
 }
 
-/// Work whose end nobody knows: a fine ring with a dot running round in it.
+// Four pieces that run along the bar, each shorter than the one before it: its
+// two ends go the same way, one after the other.
+class _RunsPainter extends CustomPainter {
+  const _RunsPainter(
+    this.run,
+    this.color,
+    this.direction, {
+    required this.isRound,
+  }) : super(repaint: run);
+
+  final Animation<double> run;
+  final Color color;
+  final TextDirection direction;
+  final bool isRound;
+
+  static const Curve _way = Cubic(0.33, 0, 0.17, 1);
+
+  // When the front and the back of each piece set off, and how long they take,
+  // in milliseconds of a round of 1980.
+  static const List<((double, double), (double, double))> _pieces = [
+    ((0, 1100), (320, 950)),
+    ((380, 945), (490, 975)),
+    ((500, 1070), (570, 1030)),
+    ((655, 1085), (680, 1110)),
+  ];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final now = run.value * 1980;
+    double at((double, double) end) =>
+        _way.transform(((now - end.$1) / end.$2).clamp(0.0, 1.0)) * size.width;
+    final radius = Radius.circular(isRound ? size.height / 2 : 0);
+    final paint = Paint()..color = color;
+    canvas
+      ..save()
+      ..clipRRect(RRect.fromRectAndRadius(Offset.zero & size, radius));
+    for (final (front, back) in _pieces) {
+      final to = at(front), from = at(back);
+      if (to - from < 0.1) continue;
+      final piece = direction == TextDirection.ltr
+          ? Rect.fromLTRB(from, 0, to, size.height)
+          : Rect.fromLTRB(size.width - to, 0, size.width - from, size.height);
+      canvas.drawRRect(RRect.fromRectAndRadius(piece, radius), paint);
+    }
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_RunsPainter old) =>
+      color != old.color ||
+      direction != old.direction ||
+      isRound != old.isRound;
+}
+
+/// Work whose end nobody knows: four dots that go round, one of them green.
 ///
 /// {@category Feedback}
 class OneSpinner extends StatelessWidget {
-  /// A ring [size] across.
+  /// Dots in a place [size] across.
   const OneSpinner({super.key, this.size = 20, this.semanticLabel, this.style});
 
-  /// How wide it is.
+  /// How wide the place is they go round in.
   final double size;
 
   /// What a screen reader says; the localized "Loading" when null.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.progressStyle]: the levers;
-  /// [OneStyle.foregroundColor] is the ring's colour.
+  /// [OneStyle.foregroundColor] is the colour of all four.
   final OneStyle? style;
 
   @override
@@ -161,9 +221,14 @@ class OneSpinner extends StatelessWidget {
         style,
         OneTheme.of(context).progressStyle,
       ], const {});
+      final own = part.look.foregroundColor;
+      final color = own ?? part.accent;
       return OneTurning(
         size: size,
-        color: part.look.foregroundColor ?? part.colors.inkMuted,
+        color: color,
+        lead: own == null && color == OneColors.light.accent
+            ? const Color(0xFF23C391)
+            : null,
       );
     },
   );

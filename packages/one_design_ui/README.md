@@ -76,7 +76,7 @@ beside it. From 760 wide they are icons at the side, and from 1100 a list with n
 pressed there, and at the foot of a phone.
 
 A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in the middle of the room, and
-`maxWidth: OnePage.forms` makes it 640 for a form or settings. Any other width goes too.
+`maxWidth: OnePage.forms` makes it 760 for a form or settings. Any other width goes too.
 
 ## Platforms and requirements
 

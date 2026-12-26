@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/physics.dart';
@@ -9,16 +10,18 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/colors.dart';
 import '../theme/feel.dart';
+import '../theme/glass.dart';
 import '../theme/motion.dart';
 import '../theme/theme.dart';
 import 'face.dart';
+import 'fading.dart';
 import 'outline.dart';
 
 /// One piece of One UI: a box of one colour with round corners behind [child].
 ///
 /// Every part stands on one or more. It moves from wherever it is to each new
 /// [face], and gets a little darker (in the dark look, lighter) under a pointer
-/// and a press.
+/// and a press. One whose face lets something through blurs what lies behind it.
 ///
 /// ```dart
 /// OneSurface(
@@ -36,6 +39,7 @@ class OneSurface extends StatefulWidget {
     this.states = const <WidgetState>{},
     this.feel,
     this.washes = true,
+    this.sinks = false,
     this.wash,
     this.corners = OneCorners.all,
     this.overhang = EdgeInsets.zero,
@@ -54,6 +58,9 @@ class OneSurface extends StatefulWidget {
 
   /// Whether a pointer and a press darken it.
   final bool washes;
+
+  /// Whether it gets a little smaller under a press, as a button does.
+  final bool sinks;
 
   /// What is laid over it then; the theme's `OneColors.wash` when null.
   final Color? wash;
@@ -124,10 +131,11 @@ class _Numbers extends ChangeNotifier {
   final _Value line = _Value(0);
   final _Value edge = _Value(0);
   final _Value radius = _Value(0);
+  final _Value sink = _Value(0);
   Color from = const Color(0x00000000);
   Color fill = const Color(0x00000000);
 
-  late final List<_Value> all = [mix, wash, opacity, line, edge, radius];
+  late final List<_Value> all = [mix, wash, opacity, line, edge, radius, sink];
 
   Color get color =>
       mix.x == 1 ? fill : Color.lerp(from, fill, mix.x.clamp(0.0, 1.0))!;
@@ -195,6 +203,9 @@ class _OneSurfaceState extends State<OneSurface>
         ? 0.45
         : 0.0;
     final wash = washTo * _feel.press!;
+    final sink = widget.sinks && _pressed && mode == RawMotionMode.full
+        ? math.min(_feel.press!, 4.0)
+        : 0.0;
     if (first || mode == RawMotionMode.off) {
       _n
         ..fill = face.fill
@@ -203,7 +214,8 @@ class _OneSurfaceState extends State<OneSurface>
         ..opacity.land(face.opacity)
         ..line.land(face.line)
         ..edge.land(face.edge == null ? 0 : face.edgeWidth)
-        ..radius.land(face.radius);
+        ..radius.land(face.radius)
+        ..sink.land(sink);
       if (!first) _n.changed();
       return;
     }
@@ -234,7 +246,14 @@ class _OneSurfaceState extends State<OneSurface>
         effect(OneMotion.pressIn),
         _now,
       )
-      ..radius.aim(face.radius, effect(OneMotion.pressIn), _now);
+      ..radius.aim(face.radius, effect(OneMotion.pressIn), _now)
+      ..sink.aim(
+        sink,
+        ((_pressed ? OneMotion.pressIn : OneMotion.comesBack)
+                as RawSpringMotion)
+            .spring,
+        _now,
+      );
     _n.changed();
     _wake();
   }
@@ -256,18 +275,33 @@ class _OneSurfaceState extends State<OneSurface>
   }
 
   @override
-  Widget build(BuildContext context) => _Piece(
-    numbers: _n,
-    face: widget.face,
-    wash: widget.wash ?? OneTheme.of(context).colors.wash,
-    line: OneTheme.of(context).colors.ink,
-    isDark: OneTheme.of(context).colors.isDark,
-    lift: _feel.lift!,
-    corners: widget.corners,
-    overhang: widget.overhang,
-    opacity: widget.opacity,
-    child: widget.child,
-  );
+  Widget build(BuildContext context) {
+    final colors = OneTheme.of(context).colors;
+    // The first piece of what fades in fades by itself, and what is on it as
+    // one picture.
+    final fading = OneFading.maybeOf(context);
+    final child = widget.child;
+    return _Piece(
+      numbers: _n,
+      face: widget.face,
+      wash: widget.wash ?? colors.wash,
+      line: colors.ink,
+      isDark: colors.isDark,
+      lift: _feel.lift!,
+      glass: MediaQuery.maybeHighContrastOf(context) ?? false
+          ? OneGlass.solid
+          : _feel.glass!,
+      corners: widget.corners,
+      overhang: widget.overhang,
+      opacity: widget.opacity ?? fading,
+      child: fading == null || child == null
+          ? child
+          : OneFading(
+              opacity: null,
+              child: FadeTransition(opacity: fading, child: child),
+            ),
+    );
+  }
 }
 
 class _Piece extends SingleChildRenderObjectWidget {
@@ -278,6 +312,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.line,
     required this.isDark,
     required this.lift,
+    required this.glass,
     required this.corners,
     required this.overhang,
     required this.opacity,
@@ -289,9 +324,15 @@ class _Piece extends SingleChildRenderObjectWidget {
   final Color wash, line;
   final bool isDark;
   final double lift;
+  final OneGlass glass;
   final OneCorners corners;
   final EdgeInsets overhang;
   final Animation<double>? opacity;
+
+  // How much of what lies behind comes through.
+  double get through => (face.through * glass.through!).clamp(0.0, 1.0);
+
+  bool get blurs => through > 0 && glass.blur! > 0;
 
   @override
   RenderOneSurface createRenderObject(BuildContext context) =>
@@ -310,9 +351,18 @@ class RenderOneSurface extends RenderProxyBox {
 
   _Piece _piece;
 
+  final LayerHandle<TransformLayer> _smaller = LayerHandle();
+  final LayerHandle<ClipRRectLayer> _round = LayerHandle();
+  final LayerHandle<ClipPathLayer> _smooth = LayerHandle();
+  final LayerHandle<BackdropFilterLayer> _behind = LayerHandle();
+
+  @override
+  bool get alwaysNeedsCompositing => _piece.blurs;
+
   void _set(_Piece piece) {
     final old = _piece;
     _piece = piece;
+    if (old.blurs != piece.blurs) markNeedsCompositingBitsUpdate();
     if (attached) {
       if (old.numbers != piece.numbers) {
         old.numbers.removeListener(markNeedsPaint);
@@ -341,24 +391,80 @@ class RenderOneSurface extends RenderProxyBox {
     super.detach();
   }
 
+  @override
+  void dispose() {
+    _smaller.layer = null;
+    _dropBlur();
+    super.dispose();
+  }
+
+  void _dropBlur() {
+    _round.layer = null;
+    _smooth.layer = null;
+    _behind.layer = null;
+  }
+
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
 
   @override
   Rect get paintBounds => _box.inflate(switch (_piece.face.lift) {
     OneLift.none => 5,
+    OneLift.slight => 14,
     OneLift.low => 34,
     OneLift.high => 56,
   });
 
+  // A button of 76 gets 2.8 narrower under a press, a wide one never more than
+  // 8.
+  double get _scale {
+    final sink = _piece.numbers.sink.x;
+    return sink == 0 || size.isEmpty
+        ? 1
+        : 1 - sink * math.min(0.037, 8 / size.width);
+  }
+
+  Matrix4? get _transform {
+    final scale = _scale;
+    if (scale == 1) return null;
+    final middle = size.center(Offset.zero);
+    return Matrix4.translationValues(middle.dx, middle.dy, 0)
+      ..scaleByDouble(scale, scale, 1, 1)
+      ..translateByDouble(-middle.dx, -middle.dy, 0, 1);
+  }
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) {
+    final own = _transform;
+    if (own != null) transform.multiply(own);
+    super.applyPaintTransform(child, transform);
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
+    final transform = _transform;
+    if (transform == null) {
+      _smaller.layer = null;
+      _paint(context, offset);
+    } else {
+      _smaller.layer = context.pushTransform(
+        needsCompositing,
+        offset,
+        transform,
+        _paint,
+        oldLayer: _smaller.layer,
+      );
+    }
+  }
+
+  void _paint(PaintingContext context, Offset offset) {
     if (size.isEmpty) {
       super.paint(context, offset);
       return;
     }
     final n = _piece.numbers;
     final face = _piece.face;
-    final canvas = context.canvas;
+    final glass = _piece.glass;
+    final through = _piece.through;
     final shown =
         n.opacity.x.clamp(0.0, 1.0) *
         (_piece.opacity?.value ?? 1).clamp(0.0, 1.0);
@@ -368,13 +474,26 @@ class RenderOneSurface extends RenderProxyBox {
       smooth: face.smooth,
       corners: _piece.corners,
     );
-    final color = n.color;
-    final alpha = color.a * shown;
-    if (face.lift != OneLift.none && _piece.lift > 0 && alpha > 0.002) {
-      _paintShadow(canvas, outline, shown);
+    final own = face.through > 0 ? glass.tint ?? n.color : n.color;
+    final cover = n.color.a * (1 - through);
+    final alpha = cover * shown;
+    final lifted =
+        face.lift != OneLift.none && _piece.lift > 0 && alpha > 0.002;
+    if (lifted) _paintShadow(context.canvas, outline, shown);
+    if (_piece.blurs && shown > 0.002) {
+      _paintBehind(context, outline, own.withValues(alpha: cover), shown);
+    } else {
+      _dropBlur();
+      if (alpha > 0.002) {
+        outline.draw(
+          context.canvas,
+          Paint()..color = own.withValues(alpha: alpha),
+        );
+      }
     }
-    if (alpha > 0.002) {
-      outline.draw(canvas, Paint()..color = color.withValues(alpha: alpha));
+    final canvas = context.canvas;
+    if (lifted && face.edge == null) {
+      _paintLight(canvas, outline, shown * glass.edge!);
     }
     final edge = face.edge;
     if (edge != null && n.edge.x > 0.05) {
@@ -416,9 +535,104 @@ class RenderOneSurface extends RenderProxyBox {
     }
   }
 
+  // What lies behind, blurred and more vivid, under the piece's own colour.
+  void _paintBehind(
+    PaintingContext context,
+    OneOutline outline,
+    Color tint,
+    double shown,
+  ) {
+    // The blur is whole from the start and fades in with the rest: one that
+    // grows costs the graphics card a new program at every few steps.
+    final sigma =
+        (_piece.face.lift == OneLift.low ? 14.0 : 24.0) * _piece.glass.blur!;
+    final box = outline.rect;
+    void behind(PaintingContext context, Offset _) {
+      final layer = _behind.layer ??= BackdropFilterLayer();
+      layer.filter = ui.ImageFilter.compose(
+        outer: ColorFilter.matrix(
+          _under(tint, 1 + 2.1 * _piece.glass.vividness!),
+        ),
+        inner: ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: TileMode.mirror,
+        ),
+      );
+      context.pushLayer(layer, (context, _) {
+        context.canvas.drawRect(
+          box.inflate(1),
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..color = Color.fromRGBO(0, 0, 0, shown),
+        );
+      }, Offset.zero);
+    }
+
+    if (outline.smooth < 0.01) {
+      _smooth.layer = null;
+      _round.layer = context.pushClipRRect(
+        true,
+        Offset.zero,
+        box,
+        outline.circles,
+        behind,
+        oldLayer: _round.layer,
+      );
+    } else {
+      _round.layer = null;
+      _smooth.layer = context.pushClipPath(
+        true,
+        Offset.zero,
+        box,
+        outline.toPath(),
+        behind,
+        oldLayer: _smooth.layer,
+      );
+    }
+  }
+
+  // Colours [by] times as far from their grey, with [tint] over them. Both in
+  // one step: a strong colour is not cut off before the tint calms it.
+  static List<double> _under(Color tint, double by) {
+    final left = 1 - tint.a;
+    final r = 0.2126 * (1 - by) * left;
+    final g = 0.7152 * (1 - by) * left;
+    final b = 0.0722 * (1 - by) * left;
+    final own = by * left;
+    final over = tint.a * 255;
+    return [
+      r + own, g, b, 0, tint.r * over, //
+      r, g + own, b, 0, tint.g * over, //
+      r, g, b + own, 0, tint.b * over, //
+      0, 0, 0, 1, 0, //
+    ];
+  }
+
+  // A thin line of light just inside the edge of what floats.
+  void _paintLight(Canvas canvas, OneOutline outline, double strength) {
+    if (strength <= 0) return;
+    final dark = _piece.isDark;
+    outline
+        .deflate(dark ? 0.5 : 0.4)
+        .draw(
+          canvas,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = dark ? 1 : 0.8
+            ..color = Color.fromRGBO(
+              255,
+              255,
+              255,
+              math.min((dark ? 0.055 : 0.7) * strength, 1),
+            ),
+        );
+  }
+
   void _paintShadow(Canvas canvas, OneOutline outline, double shown) {
     final dark = _piece.isDark;
     final high = _piece.face.lift == OneLift.high;
+    final slight = _piece.face.lift == OneLift.slight;
     final strength = shown * _piece.lift;
     final box = outline.rect;
     Color black(double share) =>
@@ -437,39 +651,27 @@ class RenderOneSurface extends RenderProxyBox {
           ..addRect(box.inflate(90))
           ..addPath(outline.toPath(), Offset.zero),
       );
-    moved(high ? 8 : (dark ? 6 : 5)).draw(
+    final (a, down, soft) = slight
+        ? (dark ? 0.3 : 0.09, 2.0, 3.0)
+        : high
+        ? (dark ? 0.4 : 0.14, 8.0, 14.0)
+        : dark
+        ? (0.4, 6.0, 9.0)
+        : (0.09, 5.0, 8.0);
+    moved(down).draw(
       canvas,
       Paint()
-        ..color = black(dark ? 0.4 : (high ? 0.14 : 0.09))
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.normal,
-          high ? 14 : (dark ? 9 : 8),
-        ),
+        ..color = black(a)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft),
     );
     if (!dark) {
       moved(0).draw(
         canvas,
         Paint()
-          ..color = black(high ? 0.3 : 0.16)
+          ..color = black(high ? 0.3 : (slight ? 0.1 : 0.16))
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
       );
     }
     canvas.restore();
-    if (dark) {
-      outline
-          .deflate(0.5)
-          .draw(
-            canvas,
-            Paint()
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = 1
-              ..color = Color.fromRGBO(
-                255,
-                255,
-                255,
-                math.min(0.055 * strength, 1),
-              ),
-          );
-    }
   }
 }

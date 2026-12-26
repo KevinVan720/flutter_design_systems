@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
@@ -217,7 +216,7 @@ class _Shared extends StatelessWidget {
 }
 
 /// What lies over a page: the bar with an app's places, the buttons at the top.
-/// Where it is far from solid it blurs what is under it. Not exported.
+/// Not exported.
 class OneFloatingPiece extends StatelessWidget {
   /// A piece under [child], when it [shows].
   const OneFloatingPiece({
@@ -225,6 +224,7 @@ class OneFloatingPiece extends StatelessWidget {
     required this.part,
     this.shows = true,
     this.radius = 100,
+    this.through = OneFace.buttonThrough,
     required this.child,
   });
 
@@ -237,74 +237,24 @@ class OneFloatingPiece extends StatelessWidget {
   /// Its corner.
   final double radius;
 
+  /// How much shows through it.
+  final double through;
+
   /// What is on it.
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
-    final solid = part.feel.barOpacity!;
-    final corner = part.feel.corners == 0 ? 0.0 : radius;
-    final piece = OneSurface(
-      feel: part.feel,
-      face: OneFace(
-        fill: part.colors.bar.withValues(alpha: solid),
-        radius: corner,
-        opacity: shows ? 1 : 0,
-        lift: shows ? OneLift.low : OneLift.none,
-      ),
-      child: child,
-    );
-    return OneSeeThrough(
-      part: part,
-      radius: corner,
-      shows: shows,
-      child: piece,
-    );
-  }
-}
-
-/// Blurs what lies under [child], a floating piece that is far from solid. Not
-/// exported.
-class OneSeeThrough extends StatelessWidget {
-  /// Blurs under [child] when [part] asks for it and it [shows].
-  const OneSeeThrough({
-    super.key,
-    required this.part,
-    required this.radius,
-    this.shows = true,
-    required this.child,
-  });
-
-  /// The part it belongs to.
-  final OnePart part;
-
-  /// The corner of [child].
-  final double radius;
-
-  /// Whether [child] has its face.
-  final bool shows;
-
-  /// The piece.
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    if (!shows || part.feel.barOpacity! >= 0.9) return child;
-    return Stack(
-      children: [
-        Positioned.fill(
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(radius),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-              child: const SizedBox.expand(),
-            ),
-          ),
-        ),
-        child,
-      ],
-    );
-  }
+  Widget build(BuildContext context) => OneSurface(
+    feel: part.feel,
+    face: OneFace(
+      fill: part.colors.bar,
+      radius: part.feel.corners == 0 ? 0 : radius,
+      opacity: shows ? 1 : 0,
+      through: through,
+      lift: shows ? OneLift.low : OneLift.none,
+    ),
+    child: child,
+  );
 }
 
 /// The top of a page that scrolls. At rest the page's name stands large in the

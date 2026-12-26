@@ -61,7 +61,7 @@ class OnePage extends StatefulWidget {
   static const double cards = 1200;
 
   /// How wide a form, a list of settings or a text gets.
-  static const double forms = 640;
+  static const double forms = 760;
 
   /// The page's bar: a [OneSliverAppBar].
   final Widget? appBar;

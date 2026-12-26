@@ -220,6 +220,7 @@ class OneMenuPanel extends StatelessWidget {
         fill: part.colors.menu,
         radius: 24,
         smooth: OneFace.running,
+        through: OneFace.barThrough,
         lift: OneLift.high,
       ),
       child: child,

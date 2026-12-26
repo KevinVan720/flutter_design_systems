@@ -5,7 +5,6 @@ import 'package:ui_core/ui_core.dart';
 import '../face/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'app_bar.dart' show OneSeeThrough;
 import 'common.dart';
 
 /// The page's main action: a round button over the page, beside the bar at a
@@ -82,52 +81,41 @@ class OneFloatingActionButton extends StatelessWidget {
           final c = part.colors;
           final ink = part.ink(c.ink);
           return OnePressable(
-            child: OneSeeThrough(
-              part: part,
-              radius: 100,
-              shows: !part.isDisabled,
-              child: part.surface(
-                OneFace(
-                  fill: c.bar.withValues(alpha: part.feel.barOpacity),
-                  radius: 100,
-                  lift: part.isDisabled ? OneLift.none : OneLift.low,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minWidth: 56,
-                    minHeight: 56,
-                  ),
-                  child: Padding(
-                    padding: label == null
-                        ? EdgeInsets.zero
-                        : part.padding(
-                            const EdgeInsetsDirectional.fromSTEB(
-                              18,
-                              12,
-                              23,
-                              12,
+            child: part.surface(
+              OneFace(
+                fill: c.bar,
+                radius: 100,
+                through: OneFace.barThrough,
+                lift: part.isDisabled ? OneLift.none : OneLift.low,
+              ),
+              sinks: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
+                child: Padding(
+                  padding: label == null
+                      ? EdgeInsets.zero
+                      : part.padding(
+                          const EdgeInsetsDirectional.fromSTEB(18, 12, 23, 12),
+                        ),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: oneWords(
+                      label == null
+                          ? icon
+                          : Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                icon,
+                                const SizedBox(width: 10),
+                                Flexible(child: label!),
+                              ],
                             ),
-                          ),
-                    child: Center(
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: oneWords(
-                        label == null
-                            ? icon
-                            : Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  icon,
-                                  const SizedBox(width: 10),
-                                  Flexible(child: label!),
-                                ],
-                              ),
-                        style: part
-                            .text(part.theme.textTheme.label, ink)
-                            .copyWith(color: ink),
-                        icon: part.look.iconColor ?? ink,
-                        iconSize: part.look.iconSize ?? 24,
-                      ),
+                      style: part
+                          .text(part.theme.textTheme.label, ink)
+                          .copyWith(color: ink),
+                      icon: part.look.iconColor ?? ink,
+                      iconSize: part.look.iconSize ?? 24,
                     ),
                   ),
                 ),

@@ -317,8 +317,11 @@ class _OneScaffoldState extends State<OneScaffold> {
       );
     }
     return Stack(
+      clipBehavior: Clip.none,
       children: [
+        // It begins well over the bar, and hardly to be seen.
         Positioned.fill(
+          top: -64,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -326,10 +329,10 @@ class _OneScaffoldState extends State<OneScaffold> {
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    c.page.withValues(alpha: 0),
-                    c.page.withValues(alpha: 0.92),
+                    for (final share in const [0.0, 0.1, 0.38, 0.78, 0.95])
+                      c.page.withValues(alpha: share),
                   ],
-                  stops: const [0, 0.92],
+                  stops: const [0, 0.25, 0.5, 0.75, 1],
                 ),
               ),
             ),
@@ -397,6 +400,7 @@ class _BarPiece extends StatelessWidget {
       constraints: BoxConstraints(maxWidth: 76.0 * places.length + 16),
       child: OneFloatingPiece(
         part: part,
+        through: OneFace.barThrough,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 8),
           child: whole,

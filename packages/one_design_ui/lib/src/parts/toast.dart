@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -112,14 +113,7 @@ class _Toast extends StatelessWidget {
     return Semantics(
       // It is swiped away or goes by itself; a screen reader closes it so.
       onDismiss: details.dismiss,
-      child: AnimatedBuilder(
-        animation: details.animation,
-        builder: (context, child) {
-          final t = details.animation.value;
-          return Opacity(opacity: t.clamp(0.0, 1.0), child: child);
-        },
-        child: piece,
-      ),
+      child: OneFading(opacity: details.animation, child: piece),
     );
   }
 }

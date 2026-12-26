@@ -113,6 +113,7 @@ class OneCommandPalette extends StatelessWidget {
           fill: c.menu,
           radius: 28,
           smooth: OneFace.running,
+          through: OneFace.barThrough,
           lift: OneLift.high,
         ),
         child: Padding(

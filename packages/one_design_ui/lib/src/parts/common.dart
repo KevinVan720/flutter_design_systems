@@ -131,6 +131,7 @@ class OnePart {
   Widget surface(
     OneFace own, {
     bool washes = true,
+    bool sinks = false,
     Color? wash,
     Widget? child,
   }) => OneSurface(
@@ -138,6 +139,7 @@ class OnePart {
     states: states,
     feel: feel,
     washes: washes,
+    sinks: sinks,
     wash: wash,
     child: child,
   );
@@ -310,6 +312,69 @@ class _OneSprungState extends State<OneSprung>
     builder: (context, child) => widget.builder(context, _at.value, child),
     child: widget.child,
   );
+}
+
+/// The soft disc round something small while a finger holds it: a box, a ring, a
+/// switch's knob. Not exported.
+class OneHalo extends StatelessWidget {
+  /// A disc of [size] behind [child], while [shows].
+  const OneHalo({
+    super.key,
+    required this.part,
+    required this.shows,
+    this.size = 30,
+    required this.child,
+  });
+
+  /// The part it belongs to.
+  final OnePart part;
+
+  /// Whether it is there.
+  final bool shows;
+
+  /// How wide it is.
+  final double size;
+
+  /// What it goes round.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => OneSprung(
+    value: shows && !part.isDisabled ? 1 : 0,
+    motion: shows ? OneMotion.pressIn : OneMotion.pressOut,
+    effects: true,
+    builder: (context, t, child) => CustomPaint(
+      painter: _HaloPainter(
+        part.colors.wash.withValues(
+          alpha: part.colors.wash.a * t.clamp(0.0, 1.0) * part.feel.press!,
+        ),
+        size,
+      ),
+      child: child,
+    ),
+    child: child,
+  );
+}
+
+class _HaloPainter extends CustomPainter {
+  const _HaloPainter(this.color, this.size);
+
+  final Color color;
+  final double size;
+
+  @override
+  void paint(Canvas canvas, Size box) {
+    if (color.a < 0.002) return;
+    canvas.drawCircle(
+      box.center(Offset.zero),
+      size / 2,
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HaloPainter old) =>
+      color != old.color || size != old.size;
 }
 
 /// A pressable part: its target is at least what a finger or a pointer needs,

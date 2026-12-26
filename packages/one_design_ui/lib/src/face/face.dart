@@ -8,7 +8,10 @@ enum OneLift {
   /// It lies on the page.
   none,
 
-  /// A bar, a round button.
+  /// A button on the page itself: a soft shadow just under it.
+  slight,
+
+  /// A bar, a round button over the page.
   low,
 
   /// A menu, a note at the foot of the page.
@@ -27,6 +30,7 @@ class OneFace with Diagnosticable {
     this.radius = 26,
     this.smooth = 0,
     this.opacity = 1,
+    this.through = 0,
     this.edge,
     this.edgeWidth = 0,
     this.line = 0,
@@ -37,6 +41,15 @@ class OneFace with Diagnosticable {
   /// How far past a quarter circle the corners of a group, a card or a menu run
   /// into their sides.
   static const double running = 0.166;
+
+  /// How much comes [through] a dialog.
+  static const double dialogThrough = 0.2;
+
+  /// How much comes [through] the round buttons over a page.
+  static const double buttonThrough = 0.29;
+
+  /// How much comes [through] a menu and the bar with an app's places.
+  static const double barThrough = 0.05;
 
   /// Its colour. Its opacity is drawn too.
   final Color fill;
@@ -50,6 +63,10 @@ class OneFace with Diagnosticable {
 
   /// The whole piece's opacity; not that of what stands on it.
   final double opacity;
+
+  /// How much of what lies behind it comes through, blurred and more vivid, 0
+  /// to 1; the lever `OneFeel.glass` changes it.
+  final double through;
 
   /// The colour of the line on its edge; null for none.
   final Color? edge;
@@ -72,6 +89,7 @@ class OneFace with Diagnosticable {
     double? radius,
     double? smooth,
     double? opacity,
+    double? through,
     Color? edge,
     double? edgeWidth,
     double? line,
@@ -82,6 +100,7 @@ class OneFace with Diagnosticable {
     radius: radius ?? this.radius,
     smooth: smooth ?? this.smooth,
     opacity: opacity ?? this.opacity,
+    through: through ?? this.through,
     edge: edge ?? this.edge,
     edgeWidth: edgeWidth ?? this.edgeWidth,
     line: line ?? this.line,
@@ -96,6 +115,7 @@ class OneFace with Diagnosticable {
       other.radius == radius &&
       other.smooth == smooth &&
       other.opacity == opacity &&
+      other.through == through &&
       other.edge == edge &&
       other.edgeWidth == edgeWidth &&
       other.line == line &&
@@ -108,6 +128,7 @@ class OneFace with Diagnosticable {
     radius,
     smooth,
     opacity,
+    through,
     edge,
     edgeWidth,
     line,
@@ -123,6 +144,7 @@ class OneFace with Diagnosticable {
       ..add(DoubleProperty('radius', radius))
       ..add(DoubleProperty('smooth', smooth, defaultValue: 0))
       ..add(DoubleProperty('opacity', opacity, defaultValue: 1))
+      ..add(DoubleProperty('through', through, defaultValue: 0))
       ..add(ColorProperty('edge', edge, defaultValue: null))
       ..add(EnumProperty<OneLift>('lift', lift));
   }

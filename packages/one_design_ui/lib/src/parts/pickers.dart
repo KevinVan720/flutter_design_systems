@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -605,9 +607,10 @@ class OneWheelPicker extends StatelessWidget {
             item.label,
             maxLines: 1,
             textScaler: scaler,
+            // The wheel gives the colour: here only how much of it.
             style: rest.text(
               text.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
+              Color.fromRGBO(0, 0, 0, item.enabled ? 1 : 0.4),
             ),
           ),
         ),
@@ -639,8 +642,16 @@ class OneWheelPicker extends StatelessWidget {
   Widget _wheel(OnePart part, Widget wheel, double row) => Stack(
     alignment: Alignment.center,
     children: [
-      _WheelFade(
-        row: row,
+      _Turning(
+        builder: (context, turns, child) => _WheelFade(
+          row: row,
+          color: Color.lerp(
+            part.ink(part.colors.ink),
+            part.accentInk,
+            turns.clamp(0.0, 1.0),
+          )!,
+          child: child!,
+        ),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
           child: wheel,
@@ -674,24 +685,74 @@ class OneWheelPicker extends StatelessWidget {
   }
 }
 
-// Only the row in the middle is in full ink; its neighbours are faint and the
-// ones after them almost gone. A row changes on its way through.
+// Whether a wheel turns, from 0 to 1: under a finger and until it stands.
+class _Turning extends StatefulWidget {
+  const _Turning({required this.builder, required this.child});
+
+  final ValueWidgetBuilder<double> builder;
+  final Widget child;
+
+  @override
+  State<_Turning> createState() => _TurningState();
+}
+
+class _TurningState extends State<_Turning> {
+  bool _turns = false;
+
+  void _set(bool turns) {
+    if (turns == _turns) return;
+    _turns = turns;
+    // A wheel may be set while it is laid out.
+    if (WidgetsBinding.instance.schedulerPhase == SchedulerPhase.idle) {
+      setState(() {});
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() {});
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollNotification>(
+        onNotification: (note) {
+          if (note is ScrollUpdateNotification) _set(true);
+          if (note is ScrollEndNotification) _set(false);
+          return false;
+        },
+        child: OneSprung(
+          value: _turns ? 1 : 0,
+          motion: _turns ? OneMotion.pressIn : OneMotion.pressOut,
+          effects: true,
+          builder: widget.builder,
+          child: widget.child,
+        ),
+      );
+}
+
+// Gives the figures their [color]. Only the row in the middle has all of it;
+// its neighbours are faint and the ones after them almost gone. A row changes
+// on its way through.
 class _WheelFade extends StatelessWidget {
-  const _WheelFade({required this.row, required this.child});
+  const _WheelFade({
+    required this.row,
+    required this.color,
+    required this.child,
+  });
 
   final double row;
+  final Color color;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
     final strong = MediaQuery.maybeHighContrastOf(context) ?? false;
     return ShaderMask(
-      blendMode: BlendMode.dstIn,
+      blendMode: BlendMode.srcIn,
       shaderCallback: (rect) {
         final share = rect.height <= 0 ? 0.0 : row / rect.height;
         double at(double rows) => (0.5 + rows * share).clamp(0.0, 1.0);
-        Color dim(double opacity) =>
-            const Color(0xFF000000).withValues(alpha: opacity);
+        Color dim(double opacity) => color.withValues(alpha: color.a * opacity);
         final next = strong ? 0.7 : 0.26, far = strong ? 0.55 : 0.07;
         return LinearGradient(
           begin: Alignment.topCenter,

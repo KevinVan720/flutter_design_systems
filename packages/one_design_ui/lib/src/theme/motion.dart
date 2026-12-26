@@ -10,9 +10,12 @@ abstract final class OneMotion {
   /// The curve of everything that moves.
   static const Curve curve = Cubic(0.22, 0.25, 0, 1);
 
+  // As a way back is given: read from its end.
+  static const Curve _back = Cubic(1, 0, 0.78, 0.75);
+
   /// A switch's knob on its way.
   static const knob = RawMotion.timed(
-    duration: Duration(milliseconds: 250),
+    duration: Duration(milliseconds: 320),
     curve: curve,
   );
 
@@ -26,35 +29,37 @@ abstract final class OneMotion {
   static const pressIn = RawMotion.spring(dampingRatio: 1, stiffness: 2600);
 
   /// A press going, a pointer coming or going.
-  static const pressOut = RawMotion.spring(dampingRatio: 1, stiffness: 800);
+  static const pressOut = RawMotion.spring(dampingRatio: 1, stiffness: 300);
+
+  /// A button let go, getting its size back.
+  static const comesBack = RawMotion.spring(dampingRatio: 1, stiffness: 1200);
 
   /// A menu, a popover or a tip.
   static const pop = RawMotion.timed(
-    duration: Duration(milliseconds: 250),
-    reverseDuration: Duration(milliseconds: 150),
+    duration: Duration(milliseconds: 360),
+    reverseDuration: Duration(milliseconds: 190),
     curve: curve,
-    reverseCurve: Curves.linear,
+    reverseCurve: Cubic(0.33, 0, 0.67, 1),
   );
 
-  /// A dialog or a note at the foot of the page.
+  /// A dialog.
   static const dialog = RawMotion.timed(
-    duration: Duration(milliseconds: 350),
-    reverseDuration: Duration(milliseconds: 200),
-    curve: curve,
-    reverseCurve: Cubic(0.4, 0, 1, 1),
+    duration: Duration(milliseconds: 300),
+    reverseDuration: Duration(milliseconds: 260),
+    curve: Cubic(0.17, 0.17, 0.2, 1),
+    reverseCurve: Cubic(0.7, 0, 0.83, 0.83),
   );
 
   /// A sheet, and the list at a window's side.
   static const sheet = RawMotion.timed(
     duration: Duration(milliseconds: 350),
-    reverseDuration: Duration(milliseconds: 250),
     curve: curve,
-    reverseCurve: Cubic(0.4, 0, 1, 1),
+    reverseCurve: _back,
   );
 
   /// The pill under what is chosen.
   static const pill = RawMotion.timed(
-    duration: Duration(milliseconds: 300),
+    duration: Duration(milliseconds: 200),
     curve: curve,
   );
 
@@ -64,16 +69,17 @@ abstract final class OneMotion {
     curve: curve,
   );
 
-  /// Words that come once others have gone, and what fades.
+  /// A note at the foot of the page.
   static const fade = RawMotion.timed(
-    duration: Duration(milliseconds: 150),
+    duration: Duration(milliseconds: 400),
+    reverseDuration: Duration(milliseconds: 250),
     curve: Curves.linear,
   );
 
   /// A tick being drawn.
   static const tick = RawMotion.timed(
-    duration: Duration(milliseconds: 220),
-    reverseDuration: Duration(milliseconds: 120),
+    duration: Duration(milliseconds: 290),
+    reverseDuration: Duration(milliseconds: 200),
     curve: curve,
   );
 

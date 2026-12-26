@@ -41,6 +41,7 @@ class OneFloating extends StatelessWidget {
         fill: c.menu,
         radius: 24,
         smooth: OneFace.running,
+        through: OneFace.barThrough,
         lift: OneLift.high,
       ),
       child: DefaultTextStyle(

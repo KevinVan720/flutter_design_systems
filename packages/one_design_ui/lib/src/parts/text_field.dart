@@ -472,11 +472,12 @@ class OneFieldShape extends InheritedWidget {
         .face(
           OneFace(
             fill: floats
-                ? c.bar.withValues(alpha: part.feel.barOpacity)
+                ? c.bar
                 : part.ground == OneGroundKind.page
                 ? c.card
                 : part.ground.fillColor(c),
             radius: 100,
+            through: floats ? OneFace.barThrough : 0,
             lift: floats ? OneLift.low : OneLift.none,
           ),
         )

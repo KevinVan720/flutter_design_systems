@@ -712,7 +712,7 @@ class _Chart extends StatelessWidget {
         child: CustomSingleChildLayout(
           delegate: _OverBar(bar, rows: _rows, direction: d.textDirection),
           child: OneSurface(
-            face: OneFace(fill: part.colors.segment, radius: 9),
+            face: OneFace(fill: part.colors.toast, radius: 9),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 7),
               child: Text(
@@ -721,7 +721,7 @@ class _Chart extends StatelessWidget {
                 style: oneWeight(part.theme.textTheme.caption, 600).copyWith(
                   fontSize: 11.5,
                   height: 18 / 11.5,
-                  color: part.colors.onSegment,
+                  color: part.colors.onToast,
                 ),
               ),
             ),

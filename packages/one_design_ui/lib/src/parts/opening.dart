@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../face/ground.dart';
 import 'common.dart';
 
@@ -15,7 +16,7 @@ class OneOpening extends StatelessWidget {
     required this.face,
     required this.animation,
     this.from = Alignment.center,
-    this.least = 0.86,
+    this.least = 0.8,
     required this.child,
   });
 
@@ -48,20 +49,17 @@ class OneOpening extends StatelessWidget {
     final grows = RawMotionScope.of(context) == RawMotionMode.full;
     return AnimatedBuilder(
       animation: way,
-      builder: (context, piece) {
-        final t = way.value;
-        return Opacity(
-          opacity: (t / 0.6).clamp(0.0, 1.0),
-          child: Transform.scale(
-            scale: grows ? least + (1 - least) * t : 1,
-            alignment: from,
-            child: piece,
-          ),
-        );
-      },
-      child: piece,
+      builder: (context, piece) => Transform.scale(
+        scale: grows ? least + (1 - least) * way.value : 1,
+        alignment: from,
+        child: piece,
+      ),
+      child: OneFading(opacity: OneShown(way, _shown), child: piece),
     );
   }
+
+  // Clear a little after half its time.
+  static double _shown(double t) => t / 0.93;
 }
 
 /// Where a piece opened as [info] says grows from: the corner next to what

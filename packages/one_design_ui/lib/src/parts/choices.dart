@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show PathMetric, SemanticsValidationResult;
 
 import 'package:flutter/foundation.dart';
@@ -5,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/fading.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -51,19 +53,69 @@ class OneMarkBox extends StatelessWidget {
   final bool mixed;
 
   @override
-  Widget build(BuildContext context) => part.surface(
-    oneMarkFace(part, on: on),
-    child: SizedBox.square(
-      dimension: 20,
-      child: Center(
-        child: OneTick(
-          shown: on,
-          mixed: mixed,
-          color: part.look.iconColor ?? part.onAccent,
+  Widget build(BuildContext context) => OneHalo(
+    part: part,
+    shows: part.isPressed,
+    child: _Turned(
+      on: on,
+      child: part.surface(
+        oneMarkFace(part, on: on),
+        washes: !part.isPressed,
+        child: SizedBox.square(
+          dimension: 20,
+          child: Center(
+            child: OneTick(
+              shown: on,
+              mixed: mixed,
+              color: part.look.iconColor ?? part.onAccent,
+            ),
+          ),
         ),
       ),
     ),
   );
+}
+
+// A box or a ring that was just turned on or off: it begins smaller and grows
+// back to its size.
+class _Turned extends StatefulWidget {
+  const _Turned({required this.on, required this.child});
+
+  final bool on;
+  final Widget child;
+
+  @override
+  State<_Turned> createState() => _TurnedState();
+}
+
+class _TurnedState extends State<_Turned> with SingleTickerProviderStateMixin {
+  late final AnimationController _grown = AnimationController(
+    vsync: this,
+    value: 1,
+  );
+
+  @override
+  void didUpdateWidget(_Turned old) {
+    super.didUpdateWidget(old);
+    if (old.on == widget.on ||
+        RawMotionScope.of(context) != RawMotionMode.full) {
+      return;
+    }
+    _grown.value = 0;
+    OneMotion.tick.drive(_grown, 1, mode: RawMotionMode.full);
+  }
+
+  @override
+  void dispose() {
+    _grown.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      ScaleTransition(scale: OneShown(_grown, _size), child: widget.child);
+
+  static double _size(double t) => 0.8 + 0.2 * t;
 }
 
 /// A tick that is drawn as it comes, from its short end. Not exported.
@@ -188,24 +240,32 @@ Widget _ring(OnePart part, {required bool on}) {
       ? part.look.iconColor ?? part.accent
       : c.off;
   final own = part.isDisabled ? ink.withValues(alpha: 0.4) : ink;
-  return part.surface(
-    OneFace(
-      fill: c.card.withValues(alpha: 0),
-      radius: 10,
-      edge: own,
-      edgeWidth: on || part.isError ? 2 : 1.6,
-    ),
-    child: SizedBox.square(
-      dimension: 20,
-      child: Center(
-        child: OneSprung(
-          value: on ? 1 : 0,
-          motion: OneMotion.knob,
-          builder: (context, t, child) =>
-              Transform.scale(scale: t, child: child),
-          child: DecoratedBox(
-            decoration: BoxDecoration(shape: BoxShape.circle, color: own),
-            child: const SizedBox.square(dimension: 10),
+  return OneHalo(
+    part: part,
+    shows: part.isPressed,
+    child: _Turned(
+      on: on,
+      child: part.surface(
+        OneFace(
+          fill: c.card.withValues(alpha: 0),
+          radius: 10,
+          edge: own,
+          edgeWidth: on || part.isError ? 2 : 1.6,
+        ),
+        washes: !part.isPressed,
+        child: SizedBox.square(
+          dimension: 20,
+          child: Center(
+            child: OneSprung(
+              value: on ? 1 : 0,
+              motion: OneMotion.knob,
+              builder: (context, t, child) =>
+                  Transform.scale(scale: t, child: child),
+              child: DecoratedBox(
+                decoration: BoxDecoration(shape: BoxShape.circle, color: own),
+                child: const SizedBox.square(dimension: 10),
+              ),
+            ),
           ),
         ),
       ),
@@ -701,6 +761,10 @@ class _OneSwitchState extends State<OneSwitch> {
   // How far the knob goes.
   static const double _way = 12;
 
+  // Let go, it is smaller at once, and has its size back as it lands.
+  static double _size(double far) =>
+      1 - 0.22 * math.min(1, far / 0.03) * math.min(1, (1 - far) / 0.4);
+
   void _drop() {
     final held = _held;
     if (held == null) return;
@@ -739,6 +803,7 @@ class _OneSwitchState extends State<OneSwitch> {
     final knob = part.look.iconColor ?? c.knob;
     final track = part.surface(
       value ? oneAccentFace(part) : OneFace(fill: off, radius: 100),
+      washes: !part.isPressed,
       child: SizedBox(
         width: 32,
         height: 20,
@@ -751,22 +816,31 @@ class _OneSwitchState extends State<OneSwitch> {
               motion: _held == null ? OneMotion.knob : RawMotion.none,
               builder: (context, t, child) => Transform.translate(
                 offset: Offset(_way * t * toEnd, 0),
-                child: child,
-              ),
-              // On the grey track of the dark look the knob has a ring.
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: knob,
-                  border: c.isDark && !value
-                      ? Border.all(
-                          color: Color.lerp(c.off, knob, 0.28)!,
-                          width: 2,
-                          strokeAlign: BorderSide.strokeAlignOutside,
-                        )
-                      : null,
+                child: Transform.scale(
+                  scale: _held != null
+                      ? 1
+                      : _size((value ? t : 1 - t).clamp(0.0, 1.0)),
+                  child: child,
                 ),
-                child: const SizedBox.square(dimension: 16),
+              ),
+              child: OneHalo(
+                part: part,
+                shows: part.isPressed || _held != null,
+                // On the grey track of the dark look the knob has a ring.
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: knob,
+                    border: c.isDark && !value
+                        ? Border.all(
+                            color: Color.lerp(c.off, knob, 0.28)!,
+                            width: 2,
+                            strokeAlign: BorderSide.strokeAlignOutside,
+                          )
+                        : null,
+                  ),
+                  child: const SizedBox.square(dimension: 16),
+                ),
               ),
             ),
           ),
