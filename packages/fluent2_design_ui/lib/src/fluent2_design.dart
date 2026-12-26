@@ -20,6 +20,7 @@ export 'fluent2_design/components/button/button.dart'
         Fluent2ButtonLook,
         fluent2ButtonThemeOf,
         fluent2OwnWidth;
+export 'fluent2_design/components/board/board.dart';
 export 'fluent2_design/components/button/groups.dart';
 export 'fluent2_design/components/card/card.dart';
 export 'fluent2_design/components/charts/charts.dart';
@@ -30,6 +31,7 @@ export 'fluent2_design/components/checkbox/checkbox_group.dart';
 export 'fluent2_design/components/code_block/code_block.dart';
 export 'fluent2_design/components/collections.dart';
 export 'fluent2_design/components/composer/composer.dart';
+export 'fluent2_design/components/confirm/confirm.dart';
 export 'fluent2_design/components/date/date_picker.dart';
 export 'fluent2_design/components/date/date_time_picker.dart';
 export 'fluent2_design/components/dial/dial_picker.dart';
@@ -48,6 +50,7 @@ export 'fluent2_design/components/icon/icon.dart'
     hide fluent2IconActiveOn, fluent2IconSlot;
 export 'fluent2_design/components/icon_tile/icon_tile.dart';
 export 'fluent2_design/components/image/image.dart';
+export 'fluent2_design/components/image_viewer/image_viewer.dart';
 export 'fluent2_design/components/input/context_menu.dart';
 export 'fluent2_design/components/input/text_selection.dart';
 export 'fluent2_design/components/input/field_core.dart'
@@ -59,6 +62,7 @@ export 'fluent2_design/components/list/list_section.dart';
 export 'fluent2_design/components/account.dart';
 export 'fluent2_design/components/acrylic.dart';
 export 'fluent2_design/components/app_shell.dart';
+export 'fluent2_design/components/mentions/mentions.dart';
 export 'fluent2_design/components/menu/context_menu.dart';
 export 'fluent2_design/components/menu/menu.dart' hide Fluent2MenuRowSurface;
 export 'fluent2_design/components/message_bar/message_bar.dart';

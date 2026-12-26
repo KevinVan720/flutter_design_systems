@@ -276,6 +276,7 @@ class Fluent2FieldEditor extends StatelessWidget {
     this.hintWidget,
     this.hintStyle,
     this.hintMaxLines,
+    this.suggestion,
     this.groupId,
     this.readOnly = false,
     this.obscureText = false,
@@ -324,6 +325,9 @@ class Fluent2FieldEditor extends StatelessWidget {
   /// it wrap as the text does. The hint is laid out even under words, so a
   /// field whose height decides a layout gives it the lines it starts with.
   final int? hintMaxLines;
+
+  /// How the text could go on, whole ([RawTextField.suggestion]).
+  final String? suggestion;
 
   /// The tap region the field shares with its popover; null is the text
   /// field's own.
@@ -422,6 +426,10 @@ class Fluent2FieldEditor extends StatelessWidget {
         ),
         magnifierConfiguration: Fluent2TextMagnifier.configuration,
         hintText: hintWidget == null ? hint : fluent2PlainText(hintWidget),
+        suggestion: suggestion,
+        // The placeholder's colour.
+        suggestionStyle: TextStyle(color: t.colors.neutralForeground4),
+        suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
         builder: hintWidget == null && hint == null
             ? null
             : (context, field) => RawTextFieldHint(
@@ -504,6 +512,7 @@ class Fluent2FieldEditor extends StatelessWidget {
         ),
       )
       ..add(IntProperty('hintMaxLines', hintMaxLines, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(DiagnosticsProperty<Object>('groupId', groupId, defaultValue: null))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
       ..add(
@@ -2122,4 +2131,55 @@ class Fluent2EditorTaps extends StatelessWidget {
         fluent2ReachEditor(context, details.globalPosition),
     child: child,
   );
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small button with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final touch = Fluent2Layout.padded(context);
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: take,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(start: t.spacing.s),
+        child: Container(
+          // No taller than a line of the text.
+          height: 18,
+          width: touch ? 32 : null,
+          padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 5),
+          decoration: BoxDecoration(
+            color: t.colors.neutralBackground3,
+            borderRadius: BorderRadius.circular(t.radiusSmall),
+            border: Border.all(
+              color: t.colors.neutralStroke1,
+              width: t.strokes.thin,
+            ),
+          ),
+          child: Center(
+            widthFactor: touch ? null : 1,
+            child: touch
+                ? Icon(
+                    Fluent2Icons.chevronRight12,
+                    size: 12,
+                    color: t.colors.neutralForeground1,
+                  )
+                : Text(
+                    'Tab',
+                    textScaler: TextScaler.noScaling,
+                    style: t.caption2
+                        .copyWith(height: 1)
+                        .c(t.colors.neutralForeground3),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
 }

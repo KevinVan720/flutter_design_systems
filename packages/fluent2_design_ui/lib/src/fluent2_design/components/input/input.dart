@@ -28,6 +28,7 @@ class _Editor extends StatelessWidget {
     this.label,
     this.placeholder,
     this.placeholderWidget,
+    this.suggestion,
     this.onChanged,
     this.onSubmitted,
     this.readOnly = false,
@@ -48,6 +49,7 @@ class _Editor extends StatelessWidget {
   final String? label;
   final String? placeholder;
   final Widget? placeholderWidget;
+  final String? suggestion;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
   final bool readOnly;
@@ -89,6 +91,7 @@ class _Editor extends StatelessWidget {
         hint: placeholder,
         hintWidget: placeholderWidget,
         hintStyle: style.c(hint),
+        suggestion: suggestion,
         isError: invalid,
       ),
     );
@@ -117,6 +120,7 @@ class Fluent2TextField extends StatefulWidget {
     this.controller,
     this.focusNode,
     this.hintText,
+    this.suggestion,
     this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
@@ -166,6 +170,13 @@ class Fluent2TextField extends StatefulWidget {
 
   /// What the empty field says, in the fourth text colour.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
   /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
@@ -257,6 +268,7 @@ class Fluent2TextField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
@@ -415,6 +427,7 @@ class _Fluent2TextFieldState extends State<Fluent2TextField>
                         ? fluent2PlainText(widget.hint)
                         : null),
                 placeholder: widget.hintText,
+                suggestion: widget.suggestion,
                 placeholderWidget: widget.hint,
                 onChanged: widget.onChanged,
                 onSubmitted: widget.onSubmitted,
@@ -467,6 +480,7 @@ class Fluent2TextArea extends StatefulWidget {
     this.focusNode,
     this.autofocus = false,
     this.hintText,
+    this.suggestion,
     this.hint,
     this.appearance = Fluent2InputAppearance.outline,
     this.size = Fluent2InputSize.medium,
@@ -509,6 +523,9 @@ class Fluent2TextArea extends StatefulWidget {
 
   /// The text shown while it is empty.
   final String? hintText;
+
+  /// How the text could go on, whole (as [Fluent2TextField.suggestion]).
+  final String? suggestion;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
   /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
@@ -558,6 +575,7 @@ class Fluent2TextArea extends StatefulWidget {
       )
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(
         EnumProperty<Fluent2InputAppearance>(
@@ -628,6 +646,7 @@ class _Fluent2TextareaState extends State<Fluent2TextArea>
           enabled: enabled,
           label: widget.semanticLabel ?? scope?.label,
           placeholder: widget.hintText,
+          suggestion: widget.suggestion,
           placeholderWidget: widget.hint,
           onChanged: widget.onChanged,
           readOnly: widget.readOnly,

@@ -39,6 +39,7 @@ class Fluent2Composer extends StatefulWidget {
     required this.onSend,
     this.controller,
     this.hintText,
+    this.suggestion,
     this.hint,
     this.semanticLabel,
     this.onAttach,
@@ -62,6 +63,9 @@ class Fluent2Composer extends StatefulWidget {
 
   /// Placeholder text. Defaults to the localized equivalent of “Type a message”.
   final String? hintText;
+
+  /// How the message could go on, whole (as [Fluent2TextField.suggestion]).
+  final String? suggestion;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the
   /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
@@ -113,6 +117,7 @@ class Fluent2Composer extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(fluent2WidgetProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<VoidCallback?>.has('onAttach', onAttach))
@@ -238,6 +243,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
           live ? c.neutralForeground1 : c.neutralForegroundDisabled,
         ),
         hint: widget.hintText ?? own.typeAMessage,
+        suggestion: widget.suggestion,
         hintWidget: widget.hint,
         hintStyle: type.c(live ? c.neutralForeground4 : c.neutralForeground2),
         hintMaxLines: !live && widget.hintText != null

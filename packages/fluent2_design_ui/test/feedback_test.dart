@@ -269,6 +269,7 @@ void main() {
     });
 
     testWidgets('a segment bar names its parts', (tester) async {
+      final semantics = tester.ensureSemantics();
       await tester.pumpWidget(
         _host(
           const Fluent2SegmentBar(
@@ -281,8 +282,15 @@ void main() {
           ),
         ),
       );
-      expect(find.textContaining('Documents 3.2 GB'), findsOneWidget);
-      expect(find.bySemanticsLabel(RegExp('Storage.*Documents')), findsOne);
+      expect(find.text('Documents'), findsOneWidget);
+      expect(find.text('3.2 GB'), findsOneWidget);
+      final said = tester
+          .getSemantics(find.bySemanticsLabel('Storage'))
+          .getSemanticsData()
+          .value;
+      expect(said, contains('Documents'));
+      expect(said, contains('2.4 GB'));
+      semantics.dispose();
     });
 
     testWidgets('a skeleton is one busy node, its shapes silent', (

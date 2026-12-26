@@ -48,9 +48,9 @@ desktop, its words and each language's reading direction, with no other import.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, app shell, shell action, navigation bar, navigation rail, navigation drawer, scaffold, app bar, tab list, breadcrumb, pagination, section header, toolbar |
-| Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
-| Overlays | dialog, menu, popover, teaching popover, tooltip, tour |
+| Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, menu, popover, teaching popover, tooltip, tour, image viewer |
 | Feedback | label badge, badge, status glyph, tag, message bar, empty state, error state, loading state, skeleton, progress bar, spinner, step progress, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, segment bar, heatmap, gauge, stat |
 
@@ -120,7 +120,7 @@ Every value Fluent 2 draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

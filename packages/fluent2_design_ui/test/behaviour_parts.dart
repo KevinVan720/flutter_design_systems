@@ -20,6 +20,14 @@ final _table = RawDataTableController<String>(
 
 final _chat = ScrollController();
 
+final _photos = [
+  RawViewerImage.builder(
+    (context) => const ColoredBox(color: Color(0xFF406080)),
+    size: const Size(300, 200),
+    title: 'Lake',
+  ),
+];
+
 final _range = RawCalendarController(
   firstDate: DateTime(2026, 6),
   lastDate: DateTime(2026, 7, 31),
@@ -643,5 +651,41 @@ final behaviourParts = <String, LawPart>{
     ),
     keys: false,
     pressable: false,
+  ),
+  // A card takes the focus; the arrow keys move it.
+  'Fluent2Board': LawPart(
+    (hit) => SizedBox(
+      height: 240,
+      child: Fluent2Board<String>(
+        columns: const [
+          RawBoardColumn(id: 'todo', label: 'To do', items: ['Call Ana']),
+        ],
+        labelOf: (item) => item,
+        itemBuilder: (context, item) => Text(item),
+        onActivate: lawOn(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  // With no callback of its own a press opens the viewer.
+  'Fluent2Thumbnail': LawPart(
+    (hit) => SizedBox.square(
+      dimension: 80,
+      child: Fluent2Thumbnail(images: _photos, index: 0, onPressed: hit),
+    ),
+    disables: false,
+  ),
+  // The arrow keys pick a part.
+  'Fluent2SegmentBar': LawPart(
+    (hit) => Fluent2SegmentBar(
+      semanticLabel: 'Storage',
+      segments: const [Fluent2SegmentBarPart('Photos', 2)],
+      onActivePartChanged: lawOn(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
   ),
 };

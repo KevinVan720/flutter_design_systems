@@ -3,12 +3,21 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawChartBounds;
+import 'package:ui_core/ui_core.dart'
+    show
+        RawChartBounds,
+        RawMeterPart,
+        RawMotion,
+        RawPartsMeter,
+        RawPartsMeterBar,
+        RawPartsMeterDetails,
+        RawPartsMeterItem;
 
 import '../../localizations.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../charts/charts.dart';
+import '../pressable/pressable.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
@@ -410,8 +419,10 @@ class Fluent2SegmentBarPart {
 /// the ends round, [thickness] 8 by default; with [legend], a wrapping key
 /// under it, each part's swatch, name and amount in caption1. Derived:
 /// Fluent has no segmented bar; this is its ProgressBar's track holding
-/// the chart palette. Read as one image: [semanticLabel], then every part and its
-/// amount.
+/// the chart palette.
+///
+/// The pointer, a tap or the arrow keys pick a part, and the others fade, as in
+/// Fluent's charts; [onActivePartChanged] hears which.
 ///
 /// ```dart
 /// Fluent2SegmentBar(semanticLabel: 'Storage', total: 10, segments: const [Fluent2SegmentBarPart('Documents', 3.1, valueText: '3.1 GB'), Fluent2SegmentBarPart('Photos', 2, valueText: '2 GB')])
@@ -423,6 +434,9 @@ class Fluent2SegmentBar extends StatelessWidget {
     this.total,
     this.thickness = 8,
     this.legend = true,
+    this.freeLabel,
+    this.formatValue,
+    this.onActivePartChanged,
     this.semanticLabel,
     this.style,
     super.key,
@@ -441,6 +455,18 @@ class Fluent2SegmentBar extends StatelessWidget {
   /// Draw the key under the bar.
   final bool legend;
 
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A value in words ("84.2 GB"), where a part has no
+  /// [Fluent2SegmentBarPart.valueText] of its own; null: the number.
+  final String Function(double value)? formatValue;
+
+  /// Hears the part picked, by its place in [segments], or [segments]' length
+  /// for what is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
   /// What the bar measures ("Storage, 6.2 GB of 10 GB").
   final String? semanticLabel;
 
@@ -449,10 +475,16 @@ class Fluent2SegmentBar extends StatelessWidget {
       segments[index].hue ??
       Fluent2ChartHue.categorical[index % Fluent2ChartHue.categorical.length];
 
-  static String _amount(Fluent2SegmentBarPart s) {
-    final v = s.value;
-    return s.valueText ??
-        (v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1));
+  String _amount(double value) {
+    for (final segment in segments) {
+      if (segment.value == value && segment.valueText != null) {
+        return segment.valueText!;
+      }
+    }
+    return formatValue?.call(value) ??
+        (value == value.roundToDouble()
+            ? '${value.round()}'
+            : value.toStringAsFixed(1));
   }
 
   /// How it looks over its component theme
@@ -473,84 +505,156 @@ class Fluent2SegmentBar extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    final sum = segments.fold<double>(0, (a, s) => a + math.max(0, s.value));
-    final whole = math.max(total ?? sum, sum);
-    final colors = [for (var i = 0; i < segments.length; i++) hueAt(i).of(t)];
-    final spoken = [
-      ?semanticLabel,
-      for (final s in segments) '${s.label} ${_amount(s)}',
-    ].join(', ');
-    final bar = SizedBox(
-      height: thickness,
-      width: double.infinity,
-      child: CustomPaint(
-        painter: _SegmentPainter(
-          shares: [
-            for (final s in segments)
-              whole <= 0 ? 0.0 : math.max(0.0, s.value) / whole,
-          ],
-          colors: colors,
-          track: fluent2ProgressTrack(t),
-          rtl: Directionality.of(context) == TextDirection.rtl,
-        ),
-      ),
-    );
-    return Semantics(
-      label: spoken,
-      excludeSemantics: true,
-      child: !legend
-          ? bar
-          : RawChartBounds(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  bar,
-                  SizedBox(height: t.spacing.s),
-                  Wrap(
-                    spacing: t.spacing.l,
-                    runSpacing: t.spacing.xs,
-                    children: [
-                      for (final (i, s) in segments.indexed)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: t.spacing.sNudge,
-                          children: [
-                            Container(
-                              width: 8,
-                              height: 8,
-                              decoration: BoxDecoration(
-                                color: colors[i],
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            Flexible(
-                              child: Text.rich(
-                                TextSpan(
-                                  children: [
-                                    fluent2Span(
-                                      context,
-                                      s.labelWidget ?? Text(s.label),
-                                      style: t.caption1.c(t.textSecondary),
-                                      after: ' ',
-                                    ),
-                                    TextSpan(
-                                      text: _amount(s),
-                                      style: t.caption1Strong
-                                          .figuresIn(t)
-                                          .c(t.textPrimary),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
+    return RawPartsMeter(
+      parts: [
+        for (final (i, segment) in segments.indexed)
+          RawMeterPart(segment.label, segment.value, color: hueAt(i).of(t)),
+      ],
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: _amount,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: semanticLabel ?? '',
+      motion: RawMotion.timed(duration: t.motion.slow, curve: Curves.ease),
+      builder: (context, details) {
+        final bar = RawPartsMeterBar(
+          child: Padding(
+            // More to point at than the track itself.
+            padding: EdgeInsets.symmetric(
+              vertical: math.max(0, (24 - thickness) / 2),
+            ),
+            child: Stack(
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(end: details.active == null ? 0 : 1),
+                  duration: Fluent2Motion.of(context, t.motion.faster),
+                  builder: (context, faded, _) => CustomPaint(
+                    size: Size(double.infinity, thickness),
+                    painter: _SegmentPainter(
+                      shares: [for (final part in details.parts) part.share],
+                      colors: [
+                        for (final (i, part) in details.parts.indexed)
+                          _shade(part.color!, details, i, faded),
+                      ],
+                      track: _shade(
+                        fluent2ProgressTrack(t),
+                        details,
+                        details.free == null ? null : details.parts.length,
+                        faded,
+                      ),
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
                   ),
+                ),
+              ],
+            ),
+          ),
+        );
+        if (!legend) return bar;
+        return RawChartBounds(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              bar,
+              Wrap(
+                spacing: t.spacing.l,
+                runSpacing: t.spacing.xxs,
+                children: [
+                  for (var i = 0; i < details.parts.length; i++)
+                    _entry(context, details, i),
+                  if (details.free != null)
+                    _entry(context, details, details.parts.length),
                 ],
               ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // [color] as the bar shows it: fainter while another part is picked.
+  static Color _shade(
+    Color color,
+    RawPartsMeterDetails details,
+    int? index,
+    double faded,
+  ) => details.active == null || details.active == index
+      ? color
+      : color.withValues(alpha: color.a * (1 - .72 * faded));
+
+  // A part's swatch, name and amount in the key.
+  Widget _entry(BuildContext context, RawPartsMeterDetails details, int i) {
+    final t = context.fluent2Theme;
+    final free = i == details.parts.length;
+    final part = free ? details.free! : details.parts[i];
+    final picked = details.active == i;
+    final swatch = MediaQuery.textScalerOf(context).scale(8);
+    return RawPartsMeterItem(
+      index: i,
+      child: AnimatedOpacity(
+        opacity: details.active == null || picked ? 1 : .6,
+        duration: Fluent2Motion.of(context, t.motion.faster),
+        child: Stack(
+          children: [
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: Fluent2Layout.controlExtent(context, 24),
+              ),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: t.spacing.xs,
+                  vertical: t.spacing.xxs,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: t.spacing.sNudge,
+                  children: [
+                    Container(
+                      width: swatch,
+                      height: swatch,
+                      decoration: BoxDecoration(
+                        color: free ? fluent2ProgressTrack(t) : part.color,
+                        shape: BoxShape.circle,
+                        // What is free is an empty place, as in the bar.
+                        border: free
+                            ? Border.all(
+                                color: t.colors.neutralStrokeAccessible,
+                              )
+                            : null,
+                      ),
+                    ),
+                    Flexible(
+                      child: Wrap(
+                        spacing: t.spacing.xs,
+                        children: [
+                          fluent2Text(
+                            free
+                                ? Text(part.label)
+                                : segments[i].labelWidget ?? Text(part.label),
+                            style: t.caption1.c(t.textSecondary),
+                          ),
+                          Text(
+                            part.valueText,
+                            style: t.caption1Strong
+                                .figuresIn(t)
+                                .c(t.textPrimary),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
+            if (picked && details.states.contains(WidgetState.focused))
+              const Positioned.fill(
+                child: IgnorePointer(child: Fluent2FocusRing()),
+              ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -565,6 +669,19 @@ class Fluent2SegmentBar extends StatelessWidget {
       ..add(DoubleProperty('total', total, defaultValue: null))
       ..add(DoubleProperty('thickness', thickness, defaultValue: 8))
       ..add(FlagProperty('legend', value: legend, ifFalse: 'legend: false'))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
   }
 }

@@ -34,7 +34,9 @@ const double _gripDot = 3;
 /// A sortable data grid with optional row selection and pagination.
 ///
 /// Cells wrap long values. The grid scrolls horizontally when the column
-/// headings exceed its available width.
+/// headings exceed its available width. With [detailBuilder] a row has
+/// something inside: a chevron at its start, or the right and left arrow keys,
+/// open it under the row.
 ///
 /// ```dart
 /// Fluent2DataGrid<Map<String, String>>(semanticLabel: 'Files', controller: files, cell: (row, column) => row[column.id] ?? '')
@@ -49,6 +51,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
     this.semanticLabel,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
   });
 
   /// The rows, columns, sort, page and selection.
@@ -65,6 +68,11 @@ class Fluent2DataGrid<R> extends StatelessWidget {
 
   /// Called when the user opens a row with a pointer or Enter.
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the grid's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.dataGrid]): a plate, border, outline, padding and
@@ -118,8 +126,12 @@ class Fluent2DataGrid<R> extends StatelessWidget {
       if (width / fraction > unit) unit = width / fraction;
       totalFlex += fraction;
     }
-    final minWidth =
-        (unit * totalFlex).ceilToDouble() + (selectable ? target : 0);
+    // The chevrons' column, before the ticks.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : Fluent2Layout.controlExtent(context, 32);
+    final lead = chevrons + (selectable ? target : 0);
+    final minWidth = (unit * totalFlex).ceilToDouble() + lead;
     Widget tick(bool? value, VoidCallback toggle, String name) => SizedBox(
       width: target,
       child: Center(
@@ -142,10 +154,43 @@ class Fluent2DataGrid<R> extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, bounds) {
+                final scrolls =
+                    bounds.hasBoundedWidth && bounds.maxWidth < minWidth;
                 final grid = RawDataTable<R>(
                   controller: controller,
                   selectable: selectable,
                   onActivate: onActivate,
+                  detailBuilder: detailBuilder,
+                  viewportWidth: scrolls ? bounds.maxWidth : null,
+                  motion: RawMotion.timed(
+                    duration: t.motion.normal,
+                    curve: t.motion.decelerateMid,
+                  ),
+                  // What is inside starts where the first column's words do.
+                  detailRowBuilder: (context, row, detail, animation) =>
+                      SizeTransition(
+                        sizeFactor: animation,
+                        alignment: Alignment.topCenter,
+                        child: Container(
+                          width: double.infinity,
+                          padding: EdgeInsetsDirectional.fromSTEB(
+                            (scrolls ? 0 : lead) + t.spacing.m,
+                            t.spacing.m,
+                            t.spacing.m,
+                            t.spacing.m,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.neutralBackground2,
+                            border: Border(
+                              bottom: BorderSide(color: c.neutralStroke2),
+                            ),
+                          ),
+                          child: DefaultTextStyle.merge(
+                            style: t.body1.c(c.neutralForeground1),
+                            child: detail,
+                          ),
+                        ),
+                      ),
                   headerRowBuilder: (context, cells) => DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border(
@@ -154,6 +199,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        if (chevrons > 0) SizedBox(width: chevrons),
                         if (selectable)
                           tick(
                             switch (controller.pageSelection) {
@@ -257,6 +303,18 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                             constraints: BoxConstraints(minHeight: target),
                             child: Row(
                               children: [
+                                if (chevrons > 0)
+                                  SizedBox(
+                                    width: chevrons,
+                                    child: switch (row.toggleExpanded) {
+                                      null => null,
+                                      final toggle => _RowChevron(
+                                        isOpen: row.isExpanded,
+                                        height: target,
+                                        onTap: toggle,
+                                      ),
+                                    },
+                                  ),
                                 if (selectable)
                                   tick(
                                     row.selected,
@@ -282,9 +340,7 @@ class Fluent2DataGrid<R> extends StatelessWidget {
                     );
                   },
                 );
-                if (bounds.hasBoundedWidth && bounds.maxWidth >= minWidth) {
-                  return grid;
-                }
+                if (bounds.hasBoundedWidth && !scrolls) return grid;
                 final table = SizedBox(width: minWidth, child: grid);
                 if (!bounds.hasBoundedWidth) return table;
                 return SingleChildScrollView(
@@ -337,7 +393,69 @@ class Fluent2DataGrid<R> extends StatelessWidget {
           ifFalse: 'selectable: false',
         ),
       )
-      ..add(ObjectFlagProperty<ValueChanged<R>?>.has('onActivate', onActivate));
+      ..add(ObjectFlagProperty<ValueChanged<R>?>.has('onActivate', onActivate))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens. The row
+// itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({
+    required this.isOpen,
+    required this.height,
+    required this.onTap,
+  });
+
+  final bool isOpen;
+  final double height;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.fluent2Theme;
+    final turn = Directionality.of(context) == TextDirection.rtl ? -.25 : .25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            height: widget.height,
+            child: Center(
+              child: AnimatedRotation(
+                turns: widget.isOpen ? turn : 0,
+                duration: Fluent2Motion.of(context, t.motion.normal),
+                curve: t.motion.easyEase,
+                child: Icon(
+                  _over
+                      ? Fluent2Icons.chevronRight16Filled
+                      : Fluent2Icons.chevronRight16,
+                  size: 16,
+                  color: _over || widget.isOpen
+                      ? t.colors.neutralForeground1
+                      : t.colors.neutralForeground3,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

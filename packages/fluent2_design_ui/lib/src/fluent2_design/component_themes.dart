@@ -123,6 +123,10 @@ class Fluent2ComponentThemes with Diagnosticable {
     this.followEnd = const Fluent2Style(),
     this.codeBlock = const Fluent2Style(),
     this.soundBars = const Fluent2Style(),
+    this.confirm = const Fluent2Style(),
+    this.mentions = const Fluent2Style(),
+    this.board = const Fluent2Style(),
+    this.imageViewer = const Fluent2Style(),
   });
 
   /// A primary button's: the brand fill, the one act of a surface.
@@ -326,6 +330,18 @@ class Fluent2ComponentThemes with Diagnosticable {
   /// Sound bars': what was heard and the rest.
   final Fluent2Style soundBars;
 
+  /// The style of [Fluent2SlideToConfirm] and [Fluent2HoldToConfirm].
+  final Fluent2Style confirm;
+
+  /// The style of the list of [Fluent2Mentions].
+  final Fluent2Style mentions;
+
+  /// The style of a card on a [Fluent2Board].
+  final Fluent2Style board;
+
+  /// The style of the bars of [showFluent2ImageViewer].
+  final Fluent2Style imageViewer;
+
   static const List<String> _names = [
     'primaryButton',
     'secondaryButton',
@@ -394,6 +410,10 @@ class Fluent2ComponentThemes with Diagnosticable {
     'followEnd',
     'codeBlock',
     'soundBars',
+    'confirm',
+    'mentions',
+    'board',
+    'imageViewer',
   ];
 
   List<Fluent2Style> get _all => [
@@ -464,6 +484,10 @@ class Fluent2ComponentThemes with Diagnosticable {
     followEnd,
     codeBlock,
     soundBars,
+    confirm,
+    mentions,
+    board,
+    imageViewer,
   ];
 
   static Fluent2ComponentThemes _of(List<Fluent2Style> s) =>
@@ -535,6 +559,10 @@ class Fluent2ComponentThemes with Diagnosticable {
         followEnd: s[64],
         codeBlock: s[65],
         soundBars: s[66],
+        confirm: s[67],
+        mentions: s[68],
+        board: s[69],
+        imageViewer: s[70],
       );
 
   /// True when every theme is empty.
@@ -609,6 +637,10 @@ class Fluent2ComponentThemes with Diagnosticable {
     Fluent2Style? followEnd,
     Fluent2Style? codeBlock,
     Fluent2Style? soundBars,
+    Fluent2Style? confirm,
+    Fluent2Style? mentions,
+    Fluent2Style? board,
+    Fluent2Style? imageViewer,
   }) => Fluent2ComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -677,6 +709,10 @@ class Fluent2ComponentThemes with Diagnosticable {
     followEnd: followEnd ?? this.followEnd,
     codeBlock: codeBlock ?? this.codeBlock,
     soundBars: soundBars ?? this.soundBars,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    board: board ?? this.board,
+    imageViewer: imageViewer ?? this.imageViewer,
   );
 
   /// This with each of [other]'s themes merged over this one's

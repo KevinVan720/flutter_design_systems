@@ -1,3 +1,18 @@
+## 5.6.0
+
+### Added
+
+- `Fluent2SlideToConfirm` and `Fluent2HoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `Fluent2Mentions` round a text field: people after @, commands after /, each one piece of the text.
+- `Fluent2Thumbnail` and `showFluent2ImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `Fluent2Board`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `Fluent2TextField`, `Fluent2TextArea` and `Fluent2Composer`: how the text could go on, quieter than
+  what is typed.
+- `Fluent2DataGrid.detailBuilder`: rows that open.
+- The parts of a `Fluent2SegmentBar` can be picked by a pointer, a tap or the arrow keys, and the others fade;
+  `onActivePartChanged` hears which. `freeLabel` names what is left, `formatValue` writes the values.
+
 ## 5.5.0
 
 ### Added
