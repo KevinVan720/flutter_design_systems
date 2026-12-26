@@ -14,6 +14,8 @@
   in a `Column` that lines its children up at the start, and in a `Row`. `KeycapSkeleton.lines` failed with an error in
   a `Row`.
 - `KeycapDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- A chosen list row shows the keyboard's light. Its shade covered it, so the focus could not be seen. The light takes
+  the row's own shape: square corners on a row that stands alone.
 
 ## 5.3.2
 

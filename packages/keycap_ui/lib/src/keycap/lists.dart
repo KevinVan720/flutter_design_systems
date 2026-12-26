@@ -560,9 +560,6 @@ class KeycapListTile extends StatelessWidget {
           : selected
           ? lit
           : down.withValues(alpha: 0);
-      final outer = theme.radius(RawCorner.medium) - 2;
-      // Between rows the light runs square to the next row.
-      const inner = 0.0;
       final first = place?.first ?? true;
       final last = place?.last ?? true;
       final direction = Directionality.of(context);
@@ -579,34 +576,30 @@ class KeycapListTile extends StatelessWidget {
       final shape = side == null
           ? placed
           : (placed ?? const RoundedRectangleBorder()).copyWith(side: side);
-      final band = BorderRadius.vertical(
-        top: Radius.circular(first ? outer : inner),
-        bottom: Radius.circular(last ? outer : inner),
-      );
-      return KeycapSpringValue(
-        value: focused ? 1 : 0,
-        spring: KeycapTheme.of(context).motion.colour,
-        spatial: false,
-        builder: (context, f, child) => CustomPaint(
-          // The keyboard's focus: the well's floor lit under the row.
-          painter: KeycapFloorLight(
-            keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
-            radius: band,
-            shape: placed,
-            direction: direction,
+      return KeycapSpringColor(
+        color: color,
+        darken: KeycapTheme.of(context).motion.press,
+        lighten: KeycapTheme.of(context).motion.release,
+        builder: (context, color, child) => shape == null
+            ? ColoredBox(color: color, child: child)
+            : DecoratedBox(
+                decoration: ShapeDecoration(color: color, shape: shape),
+                child: child,
+              ),
+        child: KeycapSpringValue(
+          value: focused ? 1 : 0,
+          spring: KeycapTheme.of(context).motion.colour,
+          spatial: false,
+          builder: (context, f, child) => CustomPaint(
+            // The keyboard's focus: the floor lit under the row's words, over
+            // the shade of a chosen row, which would hide it.
+            painter: KeycapFloorLight(
+              keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
+              shape: placed,
+              direction: direction,
+            ),
+            child: child,
           ),
-          child: child,
-        ),
-        child: KeycapSpringColor(
-          color: color,
-          darken: KeycapTheme.of(context).motion.press,
-          lighten: KeycapTheme.of(context).motion.release,
-          builder: (context, color, child) => shape == null
-              ? ColoredBox(color: color, child: child)
-              : DecoratedBox(
-                  decoration: ShapeDecoration(color: color, shape: shape),
-                  child: child,
-                ),
           child: child,
         ),
       );
