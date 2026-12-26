@@ -823,7 +823,9 @@ void paintGlossSurface(
           0.7,
         )!.withValues(alpha: light),
         day: day,
-        strength: 1.5,
+        strength: 1.5 + 1.2 * _keyed(light),
+        // Below its words: under the keyboard their ground keeps its depth.
+        climbs: false,
       );
     }
   }
@@ -1094,6 +1096,7 @@ void _paintLamp(
   Color light, {
   required bool day,
   double strength = 1,
+  bool climbs = true,
 }) {
   if (light.a <= 0 || face.outerRect.isEmpty) return;
   final keyed = _keyed(light.a);
@@ -1105,7 +1108,7 @@ void _paintLamp(
                 strength)
             .clamp(0, 1),
   );
-  final foot = 0.58 - 0.26 * keyed;
+  final foot = 0.58 - (climbs ? 0.26 : 0.06) * keyed;
   canvas.drawRRect(
     face,
     Paint()
