@@ -47,6 +47,7 @@ export 'src/form_field.dart';
 export 'src/gauge.dart';
 export 'src/glyphs.dart';
 export 'src/haptics.dart';
+export 'src/image_viewer.dart';
 export 'src/input_group.dart';
 export 'src/keyline_region.dart';
 export 'src/list_detail.dart';
