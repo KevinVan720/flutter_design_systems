@@ -427,6 +427,7 @@ extension _Projects on _WorkspaceState {
           children: [
             for (final person in team)
               GlossListTile(
+                leadingSize: 32,
                 leading: GlossAvatar(name: c.personName(person.id), size: 32),
                 title: Text(c.personName(person.id)),
                 subtitle: Text(

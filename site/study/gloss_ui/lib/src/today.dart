@@ -120,27 +120,20 @@ extension _Today on _WorkspaceState {
             final people = GlossWell(
               key: const ValueKey('today-team'),
               header: w.teamActivity,
-              dividerIndent: GlossListTile.leadingExtent,
+              // Where the words beside the avatars start.
+              dividerIndent: GlossListTile.leadingExtent - 24 + avatarSize,
               children: [
                 for (final p in team)
                   GlossListTile(
+                    leadingSize: avatarSize,
                     leading: ExcludeSemantics(
-                      child: SizedBox.square(
-                        dimension: 24,
-                        child: OverflowBox(
-                          minWidth: avatarSize,
-                          maxWidth: avatarSize,
-                          minHeight: avatarSize,
-                          maxHeight: avatarSize,
-                          child: GlossAvatar(
-                            key: ValueKey('today-team-lead-${p.id}'),
-                            name: w.text(p.name),
-                            size: avatarSize,
-                            style: GlossStyle(
-                              foregroundColor: WidgetStatePropertyAll(
-                                theme.colors.text,
-                              ),
-                            ),
+                      child: GlossAvatar(
+                        key: ValueKey('today-team-lead-${p.id}'),
+                        name: w.text(p.name),
+                        size: avatarSize,
+                        style: GlossStyle(
+                          foregroundColor: WidgetStatePropertyAll(
+                            theme.colors.text,
                           ),
                         ),
                       ),

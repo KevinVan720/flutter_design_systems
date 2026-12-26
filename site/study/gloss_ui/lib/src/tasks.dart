@@ -95,14 +95,14 @@ extension _Tasks on _WorkspaceState {
     final topBar = GlossTopBar(
       title: Text(w.tasks),
       actions: [
-        GlossIconButton.plain(
+        GlossIconButton(
           tooltip: w.newTask,
-          icon: const Icon(LucideIcons.listPlus),
+          icon: const Icon(LucideIcons.listPlus, size: 18),
           onPressed: create,
         ),
-        GlossIconButton.plain(
+        GlossIconButton(
           tooltip: w.refresh,
-          icon: const Icon(LucideIcons.refreshCw),
+          icon: const Icon(LucideIcons.refreshCw, size: 18),
           onPressed: c.refresh,
         ),
         command,
@@ -357,6 +357,7 @@ extension _Tasks on _WorkspaceState {
         ? c.selected.contains(t.id)
         : c.draft?.task.id == t.id;
     final tile = GlossListTile(
+      leadingSize: 32,
       leading: c.selecting
           ? Icon(selected ? LucideIcons.squareCheck : LucideIcons.square)
           : ExcludeSemantics(
