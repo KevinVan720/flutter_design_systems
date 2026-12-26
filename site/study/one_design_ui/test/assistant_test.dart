@@ -143,10 +143,10 @@ void main() {
     await launch(tester, width: 402, place: Place.today);
     await tester.tap(icon(w.settings));
     await pass(tester, 700);
-    expect(find.text(w.aboutDetail), findsOneWidget);
+    expect(find.text(w.languageLabel), findsOneWidget);
     await tester.binding.handlePopRoute();
     await pass(tester, 700);
-    expect(find.text(w.todaysPlan), findsOneWidget);
+    expect(find.text(w.greeting), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 }

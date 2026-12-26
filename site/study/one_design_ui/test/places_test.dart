@@ -183,6 +183,7 @@ void main() {
   for (final width in [390.0, 1440.0]) {
     testWidgets('the tour walks its four stops at $width', (tester) async {
       await launch(tester, width, 'page=settings');
+      await press(tester, find.text(w.about).first);
       await press(tester, find.text(w.takeTour));
       for (final (i, (_, words)) in w.tour.indexed) {
         expect(find.text(words), findsOneWidget, reason: '$i');

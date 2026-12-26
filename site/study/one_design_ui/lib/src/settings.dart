@@ -152,8 +152,8 @@ extension _Settings on _WorkspaceState {
       foot: OneSearchField(
         floats: true,
         controller: sought,
-        hintText: w.search,
-        semanticLabel: w.search,
+        hintText: RawWidgetsLocalizations.of(context).searchFieldLabel,
+        semanticLabel: RawWidgetsLocalizations.of(context).searchFieldLabel,
         onChanged: (_) => setting.touch(),
       ),
       leading: wide

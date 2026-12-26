@@ -118,12 +118,16 @@ void main() {
       expect(repo.snapshot.tasks.first.title.$1, 'Hang the courtyard map');
       await tester.enterText(field('Hang the courtyard map'), 'Unfinished');
       await rest(tester);
-      await tester.tap(find.text(w.settings).first);
+      await tester.tap(
+        find.byWidgetPredicate(
+          (v) => v is OneIconButton && v.semanticLabel == w.settings,
+        ),
+      );
       await rest(tester);
       await tester.tap(find.text(w.discard).last);
       await rest(tester);
       await rest(tester);
-      expect(find.text(w.aboutDetail), findsOneWidget);
+      expect(find.text(w.languageLabel), findsOneWidget);
       expect(repo.snapshot.tasks.first.title.$1, 'Hang the courtyard map');
       await tester.pump(const Duration(seconds: 10));
       await tester.pumpWidget(const SizedBox());
@@ -160,12 +164,12 @@ void main() {
     await tester.tap(find.bySemanticsLabel(w.newTask).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(find.text(w.todaysPlan), findsOneWidget);
+    expect(find.text(w.greeting), findsWidgets);
     await rest(tester);
     await tester.binding.handlePopRoute();
     await rest(tester);
     await rest(tester);
-    expect(find.text(w.todaysPlan), findsNothing);
+    expect(find.text(w.greeting), findsNothing);
     expect(find.byType(OneSearchField), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
@@ -212,22 +216,23 @@ void main() {
   ) async {
     window(tester, 1440);
     await launch(tester, const StintLaunch(place: Place.settings));
-    BuildContext context(String words) => tester.element(find.text(words));
-    Future<void> choose(String row, String value) async {
-      await tester.tap(find.text(row));
-      await rest(tester);
-      await tester.tap(find.text(value).hitTestable().last);
-      await rest(tester);
-    }
-
-    await choose(w.appearance, w.appearanceName(Appearance.night));
-    expect(OneTheme.of(context(w.aboutDetail)).isDark, isTrue);
-    await choose(w.textSize, w.percent(2));
-    expect(MediaQuery.textScalerOf(context(w.aboutDetail)).scale(10), 20);
-    await choose(w.textSize, w.system);
-    await choose(w.languageLabel, StintLanguage.ar.nativeName);
+    BuildContext context(String words) =>
+        tester.element(find.text(words).first);
+    await tester.tap(find.text(w.appearanceName(Appearance.night)).last);
+    await rest(tester);
+    expect(OneTheme.of(context(w.weekTarget)).isDark, isTrue);
+    final size = tester.getRect(find.byType(OneSlider));
+    await tester.tapAt(size.centerRight - const Offset(8, 0));
+    await rest(tester);
+    expect(MediaQuery.textScalerOf(context(w.weekTarget)).scale(10), 20);
+    await tester.tapAt(tester.getRect(find.byType(OneSlider)).centerLeft);
+    await rest(tester);
+    await tester.tap(find.text(w.languageLabel));
+    await rest(tester);
+    await tester.tap(find.text(StintLanguage.ar.nativeName).last);
+    await rest(tester);
     const ar = StintWords(StintLanguage.ar);
-    expect(Directionality.of(context(ar.aboutDetail)), TextDirection.rtl);
+    expect(Directionality.of(context(ar.weekTarget)), TextDirection.rtl);
     await tester.tap(find.text(ar.signOut));
     await rest(tester);
     await tester.tap(find.text(ar.signOut).hitTestable().last);

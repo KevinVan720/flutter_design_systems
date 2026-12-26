@@ -128,15 +128,15 @@ extension _Tasks on _WorkspaceState {
                   semanticLabel: w.newTask,
                   onPressed: create,
                 ),
-              OneBadge(
-                label: filters == 0 ? null : w.number(filters),
-                child: OneIconButton.plain(
-                  icon: const OneIcon(OneIcons.filter),
-                  semanticLabel: filters == 0
-                      ? w.filters
-                      : w.filtersKey(filters),
-                  onPressed: _filterTasks,
-                ),
+              OneIconButton.plain(
+                icon: filters == 0
+                    ? const OneIcon(OneIcons.filter)
+                    : OneBadge(
+                        label: w.number(filters),
+                        child: const OneIcon(OneIcons.filter),
+                      ),
+                semanticLabel: filters == 0 ? w.filters : w.filtersKey(filters),
+                onPressed: _filterTasks,
               ),
               _listMenu(room: room),
             ],

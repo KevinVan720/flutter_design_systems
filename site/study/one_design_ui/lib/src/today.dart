@@ -6,7 +6,7 @@ extension _Today on _WorkspaceState {
     return screen(
       title: w.today,
       largeTitle: w.greeting,
-      subtitle: left == 0 ? w.allClear : w.openTaskCount(left),
+      subtitle: w.openTaskCount(left),
       actions: [
         KeyedSubtree(key: commandSpot, child: command),
         if (!wide)

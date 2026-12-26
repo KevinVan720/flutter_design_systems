@@ -37,7 +37,7 @@ void main() {
 
     testWidgets('the pages of Settings at ${width.round()}', (tester) async {
       await _open(tester, 'settings', width);
-      for (final row in ['Weekly target', 'Commands', 'About']) {
+      for (final row in ['Weekly target', 'Commands', 'About Stint']) {
         await tester.tap(find.text(row).first);
         await _wait(tester);
         expect(
@@ -95,7 +95,11 @@ void _keepsToItsColumn(WidgetTester tester, Finder page) {
   final cards = find.descendant(
     of: page,
     matching: find.byWidgetPredicate(
-      (w) => w is OneCard || w is OneListGroup || w is OneTabBar,
+      (w) =>
+          w is OneCard ||
+          w is OneListGroup ||
+          w is OneTabBar ||
+          w is OneAccordion,
     ),
   );
   if (cards.evaluate().isNotEmpty) {
@@ -137,7 +141,7 @@ void _within(WidgetTester tester, Finder page, Rect room, double most) {
   for (final e in seen.evaluate()) {
     final box = e.renderObject! as RenderBox;
     if (!box.hasSize || box.size.isEmpty) continue;
-    final at = _place(box);
+    final at = _drawn(box);
     if (room.width <= most) continue;
     final words = box is RenderParagraph
         ? box.text.toPlainText()
@@ -145,6 +149,20 @@ void _within(WidgetTester tester, Finder page, Rect room, double most) {
     expect(at.left, greaterThanOrEqualTo(left), reason: words);
     expect(at.right, lessThanOrEqualTo(right), reason: words);
   }
+}
+
+// Where [box] draws: words in the middle of a wide box are where they stand.
+Rect _drawn(RenderBox box) {
+  final place = _place(box);
+  if (box is! RenderParagraph) return place;
+  final words = box.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: box.text.toPlainText().length),
+  );
+  if (words.isEmpty) return place;
+  return words
+      .map((word) => word.toRect())
+      .reduce((a, b) => a.expandToInclude(b))
+      .shift(place.topLeft);
 }
 
 Rect _place(RenderBox box) => box.localToGlobal(Offset.zero) & box.size;
