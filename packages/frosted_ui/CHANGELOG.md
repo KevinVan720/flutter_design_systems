@@ -13,6 +13,15 @@
   `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
 - The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An
   app's own still wins, in the theme and at the block.
+- `FrostedSlideToConfirm` and `FrostedHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `FrostedMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `FrostedThumbnail` and `showFrostedImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `FrostedBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `FrostedTextField`, `FrostedTextArea` and `FrostedComposer`: how the text could go on, in grey.
+- `FrostedDataTable.detailBuilder`: rows that open.
+- `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
+  and values below it, each picked by a pointer, a tap or the arrow keys.
 
 ### Fixed
 
