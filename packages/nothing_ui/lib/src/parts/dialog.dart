@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../surface/face.dart';
 import '../theme/style.dart';
+import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -11,9 +12,12 @@ import 'foot.dart';
 import 'ground.dart';
 import 'opening.dart';
 
-/// A question or a small form over the page: its title in the middle, and one
-/// or two buttons at its foot. Buttons that are [NothingButton.wide] stand
-/// under each other.
+/// A question or a small form over the page: its title, what it says, and one
+/// or two buttons at the end of its foot. Buttons that are [NothingButton.wide]
+/// stand under each other, and the words over them in the middle.
+///
+/// A field in it is a line under its words rather than a box, unless its style
+/// gives it a ground or a corner.
 ///
 /// Open it with [showNothingDialog].
 ///
@@ -50,6 +54,10 @@ class NothingDialog extends StatelessWidget {
     final c = part.colors;
     final type = part.type;
     final widest = part.look.maximumSize?.width;
+    final stacked = nothingStacks(actions);
+    final words = stacked
+        ? type.title
+        : NothingTextTheme.sized(type.title, part.isCompact ? 20 : 24);
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: widest ?? 368),
       child: NothingOpening(
@@ -57,9 +65,16 @@ class NothingDialog extends StatelessWidget {
         animation: _DialogScope.maybeOf(context),
         from: 1.1,
         fromAtEnd: 1.05,
-        face: NothingFace(fill: c.panel, radius: part.corners.dialog),
+        face: NothingFace(
+          fill: c.panel,
+          radius: stacked ? part.corners.dialog * 5 / 7 : part.corners.dialog,
+        ),
         child: RawScrollingBody(
-          padding: part.padding(const EdgeInsets.fromLTRB(16, 26, 16, 20)),
+          padding: part.padding(
+            stacked
+                ? const EdgeInsets.fromLTRB(16, 26, 16, 20)
+                : const EdgeInsets.fromLTRB(25, 22, 25, 16),
+          ),
           minChildHeight: nothingFieldRoom(context),
           childMayScroll: true,
           top: Semantics(
@@ -67,8 +82,8 @@ class NothingDialog extends StatelessWidget {
             child: SizedBox(
               width: double.infinity,
               child: DefaultTextStyle(
-                style: part.text(type.title, part.ink(c.ink)),
-                textAlign: TextAlign.center,
+                style: part.text(words, part.ink(stacked ? c.ink : c.main)),
+                textAlign: stacked ? TextAlign.center : TextAlign.start,
                 child: title,
               ),
             ),
@@ -77,11 +92,13 @@ class NothingDialog extends StatelessWidget {
           child: content == null
               ? const SizedBox(width: double.infinity)
               : Padding(
-                  padding: const EdgeInsets.only(top: 22),
+                  padding: EdgeInsets.only(top: stacked ? 22 : 12),
                   child: DefaultTextStyle(
                     style: type.reading.copyWith(color: c.inkMuted),
-                    textAlign: content is Text ? TextAlign.center : null,
-                    child: NothingGround.card(child: content!),
+                    textAlign: stacked && content is Text
+                        ? TextAlign.center
+                        : null,
+                    child: NothingGround.dialog(child: content!),
                   ),
                 ),
         ),
@@ -166,7 +183,7 @@ Future<T?> showNothingDialog<T>({
               child: Center(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
+                    horizontal: 26,
                     vertical: 24,
                   ),
                   child: Builder(builder: builder),

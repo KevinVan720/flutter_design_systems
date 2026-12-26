@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -5,7 +7,9 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'field.dart';
+import 'text_field.dart';
 import 'well.dart';
 
 /// A field for a number, with a button for one less and one for one more. The
@@ -110,6 +114,17 @@ class NothingNumberField extends StatelessWidget {
     final theme = NothingTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
+    // Up to the buttons and as high as the box, so that a press anywhere in it
+    // writes.
+    final part = NothingPart(context, layers, const {});
+    final line = theme.textTheme.body;
+    final over = math.max(
+      0.0,
+      (nothingWellHeight(context, part) - line.fontSize! * line.height!) / 2,
+    );
+    final own =
+        part.look.padding(part.direction) != null ||
+        nothingIsLine(context, part);
     return nothingField(
       labelText: labelText,
       helperText: helperText,
@@ -139,6 +154,24 @@ class NothingNumberField extends StatelessWidget {
           hintText: hintText,
           enabled: enabled,
           layers: layers,
+          padding: own
+              ? const EdgeInsetsDirectional.only(end: 6)
+              : EdgeInsetsDirectional.fromSTEB(
+                  part.isCompact ? 14 : 16,
+                  over,
+                  6,
+                  over,
+                ),
+          suffix: suffixText == null
+              ? null
+              : Text(
+                  suffixText!,
+                  style: line.copyWith(
+                    color: enabled
+                        ? theme.colors.inkMuted
+                        : theme.colors.inkOff,
+                  ),
+                ),
         ),
         buttonBuilder: (context, button) => nothingFieldKey(
           context,
@@ -152,22 +185,10 @@ class NothingNumberField extends StatelessWidget {
           layers: layers,
           enabled: enabled,
           isError: errorText != null,
-          padding: const EdgeInsetsDirectional.fromSTEB(14, 5, 6, 5),
+          padding: const EdgeInsetsDirectional.only(end: 6),
           child: Row(
             children: [
               Expanded(child: field),
-              if (suffixText case final words?) ...[
-                const SizedBox(width: 6),
-                Text(
-                  words,
-                  style: theme.textTheme.body.copyWith(
-                    color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkOff,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
               less,
               const SizedBox(width: 2),
               more,

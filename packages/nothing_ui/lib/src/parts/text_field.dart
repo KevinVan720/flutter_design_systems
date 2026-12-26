@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'ground.dart';
 import 'well.dart' show NothingFieldButton;
 
 /// A text field: a box with a thin edge, which turns black (white on a dark
@@ -313,7 +314,11 @@ class _NothingTextFieldState extends State<NothingTextField> {
     final button = widget.trailing is NothingFieldButton;
     final side = part.isCompact ? 14.0 : 16.0;
     final room = part.padding(
-      EdgeInsetsDirectional.fromSTEB(side, 8, button ? 8 : side, 8),
+      nothingWellRoom(
+        context,
+        part,
+        EdgeInsetsDirectional.fromSTEB(side, 8, button ? 8 : side, 8),
+      ),
     );
     final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
     // Beside a line: in its middle. Beside several: at the first.
@@ -362,10 +367,10 @@ class _NothingTextFieldState extends State<NothingTextField> {
     );
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,
-      minHeight: least?.height ?? part.fieldHeight,
+      minHeight: least?.height ?? nothingWellHeight(context, part),
     );
     return NothingSurface(
-      face: nothingWellFace(part),
+      face: nothingWellFace(context, part),
       // Several lines begin at the top of a field an app makes taller; a first
       // line alone stands in the middle, as in a field for one line.
       child: oneLine
@@ -414,25 +419,47 @@ Widget nothingEntry(
 // "https://" stays as written from right to left.
 String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
 
-/// The face of a box that takes something in: a text field, a select.
-NothingFace nothingWellFace(NothingPart part) {
+/// The face of a field: a box with an edge, and in a dialog a line under its
+/// words. Its edge or its line says that it has the focus. Not exported.
+NothingFace nothingWellFace(BuildContext context, NothingPart part) {
   final c = part.colors;
+  final line = part.isDisabled
+      ? c.rim
+      : part.isError
+      ? part.danger
+      : part.isFocused
+      ? c.main
+      : part.isHovered
+      ? c.inkMuted
+      : c.rim;
+  if (nothingIsLine(context, part)) {
+    return NothingFace(
+      fill: c.card.withValues(alpha: 0),
+      underline: part.look.sideColor ?? line,
+      radius: 0,
+    );
+  }
   return part
-      .face(
-        NothingFace(
-          fill: c.card,
-          line: part.isDisabled
-              ? c.rim
-              : part.isError
-              ? part.danger
-              : part.isFocused
-              ? c.ink
-              : part.isHovered
-              ? c.inkMuted
-              : c.rim,
-          radius: part.corners.field,
-        ),
-      )
-      // Its edge says that it has the focus.
+      .face(NothingFace(fill: c.card, line: line, radius: part.corners.field))
       .copyWith(focus: 0);
 }
+
+/// Whether a field is a line under its words here rather than a box; one whose
+/// style gives it a ground or a corner keeps its box in a dialog. Not exported.
+bool nothingIsLine(BuildContext context, NothingPart part) =>
+    NothingGround.isDialog(context) &&
+    part.look.backgroundColor == null &&
+    part.look.borderRadius == null;
+
+/// The room in a field, [boxed] or, in a dialog, over its line. Not exported.
+EdgeInsetsGeometry nothingWellRoom(
+  BuildContext context,
+  NothingPart part,
+  EdgeInsetsGeometry boxed,
+) => nothingIsLine(context, part)
+    ? const EdgeInsets.only(top: 10, bottom: 4)
+    : boxed;
+
+/// The least height of a field here. Not exported.
+double nothingWellHeight(BuildContext context, NothingPart part) =>
+    nothingIsLine(context, part) ? 42 : part.fieldHeight;

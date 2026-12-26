@@ -8,7 +8,8 @@ import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'text_field.dart' show nothingEntry, nothingWellFace;
+import 'text_field.dart'
+    show nothingEntry, nothingWellFace, nothingWellHeight, nothingWellRoom;
 
 /// A small button at the end of a field: clear, show, open a calendar.
 ///
@@ -164,10 +165,11 @@ class _NothingWellState extends State<NothingWell> {
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
-        minHeight: part.look.minimumSize?.height ?? part.fieldHeight,
+        minHeight:
+            part.look.minimumSize?.height ?? nothingWellHeight(context, part),
       ),
       child: Padding(
-        padding: part.padding(widget.padding),
+        padding: part.padding(nothingWellRoom(context, part, widget.padding)),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
@@ -188,7 +190,7 @@ class _NothingWellState extends State<NothingWell> {
         onEnter: (_) => setState(() => _hovered = true),
         onExit: (_) => setState(() => _hovered = false),
         child: NothingSurface(
-          face: nothingWellFace(part),
+          face: nothingWellFace(context, part),
           child: widget.onTap == null
               ? box
               : GestureDetector(
@@ -218,6 +220,8 @@ class NothingEntry extends StatelessWidget {
     this.onEditingComplete,
     this.onSubmitted,
     this.enabled = true,
+    this.padding = EdgeInsets.zero,
+    this.suffix,
   });
 
   /// Its text.
@@ -247,6 +251,12 @@ class NothingEntry extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
+  /// The room round it that is pressed to write in it.
+  final EdgeInsetsGeometry padding;
+
+  /// What stands after the text; a press on it writes in the line too.
+  final Widget? suffix;
+
   @override
   Widget build(BuildContext context) {
     final part = NothingPart(context, layers, {
@@ -265,8 +275,27 @@ class NothingEntry extends StatelessWidget {
       style: words,
       cursorColor: part.colors.ink,
       cursorWidth: 1.5,
-      builder: (context, details) =>
-          nothingEntry(details, part, words, hintText: hintText, oneLine: true),
+      builder: (context, details) {
+        final line = nothingEntry(
+          details,
+          part,
+          words,
+          hintText: hintText,
+          oneLine: true,
+        );
+        return Padding(
+          padding: padding,
+          child: suffix == null
+              ? line
+              : Row(
+                  spacing: 6,
+                  children: [
+                    Expanded(child: line),
+                    suffix!,
+                  ],
+                ),
+        );
+      },
     );
   }
 }

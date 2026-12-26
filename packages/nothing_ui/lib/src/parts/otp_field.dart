@@ -153,7 +153,7 @@ class NothingOtpField extends StatelessWidget {
     });
     final c = part.colors;
     return NothingSurface(
-      face: nothingWellFace(part),
+      face: nothingWellFace(context, part),
       child: SizedBox.fromSize(
         size: size,
         child: Center(
