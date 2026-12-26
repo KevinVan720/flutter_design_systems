@@ -6,8 +6,10 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/avatar_group.dart';
 import 'package:ui_core_test/guidelines.dart';
 import 'package:ui_core_test/small_parts.dart';
+import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -494,8 +496,8 @@ class PlannerApp extends StatelessWidget {
   /// An app showing [home].
   const PlannerApp({
     super.key,
-    required this.brightness,
-    required this.locale,
+    this.brightness = Brightness.light,
+    this.locale = const Locale('en'),
     required this.home,
   });
 
@@ -538,6 +540,99 @@ void _smallParts() {
   );
 }
 
+/// A row of [children] over each other, the ones past [max] counted.
+class PlannerAvatarGroup extends StatelessWidget {
+  /// A group.
+  const PlannerAvatarGroup({
+    super.key,
+    required this.children,
+    required this.max,
+    required this.size,
+  });
+
+  /// The avatars.
+  final List<Widget> children;
+
+  /// How many are shown.
+  final int max;
+
+  /// How wide each is.
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      Row(children: children.take(max).toList());
+}
+
+/// A person's initials.
+class PlannerAvatar extends StatelessWidget {
+  /// An avatar.
+  const PlannerAvatar({super.key, required this.name});
+
+  /// Whose it is.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Text(name.substring(0, 1));
+}
+
+/// The avatar group library's example.
+void _avatarGroup() {
+  testAvatarGroup(
+    app: (child) => PlannerApp(home: child),
+    group: (people, size) => PlannerAvatarGroup(
+      max: people.length - 2,
+      size: size,
+      children: [for (final person in people) PlannerAvatar(name: person.name)],
+    ),
+  );
+}
+
+/// A page with a bar over it.
+class PlannerPage extends StatelessWidget {
+  /// A page.
+  const PlannerPage({super.key, required this.topBar, required this.body});
+
+  /// The bar.
+  final Widget topBar;
+
+  /// What stands under it.
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      topBar,
+      Expanded(child: body),
+    ],
+  );
+}
+
+/// A page's bar.
+class PlannerTopBar extends StatelessWidget {
+  /// A bar.
+  const PlannerTopBar({super.key, required this.title});
+
+  /// The page's name.
+  final Widget title;
+
+  @override
+  Widget build(BuildContext context) => title;
+}
+
+/// The status bar library's example.
+void _statusBar() {
+  testStatusBar(
+    app: (brightness, home) => PlannerApp(brightness: brightness, home: home),
+    pages: {
+      'a page with a top bar': (context) => const PlannerPage(
+        topBar: PlannerTopBar(title: Text('Today')),
+        body: SizedBox.expand(),
+      ),
+    },
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -573,6 +668,8 @@ void main() {
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_smallParts, isNotNull);
+    expect(_avatarGroup, isNotNull);
+    expect(_statusBar, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

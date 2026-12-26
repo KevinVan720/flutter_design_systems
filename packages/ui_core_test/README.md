@@ -102,8 +102,11 @@ the drawing can take away from the behaviour: the six states of a mark told apar
 their own place, words in the app's language, text of 200 % on a narrow phone, right to left, and nothing moving under
 Reduce Motion.
 
-`package:ui_core_test/avatar_group.dart` tests a row of overlapping avatars: `testAvatarGroup` holds that no face covers
-a letter of its neighbour, whatever the letters, the size, the text size and the direction.
+`package:ui_core_test/avatar_group.dart` tests a row of overlapping avatars: `testAvatarGroup` holds that no avatar
+covers a letter of its neighbour, whatever the letters, the size, the text size and the direction.
+
+`package:ui_core_test/status_bar.dart` tests what an app tells the phone about its status bar: `testStatusBar` holds that
+the signs up there read over the page, in light and dark, on iOS and Android, whatever mode the phone is in.
 
 ## The checks
 

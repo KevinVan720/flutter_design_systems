@@ -1,7 +1,7 @@
-/// Tests a design system runs on its avatar group: a row of faces that lie over
-/// each other, with initials in them and a count of the rest ("+2") at the end.
+/// Tests a design system runs on its avatar group: a row of avatars that lie
+/// over each other, with initials in them and a count of the rest ("+2") at the end.
 ///
-/// The next face must not cover a letter of the one before it, at any of the
+/// The next avatar must not cover a letter of the one before it, at any of the
 /// group's sizes and at any text size, and nothing may be cut at the group's
 /// edge.
 ///
@@ -44,17 +44,17 @@ const List<AvatarGroupPerson> avatarGroupPeople = [
 /// Tests that every letter of an avatar group stays whole.
 ///
 /// [app] puts a widget into the design system's app, and [group] makes its group
-/// of the people it is given, five of them shown and two counted, each face
+/// of the people it is given, five of them shown and two counted, each avatar
 /// `size` wide. Load the design system's fonts first: the test's own font has
 /// letters far wider than real ones.
 ///
 /// Each of [sizes] is tested at each of [textScales], in both directions:
 ///
-/// * the letters of a face end at least [clearance] before the face that lies
+/// * the letters of an avatar end at least [clearance] before the one that lies
 ///   over it, its ring included;
-/// * the letters stand inside their own face, and a count reads "+2" in both
+/// * the letters stand inside their own avatar, and a count reads "+2" in both
 ///   directions;
-/// * all faces are one size, and none reaches out of the group.
+/// * all avatars are one size, and none reaches out of the group.
 void testAvatarGroup({
   required Widget Function(Widget child) app,
   required Widget Function(List<AvatarGroupPerson> people, double size) group,
