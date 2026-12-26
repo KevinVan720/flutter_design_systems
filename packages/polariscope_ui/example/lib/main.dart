@@ -2,6 +2,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 import 'presets/polariscope_presets.dart';
+import 'sheets/changes.dart';
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
@@ -81,6 +82,7 @@ class _GalleryState extends State<Gallery> {
     'navigation': 'Navigation',
     'overlays': 'Overlays',
     'feedback': 'Feedback',
+    'changes': 'Changes in place',
     'charts': 'Charts',
     'material': 'The material',
     'langs': 'Languages',
@@ -209,6 +211,7 @@ class _GalleryState extends State<Gallery> {
               'navigation' => const NavigationSheet(),
               'overlays' => const OverlaysSheet(),
               'feedback' => const FeedbackSheet(),
+              'changes' => const ChangesSheet(),
               'charts' => const ChartsSheet(),
               'langs' => const LangsSheet(),
               'today' => const StintToday(),

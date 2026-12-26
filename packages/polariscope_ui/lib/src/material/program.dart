@@ -9,6 +9,11 @@ import 'package:flutter/widgets.dart';
 import 'lut.dart';
 import 'resting.dart';
 
+/// The program's asset. The package's own tests know it without the package's
+/// name.
+@visibleForTesting
+String programAsset = 'packages/polariscope_ui/shaders/polariscope.frag';
+
 /// The material's one shader program and its colour table.
 ///
 /// Every Polariscope part draws through this program, with the same paint, so
@@ -55,9 +60,7 @@ abstract final class PolariscopeMaterial {
   static Future<bool> _load() async {
     try {
       final results = await Future.wait<Object>([
-        ui.FragmentProgram.fromAsset(
-          'packages/polariscope_ui/shaders/polariscope.frag',
-        ),
+        ui.FragmentProgram.fromAsset(programAsset),
         _upload(),
       ], cleanUp: (loaded) => loaded is ui.Image ? loaded.dispose() : null);
       _program = results[0] as ui.FragmentProgram;

@@ -2,11 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../material/dressed.dart';
-import '../material/moulding.dart';
-import '../material/surface.dart';
 import '../theme/bands.dart';
 import '../theme/theme.dart';
 import '../theme/style.dart';
+import 'kit.dart';
 
 /// A plate of clear plastic: a card, a panel. Parts resting on it share its
 /// stress, so a press on the plate runs on under them.
@@ -54,15 +53,10 @@ class PolariscopeCard extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
-    return Moulding(
+    return plateFace(
+      context,
       kind: PolariscopeCard,
-      mould: Mould(
-        ground: c.plate,
-        radius: theme.shapes.plate,
-        plate: true,
-        bands: bands,
-      ),
+      bands: bands,
       child: Padding(
         padding:
             _padding ??
@@ -71,10 +65,7 @@ class PolariscopeCard extends StatelessWidget {
               theme.cardStyle,
             ], const {}).padding(Directionality.of(context)) ??
             const EdgeInsets.all(16),
-        child: DefaultTextStyle.merge(
-          style: TextStyle(color: c.ink),
-          child: AppContent(child: child),
-        ),
+        child: child,
       ),
     );
   }

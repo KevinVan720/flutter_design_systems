@@ -916,6 +916,7 @@ class PolariscopeTimelineEntry {
     this.time,
     this.status = PolariscopeTimelineStatus.done,
     this.child,
+    this.mark,
   });
 
   /// What happened.
@@ -933,6 +934,10 @@ class PolariscopeTimelineEntry {
 
   /// More under it (a card, a note).
   final Widget? child;
+
+  /// A small mark in the marker's place, 20 across at the reader's normal
+  /// text size: a `PolariscopeWorkMark`. [status] draws no marker then.
+  final Widget? mark;
 }
 
 /// Events in order down a rail: a moulded marker each, printed when done,
@@ -965,6 +970,10 @@ class PolariscopeTimeline extends StatelessWidget {
     // The marker sits on the title's first line.
     final line = MediaQuery.textScalerOf(context).scale(20);
     final top = (line - d) / 2;
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final wide = entries.any((e) => e.mark != null)
+        ? math.max(28.0, mark + 8)
+        : 28.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -975,17 +984,20 @@ class PolariscopeTimeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 28,
+                  width: wide,
                   child: Column(
                     children: [
                       SizedBox(
-                        height: top,
+                        height: e.mark == null
+                            ? top
+                            : math.max(0, (line - mark) / 2),
                         child: i == 0 ? null : _Rail(color: c.rule),
                       ),
-                      SizedBox.square(
-                        dimension: d,
-                        child: _Marker(status: e.status, d: d),
-                      ),
+                      e.mark ??
+                          SizedBox.square(
+                            dimension: d,
+                            child: _Marker(status: e.status, d: d),
+                          ),
                       Expanded(
                         child: i == entries.length - 1
                             ? const SizedBox.shrink()

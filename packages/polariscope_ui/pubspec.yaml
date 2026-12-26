@@ -48,3 +48,8 @@ flutter:
           weight: 600
         - asset: assets/fonts/Archivo.ttf
           weight: 700
+
+    - family: Azeret Mono
+      fonts:
+        - asset: assets/fonts/AzeretMono-Regular.ttf
+          weight: 400

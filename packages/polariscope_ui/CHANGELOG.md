@@ -1,3 +1,21 @@
+## next
+
+### Added
+
+- Small parts for what changes in front of the reader: `PolariscopeSwap` (a word or an icon changes where it stands
+  and its width follows), `PolariscopeAnimatedRows` (rows come, go and move over), `PolariscopeCounter` (a number that
+  moves on digit by digit), `PolariscopeArrivingText` (text that comes in pieces, what is there never moving),
+  `PolariscopeFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `PolariscopeWorkMark` (waiting, working, needs you, paused, done, failed), `PolariscopeCodeBlock` (lines with
+  numbers, additions, removals and copying) and `PolariscopeSoundBars` (a recording drawn as bars, to move through or
+  as it is made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language
+  and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `PolariscopeWorkMark` for one, in place of its dot. The line makes room for it,
+  at any text size.
+- The package brings Azeret Mono along, a typeface with letters all as wide, for `PolariscopeCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+- `PolariscopeIcons.pause`.
+
 ## 5.2.0
 
 - Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`, `cardStyle`,

@@ -20,4 +20,7 @@ Future<void> polariscopeLoadFonts() => rawLoadFonts({
   'packages/$polariscopeFontPackage/$polariscopeFontFamily': [
     'packages/$polariscopeFontPackage/assets/fonts/Archivo.ttf',
   ],
+  'packages/$polariscopeFontPackage/$polariscopeCodeFontFamily': [
+    'packages/$polariscopeFontPackage/assets/fonts/AzeretMono-Regular.ttf',
+  ],
 });
