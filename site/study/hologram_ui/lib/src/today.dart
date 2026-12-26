@@ -568,13 +568,13 @@ extension _Today on _WorkspaceState {
             ),
             subtitle: Text(project),
             onTap: () => c.changeTasks([task.id], done: !task.done),
-            // Clear of the grip, and with the list's own padding as high as a
-            // row of the other panels.
+            // Clear of the grip, and with the room under it as high as a row of
+            // the other panels.
             padding: EdgeInsetsDirectional.fromSTEB(
               12 + start,
-              v - 3,
+              4.5,
               12 + grip,
-              v - 3,
+              4.5,
             ),
             leading: ExcludeSemantics(
               child: _Lead(
