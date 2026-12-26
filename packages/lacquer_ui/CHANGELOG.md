@@ -15,6 +15,13 @@
 - The package brings Courier Prime along, a typeface with letters all as wide, for `LacquerCodeBlock`: a browser has
   none. An app's own still wins, in the theme and at the block.
 
+### Fixed
+
+- The faces of a `LacquerAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The count at its end reads "+2" from right to left too; it read "2+".
+- `LacquerDateRangePicker` writes a range outside this year in the language's own order, as the date field does: "Sep
+  7 – Dec 18, 2027", "2027年9月7日" in Chinese. It put the year after the day in every language.
+
 ## 5.5.3
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
