@@ -21,6 +21,15 @@
 - `MinimalCounter` turns round where it is when its value changes on the way. It began the roll again.
 - `MinimalCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
 
+### Fixed
+
+- The faces of a `MinimalAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group is as large as its faces at a larger text size; they ran over its edge. The count at its end reads "+2"
+  from right to left too; it read "2+".
+- `MinimalDateRangePicker` writes its two days in the language's own order, as the date field does: "Sep 7 – Dec 18,
+  2026" in American English, "7 Sept – 18 Dec 2026" in British English, "9月7日 – 2026年12月18日" in Chinese. It wrote the
+  day first in every language.
+
 ## 5.3.2
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
