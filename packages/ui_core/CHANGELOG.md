@@ -15,7 +15,8 @@
   changes, for a palette's route of your own.
 - `rawFocusInView`: a `requestFocusCallback` for an app's `FocusTraversalPolicy` that scrolls to the control Tab goes
   to, whichever way that is. Flutter's own scrolls only the way the key goes, so after a turn of the wheel the focus
-  could go to a control above the view and stay out of sight.
+  could go to a control above the view and stay out of sight. A control it scrolls to stands 12 px from the edge of the
+  view, so its focus ring is whole.
 
 ### Fixed
 

@@ -57,14 +57,72 @@ void main() {
     position.jumpTo(900);
     await _tab(tester);
     expect(_focused, '3');
-    expect(position.pixels, 120);
+    expect(position.pixels, 3 * 40 - 12);
     position.jumpTo(0);
     FocusManager.instance.primaryFocus!.unfocus();
     Focus.of(tester.element(find.text('30'))).requestFocus();
     await tester.pump();
     await _tab(tester, back: true);
     expect(_focused, '29');
-    expect(position.pixels, 30 * 40 - 600);
+    expect(position.pixels, 30 * 40 - 600 + 12);
+  });
+
+  testWidgets('one it scrolls to stands 12 from the edge, as far as the page '
+      'has that much left', (tester) async {
+    final position = await page(tester, [
+      for (var i = 0; i < 40; i++) _box('$i', autofocus: i == 13),
+    ]);
+    Rect at(int i) => tester.getRect(find.text('$i'));
+    // Down the page.
+    for (var i = 14; i < 39; i++) {
+      await _tab(tester);
+      expect(_focused, '$i');
+      if (i > 14) expect(at(i).bottom, 600 - 12);
+    }
+    await _tab(tester);
+    expect(_focused, '39');
+    expect(position.pixels, position.maxScrollExtent);
+    // And up again.
+    position.jumpTo(position.maxScrollExtent);
+    for (var i = 38; i > 0; i--) {
+      await _tab(tester, back: true);
+      expect(_focused, '$i');
+      // At the page's end row 25 stands flush with the top, in sight.
+      if (i < 25) expect(at(i).top, 12);
+    }
+    await _tab(tester, back: true);
+    expect(_focused, '0');
+    expect(position.pixels, 0);
+  });
+
+  testWidgets('a control in a page view leaves the pages in place', (
+    tester,
+  ) async {
+    final pages = PageController(initialPage: 1);
+    addTearDown(pages.dispose);
+    await tester.pumpWidget(
+      harness(
+        _inOrder(
+          PageView(
+            controller: pages,
+            children: [
+              for (final page in ['a', 'b', 'c'])
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _box('$page 1', autofocus: page == 'b'),
+                    _box('$page 2'),
+                  ],
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await _tab(tester);
+    expect(_focused, 'b 2');
+    expect(pages.page, 1);
   });
 
   testWidgets('a control in sight stays where it is', (tester) async {
@@ -121,10 +179,10 @@ void main() {
     await tester.pump();
     await _tab(tester);
     expect(_focused, 'row 4');
-    expect(list.pixels, 4 * 40);
+    expect(list.pixels, 4 * 40 - 12);
     // The list stands at 40, and its first row with it.
     expect(position.pixels, 40);
-    expect(tester.getRect(find.text('row 4')).top, 0);
+    expect(tester.getRect(find.text('row 4')).top, 12);
   });
 
   testWidgets('a tap and a focus an app asks for scroll nothing', (
