@@ -10,6 +10,7 @@ import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/feedback.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/app.dart';
+import 'kit_gallery/demos/changes.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -27,6 +28,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'lists', title: 'Lists and cards', build: kitListsDemo),
   (id: 'overlays', title: 'Dialogs and sheets', build: kitOverlaysDemo),
   (id: 'feedback', title: 'Feedback', build: kitFeedbackDemo),
+  (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
   (
     id: 'foundations',
     title: 'Type, colour and the pencil',

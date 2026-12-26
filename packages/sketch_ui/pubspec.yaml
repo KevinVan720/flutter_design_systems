@@ -65,3 +65,8 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansArabic-700.ttf
           weight: 700
+
+    - family: Fantasque Sans Mono
+      fonts:
+        - asset: assets/fonts/FantasqueSansMono-Regular.ttf
+          weight: 400

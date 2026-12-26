@@ -208,6 +208,7 @@ class SketchTimelineEntry {
     this.time,
     this.body,
     this.done = true,
+    this.mark,
   });
 
   /// What happened.
@@ -221,6 +222,10 @@ class SketchTimelineEntry {
 
   /// Whether it has happened: an inked dot; to come, a pencil ring.
   final bool done;
+
+  /// A small mark in the dot's place, 20 across at the reader's normal text
+  /// size: a `SketchWorkMark`. [done] isn't shown then.
+  final Widget? mark;
 }
 
 /// A timeline: entries down a pencil line, an inked dot by each one that
@@ -259,6 +264,10 @@ class SketchTimeline extends StatelessWidget {
     final pencil = side?.style == BorderStyle.none
         ? const Color(0x00000000)
         : side?.color ?? layered.sideColor;
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final wide = entries.any((e) => e.mark != null)
+        ? math.max(28.0, mark + 8)
+        : 28.0;
     final timeline = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -269,9 +278,10 @@ class SketchTimeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 28,
+                  width: wide,
                   child: CustomPaint(
                     painter: _TimelinePainter(
+                      mark: e.mark == null ? null : mark,
                       done: e.done,
                       first: i == 0,
                       last: i == entries.length - 1,
@@ -282,6 +292,9 @@ class SketchTimeline extends StatelessWidget {
                       seed: i,
                       roughness: theme.effects.line,
                     ),
+                    child: e.mark == null
+                        ? null
+                        : Align(alignment: Alignment.topCenter, child: e.mark),
                   ),
                 ),
                 const SizedBox(width: SketchSpacing.small),
@@ -343,6 +356,7 @@ class SketchTimeline extends StatelessWidget {
 
 class _TimelinePainter extends CustomPainter {
   const _TimelinePainter({
+    required this.mark,
     required this.done,
     required this.first,
     required this.last,
@@ -354,6 +368,8 @@ class _TimelinePainter extends CustomPainter {
     required this.roughness,
   });
 
+  /// How tall the mark in the dot's place is; null: the dot.
+  final double? mark;
   final bool done;
   final bool first;
   final bool last;
@@ -366,8 +382,9 @@ class _TimelinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const top = 10.0;
-    const r = 6.0;
+    final mark = this.mark;
+    final top = mark == null ? 10.0 : mark / 2;
+    final r = mark == null ? 6.0 : mark / 2;
     final x = size.width / 2;
     final pen = Paint()
       ..style = PaintingStyle.stroke
@@ -397,6 +414,7 @@ class _TimelinePainter extends CustomPainter {
       );
     }
     canvas.drawPath(p, pen);
+    if (mark != null) return;
     final dot = Rect.fromCircle(center: Offset(x, top), radius: r);
     final wobble = 0.9 * roughness;
     final ring = SketchPencil.circle(seed + 0x646f, dot, wobble: wobble);
@@ -417,6 +435,7 @@ class _TimelinePainter extends CustomPainter {
   @override
   bool shouldRepaint(_TimelinePainter old) =>
       old.width != width ||
+      old.mark != mark ||
       old.done != done ||
       old.first != first ||
       old.last != last ||
