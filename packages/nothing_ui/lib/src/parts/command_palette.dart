@@ -144,7 +144,8 @@ class NothingCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => NothingMenuRow(
               label: Text(command.label),
-              states: states,
+              // The row that Enter takes; a phone has no Enter to see it for.
+              states: phone ? states.difference({WidgetState.focused}) : states,
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 22) : null),
               // A phone has no keys to press.

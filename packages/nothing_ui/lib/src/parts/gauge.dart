@@ -148,11 +148,14 @@ class NothingGauge extends StatelessWidget {
                     fraction: fraction,
                     low: d.lowFraction,
                     high: d.highFraction,
-                    start: d.sweepAngle < 0
+                    // A clock turns the same way in every language.
+                    start: _isDial
+                        ? -math.pi / 2
+                        : d.sweepAngle < 0
                         ? math.pi - d.startAngle
                         : d.startAngle,
                     sweep: d.sweepAngle.abs(),
-                    mirrored: d.sweepAngle < 0,
+                    mirrored: !_isDial && d.sweepAngle < 0,
                     colors: c,
                     value: nothingZoneInk(part, d.zone),
                     hand: _isDial ? part.look.iconColor ?? c.accent : null,

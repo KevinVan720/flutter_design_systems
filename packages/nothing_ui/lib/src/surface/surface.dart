@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -199,6 +201,18 @@ class RenderNothingSurface extends RenderProxyBox {
     return out > 0 ? _drawn.inflate(out) : _drawn;
   }
 
+  // A ring inside a row is round at every corner, also where the row is not.
+  static RRect _inside(RRect box) {
+    Radius round(Radius own) => Radius.circular(math.max(own.x, 8));
+    return RRect.fromRectAndCorners(
+      box.outerRect,
+      topLeft: round(box.tlRadius),
+      topRight: round(box.trRadius),
+      bottomLeft: round(box.blRadius),
+      bottomRight: round(box.brRadius),
+    );
+  }
+
   @override
   void paint(PaintingContext context, Offset offset) {
     final f = face;
@@ -238,7 +252,7 @@ class RenderNothingSurface extends RenderProxyBox {
       final box = f.boxIn(_drawn.shift(offset));
       final out = f.focusGap + _ring / 2;
       context.canvas.drawRRect(
-        out >= 0 ? box.inflate(out) : box.deflate(-out),
+        out >= 0 ? box.inflate(out) : _inside(box.deflate(-out)),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _ring
