@@ -47,7 +47,7 @@ void main() {
         expect(find.byType(GlassSidebar<Place>), findsNothing, reason: page);
         // In the middle of the window, beside the keys a page has.
         expect(tester.getCenter(find.byType(GlassTabBar)).dx, closeTo(size.width / 2, .5), reason: page);
-        for (final p in Place.withoutAssistant) {
+        for (final p in Place.values) {
           expect(
             find.descendant(of: find.byType(GlassTabBar), matching: find.text(w.place(p))),
             findsWidgets,
@@ -96,7 +96,7 @@ void main() {
     tester.view.physicalSize = const Size(1000, 1180);
     await tester.pumpAndSettle();
     expect(find.byType(GlassSidebar<Place>), findsNothing);
-    expect(tester.widget<GlassTabBar>(find.byType(GlassTabBar)).index, Place.withoutAssistant.indexOf(Place.time));
+    expect(tester.widget<GlassTabBar>(find.byType(GlassTabBar)).index, Place.time.index);
   }, variant: platforms);
 
   testWidgets('a picture in the viewer is 8 clear of the glass of both bars, with safe areas or none', (tester) async {

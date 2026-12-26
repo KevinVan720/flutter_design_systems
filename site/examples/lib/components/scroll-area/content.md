@@ -8,7 +8,6 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 - [Pagination](../pagination/) for a long list in numbered pages.
 - [Carousel](../carousel/) for a few items people look at one at a time.
-- [Followed list](../follow-end/) for rows that keep coming at the end, such as a chat.
 
 ## Browse the stops
 

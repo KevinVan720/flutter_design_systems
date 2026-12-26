@@ -238,17 +238,9 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    // Not in a phone's bar: it opens from Today, and goes back there.
-    final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = _Page(
+    return _Page(
       narrower: 680 + 64,
-      topBar: Fluent2AppBar(
-        title: Text(w.settings),
-        leading: phone
-            ? icon(Fluent2Icons.arrowLeft, w.back, () => go(Place.today))
-            : null,
-        actions: [commands],
-      ),
+      topBar: Fluent2AppBar(title: Text(w.settings), actions: [commands]),
       // On the title's start line, not centred beside it.
       body: Align(
         alignment: AlignmentDirectional.topStart,
@@ -349,11 +341,6 @@ extension _TimeAndSettings on _WorkspaceState {
                     subtitle: Text(w.aboutDetail),
                     icon: Icon(Fluent2Icons.info),
                   ),
-                  Fluent2ListItem(
-                    title: Text(w.takeTour),
-                    icon: const Icon(Fluent2Icons.questionCircle),
-                    onTap: takeTour,
-                  ),
                 ],
               ),
               Align(
@@ -376,17 +363,6 @@ extension _TimeAndSettings on _WorkspaceState {
             ],
           ),
         ),
-      ),
-    );
-    if (!phone) return settings;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
-      child: RawRoutePresentationScope(
-        presentation: RawRoutePresentation.pushed,
-        child: settings,
       ),
     );
   }

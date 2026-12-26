@@ -312,7 +312,7 @@ extension _Tasks on _WorkspaceState {
         final deleted = c.deleteTasks(ids);
         showComicSnackBar(
           context,
-          w.deleted(deleted.length),
+          w.deleted,
           actionLabel: w.undo,
           onAction: () => c.undoDelete(deleted),
         );

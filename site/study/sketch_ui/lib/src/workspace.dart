@@ -5,7 +5,6 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -207,9 +206,6 @@ class _WorkspaceState extends State<_Workspace> {
           onPressed: addTime,
         ),
       );
-      // A phone's bar has room for five: Settings opens from Today there.
-      final phone = MediaQuery.sizeOf(ctx).width < _tabletWidth;
-      final places = phone ? Place.bar : Place.values;
       return SketchTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -229,14 +225,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: SketchScaffold(
           destinations: [
-            for (final p in places)
+            for (final p in Place.values)
               SketchDestination(
                 icon: Icon(_places[p.index]),
                 label: w.place(p),
               ),
           ],
-          selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // Sketch's one main action is its primary key: a new time entry,
@@ -265,7 +261,6 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
-              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

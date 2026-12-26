@@ -136,7 +136,7 @@ void main() {
   Place? chosen(WidgetTester t) {
     final side = find.byType(GlassSidebar<Place>);
     if (side.evaluate().isNotEmpty) return t.widget<GlassSidebar<Place>>(side.first).value;
-    return Place.withoutAssistant[t.widget<GlassTabBar>(find.byType(GlassTabBar).first).index];
+    return Place.values[t.widget<GlassTabBar>(find.byType(GlassTabBar).first).index];
   }
 
   final inGuide = w.text(seedTasks().firstWhere((task) => task.project == 'guide' && !task.done).title);

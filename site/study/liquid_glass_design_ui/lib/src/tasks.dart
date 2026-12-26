@@ -327,7 +327,7 @@ extension _Tasks on _Desk {
   void deleteTasks(Iterable<String> ids) {
     final removed = c.deleteTasks(ids);
     if (removed.isEmpty) return;
-    GlassToaster.show(context, RawToast(message: w.deleted(removed.length), actionLabel: w.undo, onAction: () => c.undoDelete(removed)));
+    GlassToaster.show(context, RawToast(message: w.deleted, actionLabel: w.undo, onAction: () => c.undoDelete(removed)));
   }
 
   /// Select mode's bar, in the tab bar's place as Mail's: Complete, and the rest in a menu.

@@ -17,7 +17,6 @@ part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
-part 'src/assistant.dart';
 
 Future<Widget> openStintMaterialExpressive(StintLaunch launch) async {
   await expressiveLoadFonts();

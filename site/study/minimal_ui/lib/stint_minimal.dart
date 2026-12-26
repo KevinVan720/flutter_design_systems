@@ -18,7 +18,6 @@ part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
-part 'src/assistant.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {

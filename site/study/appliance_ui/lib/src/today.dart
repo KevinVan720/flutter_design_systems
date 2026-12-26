@@ -5,13 +5,7 @@ extension _Today on _WorkspaceState {
     topBar: ApplianceAppBar(
       title: Text(w.today),
       actions: [
-        // A phone's bar has no place for Settings.
-        if (onPhone)
-          keyButton(
-            LucideIcons.slidersHorizontal,
-            w.settings,
-            () => go(Place.settings),
-          ),
+        keyButton(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
         KeyedSubtree(key: commandSpot, child: commandKey),
       ],
     ),

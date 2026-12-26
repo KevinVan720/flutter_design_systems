@@ -5,7 +5,6 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -192,10 +191,10 @@ class _WorkspaceState extends State<_Workspace> {
       fontWeight: FontWeight.w500,
       letterSpacing: 0.3,
     );
-    final longest = Place.bar
+    final longest = Place.values
         .map((p) => textWidth(context, w.place(p), style))
         .reduce(math.max);
-    final room = width / Place.bar.length - 9;
+    final room = width / Place.values.length - 9;
     return longest <= room
         ? null
         : TextStyle(fontSize: size * room / longest, letterSpacing: 0);
@@ -205,10 +204,7 @@ class _WorkspaceState extends State<_Workspace> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
-      final words = _barWords(ctx);
-      // A phone's bar has room for five: Settings opens from Today there.
-      final phone = MediaQuery.sizeOf(ctx).width < _tabletWidth;
-      final places = phone ? Place.bar : Place.values;
+      final places = _barWords(ctx);
       if (!c.signedIn) {
         return LacquerScreen(
           body: LacquerStatusView(
@@ -242,14 +238,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: LacquerScaffold(
           destinations: [
-            for (final p in places)
+            for (final p in Place.values)
               LacquerDestination(
                 icon: Icon(_places[p.index]),
-                label: Text(w.place(p), style: words),
+                label: Text(w.place(p), style: places),
               ),
           ],
-          selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The side column's foot: the account.
@@ -269,7 +265,6 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
-              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

@@ -59,7 +59,7 @@ const {values: args} = parseArgs({
   options: {
     base: {type: 'string', default: 'http://127.0.0.1:8000/docs/examples/'},
     editions: {type: 'string'},
-    screens: {type: 'string', default: 'today,assistant,tasks,detail,comments,projects,project,team,time,report,settings'},
+    screens: {type: 'string', default: 'today,tasks,detail,comments,projects,project,team,time,report,settings'},
     widths: {type: 'string', default: '1440,390'},
     jobs: {type: 'string', default: '4'},
     out: {type: 'string'},
@@ -487,8 +487,6 @@ async function run(browser, edition, width) {
   for (const screen of screens) {
     // Flutter's own Material and Cupertino have no report: its address opens the timesheet.
     if (screen === 'report' && lookData[edition]?.reference) continue;
-    // They and Liquid Glass have no assistant: its address opens Today.
-    if (screen === 'assistant' && (lookData[edition]?.reference || edition === 'liquid_glass')) continue;
     let base;
     try {
       base = await open(screen);

@@ -5,7 +5,6 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -140,10 +139,6 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
-  /// Whether the places stand along the window's foot: five fill it, and
-  /// Settings opens from Today.
-  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
-
   Widget get command => GlossIconButton(
     tooltip: '${w.commands}  ${shortcut(LogicalKeyboardKey.keyK)}',
     icon: const Icon(LucideIcons.search, size: 18),
@@ -197,7 +192,6 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
-      final places = onPhone ? Place.bar : Place.values;
       return GlossTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -223,14 +217,14 @@ class _WorkspaceState extends State<_Workspace> {
               : RawNavigationMode.sidebar,
           showNavigation: c.draft == null && c.openedProject == null,
           destinations: [
-            for (final p in places)
+            for (final p in Place.values)
               RawNavigationDestination(
                 label: w.place(p),
                 icon: Icon(_places[p.index]),
               ),
           ],
-          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           destinationBuilder: (context, item, details) {
             final side = details.mode == RawNavigationMode.sidebar;
             final rail = details.mode == RawNavigationMode.rail;
@@ -319,10 +313,10 @@ class _WorkspaceState extends State<_Workspace> {
             if (nav.mode == RawNavigationMode.bar) {
               final style = theme.textTheme.caption;
               // Each place's slot is its label plus breathing room. When every
-              // slot fits an even share of the bar they sit in equal shares;
+              // slot fits a quarter of the bar the four sit in equal quarters;
               // only a label too long for one (200% text) widens its own.
               final slots = [
-                for (final p in places)
+                for (final p in Place.values)
                   (TextPainter.computeWidth(
                             text: TextSpan(text: w.place(p), style: style),
                             textDirection: Directionality.of(context),
@@ -331,9 +325,8 @@ class _WorkspaceState extends State<_Workspace> {
                           18)
                       .ceil(),
               ];
-              final share =
-                  (MediaQuery.sizeOf(context).width - 8) / places.length;
-              final even = slots.every((slot) => slot <= share);
+              final quarter = (MediaQuery.sizeOf(context).width - 8) / 4;
+              final even = slots.every((slot) => slot <= quarter);
               return GlossBar(
                 edge: AxisDirection.up,
                 child: SafeArea(
@@ -345,10 +338,10 @@ class _WorkspaceState extends State<_Workspace> {
                     ),
                     child: Row(
                       children: [
-                        for (var i = 0; i < places.length; i++)
+                        for (final p in Place.values)
                           Expanded(
-                            flex: even ? 1 : slots[i],
-                            child: nav.destinations[i],
+                            flex: even ? 1 : slots[p.index],
+                            child: nav.destinations[p.index],
                           ),
                       ],
                     ),
@@ -416,7 +409,6 @@ class _WorkspaceState extends State<_Workspace> {
                 Place.tasks => tasks(),
                 Place.projects => projectsPlace(),
                 Place.time => time(),
-                Place.assistant => assistant(),
                 Place.settings => settings(),
               },
             ),

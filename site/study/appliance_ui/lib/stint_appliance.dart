@@ -7,7 +7,6 @@ import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
-part 'src/assistant.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/week_summary.dart';

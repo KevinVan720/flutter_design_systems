@@ -5,9 +5,7 @@ extension _Today on _WorkspaceState {
     topBar: Fluent2AppBar(
       title: Text(w.today),
       actions: [
-        // A phone's bar has no place for Settings.
-        if (MediaQuery.sizeOf(context).width < 600)
-          icon(Fluent2Icons.settings, w.settings, () => go(Place.settings)),
+        icon(Fluent2Icons.questionCircle, w.takeTour, takeTour),
         KeyedSubtree(key: commandSpot, child: commands),
       ],
     ),

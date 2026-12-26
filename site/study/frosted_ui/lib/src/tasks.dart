@@ -391,7 +391,7 @@ extension _TaskPages on _WorkspaceState {
           final removed = c.deleteTasks(ids);
           FrostedToast.show(
             context,
-            Text(w.deleted(removed.length)),
+            Text(w.deleted),
             actionLabel: Text(w.undo),
             onAction: () => c.undoDelete(removed),
           );

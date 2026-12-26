@@ -7,8 +7,8 @@ void main() => checkParts(
       StintMaterial(launch: launch, repository: repository),
   // What Flutter's Material has no part for: its panels take no arrow keys,
   // an entry's day and times are pickers of their own, a client's projects
-  // stand under its name, a tooltip names a teammate, a project's hours are
-  // a figure, not a chart, and nothing is there for a talk.
+  // stand under its name, a tooltip names a teammate, and a project's hours
+  // are a figure, not a chart.
   without: {
     Without.dayArrows,
     Without.gauge,
@@ -20,6 +20,5 @@ void main() => checkParts(
     Without.tree,
     Without.hoverCard,
     Without.chart,
-    Without.assistant,
   },
 );

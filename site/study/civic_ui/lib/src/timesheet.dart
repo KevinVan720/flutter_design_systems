@@ -220,12 +220,7 @@ extension _HoursAndSettings on _ServiceState {
 
   Widget settingsPage() {
     final p = c.settings;
-    // Not in a phone's bar: it opens from Today, and goes back there.
-    final phone = MediaQuery.sizeOf(context).width < CivicLayout.medium;
-    final settings = CivicPageBody(
-      backLink: phone
-          ? CivicBackLink(onPressed: () => enter(Place.today))
-          : null,
+    return CivicPageBody(
       title: Text(w.settings),
       children: [
         CivicSectionHeader(title: Text(w.preferences)),
@@ -294,11 +289,6 @@ extension _HoursAndSettings on _ServiceState {
                   ),
                 ],
               ),
-              const SizedBox(height: 16),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: CivicLink(onPressed: takeTour, child: Text(w.takeTour)),
-              ),
             ],
           ),
         ),
@@ -308,14 +298,6 @@ extension _HoursAndSettings on _ServiceState {
           child: CivicLink(onPressed: signOut, child: Text(w.signOut)),
         ),
       ],
-    );
-    if (!phone) return settings;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) enter(Place.today);
-      },
-      child: settings,
     );
   }
 

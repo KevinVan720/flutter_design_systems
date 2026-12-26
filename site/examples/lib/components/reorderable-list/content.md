@@ -8,7 +8,6 @@ A reorderable list lets people put its rows in their own order.
 
 - [Data table](../data-table/) for rows sorted by a value.
 - [List row](../list-row/) for rows in a fixed order.
-- [Animated rows](../animated-rows/) for rows that come and go by themselves.
 
 ## Order the stops
 

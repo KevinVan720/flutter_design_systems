@@ -9,7 +9,6 @@ import 'package:stint_streamline/design/theme.dart';
 import 'package:ui_core/ui_core.dart';
 
 part 'src/workspace.dart';
-part 'src/assistant.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/projects.dart';

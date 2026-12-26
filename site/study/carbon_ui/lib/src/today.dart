@@ -21,9 +21,7 @@ extension _Today on _WorkspaceState {
     topBar: CarbonAppBar(
       title: Text(w.today),
       actions: [
-        // A phone's bar has no place for Settings.
-        if (MediaQuery.sizeOf(context).width < 600)
-          glyphKey(CarbonIcons.settings, w.settings, () => go(Place.settings)),
+        glyphKey(CarbonIcons.help, w.takeTour, takeTour),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),

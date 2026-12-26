@@ -7,7 +7,6 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](../text-field/) for an answer of a few words.
-- [Code block](../code-block/) for code to read or copy.
 
 ## Write a note
 

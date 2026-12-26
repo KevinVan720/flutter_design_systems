@@ -5,7 +5,6 @@ const _marks = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.messageSquareText,
   LucideIcons.slidersHorizontal,
 ];
 
@@ -191,7 +190,7 @@ class _BookState extends State<_Book> {
           Expanded(
             child: LedgerSideBar(
               items: items,
-              selectedIndex: Place.values.indexOf(c.place),
+              selectedIndex: c.place.index,
               onDestinationSelected: choose,
               extended: !rail,
             ),
@@ -208,10 +207,6 @@ class _BookState extends State<_Book> {
     bool tour = false,
     String? meta,
     String? italic,
-    // On a phone the strip says the page's name, and no masthead stands under
-    // it: the page keeps its height for itself.
-    bool slim = false,
-    VoidCallback? newChat,
   }) => Builder(
     builder: (ctx) {
       final narrow = MediaQuery.sizeOf(ctx).width < 600;
@@ -220,15 +215,8 @@ class _BookState extends State<_Book> {
         if (strip || !narrow) ...[
           if (add != null) action(LucideIcons.listPlus, w.newTask, add),
           if (refresh) action(LucideIcons.rotateCw, w.refresh, c.refresh),
-          if (newChat != null)
-            action(LucideIcons.squarePen, w.newChat, newChat),
-          // A phone's bar has no place for Settings.
-          if (tour && narrow)
-            action(
-              LucideIcons.slidersHorizontal,
-              w.settings,
-              () => go(Place.settings),
-            ),
+          if (tour)
+            action(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
           // A phone has no keyboard to press K on: the key shows the search
           // glyph there, as the palette searches the app's commands.
           KeyedSubtree(
@@ -254,17 +242,8 @@ class _BookState extends State<_Book> {
           // The keys stand apart, as the masthead's do on a desk.
           child: Row(
             children: [
-              if (slim)
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title, maxLines: 1, style: ink.barTitle),
-                  ),
-                )
-              else ...[
-                wordmark(),
-                const Spacer(),
-              ],
+              wordmark(),
+              const Spacer(),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 spacing: LedgerChromeMetrics.deskToolsGap,
@@ -274,7 +253,6 @@ class _BookState extends State<_Book> {
           ),
         );
       }
-      if (slim && narrow) return const SizedBox.shrink();
       return LedgerTopBar(
         title: Text(title),
         titleItalic: stintText(italic),
@@ -318,15 +296,11 @@ class _BookState extends State<_Book> {
           : width < LedgerLayout.wide
           ? RawNavigationMode.rail
           : RawNavigationMode.sidebar;
-      final places = mode == RawNavigationMode.bar ? Place.bar : Place.values;
-      final at = places.indexOf(
-        mode == RawNavigationMode.bar ? c.place.inBar : c.place,
-      );
       final items = [
-        for (final p in places)
+        for (final p in Place.values)
           LedgerNavItem(Icon(_marks[p.index]), w.place(p)),
       ];
-      void choose(int i) => go(places[i]);
+      void choose(int i) => go(Place.values[i]);
       return LedgerTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -353,7 +327,7 @@ class _BookState extends State<_Book> {
             for (final item in items)
               RawNavigationDestination(label: item.label, icon: item.icon),
           ],
-          selectedIndex: at,
+          selectedIndex: c.place.index,
           onDestinationSelected: choose,
           destinationBuilder: (ctx, _, d) =>
               LedgerShellDestination(index: d.index, states: d.states),
@@ -362,7 +336,7 @@ class _BookState extends State<_Book> {
             child: mode == RawNavigationMode.bar
                 ? LedgerNavBar(
                     items: items,
-                    selectedIndex: at,
+                    selectedIndex: c.place.index,
                     onDestinationSelected: choose,
                   )
                 : sideNavigation(mode, items, choose),
@@ -379,7 +353,6 @@ class _BookState extends State<_Book> {
                   Place.tasks => register(),
                   Place.projects => projectsPlace(),
                   Place.time => timesheet(),
-                  Place.assistant => assistant(),
                   Place.settings => preferences(),
                 },
               ),

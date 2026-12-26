@@ -118,17 +118,12 @@ class CommentField extends StatefulWidget {
   const CommentField({
     super.key,
     this.controller,
-    this.busy = false,
     required this.onSend,
     required this.builder,
   });
 
   /// The words, where they outlive the field; it keeps its own when null.
   final TextEditingController? controller;
-
-  /// Whether the last one is still being answered: Enter then waits, and the
-  /// words stay.
-  final bool busy;
   final ValueChanged<String> onSend;
   final Widget Function(
     BuildContext context,
@@ -177,9 +172,7 @@ class _CommentFieldState extends State<CommentField> {
         _text.value.composing.isValid) {
       return KeyEventResult.ignored;
     }
-    if (event is KeyDownEvent && !widget.busy && _text.text.trim().isNotEmpty) {
-      _send();
-    }
+    if (event is KeyDownEvent && _text.text.trim().isNotEmpty) _send();
     return KeyEventResult.handled;
   }
 

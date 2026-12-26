@@ -11,16 +11,10 @@ extension _Today on _WorkspaceState {
         subtitle: narrowType ? null : w.teamName,
         large: false,
         actions: [
-          // A phone's bar has no place for Settings.
-          if (MediaQuery.sizeOf(context).width < 600)
-            MinimalTooltip(
-              message: w.settings,
-              child: icon(
-                LucideIcons.settings2,
-                w.settings,
-                () => go(Place.settings),
-              ),
-            ),
+          MinimalTooltip(
+            message: w.takeTour,
+            child: icon(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+          ),
           KeyedSubtree(key: commandSpot, child: commandKey),
         ],
       ),
