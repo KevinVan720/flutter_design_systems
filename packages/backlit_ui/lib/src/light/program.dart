@@ -86,11 +86,11 @@ abstract final class BacklitProgram {
         final picture = recorder.endRecording();
         final image = picture.toImageSync(16, 16);
         picture.dispose();
-        // Skwasm rasterises only what is read. The image goes as soon as it is,
-        // in a widget test too, whose clock may stand still.
-        await Zone.root.run(
-          () => image.toByteData().whenComplete(image.dispose),
-        );
+        // Skwasm rasterises only what is read. The engine holds the image until
+        // it is, so an app that ends meanwhile leaves nothing behind.
+        final read = image.toByteData();
+        image.dispose();
+        await read;
         shader.dispose();
       } catch (_) {
         // A backend that refuses the draw off screen builds the pipeline on
