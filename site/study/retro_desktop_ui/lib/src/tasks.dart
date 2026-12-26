@@ -30,8 +30,12 @@ extension _TaskDesk on _WorkspaceState {
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
-                  // The open task takes its form's width, the list the rest.
-                  listWidth: math.max(456, panes.maxWidth - 588),
+                  // The open task takes its form's width, the list the rest,
+                  // up to the widest window a page fills.
+                  listWidth: math.max(
+                    456,
+                    panes.maxWidth - 2 * WideWindow.sideOf(context) - 588,
+                  ),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
                     child: taskList(wide: wide, table: table),
