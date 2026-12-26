@@ -16,11 +16,13 @@ Most of a page stays dark. What glows is the chosen place, the main action and w
 
 ## The colours of the light
 
-Each light has two colours, one above and one below. Four pairs come with the package:
+Each light has two colours, one above and one below. Six pairs come with the package:
 
 - **Daylight** is warm above and cool below. It is the one an app starts with.
 - **Ember** is warm on both sides.
 - **Reef** is green above and blue below.
+- **Dusk** is rose above and violet below.
+- **Citrus** is yellow above and lime below.
 - **Moon** is white.
 
 What is wrong is red and what went well is green, with every pair. Choose one for the app, or give two colours of your own:

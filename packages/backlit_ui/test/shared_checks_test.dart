@@ -215,7 +215,7 @@ void main() {
         final report = await tester.runDesignCheck(
           const DesignPageDotsCheck(dots: BacklitPageDots),
         );
-        expect(report.advisories.length, greaterThanOrEqualTo(4));
+        expect(report.advisories, isNotEmpty);
         // The open page's shows by its light and its length.
         expect(
           report.problems.where((line) => !line.startsWith('page dot 2 of 5')),

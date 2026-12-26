@@ -34,9 +34,10 @@ class _TakeTourState extends State<TakeTour> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
+        Wrap(
+          alignment: WrapAlignment.center,
           spacing: 12,
+          runSpacing: 12,
           children: [
             BacklitButton(
               key: _search,
