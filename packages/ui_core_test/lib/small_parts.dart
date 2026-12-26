@@ -274,6 +274,53 @@ class _Tests {
       expect(tester.hasRunningAnimations, isFalse);
     });
 
+    testWidgets('swap: a long word on its way out is not drawn past its '
+        'button', (tester) async {
+      final shot = GlobalKey();
+      final beside = GlobalKey();
+      Widget at(String word) => page(
+        RepaintBoundary(
+          key: shot,
+          child: ColoredBox(
+            color: const Color(0xFFFFFFFF),
+            child: SizedBox(
+              height: 60,
+              child: Row(
+                children: [
+                  build(
+                    word,
+                    (context, word) => Text(
+                      word,
+                      style: _style.copyWith(color: const Color(0xFF000000)),
+                    ),
+                  ),
+                  // What a button has round its word.
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: SizedBox.expand(key: beside),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(at('Sending it now'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(at('Send'));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          await _greys(tester, shot, beside),
+          everyElement(greaterThan(.9)),
+          reason: 'the old word stands on the page, frame $i',
+        );
+      }
+    });
+
     // A button with room to spare, and one that hugs its word.
     final places = <String, Widget Function(Widget)>{
       'with room to spare': (swap) =>
