@@ -26,6 +26,8 @@
 - One line of words beside a checkbox or a radio stands on the middle of its row, where the row is higher than the box.
 - The word between two radios (`CivicRadioDivider`) stands under the circles whatever their size, and a longer one
   keeps to one line where there is room.
+- The faces of a `CivicAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.4.2
 

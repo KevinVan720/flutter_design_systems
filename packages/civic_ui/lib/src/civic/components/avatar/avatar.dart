@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -73,10 +75,11 @@ class CivicAvatar extends StatelessWidget {
           // circle, which keeps its size in the layout.
           child: Text(
             initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
-            style: context.civicText.label
-                .copyWith(fontSize: dimension * 0.4, height: 1)
-                .merge(so.textStyle)
-                .copyWith(color: so.foregroundColor ?? t.textPrimary),
+            style: _letters(
+              context,
+              so,
+              dimension,
+            ).copyWith(color: so.foregroundColor ?? t.textPrimary),
           ),
         ),
       ),
@@ -108,6 +111,15 @@ class CivicAvatar extends StatelessWidget {
       ),
     );
   }
+
+  // The initials on a face [dimension] across, before the reader's text size.
+  static TextStyle _letters(
+    BuildContext context,
+    RawStyleOf so,
+    double dimension,
+  ) => context.civicText.label
+      .copyWith(fontSize: dimension * 0.4, height: 1)
+      .merge(so.textStyle);
 
   // [face] clipped round, or to an app's outline, its side ringed round it
   // and its shadows under it.
@@ -199,9 +211,31 @@ class CivicAvatarGroup extends StatelessWidget {
       ),
       child: Padding(padding: const EdgeInsets.all(ring), child: child),
     );
-    // An eighth of each round lies under the next, clear of its initials,
-    // so every one stays readable.
-    final step = size * 0.875;
+    // An eighth of each round lies under the next, less where the next would
+    // reach its initials, so every one stays readable.
+    final letters = CivicAvatar._letters(context, so, size);
+    final scaler = MediaQuery.textScalerOf(context);
+    // They shrink to the round with the space at their sides.
+    final aside =
+        so.padding(Directionality.of(context))?.horizontal ?? size / 4;
+    final step = avatarGroupStep(
+      context,
+      step: size * 0.875,
+      face: size,
+      ring: ring,
+      initials: [
+        for (final (i, n) in shown.indexed)
+          if ((others > 0 || i < shown.length - 1) && images[n] == null)
+            (
+              CivicAvatar.initialsOf(
+                n,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+              letters.copyWith(fontSize: scaler.scale(letters.fontSize!)),
+            ),
+      ],
+      drawnWidth: (width) => width * math.min(1, size / (width + aside)),
+    );
     final outer = size + 2 * ring;
     final pieces = [
       for (final n in shown)
@@ -222,6 +256,8 @@ class CivicAvatarGroup extends StatelessWidget {
                       padding: const EdgeInsets.all(CivicSpacing.s2),
                       child: Text(
                         '+$others',
+                        // "+2" in either direction.
+                        textDirection: TextDirection.ltr,
                         textScaler: TextScaler.noScaling,
                         style: context.civicText.label.copyWith(
                           fontSize: size * 0.38,
