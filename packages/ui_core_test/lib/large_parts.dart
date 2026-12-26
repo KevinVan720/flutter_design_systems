@@ -155,6 +155,10 @@ Finder _said(String words) => find.textContaining(
   RegExp('^${RegExp.escape(words)}\$', caseSensitive: false),
 );
 
+// The words among others or alone, however the design system letters them.
+Finder _among(String words) =>
+    find.textContaining(RegExp(RegExp.escape(words), caseSensitive: false));
+
 // What a screen reader calls [name], by its label or its tooltip.
 Finder _named(String name) => find.byElementPredicate((element) {
   if (element is! RenderObjectElement) return false;
@@ -347,7 +351,7 @@ class _Tests {
       await tester.pump(const Duration(seconds: 6));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isA<StateError>());
-      expect(find.text('Slide to pay'), findsWidgets);
+      expect(_said('Slide to pay'), findsWidgets);
       expect(tester.getRect(find.byType(RawSlideToConfirm)), track);
     });
 
@@ -530,14 +534,14 @@ class _Tests {
       final thumbnail = tester.getRect(find.byType(RawThumbnail));
       await tester.tap(find.byType(RawThumbnail));
       await tester.pumpAndSettle();
-      expect(find.textContaining('River at sunset'), findsOneWidget);
-      expect(find.textContaining('1 of 3'), findsOneWidget);
+      expect(_among('River at sunset'), findsOneWidget);
+      expect(_among('1 of 3'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Bison calf'), findsOneWidget);
+      expect(_among('Bison calf'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.textContaining('Bison calf'), findsNothing);
+      expect(_among('Bison calf'), findsNothing);
       expect(tester.getRect(find.byType(RawThumbnail)), thumbnail);
     });
 
@@ -562,7 +566,7 @@ class _Tests {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       await tester.tap(_named('Close').last, kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
-      expect(find.textContaining('1 of 3'), findsNothing);
+      expect(_among('1 of 3'), findsNothing);
       handle.dispose();
     });
 
@@ -596,9 +600,7 @@ class _Tests {
       then: (tester) async {
         await tester.tap(find.byType(RawThumbnail));
         await tester.pumpAndSettle();
-        final title = tester.getRect(
-          find.textContaining('River at sunset').last,
-        );
+        final title = tester.getRect(_among('River at sunset').last);
         expect(title.left, greaterThanOrEqualTo(0));
         expect(title.right, lessThanOrEqualTo(_phone.width));
       },
