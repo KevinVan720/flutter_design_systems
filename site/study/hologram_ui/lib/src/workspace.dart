@@ -5,7 +5,6 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -218,11 +217,11 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      // A phone's bar has room for five: Settings opens from Today there.
+      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
+      // 'الضبط'.
       final bar =
           HologramScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
-      final places = bar ? Place.bar : Place.values;
       return HologramTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -242,14 +241,17 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: HologramScaffold(
           destinations: [
-            for (final p in places)
+            for (final p in Place.values)
               HologramDestination(
                 icon: Icon(_places[p.index]),
-                label: w.place(p),
+                label: switch (p) {
+                  Place.settings when bar => w.settingsShort,
+                  _ => w.place(p),
+                },
               ),
           ],
-          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The one main action, a new time entry: a key over the rail's
@@ -289,7 +291,6 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
-              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -307,16 +308,12 @@ class _Screen extends StatefulWidget {
     this.topBar,
     this.footer,
     this.scroll = true,
-    this.bleed = false,
     this.maxWidth = _measure,
   });
 
   final Widget body;
   final Widget? topBar, footer;
   final bool scroll;
-
-  /// Whether [body] takes the page from edge to edge and sets its own margins.
-  final bool bleed;
   final double maxWidth;
 
   @override
@@ -350,9 +347,7 @@ class _ScreenState extends State<_Screen> {
         ),
       ),
     );
-    final body = widget.bleed
-        ? widget.body
-        : widget.scroll
+    final body = widget.scroll
         ? HologramScrollArea(
             controller: scroller,
             child: SingleChildScrollView(

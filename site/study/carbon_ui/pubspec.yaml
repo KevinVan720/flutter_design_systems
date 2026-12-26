@@ -7,8 +7,8 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  carbon_ui: ^5.5.0
-  ui_core: ^3.15.0
+  carbon_ui: ^5.4.2
+  ui_core: ^3.14.0
   stint_core:
     path: ../stint_core
 dev_dependencies:

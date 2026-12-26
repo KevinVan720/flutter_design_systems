@@ -5,7 +5,6 @@ const _destinations = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -138,9 +137,6 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
-  /// Whether the places stand in a bar at the window's foot, as on a phone.
-  bool get onBar => MediaQuery.sizeOf(context).width < 660;
-
   // A phone has no keyboard to press K on: the key shows the look's search
   // glyph there, as the palette searches the app's commands.
   Widget get command {
@@ -194,8 +190,6 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
-      // A phone's bar has room for five: Settings opens from Today there.
-      final places = onBar ? Place.bar : Place.values;
       return NeumorphicTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -216,21 +210,21 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: plaster.colors.background,
           child: RawAdaptiveShell(
-            mode: onBar
+            mode: width < 660
                 ? RawNavigationMode.bar
                 : width < 1040
                 ? RawNavigationMode.rail
                 : RawNavigationMode.sidebar,
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in places)
+              for (final p in Place.values)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_destinations[p.index]),
                 ),
             ],
-            selectedIndex: places.indexOf(onBar ? c.place.inBar : c.place),
-            onDestinationSelected: (i) => go(places[i]),
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
             destinationBuilder: (ctx, d, state) {
               final side = state.mode == RawNavigationMode.sidebar,
                   rail = state.mode == RawNavigationMode.rail;
@@ -304,7 +298,7 @@ class _WorkspaceState extends State<_Workspace> {
                     top: false,
                     child: Row(
                       children: [
-                        for (final (i, p) in places.indexed)
+                        for (final p in Place.values)
                           Expanded(
                             flex:
                                 (TextPainter.computeWidth(
@@ -319,7 +313,7 @@ class _WorkspaceState extends State<_Workspace> {
                                         ) +
                                         18)
                                     .ceil(),
-                            child: nav.destinations[i],
+                            child: nav.destinations[p.index],
                           ),
                       ],
                     ),
@@ -385,7 +379,6 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
-                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),

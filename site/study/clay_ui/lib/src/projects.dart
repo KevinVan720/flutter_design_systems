@@ -281,14 +281,6 @@ extension _Projects on _WorkspaceState {
                     ),
                 ],
               ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.small,
-                children: [
-                  _heading(w.brief),
-                  Text(c.briefOf(id), style: type.body),
-                ],
-              ),
               if (wide)
                 // Budget and Dates side by side, level, and the hours used under
                 // them across the whole width: nothing stands alone in a half.

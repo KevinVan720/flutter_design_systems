@@ -54,7 +54,6 @@ void main() {
         Place.tasks => desktop ? ['Due date', 'Assignee'] : ['Field guide · Nov\u00a020'],
         Place.projects => ['Trail signs', if (columns) 'Choose a project'],
         Place.time => ['Time entries'],
-        Place.assistant => throw StateError('not in this edition'),
         Place.settings => ['Work week', 'Theme'],
       };
       List<Rect> places(Place place) => [for (final words in own(place)) tester.getRect(find.text(words))];
@@ -63,7 +62,7 @@ void main() {
       const walk = [0, 1, 2, 3, 4, 0, 2, 4, 1, 3, 0, 3, 1, 4, 2, 0, 4, 3, 2, 1, 0];
       double? pace;
       for (var i = 1; i < walk.length; i++) {
-        final from = Place.withoutAssistant[walk[i - 1]], to = Place.withoutAssistant[walk[i]], why = '$from to $to';
+        final from = Place.values[walk[i - 1]], to = Place.values[walk[i]], why = '$from to $to';
         final stood = places(from);
         await tester.tap(find.descendant(of: tabs, matching: find.text(w.place(to))).first);
         await tester.pump();

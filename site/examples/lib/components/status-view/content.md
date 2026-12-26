@@ -8,7 +8,6 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [Empty state](../empty-state/) for a list with nothing in it yet.
 - [Banner](../banner/) when the rest can still be used.
-- [Work mark](../work-mark/) for one piece of work among others.
 
 ## Retry a file list
 

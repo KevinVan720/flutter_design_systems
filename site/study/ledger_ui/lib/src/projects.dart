@@ -334,14 +334,6 @@ extension _Projects on _BookState {
                       ),
                   ],
                 ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    _heading(w.brief),
-                    Text(c.briefOf(id), style: ink.body),
-                  ],
-                ),
                 if (wide)
                   // Budget and Dates side by side, level, and the hours used under
                   // them across the whole width: nothing stands alone in a half.

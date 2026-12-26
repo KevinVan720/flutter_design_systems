@@ -212,8 +212,6 @@ extension _ConsoleTime on _ConsoleState {
   Widget configuration() {
     final p = c.settings;
     final grid = context.termGrid;
-    // Not in a phone's bar: it opens from Today, and goes back there.
-    final phone = MediaQuery.sizeOf(context).width < 600;
     // The names' column: twelve cells, or the longest name ('Tamaño de texto').
     final labels = [
       w.appearance,
@@ -223,20 +221,13 @@ extension _ConsoleTime on _ConsoleState {
     ].fold(12, (cols, name) => math.max(cols, name.length));
     // On the start line beside the side bar, as Today's, Tasks' and Time's
     // headings stand (centred, it floated with its title mid-page).
-    final page = Align(
+    return Align(
       alignment: AlignmentDirectional.topStart,
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: grid.cols(66)),
         child: _Page(
           children: [
-            Row(
-              spacing: grid.cellWidth,
-              children: [
-                if (phone)
-                  act(w.arabic ? '→' : '←', w.back, () => go(Place.today)),
-                Expanded(child: _Heading(w.settings)),
-              ],
-            ),
+            _Heading(w.settings),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: grid.cellWidth,
@@ -329,30 +320,12 @@ extension _ConsoleTime on _ConsoleState {
                     ],
                   ),
                 ),
-                TermPane(
-                  title: Text(w.about),
-                  child: Column(
-                    spacing: 8,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(w.aboutDetail),
-                      TermButton(label: Text(w.takeTour), onPressed: takeTour),
-                    ],
-                  ),
-                ),
+                TermPane(title: Text(w.about), child: Text(w.aboutDetail)),
               ],
             ),
           ],
         ),
       ),
-    );
-    if (!phone) return page;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
-      child: page,
     );
   }
 

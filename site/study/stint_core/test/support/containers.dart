@@ -26,7 +26,6 @@ void checkContainers({
     (Place.tasks, false, 'empty'),
     (Place.time, false, ''),
     (Place.time, false, 'empty'),
-    (Place.assistant, false, ''),
     (Place.settings, false, ''),
   ];
   for (final size in const [Size(390, 844), Size(1440, 960)]) {

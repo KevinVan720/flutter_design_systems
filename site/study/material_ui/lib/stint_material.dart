@@ -30,7 +30,6 @@ class _AppState extends State<StintMaterial> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: stintMaterialPalettes,
-    places: Place.withoutAssistant,
   )..refresh();
   @override
   void dispose() {
@@ -166,7 +165,7 @@ class _Desk extends State<_Workspace> {
   Future<void> commands() async {
     if (!c.signedIn || deciding) return;
     final actions = <String, VoidCallback>{
-      for (final p in c.places) w.place(p): () => go(p),
+      for (final p in Place.values) w.place(p): () => go(p),
       w.addEntry: addTime,
       if (c.draft != null) w.save: save,
     };
@@ -253,8 +252,7 @@ class _Desk extends State<_Workspace> {
       final paged = editorOnly || projectOnly;
       final content = StintPane.body(
         child: switch (c.place) {
-          // Without the parts of a talk, the Assistant isn't among [places].
-          Place.today || Place.assistant => state(today),
+          Place.today => state(today),
           Place.tasks => state(() => workspaceTasks(wide)),
           Place.projects => state(() => workspaceProjects(wide)),
           Place.time => state(time),
@@ -325,12 +323,12 @@ class _Desk extends State<_Workspace> {
               ),
               bottomNavigationBar: phone && !paged
                   ? NavigationBar(
-                      selectedIndex: c.places.indexOf(c.place),
-                      onDestinationSelected: (i) => go(c.places[i]),
+                      selectedIndex: c.place.index,
+                      onDestinationSelected: (i) => go(Place.values[i]),
                       destinations: [
-                        for (final (i, p) in c.places.indexed)
+                        for (final p in Place.values)
                           NavigationDestination(
-                            icon: Icon(icons[i]),
+                            icon: Icon(icons[p.index]),
                             label: w.place(p),
                           ),
                       ],
@@ -343,21 +341,21 @@ class _Desk extends State<_Workspace> {
                       if (width >= 1250)
                         _Places(
                           places: [
-                            for (final (i, p) in c.places.indexed)
-                              (icon: icons[i], label: w.place(p)),
+                            for (final p in Place.values)
+                              (icon: icons[p.index], label: w.place(p)),
                           ],
-                          selected: c.places.indexOf(c.place),
-                          onSelected: (i) => go(c.places[i]),
+                          selected: c.place.index,
+                          onSelected: (i) => go(Place.values[i]),
                         )
                       else
                         NavigationRail(
-                          selectedIndex: c.places.indexOf(c.place),
-                          onDestinationSelected: (i) => go(c.places[i]),
+                          selectedIndex: c.place.index,
+                          onDestinationSelected: (i) => go(Place.values[i]),
                           labelType: NavigationRailLabelType.all,
                           destinations: [
-                            for (final (i, p) in c.places.indexed)
+                            for (final p in Place.values)
                               NavigationRailDestination(
-                                icon: Icon(icons[i]),
+                                icon: Icon(icons[p.index]),
                                 label: Text(w.place(p)),
                               ),
                           ],

@@ -242,13 +242,11 @@ extension _Today on _WorkspaceState {
       ),
     ),
     actions: [
-      // A phone's bar has no place for Settings.
-      if (onPhone)
-        StudioIconButton(
-          icon: const Icon(LucideIcons.slidersHorizontal),
-          tooltip: w.settings,
-          onPressed: () => go(Place.settings),
-        ),
+      StudioIconButton(
+        icon: const Icon(LucideIcons.circleQuestionMark),
+        tooltip: w.takeTour,
+        onPressed: takeTour,
+      ),
       KeyedSubtree(key: commandSpot, child: command),
     ],
   );
@@ -742,16 +740,7 @@ extension _Today on _WorkspaceState {
         final count = w.number(c.openTasks.length), hours = w.duration(minutes);
         final chart = _WeekMeters(
           words: w,
-          bars: [
-            for (final (i, minutes) in daily.indexed)
-              (
-                label: (w) => w.weekdayShort(addDays(week, i)),
-                short: (w) => w.weekdayNarrow(addDays(week, i)),
-                spoken: (w) => w.dayAndTime(addDays(week, i), minutes),
-                value: minutes / 60,
-                now: addDays(week, i) == studyToday,
-              ),
-          ],
+          minutes: daily,
           shortLabels: width < 230,
         );
         return Column(
@@ -854,19 +843,18 @@ extension _Today on _WorkspaceState {
 class _WeekMeters extends StatelessWidget {
   const _WeekMeters({
     required this.words,
-    required this.bars,
+    required this.minutes,
     required this.shortLabels,
   });
   final StintWords words;
-  final List<AssistantBar> bars;
+  final List<int> minutes;
   final bool shortLabels;
 
   @override
   Widget build(BuildContext context) {
-    final rack = StudioTheme.of(context);
-    // Full scale is the first eight hours, sixteen, and so on, that hold all.
-    final most = bars.fold<double>(8, (most, bar) => math.max(most, bar.value));
-    final scale = (most / 8).ceil() * 8;
+    final rack = StudioTheme.of(context), week = mondayOf(studyToday);
+    final maximum = minutes.fold(480, (a, b) => a > b ? a : b);
+    final scale = ((maximum + 479) ~/ 480) * 480;
     return StudioDisplay(
       key: const ValueKey('today-chart'),
       readout: true,
@@ -882,7 +870,7 @@ class _WeekMeters extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                words.duration(scale * 60),
+                words.duration(scale),
                 style: rack.textTheme.caption.copyWith(
                   color: rack.colors.onReadout,
                 ),
@@ -899,10 +887,11 @@ class _WeekMeters extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final (i, bar) in bars.indexed)
+                for (final (i, value) in minutes.indexed)
                   Expanded(
                     child: Semantics(
-                      label: bar.spoken(words),
+                      label:
+                          '${words.weekday(addDays(week, i))}, ${words.duration(value)}',
                       excludeSemantics: true,
                       child: Column(
                         spacing: 4,
@@ -910,7 +899,7 @@ class _WeekMeters extends StatelessWidget {
                           Expanded(
                             child: Align(
                               alignment: Alignment.bottomCenter,
-                              child: bar.value == 0
+                              child: value == 0
                                   ? SizedBox(
                                       key: ValueKey('today-day-slot-$i'),
                                       width: 16,
@@ -922,7 +911,7 @@ class _WeekMeters extends StatelessWidget {
                                     )
                                   : StudioMeter(
                                       key: ValueKey('today-day-slot-$i'),
-                                      level: bar.value / scale,
+                                      level: value / scale,
                                       axis: Axis.vertical,
                                       thickness: 16,
                                       segments: 12,
@@ -931,7 +920,9 @@ class _WeekMeters extends StatelessWidget {
                             ),
                           ),
                           Text(
-                            shortLabels ? bar.short(words) : bar.label(words),
+                            shortLabels
+                                ? words.weekdayNarrow(addDays(week, i))
+                                : words.weekdayShort(addDays(week, i)),
                             key: ValueKey('today-day-label-$i'),
                             style: rack.textTheme.caption.copyWith(
                               color: rack.colors.onReadout,

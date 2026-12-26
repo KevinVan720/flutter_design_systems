@@ -430,7 +430,7 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showCarbonToast(
       notices.forList(context),
-      w.deleted(removed.length),
+      w.deleted,
       actionLabel: w.undo,
       onAction: () => c.undoDelete(removed),
     );

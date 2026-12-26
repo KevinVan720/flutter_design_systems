@@ -95,24 +95,7 @@ class StintPalette {
   int get hashCode => Object.hash(id, swatch, name);
 }
 
-enum Place {
-  today,
-  tasks,
-  projects,
-  time,
-  assistant,
-  settings;
-
-  /// The places in a phone's bar, which five fill: Settings opens from
-  /// Today there.
-  static const bar = [today, tasks, projects, time, assistant];
-
-  /// The places of an edition whose library has no parts for a talk.
-  static const withoutAssistant = [today, tasks, projects, time, settings];
-
-  /// The place a phone's bar shows as chosen: Today while Settings is open.
-  Place get inBar => this == settings ? today : this;
-}
+enum Place { today, tasks, projects, time, settings }
 
 /// The two views of the Projects place: the studio's projects by client, and
 /// the people who work on them.

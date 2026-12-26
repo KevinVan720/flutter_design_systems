@@ -29,7 +29,6 @@ class _AppState extends State<StintCupertino> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: stintCupertinoPalettes,
-    places: Place.withoutAssistant,
   )..refresh();
   @override
   void dispose() {
@@ -167,7 +166,7 @@ class _Desk extends State<_Workspace> {
   Future<void> commands() async {
     if (!c.signedIn || modal) return;
     final actions = <String, VoidCallback>{
-      for (final p in c.places) w.place(p): () => go(p),
+      for (final p in Place.values) w.place(p): () => go(p),
       w.addEntry: addTime,
       if (c.draft != null) w.save: save,
     };
@@ -321,8 +320,7 @@ class _Desk extends State<_Workspace> {
       }
       final body = StintPane.body(
         child: switch (c.place) {
-          // Without the parts of a talk, the Assistant isn't among [places].
-          Place.today || Place.assistant => data(today),
+          Place.today => data(today),
           Place.tasks => data(() => tasks(wide)),
           Place.projects => data(() => projectsPlace(wide)),
           Place.time => data(time),
@@ -416,9 +414,9 @@ class _Desk extends State<_Workspace> {
                                           ),
                                       separatorColor: const Color(0x00000000),
                                       children: _ruledRows([
-                                        for (final (i, p) in c.places.indexed)
+                                        for (final p in Place.values)
                                           _RowTile(
-                                            leading: Icon(icons[i]),
+                                            leading: Icon(icons[p.index]),
                                             title: StintTitle(w.place(p)),
                                             // Lit and said as selected: the
                                             // place that is open.
@@ -451,7 +449,7 @@ class _Desk extends State<_Workspace> {
                     ),
                     if (phone && !paged)
                       StintFit(
-                        names: [for (final p in c.places) w.place(p)],
+                        names: [for (final p in Place.values) w.place(p)],
                         letters: 7,
                         child: CupertinoTabBar(
                           inactiveColor: _secondaryInk(context),
@@ -460,12 +458,12 @@ class _Desk extends State<_Workspace> {
                               (MediaQuery.textScalerOf(context).scale(13) -
                                       13) *
                                   2,
-                          currentIndex: c.places.indexOf(c.place),
-                          onTap: (i) => go(c.places[i]),
+                          currentIndex: c.place.index,
+                          onTap: (i) => go(Place.values[i]),
                           items: [
-                            for (final (i, p) in c.places.indexed)
+                            for (final p in Place.values)
                               BottomNavigationBarItem(
-                                icon: Icon(icons[i]),
+                                icon: Icon(icons[p.index]),
                                 label: w.place(p),
                               ),
                           ],

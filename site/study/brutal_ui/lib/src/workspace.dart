@@ -5,7 +5,6 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -195,54 +194,49 @@ class _StudioState extends State<_Studio> {
     if (mounted) selected?.onPressed?.call();
   }
 
-  Widget bar(
-    String title, {
-    bool refresh = false,
-    GlobalKey? spot,
-    VoidCallback? onBack,
-    List<Widget> actions = const [],
-  }) => BrutalAppBar(
-    title: Text(title),
-    onBack: onBack,
-    actions: [
-      if (refresh)
-        BrutalAppBarAction(
-          icon: const Icon(LucideIcons.refreshCw),
-          semanticLabel: w.refresh,
-          onPressed: c.refresh,
-        ),
-      ...actions,
-      // Commands in words on every page, as Today says it: a ⌘ glyph
-      // elsewhere, and on a phone, named a key the reader may not have.
-      // Where the words would push the page's own title off a phone (large
-      // text), the cell takes the search glyph and keeps the name to speak.
-      KeyedSubtree(
-        key: spot,
-        child: _roomForWords
-            ? Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: BrutalButton.text(
-                  onPressed: palette,
-                  child: Text(w.commands),
-                ),
-              )
-            : BrutalAppBarAction(
-                icon: const Icon(LucideIcons.search),
-                semanticLabel: w.commands,
-                onPressed: palette,
-              ),
-      ),
-    ],
-  );
+  Widget bar(String title, {bool refresh = false, bool tour = false}) =>
+      BrutalAppBar(
+        title: Text(title),
+        actions: [
+          if (refresh)
+            BrutalAppBarAction(
+              icon: const Icon(LucideIcons.refreshCw),
+              semanticLabel: w.refresh,
+              onPressed: c.refresh,
+            ),
+          if (tour)
+            BrutalAppBarAction(
+              icon: const Icon(LucideIcons.circleQuestionMark),
+              semanticLabel: w.takeTour,
+              onPressed: takeTour,
+            ),
+          // Commands in words on every page, as Today says it: a ⌘ glyph
+          // elsewhere, and on a phone, named a key the reader may not have.
+          // Where the words would push the page's own title off a phone (large
+          // text), the cell takes the search glyph and keeps the name to speak.
+          KeyedSubtree(
+            key: tour ? commandSpot : null,
+            child: _roomForWords
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: BrutalButton.text(
+                      onPressed: palette,
+                      child: Text(w.commands),
+                    ),
+                  )
+                : BrutalAppBarAction(
+                    icon: const Icon(LucideIcons.search),
+                    semanticLabel: w.commands,
+                    onPressed: palette,
+                  ),
+          ),
+        ],
+      );
 
   bool get _roomForWords =>
       MediaQuery.sizeOf(context).width /
           MediaQuery.textScalerOf(context).scale(1) >=
       240;
-
-  /// Whether the places stand along the window's foot: five fill it, and
-  /// Settings opens from Today.
-  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -262,7 +256,6 @@ class _StudioState extends State<_Studio> {
           ),
         );
       }
-      final places = onPhone ? Place.bar : Place.values;
       return BrutalTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -304,22 +297,21 @@ class _StudioState extends State<_Studio> {
             ),
           ),
           destinations: [
-            for (final p in places)
+            for (final p in Place.values)
               BrutalDestination(
                 icon: Icon(_places[p.index]),
                 label: Text(w.place(p)),
               ),
           ],
           showNavigation: c.draft == null && c.openedProject == null,
-          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
-          onDestinationSelected: (i) => go(places[i]),
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           body: StintPane.body(
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
-              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

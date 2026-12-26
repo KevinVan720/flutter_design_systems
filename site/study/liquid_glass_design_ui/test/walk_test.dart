@@ -14,7 +14,6 @@ void main() {
     Place.tasks => desktop ? 'Due date' : 'Field guide · Nov\u00a020',
     Place.projects => 'Trail signs',
     Place.time => 'Time entries',
-    Place.assistant => throw StateError('not in this edition'),
     Place.settings => 'Work week',
   };
 
@@ -38,11 +37,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       final phone = size.width < 600, places = find.byType(phone ? GlassTabBar : GlassSidebar<Place>);
-      for (final place in [...Place.withoutAssistant, ...Place.withoutAssistant.reversed.skip(1)]) {
+      for (final place in [...Place.values, ...Place.values.reversed.skip(1)]) {
         final label = w.place(place);
         await tester.tap(find.descendant(of: places, matching: find.text(label)).first);
         await tester.pumpAndSettle();
-        for (final other in Place.withoutAssistant) {
+        for (final other in Place.values) {
           expect(find.text(own(other, desktop: platform == TargetPlatform.macOS)).hitTestable(), other == place ? findsWidgets : findsNothing, reason: '$place chosen, $other');
         }
       }

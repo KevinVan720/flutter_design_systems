@@ -421,21 +421,10 @@ extension _TimeAndSettings on _WorkspaceState {
           title: Text(w.aboutDetail),
           leading: const Icon(LucideIcons.info),
         ),
-        ClayListTile(
-          title: Text(w.takeTour),
-          leading: const Icon(LucideIcons.circleQuestionMark),
-          onTap: takeTour,
-        ),
       ],
     );
-    // Not in a phone's dock: it opens from Today, and goes back there.
-    final phone = MediaQuery.sizeOf(context).width < ClayMetrics.railBreakpoint;
-    final settings = ClayScreen(
-      topBar: ClayTopBar(
-        title: Text(w.settings),
-        onBack: phone ? () => go(Place.today) : null,
-        actions: [command],
-      ),
+    return ClayScreen(
+      topBar: ClayTopBar(title: Text(w.settings), actions: [command]),
       fullBleed: _desk,
       body: _underBar(
         LayoutBuilder(
@@ -461,17 +450,6 @@ extension _TimeAndSettings on _WorkspaceState {
                   children: [account, prefs, target, about],
                 ),
         ),
-      ),
-    );
-    if (!phone) return settings;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
-      child: RawRoutePresentationScope(
-        presentation: RawRoutePresentation.pushed,
-        child: settings,
       ),
     );
   }

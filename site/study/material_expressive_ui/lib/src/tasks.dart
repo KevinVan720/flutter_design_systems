@@ -322,7 +322,7 @@ extension _Tasks on _WorkspaceState {
           final deleted = c.deleteTasks(ids);
           showExpressiveSnackBar(
             notices.forList(context),
-            w.deleted(deleted.length),
+            w.deleted,
             actionLabel: w.undo,
             duration: ExpressiveSnackBarDuration.long,
             onAction: () => c.undoDelete(deleted),

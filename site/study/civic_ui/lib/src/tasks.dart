@@ -368,7 +368,7 @@ extension _TasksService on _ServiceState {
         final removed = c.deleteTasks(ids);
         CivicToast.show(
           notices.forList(context),
-          w.deleted(removed.length),
+          w.deleted,
           actionLabel: w.undo,
           onActionPressed: () => c.undoDelete(removed),
         );

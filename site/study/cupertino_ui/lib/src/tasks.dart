@@ -193,7 +193,7 @@ extension _Tasks on _Desk {
             child: Padding(
               padding: EdgeInsets.symmetric(horizontal: side),
               child: _RowTile(
-                title: Text(w.deleted(removed.length)),
+                title: Text(w.deleted),
                 trailing: CupertinoButton(
                   onPressed: () {
                     c.undoDelete(removed);

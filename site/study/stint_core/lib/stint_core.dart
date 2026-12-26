@@ -3,9 +3,6 @@ library;
 
 import 'package:flutter/widgets.dart';
 
-export 'src/assistant.dart';
-export 'src/assistant_page.dart';
-export 'src/assistant_words.dart';
 export 'src/attachments.dart';
 export 'src/controller.dart';
 export 'src/files.dart';
@@ -19,7 +16,6 @@ export 'src/projects.dart';
 export 'src/report.dart';
 export 'src/repository.dart';
 export 'src/row.dart';
-export 'src/set_out.dart';
 export 'src/shortcuts.dart';
 export 'src/side_avatar.dart';
 export 'src/side_name.dart';
