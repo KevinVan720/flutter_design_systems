@@ -107,7 +107,7 @@ class NothingCommandPalette extends StatelessWidget {
       child: NothingOpening(
         part: part,
         animation: animation,
-        face: NothingFace(fill: c.menu, radius: part.corners.dialog, lift: 32),
+        face: NothingFace(fill: c.panel, radius: part.corners.dialog, lift: 32),
         child: Padding(
           padding: part.padding(const EdgeInsets.fromLTRB(0, 8, 0, 6)),
           child: RawCommandPalette(
@@ -123,8 +123,9 @@ class NothingCommandPalette extends StatelessWidget {
                 controller: field.controller,
                 focusNode: field.focusNode,
                 style: NothingStyle(
+                  // A step lighter than the panel.
                   backgroundColor: WidgetStatePropertyAll(
-                    c.ink.withValues(alpha: 0.05),
+                    c.isDark ? Color.lerp(c.panel, c.ink, 0.08) : c.card,
                   ),
                   sideColor: WidgetStatePropertyAll(c.ink.withValues(alpha: 0)),
                 ),
@@ -195,7 +196,7 @@ Future<void> showNothingCommandPalette(
   String? hintText,
   NothingStyle? style,
 }) async {
-  final theme = NothingTheme.of(context);
+  final theme = NothingOverPage.themeOf(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<NothingCommand>(
         RawModalDialogRoute<NothingCommand>(

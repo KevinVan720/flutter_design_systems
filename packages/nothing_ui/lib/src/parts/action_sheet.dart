@@ -78,7 +78,7 @@ class NothingActionSheet extends StatelessWidget {
     final c = part.colors;
     final type = part.type;
     Widget piece(List<Widget> rows) => part.surface(
-      NothingFace(fill: c.menu, radius: part.corners.sheet),
+      NothingFace(fill: c.panel, radius: part.corners.sheet),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 6),
         child: Column(
@@ -262,7 +262,7 @@ Future<void> showNothingActionSheet({
   String? semanticLabel,
   NothingStyle? style,
 }) async {
-  final theme = NothingTheme.of(context);
+  final theme = NothingOverPage.themeOf(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<NothingSheetAction>(
         RawBottomSheetRoute<NothingSheetAction>(

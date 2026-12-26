@@ -232,7 +232,7 @@ Future<T?> showNothingBottomSheet<T>({
   double maxWidth = 560,
   NothingStyle? style,
 }) {
-  final theme = NothingTheme.of(context);
+  final theme = NothingOverPage.themeOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
       motion: nothingSheetMotion,
@@ -368,7 +368,7 @@ Future<T?> showNothingSideSheet<T>({
   bool showCloseButton = true,
   NothingStyle? style,
 }) {
-  final theme = NothingTheme.of(context);
+  final theme = NothingOverPage.themeOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawSideSheetRoute<T>(
       motion: nothingSheetMotion,

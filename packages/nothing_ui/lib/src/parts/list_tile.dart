@@ -235,11 +235,14 @@ class NothingListTile extends StatelessWidget {
       0.0,
       (RawTapTargets.of(context).sizeOn().width - 40) / 2,
     );
+    final chosen = selected ? _chosenFill(context, layers) : null;
     return NothingSurface(
       face: NothingFace(
-        fill: isMain
-            ? part.look.backgroundColor ?? c.plate
-            : c.card.withValues(alpha: 0),
+        fill:
+            chosen ??
+            (isMain
+                ? part.look.backgroundColor ?? c.plate
+                : c.card.withValues(alpha: 0)),
         corners: all,
       ),
       child: Row(
@@ -271,7 +274,11 @@ class NothingListTile extends StatelessWidget {
             width: 1,
             height: 26,
             child: ColoredBox(
-              color: isMain ? c.onPlate.withValues(alpha: 0.2) : c.rim,
+              color: isMain
+                  ? c.onPlate.withValues(alpha: 0.2)
+                  : selected
+                  ? c.onMain.withValues(alpha: 0.34)
+                  : c.rim,
             ),
           ),
           Padding(
@@ -279,11 +286,20 @@ class NothingListTile extends StatelessWidget {
               start: math.max(0, 20 - spare),
               end: math.max(0, 16 - spare),
             ),
-            child: control,
+            child: NothingOnFill(fill: chosen, ink: c.onMain, child: control),
           ),
         ],
       ),
     );
+  }
+
+  // What the chosen row is filled with at rest.
+  Color _chosenFill(BuildContext context, List<NothingStyle?> layers) {
+    final part = NothingPart(context, layers, {
+      WidgetState.selected,
+      if (!enabled) WidgetState.disabled,
+    });
+    return part.look.backgroundColor ?? part.colors.main;
   }
 
   Widget _row(
@@ -341,35 +357,39 @@ class NothingListTile extends StatelessWidget {
               color: part.iconInk(first),
               size: part.look.iconSize ?? part.iconSize,
             ),
-            child: NothingRowLayout(
-              lead: leading,
-              words: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  DefaultTextStyle(
-                    style: part.text(type.body, part.ink(first)),
-                    child: title,
-                  ),
-                  if (subtitle case final line?)
-                    Padding(
-                      padding: EdgeInsets.only(top: part.isCompact ? 1 : 2.5),
-                      child: DefaultTextStyle(
-                        style: type.secondary.copyWith(color: quiet),
-                        child: line,
-                      ),
+            child: NothingOnFill(
+              fill: selected ? part.look.backgroundColor ?? c.main : null,
+              ink: part.look.foregroundColor ?? first,
+              child: NothingRowLayout(
+                lead: leading,
+                words: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    DefaultTextStyle(
+                      style: part.text(type.body, part.ink(first)),
+                      child: title,
                     ),
-                ],
+                    if (subtitle case final line?)
+                      Padding(
+                        padding: EdgeInsets.only(top: part.isCompact ? 1 : 2.5),
+                        child: DefaultTextStyle(
+                          style: type.secondary.copyWith(color: quiet),
+                          child: line,
+                        ),
+                      ),
+                  ],
+                ),
+                end: after == null
+                    ? null
+                    : DefaultTextStyle(
+                        style: type.secondary.copyWith(
+                          color: quiet,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        child: after,
+                      ),
               ),
-              end: after == null
-                  ? null
-                  : DefaultTextStyle(
-                      style: type.secondary.copyWith(
-                        color: quiet,
-                        fontFeatures: const [FontFeature.tabularFigures()],
-                      ),
-                      child: after,
-                    ),
             ),
           ),
         ),

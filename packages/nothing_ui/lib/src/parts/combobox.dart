@@ -133,11 +133,14 @@ class NothingCombobox<T extends Object> extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: NothingMenuPanel(
           style: menuStyle,
-          child: Padding(padding: const EdgeInsets.all(5), child: list),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: list,
+          ),
         ),
       ),
       emptyBuilder: (context) => Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         child: Text(
           RawWidgetsLocalizations.of(context).noResultsLabel,
           style: theme.textTheme.body.copyWith(color: theme.colors.inkMuted),

@@ -17,6 +17,7 @@ class NothingFloating extends StatelessWidget {
     this.animation,
     this.alignment = Alignment.topCenter,
     this.clip = false,
+    this.overDim = false,
     this.style,
     required this.child,
   });
@@ -30,6 +31,9 @@ class NothingFloating extends StatelessWidget {
   /// Whether [child] reaches its corners, and is cut there.
   final bool clip;
 
+  /// Whether the page behind it is dimmed: it has the ground of a dialog then.
+  final bool overDim;
+
   /// Its look over [NothingThemeData.popoverStyle].
   final NothingStyle? style;
 
@@ -37,7 +41,9 @@ class NothingFloating extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NothingOverPage(builder: _piece);
+
+  Widget _piece(BuildContext context) {
     final part = NothingPart(context, [
       style,
       NothingTheme.of(context).popoverStyle,
@@ -51,7 +57,13 @@ class NothingFloating extends StatelessWidget {
       part: part,
       animation: animation,
       alignment: alignment,
-      face: NothingFace(fill: c.menu, radius: part.corners.menu, lift: 6),
+      face: NothingFace(
+        fill: overDim ? c.panel : c.menu,
+        // It may lie over the lit part of the page too, which is as grey.
+        line: overDim && c.isDark ? c.rim : null,
+        radius: part.corners.menu,
+        lift: 6,
+      ),
       child: DefaultTextStyle(
         style: part.text(part.type.body, part.ink(c.ink)),
         child: clip

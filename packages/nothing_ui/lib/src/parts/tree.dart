@@ -96,32 +96,36 @@ class NothingTree<T extends Object> extends StatelessWidget {
               12,
               6,
             ),
-            child: Row(
-              children: [
-                SizedBox(
-                  width: 28,
-                  child: item.hasChildren ? _arrow(item, quiet) : null,
-                ),
-                if (icon != null) ...[
-                  IconTheme.merge(
-                    data: IconThemeData(
-                      color: quiet,
-                      size: part.look.iconSize ?? 17,
-                    ),
-                    child: icon,
+            child: NothingOnFill(
+              fill: item.selected ? part.look.backgroundColor ?? c.main : null,
+              ink: part.look.foregroundColor ?? c.onMain,
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 28,
+                    child: item.hasChildren ? _arrow(item, quiet) : null,
                   ),
-                  const SizedBox(width: 9),
+                  if (icon != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        color: quiet,
+                        size: part.look.iconSize ?? 17,
+                      ),
+                      child: icon,
+                    ),
+                    const SizedBox(width: 9),
+                  ],
+                  Expanded(
+                    child: Text(
+                      labelOf(item.row.node),
+                      style: part.text(
+                        type.body,
+                        part.ink(item.selected ? c.onMain : c.ink),
+                      ),
+                    ),
+                  ),
                 ],
-                Expanded(
-                  child: Text(
-                    labelOf(item.row.node),
-                    style: part.text(
-                      type.body,
-                      part.ink(item.selected ? c.onMain : c.ink),
-                    ),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

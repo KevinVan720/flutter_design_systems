@@ -68,7 +68,8 @@ class NothingTooltip extends StatelessWidget {
         semanticsTooltip: message ?? '',
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
-        tooltipBuilder: _build,
+        tooltipBuilder: (context, animation) =>
+            NothingOverPage(builder: (context) => _build(context, animation)),
         child: RawTooltipFocusTrigger(child: child),
       ),
     ),

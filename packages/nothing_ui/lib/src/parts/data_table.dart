@@ -228,7 +228,15 @@ class NothingDataTable<R> extends StatelessWidget {
                             ),
                           ),
                         ),
-                      Expanded(child: _across(cells)),
+                      Expanded(
+                        child: NothingOnFill(
+                          fill: row.selected
+                              ? part.look.backgroundColor ?? c.disc
+                              : null,
+                          ink: part.look.foregroundColor ?? c.ink,
+                          child: _across(cells),
+                        ),
+                      ),
                     ],
                   ),
                 ),

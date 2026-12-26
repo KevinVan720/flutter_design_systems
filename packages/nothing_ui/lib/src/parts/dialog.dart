@@ -173,7 +173,7 @@ Future<T?> showNothingDialog<T>({
   bool isAlert = false,
   String? semanticLabel,
 }) {
-  final theme = NothingTheme.of(context);
+  final theme = NothingOverPage.themeOf(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: nothingDialogMotion,

@@ -721,22 +721,26 @@ class _Name extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
             child: nothingWords(
-              Row(
-                children: [
-                  destination.icon,
-                  const SizedBox(width: 13),
-                  Expanded(child: Text(destination.label)),
-                  if (destination.badge case final badge?)
-                    Text(
-                      badge,
-                      style: part.type.secondary.copyWith(
-                        color: open
-                            ? c.onMain.withValues(alpha: 0.76)
-                            : c.inkMuted,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+              NothingOnFill(
+                fill: open ? part.look.backgroundColor ?? c.main : null,
+                ink: ink,
+                child: Row(
+                  children: [
+                    destination.icon,
+                    const SizedBox(width: 13),
+                    Expanded(child: Text(destination.label)),
+                    if (destination.badge case final badge?)
+                      Text(
+                        badge,
+                        style: part.type.secondary.copyWith(
+                          color: open
+                              ? ink.withValues(alpha: 0.76 * ink.a)
+                              : c.inkMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
               style: part.text(part.type.body, ink),
               icon: part.iconInk(ink, solid: open),

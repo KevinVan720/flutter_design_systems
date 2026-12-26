@@ -225,6 +225,7 @@ class _Card extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 340),
       child: NothingFloating(
+        overDim: true,
         style: style,
         child: RawScrollingBody(
           minChildHeight: nothingFieldRoom(context),

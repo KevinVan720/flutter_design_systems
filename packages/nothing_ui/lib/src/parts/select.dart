@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -337,7 +339,9 @@ class NothingMenuPanel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => NothingOverPage(builder: _panel);
+
+  Widget _panel(BuildContext context) {
     final part = NothingPart(context, [
       style,
       NothingTheme.of(context).menuStyle,
@@ -356,7 +360,8 @@ class NothingMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu, across its whole width; a tick stands on the one chosen.
+/// A row of a menu, across its whole width; a tick stands on the one chosen,
+/// and the one the arrow keys are at is a pale pill.
 class NothingMenuRow extends StatelessWidget {
   /// A row in [states].
   const NothingMenuRow({
@@ -409,62 +414,106 @@ class NothingMenuRow extends StatelessWidget {
           false => const SizedBox(width: 24),
         };
     final c = part.colors;
-    final ink = part.ink(isDestructiveAction ? part.danger : c.ink);
+    final marked = part.isFocused && !part.isDisabled;
+    final own = marked
+        ? c.onPlate
+        : isDestructiveAction
+        ? part.danger
+        : c.ink;
+    final ink = part.ink(own);
+    final fill = part.look.backgroundColor;
+    final pill = fill ?? (part.isPressed ? part.overSolid(c.plate) : c.plate);
+    final room = part.padding(
+      EdgeInsets.symmetric(horizontal: part.isCompact ? 16 : 22, vertical: 8),
+    );
     return NothingPressable(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
-      child: part.surface(
-        NothingFace(fill: part.veil, radius: 0, focusGap: -4),
-        child: ConstrainedBox(
-          constraints: BoxConstraints(minHeight: part.menuRowHeight),
-          child: Padding(
-            padding: part.padding(
-              EdgeInsets.symmetric(
-                horizontal: part.isCompact ? 16 : 22,
-                vertical: 8,
-              ),
-            ),
-            child: nothingWords(
-              Row(
-                children: [
-                  if (lead case final glyph?) ...[
-                    glyph,
-                    SizedBox(
-                      width:
-                          (part.isCompact ? 11 : 15) -
-                          (leading == null ? 2 : 0),
-                    ),
-                  ],
-                  Expanded(child: label),
-                  if (trailing case final end?) ...[
-                    const SizedBox(width: 20),
-                    DefaultTextStyle.merge(
-                      style: TextStyle(
-                        color: c.inkMuted.withValues(
-                          alpha: part.isDisabled ? 0.38 : 1,
+      child: NothingSurface(
+        face: NothingFace(
+          fill: marked ? c.ink.withValues(alpha: 0) : fill ?? part.veil,
+          radius: 0,
+        ),
+        child: _pill(
+          pill,
+          room,
+          shown: marked,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: part.menuRowHeight),
+            child: Padding(
+              padding: (room - const EdgeInsets.symmetric(horizontal: _aside))
+                  .clamp(EdgeInsets.zero, room),
+              child: NothingOnFill(
+                fill: marked ? pill : null,
+                ink: ink,
+                child: nothingWords(
+                  Row(
+                    children: [
+                      if (lead case final glyph?) ...[
+                        glyph,
+                        SizedBox(
+                          width:
+                              (part.isCompact ? 11 : 15) -
+                              (leading == null ? 2 : 0),
                         ),
-                      ),
-                      child: end,
-                    ),
-                  ],
-                  if (leading != null && (chosen ?? false)) ...[
-                    const SizedBox(width: 20),
-                    tick,
-                  ],
-                ],
+                      ],
+                      Expanded(child: label),
+                      if (trailing case final end?) ...[
+                        const SizedBox(width: 20),
+                        DefaultTextStyle.merge(
+                          style: TextStyle(
+                            color: marked
+                                ? ink.withValues(alpha: 0.76 * ink.a)
+                                : c.inkMuted.withValues(
+                                    alpha: part.isDisabled ? 0.38 : 1,
+                                  ),
+                          ),
+                          child: end,
+                        ),
+                      ],
+                      if (leading != null && (chosen ?? false)) ...[
+                        const SizedBox(width: 20),
+                        tick,
+                      ],
+                    ],
+                  ),
+                  style: part.text(part.type.body, ink),
+                  icon: part.iconInk(own),
+                  iconSize: part.look.iconSize ?? 22,
+                ),
               ),
-              style: part.text(part.type.body, ink),
-              icon: part.iconInk(isDestructiveAction ? part.danger : c.ink),
-              iconSize: part.look.iconSize ?? 22,
             ),
           ),
         ),
       ),
     );
   }
+
+  // How far the pill stands in from the menu's sides.
+  static const double _aside = 8;
+
+  Widget _pill(
+    Color color,
+    EdgeInsets room, {
+    required bool shown,
+    required Widget child,
+  }) => Padding(
+    padding: EdgeInsets.only(
+      left: math.min(_aside, room.left),
+      right: math.min(_aside, room.right),
+    ),
+    child: NothingSurface(
+      face: NothingFace(
+        fill: shown ? color : color.withValues(alpha: 0),
+        radius: 21,
+      ),
+      child: child,
+    ),
+  );
 }
 
 /// One choice in the menu of a select; the one chosen is a pill with a tick
-/// before its words. Not exported.
+/// before its words, and so without a tick is the one the arrow keys are at.
+/// Not exported.
 class NothingChoiceRow extends StatelessWidget {
   /// A row in [states].
   const NothingChoiceRow({
@@ -502,15 +551,18 @@ class NothingChoiceRow extends StatelessWidget {
       {...states, if (chosen) WidgetState.selected},
     );
     final c = part.colors;
-    final ink = part.ink(chosen ? c.onPlate : c.ink);
+    final filled = chosen || part.isFocused && !part.isDisabled;
+    final ink = part.ink(filled ? c.onPlate : c.ink);
+    final face = part.face(
+      NothingFace(
+        fill: filled ? part.overSolid(c.plate) : part.veil,
+        radius: 21,
+      ),
+    );
     return NothingPressable(
       minSize: Size(0, RawTapTargets.of(context).sizeOn().height),
-      child: part.surface(
-        NothingFace(
-          fill: chosen ? part.overSolid(c.plate) : part.veil,
-          radius: 21,
-          focusGap: -3,
-        ),
+      child: NothingSurface(
+        face: face.copyWith(focus: 0),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: part.isCompact ? 38 : 48),
           child: Padding(

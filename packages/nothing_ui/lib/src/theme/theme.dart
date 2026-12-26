@@ -18,6 +18,7 @@ import '../parts/slider.dart';
 import '../parts/tabs.dart';
 import '../parts/text_field.dart';
 import 'colors.dart';
+import 'on_fill.dart';
 import 'shape.dart';
 import 'strong.dart';
 import 'style.dart';
@@ -955,7 +956,8 @@ class NothingTheme extends StatelessWidget {
         : sized;
     final colors = data.colors;
     final themed = _NothingScope(
-      theme: this,
+      given: this.data,
+      page: data,
       data: data,
       child: IconTheme(
         data: IconThemeData(
@@ -991,20 +993,101 @@ class NothingTheme extends StatelessWidget {
 class _NothingScope extends InheritedTheme
     with RawRebuildWhenSystemFontsChangeMixin {
   const _NothingScope({
-    required this.theme,
+    required this.given,
+    required this.page,
     required this.data,
     required super.child,
   });
 
-  final NothingTheme theme;
+  // As the app gave it.
+  final NothingThemeData given;
 
-  // The theme's own, or its stronger form.
+  // That, or its stronger form.
+  final NothingThemeData page;
+
+  // The same, or what it is on a filled piece.
   final NothingThemeData data;
 
   @override
   Widget wrap(BuildContext context, Widget child) =>
-      NothingTheme(data: theme.data, child: child);
+      NothingTheme(data: given, child: child);
 
   @override
-  bool updateShouldNotify(_NothingScope old) => data != old.data;
+  bool updateShouldNotify(_NothingScope old) =>
+      !identical(data, old.data) && data != old.data ||
+      !identical(page, old.page) && page != old.page;
+}
+
+/// What stands on a piece filled with [fill] whose words are in [ink]: every
+/// part in [child] takes its tones from the two. With no [fill] it is as on the
+/// page. Not exported.
+class NothingOnFill extends StatelessWidget {
+  /// [child] on a piece filled with [fill].
+  const NothingOnFill({
+    super.key,
+    required this.fill,
+    required this.ink,
+    required this.child,
+  });
+
+  /// The piece's colour; null for one that is not filled.
+  final Color? fill;
+
+  /// The colour of its words.
+  final Color ink;
+
+  /// What stands on it.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
+    final data = scope?.data ?? NothingTheme.of(context);
+    return _NothingScope(
+      given: scope?.given ?? data,
+      page: scope?.page ?? data,
+      data: switch (fill) {
+        final fill? => nothingOnFill(data, fill, ink),
+        null => data,
+      },
+      child: child,
+    );
+  }
+}
+
+/// What floats over the page: [builder] gets the page's own theme, also where
+/// it was opened from a filled piece. Not exported.
+class NothingOverPage extends StatelessWidget {
+  /// Builds with the page's theme.
+  const NothingOverPage({super.key, required this.builder});
+
+  /// What floats.
+  final WidgetBuilder builder;
+
+  /// The page's own theme at [context], for a route that is opened from there.
+  static NothingThemeData themeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NothingScope>()?.page ??
+      NothingTheme.of(context);
+
+  @override
+  Widget build(BuildContext context) {
+    final page = themeOf(context);
+    final scope = context.dependOnInheritedWidgetOfExactType<_NothingScope>();
+    return _NothingScope(
+      given: scope?.given ?? page,
+      page: page,
+      data: page,
+      child: IconTheme(
+        data: IconThemeData(
+          color: page.colors.ink,
+          size: 24,
+          applyTextScaling: true,
+        ),
+        child: DefaultTextStyle(
+          style: page.textTheme.body,
+          child: Builder(builder: builder),
+        ),
+      ),
+    );
+  }
 }

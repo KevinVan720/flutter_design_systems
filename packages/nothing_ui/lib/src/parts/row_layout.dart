@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBesideOrUnder;
 
 enum _Slot { lead, words, end }
 
@@ -68,10 +69,18 @@ class _RenderRow extends RenderBox
     ?_end,
   ];
 
-  // Whether the end stands under the words in a row where both have [room].
+  // Whether the end stands under the words in a row where both have [room]: a
+  // wide one that would break them, and any that leaves no room for their
+  // longest word.
   bool _stacks(double room, double end) =>
       end > room * 0.4 &&
-      _words.getMaxIntrinsicWidth(double.infinity) > room - _gap - end;
+          _words.getMaxIntrinsicWidth(double.infinity) > room - _gap - end ||
+      !RawBesideOrUnder.hasRoomBeside(
+        _words,
+        width: room,
+        end: end,
+        spacing: _gap,
+      );
 
   Size _lay(
     BoxConstraints constraints,
