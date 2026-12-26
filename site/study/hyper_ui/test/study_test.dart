@@ -220,7 +220,7 @@ void main() {
       await rest(tester);
     }
 
-    await tester.tap(find.text(w.appearanceName(Appearance.night)));
+    await tester.tap(find.text(w.appearanceName(Appearance.dark)));
     await rest(tester);
     expect(HyperTheme.of(context(w.aboutDetail)).isDark, isTrue);
     await choose(w.textSize, w.percent(2));

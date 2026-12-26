@@ -68,8 +68,8 @@ extension _Settings on _WorkspaceState {
                     value: p.appearance,
                     names: {
                       for (final a in const [
-                        Appearance.day,
-                        Appearance.night,
+                        Appearance.light,
+                        Appearance.dark,
                         Appearance.system,
                       ])
                         a: w.appearanceName(a),
@@ -360,9 +360,9 @@ class _PicturePainter extends CustomPainter {
         RSuperellipse.fromLTRBR(0, 0, 108, 150, const Radius.circular(14)),
       );
     switch (look) {
-      case Appearance.day:
+      case Appearance.light:
         _page(canvas, _light);
-      case Appearance.night:
+      case Appearance.dark:
         _page(canvas, _dark);
       case Appearance.system:
         _page(canvas, _light);

@@ -855,25 +855,21 @@ class RenderHyperSurface extends RenderProxyBox {
           ),
         )
         ..backdropKey = _piece.group;
-      context.pushLayer(
-        layer,
-        (context, _) {
-          final canvas = context.canvas, all = box.inflate(1);
-          if (!deepens) {
-            canvas.drawRect(all, Paint()..color = const Color(0x00000000));
-            return;
-          }
-          canvas
-            ..drawRect(
-              all,
-              Paint()
-                ..blendMode = BlendMode.softLight
-                ..color = const Color(0xFF474747).withValues(alpha: shown),
-            )
-            ..drawRect(all, Paint()..color = tint);
-        },
-        Offset.zero,
-      );
+      context.pushLayer(layer, (context, _) {
+        final canvas = context.canvas, all = box.inflate(1);
+        if (!deepens) {
+          canvas.drawRect(all, Paint()..color = const Color(0x00000000));
+          return;
+        }
+        canvas
+          ..drawRect(
+            all,
+            Paint()
+              ..blendMode = BlendMode.softLight
+              ..color = const Color(0xFF474747).withValues(alpha: shown),
+          )
+          ..drawRect(all, Paint()..color = tint);
+      }, Offset.zero);
     }
 
     if (outline.smooth < 0.01) {

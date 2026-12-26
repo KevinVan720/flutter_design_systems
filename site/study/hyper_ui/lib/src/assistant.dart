@@ -128,19 +128,25 @@ class _HyperAssistant extends AssistantKit {
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => HyperFollowEnd(
-    keepInView: question,
-    alignment: wayAt,
-    controller: controller,
-    newCount: newCount,
-    onFollowingChanged: onFollowing,
-    // On the column's edge.
-    style: HyperStyle(
-      padding: WidgetStatePropertyAll(
-        EdgeInsets.symmetric(horizontal: margin, vertical: 12),
+  }) => Builder(
+    builder: (context) => HyperFollowEnd(
+      keepInView: question,
+      // The figures of a card stand at its end: on a phone the way back is in
+      // the free middle between them and their names.
+      alignment: AssistantPage.onPhone(context)
+          ? Alignment.bottomCenter
+          : wayAt,
+      controller: controller,
+      newCount: newCount,
+      onFollowingChanged: onFollowing,
+      // On the column's edge.
+      style: HyperStyle(
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: margin, vertical: 12),
+        ),
       ),
+      child: child,
     ),
-    child: child,
   );
 
   @override
