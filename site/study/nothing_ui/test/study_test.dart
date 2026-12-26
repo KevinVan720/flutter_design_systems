@@ -13,7 +13,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  // A running panel's light never settles.
+  // The running timer never settles.
   Future<void> rest(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
@@ -53,6 +53,7 @@ void main() {
             'time',
             'report',
             'settings',
+            'assistant',
           ]) {
             await launch(
               tester,
@@ -176,10 +177,10 @@ void main() {
     await rest(tester);
     final before = at();
     expect(before, greaterThan(200));
-    await tester.tap(find.text(w.settings).last);
+    await tester.tap(find.bySemanticsLabel(w.settings).first);
     await rest(tester);
     expect(at(), 0);
-    await tester.tap(find.text(w.today).last);
+    await tester.tap(find.bySemanticsLabel(w.today).last);
     await rest(tester);
     expect(at(), before);
     await tester.pumpWidget(const SizedBox());

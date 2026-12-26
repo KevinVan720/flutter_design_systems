@@ -15,7 +15,7 @@ void main() {
     var now = studyMorning;
     final repo = StintRepository(clock: () => now);
     await tester.pumpWidget(StintNothing(repository: repo));
-    // The running panel's light never settles.
+    // The running timer never settles.
     Future<void> rest() async {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 700));

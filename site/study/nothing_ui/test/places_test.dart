@@ -7,7 +7,7 @@ import 'package:stint_nothing/stint_nothing.dart';
 void main() {
   const w = StintWords();
 
-  // A running panel's light never settles.
+  // The running timer never settles.
   Future<void> rest(WidgetTester tester) async {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
