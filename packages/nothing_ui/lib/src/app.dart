@@ -203,7 +203,9 @@ class _NothingAppState extends State<NothingApp> {
       data: data,
       child: ColoredBox(
         color: data.colors.page,
-        child: NothingFirstUse(
+        child: RawDrawAhead(
+          pieces: nothingDrawnAhead,
+          windowPieces: nothingDrawnAheadOnWindow,
           child: NothingToaster(
             child: FocusTraversalGroup(
               policy: _order,

@@ -1,6 +1,3 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 import 'parts/common.dart';
@@ -13,125 +10,24 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// Draws a menu, a dialog and a page on their way in once, too faint to be
-/// seen, after the first picture stands.
-///
-/// On the web the graphics card is given the program for a shadow or for a
-/// piece that fades when one is first drawn, and that takes longer than a
-/// frame. Without this the first menu would open half a second late.
-class NothingFirstUse extends StatefulWidget {
-  /// Draws them over [child].
-  const NothingFirstUse({super.key, required this.child});
+/// What the web draws once ahead, unseen: a page on its way in, a menu and a
+/// dialog. Without it the first menu would open half a second late.
+final List<WidgetBuilder> nothingDrawnAhead = [
+  (_) => const Center(child: _Page()),
+  (_) => const Center(child: _Menu(1)),
+  (_) => const Center(child: _Menu(0.5)),
+  (_) => const Center(child: _Dialog(0.5)),
+  (_) => const Center(child: _Dialog(1)),
+];
 
-  /// The app.
-  final Widget child;
-
-  /// Whether it does: on the web, and not in a debug build. Elsewhere the
-  /// programs are ready when the app starts.
-  static bool isOn = kIsWeb && !kDebugMode;
-
-  @override
-  State<NothingFirstUse> createState() => _NothingFirstUseState();
-}
-
-class _NothingFirstUseState extends State<NothingFirstUse> {
-  final bool _isOn = NothingFirstUse.isOn;
-
-  // What is still to be drawn, and what is drawn now.
-  final List<Widget> _left = [
-    const _Faint(_Page()),
-    const _Faint(_Menu(1)),
-    const _Shadow(),
-    const _Bar(0),
-    const _Bar(30.4),
-    const _Bar(48.6),
-    const _Faint(_Menu(0.5)),
-    const _Faint(_Dialog(0.5)),
-    const _Faint(_Dialog(1)),
-  ];
-  Widget? _now;
-
-  // It waits until the page itself is drawn: until frames come quickly.
-  Duration _last = Duration.zero;
-  int _quick = 0, _waited = 0;
-
-  // Each stays for two frames: the web leaves one out when it is late.
-  bool _again = false;
-
-  // Frames it still leaves to a finger and to what that has set going.
-  int _busy = 0;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!_isOn) return;
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
-    _next();
-  }
-
-  @override
-  void dispose() {
-    if (_isOn) {
-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_touched);
-    }
-    super.dispose();
-  }
-
-  void _touched(PointerEvent event) {
-    if (event is! PointerHoverEvent) _busy = 40;
-  }
-
-  void _next() => SchedulerBinding.instance
-    ..addPostFrameCallback((_) {
-      if (mounted) _step();
-    })
-    ..scheduleFrame();
-
-  void _step() {
-    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
-    _quick = now - _last < const Duration(milliseconds: 40) ? _quick + 1 : 0;
-    _last = now;
-    if (_busy > 0) {
-      _busy--;
-      if (_now case final now?) {
-        _left.insert(0, now);
-        setState(() => _now = null);
-      }
-      return _next();
-    }
-    if (_now == null && _quick < 4 && _waited++ < 60) return _next();
-    if (_now != null && !_again) {
-      _again = true;
-      return _next();
-    }
-    _again = false;
-    setState(() => _now = _left.isEmpty ? null : _left.removeAt(0));
-    if (_now != null) _next();
-  }
-
-  @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.topLeft,
-    fit: StackFit.expand,
-    children: [
-      widget.child,
-      if (_now case final now?)
-        IgnorePointer(child: ExcludeSemantics(child: now)),
-    ],
-  );
-}
-
-class _Faint extends StatelessWidget {
-  const _Faint(this.child);
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Opacity(
-    opacity: 1 / 255,
-    child: Center(child: child),
-  );
-}
+/// The same right on the window: a menu's shadow, and the bar at the foot as
+/// it leaves.
+final List<WidgetBuilder> nothingDrawnAheadOnWindow = [
+  (_) => const _Shadow(),
+  (_) => const _Bar(0),
+  (_) => const _Bar(30.4),
+  (_) => const _Bar(48.6),
+];
 
 // The shadow of a menu that stands open, right on the window.
 class _Shadow extends StatelessWidget {
