@@ -122,7 +122,10 @@ class _HyperTimeWheelsState extends State<HyperTimeWheels> {
     }
     final size = MediaQuery.textScalerOf(context).scale(16) / 16;
     return SizedBox(
-      width: 104.0 * wheels.length * math.max(1, math.min(size, 1.3)),
+      // Two wheels are narrower than the buttons under them.
+      width:
+          math.max(104.0 * wheels.length, 248) *
+          math.max(1, math.min(size, 1.3)),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

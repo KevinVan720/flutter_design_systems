@@ -5,13 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
 
-/// Shows [child] alone at the top of a page in a window [size] big.
+/// Shows [child] alone at the top of a page in a window [size] big, [width]
+/// wide when it is not null.
 Future<void> show(
   WidgetTester tester,
   Widget child, {
   HyperThemeData? theme,
   HyperFeel? feel,
   double scale = 1,
+  double? width,
   Size size = const Size(402, 874),
   TextDirection direction = TextDirection.ltr,
   bool still = false,
@@ -42,7 +44,9 @@ Future<void> show(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [child],
+          children: [
+            if (width == null) child else SizedBox(width: width, child: child),
+          ],
         ),
       ),
     ),
@@ -115,3 +119,33 @@ int changed(
 /// Whether [a] and [b] are the same colour but for a step or two.
 bool near(Color a, Color b, [double by = 0.02]) =>
     (a.r - b.r).abs() < by && (a.g - b.g).abs() < by && (a.b - b.b).abs() < by;
+
+/// Builds [parts] light and dark, from both sides, at the usual and at twice
+/// the text size, on a wide and a narrow place: none overflows, none throws.
+void buildsEverywhere(Map<String, Widget Function()> parts) {
+  for (final MapEntry(key: name, value: build) in parts.entries) {
+    testWidgets('$name builds everywhere', (tester) async {
+      for (final theme in [HyperThemeData.light(), HyperThemeData.dark()]) {
+        await show(tester, build(), theme: theme);
+        expect(tester.takeException(), isNull, reason: '$name at rest');
+      }
+      for (final direction in TextDirection.values) {
+        for (final width in const [360.0, 280.0]) {
+          await show(
+            tester,
+            build(),
+            scale: 2,
+            width: width,
+            direction: direction,
+          );
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '$name, $direction, large text in $width',
+          );
+        }
+      }
+      await clear(tester);
+    });
+  }
+}

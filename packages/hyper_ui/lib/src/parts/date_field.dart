@@ -311,23 +311,26 @@ Widget hyperSegmentWell(
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
   final box = painter.width + 6;
+  final line = painter.height;
   painter.dispose();
   final targets = RawTapTargets.of(context);
   final isTouch = targets.inputOn() == RawInput.touch;
-  final target = targets.sizeOn().width;
+  final Size(width: target, height: reach) = targets.sizeOn();
   final room = first.length == 1 && !isTouch
       ? target - box
       : (math.max(target, box) - box) / 2;
   final double start = math.max(1, 13 - math.max(0, room));
+  // As tall as a field with a line of text, in large text too.
+  final above = math.max(4.0, (line + 30 - math.max(reach, line + 4)) / 2);
   return HyperWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
     padding: EdgeInsetsDirectional.fromSTEB(
       start,
-      4,
+      above,
       icon == null ? 16 : (isTouch ? 5 : 11),
-      4,
+      above,
     ),
     child: Row(
       children: [
