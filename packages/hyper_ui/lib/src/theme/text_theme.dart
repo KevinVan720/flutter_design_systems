@@ -10,6 +10,9 @@ const String hyperFontPackage = 'hyper_ui';
 /// Reddit Sans' family name.
 const String hyperFontFamily = 'Reddit Sans';
 
+/// The typeface of code, bundled too.
+const String hyperCodeFontFamily = 'Geist Mono';
+
 /// Loads Reddit Sans, the typeface Hyper bundles, into a widget test.
 ///
 /// An app needs no call: Flutter registers a package's fonts as it starts.
@@ -24,6 +27,9 @@ const String hyperFontFamily = 'Reddit Sans';
 Future<void> hyperLoadFonts() => rawLoadFonts({
   'packages/$hyperFontPackage/$hyperFontFamily': [
     'packages/$hyperFontPackage/assets/fonts/RedditSans.ttf',
+  ],
+  'packages/$hyperFontPackage/$hyperCodeFontFamily': [
+    'packages/$hyperFontPackage/assets/fonts/GeistMono.ttf',
   ],
 });
 

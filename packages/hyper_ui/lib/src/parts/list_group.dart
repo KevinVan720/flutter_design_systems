@@ -168,7 +168,7 @@ class HyperSliverListGroup extends StatelessWidget {
     return DecoratedSliver(
       decoration: BoxDecoration(
         color: face.fill,
-        borderRadius: BorderRadius.circular(face.radius * part.feel.corners!),
+        borderRadius: BorderRadius.circular(face.radius),
       ),
       sliver: SliverList.builder(
         itemCount: itemCount,
