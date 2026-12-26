@@ -139,6 +139,16 @@ class PixelGapY extends StatelessWidget {
       SizedBox(height: PixelGrid.of(context).art(n));
 }
 
+/// The disc of an avatar of [size], and of the count after a row of them:
+/// one size for one [size], whatever the letters. Up to 20 it is twice as
+/// wide as its type, so it grows as [style], the letters', does at a reader's
+/// text size; a bigger one has the room for them.
+int pixelAvatarDisc(PixelGrid grid, int size, TextStyle style) {
+  final type = grid.ceil(style.fontSize ?? 20);
+  final disc = math.max(size, (math.min(size, 20) * type / 10).round());
+  return disc.isOdd == size.isOdd ? disc : disc + 1;
+}
+
 /// The height of one line of [style], in whole art pixels.
 int pixelLineArt(BuildContext context, TextStyle style) {
   final line = TextPainter(

@@ -806,7 +806,8 @@ class PixelAvatarGroup extends StatelessWidget {
   /// The art pixels each covers of the one before.
   final int overlap;
 
-  /// The count disc's size in art pixels: the avatars'.
+  /// The count disc's size in art pixels: the avatars' own `size`, so that it
+  /// is as wide as they are at every text size.
   final int size;
 
   /// What a screen reader calls the group.
@@ -832,13 +833,19 @@ class PixelAvatarGroup extends StatelessWidget {
         : children.sublist(0, most);
     final rest = children.length - shown.length;
     final ramp = look.ramp(c.key);
+    // As wide as the avatars before it, which grow with the text.
+    final n = pixelAvatarDisc(
+      grid,
+      size,
+      PixelStyleOf([theme.avatarStyle], const {}).text(theme.textTheme.label),
+    );
     final items = <Widget>[
       ...shown,
       if (rest > 0)
         PixelPaint(
-          size: (size, size),
+          size: (n, n),
           painter: (canvas) {
-            final s = PixelShape.box(size, size, PixelCorners.circle(size));
+            final s = PixelShape.box(n, n, PixelCorners.circle(n));
             canvas
               ..shape(s, ramp.face)
               ..runs(s.outline(), ramp.edge);

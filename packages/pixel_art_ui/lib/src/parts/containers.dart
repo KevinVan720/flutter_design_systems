@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -379,9 +377,10 @@ class PixelListTile extends StatelessWidget {
 }
 
 /// A round avatar: [initials] on a pixel disc of a palette colour, or a
-/// [child] (an image) inside it. The disc grows to hold its initials at any
-/// text size, and two letters that would crowd it show as one: initials
-/// never cross its edge.
+/// [child] (an image) inside it. Avatars of one [size] are one size, whatever
+/// their letters: the disc grows only with the reader's text size, and two
+/// letters it has no room for show as one, so that initials never cross its
+/// edge.
 ///
 /// ```dart
 /// PixelAvatar(initials: 'MR', semanticLabel: 'Maya Ruiz')
@@ -406,7 +405,8 @@ class PixelAvatar extends StatelessWidget {
   /// An image inside the disc, in place of [initials].
   final Widget? child;
 
-  /// Its least width in art pixels.
+  /// Its width in art pixels. A disc of 20 or less grows with its letters at
+  /// a reader's larger text size; a bigger one has the room for them.
   final int size;
 
   /// Which palette colour it takes: fill, info, success, warning, danger.
@@ -434,7 +434,7 @@ class PixelAvatar extends StatelessWidget {
     final r = look.ramp(ramps[tone % ramps.length]);
     final style = look.text(theme.textTheme.label).copyWith(color: r.onFace);
     var letters = initials ?? '';
-    var n = size;
+    final n = pixelAvatarDisc(grid, size, style);
     if (letters.isNotEmpty) {
       double widthOf(String s) {
         final painter = TextPainter(
@@ -447,18 +447,11 @@ class PixelAvatar extends StatelessWidget {
         return w;
       }
 
-      // Words keep a ring of 4 pixels clear each side, so they never touch
-      // the disc's stepped edge. Two letters may grow the disc by up to 4
-      // pixels; past that they show as one.
-      const ring = 4;
-      var width = grid.ceil(widthOf(letters));
-      if (width + 2 * ring > n + 4 && letters.characters.length > 1) {
+      // At the letters' height the disc's stepped edge stands 2 pixels in;
+      // letters that would touch it show as one.
+      if (grid.ceil(widthOf(letters)) + 4 > n) {
         letters = letters.characters.first;
-        width = grid.ceil(widthOf(letters));
       }
-      final line = grid.ceil(style.fontSize ?? 20);
-      n = math.max(n, math.max(width, line) + 2 * ring);
-      if (n.isOdd != size.isOdd) n += 1;
     }
     final corner = PixelCorners.circle(n);
     final inside = child;

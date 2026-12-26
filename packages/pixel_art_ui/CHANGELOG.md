@@ -20,6 +20,8 @@
 
 - The names in a `PixelNavigationBar` keep clear of each other on a narrow phone in large text, where they ran
   together: the longest are cut with three dots, and a screen reader still says them whole.
+- Avatars of one `size` are one size, whatever their letters: wide ones as in "MR" made theirs a little bigger than its
+  neighbours. The count at the end of a `PixelAvatarGroup` and a picture grow with the reader's text size as they do.
 
 ## 5.3.0
 
