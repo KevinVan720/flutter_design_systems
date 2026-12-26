@@ -55,7 +55,6 @@ class _PlayMessageState extends State<PlayMessage> {
               Fluent2IconButton(
                 Fluent2Swap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) =>
                       Icon(playing ? Fluent2Icons.pause : Fluent2Icons.play),
                 ),

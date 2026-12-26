@@ -18,7 +18,7 @@ const double _gap = 46;
 const double _gutter = 64;
 
 // The list beside its detail.
-const double _listWidth = 424;
+const double _listWidth = 440;
 
 class _WorkspaceState extends State<_Workspace> {
   // The list's and the open task's notices, each in its pane side by side.
@@ -37,9 +37,6 @@ class _WorkspaceState extends State<_Workspace> {
   late final projectTree = ProjectTree(c, BacklitTreeController<String>.new);
   late final budget = BudgetText(c);
   bool deciding = false;
-
-  // The assistant's place: its page is not built yet.
-  bool assistant = false;
 
   // What the tour points at on Today.
   final timerSpot = GlobalKey(),
@@ -98,14 +95,7 @@ class _WorkspaceState extends State<_Workspace> {
       c.openTask(null);
       await WidgetsBinding.instance.endOfFrame;
     }
-    if (!mounted) return;
-    setState(() => assistant = false);
-    c.navigate(place);
-  }
-
-  Future<void> ask() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) setState(() => assistant = true);
+    if (mounted) c.navigate(place);
   }
 
   Future<void> open(Task task) async {
@@ -116,7 +106,6 @@ class _WorkspaceState extends State<_Workspace> {
 
   Future<void> create() async {
     if (!await mayLeave() || !mounted) return;
-    if (assistant) setState(() => assistant = false);
     if (c.place != Place.tasks) c.navigate(Place.tasks);
     c.newTask();
   }
@@ -234,7 +223,6 @@ class _WorkspaceState extends State<_Workspace> {
   Widget screen(
     String title,
     Widget Function(double width) body, {
-    VoidCallback? back,
     String? over,
     String? count,
     List<Widget> actions = const [],
@@ -259,13 +247,7 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             sliver: SliverList.list(
               children: [
-                _Head(
-                  title: title,
-                  back: back,
-                  over: over,
-                  count: count,
-                  actions: actions,
-                ),
+                _Head(title: title, over: over, count: count, actions: actions),
                 SizedBox(height: phone ? 22 : 28),
                 body(width),
               ],
@@ -286,10 +268,7 @@ class _WorkspaceState extends State<_Workspace> {
     DataState.loading => Semantics(
       label: w.loading,
       liveRegion: true,
-      child: const Padding(
-        padding: EdgeInsets.all(48),
-        child: Center(child: BacklitSpinner(size: 28)),
-      ),
+      child: const _RowsToCome(),
     ),
     DataState.error => BacklitStatusView(
       icon: BacklitIcons.warning,
@@ -328,17 +307,6 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           BacklitScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
-      // On a phone the bar holds five: the assistant takes the place of
-      // Settings, which opens from the top of Today.
-      final stops = <Place?>[
-        Place.today,
-        Place.tasks,
-        Place.projects,
-        Place.time,
-        null,
-        if (!bar) Place.settings,
-      ];
-      final here = assistant ? null : c.place;
       return BacklitTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -358,37 +326,33 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: BacklitScaffold(
           destinations: [
-            for (final p in stops)
+            for (final p in Place.values)
               BacklitDestination(
-                icon: BacklitIcon(
-                  p == null ? BacklitIcons.chat : _places[p.index],
-                ),
-                label: switch (p) {
-                  null => _assistant(w.language),
-                  _ => bar ? w.placeShort(p) : w.place(p),
-                },
+                icon: BacklitIcon(_places[p.index]),
+                label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: stops.contains(here) ? stops.indexOf(here) : 0,
-          onDestinationSelected: (i) => switch (stops[i]) {
-            final place? => go(place),
-            null => ask(),
-          },
+          selectedIndex: c.place.index,
+          onDestinationSelected: (i) => go(Place.values[i]),
           showNavigation: c.draft == null && c.openedProject == null,
+          // On the line of the page's title.
           header: Padding(
-            padding: const EdgeInsetsDirectional.only(start: 14),
-            child: Row(
-              children: [
-                const BacklitIcon(BacklitIcons.timer, size: 22),
-                const SizedBox(width: 10),
-                Flexible(
-                  child: Text(
-                    'Stint',
-                    style: theme.textTheme.title,
-                    softWrap: false,
+            padding: const EdgeInsetsDirectional.only(start: 14, top: 4),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: _besideHeight(context)),
+              child: Row(
+                children: [
+                  const BacklitIcon(BacklitIcons.timer, size: 22),
+                  const SizedBox(width: 10),
+                  Flexible(
+                    child: Text(
+                      'Stint',
+                      style: theme.textTheme.title,
+                      softWrap: false,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           footer: BacklitListTile(
@@ -399,14 +363,6 @@ class _WorkspaceState extends State<_Workspace> {
           ),
           body: StintPane.body(
             child: switch (c.place) {
-              _ when assistant => screen(
-                _assistant(w.language),
-                (_) => BacklitStatusView(
-                  icon: BacklitIcons.chat,
-                  title: Text(_assistant(w.language)),
-                  message: const Text('This page is not built yet.'),
-                ),
-              ),
               Place.today => today(),
               Place.tasks => tasks(),
               Place.settings => settings(),
@@ -427,11 +383,9 @@ String _initials(String name) => name
     .map((part) => part.characters.first.toUpperCase())
     .join();
 
-// A page's title, a quiet line over it and what is done on the page.
 // A page that goes out softly into the wall over the buttons at its foot.
 class _FadedFoot extends StatelessWidget {
-  const _FadedFoot({required this.on, required this.child});
-  final bool on;
+  const _FadedFoot({required this.child});
   final Widget child;
 
   @override
@@ -441,39 +395,77 @@ class _FadedFoot extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         child,
-        if (on)
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            height: 28,
-            child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    colors: [wall, wall.withValues(alpha: 0)],
-                  ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          height: 28,
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [wall, wall.withValues(alpha: 0)],
                 ),
               ),
             ),
           ),
+        ),
       ],
     );
   }
 }
 
+/// Where a page's rows come once they are loaded.
+class _RowsToCome extends StatelessWidget {
+  const _RowsToCome();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(maxWidth: 560),
+    alignment: AlignmentDirectional.topStart,
+    padding: const EdgeInsets.symmetric(vertical: 12),
+    child: Column(
+      spacing: 24,
+      children: [
+        for (final width in const [0.62, 0.48, 0.7, 0.54, 0.6])
+          Row(
+            spacing: 12,
+            children: [
+              const BacklitSkeleton.circle(),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 4,
+                  children: [
+                    FractionallySizedBox(
+                      widthFactor: width,
+                      child: const BacklitSkeleton.text(),
+                    ),
+                    FractionallySizedBox(
+                      widthFactor: width / 2,
+                      child: const BacklitSkeleton.text(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+      ],
+    ),
+  );
+}
+
+// A page's title, a quiet line over it and what is done on the page.
 class _Head extends StatelessWidget {
   const _Head({
     required this.title,
-    this.back,
     this.over,
     this.count,
     this.actions = const [],
   });
   final String title;
-  final VoidCallback? back;
   final String? over, count;
   final List<Widget> actions;
 
@@ -497,28 +489,15 @@ class _Head extends StatelessWidget {
         style: type.headline,
       ),
     );
-    if (back case final leave?) {
-      // The arrow stands on the page's edge, its round face past it.
-      return _Outset(
-        start: 11,
-        child: Row(
-          children: [
-            BacklitIconButton.plain(
-              icon: const BacklitIcon(BacklitIcons.back),
-              semanticLabel: RawWidgetsLocalizations.of(context)
-                  .backButtonTooltip,
-              onPressed: leave,
-            ),
-            const SizedBox(width: 6),
-            Expanded(child: name),
-          ],
-        ),
-      );
-    }
     final line = over == null
         ? null
         : Text(over!, style: type.body.copyWith(color: c.inkMuted));
-    final buttons = Wrap(spacing: 14, runSpacing: 14, children: actions);
+    final buttons = Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 14,
+      runSpacing: 14,
+      children: actions,
+    );
     // On a phone what stands over the title shares its line with the actions,
     // so that a long title keeps the whole width.
     final narrow = MediaQuery.sizeOf(context).width < 600;
@@ -558,14 +537,6 @@ class _Head extends StatelessWidget {
     );
   }
 }
-
-// The assistant's name.
-String _assistant(StintLanguage language) => switch (language) {
-  StintLanguage.en => 'Assistant',
-  StintLanguage.ar => 'المساعد',
-  StintLanguage.zh => '助手',
-  StintLanguage.es => 'Asistente',
-};
 
 // A section of a page, on the wall itself: its title and a word at the title's
 // end, then rows whose words stand on the title's edge.

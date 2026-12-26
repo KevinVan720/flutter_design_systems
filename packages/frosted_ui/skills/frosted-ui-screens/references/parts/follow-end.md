@@ -8,6 +8,8 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 - `required ScrollController controller`: The scroll controller of the list.
 - `required Widget child`: The list.
+- `GlobalKey? keepInView`: The key of the row that following doesn't push out of the view, such as the last question of a chat.
+- `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list; its distance to the edges stays the same.
 - `int newCount = 0`: How many rows came while the reader was elsewhere.
 - `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.
 - `String? semanticLabel`: What a screen reader calls the button; null: `RawWidgetsLocalizations.followEndLabel`, in the reader's language.

@@ -84,7 +84,7 @@ extension _Tasks on _WorkspaceState {
     return screen(
       w.tasks,
       rows: rows,
-      count: w.number(result.length),
+      count: c.state == DataState.ready ? w.number(result.length) : null,
       actions: [
         BacklitIconButton.plain(
           icon: BacklitIcon(
@@ -133,8 +133,8 @@ extension _Tasks on _WorkspaceState {
             runSpacing: 14,
             children: [
               RawChipGroup(
-                spacing: 10,
-                runSpacing: 10,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (final status in TaskStatus.values)
                     BacklitChip(
@@ -195,37 +195,50 @@ extension _Tasks on _WorkspaceState {
   );
 
   /// How many tasks are picked, and what can be done with them.
-  Widget _selection() => Wrap(
-    alignment: WrapAlignment.spaceBetween,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: 12,
-    runSpacing: 8,
+  Widget _selection() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 4,
     children: [
-      Semantics(
-        liveRegion: true,
-        child: Text(
-          w.selected(c.selected.length),
-          style: theme.textTheme.bodyStrong,
-        ),
-      ),
-      BacklitToolbar(
-        semanticLabel: w.actions,
+      Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
-          BacklitButton.text(
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              w.selected(c.selected.length),
+              style: theme.textTheme.bodyStrong,
+            ),
+          ),
+          BacklitToolbar(
+            semanticLabel: w.actions,
+            children: [
+              for (final act in _acts(c.selected))
+                BacklitTooltip(
+                  message: act.label,
+                  child: BacklitIconButton.plain(
+                    icon: BacklitIcon(act.icon),
+                    semanticLabel: act.label,
+                    onPressed: c.selected.isEmpty ? null : act.run,
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+      // On a line of its own: beside the actions it leaves them no room in a
+      // longer language.
+      _Outset(
+        start: 20,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: BacklitButton.text(
             onPressed: c.selectResults,
             child: Text(w.selectAll),
           ),
-          const BacklitToolbarDivider(),
-          for (final act in _acts(c.selected))
-            BacklitTooltip(
-              message: act.label,
-              child: BacklitIconButton.plain(
-                icon: BacklitIcon(act.icon),
-                semanticLabel: act.label,
-                onPressed: c.selected.isEmpty ? null : act.run,
-              ),
-            ),
-        ],
+        ),
       ),
     ],
   );
@@ -377,7 +390,7 @@ extension _Tasks on _WorkspaceState {
       key: ValueKey('task-row-${t.id}'),
       // One width for either mark, so that the titles keep their edge.
       leading: SizedBox(
-        width: 30,
+        width: 30 * em.clamp(1, 1.5),
         child: c.selecting
             ? Center(
                 widthFactor: 1,
@@ -415,9 +428,9 @@ extension _Tasks on _WorkspaceState {
               children: [if (!large) Text(w.shortDate(t.due)), _more(t)],
             ),
       selected: chosen && !c.selecting,
-      style: const BacklitStyle(
+      style: BacklitStyle(
         padding: WidgetStatePropertyAll(
-          EdgeInsetsDirectional.only(start: _row, end: 4),
+          EdgeInsetsDirectional.fromSTEB(_row, 7 * em, 4, 7 * em),
         ),
       ),
       onTap: () => c.selecting ? c.toggleSelection(t.id) : open(t),

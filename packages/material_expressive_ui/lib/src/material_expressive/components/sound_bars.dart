@@ -87,6 +87,7 @@ class ExpressiveSoundBars extends StatelessWidget {
             heard: own.background ?? c.primary,
             rest: own.outline ?? c.secondaryContainer,
             focus: c.secondary,
+            focusShape: context.expressiveTheme.shapes.small,
             handle: onSeek != null,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
@@ -142,6 +143,7 @@ class _BarsPainter extends CustomPainter {
     required this.heard,
     required this.rest,
     required this.focus,
+    required this.focusShape,
     required this.handle,
     required this.rtl,
   });
@@ -150,6 +152,7 @@ class _BarsPainter extends CustomPainter {
   final Color heard;
   final Color rest;
   final Color focus;
+  final OutlinedBorder focusShape;
   final bool handle;
   final bool rtl;
 
@@ -209,9 +212,7 @@ class _BarsPainter extends CustomPainter {
       expressivePaintFocusRing(
         canvas,
         Offset.zero & size,
-        const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(8)),
-        ),
+        focusShape,
         color: focus,
         thickness: ExpressiveFocusRing.thickness,
         offset: ExpressiveFocusRing.offset,

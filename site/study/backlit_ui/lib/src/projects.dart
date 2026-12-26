@@ -245,7 +245,7 @@ extension _Projects on _WorkspaceState {
               semanticValue: w.usedOfBudget(used, plan.budget),
             ),
             StintColumns(
-              minWidth: 210 * em,
+              minWidth: 210,
               spacing: 28,
               children: [
                 BacklitTextField(

@@ -24,7 +24,7 @@ class CivicSwap<T> extends StatelessWidget {
     super.key,
     required this.value,
     required this.builder,
-    this.alignment = AlignmentDirectional.centerStart,
+    this.alignment,
     this.style,
   });
 
@@ -34,8 +34,9 @@ class CivicSwap<T> extends StatelessWidget {
   /// Builds the piece for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves.
-  final AlignmentGeometry alignment;
+  /// Where the pieces stand while the size moves; null: where the old one
+  /// stood, so in a button with room to spare the word keeps its place.
+  final AlignmentGeometry? alignment;
 
   /// This part's style, over [CivicThemeData.swapStyle].
   ///
@@ -62,7 +63,13 @@ class CivicSwap<T> extends StatelessWidget {
     properties
       ..add(DiagnosticsProperty<T>('value', value))
       ..add(ObjectFlagProperty<RawSwapBuilder<T>>.has('builder', builder))
-      ..add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment))
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

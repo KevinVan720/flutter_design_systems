@@ -1,4 +1,7 @@
 {
   "widget": "BacklitSectionHeader",
-  "parameters": {}
+  "parameters": {
+    "title": "The name of the section.",
+    "trailing": "A link or a button at the end of the line."
+  }
 }

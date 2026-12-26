@@ -26,7 +26,7 @@ class ClaySwap<T> extends StatelessWidget {
     super.key,
     required this.value,
     required this.builder,
-    this.alignment = AlignmentDirectional.centerStart,
+    this.alignment,
     this.style,
   });
 
@@ -36,8 +36,9 @@ class ClaySwap<T> extends StatelessWidget {
   /// Builds the piece for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves.
-  final AlignmentGeometry alignment;
+  /// Where the pieces stand while the size moves; null: where the old one
+  /// stood, so in a button with room to spare the word keeps its place.
+  final AlignmentGeometry? alignment;
 
   /// This part's style, over [ClayThemeData.swapStyle].
   ///
@@ -59,7 +60,7 @@ class ClaySwap<T> extends StatelessWidget {
         // From where it stands: a line as wide as the page keeps its start.
         ClaySettle(
           presence: details.presence,
-          alignment: alignment,
+          alignment: alignment ?? AlignmentDirectional.centerStart,
           child: child,
         ),
   );
@@ -70,7 +71,13 @@ class ClaySwap<T> extends StatelessWidget {
     properties
       ..add(ObjectFlagProperty<RawSwapBuilder<T>>.has('builder', builder))
       ..add(DiagnosticsProperty<T>('value', value))
-      ..add(DiagnosticsProperty<AlignmentGeometry>('alignment', alignment))
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: null,
+        ),
+      )
       ..add(DiagnosticsProperty<ClayStyle>('style', style, defaultValue: null));
   }
 }

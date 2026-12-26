@@ -56,7 +56,6 @@ class _PlayMessageState extends State<PlayMessage> {
               CivicIconButton(
                 icon: CivicSwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) =>
                       Icon(playing ? LucideIcons.pause : LucideIcons.play),
                 ),

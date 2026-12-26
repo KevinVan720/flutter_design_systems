@@ -26,6 +26,8 @@ class CivicFollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -38,6 +40,17 @@ class CivicFollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat: a long answer is then read from its start. The next
+  /// question's key follows anew. Null: the list always follows its end, as a
+  /// log or a feed does.
+  final GlobalKey? keepInView;
+
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -69,45 +82,49 @@ class CivicFollowEnd extends StatelessWidget {
         context.civicTheme.motion.panel;
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion: motion,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: CivicSpacing.s16,
-            end: CivicSpacing.s16,
-            bottom: CivicSpacing.s16,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion: motion,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, details, child) =>
-                    civicFadeThrough(details.presence, child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? CivicIconButton(
-                        icon: const Icon(LucideIcons.arrowDown),
-                        semanticLabel: name,
-                        onPressed: details.toEnd,
-                      )
-                    : Semantics(
-                        hint: name,
-                        child: CivicButton.secondary(
-                          expand: false,
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(CivicSpacing.s16),
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion: motion,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, details, child) =>
+                      civicFadeThrough(details.presence, child),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? CivicIconButton(
                           icon: const Icon(LucideIcons.arrowDown),
+                          semanticLabel: name,
+                          style: _secondary(context.civicTheme),
                           onPressed: details.toEnd,
-                          child: Text(
-                            newLabel?.call(newCount) ??
-                                words.newCountLabel(newCount),
+                        )
+                      : Semantics(
+                          hint: name,
+                          child: CivicButton.secondary(
+                            expand: false,
+                            icon: const Icon(LucideIcons.arrowDown),
+                            onPressed: details.toEnd,
+                            child: Text(
+                              newLabel?.call(newCount) ??
+                                  words.newCountLabel(newCount),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -122,6 +139,20 @@ class CivicFollowEnd extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(
@@ -141,3 +172,11 @@ class CivicFollowEnd extends StatelessWidget {
       );
   }
 }
+
+// It stands over the list's words, on the face of a secondary button.
+CivicStyle _secondary(CivicThemeData t) => CivicStyle(
+  backgroundColor: WidgetStatePropertyAll(t.secondaryFill),
+  foregroundColor: WidgetStatePropertyAll(t.onSecondary),
+  sideColor: WidgetStatePropertyAll(t.secondaryEdge),
+  depth: WidgetStatePropertyAll(t.edge.depth),
+);

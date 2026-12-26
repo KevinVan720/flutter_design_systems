@@ -63,11 +63,10 @@ class _EditorState extends State<_Editor> {
       children: [
         Expanded(
           child: _FadedFoot(
-            on: true,
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 side,
-                pad.top + (phone ? 8 : 24),
+                pad.top + (phone ? 8 : 34),
                 side,
                 24,
               ),
@@ -122,10 +121,11 @@ class _EditorState extends State<_Editor> {
         ),
         // A toast stands above the foot, not on its buttons.
         RawToasterKeepClear(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
+          // The buttons' light lies over the page that goes out above them.
+          child: BacklitWall.clear(
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
                 padding: EdgeInsets.fromLTRB(side, 14, side, pad.bottom + 20),
                 child: d.isNew || c.taskView == TaskView.details
                     ? Wrap(
@@ -151,7 +151,7 @@ class _EditorState extends State<_Editor> {
                       )
                     : _writeComment(),
               ),
-            ],
+            ),
           ),
         ),
       ],
@@ -218,7 +218,7 @@ class _EditorState extends State<_Editor> {
             spacing: 12,
             children: [
               SizedBox(
-                width: 34,
+                width: 34 * widget.studio.em.clamp(1, 1.5),
                 child: opens
                     ? BacklitAvatar(initials: _initials(person), size: 34)
                     : null,
@@ -356,8 +356,8 @@ class _EditorState extends State<_Editor> {
         labelText: w.labels,
         mergeSemantics: false,
         child: RawChipGroup(
-          spacing: 10,
-          runSpacing: 10,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final l in Label.values)
               BacklitChip(
@@ -388,7 +388,7 @@ class _EditorState extends State<_Editor> {
             ),
             if (t.reminder)
               Padding(
-                padding: const EdgeInsets.fromLTRB(10, 4, 10, 10),
+                padding: const EdgeInsets.fromLTRB(_row, 4, _row, 10),
                 child: RawBesideOrUnder(
                   spacing: 12,
                   underSpacing: 6,
@@ -488,6 +488,12 @@ class _EditorState extends State<_Editor> {
           children: [
             BacklitMedia(
               aspectRatio: 4 / 3,
+              style: const BacklitStyle(
+                borderRadius: WidgetStatePropertyAll(
+                  BorderRadius.all(Radius.circular(9)),
+                ),
+                iconSize: WidgetStatePropertyAll(18),
+              ),
               placeholderIcon: a.kind == AttachmentKind.document
                   ? BacklitIcons.attach
                   : BacklitIcons.picture,

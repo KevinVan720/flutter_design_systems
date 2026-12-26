@@ -168,15 +168,13 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('on a phone settings open from Today and go back to it', (
-    tester,
-  ) async {
+  testWidgets('on a phone Settings has its place in the bar', (tester) async {
     window(tester, 390);
     await launch(tester, const StintLaunch());
-    await tester.tap(find.bySemanticsLabel(w.settings));
+    await tester.tap(find.text(w.placeShort(Place.settings)));
     await rest(tester);
     expect(find.text(w.preferences), findsOneWidget);
-    await tester.tap(find.byType(BacklitIconButton).first);
+    await tester.tap(find.text(w.placeShort(Place.today)));
     await rest(tester);
     expect(find.text(w.greeting), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

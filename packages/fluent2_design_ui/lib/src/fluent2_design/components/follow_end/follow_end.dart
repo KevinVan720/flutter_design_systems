@@ -24,6 +24,8 @@ class Fluent2FollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -36,6 +38,17 @@ class Fluent2FollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat: a long answer is then read from its start. The next
+  /// question's key follows anew. Null: the list always follows its end, as a
+  /// log or a feed does.
+  final GlobalKey? keepInView;
+
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -70,49 +83,52 @@ class Fluent2FollowEnd extends StatelessWidget {
         );
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion: motion,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: context.fluent2Theme.spacing.m,
-            end: context.fluent2Theme.spacing.m,
-            bottom: context.fluent2Theme.spacing.m,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion: motion,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, details, child) =>
-                    fluent2FadeThrough(details.presence, child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? Fluent2IconButton(
-                        const Icon(Fluent2Icons.arrowDown),
-                        semanticLabel: name,
-                        appearance: Fluent2ButtonAppearance.secondary,
-                        shape: Fluent2ButtonShape.circular,
-                        style: _lifted(context),
-                        onPressed: details.toEnd,
-                      )
-                    : Semantics(
-                        hint: name,
-                        child: Fluent2Button(
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.all(context.fluent2Theme.spacing.m),
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion: motion,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, details, child) =>
+                      fluent2FadeThrough(details.presence, child),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? Fluent2IconButton(
+                          const Icon(Fluent2Icons.arrowDown),
+                          semanticLabel: name,
+                          appearance: Fluent2ButtonAppearance.secondary,
                           shape: Fluent2ButtonShape.circular,
-                          icon: const Icon(Fluent2Icons.arrowDown),
                           style: _lifted(context),
                           onPressed: details.toEnd,
-                          child: Text(
-                            newLabel?.call(newCount) ??
-                                words.newCountLabel(newCount),
+                        )
+                      : Semantics(
+                          hint: name,
+                          child: Fluent2Button(
+                            shape: Fluent2ButtonShape.circular,
+                            icon: const Icon(Fluent2Icons.arrowDown),
+                            style: _lifted(context),
+                            onPressed: details.toEnd,
+                            child: Text(
+                              newLabel?.call(newCount) ??
+                                  words.newCountLabel(newCount),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -127,6 +143,20 @@ class Fluent2FollowEnd extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(

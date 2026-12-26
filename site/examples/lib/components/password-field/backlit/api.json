@@ -13,6 +13,8 @@
     "autofocus": "Whether it takes focus when it appears.",
     "hideOnBlur": "Whether a shown password hides when focus leaves the field.",
     "textInputAction": "The keyboard's action key.",
-    "autofillHints": "What autofill may put in it (`AutofillHints.newPassword` for a new one)."
+    "autofillHints": "What autofill may put in it (`AutofillHints.newPassword` for a new one).",
+    "required": "Whether it has to be filled in.",
+    "semanticLabel": "What a screen reader calls it; `labelText` when null."
   }
 }

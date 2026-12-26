@@ -14,6 +14,7 @@
 ### Fixed
 
 - `LedgerCounter` grows with the reader's text size. It kept its own.
+- `LedgerCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
 
 ## 5.4.2
 

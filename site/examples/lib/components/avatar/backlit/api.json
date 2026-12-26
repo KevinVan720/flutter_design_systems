@@ -1,10 +1,10 @@
 {
   "widget": "BacklitAvatar",
   "parameters": {
-    "initials": "Up to three characters: two letters, or a count such as `+12`.",
+    "initials": "One or two letters, shown until the picture is there.",
     "size": "Its diameter.",
     "semanticLabel": "Who it is, for a screen reader.",
     "image": "A picture, in place of the initials.",
-    "active": "Whether the person is at work: the avatar has a lamp behind it."
+    "active": "Whether the person is at work: the avatar glows. Say it in words beside it too."
   }
 }

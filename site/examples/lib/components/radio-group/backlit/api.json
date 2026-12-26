@@ -10,6 +10,7 @@
     "helperText": "A line of help under them.",
     "errorText": "What is wrong, under them.",
     "direction": "Whether the radios stand in a column or wrap along a row.",
-    "semanticLabel": "What a screen reader calls the group when there is no `legendText`."
+    "semanticLabel": "What a screen reader calls the group when there is no `legendText`.",
+    "itemBuilder": "Builds what stands beside an option’s radio, in place of its words."
   }
 }

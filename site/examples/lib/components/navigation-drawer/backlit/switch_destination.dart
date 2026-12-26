@@ -16,25 +16,26 @@ class _SwitchDestinationState extends State<SwitchDestination> {
   @override
   Widget build(BuildContext context) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 680),
-    child: Column(
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SizedBox(
-              width: 260,
-              child: BacklitNavigationRail(
-                extended: true,
-                destinations: destinations,
-                selectedIndex: selected,
-                onDestinationSelected: (next) =>
-                    setState(() => selected = next),
-              ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 28, top: 28),
+          child: SizedBox(
+            width: 200,
+            child: BacklitNavigationRail(
+              extended: true,
+              destinations: destinations,
+              selectedIndex: selected,
+              onDestinationSelected: (next) => setState(() => selected = next),
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        Text(selected == 0 ? 'Home page' : 'Search page'),
+        Expanded(
+          child: Center(
+            child: Text(selected == 0 ? 'Home page' : 'Search page'),
+          ),
+        ),
       ],
     ),
   );

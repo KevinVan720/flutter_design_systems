@@ -3,6 +3,11 @@
   "group": "Containers",
   "title": "Data table",
   "phonePreviewHeight": 270,
+  "lookPreviewHeights": {
+    "backlit": {
+      "phonePreviewHeight": 300
+    }
+  },
   "examples": {
     "sort-stock": "Sort the stock list"
   }

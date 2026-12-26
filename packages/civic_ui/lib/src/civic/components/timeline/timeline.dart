@@ -82,6 +82,11 @@ class CivicTimeline extends StatelessWidget {
     final titles = text.label.merge(so.textStyle);
     final markCentre = MediaQuery.textScalerOf(context)
         .scale((titles.fontSize ?? 0) * (titles.height ?? 1) / 2);
+    // A mark of the app's own grows with the text, and the gutter with it.
+    final markSide = entries.any((e) => e.mark != null)
+        ? MediaQuery.textScalerOf(context).scale(_markSide)
+        : _markSide;
+    final column = _Gutter._mark + markSide - _markSide;
     return civicSized(
       so,
       Semantics(
@@ -106,14 +111,19 @@ class CivicTimeline extends StatelessWidget {
                     direction: direction,
                     // The mark sits on the title's first line.
                     markCentre: markCentre,
+                    column: column,
+                    markSide: markSide,
                   ),
                   child: _marked(
                     entry.mark,
                     markCentre,
+                    column,
                     Padding(
                       // An app's padding is an entry's room past the gutter.
-                      padding: const EdgeInsetsDirectional.only(start: _gutter)
-                          .add(
+                      padding:
+                          EdgeInsetsDirectional.only(
+                            start: _gutter + markSide - _markSide,
+                          ).add(
                             so.padding(direction) ??
                                 EdgeInsetsDirectional.only(
                                   bottom: i == entries.length - 1
@@ -148,8 +158,12 @@ class CivicTimeline extends StatelessWidget {
   }
 
   // An entry with the app's own mark in the dot's place, whatever its size.
-  static Widget _marked(Widget? mark, double centre, Widget entry) =>
-      mark == null
+  static Widget _marked(
+    Widget? mark,
+    double centre,
+    double column,
+    Widget entry,
+  ) => mark == null
       ? entry
       : Stack(
           children: [
@@ -157,7 +171,7 @@ class CivicTimeline extends StatelessWidget {
             PositionedDirectional(
               start: 0,
               top: 0,
-              width: _Gutter._mark,
+              width: column,
               height: centre * 2,
               child: OverflowBox(
                 maxWidth: double.infinity,
@@ -170,6 +184,9 @@ class CivicTimeline extends StatelessWidget {
 
   /// The space at the start for the rule and the marks.
   static const double _gutter = CivicSpacing.s40;
+
+  // A mark's side at 100 % text.
+  static const double _markSide = CivicSpacing.s20;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -191,6 +208,8 @@ class _Gutter extends CustomPainter {
     required this.mark,
     required this.direction,
     required this.markCentre,
+    required this.column,
+    required this.markSide,
   });
 
   final bool last;
@@ -204,21 +223,26 @@ class _Gutter extends CustomPainter {
   final TextDirection direction;
   final double markCentre;
 
+  /// How wide the marks' column is, and how high an app's own mark.
+  final double column;
+  final double markSide;
+
   static const double _mark = CivicSpacing.s16;
-  static const double _room = CivicSpacing.s16;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const half = _mark / 2;
-    final x = direction == TextDirection.ltr ? half : size.width - half;
+    final x = direction == TextDirection.ltr
+        ? column / 2
+        : size.width - column / 2;
+    final room = markSide / 2 + 6;
     // The rule joins this event's mark to the next one's, under the words.
     if (!last) {
       canvas.drawRect(
         Rect.fromLTRB(
           x - CivicMetrics.edge / 2,
-          markCentre + (hasMark ? _room : 0),
+          markCentre + (hasMark ? room : 0),
           x + CivicMetrics.edge / 2,
-          size.height + markCentre - (nextHasMark ? _room : 0),
+          size.height + markCentre - (nextHasMark ? room : 0),
         ),
         Paint()..color = rule,
       );
@@ -240,5 +264,7 @@ class _Gutter extends CustomPainter {
       old.rule != rule ||
       old.mark != mark ||
       old.direction != direction ||
-      old.markCentre != markCentre;
+      old.markCentre != markCentre ||
+      old.column != column ||
+      old.markSide != markSide;
 }

@@ -23,10 +23,13 @@ class _CreateNoteState extends State<CreateNote> {
           ),
           Align(
             alignment: AlignmentDirectional.bottomEnd,
-            child: BacklitFloatingActionButton(
-              icon: const BacklitIcon(BacklitIcons.add),
-              label: const Text('Add note'),
-              onPressed: () => setState(() => notes++),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: BacklitFloatingActionButton(
+                icon: const BacklitIcon(BacklitIcons.add),
+                label: const Text('Add note'),
+                onPressed: () => setState(() => notes++),
+              ),
             ),
           ),
         ],

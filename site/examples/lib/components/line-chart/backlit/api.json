@@ -6,7 +6,10 @@
     "semanticLabel": "What the chart shows, for a screen reader.",
     "valueFormat": "How a value is written on the axis and in the readout.",
     "height": "The chart's height.",
-    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move."
+    "onActivePointChanged": "Receives the picked point as a pointer or the arrow keys move.",
+    "highlighted": "The point that glows while none is picked, such as today.",
+    "yIncludesZero": "Whether the scale starts at 0.",
+    "emptyLabel": "What stands in the chart while there is no data."
   },
-  "keyboardNote": "The picked point has a lamp behind it, and the readout stands beside it. Arrow keys move the pick."
+  "keyboardNote": "The picked point glows, and the readout stands beside it. The arrow keys move the pick."
 }

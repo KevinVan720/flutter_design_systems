@@ -110,9 +110,12 @@ class _StintBacklitState extends State<StintBacklit> {
 bool _touch(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch;
 
+// How tall a button and a field are.
+double _besideHeight(BuildContext context) => _touch(context) ? 46 : 42;
+
 // A button in one row with a field is as tall as the field.
 BacklitStyle _besideField(BuildContext context) => BacklitStyle(
-  minimumSize: WidgetStatePropertyAll(Size(44, _touch(context) ? 46 : 42)),
+  minimumSize: WidgetStatePropertyAll(Size(44, _besideHeight(context))),
 );
 
 class _Workspace extends StatefulWidget {

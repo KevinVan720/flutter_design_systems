@@ -411,7 +411,7 @@ class CarbonSplitButton extends StatelessWidget {
               layered,
               minHeight: height,
               minWidth: least,
-              maxWidth: main ? 239 : double.infinity,
+              maxWidth: main ? carbonRem(context, 239) : double.infinity,
             ),
             child: CarbonFocusBorder(
               shown: states.contains(WidgetState.focused),
@@ -482,7 +482,7 @@ class CarbonSplitButton extends StatelessWidget {
           constraints: carbonConstraints(
             panel,
             minWidth: carbonMenuMinWidth,
-            maxWidth: carbonMenuMaxWidth,
+            maxWidth: carbonRem(context, carbonMenuMaxWidth),
           ),
           child: IntrinsicWidth(
             child: CarbonPanel(

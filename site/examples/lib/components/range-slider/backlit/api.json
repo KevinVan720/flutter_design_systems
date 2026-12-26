@@ -12,5 +12,6 @@
     "startLabel": "What a screen reader calls the first knob.",
     "endLabel": "What a screen reader calls the second knob.",
     "semanticFormatterCallback": "How a screen reader says a value."
-  }
+  },
+  "keyboardNote": "The track is filled with light between the two knobs."
 }

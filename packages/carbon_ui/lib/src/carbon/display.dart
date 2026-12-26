@@ -263,6 +263,10 @@ class CarbonTimeline extends StatelessWidget {
     final mark = side?.style == BorderStyle.none
         ? const Color(0x00000000)
         : side?.color ?? layered.sideColor;
+    // A mark of the app's own grows with the text, and its column with it.
+    final room = entries.any((e) => e.mark != null)
+        ? carbonRem(context, _TimelinePainter.top * 2)
+        : _TimelinePainter.top * 2;
     final timeline = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -273,11 +277,14 @@ class CarbonTimeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: 28,
+                  width: room + 8,
                   child: CustomPaint(
                     painter: _TimelinePainter(
                       done: e.done,
                       hasMark: e.mark != null,
+                      nextHasMark:
+                          i + 1 < entries.length && entries[i + 1].mark != null,
+                      middle: room / 2,
                       first: i == 0,
                       last: i == entries.length - 1,
                       ink: layered.backgroundColor ?? c.interactive,
@@ -290,7 +297,7 @@ class CarbonTimeline extends StatelessWidget {
                         : Align(
                             alignment: Alignment.topCenter,
                             child: SizedBox(
-                              height: _TimelinePainter.top * 2,
+                              height: room,
                               child: OverflowBox(
                                 maxWidth: double.infinity,
                                 maxHeight: double.infinity,
@@ -363,6 +370,8 @@ class _TimelinePainter extends CustomPainter {
   const _TimelinePainter({
     required this.done,
     required this.hasMark,
+    required this.nextHasMark,
+    required this.middle,
     required this.first,
     required this.last,
     required this.ink,
@@ -373,8 +382,13 @@ class _TimelinePainter extends CustomPainter {
 
   final bool done;
 
-  /// Whether the app's own mark stands here: the line leaves it room.
+  /// Whether the app's own mark stands here, and at the next entry: the line
+  /// leaves it room.
   final bool hasMark;
+  final bool nextHasMark;
+
+  /// How far down the dot or the mark stands: the first line's middle.
+  final double middle;
   final bool first;
   final bool last;
   final Color ink;
@@ -382,31 +396,36 @@ class _TimelinePainter extends CustomPainter {
   final Color line;
   final double? width;
 
-  // The first line's middle.
+  // The first line's middle at 100 % text, and half a mark's height.
   static const double top = 10;
 
   @override
   void paint(Canvas canvas, Size size) {
     // A square marker on the first line's middle, a hairline down through
     // the entries, broken round it.
-    final r = hasMark ? top : 5.0;
+    final r = hasMark ? middle : 5.0;
     final x = size.width / 2;
     final w = width ?? 1;
     final rule = Paint()..color = line;
-    if (!first) {
+    if (!first && !hasMark) {
       canvas.drawRect(
-        Rect.fromLTRB(x - w / 2, 0, x + w / 2, top - r - 2),
+        Rect.fromLTRB(x - w / 2, 0, x + w / 2, middle - r - 2),
         rule,
       );
     }
     if (!last) {
       canvas.drawRect(
-        Rect.fromLTRB(x - w / 2, top + r + 2, x + w / 2, size.height),
+        Rect.fromLTRB(
+          x - w / 2,
+          middle + r + 2,
+          x + w / 2,
+          size.height - (nextHasMark ? 2 : 0),
+        ),
         rule,
       );
     }
     if (hasMark) return;
-    final dot = Rect.fromCircle(center: Offset(x, top), radius: r);
+    final dot = Rect.fromCircle(center: Offset(x, middle), radius: r);
     if (done) {
       canvas.drawRect(dot, Paint()..color = ink);
     } else {
@@ -425,6 +444,8 @@ class _TimelinePainter extends CustomPainter {
       old.width != width ||
       old.done != done ||
       old.hasMark != hasMark ||
+      old.nextHasMark != nextHasMark ||
+      old.middle != middle ||
       old.first != first ||
       old.last != last ||
       old.ink != ink ||

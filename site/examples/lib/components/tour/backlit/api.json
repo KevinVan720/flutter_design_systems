@@ -8,5 +8,5 @@
     "onFinish": "Called after the last step.",
     "onSkip": "Called when the tour is skipped."
   },
-  "keyboardNote": "The page darkens round the part it speaks of, which has a lamp behind it; Next, Back, Skip and Escape move through the tour."
+  "keyboardNote": "The page darkens round the part the step speaks of, which glows. Next, Back, Skip and Escape move through the tour."
 }

@@ -8,6 +8,8 @@
     "labelText": "The words over it.",
     "message": "What it takes ('PDF or PNG, up to 10 MB').",
     "helperText": "Help under it.",
-    "errorText": "An error under it."
+    "errorText": "An error under it.",
+    "required": "Whether it has to be filled in.",
+    "dragging": "Whether a file is held over the box."
   }
 }

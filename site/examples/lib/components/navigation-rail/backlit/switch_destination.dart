@@ -19,10 +19,13 @@ class _SwitchDestinationState extends State<SwitchDestination> {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        BacklitNavigationRail(
-          destinations: destinations,
-          selectedIndex: selected,
-          onDestinationSelected: (next) => setState(() => selected = next),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(start: 28, top: 28),
+          child: BacklitNavigationRail(
+            destinations: destinations,
+            selectedIndex: selected,
+            onDestinationSelected: (next) => setState(() => selected = next),
+          ),
         ),
         Expanded(
           child: Center(

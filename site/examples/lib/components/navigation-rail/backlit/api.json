@@ -7,5 +7,6 @@
     "extended": "Whether labels stand beside the icons: the sidebar.",
     "header": "Above the places.",
     "footer": "At the foot of the rail."
-  }
+  },
+  "keyboardNote": "The chosen place glows, and the light glides to the next one."
 }

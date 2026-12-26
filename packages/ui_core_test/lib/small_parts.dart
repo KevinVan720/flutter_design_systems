@@ -42,7 +42,9 @@ class SmallParts {
     this.counter,
     this.arrivingText,
     this.followEnd,
+    this.followEndAt,
     this.workMark,
+    this.workMarkApart,
     this.codeBlock,
     this.soundBars,
     this.recording,
@@ -88,8 +90,22 @@ class SmallParts {
   )?
   followEnd;
 
+  /// The same round the list `child`, its way back at `alignment`.
+  final Widget Function(
+    ScrollController controller,
+    AlignmentGeometry alignment,
+    Widget child,
+  )?
+  followEndAt;
+
   /// Its part on [RawWorkMark] in `state`, `size` square where it has sizes.
   final Widget Function(RawWorkState state, double size)? workMark;
+
+  /// The least part of the mark by which two states must differ without colour;
+  /// null: .05, and .04 between [RawWorkState.needsYou] and
+  /// [RawWorkState.failed]. Only for signs a design system takes as they are
+  /// from its source, thinner than that in their discs.
+  final double? workMarkApart;
 
   /// Its part on [RawCodeBlock], named `label`, with its lines' numbers.
   final Widget Function(List<RawCodeLine> lines, String label)? codeBlock;
@@ -130,6 +146,7 @@ void testSmallParts(SmallParts parts, {Future<void> Function()? loadFonts}) {
   if (parts.counter != null) t.counter(parts.counter!);
   if (parts.arrivingText != null) t.arriving(parts.arrivingText!);
   if (parts.followEnd != null) t.follow(parts.followEnd!);
+  if (parts.followEndAt != null) t.followAt(parts.followEndAt!);
   if (parts.workMark != null) t.mark(parts.workMark!);
   if (parts.timeline != null) t.timeline(parts.timeline!, parts.workMark!);
   for (final MapEntry(key: name, value: surface) in parts.surfaces.entries) {
@@ -476,6 +493,85 @@ class _Tests {
     });
   }
 
+  void followAt(
+    Widget Function(ScrollController, AlignmentGeometry, Widget) build,
+  ) {
+    testWidgets('followed list: the way back stands where it is told, as far '
+        'from every edge', (tester) async {
+      final handle = tester.ensureSemantics();
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      final list = GlobalKey();
+      // How far the way back is from the list's left, top, right and bottom.
+      Future<(double, double, double, double)> gaps(
+        AlignmentGeometry alignment,
+        Locale locale,
+      ) async {
+        await tester.pumpWidget(
+          page(
+            locale: locale,
+            SizedBox(
+              key: list,
+              width: 360,
+              height: 300,
+              child: build(
+                scroll,
+                alignment,
+                ListView(
+                  controller: scroll,
+                  children: [
+                    for (var i = 0; i < 40; i++) Text('row $i', style: _style),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView), const Offset(0, 160));
+        await tester.pumpAndSettle();
+        final node = find.semantics
+            .byPredicate((node) => node.flagsCollection.isButton)
+            .evaluate()
+            .single;
+        var button = node.rect;
+        for (SemanticsNode? at = node; at != null; at = at.parent) {
+          final transform = at.transform;
+          if (transform == null) continue;
+          button = MatrixUtils.transformRect(transform, button);
+        }
+        final pixel = tester.view.devicePixelRatio;
+        final view = tester.getRect(find.byKey(list));
+        scroll.jumpTo(scroll.position.maxScrollExtent);
+        return (
+          button.left / pixel - view.left,
+          button.top / pixel - view.top,
+          view.right - button.right / pixel,
+          view.bottom - button.bottom / pixel,
+        );
+      }
+
+      Matcher near(double value) => moreOrLessEquals(value, epsilon: 1);
+      for (final locale in [_en, _ar]) {
+        final (left, _, right, foot) = await gaps(
+          Alignment.bottomCenter,
+          locale,
+        );
+        expect(left, near(right), reason: '$locale: in the middle');
+        final end = await gaps(AlignmentDirectional.bottomEnd, locale);
+        final start = await gaps(AlignmentDirectional.topStart, locale);
+        final (atEnd, atStart) = locale == _ar
+            ? (end.$1, start.$3)
+            : (end.$3, start.$1);
+        expect(atEnd, near(foot), reason: '$locale: from the end');
+        expect(end.$4, near(foot), reason: '$locale: from the foot');
+        expect(atStart, near(foot), reason: '$locale: from the start');
+        expect(start.$2, near(foot), reason: '$locale: from the top');
+      }
+      handle.dispose();
+    });
+  }
+
   // What a surface holds goes on as the surface comes and moves: a tree that
   // has another shape once nothing fades any more begins it all again.
   void kept(String name, Widget Function(Widget child) surface) {
@@ -629,10 +725,16 @@ class _Tests {
               for (var i = 0; i < count; i++) {
                 if ((one[i] - other[i]).abs() > .15) apart++;
               }
+              // A question mark and an exclamation mark in a circle differ by
+              // 4.4 % in Apple's own proportions; each has its own colour and
+              // word as well.
+              const alike = {RawWorkState.needsYou, RawWorkState.failed};
+              final least =
+                  parts.workMarkApart ??
+                  (alike.containsAll([a, b]) ? .04 : .05);
               expect(
                 apart / count,
-                // A thin sign on a full disc is no more than this at 16.
-                greaterThan(.02),
+                greaterThan(least),
                 reason:
                     '${a.name} and ${b.name} look alike without colour: '
                     '${(100 * apart / count).toStringAsFixed(1)} % of the mark '
@@ -723,6 +825,67 @@ class _Tests {
       await tester.pumpAndSettle();
       handle.dispose();
     });
+
+    testWidgets(
+      'code: a line too long for it is a stop for Tab, and it shows',
+      (tester) async {
+        final shot = GlobalKey();
+        final long = 'final sum = ${List.filled(30, 'part').join(' + ')};';
+        await tester.pumpWidget(
+          page(
+            RepaintBoundary(
+              key: shot,
+              // A dark focus shows only on a ground.
+              child: ColoredBox(
+                color: const Color(0xFFFFFFFF),
+                child: Padding(
+                  // Room for a focus drawn round the block.
+                  padding: const EdgeInsets.all(12),
+                  child: build([RawCodeLine(long)], 'sum.dart'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final position = tester
+            .state<ScrollableState>(
+              find
+                  .ancestor(
+                    of: find.text(long, findRichText: true).first,
+                    matching: find.byType(Scrollable),
+                  )
+                  .first,
+            )
+            .position;
+        expect(position.axis, Axis.horizontal);
+        final before = await _greys(tester, shot, shot);
+        // Past the copy button, which may stand before the lines.
+        for (var i = 0; i < 4 && position.pixels == 0; i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          await tester.sendKeyEvent(LogicalKeyboardKey.end);
+          await tester.pumpAndSettle();
+        }
+        expect(position.pixels, position.maxScrollExtent);
+        expect(position.pixels, greaterThan(0));
+        await tester.sendKeyEvent(LogicalKeyboardKey.home);
+        await tester.pumpAndSettle();
+        expect(position.pixels, 0);
+        final focused = await _greys(tester, shot, shot);
+        var changed = 0;
+        for (var i = 0; i < before.length; i++) {
+          if ((before[i] - focused[i]).abs() > .03) changed++;
+        }
+        expect(
+          changed,
+          greaterThan(300),
+          reason:
+              'the block looks the same with the focus: draw it from '
+              'RawCodeBlockDetails.isFocused',
+        );
+      },
+    );
 
     // A browser has no such typeface of its own: the design system brings one.
     if (fonts) {

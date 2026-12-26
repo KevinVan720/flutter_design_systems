@@ -10,9 +10,14 @@
   Motion, says its own words in the app's language and has a slot in the theme.
 - `Fluent2StatusGlyph.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It fades from one into the next.
+- `Fluent2TimelineEntry.mark` puts a mark of your own in the disc's place, such as a `Fluent2StatusGlyph.work`.
 - The package brings Cascadia Mono along, a typeface with letters all as wide, for `Fluent2CodeBlock`: a browser has
   none. `Fluent2ThemeData.code` is that text style, for a name of code in a sentence too. An app's own typeface still
   wins, in the theme and at the block.
+
+### Fixed
+
+- `Fluent2StatusGlyph` grows with the reader's text, as the words beside it do.
 
 ## 5.4.0
 

@@ -25,6 +25,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => LedgerFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => LedgerWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           LedgerCodeBlock.lines(lines, label: label, lineNumbers: true),
@@ -35,9 +40,40 @@ void main() {
         onSeek: onSeek,
       ),
       recording: LedgerSoundBars.recording,
+      timeline: (entries) => LedgerTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            LedgerTimelineEntry(title: title, when: 'Monday', mark: mark),
+        ],
+      ),
+      surfaces: {
+        'sheet card': (child) => LedgerSheetCard(child: child),
+        'section': (child) =>
+            LedgerSection(head: const Text('Names'), child: child),
+        // Its title is measured with no end to its width.
+        'list row': (child) =>
+            LedgerRow(title: SizedBox(width: 200, child: child)),
+      },
+      textField: () => const LedgerTextField(labelText: 'Name'),
     ),
     loadFonts: ledgerLoadFonts,
   );
+
+  testWidgets('a counter is as wide at 111 as at 888', (tester) async {
+    // The engraved serif's own 1 is half as wide as its 8.
+    final widths = <double>{};
+    for (final value in [111, 888]) {
+      await tester.pumpWidget(
+        LedgerApp(
+          currency: 'EUR',
+          home: Center(child: LedgerCounter(value)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      widths.add(tester.getSize(find.byType(LedgerCounter)).width);
+    }
+    expect(widths, hasLength(1));
+  });
 
   testWidgets("the theme's slots reach the small parts", (tester) async {
     const pace = RawMotion.spring(dampingRatio: 1, stiffness: 77);

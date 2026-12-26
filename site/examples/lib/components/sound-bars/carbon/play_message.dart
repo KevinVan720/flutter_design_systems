@@ -55,7 +55,6 @@ class _PlayMessageState extends State<PlayMessage> {
               CarbonIconButton(
                 icon: CarbonSwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) =>
                       Icon(playing ? CarbonIcons.pause : CarbonIcons.play),
                 ),

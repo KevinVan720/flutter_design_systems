@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'badge/badge.dart';
 import '../icons.dart';
 import '../localizations.dart';
 import '../parts/layer.dart';
@@ -1048,6 +1049,7 @@ class Fluent2TimelineEntry {
     this.body,
     this.icon,
     this.tone,
+    this.mark,
   });
 
   /// What happened.
@@ -1068,6 +1070,10 @@ class Fluent2TimelineEntry {
 
   /// What it says it was; null is neutral.
   final Fluent2Tone? tone;
+
+  /// A mark of your own in the disc's place, such as a
+  /// [Fluent2StatusGlyph.work]; [icon] and [tone] then show nothing.
+  final Widget? mark;
 }
 
 /// An activity feed, as Fluent's apps list what happened (a Teams activity, a
@@ -1107,6 +1113,20 @@ class Fluent2Timeline extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
+    // A mark grows with the text and takes the room it grew by.
+    final side = !entries.any((e) => e.mark != null)
+        ? 32.0
+        : 12 +
+              MediaQuery.textScalerOf(context)
+                  .scale(Fluent2StatusGlyphSize.medium.side);
+    Widget lead(Fluent2TimelineEntry e) => ConstrainedBox(
+      constraints: BoxConstraints(minWidth: side, minHeight: side),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: e.mark ?? ExcludeSemantics(child: _disc(t, e)),
+      ),
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -1117,36 +1137,7 @@ class Fluent2Timeline extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: t.spacing.m,
             children: [
-              ExcludeSemantics(
-                child: Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: e.tone == null
-                        ? fluent2Well(t)
-                        : t.tone(e.tone!).tint,
-                    // A tone's tint wears its edge, as a message bar's and
-                    // a tint badge's do: the tint alone all but vanishes on
-                    // the brand-tinted page.
-                    border: e.tone == null
-                        ? null
-                        : Border.all(color: t.tone(e.tone!).border),
-                  ),
-                  // A status glyph is filled, as a message bar's is; any
-                  // other glyph keeps its outline at rest (a glyph fills in
-                  // only under the pointer or while chosen).
-                  child: fluent2IconSlot(
-                    e.icon ?? Fluent2Icon(_glyphOf(e.tone)),
-                    size: 16,
-                    color: e.tone == null
-                        ? t.colors.neutralForeground2
-                        : t.tone(e.tone!).foreground,
-                    active: e.tone != null,
-                  ),
-                ),
-              ),
+              lead(e),
               Expanded(
                 child: Padding(
                   padding: EdgeInsets.only(top: t.spacing.sNudge),
@@ -1185,6 +1176,31 @@ class Fluent2Timeline extends StatelessWidget {
       ],
     );
   }
+
+  Widget _disc(Fluent2ThemeData t, Fluent2TimelineEntry e) => Container(
+    width: 32,
+    height: 32,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      shape: BoxShape.circle,
+      color: e.tone == null ? fluent2Well(t) : t.tone(e.tone!).tint,
+      // A tone's tint wears its edge, as a message bar's and
+      // a tint badge's do: the tint alone all but vanishes on
+      // the brand-tinted page.
+      border: e.tone == null ? null : Border.all(color: t.tone(e.tone!).border),
+    ),
+    // A status glyph is filled, as a message bar's is; any
+    // other glyph keeps its outline at rest (a glyph fills in
+    // only under the pointer or while chosen).
+    child: fluent2IconSlot(
+      e.icon ?? Fluent2Icon(_glyphOf(e.tone)),
+      size: 16,
+      color: e.tone == null
+          ? t.colors.neutralForeground2
+          : t.tone(e.tone!).foreground,
+      active: e.tone != null,
+    ),
+  );
 
   static IconData _glyphOf(Fluent2Tone? tone) => switch (tone) {
     Fluent2Tone.success => Fluent2Icons.checkmarkCircle,
