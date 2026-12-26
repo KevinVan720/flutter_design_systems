@@ -112,7 +112,7 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget app(RawStyle? own) => HologramApp(
-      theme: HologramThemeData.day().copyWith(
+      theme: HologramThemeData.light().copyWith(
         animatedRowsStyle: moved,
         arrivingTextStyle: moved,
         followEndStyle: moved,

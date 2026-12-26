@@ -152,14 +152,14 @@ class _JewelPainter extends CustomPainter {
   void _jewel(Canvas canvas, Rect box, Color glass, double lit) {
     final centre = box.center;
     final r = box.width / 2;
-    final night = colors.brightness == Brightness.dark;
+    final dark = colors.brightness == Brightness.dark;
     if (lit > 0 && glow > 0) {
       canvas.drawCircle(
         centre,
         r * (1 + .12 * glow),
         Paint()
           ..color = glass.withValues(
-            alpha: ((night ? .5 : .32) * lit * glow).clamp(0, 1),
+            alpha: ((dark ? .5 : .32) * lit * glow).clamp(0, 1),
           )
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * .4 * glow),
       );
@@ -196,7 +196,7 @@ class _JewelPainter extends CustomPainter {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = math.max(.5, r * .06)
-          ..color = colors.shade.withValues(alpha: night ? .55 : .35),
+          ..color = colors.shade.withValues(alpha: dark ? .55 : .35),
       );
   }
 

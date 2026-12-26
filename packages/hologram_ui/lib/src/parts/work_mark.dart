@@ -144,7 +144,7 @@ void _paintMark(
       at(head),
       s * .13,
       Paint()
-        ..color = (pen.theme.isNight ? c.core : ink).withValues(alpha: working),
+        ..color = (pen.theme.isDark ? c.core : ink).withValues(alpha: working),
     );
   }
   final paused = share(RawWorkState.paused);

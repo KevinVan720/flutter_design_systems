@@ -82,7 +82,7 @@ class StudioSoundBars extends StatelessWidget {
     final glass = layered.on(
       c.displayDecoration.copyWith(radius: theme.radiusSmall),
     );
-    final night = c.brightness == Brightness.dark;
+    final dark = c.brightness == Brightness.dark;
     final level = this.level;
     Widget paint(
       BuildContext context,
@@ -97,10 +97,10 @@ class StudioSoundBars extends StatelessWidget {
         size: Size.infinite,
         painter: _SignalPainter(
           details,
-          heard: layered.foregroundColor ?? (night ? c.indicator : c.litLegend),
+          heard: layered.foregroundColor ?? (dark ? c.indicator : c.litLegend),
           ahead: layered.sideColor ?? c.disabled,
           newest: level == null ? null : layered.iconColor ?? c.danger,
-          glows: night,
+          glows: dark,
           rtl: Directionality.of(context) == TextDirection.rtl,
         ),
       ),

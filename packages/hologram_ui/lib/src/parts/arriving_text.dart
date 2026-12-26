@@ -72,7 +72,7 @@ class HologramArrivingText extends StatelessWidget {
       motion: layered.motion ?? theme.motion.travel,
       painter: _Cooling(
         beam: theme.colors.light,
-        bright: theme.isNight ? theme.colors.core : theme.colors.light,
+        bright: theme.isDark ? theme.colors.core : theme.colors.light,
         bloom: theme.effects.bloom,
       ),
     );

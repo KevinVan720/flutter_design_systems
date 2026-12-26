@@ -138,7 +138,7 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget app(StreamlineStyle? own) => StreamlineApp(
-      theme: StreamlineThemeData.day().copyWith(
+      theme: StreamlineThemeData.light().copyWith(
         animatedRowsStyle: moved,
         arrivingTextStyle: moved,
         followEndStyle: moved,

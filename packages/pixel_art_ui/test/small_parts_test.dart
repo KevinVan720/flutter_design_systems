@@ -111,7 +111,7 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget app(PixelStyle? own) => PixelApp(
-      theme: PixelThemeData.day().copyWith(
+      theme: PixelThemeData.light().copyWith(
         animatedRowsStyle: moved,
         arrivingTextStyle: moved,
         followEndStyle: moved,

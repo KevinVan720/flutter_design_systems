@@ -119,7 +119,7 @@ void main() {
     final scroll = ScrollController();
     addTearDown(scroll.dispose);
     Widget app(PolariscopeStyle? own) => PolariscopeApp(
-      theme: PolariscopeThemeData.day().copyWith(
+      theme: PolariscopeThemeData.light().copyWith(
         animatedRowsStyle: moved,
         arrivingTextStyle: moved,
         followEndStyle: moved,
