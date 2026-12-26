@@ -260,8 +260,9 @@ extension _Projects on _WorkspaceState {
                 : null,
             actions: [if (pushed) command],
           ),
+          // The measure of the look's charts, so everything ends on one line.
           body: _measured(
-            720,
+            680,
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 24.0,
