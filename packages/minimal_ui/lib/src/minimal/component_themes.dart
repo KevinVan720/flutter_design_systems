@@ -164,6 +164,10 @@ class MinimalComponentThemes with Diagnosticable {
     this.resizable,
     this.swipeActions,
     this.dismissible,
+    this.confirm,
+    this.mentions,
+    this.imageViewer,
+    this.board,
   });
 
   /// `MinimalButton(variant: MinimalButtonVariant.primary)`, the default.
@@ -535,6 +539,21 @@ class MinimalComponentThemes with Diagnosticable {
   /// type, the trash glyph, its space and held-open width.
   final MinimalStyle? dismissible;
 
+  /// `MinimalSlideToConfirm` and `MinimalHoldToConfirm`: what fills them, their
+  /// edge and outline, and the words.
+  final MinimalStyle? confirm;
+
+  /// `MinimalMentions`: its panel, over [menu].
+  final MinimalStyle? mentions;
+
+  /// `showMinimalImageViewer`: the background, the rule of its bars and the
+  /// title.
+  final MinimalStyle? imageViewer;
+
+  /// `MinimalBoard`: a card's surface, edge, outline, space and words, at each of
+  /// its states.
+  final MinimalStyle? board;
+
   List<MinimalStyle?> get _all => [
     primaryButton,
     secondaryButton,
@@ -634,6 +653,10 @@ class MinimalComponentThemes with Diagnosticable {
     resizable,
     swipeActions,
     dismissible,
+    confirm,
+    mentions,
+    imageViewer,
+    board,
   ];
 
   static const List<String> _names = [
@@ -735,6 +758,10 @@ class MinimalComponentThemes with Diagnosticable {
     'resizable',
     'swipeActions',
     'dismissible',
+    'confirm',
+    'mentions',
+    'imageViewer',
+    'board',
   ];
 
   /// True when no component theme is set.
@@ -840,6 +867,10 @@ class MinimalComponentThemes with Diagnosticable {
     MinimalStyle? resizable,
     MinimalStyle? swipeActions,
     MinimalStyle? dismissible,
+    MinimalStyle? confirm,
+    MinimalStyle? mentions,
+    MinimalStyle? imageViewer,
+    MinimalStyle? board,
   }) => MinimalComponentThemes(
     primaryButton: primaryButton ?? this.primaryButton,
     secondaryButton: secondaryButton ?? this.secondaryButton,
@@ -939,6 +970,10 @@ class MinimalComponentThemes with Diagnosticable {
     resizable: resizable ?? this.resizable,
     swipeActions: swipeActions ?? this.swipeActions,
     dismissible: dismissible ?? this.dismissible,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    imageViewer: imageViewer ?? this.imageViewer,
+    board: board ?? this.board,
   );
 
   /// Between [a] and [b], theme by theme.
@@ -1049,6 +1084,10 @@ class MinimalComponentThemes with Diagnosticable {
       resizable: l(a.resizable, b.resizable),
       swipeActions: l(a.swipeActions, b.swipeActions),
       dismissible: l(a.dismissible, b.dismissible),
+      confirm: l(a.confirm, b.confirm),
+      mentions: l(a.mentions, b.mentions),
+      imageViewer: l(a.imageViewer, b.imageViewer),
+      board: l(a.board, b.board),
     );
   }
 

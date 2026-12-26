@@ -325,6 +325,14 @@ final Map<String, _Framed> _framed = {
     ),
     _small,
   ),
+  'MinimalSlideToConfirm': _f(
+    () => MinimalSlideToConfirm(label: 'Slide to pay', onConfirm: () {}),
+    _small,
+  ),
+  'MinimalHoldToConfirm': _f(
+    () => MinimalHoldToConfirm(label: 'Hold to delete', onConfirm: () {}),
+    _small,
+  ),
   'MinimalSnackBar': _f(() => const MinimalSnackBar(Text('Saved')), _medium),
   'MinimalBanner': _f(
     () => const MinimalBanner(title: Text('Heads up')),
@@ -534,6 +542,9 @@ const Map<String, String> _frameless = {
   'MinimalArrivingText': 'words',
   'MinimalFollowEnd': 'a list; its way back is a button',
   'MinimalSoundBars': 'bars painted with round ends',
+  'MinimalMentions': 'goes round a field; its panel is the menu card',
+  'MinimalThumbnail': 'a picture clipped to shapes.small, as MinimalMedia',
+  'MinimalBoard': 'columns on shapes.medium, cards on shapes.small',
   'MinimalDivider': 'a hairline',
   'MinimalGap': 'a square gap, a SizedBox',
   'MinimalDisclosure': 'a full-bleed row and its body',

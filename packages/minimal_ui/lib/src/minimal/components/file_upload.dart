@@ -7,11 +7,11 @@ import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
+import '../helpers/dash_paint.dart';
 import '../helpers/field.dart' show MinimalFieldErrorScope;
 import '../helpers/styled.dart';
 import '../component_themes.dart';
 import '../localizations.dart';
-import '../shapes.dart';
 import '../glyphs.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
@@ -172,7 +172,7 @@ class MinimalFileUpload extends StatelessWidget {
     final box = so.boxConstraints();
     final hint = this.hint;
     Widget face = CustomPaint(
-      painter: _DashPainter(
+      painter: MinimalDashPainter(
         shape: shape,
         // A drag over it says where the files go, in error or not.
         color:
@@ -392,56 +392,3 @@ class _FileRow extends StatelessWidget {
 
 /// The zone's frame: [fill] inside [shape] and its outline dashed, so the
 /// zone reads as a place to put something rather than a card.
-class _DashPainter extends CustomPainter {
-  const _DashPainter({
-    required this.shape,
-    required this.color,
-    required this.fill,
-    required this.width,
-    required this.textDirection,
-  });
-
-  final OutlinedBorder shape;
-  final Color color;
-  final Color fill;
-  final double width;
-  final TextDirection textDirection;
-
-  static const double _dash = 5;
-  static const double _gap = 4;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawPath(
-      shape.getOuterPath(rect, textDirection: textDirection),
-      Paint()..color = fill,
-    );
-    // The dash runs on its own centre line, concentric with the edge.
-    final outline = MinimalShapes.inset(
-      shape,
-      width / 2,
-    ).getOuterPath(rect.deflate(width / 2), textDirection: textDirection);
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..color = color;
-    // A rim of 0 draws no dashes.
-    if (width <= 0) return;
-    for (final metric in outline.computeMetrics()) {
-      var d = 0.0;
-      while (d < metric.length) {
-        canvas.drawPath(metric.extractPath(d, d + _dash), paint);
-        d += _dash + _gap;
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashPainter old) =>
-      old.shape != shape ||
-      old.color != color ||
-      old.fill != fill ||
-      old.width != width ||
-      old.textDirection != textDirection;
-}

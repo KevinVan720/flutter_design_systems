@@ -51,9 +51,9 @@ dialog answered, and settings that choose between Minimal's palette and the app'
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, app shell, shell action, layout, scaffold, page, sheet page, page route, fade route, app bar, action bar, tab bar, navigation bar, navigation rail, navigation drawer, toolbar and more |
-| Forms | button, icon button, button group, split button, toggle group, link, kbd, form, form field, form section, form row, text field, text form field, text area, password field, search field, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list section, list tile, meta row, divider, dismissible, refresh indicator, scroll area, resizable, reveal, data table, section, section header, swipe actions, property, description list, table, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
-| Overlays | dialog, sheet, bottom sheet, action sheet, menu, popover, hover card, tooltip, tour |
+| Forms | button, icon button, button group, split button, toggle group, link, kbd, form, form field, form section, form row, text field, text form field, text area, password field, search field, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | list section, list tile, meta row, divider, dismissible, refresh indicator, scroll area, resizable, reveal, data table, section, section header, swipe actions, property, description list, table, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, sheet, bottom sheet, action sheet, menu, popover, hover card, tooltip, tour, image viewer |
 | Feedback | snack bar, toaster, status view, segment bar, week dots, tag, badge, status badge, status icon, priority icon, banner, empty state, error state, loading state, skeleton, linear progress indicator, swap, counter, arriving text and more |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, scatter chart, gauge, stat, minimal chart palette |
 
@@ -176,7 +176,7 @@ Widget saveButton(VoidCallback onSave) => MinimalButton(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

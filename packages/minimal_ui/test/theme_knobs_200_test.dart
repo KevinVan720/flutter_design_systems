@@ -39,7 +39,10 @@ void main() {
           )
           .first,
     );
-    return box.foregroundDecoration as BoxDecoration?;
+    return switch (box.foregroundDecoration) {
+      final BoxDecoration rim => rim,
+      _ => null,
+    };
   }
 
   group('card treatment', () {

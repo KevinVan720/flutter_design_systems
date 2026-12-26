@@ -29,6 +29,7 @@ const double _header = 30;
 const double _row = 40;
 const double _box = 16;
 const double _check = 40;
+const double _chevron = 32;
 
 /// The sort arrow after a header's label, and the space before it.
 const double _sortGlyph = 12;
@@ -107,7 +108,9 @@ class MinimalDataColumn<R> {
 /// piece, its text fading at the cut edge while its band and rules run on
 /// to the frame's edge. One tab
 /// stop for the rows: Up and Down move, Home and End to the ends, Enter
-/// opens a row ([onRowActivated]). The behaviour is ui_core's
+/// opens a row ([onRowActivated]). With [detailBuilder] a row has something
+/// inside: a chevron at its start, or the right and left arrow keys, open it
+/// under the row. The behaviour is ui_core's
 /// ([RawDataTable], [RawDataTableController]); Minimal paints it. A table
 /// the page sorts and pages itself is [MinimalTable].
 ///
@@ -127,6 +130,7 @@ class MinimalDataTable<R> extends StatefulWidget {
     this.selectable = true,
     this.onSelectionChanged,
     this.onRowActivated,
+    this.detailBuilder,
     this.style,
   });
 
@@ -157,6 +161,11 @@ class MinimalDataTable<R> extends StatefulWidget {
 
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onRowActivated;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// The table's style, over `components.table`. For each row's state
   /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is the row's
@@ -205,6 +214,12 @@ class MinimalDataTable<R> extends StatefulWidget {
         ObjectFlagProperty<ValueChanged<R>>.has(
           'onRowActivated',
           onRowActivated,
+        ),
+      )
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
         ),
       )
       ..add(
@@ -402,7 +417,11 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     // The check column: a finger wide at a finger, so the boxes' target
     // (the header's select-all) stands whole.
     final check = math.max(_check, minimalTapTargetHeight(context));
-    final lead = widget.selectable ? check : inset;
+    // The chevrons' column, before the check boxes: a finger wide at a finger.
+    final chevrons = widget.detailBuilder == null
+        ? 0.0
+        : math.max(_chevron, minimalTapTargetHeight(context));
+    final lead = chevrons + (widget.selectable ? check : inset);
     // The air after the last column: the gutter, or, past a check column,
     // the air before its boxes, so the two sides match.
     final trail = widget.selectable ? (check - _box) / 2 : inEnd;
@@ -463,7 +482,10 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
     // A row that selects or opens, and a band whose headers sort, stand at
     // least the tap floor (40 at a finger); a pointer keeps the compact
     // 40 and 30.
-    final rowFloor = widget.selectable || widget.onRowActivated != null
+    final rowFloor =
+        widget.selectable ||
+            widget.onRowActivated != null ||
+            widget.detailBuilder != null
         ? minimalTapTargetHeight(context)
         : 0.0;
     final headerFloor =
@@ -471,12 +493,41 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         ? minimalTapTargetHeight(context)
         : 0.0;
 
-    Widget tableAt(MinimalColumnPlan layout) => RawDataTable<R>(
+    Widget tableAt(MinimalColumnPlan layout, {double? view}) => RawDataTable<R>(
       // The arrow, as over every Minimal control but a link.
       mouseCursor: SystemMouseCursors.basic,
       controller: _table,
       selectable: widget.selectable,
       onActivate: widget.onRowActivated,
+      detailBuilder: widget.detailBuilder,
+      viewportWidth: view,
+      motion: RawMotion.timed(duration: t.motion.slow, curve: t.motion.curve),
+      // What is inside stands on the sunken fill, its start on the first
+      // column's, over the rule that ends the row.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Container(
+          width: double.infinity,
+          padding: EdgeInsetsDirectional.fromSTEB(
+            view == null ? lead : inset,
+            MinimalSpacing.s12,
+            math.max(trail, MinimalSpacing.s12),
+            MinimalSpacing.s12,
+          ),
+          decoration: BoxDecoration(
+            color: t.sunken,
+            border: Border(bottom: rule),
+          ),
+          child: MinimalBackgroundFill(
+            fill: t.sunken,
+            child: DefaultTextStyle.merge(
+              style: t.bodySmall.c(t.foreground),
+              child: detail,
+            ),
+          ),
+        ),
+      ),
       sortedHint: (d) => d == RawSortDirection.ascending
           ? words.sortedAscending
           : words.sortedDescending,
@@ -533,6 +584,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           ),
           child: Row(
             children: [
+              if (chevrons > 0) SizedBox(width: chevrons),
               if (widget.selectable)
                 SizedBox(
                   width: check,
@@ -579,7 +631,11 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
               c.numeric || c.mono ? t.monoValue : t.bodySmall,
               so.foregroundColor ?? t.foreground,
             ),
-            maxLines: 1,
+            // Large text has a second line; a number stays on one.
+            maxLines:
+                !c.numeric && MediaQuery.textScalerOf(context).scale(1) > 1.5
+                ? 2
+                : 1,
             overflow: TextOverflow.ellipsis,
           ),
         );
@@ -613,6 +669,18 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           ),
           child: Row(
             children: [
+              if (chevrons > 0)
+                SizedBox(
+                  width: chevrons,
+                  child: switch (row.toggleExpanded) {
+                    null => null,
+                    final toggle => _RowChevron(
+                      isOpen: row.isExpanded,
+                      height: math.max(_row, rowFloor) - foot.width,
+                      onTap: toggle,
+                    ),
+                  },
+                ),
               if (widget.selectable)
                 SizedBox(
                   width: check,
@@ -651,7 +719,7 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
         // The count starts on the table's leading edge: the check boxes'
         // where they lead the rows, else the cells'.
         padding: EdgeInsetsDirectional.only(
-          start: widget.selectable ? (check - _box) / 2 : inset,
+          start: widget.selectable ? chevrons + (check - _box) / 2 : lead,
           end: trail - MinimalSpacing.s8,
           top: MinimalSpacing.s4,
         ),
@@ -693,7 +761,10 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
       builder: (context, box) {
         final scrolls = box.hasBoundedWidth && box.maxWidth < need;
         final width = box.hasBoundedWidth && !scrolls ? box.maxWidth : whole;
-        final table = tableAt(minimalPlanColumns(plan, width - lead - trail));
+        final table = tableAt(
+          minimalPlanColumns(plan, width - lead - trail),
+          view: scrolls ? box.maxWidth : null,
+        );
         if (!scrolls) {
           return box.hasBoundedWidth
               ? table
@@ -729,6 +800,61 @@ class _MinimalDataTableState<R> extends State<MinimalDataTable<R>> {
           ),
         ?pager,
       ],
+    );
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens. The row
+// itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({
+    required this.isOpen,
+    required this.height,
+    required this.onTap,
+  });
+
+  final bool isOpen;
+  final double height;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final motion = MinimalMotion.of(context);
+    final turn = Directionality.of(context) == TextDirection.rtl ? -.25 : .25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            height: widget.height,
+            child: Center(
+              child: AnimatedRotation(
+                turns: widget.isOpen ? turn : 0,
+                duration: motion.slow,
+                curve: motion.curve,
+                child: MinimalGlyph(
+                  RawGlyph.chevronEnd,
+                  size: MinimalIconSize.i16,
+                  color: _over || widget.isOpen
+                      ? t.foreground
+                      : t.mutedForeground,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

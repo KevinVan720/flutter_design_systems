@@ -47,6 +47,7 @@ import 'kit_gallery/demos/list_behaviours.dart';
 import 'kit_gallery/demos/properties.dart';
 import 'kit_gallery/demos/activity.dart';
 import 'kit_gallery/demos/changes.dart';
+import 'kit_gallery/demos/work.dart';
 import 'kit_gallery/demos/sheet.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/states.dart';
@@ -141,6 +142,7 @@ const List<GalleryPage> galleryPages = [
   ),
   (id: 'activity', title: 'Activity & code', build: kitActivityDemo),
   (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
+  (id: 'work', title: 'Board, pictures, confirm', build: kitWorkDemo),
   (id: 'sheet', title: 'Sheet', build: kitSheetDemo),
   (
     id: 'overlays',

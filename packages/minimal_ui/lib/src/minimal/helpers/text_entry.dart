@@ -3,8 +3,10 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../components/text_selection.dart';
+import '../glyphs.dart';
 import '../theme.dart';
 import 'field.dart';
+import 'styled.dart';
 import 'text_field_frame.dart';
 
 /// The one way Minimal edits text, on ui_core's [RawTextField]: the look
@@ -44,6 +46,7 @@ class MinimalBareTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
+    this.suggestion,
   });
 
   /// The text, as `TextField.controller`.
@@ -114,6 +117,9 @@ class MinimalBareTextField extends StatelessWidget {
   /// As `TextField.onEditingComplete`.
   final VoidCallback? onEditingComplete;
 
+  /// How the text could go on, whole ([RawTextField.suggestion]).
+  final String? suggestion;
+
   @override
   Widget build(BuildContext context) {
     final frame = MinimalTextFieldFrame.of(context, focusNode);
@@ -145,6 +151,9 @@ class MinimalBareTextField extends StatelessWidget {
       keyboardAppearance: _brightness(context),
       style: _materialBase.merge(style),
       hintText: hint,
+      suggestion: suggestion,
+      suggestionStyle: TextStyle(color: context.minimalTheme.mutedForeground),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       builder: (context, field) {
         final entry = hint == null
             ? field.editableText
@@ -213,3 +222,56 @@ TextSelectionControls minimalSelectionControls(BuildContext context) =>
 /// The colour behind selected text: the primary at 24%.
 Color minimalSelectionColor(MinimalThemeData t) =>
     t.primary.withValues(alpha: 0.24);
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small button with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: take,
+      child: Padding(
+        padding: const EdgeInsetsDirectional.only(start: MinimalSpacing.s8),
+        child: Container(
+          // No taller than a line of the text.
+          height: 18,
+          width: touch ? 32 : null,
+          padding: EdgeInsets.symmetric(
+            horizontal: touch ? 0 : MinimalSpacing.s4 + 1,
+          ),
+          decoration: minimalFrame(
+            t.shapes.mark,
+            fill: t.muted,
+            side: minimalLineSide(t.border, t.borderWidth),
+          ),
+          child: Center(
+            widthFactor: touch ? null : 1,
+            child: touch
+                ? MinimalGlyph(
+                    RawGlyph.chevronEnd,
+                    size: MinimalIconSize.i14,
+                    color: t.foreground,
+                  )
+                : Text(
+                    'Tab',
+                    textScaler: TextScaler.noScaling,
+                    style: t.mono.medium
+                        .copyWith(fontSize: 11, height: 1)
+                        .c(t.mutedForeground),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+}

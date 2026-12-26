@@ -39,6 +39,7 @@ class MinimalTextArea extends StatelessWidget {
     this.enabled = true,
     this.readOnly = false,
     this.focusNode,
+    this.suggestion,
     this.style,
     this.autofocus = false,
   }) : assert(minLines > 0 && maxLines >= minLines);
@@ -92,6 +93,9 @@ class MinimalTextArea extends StatelessWidget {
   /// Its focus; null keeps its own.
   final FocusNode? focusNode;
 
+  /// How the text could go on, whole (as [MinimalTextField.suggestion]).
+  final String? suggestion;
+
   /// This box's style, over `components.textField`.
   /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
@@ -118,6 +122,7 @@ class MinimalTextArea extends StatelessWidget {
     enabled: enabled,
     readOnly: readOnly,
     focusNode: focusNode,
+    suggestion: suggestion,
     autofocus: autofocus,
     keyboardType: TextInputType.multiline,
     textInputAction: TextInputAction.newline,
@@ -147,6 +152,7 @@ class MinimalTextArea extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 3))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 8))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))

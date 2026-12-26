@@ -77,6 +77,7 @@ class MinimalComposer extends StatefulWidget {
     this.action,
     this.onChanged,
     this.focusNode,
+    this.suggestion,
     this.style,
   });
 
@@ -85,6 +86,9 @@ class MinimalComposer extends StatefulWidget {
 
   /// Unstated, "Message" (messages) or "Leave a comment…" (assistant).
   final String? hintText;
+
+  /// How the draft could go on, whole (as [MinimalTextField.suggestion]).
+  final String? suggestion;
 
   /// A file riding with the draft, shown as a chip above the text.
   final String? attachment;
@@ -167,6 +171,7 @@ class MinimalComposer extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('attachment', attachment, defaultValue: null))
       ..add(StringProperty('model', model, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<String>>.has('onSend', onSend))
@@ -307,6 +312,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
           controller: _controller,
           focusNode: _draft,
           onChanged: widget.onChanged,
+          suggestion: widget.suggestion,
           enabled: enabled,
           autofocus: widget.autofocus,
           minLines: assistant ? 3 : 1,

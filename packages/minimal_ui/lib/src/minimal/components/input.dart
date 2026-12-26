@@ -106,6 +106,7 @@ class MinimalTextField extends StatefulWidget {
     this.invalid = false,
     this.required = false,
     this.fieldBuilder,
+    this.suggestion,
     this.style,
   }) : assert(maxLines >= 1, 'maxLines starts at 1'),
        assert(minLines == null || minLines >= 1, 'minLines starts at 1'),
@@ -272,6 +273,13 @@ class MinimalTextField extends StatefulWidget {
   /// field's own node rather than on a node around the whole box.
   final Widget Function(Widget field)? fieldBuilder;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// The box's style, over `components.textField`. The bare register has
   /// no box and reads none.
   /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -406,6 +414,7 @@ class MinimalTextField extends StatefulWidget {
           fieldBuilder,
         ),
       )
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
@@ -485,6 +494,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
       enableSuggestions: widget.enableSuggestions ?? !widget.obscureText,
       obscureText: widget.obscureText,
       onChanged: widget.onChanged,
+      suggestion: widget.suggestion,
       maxLines: widget.maxLines,
       minLines: widget.minLines ?? widget.maxLines,
       style: valueStyle.c(ink),
@@ -506,7 +516,11 @@ class _MinimalTextFieldState extends State<MinimalTextField>
             field,
             ListenableBuilder(
               listenable: controller,
-              builder: (context, _) => controller.text.isNotEmpty
+              // Suggested words stand where the hint would.
+              builder: (context, _) =>
+                  controller.text.isNotEmpty ||
+                      focusNode.hasFocus &&
+                          (widget.suggestion?.isNotEmpty ?? false)
                   ? const SizedBox.shrink()
                   : IgnorePointer(
                       child: ExcludeSemantics(

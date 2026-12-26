@@ -111,7 +111,8 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
   }
 
   /// A box that is only a clear fill (a row's selection faded out) paints
-  /// nothing at all, rather than an invisible rect over the page's rules.
+  /// nothing at all, rather than an invisible rect over the page's rules. It
+  /// keeps its place in the tree, so what is inside keeps its state.
   static Decoration? _visible(Decoration? d) =>
       d is BoxDecoration &&
           (d.color == null || d.color!.a == 0) &&
@@ -119,7 +120,7 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
           d.boxShadow == null &&
           d.gradient == null &&
           d.image == null
-      ? null
+      ? const _Clear()
       : d;
 
   @override
@@ -143,4 +144,21 @@ class _FaceMotionState extends AnimatedWidgetBaseState<_FaceMotion> {
       ),
     );
   }
+}
+
+// Paints nothing and lets a press through.
+class _Clear extends Decoration {
+  const _Clear();
+
+  @override
+  bool hitTest(Size size, Offset position, {TextDirection? textDirection}) =>
+      false;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _ClearPainter();
+}
+
+class _ClearPainter extends BoxPainter {
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {}
 }

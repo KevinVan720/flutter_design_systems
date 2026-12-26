@@ -7,7 +7,6 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../chrome_metrics.dart';
 import '../component_themes.dart';
@@ -23,7 +22,7 @@ import '../localizations.dart';
 import '../shapes.dart';
 import '../theme.dart';
 import '../helpers/message_reveal.dart';
-import 'feedback.dart';
+import '../helpers/searching.dart';
 import 'input.dart';
 import 'pressable.dart';
 
@@ -187,23 +186,6 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       minimalFieldTextStart(context, style, icon: icon != null),
       listStyle,
     );
-    // A loading or failed search's line, where the rows would stand.
-    Widget line(Widget lead, String words) => Container(
-      constraints: const BoxConstraints(minHeight: 32),
-      padding: EdgeInsetsDirectional.only(
-        start: start,
-        end: MinimalSpacing.s8,
-        top: MinimalSpacing.s4,
-        bottom: MinimalSpacing.s4,
-      ),
-      child: Row(
-        children: [
-          lead,
-          const SizedBox.square(dimension: MinimalSpacing.s8),
-          Expanded(child: Text(words, style: t.bodySmall.c(t.mutedForeground))),
-        ],
-      ),
-    );
     return RawCombobox<T>(
       options: options,
       search: search,
@@ -273,39 +255,9 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
           ),
         ),
       ),
-      loadingBuilder: (context) => line(
-        const MinimalCircularProgressIndicator(size: 14),
-        MinimalLocalizations.of(context).loading,
-      ),
-      // The failure, then "Try again" as a row: lit while the keys are on
-      // it (ui_core moves them there on Down), run by Enter or a tap.
-      errorBuilder: (context, failed) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          line(
-            MinimalGlyph(
-              RawGlyph.error,
-              size: MinimalIconSize.i14,
-              color: t.mutedForeground,
-            ),
-            RawWidgetsLocalizations.of(context).searchFailedMessage,
-          ),
-          MouseRegion(
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: failed.retry,
-              child: MinimalKitRow(
-                states: {if (failed.focused) WidgetState.focused},
-                label: Text(MinimalLocalizations.of(context).tryAgain),
-                icon: const Icon(LucideIcons.rotateCw),
-                start: start,
-                style: listStyle,
-              ),
-            ),
-          ),
-        ],
-      ),
+      loadingBuilder: (context) => minimalSearching(context, start: start),
+      errorBuilder: (context, failed) =>
+          minimalSearchFailed(context, failed, start: start, style: listStyle),
     );
   }
 

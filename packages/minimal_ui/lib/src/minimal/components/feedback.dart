@@ -9,11 +9,17 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../component_themes.dart';
+import '../helpers/controls.dart';
+import '../helpers/kit_paint.dart';
+import '../helpers/slots.dart';
 import '../helpers/styled.dart';
 import '../localizations.dart';
-import '../helpers/slots.dart';
 import '../theme.dart';
+import 'segment_bar.dart';
+import 'series_charts.dart' show minimalChartPalette;
 import 'tag.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A circular progress indicator in the current [tone].
 ///
@@ -386,6 +392,9 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
 /// ```dart
 /// MinimalMeter(label: Text('Storage'), value: 7.2, max: 10, valueLabel: '7.2 of 10 GB', warningAt: 0.8)
 /// ```
+///
+/// What it measures in several parts, each in a colour of its own, is a
+/// [MinimalMeter.parts].
 class MinimalMeter extends StatelessWidget {
   /// A meter showing [value] of [max].
   const MinimalMeter({
@@ -405,7 +414,58 @@ class MinimalMeter extends StatelessWidget {
        assert(
          destructiveAt == null || (destructiveAt >= 0 && destructiveAt <= 1),
          'destructiveAt is a fraction, 0..1',
-       );
+       ),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts], one after the other in the bar, and under it a
+  /// row for each with its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  ///
+  /// ```dart
+  /// MinimalMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const MinimalMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueLabel,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       warningAt = null,
+       destructiveAt = null;
+
+  /// The parts, in order ([MinimalMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a row under the bar with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// What it measures.
   final Widget label;
@@ -416,7 +476,8 @@ class MinimalMeter extends StatelessWidget {
   /// The most it holds.
   final double max;
 
-  /// The reading as words ("7.2 of 10 GB"); null prints the percentage.
+  /// The reading as words ("7.2 of 10 GB"); null prints the percentage, or of
+  /// [parts] nothing.
   final String? valueLabel;
 
   /// The fraction (0..1) from which the fill warns.
@@ -431,13 +492,15 @@ class MinimalMeter extends StatelessWidget {
   /// `borderRadius` and `corners` the bar's outline, `side` (or `edge`)
   /// a border round it, `minimumSize`, `maximumSize` and `fixedSize` its
   /// height (and width, where finite), and `textStyle` merges over the
-  /// label's and the reading's type.
+  /// label's and the reading's type. [parts] have colours of their own and
+  /// take no `foreground`.
   final MinimalStyle? style;
 
   static const double _height = 6;
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final t = context.minimalTheme;
     final so = RawStyleOf([style, t.components.meter], const {});
     final f = (value / max).clamp(0.0, 1.0);
@@ -514,8 +577,255 @@ class MinimalMeter extends StatelessWidget {
       ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
       ..add(DoubleProperty('warningAt', warningAt, defaultValue: null))
       ..add(DoubleProperty('destructiveAt', destructiveAt, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
       ..add(
         DiagnosticsProperty<MinimalStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+// A meter of several parts: its label and reading, the parts in their track, and
+// a ruled row for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final MinimalMeter meter;
+
+  // The track's height, the gap between two parts, and the least a part is
+  // drawn at.
+  static const double _height = 8, _gap = 2, _least = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.minimalTheme;
+    final so = RawStyleOf([meter.style, t.components.meter], const {});
+    final bar = so.boxSize(const Size(double.infinity, _height));
+    final said = meter.valueLabel;
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: minimalSlotText(meter.label) ?? '',
+      motion: RawMotion.timed(duration: t.motion.slow, curve: t.motion.curve),
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: MinimalSpacing.s8,
+            children: [
+              minimalText(
+                meter.label,
+                style: so.text(t.bodySmall, t.mutedForeground),
+              ),
+              if (said != null)
+                Text(said, style: so.text(t.mono, t.foreground)),
+            ],
+          ),
+          RawPartsMeterBar(
+            child: Padding(
+              // More to point at than the track itself.
+              padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s8),
+              child: SizedBox(
+                height: bar.height,
+                width: bar.width,
+                child: LayoutBuilder(
+                  builder: (context, box) =>
+                      _track(context, details, so, box.maxWidth),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) _legend(context, details, so),
+        ],
+      ),
+    );
+  }
+
+  Color _colorOf(MinimalThemeData t, RawPartsMeterDetails details, int i) {
+    final own = minimalChartPalette(t);
+    return details.parts[i].color ?? own[i % own.length];
+  }
+
+  Widget _track(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf so,
+    double width,
+  ) {
+    final t = context.minimalTheme;
+    final motion = MinimalMotion.of(context);
+    final piece = so.outlineOr(
+      t,
+      RawCorner.extraSmall,
+      RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(MinimalSegmentBar.cornerOf(t)),
+      ),
+    );
+    final active = details.active;
+    Widget at(int? index, double start, double end, Color color) =>
+        PositionedDirectional(
+          start: start,
+          width: math.max(0, end - start),
+          top: 0,
+          bottom: 0,
+          child: AnimatedOpacity(
+            opacity: active == null || active == index ? 1 : .28,
+            duration: motion.base,
+            curve: motion.curve,
+            child: DecoratedBox(
+              decoration: minimalFrame(
+                piece,
+                fill: color,
+                side: index == null || index == details.parts.length
+                    ? so.borderSide(null, t.hairline)
+                    : BorderSide.none,
+              ),
+            ),
+          ),
+        );
+    final pieces = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final start = math.max(from, part.start * width);
+      final end = math.max(
+        start + _least,
+        math.min((part.start + part.share) * width - _gap, width),
+      );
+      from = end + _gap;
+      pieces.add(at(i, start, end, _colorOf(t, details, i)));
+    }
+    // What is free, or only empty, is the track after them.
+    if (from < width) {
+      pieces.add(
+        at(
+          details.free == null ? null : details.parts.length,
+          from,
+          width,
+          so.backgroundColor ?? t.border,
+        ),
+      );
+    }
+    return Stack(children: pieces);
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf so,
+  ) {
+    final t = context.minimalTheme;
+    final scaler = MediaQuery.textScalerOf(context);
+    final motion = MinimalMotion.of(context);
+    final all = [...details.parts, ?details.free];
+    final swatch = scaler.scale(8);
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      return RawPartsMeterItem(
+        index: i,
+        child: AnimatedContainer(
+          duration: motion.base,
+          constraints: BoxConstraints(
+            minHeight: math.max(32, minimalTapTargetHeight(context)),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
+          decoration: BoxDecoration(
+            color: t.muted.withValues(alpha: picked ? t.muted.a : 0),
+            border: Border(bottom: t.rule),
+          ),
+          foregroundDecoration: minimalStateLayer(
+            t,
+            const RoundedRectangleBorder(),
+            {
+              if (picked && details.states.contains(WidgetState.focused))
+                WidgetState.focused,
+            },
+            inside: true,
+          ),
+          child: Row(
+            children: [
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+              Container(
+                width: swatch,
+                height: swatch,
+                decoration: BoxDecoration(
+                  color: free ? null : _colorOf(t, details, i),
+                  // What is free is an empty place, as in the bar.
+                  border: free
+                      ? Border.fromBorderSide(
+                          minimalLineSide(t.input, t.borderWidth),
+                        )
+                      : null,
+                  borderRadius: BorderRadius.circular(
+                    MinimalSegmentBar.cornerOf(t),
+                  ),
+                ),
+              ),
+              const SizedBox.square(dimension: MinimalSpacing.s8),
+              // The value goes under its name where both have no room.
+              Expanded(
+                child: Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: MinimalSpacing.s8,
+                  children: [
+                    Text(
+                      all[i].label,
+                      style: so.text(t.bodySmall, t.foreground),
+                    ),
+                    Text(
+                      all[i].valueText,
+                      style: so.text(
+                        t.mono,
+                        picked ? t.foreground : t.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox.square(dimension: MinimalSpacing.s4),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = MinimalSpacing.s24;
+        final two = box.maxWidth >= scaler.scale(184) * 2 + gap;
+        return Wrap(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < all.length; i++)
+              SizedBox(
+                width: two ? (box.maxWidth - gap) / 2 : box.maxWidth,
+                child: row(i),
+              ),
+          ],
+        );
+      },
+    );
   }
 }

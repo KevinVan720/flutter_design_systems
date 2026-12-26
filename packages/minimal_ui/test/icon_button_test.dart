@@ -73,23 +73,21 @@ void main() {
         ),
       ),
     );
-    // A ghost face paints nothing, so it carries no decoration at all.
-    BoxDecoration? face(Key button) =>
-        tester
-                .widget<Container>(
-                  find
-                      .ancestor(
-                        of: find.descendant(
-                          of: find.byKey(button),
-                          matching: find.byType(Icon),
-                        ),
-                        matching: find.byType(Container),
-                      )
-                      .first,
-                )
-                .decoration
-            as BoxDecoration?;
-    expect(face(_inRow)?.border, isNull);
-    expect(face(_inBar)?.border, isNotNull);
+    // A ghost face paints nothing, so it carries no box.
+    Decoration? face(Key button) => tester
+        .widget<Container>(
+          find
+              .ancestor(
+                of: find.descendant(
+                  of: find.byKey(button),
+                  matching: find.byType(Icon),
+                ),
+                matching: find.byType(Container),
+              )
+              .first,
+        )
+        .decoration;
+    expect(face(_inRow), isNot(isA<BoxDecoration>()));
+    expect((face(_inBar)! as BoxDecoration).border, isNotNull);
   });
 }
