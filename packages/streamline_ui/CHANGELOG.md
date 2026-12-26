@@ -16,6 +16,18 @@
   has none. An app's own still wins, in the theme and at the block.
 - `StreamlineIcons.pause`.
 
+### Changed
+
+- `StreamlineCheckbox` is 28 wide, as in a table's rows; it was 40. What you can press stays 44, and its words line up
+  with a radio's. A menu's check row follows.
+- A row's handle in a `StreamlineReorderableList` is its six dots at rest. Its key comes under the pointer, a finger
+  and the keyboard focus.
+
+### Fixed
+
+- The faces of a `StreamlineAvatarGroup` overlap less where one would cover its neighbour's initials, at any text
+  size.
+
 ## 5.2.0
 
 ### Added

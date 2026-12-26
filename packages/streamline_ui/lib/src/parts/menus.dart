@@ -19,6 +19,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'latch.dart';
 import 'rim_scroll.dart';
 
 /// The plate a menu or a select's list stands on: enamel in a chrome rim.
@@ -1281,12 +1282,14 @@ class _LatchRow extends StatelessWidget {
               );
               cv
                 ..save()
-                ..translate(rtl ? s.width - 46 : 2, (s.height - 44) / 2);
+                ..translate(rtl ? s.width - 24 : 24, s.height / 2)
+                ..scale(latchScale);
+              cv.translate(-22, -22);
               m.latch(cv, const Size(44, 44), v, v.on);
               cv.restore();
             },
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 54, end: 12),
+              padding: const EdgeInsetsDirectional.only(start: 48, end: 12),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Text(
