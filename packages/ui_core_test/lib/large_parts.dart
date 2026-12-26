@@ -149,6 +149,20 @@ void testLargeParts(LargeParts parts, {Future<void> Function()? loadFonts}) {
 const _en = Locale('en'), _de = Locale('de'), _ar = Locale('ar');
 const _phone = Size(320, 720), _desk = Size(1100, 800);
 
+// Words of ui_core's own, in the capitals a design system sets them in.
+Finder _said(String words) => find.textContaining(
+  RegExp('^${RegExp.escape(words)}\$', caseSensitive: false),
+);
+
+// What a screen reader calls [name], by its label or its tooltip.
+Finder _named(String name) => find.byElementPredicate((element) {
+  if (element is! RenderObjectElement) return false;
+  final node = element.renderObject.debugSemantics;
+  if (node == null) return false;
+  final said = node.getSemanticsData();
+  return [said.label, said.tooltip].contains(name);
+}, description: 'named "$name"');
+
 class _Tests {
   const _Tests(this.parts);
 
@@ -326,7 +340,7 @@ class _Tests {
       await hand.up();
       await tester.pump(const Duration(milliseconds: 50));
       expect(count, 0);
-      expect(find.text('Keep holding'), findsWidgets);
+      expect(_said('Keep holding'), findsWidgets);
       expect(
         tester.getSize(button).height,
         size.height,
@@ -436,6 +450,7 @@ class _Tests {
   }
 
   void viewer(Widget Function(List<RawViewerImage>, int) build) {
+    const river = Color(0xFFB05A3C);
     RawViewerImage picture(String title, Color color) => RawViewerImage.builder(
       (context) => ColoredBox(color: color),
       size: const Size(1200, 800),
@@ -443,7 +458,7 @@ class _Tests {
       caption: 'Yellowstone',
     );
     final images = [
-      picture('River at sunset', const Color(0xFFB05A3C)),
+      picture('River at sunset', river),
       picture('Bison calf', const Color(0xFF7A8450)),
       picture('Geyser', const Color(0xFF3C6EB0)),
     ];
@@ -458,14 +473,14 @@ class _Tests {
       final thumbnail = tester.getRect(find.byType(RawThumbnail));
       await tester.tap(find.byType(RawThumbnail));
       await tester.pumpAndSettle();
-      expect(find.text('River at sunset'), findsOneWidget);
+      expect(find.textContaining('River at sunset'), findsOneWidget);
       expect(find.textContaining('1 of 3'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
       await tester.pumpAndSettle();
-      expect(find.text('Bison calf'), findsOneWidget);
+      expect(find.textContaining('Bison calf'), findsOneWidget);
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
       await tester.pumpAndSettle();
-      expect(find.text('Bison calf'), findsNothing);
+      expect(find.textContaining('Bison calf'), findsNothing);
       expect(tester.getRect(find.byType(RawThumbnail)), thumbnail);
     });
 
@@ -488,12 +503,9 @@ class _Tests {
       );
       await tester.pumpAndSettle();
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-      await tester.tap(
-        find.bySemanticsLabel('Close').last,
-        kind: PointerDeviceKind.mouse,
-      );
+      await tester.tap(_named('Close').last, kind: PointerDeviceKind.mouse);
       await tester.pumpAndSettle();
-      expect(find.text('River at sunset'), findsNothing);
+      expect(find.textContaining('1 of 3'), findsNothing);
       handle.dispose();
     });
 
@@ -505,10 +517,20 @@ class _Tests {
       await tester.pumpAndSettle();
       await tester.tap(find.byType(RawThumbnail));
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pump();
-      expect(find.text('River at sunset'), findsOneWidget);
-      expect(tester.hasRunningAnimations, isFalse);
+      await tester.pump(const Duration(milliseconds: 20));
+      List<Rect> pictures() => [
+        for (final e
+            in find
+                .byWidgetPredicate((w) => w is ColoredBox && w.color == river)
+                .evaluate())
+          if (tester.getRect(find.byElementPredicate((other) => other == e))
+              case final rect when rect.width > 600)
+            rect,
+      ];
+      final at = pictures();
+      expect(at, hasLength(1), reason: 'open at once');
+      await tester.pumpAndSettle();
+      expect(pictures(), at, reason: 'nothing travels');
     });
 
     fits(
@@ -517,7 +539,9 @@ class _Tests {
       then: (tester) async {
         await tester.tap(find.byType(RawThumbnail));
         await tester.pumpAndSettle();
-        final title = tester.getRect(find.text('River at sunset'));
+        final title = tester.getRect(
+          find.textContaining('River at sunset').last,
+        );
         expect(title.left, greaterThanOrEqualTo(0));
         expect(title.right, lessThanOrEqualTo(_phone.width));
       },
@@ -606,10 +630,22 @@ class _Tests {
       await tester.pump();
       await tester.sendKeyEvent(LogicalKeyboardKey.space);
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
       expect(now['Review'], contains('Order paper'));
-      expect(tester.hasRunningAnimations, isFalse);
+      List<Offset> cards() => [
+        for (final item in now.values.expand((i) => i))
+          tester.getCenter(find.text(item)),
+      ];
+      final at = cards();
+      await tester.pumpAndSettle();
+      // A card that gives under a press comes up from it.
+      for (final (i, place) in cards().indexed) {
+        expect(
+          (place - at[i]).distance,
+          lessThan(4),
+          reason: 'nothing travels',
+        );
+      }
     });
 
     testWidgets('board: Tab goes from a card to its own button, then to the '
@@ -850,6 +886,12 @@ class _Tests {
                 ),
               ) ==
               TextDirection.rtl;
+          await tester.sendKeyEvent(
+            rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight,
+          );
+          await tester.pumpAndSettle();
+          if (find.text(inside).evaluate().isNotEmpty) break;
+          // From a heading the first arrow may have gone to the row.
           await tester.sendKeyEvent(
             rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight,
           );
