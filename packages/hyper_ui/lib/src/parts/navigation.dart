@@ -1,0 +1,922 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/surface.dart';
+import '../icons/icons.dart';
+import '../theme/colors.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'app_bar.dart' show hyperWideWidth;
+import 'button.dart';
+import 'common.dart';
+import 'kit.dart';
+import 'pill_row.dart';
+
+/// One place of a [HyperScaffold].
+///
+/// {@category Navigation}
+@immutable
+class HyperDestination {
+  /// A place shown as [icon] and [label].
+  const HyperDestination({
+    required this.icon,
+    required this.label,
+    this.sideIcon,
+    this.badge,
+  });
+
+  /// Its icon in the bar: a filled one.
+  final Widget icon;
+
+  /// Its name.
+  final String label;
+
+  /// Its icon in the list at a wide window's side, one in outline; [icon] when
+  /// null.
+  final Widget? sideIcon;
+
+  /// A short count: on the icon in the bar, after the name in the list.
+  final String? badge;
+}
+
+/// An app's places round its pages: a floating bar on a phone, a list at the
+/// side of a wide window.
+///
+/// The list can be put away; a small bar at the top takes its place then, as it
+/// does from the start on a tablet held upright.
+///
+/// ```dart
+/// HyperScaffold(
+///   destinations: const [
+///     HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Today'),
+///     HyperDestination(icon: HyperIcon(HyperIcons.checklist), label: 'Tasks'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (index) => setState(() => place = index),
+///   floatingAction: HyperFloatingActionButton(
+///     icon: const HyperIcon(HyperIcons.add),
+///     semanticLabel: 'New task',
+///     onPressed: add,
+///   ),
+///   body: pages[place],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class HyperScaffold extends StatefulWidget {
+  /// The [destinations] round [body].
+  const HyperScaffold({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required this.body,
+    this.floatingAction,
+    this.sideActions = const [],
+    this.sideChildren = const [],
+    this.showNavigation = true,
+    this.bar,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<HyperDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen.
+  final ValueChanged<int> onDestinationSelected;
+
+  /// The open page. Under a phone's bar it runs on, with the bar's height in
+  /// its [MediaQueryData.padding].
+  final Widget body;
+
+  /// The app's main action, beside a phone's bar: a
+  /// `HyperFloatingActionButton`. A wide window has room for it on the page.
+  final Widget? floatingAction;
+
+  /// Buttons at the top of the list at the side.
+  final List<Widget> sideActions;
+
+  /// What stands under the places in the list at the side: an app's projects,
+  /// its folders.
+  final List<Widget> sideChildren;
+
+  /// Whether the bar shows on a phone; it goes away where a page is open over
+  /// the place.
+  final bool showNavigation;
+
+  /// Whether a phone's bar floats or stands at the foot;
+  /// [HyperThemeData.bar] when null.
+  final HyperBarPlace? bar;
+
+  /// The places' look over [HyperThemeData.navigationStyle]: the levers, the
+  /// words, the icons and the cursor; [HyperStyle.backgroundColor] in
+  /// [WidgetState.selected] is the pill under the open place.
+  final HyperStyle? style;
+
+  @override
+  State<HyperScaffold> createState() => _HyperScaffoldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(EnumProperty<HyperBarPlace>('bar', bar, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _HyperScaffoldState extends State<HyperScaffold> {
+  // Whether the list at the side is open: null until someone said.
+  bool? _side;
+
+  // From here on the list stands beside the page; under it, over the page.
+  static const double _beside = 1180;
+
+  void _choose(int index, {required bool over}) {
+    if (over && (_side ?? false)) setState(() => _side = false);
+    widget.onDestinationSelected(index);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [widget.style, HyperTheme.of(context).navigationStyle];
+    final place = widget.bar ?? HyperTheme.of(context).bar;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = box.maxWidth >= hyperWideWidth;
+        final beside = box.maxWidth >= _beside;
+        final open = wide && (_side ?? beside);
+        return RawAdaptiveShell(
+          mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
+          showNavigation: widget.showNavigation,
+          navigationMotion: HyperMotion.fold,
+          extendBody: true,
+          destinations: [
+            for (final d in widget.destinations)
+              RawNavigationDestination(label: d.label, icon: d.icon),
+          ],
+          selectedIndex: widget.selectedIndex,
+          onDestinationSelected: (index) => _choose(index, over: !beside),
+          mouseCursor: HyperPart.cursor(layers),
+          destinationBuilder: (context, _, details) => _Place(
+            destination: widget.destinations[details.index],
+            names: widget.destinations.map((d) => d.label),
+            open: details.index == widget.selectedIndex,
+            wide: wide,
+            states: details.states,
+            layers: layers,
+          ),
+          navigationBuilder: (context, details) => wide
+              ? _list(context, layers, details, open: open)
+              : _dock(context, layers, details, place),
+          body: wide ? _page(context, layers, open, beside) : widget.body,
+        );
+      },
+    );
+  }
+
+  // The page beside the list, or under it, with the small bar at its top while
+  // the list is away.
+  Widget _page(
+    BuildContext context,
+    List<HyperStyle?> layers,
+    bool open,
+    bool beside,
+  ) => Builder(
+    builder: (context) {
+      final media = MediaQuery.of(context);
+      final view = MediaQueryData.fromView(View.of(context));
+      final start = Directionality.of(context) == TextDirection.ltr
+          ? view.padding.left
+          : view.padding.right;
+      final padding = media.padding.copyWith(
+        left: view.padding.left,
+        right: view.padding.right,
+        top: media.padding.top + (open ? 0 : 58),
+      );
+      final page = MediaQuery(
+        data: media.copyWith(padding: padding),
+        child: widget.body,
+      );
+      return HyperSprung(
+        value: open ? 1 : 0,
+        motion: HyperMotion.fold,
+        builder: (context, t, page) => Stack(
+          fit: StackFit.expand,
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: beside ? (start + 280) * math.max(0, t) : 0,
+              ),
+              child: page,
+            ),
+            if (t < 0.999)
+              PositionedDirectional(
+                top: media.padding.top + 16,
+                start: beside ? (start + 280) * math.max(0, t) : 0,
+                end: 0,
+                child: IgnorePointer(
+                  ignoring: open,
+                  child: ExcludeSemantics(
+                    excluding: open,
+                    child: Opacity(
+                      opacity: (1 - t).clamp(0.0, 1.0),
+                      child: Transform.translate(
+                        offset: Offset(0, -14 * t),
+                        child: Transform.scale(
+                          scale: 1 - 0.2 * t,
+                          child: Center(child: _small(context, layers)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+        child: page,
+      );
+    },
+  );
+
+  // The small bar at the top of a wide window without its list.
+  Widget _small(BuildContext context, List<HyperStyle?> layers) {
+    final part = HyperPart(context, layers, const {});
+    return RawToasterKeepClear(
+      child: HyperSurface(
+        feel: part.feel,
+        face: HyperFace(
+          fill: part.colors.bar,
+          radius: 100,
+          lift: HyperLift.low,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(3),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              HyperIconButton.plain(
+                style: const HyperStyle(
+                  minimumSize: WidgetStatePropertyAll(Size(46, 38)),
+                ),
+                icon: const HyperIcon(HyperIcons.sidebar, size: 22),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .showMenuTooltip,
+                onPressed: () => setState(() => _side = true),
+              ),
+              HyperPillRow(
+                index: widget.selectedIndex,
+                pill: (context, held) => _pill(part, layers, held: held),
+                children: [
+                  for (final (index, d) in widget.destinations.indexed)
+                    RawButton(
+                      onPressed: () => widget.onDestinationSelected(index),
+                      selected: index == widget.selectedIndex,
+                      semanticSelected: index == widget.selectedIndex,
+                      mouseCursor: HyperPart.cursor(layers),
+                      builder: (context, states, _) {
+                        final own = HyperPart(context, layers, states);
+                        return HyperSurface(
+                          states: states,
+                          feel: own.feel,
+                          washes: index != widget.selectedIndex,
+                          face: HyperFace(
+                            fill: own.colors.bar.withValues(alpha: 0),
+                            radius: 100,
+                            line: own.isFocused ? 1 : 0,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 38),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Center(
+                                widthFactor: 1,
+                                heightFactor: 1,
+                                child: Text(
+                                  d.label,
+                                  maxLines: 1,
+                                  style: own.text(
+                                    own.theme.textTheme.control.copyWith(
+                                      fontSize: 15.3,
+                                    ),
+                                    own.ink(own.colors.ink),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The list at the side: a card of its own, clear of the window's edges.
+  Widget _list(
+    BuildContext context,
+    List<HyperStyle?> layers,
+    RawNavigationDetails details, {
+    required bool open,
+  }) {
+    final part = HyperPart(context, layers, const {});
+    final toStart = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
+    final list = SafeArea(
+      child: SizedBox(
+        width: 280,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 0, 12),
+          child: HyperSurface(
+            feel: part.feel,
+            face: HyperFace(
+              fill: part.colors.raised,
+              radius: 20 * part.feel.corners!,
+              lift: HyperLift.low,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      HyperIconButton.plain(
+                        icon: const HyperIcon(HyperIcons.sidebar),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .showMenuTooltip,
+                        onPressed: () => setState(() => _side = false),
+                      ),
+                      const Spacer(),
+                      ...widget.sideActions,
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          details.group(
+                            HyperPillRow(
+                              index: widget.selectedIndex,
+                              direction: Axis.vertical,
+                              expand: true,
+                              gap: 2,
+                              pill: (context, held) =>
+                                  _pill(part, layers, held: held),
+                              children: details.destinations,
+                            ),
+                          ),
+                          if (widget.sideChildren.isNotEmpty) ...[
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 10),
+                              child: HyperDivider(indent: 8),
+                            ),
+                            ...widget.sideChildren,
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    return ExcludeFocus(
+      excluding: !open,
+      child: ExcludeSemantics(
+        excluding: !open,
+        child: IgnorePointer(
+          ignoring: !open,
+          child: HyperSprung(
+            value: open ? 1 : 0,
+            motion: HyperMotion.fold,
+            builder: (context, t, child) => t <= 0.001
+                ? const SizedBox(width: 280)
+                : Transform.translate(
+                    offset: Offset(300.0 * toStart * (1 - t), 0),
+                    child: Opacity(
+                      opacity: (t * 1.4).clamp(0.0, 1.0),
+                      child: child,
+                    ),
+                  ),
+            child: list,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // A phone's bar with the main action beside it; the page goes out under it.
+  Widget _dock(
+    BuildContext context,
+    List<HyperStyle?> layers,
+    RawNavigationDetails details,
+    HyperBarPlace place,
+  ) {
+    final c = HyperTheme.of(context).colors;
+    final foot = MediaQuery.paddingOf(context).bottom;
+    final action = widget.floatingAction;
+    final bar = _BarPiece(
+      layers: layers,
+      places: details.destinations,
+      selected: widget.selectedIndex,
+      fixed: place == HyperBarPlace.fixed,
+      onSelected: widget.onDestinationSelected,
+      group: details.group,
+    );
+    if (place == HyperBarPlace.fixed) {
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (action != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.only(end: 16, bottom: 16),
+                child: action,
+              ),
+            ),
+          ColoredBox(
+            color: c.bar.withValues(alpha: 1),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const HyperDivider(),
+                Padding(
+                  padding: EdgeInsets.only(bottom: foot),
+                  child: bar,
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    c.page.withValues(alpha: 0),
+                    c.page.withValues(alpha: 0.9),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.fromLTRB(12, 20, 12, math.max(25.5, foot)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(child: bar),
+              if (action != null) ...[const SizedBox(width: 12), action],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// The pill under the open place.
+Widget _pill(HyperPart part, List<HyperStyle?> layers, {required bool held}) {
+  final c = part.colors;
+  final own = RawStyleOf(layers, const {WidgetState.selected}).backgroundColor;
+  return HyperSurface(
+    feel: part.feel,
+    face: HyperFace(
+      fill: own ?? (held ? c.held : c.chosen),
+      radius: part.feel.corners == 0 ? 0 : 100,
+      edge: const Color(0x99FFFFFF),
+      edgeWidth: held && !c.isDark ? 1 : 0,
+    ),
+  );
+}
+
+// The bar at a phone's foot, with its places in a row.
+class _BarPiece extends StatelessWidget {
+  const _BarPiece({
+    required this.layers,
+    required this.places,
+    required this.selected,
+    required this.onSelected,
+    this.fixed = false,
+    this.group,
+  });
+
+  final List<HyperStyle?> layers;
+  final List<Widget> places;
+  final int selected;
+  final ValueChanged<int>? onSelected;
+  final bool fixed;
+  final Widget Function(Widget child)? group;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, layers, const {});
+    final row = HyperPillRow(
+      index: selected,
+      expand: true,
+      onCarried: fixed ? null : onSelected,
+      spread: fixed
+          ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
+          : const EdgeInsets.symmetric(horizontal: 4, vertical: -3.5),
+      pill: (context, held) => _pill(part, layers, held: held),
+      children: places,
+    );
+    final whole = group == null ? row : group!(row);
+    if (fixed) return SizedBox(width: double.infinity, child: whole);
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxWidth: 70.0 * places.length + 15),
+      child: HyperSurface(
+        feel: part.feel,
+        face: HyperFace(
+          fill: part.colors.bar,
+          radius: part.feel.corners == 0 ? 0 : 100,
+          lift: HyperLift.low,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 7.5),
+          child: whole,
+        ),
+      ),
+    );
+  }
+}
+
+/// An app's places in a row, for a phone's foot: a grey pill lies under the
+/// open one, and a finger can carry it to another.
+///
+/// [HyperScaffold] brings one by itself on a narrow window. Use this where an
+/// app lays out its own frame.
+///
+/// ```dart
+/// HyperNavigationBar(
+///   destinations: const [
+///     HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Today'),
+///     HyperDestination(icon: HyperIcon(HyperIcons.time), label: 'Time'),
+///   ],
+///   selectedIndex: place,
+///   onDestinationSelected: (index) => setState(() => place = index),
+/// )
+/// ```
+///
+/// {@category Navigation}
+class HyperNavigationBar extends StatelessWidget {
+  /// The [destinations], at [selectedIndex].
+  const HyperNavigationBar({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<HyperDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen; null turns them off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].
+  final HyperStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, HyperTheme.of(context).navigationStyle];
+    final choose = onDestinationSelected;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: Center(
+        heightFactor: 1,
+        child: _BarPiece(
+          layers: layers,
+          selected: selectedIndex,
+          onSelected: choose,
+          places: [
+            for (final (index, destination) in destinations.indexed)
+              RawButton(
+                onPressed: choose == null ? null : () => choose(index),
+                selected: index == selectedIndex,
+                semanticSelected: index == selectedIndex,
+                semanticLabel: destination.badge == null
+                    ? destination.label
+                    : '${destination.label}, ${destination.badge}',
+                excludeSemantics: true,
+                mouseCursor: HyperPart.cursor(layers, enabled: choose != null),
+                builder: (context, states, _) => _Place(
+                  destination: destination,
+                  names: destinations.map((d) => d.label),
+                  open: index == selectedIndex,
+                  wide: false,
+                  states: states,
+                  layers: layers,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// A row of the list at a wide window's side, under the app's places: a
+/// project, a folder.
+///
+/// {@category Navigation}
+class HyperSideItem extends StatelessWidget {
+  /// A row that reads [label].
+  const HyperSideItem({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.badge,
+    this.selected = false,
+    this.style,
+  });
+
+  /// Its words.
+  final String label;
+
+  /// Called on a press; null turns it off.
+  final VoidCallback? onPressed;
+
+  /// An icon or a [HyperTile] before them.
+  final Widget? icon;
+
+  /// A short count after them.
+  final String? badge;
+
+  /// Whether it is what is open.
+  final bool selected;
+
+  /// Its look over [HyperThemeData.navigationStyle].
+  final HyperStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, HyperTheme.of(context).navigationStyle];
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: RawButton(
+        onPressed: onPressed,
+        selected: selected,
+        semanticSelected: selected,
+        mouseCursor: HyperPart.cursor(layers, enabled: onPressed != null),
+        builder: (context, states, _) => _Place(
+          destination: HyperDestination(
+            icon: icon ?? const SizedBox.shrink(),
+            label: label,
+            badge: badge,
+          ),
+          names: const [],
+          open: selected,
+          wide: true,
+          fills: true,
+          states: states,
+          layers: layers,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('label', label))
+      ..add(FlagProperty('selected', value: selected, ifTrue: 'selected'));
+  }
+}
+
+class _Place extends StatelessWidget {
+  const _Place({
+    required this.destination,
+    required this.names,
+    required this.open,
+    required this.wide,
+    required this.states,
+    required this.layers,
+    this.fills = false,
+  });
+
+  final HyperDestination destination;
+
+  /// Every place's name, which under the icons are all in one size.
+  final Iterable<String> names;
+
+  final bool open, wide;
+
+  /// Whether it brings its own face when it is open: no pill lies under it.
+  final bool fills;
+
+  final Set<WidgetState> states;
+  final List<HyperStyle?> layers;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, layers, {
+      ...states,
+      if (open) WidgetState.selected,
+    });
+    final c = part.colors;
+    final type = part.theme.textTheme;
+    final ink = part.ink(c.ink);
+    return HyperPressable(
+      child: HyperSurface(
+        states: part.states,
+        feel: part.feel,
+        // The pill under the open place answers for it.
+        washes: wide && (!open || fills),
+        face: HyperFace(
+          fill: open && fills ? c.chosen : c.chosen.withValues(alpha: 0),
+          radius: part.feel.corners == 0 ? 0 : 100,
+          line: part.isFocused ? 1 : 0,
+          lineGap: wide ? -2.5 : 0,
+        ),
+        child: wide
+            ? _row(part, ink)
+            : _stack(context, part, part.text(type.caption, ink)),
+      ),
+    );
+  }
+
+  Widget _row(HyperPart part, Color ink) => ConstrainedBox(
+    constraints: BoxConstraints(minHeight: part.height(46)),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: HyperWords(
+        style: part.text(
+          part.theme.textTheme.bodyStrong.copyWith(
+            fontSize: 16.3,
+            height: 22 / 16.3,
+          ),
+          ink,
+        ),
+        iconSize: 24,
+        child: Row(
+          children: [
+            destination.sideIcon ?? destination.icon,
+            const SizedBox(width: 14),
+            Expanded(child: Text(destination.label)),
+            if (destination.badge case final badge?)
+              Text(
+                badge,
+                style: part.theme.textTheme.secondary.copyWith(
+                  color: part.colors.inkFaint,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  double _widest(BuildContext context, TextStyle style) {
+    var most = 0.0;
+    for (final name in names) {
+      final text = TextPainter(
+        text: TextSpan(text: name, style: style),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+        maxLines: 1,
+      )..layout();
+      most = math.max(most, text.width);
+      text.dispose();
+    }
+    return most.ceilToDouble();
+  }
+
+  Widget _stack(
+    BuildContext context,
+    HyperPart part,
+    TextStyle style,
+  ) => ConstrainedBox(
+    constraints: const BoxConstraints(minHeight: 54),
+    child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 6),
+      child: HyperWords(
+        style: style,
+        textAlign: TextAlign.center,
+        iconSize: part.look.iconSize ?? 23,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (destination.badge case final badge?)
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  destination.icon,
+                  PositionedDirectional(
+                    start: 14,
+                    top: -5,
+                    child: _Count(badge, part.colors),
+                  ),
+                ],
+              )
+            else
+              destination.icon,
+            const SizedBox(height: 2.5),
+            // One line: where a long name has no room, all of them step down
+            // together, each being as wide as the longest.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: SizedBox(
+                width: _widest(context, style),
+                child: Text(destination.label, maxLines: 1, softWrap: false),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+// The red count on a place's icon.
+class _Count extends StatelessWidget {
+  const _Count(this.words, this.colors);
+
+  final String words;
+  final HyperColors colors;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      color: const Color(0xFFF5222D),
+      borderRadius: BorderRadius.circular(9),
+    ),
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: Text(
+            words,
+            style: HyperTheme.of(context).textTheme.caption.copyWith(
+              fontSize: 11,
+              height: 1.2,
+              color: const Color(0xFFFFFFFF),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}

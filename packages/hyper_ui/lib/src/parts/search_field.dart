@@ -1,0 +1,242 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show TextInputAction;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/surface.dart';
+import '../icons/icons.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'common.dart';
+import 'text_field.dart';
+import 'well.dart';
+
+/// A field to search in: a round grey bar with a magnifier before the words and
+/// a button that empties it once there are any.
+///
+/// With [showCancel] a button slides in beside it while it is used, which
+/// empties it and leaves it, as at the top of a page.
+///
+/// ```dart
+/// HyperSearchField(
+///   hintText: 'Search tasks',
+///   onChanged: (words) => setState(() => query = words),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class HyperSearchField extends StatefulWidget {
+  /// A field to search in.
+  const HyperSearchField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.labelText,
+    this.hintText,
+    this.semanticLabel,
+    this.onChanged,
+    this.onSubmitted,
+    this.enabled = true,
+    this.autofocus = false,
+    this.showCancel = false,
+    this.style,
+  });
+
+  /// Its text; its own when null.
+  final TextEditingController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// Words in the empty field.
+  final String? hintText;
+
+  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
+  /// the reader's language when null.
+  final String? semanticLabel;
+
+  /// Called with the text as it changes.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the text on Enter.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Whether it can be used.
+  final bool enabled;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// Whether a button that ends the search stands beside it while it is used.
+  final bool showCancel;
+
+  /// Its look over [HyperThemeData.textFieldStyle]: the levers, the
+  /// face, the words, the corner and the padding.
+  final HyperStyle? style;
+
+  @override
+  State<HyperSearchField> createState() => _HyperSearchFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'off'))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _HyperSearchFieldState extends State<HyperSearchField> {
+  TextEditingController? _own;
+  FocusNode? _ownFocus;
+  bool _empty = true;
+  bool _used = false;
+
+  TextEditingController get _text =>
+      widget.controller ?? (_own ??= TextEditingController());
+
+  FocusNode get _focus =>
+      widget.focusNode ??
+      (_ownFocus ??= FocusNode(debugLabel: 'HyperSearchField'));
+
+  @override
+  void initState() {
+    super.initState();
+    _text.addListener(_changed);
+    _empty = _text.text.isEmpty;
+  }
+
+  @override
+  void didUpdateWidget(HyperSearchField old) {
+    super.didUpdateWidget(old);
+    if (old.controller == widget.controller) return;
+    (old.controller ?? _own)?.removeListener(_changed);
+    if (widget.controller != null) {
+      _own?.dispose();
+      _own = null;
+    }
+    _text.addListener(_changed);
+    _empty = _text.text.isEmpty;
+  }
+
+  @override
+  void dispose() {
+    _text.removeListener(_changed);
+    _own?.dispose();
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  void _clear() {
+    _text.clear();
+    widget.onChanged?.call('');
+  }
+
+  void _changed() {
+    if (_text.text.isEmpty != _empty) setState(() => _empty = !_empty);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final round =
+        widget.style?.borderRadius == null &&
+        HyperTheme.of(context).textFieldStyle?.borderRadius == null;
+    final field = HyperFieldShape(
+      height: 42.5,
+      radius: round ? 100 : 16,
+      child: HyperTextField(
+        controller: _text,
+        focusNode: _focus,
+        labelText: widget.labelText,
+        hintText: widget.hintText,
+        semanticLabel:
+            widget.semanticLabel ??
+            (widget.labelText == null ? words.searchFieldLabel : null),
+        enabled: widget.enabled,
+        autofocus: widget.autofocus,
+        textInputAction: TextInputAction.search,
+        onChanged: widget.onChanged,
+        onSubmitted: widget.onSubmitted,
+        style: widget.style,
+        leading: HyperTheme.glyph(context, RawGlyph.search),
+        trailing: _empty || !widget.enabled
+            ? null
+            : HyperFieldButton(
+                icon: const HyperClearMark(),
+                semanticLabel: words.clearButtonTooltip,
+                onPressed: _clear,
+              ),
+      ),
+    );
+    if (!widget.showCancel) return field;
+    return Focus(
+      canRequestFocus: false,
+      skipTraversal: true,
+      includeSemantics: false,
+      onFocusChange: (has) => setState(() => _used = has),
+      child: Row(
+        children: [
+          Expanded(child: field),
+          HyperSprung(
+            value: _used || !_empty ? 1 : 0,
+            motion: HyperMotion.fold,
+            builder: (context, t, child) => t <= 0.001
+                ? const SizedBox.shrink()
+                : ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: t.clamp(0.0, 1.0),
+                      child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+                    ),
+                  ),
+            child: HyperButton.text(
+              onPressed: () {
+                _clear();
+                _focus.unfocus();
+              },
+              child: Text(words.cancelButtonLabel),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The small grey disc with a cross that empties a field. Not exported.
+class HyperClearMark extends StatelessWidget {
+  /// The disc.
+  const HyperClearMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, const [], const {});
+    final c = part.colors;
+    return HyperSurface(
+      face: HyperFace(fill: c.mark, radius: 9),
+      child: SizedBox.square(
+        dimension: 18,
+        child: Center(
+          child: HyperIcon(
+            HyperIcons.close,
+            size: 10,
+            weight: 3.4,
+            color: part.ground.cardColor(c),
+            applyTextScaling: false,
+          ),
+        ),
+      ),
+    );
+  }
+}

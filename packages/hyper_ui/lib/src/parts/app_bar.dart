@@ -1,0 +1,518 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart' show SchedulerPhase;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'common.dart';
+
+/// The width from which Hyper lays an app out for a tablet or a desktop: a
+/// list of places at the side in place of a bar at the foot, and no large
+/// titles.
+///
+/// {@category Navigation}
+const double hyperWideWidth = 760;
+
+/// The bar at the top of a page: a way back, the page's name in the middle and
+/// its actions.
+///
+/// It stands still over a page that an app lays out by itself. For a page that
+/// scrolls take a [HyperSliverAppBar], which has the large title.
+///
+/// ```dart
+/// HyperAppBar(
+///   title: const Text('Task details'),
+///   actions: [
+///     HyperIconButton.plain(
+///       icon: const HyperIcon(HyperIcons.more),
+///       semanticLabel: 'More',
+///       onPressed: more,
+///     ),
+///   ],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class HyperAppBar extends StatelessWidget {
+  /// A bar with [title].
+  const HyperAppBar({
+    super.key,
+    this.title,
+    this.leading,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+    this.centerTitle = true,
+    this.isOverPage = false,
+    this.style,
+  });
+
+  /// The page's name.
+  final Widget? title;
+
+  /// What stands before it, in place of the button back.
+  final Widget? leading;
+
+  /// Buttons at its end.
+  final List<Widget> actions;
+
+  /// Whether a page that can be left gets a button back.
+  final bool automaticallyImplyLeading;
+
+  /// Whether the title stands in the middle; at the start, and larger, when
+  /// not, as over a list beside a page.
+  final bool centerTitle;
+
+  /// Whether the page has scrolled under it: its buttons get a face then.
+  final bool isOverPage;
+
+  /// Its look over [HyperThemeData.appBarStyle]: the face, none unless it is
+  /// given, the title's words and the padding.
+  final HyperStyle? style;
+
+  @override
+  Widget build(BuildContext context) =>
+      _Bar(bar: this, titleShows: true, face: isOverPage ? 1 : 0);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _Bar extends StatelessWidget {
+  const _Bar({required this.bar, required this.titleShows, required this.face});
+
+  final HyperAppBar bar;
+  final bool titleShows;
+  final double face;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, [
+      bar.style,
+      HyperTheme.of(context).appBarStyle,
+    ], const {});
+    final type = part.theme.textTheme;
+    final wide = MediaQuery.sizeOf(context).width >= hyperWideWidth;
+    final style = bar.centerTitle ? type.title : type.headline;
+    final line =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
+    final back =
+        bar.leading ??
+        (bar.automaticallyImplyLeading &&
+                (ModalRoute.canPopOf(context) ?? false)
+            ? HyperIconButton.plain(
+                icon: const HyperIcon(HyperIcons.back, weight: 2),
+                semanticLabel: RawWidgetsLocalizations.of(context)
+                    .backButtonTooltip,
+                onPressed: () => Navigator.maybePop(context),
+              )
+            : null);
+    final name = bar.title;
+    final moves = RawMotionScope.of(context) == RawMotionMode.full;
+    return HyperBarScope(
+      isOver: face > 0,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: HyperSprung(
+              value: face,
+              motion: HyperMotion.pressOut,
+              effects: true,
+              builder: (context, t, _) => ColoredBox(
+                color: (part.look.backgroundColor ?? part.colors.page)
+                    .withValues(
+                      alpha: part.look.backgroundColor == null
+                          ? t.clamp(0.0, 1.0)
+                          : null,
+                    ),
+              ),
+            ),
+          ),
+          SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: part.padding(
+                wide
+                    ? EdgeInsetsDirectional.fromSTEB(
+                        back == null ? 24 : 18,
+                        14,
+                        bar.centerTitle ? 18 : 12,
+                        14,
+                      )
+                    : EdgeInsetsDirectional.fromSTEB(
+                        back == null && !bar.centerTitle ? 28 : 12,
+                        6,
+                        12,
+                        6,
+                      ),
+              ),
+              child: SizedBox(
+                height: math.max(44, line),
+                child: NavigationToolbar(
+                  middleSpacing: 8,
+                  centerMiddle: bar.centerTitle,
+                  leading: back == null
+                      ? null
+                      : Center(widthFactor: 1, child: back),
+                  middle: name == null
+                      ? null
+                      : ExcludeSemantics(
+                          excluding: !titleShows,
+                          child: HyperSprung(
+                            value: titleShows ? 1 : 0,
+                            motion: titleShows
+                                ? HyperMotion.titleIn
+                                : HyperMotion.titleOut,
+                            effects: true,
+                            builder: (context, t, child) => Opacity(
+                              opacity: t.clamp(0.0, 1.0),
+                              child: Transform.translate(
+                                offset: Offset(0, moves ? 6 * (1 - t) : 0),
+                                child: child,
+                              ),
+                            ),
+                            child: Semantics(
+                              header: true,
+                              child: hyperWords(
+                                name,
+                                style: part.text(
+                                  style,
+                                  part.ink(part.colors.ink),
+                                ),
+                                maxLines: 1,
+                              ),
+                            ),
+                          ),
+                        ),
+                  trailing: bar.actions.isEmpty
+                      ? null
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 6,
+                          children: bar.actions,
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The bar of a page that scrolls: its name stands large at the head of the
+/// page, and gets small in the bar as the page goes up.
+///
+/// It is the first sliver of a [CustomScrollView]. In a wide window the name is
+/// small from the start.
+///
+/// ```dart
+/// CustomScrollView(
+///   slivers: [
+///     const HyperSliverAppBar(
+///       title: Text('Today'),
+///       largeTitle: Text('Good morning, Maya'),
+///       subtitle: Text('Friday, November 20'),
+///     ),
+///     SliverList.list(children: tasks),
+///   ],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class HyperSliverAppBar extends StatefulWidget {
+  /// A bar with [title], which is large at first.
+  const HyperSliverAppBar({
+    super.key,
+    required this.title,
+    this.largeTitle,
+    this.subtitle,
+    this.leading,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+    this.centerTitle = true,
+    this.isLarge,
+    this.style,
+  });
+
+  /// The page's name.
+  final Widget title;
+
+  /// What stands large in its place at the head of the page; [title] when
+  /// null.
+  final Widget? largeTitle;
+
+  /// A line under the large title.
+  final Widget? subtitle;
+
+  /// What stands before the title, in place of the button back.
+  final Widget? leading;
+
+  /// Buttons at its end.
+  final List<Widget> actions;
+
+  /// Whether a page that can be left gets a button back.
+  final bool automaticallyImplyLeading;
+
+  /// As [HyperAppBar.centerTitle].
+  final bool centerTitle;
+
+  /// Whether the name is large at first; when null, on a phone and not in a
+  /// wide window.
+  final bool? isLarge;
+
+  /// Its look over [HyperThemeData.appBarStyle]: the face, the title's words
+  /// and the padding.
+  final HyperStyle? style;
+
+  @override
+  State<HyperSliverAppBar> createState() => _HyperSliverAppBarState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        FlagProperty(
+          'isLarge',
+          value: isLarge,
+          ifTrue: 'large',
+          ifFalse: 'small',
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
+  ScrollPosition? _page;
+  final ValueNotifier<double> _gone = ValueNotifier(0);
+  bool _over = false;
+  bool _small = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final page = Scrollable.maybeOf(context)?.position;
+    if (page == _page) return;
+    _page?.removeListener(_scrolled);
+    _page = page?..addListener(_scrolled);
+  }
+
+  @override
+  void dispose() {
+    _page?.removeListener(_scrolled);
+    _gone.dispose();
+    super.dispose();
+  }
+
+  void _scrolled() {
+    final page = _page;
+    if (page == null || !page.hasPixels) return;
+    _gone.value = page.pixels;
+    final over = page.pixels > 3, small = page.pixels > 40;
+    if (over == _over && small == _small) return;
+    void change() {
+      if (!mounted) return;
+      setState(() {
+        _over = over;
+        _small = small;
+      });
+    }
+
+    // The page may be moved while it is laid out.
+    if (WidgetsBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => change());
+    } else {
+      change();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final large =
+        widget.isLarge ?? MediaQuery.sizeOf(context).width < hyperWideWidth;
+    final bar = HyperAppBar(
+      title: widget.title,
+      leading: widget.leading,
+      actions: widget.actions,
+      automaticallyImplyLeading: widget.automaticallyImplyLeading,
+      centerTitle: widget.centerTitle,
+      style: widget.style,
+    );
+    return _PinnedTitle(
+      bar: _Bar(bar: bar, titleShows: !large || _small, face: _over ? 1 : 0),
+      large: large ? _large(context) : null,
+    );
+  }
+
+  Widget _large(BuildContext context) {
+    final type = HyperTheme.of(context).textTheme;
+    final under = widget.subtitle;
+    return ValueListenableBuilder(
+      valueListenable: _gone,
+      builder: (context, gone, child) =>
+          Opacity(opacity: (1 - (gone - 8) / 40).clamp(0.0, 1.0), child: child),
+      child: SafeArea(
+        top: false,
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(28, 9, 28, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: DefaultTextStyle(
+                  style: type.largeTitle,
+                  child: widget.largeTitle ?? widget.title,
+                ),
+              ),
+              if (under != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 1, bottom: 7),
+                  child: DefaultTextStyle(style: type.secondary, child: under),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+enum _Slot { bar, large }
+
+// A bar that stays at the top of the page, with a large title under it that
+// goes with the page.
+class _PinnedTitle
+    extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
+  const _PinnedTitle({required this.bar, required this.large});
+
+  final Widget bar;
+  final Widget? large;
+
+  @override
+  Iterable<_Slot> get slots => _Slot.values;
+
+  @override
+  Widget? childForSlot(_Slot slot) => switch (slot) {
+    _Slot.bar => bar,
+    _Slot.large => large,
+  };
+
+  @override
+  _RenderPinnedTitle createRenderObject(BuildContext context) =>
+      _RenderPinnedTitle();
+}
+
+class _RenderPinnedTitle extends RenderSliver
+    with
+        RenderSliverHelpers,
+        SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
+  RenderBox get _bar => childForSlot(_Slot.bar)!;
+  RenderBox? get _large => childForSlot(_Slot.large);
+
+  // The bar is painted last and hit first.
+  @override
+  Iterable<RenderBox> get children => [?_large, _bar];
+
+  @override
+  void setupParentData(RenderObject child) {
+    if (child.parentData is! SliverPhysicalParentData) {
+      child.parentData = SliverPhysicalParentData();
+    }
+  }
+
+  static SliverPhysicalParentData _data(RenderBox child) =>
+      child.parentData! as SliverPhysicalParentData;
+
+  @override
+  void performLayout() {
+    final box = constraints.asBoxConstraints();
+    final bar = _bar..layout(box, parentUsesSize: true);
+    final large = _large?..layout(box, parentUsesSize: true);
+    final barHeight = bar.size.height;
+    final largeHeight = large?.size.height ?? 0;
+    final gone = constraints.scrollOffset;
+    final room = math.max(
+      0.0,
+      constraints.remainingPaintExtent - constraints.overlap,
+    );
+    // Where the end of a list gives way at the top, the bar stays and what is
+    // under it moves.
+    final pulled = math.max(0.0, -constraints.overlap);
+    final foot = barHeight + math.max(0, largeHeight - gone) + pulled;
+    final whole = barHeight + largeHeight;
+    geometry = SliverGeometry(
+      scrollExtent: whole,
+      paintOrigin: constraints.overlap,
+      paintExtent: foot.clamp(0.0, room),
+      layoutExtent: (whole - gone).clamp(0.0, math.min(foot, room)),
+      maxPaintExtent: whole + pulled,
+      maxScrollObstructionExtent: barHeight,
+      cacheExtent: calculateCacheOffset(constraints, from: 0, to: whole),
+      hasVisualOverflow: true,
+    );
+    _data(bar).paintOffset = Offset.zero;
+    if (large != null) {
+      _data(large).paintOffset = Offset(0, barHeight - gone + pulled);
+    }
+  }
+
+  @override
+  double childMainAxisPosition(RenderBox child) => _data(child).paintOffset.dy;
+
+  @override
+  double? childScrollOffset(RenderObject child) =>
+      child == _large ? _bar.size.height : 0;
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      _data(child).applyPaintTransform(transform);
+
+  @override
+  bool hitTestChildren(
+    SliverHitTestResult result, {
+    required double mainAxisPosition,
+    required double crossAxisPosition,
+  }) {
+    for (final child in [_bar, ?_large]) {
+      if (hitTestBoxChild(
+        BoxHitTestResult.wrap(result),
+        child,
+        mainAxisPosition: mainAxisPosition,
+        crossAxisPosition: crossAxisPosition,
+      )) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (!geometry!.visible) return;
+    for (final child in children) {
+      context.paintChild(child, offset + _data(child).paintOffset);
+    }
+  }
+}

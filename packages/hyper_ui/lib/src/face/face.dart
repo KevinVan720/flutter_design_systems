@@ -1,0 +1,139 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
+
+/// How deep the shadow of a piece that floats is.
+///
+/// {@category Surfaces}
+enum HyperLift {
+  /// It lies on the page.
+  none,
+
+  /// A bar, a round button.
+  low,
+
+  /// A menu, a note at the foot of the page.
+  high,
+}
+
+/// How one piece looks at one moment: a box of one colour with round corners,
+/// and the lines round it that say something.
+///
+/// {@category Surfaces}
+@immutable
+class HyperFace with Diagnosticable {
+  /// A face filled with [fill].
+  const HyperFace({
+    required this.fill,
+    this.radius = 20,
+    this.smooth = 0,
+    this.opacity = 1,
+    this.edge,
+    this.edgeWidth = 0,
+    this.line = 0,
+    this.lineGap = 2.5,
+    this.lift = HyperLift.none,
+    this.glow,
+  });
+
+  /// How far the corners of a button or a field reach along their sides.
+  static const double soft = 0.16;
+
+  /// How far a dialog's do.
+  static const double softer = 0.28;
+
+  /// Its colour. Its opacity is drawn too.
+  final Color fill;
+
+  /// How deep its corners are; half the shorter side at most.
+  final double radius;
+
+  /// How much further than a quarter circle the corners reach along the
+  /// sides, as a share of [radius]; 0 for a circle.
+  final double smooth;
+
+  /// The whole piece's opacity; not that of what stands on it.
+  final double opacity;
+
+  /// The colour of the line on its edge; null for none.
+  final Color? edge;
+
+  /// How wide that line is, inside the edge.
+  final double edgeWidth;
+
+  /// The outline of keyboard focus, 0 to 1.
+  final double line;
+
+  /// How far that outline stands from the edge; inside it when negative.
+  final double lineGap;
+
+  /// Its shadow.
+  final HyperLift lift;
+
+  /// The colour of the shadow, in place of black: the round button's.
+  final Color? glow;
+
+  /// This with the values given changed.
+  HyperFace copyWith({
+    Color? fill,
+    double? radius,
+    double? smooth,
+    double? opacity,
+    Color? edge,
+    double? edgeWidth,
+    double? line,
+    double? lineGap,
+    HyperLift? lift,
+    Color? glow,
+  }) => HyperFace(
+    fill: fill ?? this.fill,
+    radius: radius ?? this.radius,
+    smooth: smooth ?? this.smooth,
+    opacity: opacity ?? this.opacity,
+    edge: edge ?? this.edge,
+    edgeWidth: edgeWidth ?? this.edgeWidth,
+    line: line ?? this.line,
+    lineGap: lineGap ?? this.lineGap,
+    lift: lift ?? this.lift,
+    glow: glow ?? this.glow,
+  );
+
+  @override
+  bool operator ==(Object other) =>
+      other is HyperFace &&
+      other.fill == fill &&
+      other.radius == radius &&
+      other.smooth == smooth &&
+      other.opacity == opacity &&
+      other.edge == edge &&
+      other.edgeWidth == edgeWidth &&
+      other.line == line &&
+      other.lineGap == lineGap &&
+      other.lift == lift &&
+      other.glow == glow;
+
+  @override
+  int get hashCode => Object.hash(
+    fill,
+    radius,
+    smooth,
+    opacity,
+    edge,
+    edgeWidth,
+    line,
+    lineGap,
+    lift,
+    glow,
+  );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(ColorProperty('fill', fill))
+      ..add(DoubleProperty('radius', radius))
+      ..add(DoubleProperty('smooth', smooth, defaultValue: 0))
+      ..add(DoubleProperty('opacity', opacity, defaultValue: 1))
+      ..add(ColorProperty('edge', edge, defaultValue: null))
+      ..add(EnumProperty<HyperLift>('lift', lift));
+  }
+}
