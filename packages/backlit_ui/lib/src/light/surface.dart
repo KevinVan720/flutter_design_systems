@@ -617,13 +617,17 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     final line = _look.highContrast && a > 0.002
         ? Color.lerp(c.wall, c.ink, 0.6)
         : null;
+    // Work under way without light runs along the edge, which makes room.
+    final works = m.goal.busy && m.busy + m.power > 0.003 && m.light < 0.003;
     if (face.edge ?? line case final color?) {
       canvas.drawRRect(
         box.deflate(backlitEdgeLine / 2),
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = backlitEdgeLine
-          ..color = color.withValues(alpha: color.a * _whole),
+          ..color = color.withValues(
+            alpha: color.a * _whole * (works ? 0.35 : 1),
+          ),
       );
     } else if (face.rim case final color? when m.on < 0.998) {
       canvas.drawRRect(
@@ -634,18 +638,20 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
           ..color = color.withValues(alpha: color.a * _whole * (1 - m.on)),
       );
     }
-    if (m.busy + m.power > 0.003 && m.goal.busy && m.light < 0.003) {
-      _paintRunner(canvas, box);
-    }
+    if (works) _paintRunner(canvas, box);
     if (m.line * _whole > 0.002) {
       final width = _look.highContrast ? 3.0 : 2.0;
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = width
         ..color = _look.line.withValues(alpha: _whole * m.line);
-      // On a full opening the line would be light on light: it stands round
-      // it, with the wall between them.
-      final out = face.isOpening ? m.on : 0.0;
+      // On a full opening the line would be light on light, and on an edge it
+      // couldn't be told from it: it stands round them, the wall between.
+      final out = face.edge != null
+          ? 1.0
+          : face.isOpening
+          ? m.on
+          : 0.0;
       if (out > 0.002) {
         const gap = _lineGap;
         canvas.drawRRect(
@@ -665,7 +671,7 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
     }
   }
 
-  // The wall seen between a full opening and the line of focus round it.
+  // The wall seen between a piece and the line of focus round it.
   static const double _lineGap = 2;
 
   // The part of an opening that is full of light.
@@ -683,24 +689,32 @@ class RenderBacklitSurface extends RenderProxyBox implements BacklitLit {
   }
 
   // Work goes on, without light: a short line runs round the edge. When
-  // nothing may move, the whole edge is a line.
+  // nothing may move, the edge is a row of dashes.
   void _paintRunner(Canvas canvas, RRect box) {
     final m = _motion;
-    final ink = _look.colors.ink;
+    final c = _look.colors;
+    // Ink, or what is read on a piece as dark as the ink.
+    final face = Color.from(alpha: 1, red: m.red, green: m.green, blue: m.blue);
+    final isInk =
+        m.alpha > 0.5 &&
+        (face.computeLuminance() - c.ink.computeLuminance()).abs() < 0.15;
+    final ink = isInk ? c.onEclipse : c.ink;
     final paint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
-    final edge = box.deflate(1);
+    final path = (Path()..addRRect(box.deflate(1))).computeMetrics().single;
+    final whole = path.length;
     if (!m.runs) {
-      canvas.drawRRect(
-        edge,
-        paint..color = ink.withValues(alpha: _whole * 0.5),
-      );
+      final dash = whole / math.max(1, (whole / 9).round());
+      paint
+        ..strokeCap = StrokeCap.butt
+        ..color = ink.withValues(alpha: _whole);
+      for (var at = 0.0; at < whole - 0.5; at += dash) {
+        canvas.drawPath(path.extractPath(at, at + dash * 0.5), paint);
+      }
       return;
     }
-    final path = (Path()..addRRect(edge)).computeMetrics().single;
-    final whole = path.length;
     final from = m.head * whole;
     const steps = 6;
     final step = whole * 0.3 / steps;

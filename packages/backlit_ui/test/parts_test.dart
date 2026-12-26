@@ -16,6 +16,7 @@ Future<void> _show(
   BacklitThemeData? theme,
   double scale = 1,
   double width = 360,
+  bool settle = true,
 }) async {
   tester.view.physicalSize = const Size(2400, 3000);
   addTearDown(tester.view.resetPhysicalSize);
@@ -45,7 +46,36 @@ Future<void> _show(
       ),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
+}
+
+const _word = Text('Print');
+
+// The picture's bytes, and how many of its pixels are clearly another colour in
+// a second one.
+Future<ByteData> _pixels(WidgetTester tester) async {
+  final box =
+      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+  return (await tester.runAsync(() async {
+    final image = await box.toImage();
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+    image.dispose();
+    return bytes!;
+  }))!;
+}
+
+int _changed(ByteData a, ByteData b) {
+  expect(a.lengthInBytes, b.lengthInBytes);
+  var count = 0;
+  for (var i = 0; i < a.lengthInBytes; i += 4) {
+    var most = 0;
+    for (var k = 0; k < 3; k++) {
+      final d = (a.getUint8(i + k) - b.getUint8(i + k)).abs();
+      if (d > most) most = d;
+    }
+    if (most > 80) count++;
+  }
+  return count;
 }
 
 // How much colour walls, panels and inks have by themselves.
@@ -54,14 +84,7 @@ const _grey = 10;
 // The most colour of any pixel and the sum of all of it, without what the wall
 // has by itself.
 Future<({int most, double sum})> _colour(WidgetTester tester) async {
-  final box =
-      _shot.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-  final data = (await tester.runAsync(() async {
-    final image = await box.toImage();
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-    image.dispose();
-    return bytes!;
-  }))!;
+  final data = await _pixels(tester);
   var most = 0;
   var sum = 0.0;
   for (var i = 0; i < data.lengthInBytes; i += 4) {
@@ -495,6 +518,65 @@ void main() {
     expect(answer, isNull);
     expect(find.text('Delete?'), findsNothing);
   });
+
+  // Without light a line says it, and it must be told from the piece's own
+  // edge and read on the darkest button too.
+  final asked = <String, Widget Function({bool loading})>{
+    'a button': ({loading = false}) =>
+        BacklitButton(onPressed: () {}, loading: loading, child: _word),
+    'a main button': ({loading = false}) =>
+        BacklitButton.primary(onPressed: () {}, loading: loading, child: _word),
+    'a main button that deletes': ({loading = false}) => BacklitButton.primary(
+      onPressed: () {},
+      isDestructiveAction: true,
+      loading: loading,
+      child: _word,
+    ),
+    'a chosen chip': ({loading = false}) =>
+        BacklitChip(label: _word, selected: true, onSelected: (_) {}),
+    'a slider': ({loading = false}) =>
+        BacklitSlider(value: 0.5, onChanged: (_) {}),
+  };
+  for (final MapEntry(key: name, value: build) in asked.entries) {
+    testWidgets('$name shows focus and work without light', (tester) async {
+      for (final theme in [
+        BacklitThemeData.dark(effects: BacklitEffects.plain),
+        BacklitThemeData.light(effects: BacklitEffects.plain),
+      ]) {
+        await _show(tester, build(), theme: theme);
+        final rest = await _pixels(tester);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+        expect(
+          _changed(rest, await _pixels(tester)),
+          greaterThan(150),
+          reason: 'focus, ${theme.colors.brightness}',
+        );
+        await tester.pumpWidget(const SizedBox());
+        if (!name.contains('button')) continue;
+        for (final still in [false, true]) {
+          await _show(
+            tester,
+            Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(disableAnimations: still),
+                child: build(loading: true),
+              ),
+            ),
+            theme: theme,
+            settle: false,
+          );
+          await tester.pump(const Duration(seconds: 1));
+          expect(
+            _changed(rest, await _pixels(tester)),
+            greaterThan(60),
+            reason: 'work, ${theme.colors.brightness}, still: $still',
+          );
+          await tester.pumpWidget(const SizedBox());
+        }
+      }
+    });
+  }
 
   testWidgets('a toast comes, answers and goes', (tester) async {
     late BuildContext page;

@@ -331,17 +331,12 @@ Widget backlitSegmentWell(
   final box = painter.width + 6;
   final line = painter.height;
   painter.dispose();
-  final Size(width: target, height: reach) = RawTapTargets.of(context).sizeOn();
+  final target = RawTapTargets.of(context).sizeOn().width;
   final room = first.length == 1 && !part.isTouch
       ? target - box
       : (math.max(target, box) - box) / 2;
   final double start = math.max(1, 13 - math.max(0, room));
-  // As tall as a field with a line of text, in large text too.
-  final button = icon == null ? 0.0 : (part.isTouch ? 44.0 : 32.0);
-  final above = math.max(
-    part.isTouch ? 1.0 : 4.0,
-    (line + 24 - math.max(button, math.max(reach, line + 4))) / 2,
-  );
+  final above = part.isTouch ? 1.0 : 4.0;
   return BacklitWell(
     layers: layers,
     enabled: enabled,
@@ -359,25 +354,29 @@ Widget backlitSegmentWell(
             icon == null ? 14 : 6,
             above,
           ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            heightFactor: 1,
-            child: segments,
+    child: ConstrainedBox(
+      // As tall as a field with a line of text, in large text too.
+      constraints: BoxConstraints(minHeight: line + 24 - 2 * above),
+      child: Row(
+        children: [
+          Expanded(
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: segments,
+            ),
           ),
-        ),
-        if (icon != null) ...[
-          const SizedBox(width: 8),
-          BacklitFieldButton(
-            icon: BacklitIcon(icon),
-            semanticLabel: iconLabel!,
-            onPressed: enabled ? onOpen : null,
-            style: part.effects.asStyle(),
-          ),
+          if (icon != null) ...[
+            const SizedBox(width: 8),
+            BacklitFieldButton(
+              icon: BacklitIcon(icon),
+              semanticLabel: iconLabel!,
+              onPressed: enabled ? onOpen : null,
+              style: part.effects.asStyle(),
+            ),
+          ],
         ],
-      ],
+      ),
     ),
   );
 }
