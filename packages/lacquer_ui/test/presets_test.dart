@@ -228,16 +228,15 @@ void main() {
     }
   });
 
-  test('Silver changes the metal, and in light mode the lacquers', () {
+  test('Silver changes only the colours', () {
     final silver = lacquerPresets.singleWhere((p) => p.id == 'silver');
-    LacquerThemeData own(Brightness b) => LacquerThemeData.of(b);
-    expect(_apart(own(Brightness.dark), silver.theme(Brightness.dark)), [
-      'inlay',
-    ]);
-    final light = silver.theme(Brightness.light);
-    expect(_apart(own(Brightness.light), light), ['colours', 'inlay']);
-    // Red stays what it was, for what stops or deletes.
-    expect(light.colors.danger, own(Brightness.light).colors.danger);
+    for (final b in Brightness.values) {
+      final own = LacquerThemeData.of(b);
+      final theme = silver.theme(b);
+      expect(_apart(own, theme), ['colours']);
+      // Red stays what it was, for what stops or deletes.
+      expect(theme.colors.danger, own.colors.danger);
+    }
   });
 
   // Every preset keeps Lacquer's laws: its corners step or cut alike on all

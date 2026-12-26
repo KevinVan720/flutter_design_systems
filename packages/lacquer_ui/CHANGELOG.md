@@ -3,8 +3,8 @@
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
   on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
   sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
-- The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver laid in for brass; in light mode a
-  cool paper and black lacquer for the main button.
+- The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver in place of brass, on a neutral
+  black in dark mode; in light mode a cool paper and black lacquer for the main button.
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
