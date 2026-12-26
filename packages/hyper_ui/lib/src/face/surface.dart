@@ -549,6 +549,14 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
+/// Whether the engine makes a picture of every clip that is no round box, again
+/// in each frame of a scroll: a web build without WebAssembly. A test may say
+/// so.
+@visibleForTesting
+bool? debugHyperPicturesClips;
+
+bool get _picturesClips => debugHyperPicturesClips ?? (kIsWeb && !kIsWasm);
+
 /// Paints a [HyperSurface].
 ///
 /// {@category Surfaces}
@@ -1045,15 +1053,22 @@ class RenderHyperSurface extends RenderProxyBox {
       outline.radius,
       corners: outline.corners,
     );
-    // Only round the piece: some of them let the page through.
-    canvas
-      ..save()
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(box.inflate(120))
-          ..addPath(outline.toPath(), Offset.zero),
-      );
+    // Only round the piece: some of them let the page through. A web build
+    // without WebAssembly makes a picture of such a clip for every frame, so
+    // there the shadow is drawn whole and the piece taken out of it.
+    final takesOut = _picturesClips;
+    if (takesOut) {
+      canvas.saveLayer(box.inflate(soft * 3 + down + 1), Paint());
+    } else {
+      canvas
+        ..save()
+        ..clipPath(
+          Path()
+            ..fillType = PathFillType.evenOdd
+            ..addRect(box.inflate(120))
+            ..addPath(outline.toPath(), Offset.zero),
+        );
+    }
     moved(down).draw(
       canvas,
       Paint()
@@ -1075,6 +1090,7 @@ class RenderHyperSurface extends RenderProxyBox {
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
       );
     }
+    if (takesOut) outline.draw(canvas, Paint()..blendMode = BlendMode.dstOut);
     canvas.restore();
     if (glow == null && dark && solid) {
       outline

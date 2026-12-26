@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_ui/src/face/surface.dart' show debugHyperPicturesClips;
 
 import 'support.dart';
 
@@ -504,6 +505,41 @@ void main() {
     expect(high('All') / title, closeTo(1.1, 0.03));
     expect(high('Time') / name, closeTo(1.3, 0.05));
     expect(tester.takeException(), isNull);
+    await clear(tester);
+  });
+
+  testWidgets('a shadow is the same where the engine pictures each clip', (
+    tester,
+  ) async {
+    addTearDown(() => debugHyperPicturesClips = null);
+    Widget piece() => const SizedBox(
+      width: 160,
+      height: 90,
+      child: HyperSurface(
+        face: HyperFace(fill: Color(0x80FFFFFF), lift: HyperLift.low),
+      ),
+    );
+    Future<List<Color>> across() async {
+      final box = tester.getRect(find.byType(HyperSurface));
+      final picture = await seen(tester);
+      return [
+        for (var y = -30.0; y <= 30; y += 2)
+          colorAt(tester, picture, box.bottomCenter + Offset(0, y)),
+      ];
+    }
+
+    await show(tester, piece());
+    expect(find.byType(HyperSurface), paints..clipPath());
+    final cut = await across();
+    debugHyperPicturesClips = true;
+    await show(tester, const SizedBox());
+    await show(tester, piece());
+    expect(find.byType(HyperSurface), isNot(paints..clipPath()));
+    final whole = await across();
+    expect(cut.first, isNot(cut.last));
+    for (final (i, color) in cut.indexed) {
+      expect(near(whole[i], color, 0.02), isTrue, reason: '$i');
+    }
     await clear(tester);
   });
 }
