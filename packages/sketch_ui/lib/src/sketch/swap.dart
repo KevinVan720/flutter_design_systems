@@ -49,8 +49,6 @@ class SketchSwap<T> extends StatelessWidget {
       builder: builder,
       alignment: alignment,
       motion: style?.motion ?? theme.swapStyle?.motion ?? theme.motion.panel,
-      // A drawn line runs a little past its box.
-      clipBehavior: Clip.none,
       transitionBuilder: (context, details, child) =>
           SketchDrawn.swap(details, child: child),
     );
