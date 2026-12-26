@@ -401,14 +401,16 @@ extension _TaskDesk on _WorkspaceState {
     ),
   );
 
-  Widget rowMenu(Set<String> ids, String label) => Builder(
-    builder: (anchor) => NeumorphicTooltip(
+  Widget rowMenu(Set<String> ids, String label) => StintRowMenu(
+    open: (anchor) => _menu(anchor, _items(ids), ids),
+    builder: (_, isOpen, open) => NeumorphicTooltip(
       message: label,
       child: NeumorphicIconButton(
         Icon(LucideIcons.ellipsis),
         semanticLabel: label,
         size: 38,
-        onPressed: () => _menu(anchor, _items(ids), ids),
+        style: rowMenuStyle(open: isOpen),
+        onPressed: open,
       ),
     ),
   );

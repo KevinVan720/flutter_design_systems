@@ -125,16 +125,21 @@ class _BookState extends State<_Book> {
     );
   }
 
-  Widget action(IconData icon, String label, VoidCallback? press) =>
-      LedgerTooltip(
-        message: label,
-        child: LedgerIconButton.outlined(
-          Icon(icon),
-          key: ValueKey(label),
-          semanticLabel: '',
-          onPressed: press,
-        ),
-      );
+  Widget action(
+    IconData icon,
+    String label,
+    VoidCallback? press, {
+    LedgerStyle? style,
+  }) => LedgerTooltip(
+    message: label,
+    child: LedgerIconButton.outlined(
+      Icon(icon),
+      key: ValueKey(label),
+      semanticLabel: '',
+      style: style,
+      onPressed: press,
+    ),
+  );
   Widget wordmark({bool rail = false, bool homeLink = false}) {
     final mark = ExcludeSemantics(
       child: rail

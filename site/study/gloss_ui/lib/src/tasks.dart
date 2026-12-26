@@ -421,9 +421,9 @@ extension _Tasks on _WorkspaceState {
       alignEnd: true,
       semanticLabel: w.actions,
       items: _items(ids),
-      builder: (_, toggle, _) => GlossIconButton(
+      builder: (_, toggle, _) => GlossIconButton.plain(
         tooltip: '${w.actions}${w.dot}$label',
-        icon: const Icon(LucideIcons.ellipsis, size: 16),
+        icon: const Icon(LucideIcons.ellipsis),
         onPressed: toggle,
       ),
     );

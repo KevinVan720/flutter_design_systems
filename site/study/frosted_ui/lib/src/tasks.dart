@@ -400,22 +400,27 @@ extension _TaskPages on _WorkspaceState {
     ];
   }
 
-  Widget rowMenu(Set<String> ids, String name) => Builder(
-    builder: (anchor) => _IconAct(
-      icon: LucideIcons.ellipsis,
-      label: name,
-      act: () async {
-        final acts = _acts(ids);
-        final chosen = await FrostedMenu.show<int>(
-          anchor,
-          semanticLabel: name,
-          items: [
-            for (final (i, act) in acts.indexed)
-              FrostedMenuItem(i, Text(act.name)),
-          ],
-        );
-        if (chosen != null && mounted) acts[chosen].run();
-      },
+  Widget rowMenu(Set<String> ids, String name) => StintRowMenu(
+    open: (anchor) async {
+      final acts = _acts(ids);
+      final chosen = await FrostedMenu.show<int>(
+        anchor,
+        semanticLabel: name,
+        items: [
+          for (final (i, act) in acts.indexed)
+            FrostedMenuItem(i, Text(act.name)),
+        ],
+      );
+      if (chosen != null && mounted) acts[chosen].run();
+    },
+    builder: (context, isOpen, open) => StintRowDots(
+      open: isOpen,
+      dots: Icon(
+        LucideIcons.ellipsis,
+        size: 18,
+        color: context.frostedTheme.colorScheme.textPrimary,
+      ),
+      child: _IconAct(icon: LucideIcons.ellipsis, label: name, act: open),
     ),
   );
 
