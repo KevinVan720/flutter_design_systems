@@ -69,7 +69,8 @@ class CivicFollowEnd extends StatelessWidget {
 
   /// This part's style, over [CivicThemeData.followEndStyle].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final CivicStyle? style;
 
   @override
@@ -80,6 +81,11 @@ class CivicFollowEnd extends StatelessWidget {
         style?.motion ??
         context.civicTheme.followEndStyle?.motion ??
         context.civicTheme.motion.panel;
+    final inset =
+        (style?.padding ?? context.civicTheme.followEndStyle?.padding)?.resolve(
+          const {},
+        ) ??
+        const EdgeInsets.all(CivicSpacing.s16);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -92,7 +98,7 @@ class CivicFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(CivicSpacing.s16),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
