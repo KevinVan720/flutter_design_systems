@@ -11,6 +11,9 @@
   (`RawCounter.stagger`), and a number with units stands in the order of a sentence in the reader's direction.
   A long answer can be read from its start (`RawFollowEnd.keepInView`), and the way back can stand at a side
   (`RawFollowEnd.alignment`). Code lines wider than their block scroll by the arrow keys.
+- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
+  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
+  the first swipe.
 - Their words in the 30 languages: `RawWidgetsLocalizations.workStateLabel`, `followEndLabel`, `newCountLabel`,
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
