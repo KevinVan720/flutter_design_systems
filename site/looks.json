@@ -159,6 +159,34 @@
         ]
       },
       {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#ff8fa6",
+          "#9a8bff",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ff8fa6",
+          "#9a8bff",
+          "#1b1a1d"
+        ]
+      },
+      {
+        "id": "citrus",
+        "name": "Citrus",
+        "day": [
+          "#ffd84d",
+          "#a9dc52",
+          "#d6d3cd"
+        ],
+        "night": [
+          "#ffd84d",
+          "#a9dc52",
+          "#1b1a1d"
+        ]
+      },
+      {
         "id": "moon",
         "name": "Moon",
         "day": [

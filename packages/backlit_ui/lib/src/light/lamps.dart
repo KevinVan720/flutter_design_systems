@@ -42,6 +42,18 @@ class BacklitLamps with Diagnosticable {
     lower: Color(0xFF3F9DFF),
   );
 
+  /// Rose and violet.
+  static const BacklitLamps dusk = BacklitLamps(
+    upper: Color(0xFFFF8FA6),
+    lower: Color(0xFF9A8BFF),
+  );
+
+  /// Yellow and lime.
+  static const BacklitLamps citrus = BacklitLamps(
+    upper: Color(0xFFFFD84D),
+    lower: Color(0xFFA9DC52),
+  );
+
   /// White, without a hue.
   static const BacklitLamps moon = BacklitLamps(
     upper: Color(0xFFE4EAF4),
@@ -69,16 +81,20 @@ class BacklitLamps with Diagnosticable {
 
   /// The line of keyboard focus on a page of [brightness]: nearly white from
   /// the upper lamp in the dark look, the lower lamp's colour, deeper, in the
-  /// light one.
+  /// light one, equally dark whatever its hue.
   Color focusLine(Brightness brightness) {
     if (brightness == Brightness.dark) {
       return Color.lerp(upper, const Color(0xFFFFFFFF), 0.68)!;
     }
     final hue = HSLColor.fromColor(lower);
-    return hue
+    var line = hue
         .withSaturation(math.min(hue.saturation, 0.46))
-        .withLightness(math.min(hue.lightness, 0.58))
-        .toColor();
+        .withLightness(math.min(hue.lightness, 0.58));
+    // A green or a yellow is lighter to the eye than a blue of its lightness.
+    while (line.toColor().computeLuminance() > 0.26) {
+      line = line.withLightness(line.lightness - 0.02);
+    }
+    return line.toColor();
   }
 
   /// Between [a] and [b].
