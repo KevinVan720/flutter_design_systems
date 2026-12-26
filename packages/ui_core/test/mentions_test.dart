@@ -767,6 +767,44 @@ void main() {
     expect(widths.take(2), [closeTo(56, 1), closeTo(98, 1)]);
   });
 
+  testWidgets('its surface is told where the sign is', (tester) async {
+    RawPopoverInfo? place;
+    Widget app(Alignment at) => harness(
+      Align(
+        alignment: at,
+        child: SizedBox(
+          width: 300,
+          child: RawMentions(
+            triggers: const [RawMentionTrigger('@', options: _people)],
+            optionBuilder: (context, option, states) => Text(option.title),
+            surfaceBuilder: (context, list) {
+              place = RawMentions.placeOf(context);
+              return SizedBox(width: 200, child: list);
+            },
+            child: RawTextField(controller: text, focusNode: focus),
+          ),
+        ),
+      ),
+    );
+    for (final (at, side) in [
+      (Alignment.topLeft, RawPopoverSide.below),
+      (Alignment.bottomLeft, RawPopoverSide.above),
+    ]) {
+      await tester.pumpWidget(app(at));
+      focus.requestFocus();
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText), 'Hello @');
+      await tester.pumpAndSettle();
+      expect(place!.side, side);
+      final sign = place!.anchorRect, list = place!.surfaceRect.value!;
+      expect(sign.left, greaterThan(0));
+      expect(list.width, 200);
+      expect(list.contains(Offset(sign.center.dx, list.center.dy)), isTrue);
+      await tester.enterText(find.byType(EditableText), '');
+      await tester.pumpAndSettle();
+    }
+  });
+
   testWidgets('a field without a mentions controller stops with what to do', (
     tester,
   ) async {

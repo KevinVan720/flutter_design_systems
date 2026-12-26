@@ -542,7 +542,8 @@ class RawMentions extends StatefulWidget {
   final RawMentionOptionBuilder optionBuilder;
 
   /// Paints the list's surface; null shows the bare list. It gives the list
-  /// its width.
+  /// its width. [placeOf] tells it where the sign is, for a tail that points
+  /// there.
   final RawOptionsSurfaceBuilder? surfaceBuilder;
 
   /// Paints the list's heading ([RawMentionTrigger.label], or the title of the
@@ -580,6 +581,13 @@ class RawMentions extends StatefulWidget {
   /// What holds the text field.
   final Widget child;
 
+  /// Where the list with [context] in it stands: on which side of the line, and
+  /// the sign's rectangle ([RawPopoverInfo.anchorRect]) beside the list's own
+  /// ([RawPopoverInfo.surfaceRect], which a tail's painter repaints by). Null
+  /// outside a list.
+  static RawPopoverInfo? placeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ListPlace>()?.info;
+
   @override
   State<RawMentions> createState() => _RawMentionsState();
 
@@ -610,6 +618,15 @@ class RawMentions extends StatefulWidget {
       ..add(DoubleProperty('maxHeight', maxHeight, defaultValue: 300))
       ..add(DoubleProperty('gap', gap, defaultValue: 6));
   }
+}
+
+class _ListPlace extends InheritedWidget {
+  const _ListPlace({required this.info, required super.child});
+
+  final RawPopoverInfo info;
+
+  @override
+  bool updateShouldNotify(_ListPlace oldWidget) => info != oldWidget.info;
 }
 
 // The word at the caret that starts with a sign: from [start], its letters
@@ -1170,7 +1187,12 @@ class _RawMentionsState extends State<RawMentions> implements MentionsHost {
               anchorBuilder: (context, anchor) => const SizedBox.expand(),
               // A press in the list is a press in the field.
               overlayBuilder: (context, info) => TextFieldTapRegion(
-                child: ExcludeFocus(child: _list(context)),
+                child: ExcludeFocus(
+                  child: _ListPlace(
+                    info: info,
+                    child: Builder(builder: _list),
+                  ),
+                ),
               ),
             ),
           ),
