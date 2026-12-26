@@ -78,11 +78,18 @@ class AuroraFollowEnd extends StatelessWidget {
   final String Function(int count)? newLabel;
 
   /// The button's look over [AuroraThemeData.followEndStyle]: every value of
-  /// [AuroraStyle], and [RawStyle.motion] for the way the list goes to its end.
+  /// [AuroraStyle], [RawStyle.padding] being its distance to the list's edges
+  /// and [RawStyle.motion] the way the list goes to its end.
   final AuroraStyle? style;
 
   @override
   Widget build(BuildContext context) {
+    final layers = [style, AuroraTheme.of(context).followEndStyle];
+    final edges = AuroraPart(
+      context,
+      layers,
+      const {},
+    ).padding(const EdgeInsets.all(12));
     final words = RawWidgetsLocalizations.of(context);
     final name = semanticLabel ?? words.followEndLabel;
     final count = newCount > 0
@@ -106,7 +113,7 @@ class AuroraFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: edges,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
@@ -123,7 +130,7 @@ class AuroraFollowEnd extends StatelessWidget {
                   ),
                   builder: (context, following) => following
                       ? const SizedBox.shrink()
-                      : _button(context, details.toEnd, name, count),
+                      : _button(context, layers, details.toEnd, name, count),
                 ),
               ),
             ),
@@ -136,78 +143,74 @@ class AuroraFollowEnd extends StatelessWidget {
 
   Widget _button(
     BuildContext context,
+    List<AuroraStyle?> layers,
     VoidCallback toEnd,
     String name,
     String? count,
-  ) {
-    final layers = [style, AuroraTheme.of(context).followEndStyle];
-    return RawButton(
-      onPressed: toEnd,
-      semanticLabel: count == null ? name : '$count, $name',
-      mouseCursor: AuroraPart.cursor(layers),
-      builder: (context, states, _) {
-        final part = AuroraPart(context, layers, states);
-        final c = part.colors;
-        final ink = part.ink(c.ink);
-        final least = part.look.minimumSize;
-        return AuroraPressable(
-          child: part.surface(
-            AuroraFace(
-              fill: part.isOver ? part.raisedOver : c.float,
-              hairline: 0.09,
-              radius: auroraRound,
-              lift: 10,
+  ) => RawButton(
+    onPressed: toEnd,
+    semanticLabel: count == null ? name : '$count, $name',
+    mouseCursor: AuroraPart.cursor(layers),
+    builder: (context, states, _) {
+      final part = AuroraPart(context, layers, states);
+      final c = part.colors;
+      final ink = part.ink(c.ink);
+      final least = part.look.minimumSize;
+      return AuroraPressable(
+        child: part.surface(
+          AuroraFace(
+            fill: part.isOver ? part.raisedOver : c.float,
+            hairline: 0.09,
+            radius: auroraRound,
+            lift: 10,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minWidth: least?.width ?? 36,
+              minHeight: least?.height ?? 36,
             ),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: least?.width ?? 36,
-                minHeight: least?.height ?? 36,
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: count == null ? 10 : 13,
+                vertical: 8,
               ),
-              child: Padding(
-                padding: part.padding(
-                  EdgeInsets.symmetric(
-                    horizontal: count == null ? 10 : 13,
-                    vertical: 8,
-                  ),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: auroraWords(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const AuroraIcon(AuroraIcons.arrowDown),
-                        Flexible(
-                          child: AuroraSwap<String?>(
-                            value: count,
-                            builder: (context, count) => count == null
-                                ? const SizedBox.shrink()
-                                : Padding(
-                                    padding: const EdgeInsetsDirectional.only(
-                                      start: 7,
-                                    ),
-                                    child: Text(count),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: auroraWords(
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const AuroraIcon(AuroraIcons.arrowDown),
+                      Flexible(
+                        child: AuroraSwap<String?>(
+                          value: count,
+                          builder: (context, count) => count == null
+                              ? const SizedBox.shrink()
+                              : Padding(
+                                  padding: const EdgeInsetsDirectional.only(
+                                    start: 7,
                                   ),
-                          ),
+                                  child: Text(count),
+                                ),
                         ),
-                      ],
-                    ),
-                    style: part.text(
-                      AuroraTheme.of(context).textTheme.label,
-                      ink,
-                    ),
-                    icon: part.iconInk(ink),
-                    iconSize: part.look.iconSize ?? 16,
+                      ),
+                    ],
                   ),
+                  style: part.text(
+                    AuroraTheme.of(context).textTheme.label,
+                    ink,
+                  ),
+                  icon: part.iconInk(ink),
+                  iconSize: part.look.iconSize ?? 16,
                 ),
               ),
             ),
           ),
-        );
-      },
-    );
-  }
+        ),
+      );
+    },
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
