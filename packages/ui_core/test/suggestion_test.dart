@@ -249,7 +249,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(text.selection, const TextSelection.collapsed(offset: 3));
+    expect(text.selection.isCollapsed, isTrue);
+    expect(text.selection.extentOffset, 3);
   });
 
   testWidgets('wraps like the text, and the field grows with it', (

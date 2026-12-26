@@ -2089,14 +2089,11 @@ class _RawTextFieldState extends State<RawTextField>
                     _StopAtTextEnd<ExtendSelectionToLineBreakIntent>(this),
                 ExpandSelectionToLineBreakIntent:
                     _StopAtTextEnd<ExpandSelectionToLineBreakIntent>(this),
+                // Flutter's field has one action for both, of their shared kind.
                 ExtendSelectionVerticallyToAdjacentLineIntent:
-                    _StopAtTextEnd<
-                      ExtendSelectionVerticallyToAdjacentLineIntent
-                    >(this),
+                    _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
                 ExtendSelectionVerticallyToAdjacentPageIntent:
-                    _StopAtTextEnd<
-                      ExtendSelectionVerticallyToAdjacentPageIntent
-                    >(this),
+                    _StopAtTextEnd<DirectionalCaretMovementIntent>(this),
               },
               child: editable,
             ),
