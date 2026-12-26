@@ -142,24 +142,19 @@ class _SketchAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => SketchFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: RawStyle.from(
-        padding:
-            sides(context) +
-            const EdgeInsets.symmetric(vertical: SketchSpacing.medium),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
-    ),
+  }) => SketchFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: RawStyle.from(padding: wayIn.copyWith(bottom: SketchSpacing.medium)),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

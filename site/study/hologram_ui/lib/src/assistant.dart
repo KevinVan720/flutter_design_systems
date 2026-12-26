@@ -106,22 +106,19 @@ class _HologramAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => HologramFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: RawStyle.from(
-        padding: sides(context) + const EdgeInsets.symmetric(vertical: 12),
-      ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
-    ),
+  }) => HologramFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: RawStyle.from(padding: wayIn.copyWith(bottom: 12)),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

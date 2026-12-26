@@ -103,6 +103,7 @@ class _TermAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -110,8 +111,7 @@ class _TermAssistant extends AssistantKit {
   }) => TermFollowEnd(
     keepInView: question,
     alignment: wayAt,
-    // On the column's edges, not on those of the room beside it.
-    style: TermStyle(padding: WidgetStatePropertyAll(_sides())),
+    style: TermStyle(padding: WidgetStatePropertyAll(wayIn)),
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,

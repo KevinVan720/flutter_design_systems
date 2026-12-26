@@ -577,20 +577,31 @@ void checkParts({
       testWidgets('the way to the newest covers no words at ${width.round()}', (
         tester,
       ) async {
-        await open(tester, 'page=assistant', width: width);
+        await open(tester, 'page=assistant', width: width, height: 560);
         await ask(tester, askFor(AssistantThing.week, w));
         final question = drawn(askFor(AssistantThing.week, w)).first;
         final talk = Scrollable.of(tester.element(question));
         talk.position.jumpTo(0);
         await tester.pumpAndSettle();
-        final way = placeOf(control('Go to the newest').evaluate().last);
+        // Terminal writes it in small letters.
+        final way = placeOf(
+          [
+            for (final name in ['Go to the newest', 'go to the newest'])
+              ...control(name).evaluate(),
+          ].last,
+        );
         final lines = find.descendant(
           of: find.byWidget(talk.widget),
           matching: find.byType(RichText),
         );
         for (final line in lines.evaluate()) {
           final words = tester.getRect(find.byWidget(line.widget).first);
-          expect(words.overlaps(way), isFalse, reason: '${line.widget}');
+          // Beside the talk, so that it covers none however far that is.
+          expect(
+            words.right <= way.left || words.left >= way.right,
+            isTrue,
+            reason: '$way over ${line.widget}',
+          );
         }
       });
     }
