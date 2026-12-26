@@ -10,6 +10,12 @@ import 'support.dart';
 
 void _none() {}
 
+// Runs what a screen reader does on the node [words] are heard on.
+void _activate(WidgetTester tester, Finder words) {
+  final node = tester.getSemantics(words);
+  node.owner!.performAction(node.id, SemanticsAction.tap);
+}
+
 void main() {
   loadTheLight();
 
@@ -40,7 +46,7 @@ void main() {
         isSelected: true,
       ),
     );
-    tester.semantics.tap(find.semantics.byLabel('Actions'));
+    _activate(tester, find.bySemanticsLabel('Actions'));
     await tester.pumpAndSettle();
     expect((row, menu), (0, 1));
     semantics.dispose();
@@ -64,8 +70,12 @@ void main() {
         ),
       ),
     );
-    tester.semantics.tap(find.semantics.byLabel('Share'));
-    tester.semantics.tap(find.semantics.byLabel('Studio map'));
+    expect(
+      tester.getSemantics(find.text('Share')),
+      isSemantics(label: 'Share', isButton: true),
+    );
+    _activate(tester, find.text('Share'));
+    _activate(tester, find.text('Studio map'));
     await tester.pumpAndSettle();
     expect((card, button), (1, 1));
     semantics.dispose();
@@ -150,9 +160,9 @@ void main() {
       tester.getSemantics(find.text('Lisbon')),
       isSemantics(label: 'Lisbon', isButton: false, hasEnabledState: false),
     );
-    tester.semantics.tap(find.semantics.byLabel('Billable'));
-    tester.semantics.tap(find.semantics.byLabel('Share'));
-    tester.semantics.tap(find.semantics.byLabel('Delete Design'));
+    _activate(tester, find.text('Billable'));
+    _activate(tester, find.text('Share'));
+    _activate(tester, find.bySemanticsLabel('Delete Design'));
     await tester.pumpAndSettle();
     expect((on, acted, gone), (true, 1, 1));
     // Under a pointer too the cross is not the chip.
@@ -262,15 +272,14 @@ void main() {
     });
 
     testWidgets('say that they did not come, and try again', (tester) async {
-      var tries = 0;
+      var isDown = true;
       await show(
         tester,
         AuroraTagInput<String>(
           labelText: 'Labels',
           values: const [],
           search: (query) {
-            tries++;
-            if (tries == 1) throw StateError('offline');
+            if (isDown) throw StateError('offline');
             return ['Design'];
           },
           onChanged: (_) {},
@@ -279,11 +288,11 @@ void main() {
       await type(tester, 'De');
       await tester.pumpAndSettle();
       expect(find.text('Try again'), findsOneWidget);
+      isDown = false;
       // The arrow goes to it from the field, and Enter runs it.
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       await tester.pumpAndSettle();
-      expect(tries, greaterThan(1));
       expect(find.text('Design'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });

@@ -197,7 +197,6 @@ class _AuroraWellState extends State<AuroraWell> {
       includeSemantics: false,
       onFocusChange: (has) => setState(() => _focused = has),
       child: MouseRegion(
-        opaque: false,
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
             : SystemMouseCursors.text,

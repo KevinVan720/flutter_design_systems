@@ -260,6 +260,8 @@ class AuroraPageDots extends StatelessWidget {
   /// face.
   final AuroraStyle? style;
 
+  static const double _size = 8, _open = 24;
+
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).pageDotsStyle];
@@ -271,18 +273,15 @@ class AuroraPageDots extends StatelessWidget {
         pageLabel?.call(index, pageCount) ??
         RawWidgetsLocalizations.of(context)
             .carouselSlideLabel(index, pageCount);
-    Widget cell(int index, Set<WidgetState> states) => ConstrainedBox(
-      constraints: BoxConstraints(
-        // The room between two dots is part of them, so that a finger finds
-        // them.
-        minWidth: math.max(18, reach.width),
-        minHeight: reach.height,
+    // The room between two dots is part of them, so that a finger finds them;
+    // it is the same between any two.
+    final beside = (math.max(18, reach.width) - _size) / 2;
+    Widget cell(int index, Set<WidgetState> states) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: beside,
+        vertical: (reach.height - _size) / 2,
       ),
-      child: Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: _dot(context, layers, states, open: index == page),
-      ),
+      child: _dot(context, layers, states, open: index == page),
     );
     return Semantics(
       container: true,
@@ -329,7 +328,9 @@ class AuroraPageDots extends StatelessWidget {
               ? (part.isPlain ? c.ink : c.lit)
               : part.isOver
               ? c.inkMuted
-              : c.chosenOver,
+              : c.isDark
+              ? Color.lerp(c.chosenOver, c.value, 0.5)!
+              : c.knob,
           hairline: open && !part.isPlain ? 0.2 : 0,
           radius: 4,
           reach: 0,
@@ -343,8 +344,8 @@ class AuroraPageDots extends StatelessWidget {
             ? const Duration(milliseconds: 230)
             : Duration.zero,
         curve: Curves.easeOutCubic,
-        width: open ? 24 : 8,
-        height: 8,
+        width: open ? _open : _size,
+        height: _size,
       ),
     );
   }

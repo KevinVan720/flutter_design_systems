@@ -239,6 +239,8 @@ class _Card extends StatelessWidget {
       child: AuroraFloating(
         style: style,
         child: RawScrollingBody(
+          // Each step begins at its top.
+          key: ValueKey(details.step),
           minChildHeight: auroraFieldRoom(context),
           top: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

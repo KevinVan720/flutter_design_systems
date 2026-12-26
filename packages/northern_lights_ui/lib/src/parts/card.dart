@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
 import '../light/surface.dart';
+import '../light/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -81,7 +82,7 @@ class AuroraCard extends StatelessWidget {
       statesController: statesController,
       mouseCursor: AuroraPart.cursor(layers),
       builder: (context, states, _) =>
-          AuroraPressable(child: _panel(AuroraPart(context, layers, states))),
+          AuroraTouch(child: _panel(AuroraPart(context, layers, states))),
     );
   }
 
