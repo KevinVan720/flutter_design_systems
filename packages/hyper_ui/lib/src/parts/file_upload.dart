@@ -124,7 +124,12 @@ class HyperFileUpload extends StatelessWidget {
                     ),
                   HyperButton(
                     onPressed: onPressed,
-                    style: feel.asStyle(),
+                    // It stands on a field's grey, which a grey one is lost on.
+                    style: HyperStyle(
+                      backgroundColor: WidgetStatePropertyAll(
+                        c.isDark ? c.buttonOnCard : c.card,
+                      ),
+                    ).merge(feel.asStyle()),
                     child: Text(buttonLabel),
                   ),
                 ],

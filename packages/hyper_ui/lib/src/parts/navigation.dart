@@ -144,6 +144,11 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   // From here on the list stands beside the page; under it, over the page.
   static const double _beside = 1180;
 
+  // How much of the window the list takes: more for large words, so that a long
+  // one isn't broken.
+  static double _widthOf(BuildContext context) =>
+      280 * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.35);
+
   void _choose(int index, {required bool over}) {
     if (over && (_side ?? false)) setState(() => _side = false);
     widget.onDestinationSelected(index);
@@ -156,7 +161,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     return LayoutBuilder(
       builder: (context, box) {
         final wide = box.maxWidth >= hyperWideWidth;
-        final beside = box.maxWidth >= _beside;
+        final beside = box.maxWidth >= _beside + _widthOf(context) - 280;
         final open = wide && (_side ?? beside);
         return RawAdaptiveShell(
           mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
@@ -197,6 +202,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   ) => Builder(
     builder: (context) {
       final media = MediaQuery.of(context);
+      final width = _widthOf(context);
       final view = MediaQueryData.fromView(View.of(context));
       final start = Directionality.of(context) == TextDirection.ltr
           ? view.padding.left
@@ -218,14 +224,14 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           children: [
             Padding(
               padding: EdgeInsetsDirectional.only(
-                start: beside ? (start + 280) * math.max(0, t) : 0,
+                start: beside ? (start + width) * math.max(0, t) : 0,
               ),
               child: page,
             ),
             if (t < 0.999)
               PositionedDirectional(
                 top: media.padding.top + 16,
-                start: beside ? (start + 280) * math.max(0, t) : 0,
+                start: beside ? (start + width) * math.max(0, t) : 0,
                 end: 0,
                 child: IgnorePointer(
                   ignoring: open,
@@ -340,9 +346,10 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   }) {
     final part = HyperPart(context, layers, const {});
     final toStart = Directionality.of(context) == TextDirection.ltr ? -1 : 1;
+    final width = _widthOf(context);
     final list = SafeArea(
       child: SizedBox(
-        width: 280,
+        width: width,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 0, 12),
           child: HyperSurface(
@@ -414,9 +421,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
             value: open ? 1 : 0,
             motion: HyperMotion.fold,
             builder: (context, t, child) => t <= 0.001
-                ? const SizedBox(width: 280)
+                ? SizedBox(width: width)
                 : Transform.translate(
-                    offset: Offset(300.0 * toStart * (1 - t), 0),
+                    offset: Offset((width + 20) * toStart * (1 - t), 0),
                     child: Opacity(
                       opacity: (t * 1.4).clamp(0.0, 1.0),
                       child: child,

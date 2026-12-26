@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -97,72 +98,77 @@ class HyperBanner extends StatelessWidget {
           radius: 20,
         ),
         washes: false,
-        child: Padding(
-          padding: EdgeInsets.only(left: room.left, right: room.right),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: tall,
-                child: IconTheme.merge(
-                  data: IconThemeData(
-                    color: part.iconInk(tone.of(c)),
-                    size: part.look.iconSize ?? 22,
-                  ),
-                  child: icon ?? HyperIcon(_icon(tone)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Padding(
-                  padding: tall,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (title case final words?)
-                        DefaultTextStyle(
-                          style: part.text(type.bodyStrong, ink),
-                          child: words,
-                        ),
-                      DefaultTextStyle(
-                        style: title == null
-                            ? part.text(type.body, ink)
-                            : type.secondary.copyWith(color: c.inkMuted),
-                        child: message,
-                      ),
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(height: 14),
-                        Wrap(spacing: 10, runSpacing: 10, children: actions),
-                      ],
-                    ],
-                  ),
-                ),
-              ),
-              if (onDismiss != null) ...[
-                const SizedBox(width: 4),
+        child: HyperGround(
+          kind: part.ground == HyperGroundKind.sheet
+              ? HyperGroundKind.sheet
+              : HyperGroundKind.card,
+          child: Padding(
+            padding: EdgeInsets.only(left: room.left, right: room.right),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
                 Padding(
-                  // The cross stands on the first line.
-                  padding: EdgeInsets.only(
-                    top: math.max(
-                      0,
-                      room.top +
-                          11 -
-                          RawTapTargets.of(context).sizeOn().height / 2,
+                  padding: tall,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: part.iconInk(tone.of(c)),
+                      size: part.look.iconSize ?? 22,
                     ),
-                  ),
-                  child: HyperIconButton.plain(
-                    style: const HyperStyle(
-                      minimumSize: WidgetStatePropertyAll(Size(30, 30)),
-                      iconSize: WidgetStatePropertyAll(18),
-                    ),
-                    icon: const HyperIcon(HyperIcons.close),
-                    semanticLabel: RawWidgetsLocalizations.of(context)
-                        .closeButtonLabel,
-                    onPressed: onDismiss,
+                    child: icon ?? HyperIcon(_icon(tone)),
                   ),
                 ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Padding(
+                    padding: tall,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title case final words?)
+                          DefaultTextStyle(
+                            style: part.text(type.bodyStrong, ink),
+                            child: words,
+                          ),
+                        DefaultTextStyle(
+                          style: title == null
+                              ? part.text(type.body, ink)
+                              : type.secondary.copyWith(color: c.inkMuted),
+                          child: message,
+                        ),
+                        if (actions.isNotEmpty) ...[
+                          const SizedBox(height: 14),
+                          Wrap(spacing: 10, runSpacing: 10, children: actions),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+                if (onDismiss != null) ...[
+                  const SizedBox(width: 4),
+                  Padding(
+                    // The cross stands on the first line.
+                    padding: EdgeInsets.only(
+                      top: math.max(
+                        0,
+                        room.top +
+                            11 -
+                            RawTapTargets.of(context).sizeOn().height / 2,
+                      ),
+                    ),
+                    child: HyperIconButton.plain(
+                      style: const HyperStyle(
+                        minimumSize: WidgetStatePropertyAll(Size(30, 30)),
+                        iconSize: WidgetStatePropertyAll(18),
+                      ),
+                      icon: const HyperIcon(HyperIcons.close),
+                      semanticLabel: RawWidgetsLocalizations.of(context)
+                          .closeButtonLabel,
+                      onPressed: onDismiss,
+                    ),
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
