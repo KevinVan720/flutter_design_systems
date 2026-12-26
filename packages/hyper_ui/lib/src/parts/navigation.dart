@@ -535,10 +535,8 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                 child: action,
               ),
             ),
-          ColoredBox(
-            color: hyperHasGround(context)
-                ? c.bar
-                : Color.alphaBlend(c.bar, c.page),
+          _FootBar(
+            layers: layers,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -650,6 +648,38 @@ class _BarPiece extends StatelessWidget {
           child: whole,
         ),
       ),
+    );
+  }
+}
+
+// The ground of a bar that stands at the foot from side to side: solid on a
+// plain page. Over a picture it is glass, or the words that go under it would
+// be read through it.
+class _FootBar extends StatelessWidget {
+  const _FootBar({required this.layers, required this.child});
+
+  final List<HyperStyle?> layers;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = HyperPart(context, layers, const {});
+    final c = part.colors;
+    if (!hyperHasGround(context)) {
+      return ColoredBox(color: Color.alphaBlend(c.bar, c.page), child: child);
+    }
+    return HyperSurface(
+      // It runs out of the window on three sides: no rim there.
+      feel: part.feel.copyWith(
+        glass: part.feel.glass?.copyWith(rim: 0, bend: 0),
+      ),
+      face: HyperFace(
+        fill: c.bar,
+        material: HyperMaterial.glass,
+        radius: 0,
+        lift: HyperLift.none,
+      ),
+      child: child,
     );
   }
 }

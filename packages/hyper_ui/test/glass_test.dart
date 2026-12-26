@@ -1,5 +1,6 @@
 // The glass: what it lets through, where it does, and how far an app turns it.
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
@@ -190,6 +191,61 @@ void main() {
       HyperColors.light.copyWith(page: page).bar.withValues(alpha: 1),
       page,
     );
+  });
+
+  testWidgets('no words show through a bar that stands at the foot', (
+    tester,
+  ) async {
+    for (final glass in [HyperGlass.full, HyperGlass.off]) {
+      await show(
+        tester,
+        SizedBox(
+          width: 370,
+          height: 780,
+          child: HyperScaffold(
+            bar: HyperBarPlace.fixed,
+            backdrop: const HyperBackdrop(shade: _shade),
+            destinations: const [
+              HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'One'),
+              HyperDestination(icon: HyperIcon(HyperIcons.time), label: 'Two'),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            // Lines of black and white, as words would be.
+            body: const CustomPaint(
+              painter: _Stripes(),
+              child: SizedBox.expand(),
+            ),
+          ),
+        ),
+        feel: HyperFeel(glass: glass),
+      );
+      final picture = await seen(tester);
+      final between =
+          (tester.getCenter(find.text('One')) +
+              tester.getCenter(find.text('Two'))) /
+          2;
+      final light = [
+        for (var x = -24.0; x <= 24; x += 2)
+          colorAt(tester, picture, between + Offset(x, 0)).computeLuminance(),
+      ];
+      expect(
+        light.reduce(math.max) - light.reduce(math.min),
+        // Lines this wide leave a trace; unblurred they give 0.56.
+        lessThan(0.15),
+        reason: '$glass',
+      );
+    }
+    await clear(tester);
+  });
+
+  // Flutter warns of a shader that reads a picture and leaves main() early: it
+  // may not compile on Windows (flutter/flutter#190809).
+  test('the edge that bends a picture has one way out', () {
+    final source = File('shaders/bend.frag').readAsStringSync();
+    final main = source.substring(source.indexOf('void main()'));
+    expect(main, contains('fragColor'));
+    expect(main, isNot(contains('return;')));
   });
 
   testWidgets('on a phone a ground goes past with its page', (tester) async {
