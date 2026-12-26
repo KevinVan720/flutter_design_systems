@@ -1,0 +1,1010 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../parts/button.dart';
+import '../parts/card.dart';
+import '../parts/chip.dart';
+import '../parts/choices.dart';
+import '../parts/dialog.dart';
+import '../parts/kit.dart';
+import '../parts/list_tile.dart';
+import '../parts/navigation.dart';
+import '../parts/progress.dart';
+import '../parts/segmented.dart';
+import '../parts/select.dart';
+import '../parts/slider.dart';
+import '../parts/tabs.dart';
+import '../parts/text_field.dart';
+import 'colors.dart';
+import 'shape.dart';
+import 'strong.dart';
+import 'style.dart';
+import 'text_theme.dart';
+
+/// Nothing's theme: its colours, its type, its corners, how large it is drawn,
+/// and one look for each kind of part.
+///
+/// ```dart
+/// NothingApp(
+///   theme: NothingThemeData.light(
+///     accent: const Color(0xFF0A7CFF),
+///     titles: NothingTitles.plain,
+///     // Buttons with small corners, and nothing else.
+///     buttonStyle: const NothingStyle(
+///       borderRadius: WidgetStatePropertyAll(
+///         BorderRadius.all(Radius.circular(6)),
+///       ),
+///     ),
+///   ),
+///   home: const Today(),
+/// )
+/// ```
+///
+/// {@category Theme}
+@immutable
+class NothingThemeData with Diagnosticable {
+  /// Every value given.
+  NothingThemeData({
+    required this.colors,
+    required this.textTheme,
+    this.corners = const NothingCorners(),
+    this.density,
+    RawGlyphs? glyphs,
+    this.buttonStyle,
+    this.iconButtonStyle,
+    this.textFieldStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
+    this.sliderStyle,
+    this.selectStyle,
+    this.menuStyle,
+    this.tabStyle,
+    this.segmentedStyle,
+    this.chipStyle,
+    this.cardStyle,
+    this.listTileStyle,
+    this.dialogStyle,
+    this.toastStyle,
+    this.progressStyle,
+    this.navigationStyle,
+    this.avatarStyle,
+    this.floatingActionButtonStyle,
+    this.linkStyle,
+    this.toggleStyle,
+    this.toolbarStyle,
+    this.appBarStyle,
+    this.paginationStyle,
+    this.pageDotsStyle,
+    this.stepStyle,
+    this.tooltipStyle,
+    this.popoverStyle,
+    this.sheetStyle,
+    this.bannerStyle,
+    this.commandPaletteStyle,
+    this.calendarStyle,
+    this.pickerStyle,
+    this.ratingStyle,
+    this.fileUploadStyle,
+    this.disclosureStyle,
+    this.listGroupStyle,
+    this.sectionHeaderStyle,
+    this.badgeStyle,
+    this.tagStyle,
+    this.mediaStyle,
+    this.descriptionListStyle,
+    this.timelineStyle,
+    this.tableStyle,
+    this.dataTableStyle,
+    this.treeStyle,
+    this.reorderableListStyle,
+    this.swipeActionsStyle,
+    this.refreshIndicatorStyle,
+    this.scrollAreaStyle,
+    this.splitViewStyle,
+    this.carouselStyle,
+    this.chatBubbleStyle,
+    this.statusViewStyle,
+    this.skeletonStyle,
+    this.meterStyle,
+    this.chartStyle,
+    this.statStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
+  }) : glyphs = glyphs ?? nothingGlyphs;
+
+  /// The dark look. [accent] is the colour of the one thing that matters,
+  /// [typeface] the app's own in place of Geist, and [titles] and [figures] say
+  /// what pages are named in and large figures are set in.
+  factory NothingThemeData.dark({
+    Color? accent,
+    RawTypeface? typeface,
+    NothingTitles titles = NothingTitles.slab,
+    NothingFigures figures = NothingFigures.dots,
+    NothingCorners corners = const NothingCorners(),
+    NothingDensity? density,
+    RawGlyphs? glyphs,
+    NothingStyle? buttonStyle,
+    NothingStyle? iconButtonStyle,
+    NothingStyle? textFieldStyle,
+    NothingStyle? checkboxStyle,
+    NothingStyle? radioStyle,
+    NothingStyle? switchStyle,
+    NothingStyle? sliderStyle,
+    NothingStyle? selectStyle,
+    NothingStyle? menuStyle,
+    NothingStyle? tabStyle,
+    NothingStyle? segmentedStyle,
+    NothingStyle? chipStyle,
+    NothingStyle? cardStyle,
+    NothingStyle? listTileStyle,
+    NothingStyle? dialogStyle,
+    NothingStyle? toastStyle,
+    NothingStyle? progressStyle,
+    NothingStyle? navigationStyle,
+    NothingStyle? avatarStyle,
+    NothingStyle? floatingActionButtonStyle,
+    NothingStyle? linkStyle,
+    NothingStyle? toggleStyle,
+    NothingStyle? toolbarStyle,
+    NothingStyle? appBarStyle,
+    NothingStyle? paginationStyle,
+    NothingStyle? pageDotsStyle,
+    NothingStyle? stepStyle,
+    NothingStyle? tooltipStyle,
+    NothingStyle? popoverStyle,
+    NothingStyle? sheetStyle,
+    NothingStyle? bannerStyle,
+    NothingStyle? commandPaletteStyle,
+    NothingStyle? calendarStyle,
+    NothingStyle? pickerStyle,
+    NothingStyle? ratingStyle,
+    NothingStyle? fileUploadStyle,
+    NothingStyle? disclosureStyle,
+    NothingStyle? listGroupStyle,
+    NothingStyle? sectionHeaderStyle,
+    NothingStyle? badgeStyle,
+    NothingStyle? tagStyle,
+    NothingStyle? mediaStyle,
+    NothingStyle? descriptionListStyle,
+    NothingStyle? timelineStyle,
+    NothingStyle? tableStyle,
+    NothingStyle? dataTableStyle,
+    NothingStyle? treeStyle,
+    NothingStyle? reorderableListStyle,
+    NothingStyle? swipeActionsStyle,
+    NothingStyle? refreshIndicatorStyle,
+    NothingStyle? scrollAreaStyle,
+    NothingStyle? splitViewStyle,
+    NothingStyle? carouselStyle,
+    NothingStyle? chatBubbleStyle,
+    NothingStyle? statusViewStyle,
+    NothingStyle? skeletonStyle,
+    NothingStyle? meterStyle,
+    NothingStyle? chartStyle,
+    NothingStyle? statStyle,
+    NothingStyle? swapStyle,
+    NothingStyle? animatedRowsStyle,
+    NothingStyle? counterStyle,
+    NothingStyle? arrivingTextStyle,
+    NothingStyle? followEndStyle,
+    NothingStyle? workMarkStyle,
+    NothingStyle? codeBlockStyle,
+    NothingStyle? soundBarsStyle,
+  }) => NothingThemeData(
+    colors: accent == null
+        ? NothingColors.dark
+        : NothingColors.dark.withAccent(accent),
+    textTheme: NothingTextTheme.from(
+      NothingColors.dark,
+      typeface: typeface,
+      titles: titles,
+      figures: figures,
+    ),
+    corners: corners,
+    density: density,
+    glyphs: glyphs,
+    buttonStyle: buttonStyle,
+    iconButtonStyle: iconButtonStyle,
+    textFieldStyle: textFieldStyle,
+    checkboxStyle: checkboxStyle,
+    radioStyle: radioStyle,
+    switchStyle: switchStyle,
+    sliderStyle: sliderStyle,
+    selectStyle: selectStyle,
+    menuStyle: menuStyle,
+    tabStyle: tabStyle,
+    segmentedStyle: segmentedStyle,
+    chipStyle: chipStyle,
+    cardStyle: cardStyle,
+    listTileStyle: listTileStyle,
+    dialogStyle: dialogStyle,
+    toastStyle: toastStyle,
+    progressStyle: progressStyle,
+    navigationStyle: navigationStyle,
+    avatarStyle: avatarStyle,
+    floatingActionButtonStyle: floatingActionButtonStyle,
+    linkStyle: linkStyle,
+    toggleStyle: toggleStyle,
+    toolbarStyle: toolbarStyle,
+    appBarStyle: appBarStyle,
+    paginationStyle: paginationStyle,
+    pageDotsStyle: pageDotsStyle,
+    stepStyle: stepStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    sheetStyle: sheetStyle,
+    bannerStyle: bannerStyle,
+    commandPaletteStyle: commandPaletteStyle,
+    calendarStyle: calendarStyle,
+    pickerStyle: pickerStyle,
+    ratingStyle: ratingStyle,
+    fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
+  );
+
+  /// The light look, with the same values to give as [NothingThemeData.dark].
+  factory NothingThemeData.light({
+    Color? accent,
+    RawTypeface? typeface,
+    NothingTitles titles = NothingTitles.slab,
+    NothingFigures figures = NothingFigures.dots,
+    NothingCorners corners = const NothingCorners(),
+    NothingDensity? density,
+    RawGlyphs? glyphs,
+    NothingStyle? buttonStyle,
+    NothingStyle? iconButtonStyle,
+    NothingStyle? textFieldStyle,
+    NothingStyle? checkboxStyle,
+    NothingStyle? radioStyle,
+    NothingStyle? switchStyle,
+    NothingStyle? sliderStyle,
+    NothingStyle? selectStyle,
+    NothingStyle? menuStyle,
+    NothingStyle? tabStyle,
+    NothingStyle? segmentedStyle,
+    NothingStyle? chipStyle,
+    NothingStyle? cardStyle,
+    NothingStyle? listTileStyle,
+    NothingStyle? dialogStyle,
+    NothingStyle? toastStyle,
+    NothingStyle? progressStyle,
+    NothingStyle? navigationStyle,
+    NothingStyle? avatarStyle,
+    NothingStyle? floatingActionButtonStyle,
+    NothingStyle? linkStyle,
+    NothingStyle? toggleStyle,
+    NothingStyle? toolbarStyle,
+    NothingStyle? appBarStyle,
+    NothingStyle? paginationStyle,
+    NothingStyle? pageDotsStyle,
+    NothingStyle? stepStyle,
+    NothingStyle? tooltipStyle,
+    NothingStyle? popoverStyle,
+    NothingStyle? sheetStyle,
+    NothingStyle? bannerStyle,
+    NothingStyle? commandPaletteStyle,
+    NothingStyle? calendarStyle,
+    NothingStyle? pickerStyle,
+    NothingStyle? ratingStyle,
+    NothingStyle? fileUploadStyle,
+    NothingStyle? disclosureStyle,
+    NothingStyle? listGroupStyle,
+    NothingStyle? sectionHeaderStyle,
+    NothingStyle? badgeStyle,
+    NothingStyle? tagStyle,
+    NothingStyle? mediaStyle,
+    NothingStyle? descriptionListStyle,
+    NothingStyle? timelineStyle,
+    NothingStyle? tableStyle,
+    NothingStyle? dataTableStyle,
+    NothingStyle? treeStyle,
+    NothingStyle? reorderableListStyle,
+    NothingStyle? swipeActionsStyle,
+    NothingStyle? refreshIndicatorStyle,
+    NothingStyle? scrollAreaStyle,
+    NothingStyle? splitViewStyle,
+    NothingStyle? carouselStyle,
+    NothingStyle? chatBubbleStyle,
+    NothingStyle? statusViewStyle,
+    NothingStyle? skeletonStyle,
+    NothingStyle? meterStyle,
+    NothingStyle? chartStyle,
+    NothingStyle? statStyle,
+    NothingStyle? swapStyle,
+    NothingStyle? animatedRowsStyle,
+    NothingStyle? counterStyle,
+    NothingStyle? arrivingTextStyle,
+    NothingStyle? followEndStyle,
+    NothingStyle? workMarkStyle,
+    NothingStyle? codeBlockStyle,
+    NothingStyle? soundBarsStyle,
+  }) => NothingThemeData(
+    colors: accent == null
+        ? NothingColors.light
+        : NothingColors.light.withAccent(accent),
+    textTheme: NothingTextTheme.from(
+      NothingColors.light,
+      typeface: typeface,
+      titles: titles,
+      figures: figures,
+    ),
+    corners: corners,
+    density: density,
+    glyphs: glyphs,
+    buttonStyle: buttonStyle,
+    iconButtonStyle: iconButtonStyle,
+    textFieldStyle: textFieldStyle,
+    checkboxStyle: checkboxStyle,
+    radioStyle: radioStyle,
+    switchStyle: switchStyle,
+    sliderStyle: sliderStyle,
+    selectStyle: selectStyle,
+    menuStyle: menuStyle,
+    tabStyle: tabStyle,
+    segmentedStyle: segmentedStyle,
+    chipStyle: chipStyle,
+    cardStyle: cardStyle,
+    listTileStyle: listTileStyle,
+    dialogStyle: dialogStyle,
+    toastStyle: toastStyle,
+    progressStyle: progressStyle,
+    navigationStyle: navigationStyle,
+    avatarStyle: avatarStyle,
+    floatingActionButtonStyle: floatingActionButtonStyle,
+    linkStyle: linkStyle,
+    toggleStyle: toggleStyle,
+    toolbarStyle: toolbarStyle,
+    appBarStyle: appBarStyle,
+    paginationStyle: paginationStyle,
+    pageDotsStyle: pageDotsStyle,
+    stepStyle: stepStyle,
+    tooltipStyle: tooltipStyle,
+    popoverStyle: popoverStyle,
+    sheetStyle: sheetStyle,
+    bannerStyle: bannerStyle,
+    commandPaletteStyle: commandPaletteStyle,
+    calendarStyle: calendarStyle,
+    pickerStyle: pickerStyle,
+    ratingStyle: ratingStyle,
+    fileUploadStyle: fileUploadStyle,
+    disclosureStyle: disclosureStyle,
+    listGroupStyle: listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle,
+    badgeStyle: badgeStyle,
+    tagStyle: tagStyle,
+    mediaStyle: mediaStyle,
+    descriptionListStyle: descriptionListStyle,
+    timelineStyle: timelineStyle,
+    tableStyle: tableStyle,
+    dataTableStyle: dataTableStyle,
+    treeStyle: treeStyle,
+    reorderableListStyle: reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle,
+    splitViewStyle: splitViewStyle,
+    carouselStyle: carouselStyle,
+    chatBubbleStyle: chatBubbleStyle,
+    statusViewStyle: statusViewStyle,
+    skeletonStyle: skeletonStyle,
+    meterStyle: meterStyle,
+    chartStyle: chartStyle,
+    statStyle: statStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
+  );
+
+  /// The colours.
+  final NothingColors colors;
+
+  /// The type.
+  final NothingTextTheme textTheme;
+
+  /// The corners of the parts.
+  final NothingCorners corners;
+
+  /// How large the parts are drawn; [NothingDensity.of] the window when null.
+  final NothingDensity? density;
+
+  /// The glyphs ui_core's parts draw.
+  final RawGlyphs glyphs;
+
+  /// Every [NothingButton]'s look.
+  final NothingStyle? buttonStyle;
+
+  /// Every [NothingIconButton]'s look.
+  final NothingStyle? iconButtonStyle;
+
+  /// Every [NothingTextField]'s look.
+  final NothingStyle? textFieldStyle;
+
+  /// Every [NothingCheckbox]'s look.
+  final NothingStyle? checkboxStyle;
+
+  /// Every [NothingRadio]'s look.
+  final NothingStyle? radioStyle;
+
+  /// Every [NothingSwitch]'s look.
+  final NothingStyle? switchStyle;
+
+  /// Every [NothingSlider]'s look.
+  final NothingStyle? sliderStyle;
+
+  /// Every [NothingSelect]'s field.
+  final NothingStyle? selectStyle;
+
+  /// Every menu's look: an [NothingMenu]'s and an [NothingSelect]'s.
+  final NothingStyle? menuStyle;
+
+  /// Every [NothingTabBar]'s look.
+  final NothingStyle? tabStyle;
+
+  /// Every [NothingSegmentedButton]'s look.
+  final NothingStyle? segmentedStyle;
+
+  /// Every [NothingChip]'s look.
+  final NothingStyle? chipStyle;
+
+  /// Every [NothingCard]'s look.
+  final NothingStyle? cardStyle;
+
+  /// Every [NothingListTile]'s look.
+  final NothingStyle? listTileStyle;
+
+  /// Every [NothingDialog]'s look.
+  final NothingStyle? dialogStyle;
+
+  /// Every toast's look.
+  final NothingStyle? toastStyle;
+
+  /// Every [NothingProgressBar]'s and [NothingSpinner]'s look.
+  final NothingStyle? progressStyle;
+
+  /// Every [NothingScaffold]'s places.
+  final NothingStyle? navigationStyle;
+
+  /// Every [NothingAvatar]'s look.
+  final NothingStyle? avatarStyle;
+
+  /// How every [NothingSwap] moves: its [RawStyle.motion].
+  final NothingStyle? swapStyle;
+
+  /// How the rows of every [NothingAnimatedRows] move: its [RawStyle.motion].
+  final NothingStyle? animatedRowsStyle;
+
+  /// How the digits of every [NothingCounter] move: its [RawStyle.motion].
+  final NothingStyle? counterStyle;
+
+  /// Every [NothingArrivingText]'s look.
+  final NothingStyle? arrivingTextStyle;
+
+  /// The look of every [NothingFollowEnd]'s button.
+  final NothingStyle? followEndStyle;
+
+  /// Every [NothingWorkMark]'s look.
+  final NothingStyle? workMarkStyle;
+
+  /// Every [NothingCodeBlock]'s look.
+  final NothingStyle? codeBlockStyle;
+
+  /// Every [NothingSoundBars]' look.
+  final NothingStyle? soundBarsStyle;
+
+  /// Every [NothingDisclosure]'s and [NothingAccordion]'s look.
+  final NothingStyle? disclosureStyle;
+
+  /// Every [NothingListGroup]'s look.
+  final NothingStyle? listGroupStyle;
+
+  /// Every [NothingSectionHeader]'s words.
+  final NothingStyle? sectionHeaderStyle;
+
+  /// Every [NothingBadge]'s look.
+  final NothingStyle? badgeStyle;
+
+  /// Every [NothingTag]'s look.
+  final NothingStyle? tagStyle;
+
+  /// Every [NothingMedia]'s frame.
+  final NothingStyle? mediaStyle;
+
+  /// Every [NothingDescriptionList]'s words.
+  final NothingStyle? descriptionListStyle;
+
+  /// Every [NothingTimeline]'s look.
+  final NothingStyle? timelineStyle;
+
+  /// Every [NothingTable]'s look.
+  final NothingStyle? tableStyle;
+
+  /// Every [NothingDataTable]'s look.
+  final NothingStyle? dataTableStyle;
+
+  /// Every [NothingTree]'s rows.
+  final NothingStyle? treeStyle;
+
+  /// Every [NothingReorderableList]'s look.
+  final NothingStyle? reorderableListStyle;
+
+  /// Every [NothingSwipeActions]' look.
+  final NothingStyle? swipeActionsStyle;
+
+  /// Every [NothingRefreshIndicator]'s look.
+  final NothingStyle? refreshIndicatorStyle;
+
+  /// Every [NothingScrollArea]'s bar.
+  final NothingStyle? scrollAreaStyle;
+
+  /// Every [NothingSplitView]'s divider.
+  final NothingStyle? splitViewStyle;
+
+  /// Every [NothingCarousel]'s look.
+  final NothingStyle? carouselStyle;
+
+  /// Every [NothingChatBubble]'s look.
+  final NothingStyle? chatBubbleStyle;
+
+  /// Every [NothingStatusView]'s look.
+  final NothingStyle? statusViewStyle;
+
+  /// Every [NothingSkeleton]'s look.
+  final NothingStyle? skeletonStyle;
+
+  /// Every [NothingMeter]'s look.
+  final NothingStyle? meterStyle;
+
+  /// Every chart's look, and an [NothingGauge]'s, an [NothingHeatmap]'s and
+  /// an [NothingSparkline]'s.
+  final NothingStyle? chartStyle;
+
+  /// Every [NothingStat]'s look.
+  final NothingStyle? statStyle;
+
+  /// Every [NothingFloatingActionButton]'s look.
+  final NothingStyle? floatingActionButtonStyle;
+
+  /// Every [NothingLink]'s and [NothingBreadcrumb]'s words.
+  final NothingStyle? linkStyle;
+
+  /// Every [NothingToggleGroup]'s look.
+  final NothingStyle? toggleStyle;
+
+  /// Every [NothingToolbar]'s bar.
+  final NothingStyle? toolbarStyle;
+
+  /// Every [NothingAppBar]'s bar.
+  final NothingStyle? appBarStyle;
+
+  /// Every [NothingPagination]'s look.
+  final NothingStyle? paginationStyle;
+
+  /// Every [NothingPageDots]' look.
+  final NothingStyle? pageDotsStyle;
+
+  /// Every [NothingStepProgress]' look.
+  final NothingStyle? stepStyle;
+
+  /// Every [NothingTooltip]'s look.
+  final NothingStyle? tooltipStyle;
+
+  /// Every [NothingPopover]'s, [NothingHoverCard]'s and [NothingTour]'s
+  /// card.
+  final NothingStyle? popoverStyle;
+
+  /// Every sheet's look: an [NothingSheet]'s, an [NothingSideSheet]'s and an
+  /// [NothingActionSheet]'s.
+  final NothingStyle? sheetStyle;
+
+  /// Every [NothingBanner]'s look.
+  final NothingStyle? bannerStyle;
+
+  /// Every [NothingCommandPalette]'s look.
+  final NothingStyle? commandPaletteStyle;
+
+  /// Every [NothingCalendar]'s look, in the date pickers too.
+  final NothingStyle? calendarStyle;
+
+  /// Every [NothingRulerPicker]'s, [NothingDialPicker]'s and
+  /// [NothingWheelPicker]'s look.
+  final NothingStyle? pickerStyle;
+
+  /// Every [NothingRating]'s look.
+  final NothingStyle? ratingStyle;
+
+  /// Every [NothingFileUpload]'s look.
+  final NothingStyle? fileUploadStyle;
+
+  /// Whether this is the dark look.
+  bool get isDark => colors.isDark;
+
+  /// A copy with the values given changed.
+  NothingThemeData copyWith({
+    NothingColors? colors,
+    NothingTextTheme? textTheme,
+    NothingCorners? corners,
+    NothingDensity? density,
+    RawGlyphs? glyphs,
+    NothingStyle? buttonStyle,
+    NothingStyle? iconButtonStyle,
+    NothingStyle? textFieldStyle,
+    NothingStyle? checkboxStyle,
+    NothingStyle? radioStyle,
+    NothingStyle? switchStyle,
+    NothingStyle? sliderStyle,
+    NothingStyle? selectStyle,
+    NothingStyle? menuStyle,
+    NothingStyle? tabStyle,
+    NothingStyle? segmentedStyle,
+    NothingStyle? chipStyle,
+    NothingStyle? cardStyle,
+    NothingStyle? listTileStyle,
+    NothingStyle? dialogStyle,
+    NothingStyle? toastStyle,
+    NothingStyle? progressStyle,
+    NothingStyle? navigationStyle,
+    NothingStyle? avatarStyle,
+    NothingStyle? floatingActionButtonStyle,
+    NothingStyle? linkStyle,
+    NothingStyle? toggleStyle,
+    NothingStyle? toolbarStyle,
+    NothingStyle? appBarStyle,
+    NothingStyle? paginationStyle,
+    NothingStyle? pageDotsStyle,
+    NothingStyle? stepStyle,
+    NothingStyle? tooltipStyle,
+    NothingStyle? popoverStyle,
+    NothingStyle? sheetStyle,
+    NothingStyle? bannerStyle,
+    NothingStyle? commandPaletteStyle,
+    NothingStyle? calendarStyle,
+    NothingStyle? pickerStyle,
+    NothingStyle? ratingStyle,
+    NothingStyle? fileUploadStyle,
+    NothingStyle? disclosureStyle,
+    NothingStyle? listGroupStyle,
+    NothingStyle? sectionHeaderStyle,
+    NothingStyle? badgeStyle,
+    NothingStyle? tagStyle,
+    NothingStyle? mediaStyle,
+    NothingStyle? descriptionListStyle,
+    NothingStyle? timelineStyle,
+    NothingStyle? tableStyle,
+    NothingStyle? dataTableStyle,
+    NothingStyle? treeStyle,
+    NothingStyle? reorderableListStyle,
+    NothingStyle? swipeActionsStyle,
+    NothingStyle? refreshIndicatorStyle,
+    NothingStyle? scrollAreaStyle,
+    NothingStyle? splitViewStyle,
+    NothingStyle? carouselStyle,
+    NothingStyle? chatBubbleStyle,
+    NothingStyle? statusViewStyle,
+    NothingStyle? skeletonStyle,
+    NothingStyle? meterStyle,
+    NothingStyle? chartStyle,
+    NothingStyle? statStyle,
+    NothingStyle? swapStyle,
+    NothingStyle? animatedRowsStyle,
+    NothingStyle? counterStyle,
+    NothingStyle? arrivingTextStyle,
+    NothingStyle? followEndStyle,
+    NothingStyle? workMarkStyle,
+    NothingStyle? codeBlockStyle,
+    NothingStyle? soundBarsStyle,
+  }) => NothingThemeData(
+    colors: colors ?? this.colors,
+    textTheme: textTheme ?? this.textTheme,
+    corners: corners ?? this.corners,
+    density: density ?? this.density,
+    glyphs: glyphs ?? this.glyphs,
+    buttonStyle: buttonStyle ?? this.buttonStyle,
+    iconButtonStyle: iconButtonStyle ?? this.iconButtonStyle,
+    textFieldStyle: textFieldStyle ?? this.textFieldStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
+    sliderStyle: sliderStyle ?? this.sliderStyle,
+    selectStyle: selectStyle ?? this.selectStyle,
+    menuStyle: menuStyle ?? this.menuStyle,
+    tabStyle: tabStyle ?? this.tabStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    chipStyle: chipStyle ?? this.chipStyle,
+    cardStyle: cardStyle ?? this.cardStyle,
+    listTileStyle: listTileStyle ?? this.listTileStyle,
+    dialogStyle: dialogStyle ?? this.dialogStyle,
+    toastStyle: toastStyle ?? this.toastStyle,
+    progressStyle: progressStyle ?? this.progressStyle,
+    navigationStyle: navigationStyle ?? this.navigationStyle,
+    avatarStyle: avatarStyle ?? this.avatarStyle,
+    disclosureStyle: disclosureStyle ?? this.disclosureStyle,
+    listGroupStyle: listGroupStyle ?? this.listGroupStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    mediaStyle: mediaStyle ?? this.mediaStyle,
+    descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    dataTableStyle: dataTableStyle ?? this.dataTableStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
+    refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
+    scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    carouselStyle: carouselStyle ?? this.carouselStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    statusViewStyle: statusViewStyle ?? this.statusViewStyle,
+    skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    meterStyle: meterStyle ?? this.meterStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    statStyle: statStyle ?? this.statStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    floatingActionButtonStyle:
+        floatingActionButtonStyle ?? this.floatingActionButtonStyle,
+    linkStyle: linkStyle ?? this.linkStyle,
+    toggleStyle: toggleStyle ?? this.toggleStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    appBarStyle: appBarStyle ?? this.appBarStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    stepStyle: stepStyle ?? this.stepStyle,
+    tooltipStyle: tooltipStyle ?? this.tooltipStyle,
+    popoverStyle: popoverStyle ?? this.popoverStyle,
+    sheetStyle: sheetStyle ?? this.sheetStyle,
+    bannerStyle: bannerStyle ?? this.bannerStyle,
+    commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
+    calendarStyle: calendarStyle ?? this.calendarStyle,
+    pickerStyle: pickerStyle ?? this.pickerStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
+  );
+
+  List<Object?> get _all => [
+    colors,
+    textTheme,
+    corners,
+    density,
+    glyphs,
+    buttonStyle,
+    iconButtonStyle,
+    textFieldStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
+    sliderStyle,
+    selectStyle,
+    menuStyle,
+    tabStyle,
+    segmentedStyle,
+    chipStyle,
+    cardStyle,
+    listTileStyle,
+    dialogStyle,
+    toastStyle,
+    progressStyle,
+    navigationStyle,
+    avatarStyle,
+    floatingActionButtonStyle,
+    linkStyle,
+    toggleStyle,
+    toolbarStyle,
+    appBarStyle,
+    paginationStyle,
+    pageDotsStyle,
+    stepStyle,
+    tooltipStyle,
+    popoverStyle,
+    sheetStyle,
+    bannerStyle,
+    commandPaletteStyle,
+    calendarStyle,
+    pickerStyle,
+    ratingStyle,
+    fileUploadStyle,
+    disclosureStyle,
+    listGroupStyle,
+    sectionHeaderStyle,
+    badgeStyle,
+    tagStyle,
+    mediaStyle,
+    descriptionListStyle,
+    timelineStyle,
+    tableStyle,
+    dataTableStyle,
+    treeStyle,
+    reorderableListStyle,
+    swipeActionsStyle,
+    refreshIndicatorStyle,
+    scrollAreaStyle,
+    splitViewStyle,
+    carouselStyle,
+    chatBubbleStyle,
+    statusViewStyle,
+    skeletonStyle,
+    meterStyle,
+    chartStyle,
+    statStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      other is NothingThemeData && listEquals(other._all, _all);
+
+  @override
+  int get hashCode => Object.hashAll(_all);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<NothingColors>('colors', colors))
+      ..add(DiagnosticsProperty<NothingCorners>('corners', corners))
+      ..add(
+        EnumProperty<NothingDensity>('density', density, defaultValue: null),
+      );
+  }
+}
+
+/// Gives a subtree Nothing's theme.
+///
+/// {@category Theme}
+class NothingTheme extends StatelessWidget {
+  /// The look in [data] for [child].
+  const NothingTheme({super.key, required this.data, required this.child});
+
+  /// The theme.
+  final NothingThemeData data;
+
+  /// What wears it.
+  final Widget child;
+
+  /// The least targets of Nothing's parts: 44 by 44 for a finger, 24
+  /// by 24 for a pointer. A part drawn smaller takes a tap over that much round
+  /// it. [NothingTheme] declares them unless a `RawTapTargetScope` over it
+  /// declares the app's own:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: NothingApp(...))
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets.cupertino;
+
+  static final NothingThemeData _fallback = NothingThemeData.light();
+
+  /// The theme above [context], or the light one when there is none.
+  static NothingThemeData of(BuildContext context) =>
+      maybeOf(context) ?? _fallback;
+
+  /// The theme above [context], or null.
+  static NothingThemeData? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NothingScope>()?.data;
+
+  /// [glyph] as the theme in [context] draws it.
+  static Widget glyph(BuildContext context, RawGlyph glyph) =>
+      of(context).glyphs.build(context, glyph);
+
+  @override
+  Widget build(BuildContext context) {
+    // Someone who asks the system for more contrast gets stronger tones.
+    final sized = nothingAt(
+      this.data,
+      this.data.density ?? NothingDensity.of(context),
+    );
+    final data = MediaQuery.maybeHighContrastOf(context) ?? false
+        ? nothingStrong(sized)
+        : sized;
+    final colors = data.colors;
+    final themed = _NothingScope(
+      theme: this,
+      data: data,
+      child: IconTheme(
+        data: IconThemeData(
+          color: colors.ink,
+          size: 24,
+          applyTextScaling: true,
+        ),
+        child: DefaultSelectionStyle(
+          cursorColor: colors.ink,
+          selectionColor: colors.ink.withValues(alpha: 0.2),
+          child: DefaultTextStyle(
+            style: data.textTheme.body,
+            child: RawTypefaceScope.merge(
+              typefaces: [data.textTheme.typeface],
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
+    return RawTapTargets.maybeOf(context) == null
+        ? RawTapTargetScope(targets: tapTargets, child: themed)
+        : themed;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<NothingThemeData>('data', data));
+  }
+}
+
+class _NothingScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const _NothingScope({
+    required this.theme,
+    required this.data,
+    required super.child,
+  });
+
+  final NothingTheme theme;
+
+  // The theme's own, or its stronger form.
+  final NothingThemeData data;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      NothingTheme(data: theme.data, child: child);
+
+  @override
+  bool updateShouldNotify(_NothingScope old) => data != old.data;
+}

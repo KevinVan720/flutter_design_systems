@@ -1,0 +1,284 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'common.dart';
+import 'link.dart' show nothingLinkFace;
+
+/// The bar at the top of a page: its name, a way back and the page's actions.
+///
+/// It lies on the page without a face of its own. On a page that was opened
+/// from another it brings a button back. For a page with a large title that
+/// shrinks into the bar take a [NothingSliverAppBar].
+///
+/// ```dart
+/// NothingAppBar(
+///   title: const Text('Task details'),
+///   actions: [
+///     NothingIconButton.plain(
+///       icon: const NothingIcon(NothingIcons.more),
+///       semanticLabel: 'More',
+///       onPressed: more,
+///     ),
+///   ],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class NothingAppBar extends StatelessWidget {
+  /// A bar with [title].
+  const NothingAppBar({
+    super.key,
+    this.title,
+    this.leading,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+    this.style,
+  });
+
+  /// The page's name.
+  final Widget? title;
+
+  /// What stands before it, in place of the button back.
+  final Widget? leading;
+
+  /// Buttons at its end.
+  final List<Widget> actions;
+
+  /// Whether a page that can be left gets a button back.
+  final bool automaticallyImplyLeading;
+
+  /// Its look over [NothingThemeData.appBarStyle]: the face, none unless it is
+  /// given, the title's words and the padding.
+  final NothingStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = NothingPart(context, [
+      style,
+      NothingTheme.of(context).appBarStyle,
+    ], const {});
+    final back =
+        leading ?? (automaticallyImplyLeading ? nothingBack(context) : null);
+    return ColoredBox(
+      color: part.look.backgroundColor ?? part.colors.page.withValues(alpha: 0),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: part.padding(
+            EdgeInsetsDirectional.fromSTEB(back == null ? 20 : 16, 12, 16, 12),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: part.height),
+            child: Row(
+              children: [
+                if (back != null) ...[back, const SizedBox(width: 4)],
+                Expanded(
+                  child: title == null
+                      ? const SizedBox.shrink()
+                      : Semantics(
+                          header: true,
+                          child: RawWholeLetters(
+                            child: nothingWords(
+                              title!,
+                              style: part.text(
+                                nothingBarTitle(part),
+                                part.ink(part.colors.ink),
+                              ),
+                              maxLines: 1,
+                            ),
+                          ),
+                        ),
+                ),
+                for (final action in actions) ...[
+                  const SizedBox(width: 8),
+                  action,
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// One step of an [NothingBreadcrumb].
+///
+/// {@category Navigation}
+@immutable
+class NothingCrumb {
+  /// A step that reads [label].
+  const NothingCrumb({required this.label, this.onPressed});
+
+  /// Its words.
+  final String label;
+
+  /// Goes there; null for the page that is open.
+  final VoidCallback? onPressed;
+}
+
+/// The way from an app's first page to the one that is open.
+///
+/// ```dart
+/// NothingBreadcrumb(
+///   crumbs: [
+///     NothingCrumb(label: 'Projects', onPressed: openProjects),
+///     const NothingCrumb(label: 'Field guide'),
+///   ],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class NothingBreadcrumb extends StatelessWidget {
+  /// The way along [crumbs]; the last is the page that is open.
+  const NothingBreadcrumb({
+    super.key,
+    required this.crumbs,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The steps, the first page first.
+  final List<NothingCrumb> crumbs;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  /// Its look over [NothingThemeData.linkStyle]: the words and the
+  /// padding.
+  final NothingStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, NothingTheme.of(context).linkStyle];
+    final c = NothingTheme.of(context).colors;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 4,
+        children: [
+          for (final (index, crumb) in crumbs.indexed)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (index > 0)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: ExcludeSemantics(
+                      child: NothingIcon(
+                        NothingIcons.chevronEnd,
+                        size: 15,
+                        color: c.inkFaint,
+                      ),
+                    ),
+                  ),
+                Flexible(
+                  child: _crumb(
+                    context,
+                    layers,
+                    crumb,
+                    first: index == 0,
+                    last: index == crumbs.length - 1,
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _crumb(
+    BuildContext context,
+    List<NothingStyle?> layers,
+    NothingCrumb crumb, {
+    required bool first,
+    required bool last,
+  }) {
+    Widget words(NothingPart part, {required bool here}) => Padding(
+      padding: part.padding(
+        // The first word stands on the edge of what is above and below it.
+        EdgeInsetsDirectional.fromSTEB(first ? 1 : 4, 4, 4, 4),
+      ),
+      child: NothingWords(
+        style: part.text(
+          part.type.label,
+          part.ink(
+            here || part.isOver ? part.colors.ink : part.colors.inkMuted,
+          ),
+        ),
+        child: Text(crumb.label),
+      ),
+    );
+    if (last || crumb.onPressed == null) {
+      return Semantics(
+        selected: last,
+        child: words(NothingPart(context, layers, const {}), here: true),
+      );
+    }
+    return RawButton(
+      role: RawButtonRole.link,
+      onPressed: crumb.onPressed,
+      mouseCursor: NothingPart.cursor(layers),
+      builder: (context, states, _) {
+        final part = NothingPart(context, layers, states);
+        return NothingPressable(
+          child: part.surface(
+            nothingLinkFace(part),
+            child: words(part, here: false),
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('crumbs', crumbs.length))
+      ..add(
+        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+/// The name of a page in its bar: the large one, small. Not exported.
+TextStyle nothingBarTitle(NothingPart part) {
+  final large = part.type.display;
+  final share = part.isCompact ? 0.64 : 0.55;
+  return large.copyWith(
+    fontSize: large.fontSize! * share,
+    letterSpacing: (large.letterSpacing ?? 0) * share,
+    wordSpacing: (large.wordSpacing ?? 0) * share,
+  );
+}
+
+/// The button back on a page that can be left; null on one that can't. Not
+/// exported.
+Widget? nothingBack(BuildContext context) =>
+    ModalRoute.canPopOf(context) ?? false
+    ? NothingIconButton.plain(
+        icon: const NothingIcon(NothingIcons.back),
+        semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
+        onPressed: () => Navigator.maybePop(context),
+      )
+    : null;

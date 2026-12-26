@@ -1,0 +1,302 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show SliverConstraints;
+import 'package:flutter/widgets.dart';
+
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'app_bar.dart';
+import 'common.dart';
+
+/// The bar at the top of a page that scrolls: the page's name stands large
+/// under it, and shrinks into it as the page scrolls.
+///
+/// A name that is too long for one line is set smaller, over as many lines as
+/// it needs; it scrolls away with the page and comes back in the bar. On a
+/// desktop a short name stands in the bar from the start.
+///
+/// ```dart
+/// CustomScrollView(
+///   slivers: [
+///     const NothingSliverAppBar(title: 'Tasks'),
+///     SliverList.list(children: tasks),
+///   ],
+/// )
+/// ```
+///
+/// {@category Navigation}
+class NothingSliverAppBar extends StatelessWidget {
+  /// A bar named [title].
+  const NothingSliverAppBar({
+    super.key,
+    required this.title,
+    this.leading,
+    this.actions = const [],
+    this.automaticallyImplyLeading = true,
+    this.style,
+  });
+
+  /// The page's name.
+  final String title;
+
+  /// What stands before it, in place of the button back.
+  final Widget? leading;
+
+  /// Buttons at its end.
+  final List<Widget> actions;
+
+  /// Whether a page that can be left gets a button back.
+  final bool automaticallyImplyLeading;
+
+  /// Its look over [NothingThemeData.appBarStyle]: the face, the page's own
+  /// unless it is given, the name's words and the padding at both sides.
+  final NothingStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = NothingPart(context, [
+      style,
+      NothingTheme.of(context).appBarStyle,
+    ], const {});
+    final back =
+        leading ?? (automaticallyImplyLeading ? nothingBack(context) : null);
+    final padding = part.padding(const EdgeInsets.symmetric(horizontal: 16));
+    final scaler = MediaQuery.textScalerOf(context);
+    final ink = part.ink(part.colors.ink);
+    final large = part.text(part.type.display, ink);
+    final several = part.text(part.type.headline, ink);
+    final compact = part.isCompact;
+    double heightOf(TextStyle style, double width, {int? lines}) {
+      final text = TextPainter(
+        text: TextSpan(text: title, style: style),
+        textDirection: part.direction,
+        textScaler: scaler,
+        maxLines: lines,
+      )..layout(maxWidth: width);
+      final fits = lines == null || !text.didExceedMaxLines;
+      final height = text.height;
+      text.dispose();
+      return fits ? height : -1;
+    }
+
+    return SliverLayoutBuilder(
+      builder: (context, SliverConstraints constraints) {
+        final width = constraints.crossAxisExtent - padding.horizontal - 8;
+        // On a desktop the bar's buttons stand on the same line.
+        final room = compact
+            ? width -
+                  (back == null ? 0 : part.height + 12) -
+                  actions.length * (part.height + 12)
+            : width;
+        final one = heightOf(large, math.max(room, 0), lines: 1);
+        return SliverPersistentHeader(
+          pinned: true,
+          delegate: _LargeTitle(
+            part: part,
+            title: title,
+            back: back,
+            actions: actions,
+            padding: padding,
+            top: MediaQuery.paddingOf(context).top,
+            large: one < 0 ? several : large,
+            // The name's own height; null for a short one in a desktop's bar.
+            below: one < 0
+                ? heightOf(several, math.max(width, 0))
+                : compact
+                ? null
+                : one,
+            wraps: one < 0,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('title', title))
+      ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(
+        DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
+class _LargeTitle extends SliverPersistentHeaderDelegate {
+  const _LargeTitle({
+    required this.part,
+    required this.title,
+    required this.back,
+    required this.actions,
+    required this.padding,
+    required this.top,
+    required this.large,
+    required this.below,
+    required this.wraps,
+  });
+
+  final NothingPart part;
+  final String title;
+  final Widget? back;
+  final List<Widget> actions;
+  final EdgeInsets padding;
+  final double top;
+  final TextStyle large;
+  final double? below;
+  final bool wraps;
+
+  double get _bar => part.isCompact ? 72 : 64;
+
+  // How much the name takes under the bar.
+  double get _extra => switch (below) {
+    null => 10,
+    final height => wraps ? height + 30 : height + 35,
+  };
+
+  @override
+  double get minExtent => top + _bar;
+
+  @override
+  double get maxExtent => top + _bar + _extra;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final page = part.look.backgroundColor ?? part.colors.page;
+    final small = nothingBarTitle(part);
+    final rtl = part.direction == TextDirection.rtl;
+    final beside = back == null ? 4.0 : part.height + (part.isCompact ? 12 : 2);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (wraps)
+          PositionedDirectional(
+            start: 0,
+            end: 0,
+            top: top + _bar + 8 - shrinkOffset,
+            child: Padding(
+              padding: padding + const EdgeInsets.symmetric(horizontal: 4),
+              child: Semantics(header: true, child: Text(title, style: large)),
+            ),
+          ),
+        Positioned(
+          left: 0,
+          right: 0,
+          top: 0,
+          height: top + _bar,
+          // What scrolls under the bar goes out at its foot.
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [page, page, page.withValues(alpha: 0)],
+                stops: const [0, 0.78, 1],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: padding.left,
+          right: padding.right,
+          top: top,
+          height: _bar,
+          child: Row(
+            children: [
+              ?back,
+              const Spacer(),
+              for (final action in actions) ...[
+                const SizedBox(width: 8),
+                action,
+              ],
+            ],
+          ),
+        ),
+        if (wraps)
+          _inBar(
+            ExcludeSemantics(
+              child: Opacity(
+                opacity: ((shrinkOffset - 26) / 26).clamp(0, 1),
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: large.copyWith(
+                    fontSize: small.fontSize,
+                    letterSpacing: small.letterSpacing,
+                    wordSpacing: small.wordSpacing,
+                  ),
+                ),
+              ),
+            ),
+            start: beside,
+            end: actions.length * (part.height + 8) + 8,
+          )
+        else
+          _shrinking(shrinkOffset, beside, rtl: rtl),
+      ],
+    );
+  }
+
+  Widget _inBar(Widget child, {double start = 0, double end = 0}) =>
+      PositionedDirectional(
+        start: _start + start,
+        end: _end + end,
+        top: top,
+        height: _bar,
+        child: IgnorePointer(
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: child,
+          ),
+        ),
+      );
+
+  double get _start =>
+      part.direction == TextDirection.ltr ? padding.left : padding.right;
+  double get _end =>
+      part.direction == TextDirection.ltr ? padding.right : padding.left;
+
+  // One line, which rises into the bar and shrinks on the way.
+  Widget _shrinking(double offset, double beside, {required bool rtl}) {
+    final inBar = below == null;
+    final way = (offset / (inBar ? 40 : _extra - 4)).clamp(0.0, 1.0);
+    final share = inBar ? 0.36 : 0.45;
+    final across = 4 + (beside - 4) * (inBar ? 1 : way);
+    final down = inBar ? 0.0 : (_bar + _extra) / 2 * (1 - way);
+    return PositionedDirectional(
+      start: _start,
+      end: _end,
+      top: top,
+      height: _bar,
+      child: IgnorePointer(
+        child: OverflowBox(
+          alignment: AlignmentDirectional.centerStart,
+          maxHeight: double.infinity,
+          child: Transform.translate(
+            offset: Offset(rtl ? -across : across, down),
+            child: Transform.scale(
+              scale: 1 - share * way,
+              alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+              child: Semantics(
+                header: true,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.visible,
+                  style: large,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_LargeTitle old) => true;
+}
