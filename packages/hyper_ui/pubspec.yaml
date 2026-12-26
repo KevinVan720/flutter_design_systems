@@ -14,6 +14,24 @@ topics:
   - theme
   - mobile
 
+screenshots:
+  - description: "Hyper in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours."
+    path: screenshots/tablet_light.webp
+  - description: "Hyper in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar."
+    path: screenshots/phone_light.webp
+  - description: "Hyper in dark mode on a 1024 × 768 tablet: the same page on a night sky."
+    path: screenshots/tablet_dark.webp
+  - description: "Hyper in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar."
+    path: screenshots/phone_dark.webp
+  - description: "Settings in light mode: white groups on pale grey under a large title, with one blue for what is chosen."
+    path: screenshots/settings_light.webp
+  - description: "A menu in light mode, open in the place of the button it grew out of."
+    path: screenshots/menu_light.webp
+  - description: "Settings in dark mode: dark grey groups on black."
+    path: screenshots/settings_dark.webp
+  - description: "A menu in dark mode, open in the place of the button it grew out of."
+    path: screenshots/menu_dark.webp
+
 environment:
   sdk: ">=3.13.0 <4.0.0"
   flutter: ">=3.47.0"

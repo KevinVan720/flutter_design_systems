@@ -1,11 +1,46 @@
 # hyper_ui
 
-Flutter controls in white groups on pale grey, with one blue for what is on and large, quiet titles that shrink into
-the bar. Bars, menus and dialogs are glass, a button turns into its menu, and on a picture the cards become clear and
-bend it at their edge.
+Hyper is a design system for Flutter with white groups on pale grey, one blue for what is on, and large, quiet titles
+that shrink into the bar. A button grows into its menu, and over a picture cards and bars turn to clear glass.
 
-The look follows Xiaomi's HyperOS as closely as public material allows. The package is independent: it is neither made
-nor endorsed by Xiaomi, and has none of its artwork, icons or typefaces.
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_light.webp" width="72.7%" alt="Hyper in light mode on a 1024 × 768 tablet: a large clock on a blue sky over clear cards with the day’s plan and the week’s hours.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_light.webp" width="25.2%" alt="Hyper in light mode on a 375 × 812 phone: the running task as a large clock on a blue sky, over clear cards and a floating bar.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/tablet_dark.webp" width="72.7%" alt="Hyper in dark mode on a 1024 × 768 tablet: the same page on a night sky.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/phone_dark.webp" width="25.2%" alt="Hyper in dark mode on a 375 × 812 phone: the running task on a night sky, over clear cards and a floating bar.">
+</p>
+<p>
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/settings_light.webp" width="24.3%" alt="Settings in light mode: white groups on pale grey under a large title, with one blue for what is chosen.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/menu_light.webp" width="24.3%" alt="A menu in light mode, open in the place of the button it grew out of.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/settings_dark.webp" width="24.3%" alt="Settings in dark mode: dark grey groups on black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/menu_dark.webp" width="24.3%" alt="A menu in dark mode, open in the place of the button it grew out of.">
+</p>
+
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper) · [API reference](https://pub.dev/documentation/hyper_ui/latest/)
+
+Stint, a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=assistant"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/assistant_light.webp" width="96" alt="Assistant, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=hyper&page=assistant"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/hyper_ui/screenshots/stint/assistant_dark.webp" width="96" alt="Assistant, dark mode"></a>
+</p>
+
+The look follows Xiaomi's HyperOS as closely as public material allows. The package is independent: it is not made or
+endorsed by Xiaomi, and has none of its artwork, icons or typefaces.
 
 ## Install
 
@@ -38,31 +73,9 @@ void main() => runApp(
 );
 ```
 
-`HyperApp` follows the system's light or dark look unless you give it a `brightness`.
-
-## Making it yours
-
-`HyperFeel` holds what you can turn: the accent, how round and how smooth the corners are, how a card gives way, how
-much a press darkens and how deep the shadows are. The same object goes in three places, and the nearest one wins,
-value by value:
-
-```dart
-// The whole app.
-HyperThemeData.light(feel: const HyperFeel(accent: Color(0xFF12A05F)))
-
-// One kind of part.
-HyperThemeData.light(cardStyle: const HyperFeel(corners: 0.5).asStyle())
-
-// One part.
-HyperCard(
-  style: const HyperFeel(give: HyperGive.sink).asStyle(),
-  onTap: open,
-  child: const Text('This week'),
-)
-```
-
-The theme has three more settings: `bar` puts a phone's bar at its foot in place of floating (`HyperBarPlace.fixed`),
-`density` brings the parts closer together, and `typeface` sets your own typeface.
+`HyperApp` is the whole app, with no other import, and follows the system's light or dark mode. `HyperFeel` changes the
+accent, the corners, how a card gives way, the press, the shadows and the glass: for the app, for one kind of component
+or for a single one.
 
 ## Components
 
@@ -77,12 +90,12 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 | Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
 | Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
-`HyperScaffold` holds an app's places. On a phone they are a floating bar with the main action beside it. From 760
-wide they are a list at the side, which can be put away; a small bar at the top takes its place then.
+On a phone `HyperScaffold` shows an app's places in a floating bar with the main action beside it. From 760 wide they are
+a list at the side, which can be put away for a small bar at the top.
 
 ## Documentation
 
-- [Hyper's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it and what can be turned.
+- [Hyper's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it, glass over a picture and everything that can be changed.
 - [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
 - [API reference](https://pub.dev/documentation/hyper_ui/latest/)
 
