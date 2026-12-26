@@ -126,7 +126,7 @@ class _ArrangeState extends State<_Arrange> {
         const SizedBox(height: CivicSpacing.s48),
         KitSection(
           title: 'Reorderable list',
-          caption: 'Drag a grip, press Alt with an arrow, or the words.',
+          caption: 'Drag a grip, or press it for a menu.',
           children: [
             CivicReorderableList<String>(
               items: _documents,

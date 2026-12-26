@@ -20,6 +20,9 @@
   `CivicStyle.from(fixedSize: const Size.square(40))`. `CivicThemeData.density` takes the box 4 smaller or bigger a
   step, 16 at the least.
 - The Portal preset's boxes are 20.
+- A row of `CivicReorderableList` is its words and a grip at its end. The links "Move up" and "Move down" that stood in
+  every row are now a menu that a press on the grip opens, or Enter or Space. Dragging the grip and Alt with an arrow key
+  work as before.
 
 ### Fixed
 
