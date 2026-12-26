@@ -61,7 +61,6 @@ class PolariscopeSwap<T> extends StatelessWidget {
             duration: theme.motion.release,
             curve: Curves.easeInOut,
           ),
-      clipBehavior: Clip.none,
       transitionBuilder: (context, details, child) =>
           TurnedLight(presence: details.presence, from: .5, child: child),
     );

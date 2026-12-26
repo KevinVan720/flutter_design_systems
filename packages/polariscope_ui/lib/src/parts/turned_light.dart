@@ -38,28 +38,46 @@ class _RenderTurnedLight extends RenderProxyBox {
   Animation<double> _presence;
   set presence(Animation<double> value) {
     if (identical(value, _presence)) return;
-    if (attached) _presence.removeListener(markNeedsPaint);
+    if (attached) _presence.removeListener(_moved);
     _presence = value;
-    if (attached) _presence.addListener(markNeedsPaint);
-    markNeedsPaint();
+    if (attached) _presence.addListener(_moved);
+    _moved();
   }
 
   double _from;
   set from(double value) {
     if (value == _from) return;
     _from = value;
+    _moved();
+  }
+
+  // A fade is a layer of its own: what cuts the piece off further up has to
+  // cut a layer then, not a drawing.
+  bool _fades = false;
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _fades;
+
+  void _moved() {
+    final t = (_presence.value - _from) / (1 - _from);
+    final fades = t > 0 && t < 1;
+    if (fades != _fades) {
+      _fades = fades;
+      markNeedsCompositingBitsUpdate();
+    }
     markNeedsPaint();
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _presence.addListener(markNeedsPaint);
+    _presence.addListener(_moved);
+    _moved();
   }
 
   @override
   void detach() {
-    _presence.removeListener(markNeedsPaint);
+    _presence.removeListener(_moved);
     super.detach();
   }
 
