@@ -554,8 +554,12 @@ class _StripState extends State<_Strip> {
                               padding: const EdgeInsets.all(3),
                               child: ClayCornerClip(
                                 radius: radius - 3,
-                                child: SizedBox.expand(
-                                  child: details.thumbnail(i),
+                                // The well shows where no picture came.
+                                child: ColoredBox(
+                                  color: c.well,
+                                  child: SizedBox.expand(
+                                    child: details.thumbnail(i),
+                                  ),
                                 ),
                               ),
                             ),

@@ -205,42 +205,36 @@ class ClayDataTable<R> extends StatelessWidget {
     final chevrons = detailBuilder == null
         ? 0.0
         : RawTapTargets.of(context).touch.width;
-    Widget table({double? room}) => RawDataTable<R>(
+    Widget table({double? width}) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
       detailBuilder: detailBuilder,
+      viewportWidth: width,
       motion: theme.motion.lift,
-      // Under its row a hollow opens, with what is inside lying in it; as wide
-      // as the room the table has, not as the columns that scroll in it.
+      // Under its row a hollow opens, with what is inside lying in it.
       detailRowBuilder: (context, row, detail, animation) => SizeTransition(
         sizeFactor: animation,
         alignment: Alignment.topCenter,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: SizedBox(
-            width: room ?? double.infinity,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(
-                ClaySpacing.small,
-                ClaySpacing.hairline,
-                ClaySpacing.small,
-                ClaySpacing.small,
+        child: SizedBox(
+          width: double.infinity,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(
+              ClaySpacing.small,
+              ClaySpacing.hairline,
+              ClaySpacing.small,
+              ClaySpacing.small,
+            ),
+            child: ClaySurface(
+              decoration: ClaySurfaceDecoration.well(
+                c,
+                radius: clayCornerBetween(theme, 12),
               ),
-              child: ClaySurface(
-                decoration: ClaySurfaceDecoration.well(
-                  c,
-                  radius: clayCornerBetween(theme, 12),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(ClaySpacing.regular),
-                  child: DefaultTextStyle.merge(
-                    style: t.body
-                        .copyWith(color: c.text)
-                        .merge(frame.textStyle),
-                    child: detail,
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.all(ClaySpacing.regular),
+                child: DefaultTextStyle.merge(
+                  style: t.body.copyWith(color: c.text).merge(frame.textStyle),
+                  child: detail,
                 ),
               ),
             ),
@@ -468,7 +462,7 @@ class ClayDataTable<R> extends StatelessWidget {
                           scrollDirection: Axis.horizontal,
                           child: SizedBox(
                             width: least,
-                            child: table(room: box.maxWidth),
+                            child: table(width: box.maxWidth),
                           ),
                         );
                       },

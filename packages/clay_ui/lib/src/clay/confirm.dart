@@ -140,18 +140,41 @@ class ClaySlideToConfirm extends StatelessWidget {
           builder: (context, box) {
             final way = box.maxWidth - height;
             final at = way * details.progress;
-            // Clear of the lump at both ends, so they stand in the middle.
+            // In the middle, clear of the lump at both ends; words longer than
+            // that take the room up to the end the lump isn't at.
+            final clear = height + _rim;
+            final armed = details.isArmed;
+            final atEnd =
+                done ||
+                details.state == RawWorkState.working ||
+                armed && details.progress > 0.5;
+            // Armed, the lump has stepped forward.
+            final start = clear + (armed && !atEnd ? at : 0);
+            final long =
+                clayWidestWord(context, [details.label], words, whole: true) +
+                    (failed ? _signRoom(context) : 0) >
+                box.maxWidth - 2 * start;
+            final before = !long
+                ? clear
+                : atEnd
+                ? ClaySpacing.regular
+                : start;
+            final after = long && !atEnd && !armed
+                ? ClaySpacing.regular
+                : clear;
             Widget line(Color ink) => Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: height + _rim,
-                vertical: ClaySpacing.small,
+              padding: EdgeInsetsDirectional.only(
+                start: before,
+                end: after,
+                top: ClaySpacing.small,
+                bottom: ClaySpacing.small,
               ),
               child: ExcludeSemantics(
                 child: _Words(
                   details.label,
                   style: words.copyWith(color: ink),
                   failed: failed,
-                  room: way - height - 2 * _rim,
+                  room: box.maxWidth - before - after,
                 ),
               ),
             );
@@ -663,6 +686,10 @@ class _Hollow extends StatelessWidget {
   }
 }
 
+// What the sign of a failed step takes beside the words.
+double _signRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(18) + ClaySpacing.small;
+
 // The words in the middle of a groove or a key, on as many lines as large text
 // takes. Where a word is wider than [room] all of them are drawn smaller, before
 // one is broken in two.
@@ -683,14 +710,13 @@ class _Words extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    final sign = scaler.scale(18);
     var fitted = scaler;
     if (room case final room?) {
       fitted = clayScalerToFit(
         scaler,
         fontSize: style.fontSize ?? 15,
         widest: clayWidestWord(context, [text], style),
-        maxWidth: room - (failed ? sign + ClaySpacing.small : 0),
+        maxWidth: room - (failed ? _signRoom(context) : 0),
       );
     }
     final words = RawCapCenter(
@@ -706,7 +732,12 @@ class _Words extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        clayGlyph(context, RawGlyph.error, size: sign, color: style.color),
+        clayGlyph(
+          context,
+          RawGlyph.error,
+          size: scaler.scale(18),
+          color: style.color,
+        ),
         const SizedBox(width: ClaySpacing.small),
         Flexible(child: words),
       ],
