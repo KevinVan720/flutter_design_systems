@@ -159,6 +159,36 @@ class OnePart {
   );
 }
 
+// How much of the page lies over what goes under the buttons at its top, from the
+// top of the window down.
+const _wayOut = [
+  (0.1, 1.0),
+  (0.16, 0.95),
+  (0.29, 0.84),
+  (0.39, 0.73),
+  (0.48, 0.58),
+  (0.65, 0.38),
+  (0.81, 0.22),
+  (0.92, 0.08),
+  (1.0, 0.0),
+];
+
+/// Paints how what scrolls goes out into [page] under the buttons at the top, in
+/// [box]; [shown] from 0 to 1.
+void onePaintWayOut(Canvas canvas, Rect box, Color page, double shown) =>
+    canvas.drawRect(
+      box,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            for (final (_, share) in _wayOut) _thin(page, share * shown),
+          ],
+          stops: [for (final (at, _) in _wayOut) at],
+        ).createShader(box),
+    );
+
 /// How a page goes out under what floats at its foot: it begins well over it,
 /// and hardly to be seen. It takes the lowest [share] of a page that looks like
 /// [ground].

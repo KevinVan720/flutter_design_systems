@@ -228,16 +228,7 @@ class _Fades extends StatelessWidget {
             child: SizedBox(
               height: 90,
               width: double.infinity,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [page, page.withValues(alpha: 0)],
-                    stops: const [0.34, 1],
-                  ),
-                ),
-              ),
+              child: CustomPaint(painter: _WayOut(page)),
             ),
           ),
           Align(
@@ -263,6 +254,19 @@ class _Fades extends StatelessWidget {
       ),
     );
   }
+}
+
+class _WayOut extends CustomPainter {
+  const _WayOut(this.page);
+
+  final Color page;
+
+  @override
+  void paint(Canvas canvas, Size size) =>
+      onePaintWayOut(canvas, Offset.zero & size, page, 1);
+
+  @override
+  bool shouldRepaint(_WayOut old) => page != old.page;
 }
 
 // A soft colour behind a page, with a card and a field on it.

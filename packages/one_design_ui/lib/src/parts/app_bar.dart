@@ -751,20 +751,6 @@ class _RenderTopOfPage extends RenderSliver
     );
   }
 
-  // How much of the page lies over what goes under the buttons, from the top of
-  // the window down.
-  static const _out = [
-    (0.1, 1.0),
-    (0.16, 0.95),
-    (0.29, 0.84),
-    (0.39, 0.73),
-    (0.48, 0.58),
-    (0.65, 0.38),
-    (0.81, 0.22),
-    (0.92, 0.08),
-    (1.0, 0.0),
-  ];
-
   void _paintAll(PaintingContext context, Offset offset) {
     // What goes under the buttons fades into the page.
     final fades = ((constraints.scrollOffset - _room) / 24).clamp(0.0, 1.0);
@@ -772,18 +758,7 @@ class _RenderTopOfPage extends RenderSliver
       // To a third of the buttons' height; without a status bar over them, on.
       final box =
           offset & Size(constraints.crossAxisExtent, math.max(44, _above + 23));
-      Color page(double share) =>
-          _page.withValues(alpha: _page.a * share * fades);
-      context.canvas.drawRect(
-        box,
-        Paint()
-          ..shader = LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [for (final (_, share) in _out) page(share)],
-            stops: [for (final (at, _) in _out) at],
-          ).createShader(box),
-      );
+      onePaintWayOut(context.canvas, box, _page, fades);
     }
     for (final child in children) {
       context.paintChild(child, offset + _data(child).paintOffset);
