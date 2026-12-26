@@ -15,6 +15,8 @@
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
+- `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
+  sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
 
 ## 3.14.0
 

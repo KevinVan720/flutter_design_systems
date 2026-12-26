@@ -91,6 +91,7 @@ class RawContextMenu extends StatefulWidget {
     this.enableFeedback = true,
     this.useRootOverlay = false,
     this.motion,
+    this.closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -190,6 +191,9 @@ class RawContextMenu extends StatefulWidget {
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
+
+  /// How the menu goes; null: [motion] ([RawPopover.closeMotion]).
+  final RawMotion? closeMotion;
 
   /// The open and close spring's damping ratio (a design system's motion
   /// token); 1 by default, critically damped.
@@ -297,6 +301,13 @@ class RawContextMenu extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 1400));
@@ -571,6 +582,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
       onOpenChangeRequested: widget.onOpenChangeRequested,
       useRootOverlay: widget.useRootOverlay,
       motion: widget._token,
+      closeMotion: widget.closeMotion,
       anchorBuilder: (context, anchor) => _regionOf(context),
       overlayBuilder: (context, info) => RawMenuItems(
         info: info,

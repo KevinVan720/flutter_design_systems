@@ -624,6 +624,7 @@ class RawPopover extends StatefulWidget {
     this.consumeOutsideTaps = false,
     this.useRootOverlay = false,
     this.motion,
+    this.closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -752,6 +753,10 @@ class RawPopover extends StatefulWidget {
   /// Null: `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the
   /// deprecated [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
+
+  /// How the surface goes, for a design system whose menus close on a motion of
+  /// their own; null: [motion].
+  final RawMotion? closeMotion;
 
   /// The presence spring's damping ratio (ζ).
   /// Deprecated: [motion] holds it.
@@ -959,6 +964,13 @@ class RawPopover extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 1400));
@@ -1341,8 +1353,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     super.dispose();
   }
 
-  SpringDescription get _spring =>
-      RawMotionPolicy.of(context).springOf(widget._token);
+  SpringDescription _springOf(RawMotion token) =>
+      RawMotionPolicy.of(context).springOf(token);
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
     _closing = false;
@@ -1355,7 +1367,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     _holdBack(true);
     showOverlay();
-    _presence.springTo(1, _spring);
+    _presence.springTo(1, _springOf(widget._token));
   }
 
   void _onOpen() {
@@ -1431,9 +1443,11 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       hideOverlay();
       return;
     }
-    _presence.springTo(0, _spring).whenComplete(() {
-      if (mounted && _presence.value <= 0.001) hideOverlay();
-    });
+    _presence
+        .springTo(0, _springOf(widget.closeMotion ?? widget._token))
+        .whenComplete(() {
+          if (mounted && _presence.value <= 0.001) hideOverlay();
+        });
   }
 
   void _onClose() {
