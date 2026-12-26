@@ -235,17 +235,20 @@ void main() => testLargeParts(
         builder: (context, states, picture) => picture,
       ),
     ),
-    board: (columns, onMove, canMove) => RawBoard<String>(
+    board: (columns, onMove, canMove, itemBuilder) => RawBoard<String>(
       columns: columns,
       labelOf: (item) => item,
       itemBuilder: (context, item, details) => ColoredBox(
         color: _ground(context),
-        child: Padding(padding: const EdgeInsets.all(12), child: Text(item)),
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: itemBuilder(context, item),
+        ),
       ),
       columnBuilder: (context, details, cards) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(details.column.label),
+          Row(children: [Text(details.column.label), ?details.column.trailing]),
           Expanded(child: cards),
         ],
       ),

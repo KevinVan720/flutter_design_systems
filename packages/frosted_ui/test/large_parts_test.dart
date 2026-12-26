@@ -23,10 +23,10 @@ void main() => testLargeParts(
         FrostedMentions(triggers: triggers, child: child),
     thumbnail: (images, index) =>
         FrostedThumbnail(images: images, index: index),
-    board: (columns, onMove, canMove) => FrostedBoard<String>(
+    board: (columns, onMove, canMove, itemBuilder) => FrostedBoard<String>(
       columns: columns,
       labelOf: (item) => item,
-      itemBuilder: (context, item) => Text(item),
+      itemBuilder: itemBuilder,
       onMove: onMove,
       canMove: canMove,
     ),

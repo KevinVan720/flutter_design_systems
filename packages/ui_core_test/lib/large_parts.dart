@@ -75,11 +75,12 @@ class LargeParts {
   /// Its part on [RawThumbnail], which opens its image viewer.
   final Widget Function(List<RawViewerImage> images, int index)? thumbnail;
 
-  /// Its part on [RawBoard], a card's words from `label`.
+  /// Its part on [RawBoard], what is in a card from `itemBuilder`.
   final Widget Function(
     List<RawBoardColumn<String>> columns,
     ValueChanged<RawBoardMove<String>>? onMove,
     bool Function(RawBoardMove<String> move)? canMove,
+    Widget Function(BuildContext context, String item) itemBuilder,
   )?
   board;
 
@@ -528,23 +529,32 @@ class _Tests {
       List<RawBoardColumn<String>>,
       ValueChanged<RawBoardMove<String>>?,
       bool Function(RawBoardMove<String>)?,
+      Widget Function(BuildContext, String),
     )
     build,
   ) {
     Widget live(
       Map<String, List<String>> lists, {
       bool Function(RawBoardMove<String>)? canMove,
+      Widget Function(String name)? trailing,
+      Widget Function(BuildContext, String)? itemBuilder,
     }) => StatefulBuilder(
       builder: (context, setState) => build(
         [
           for (final MapEntry(key: name, value: items) in lists.entries)
-            RawBoardColumn(id: name, label: name, items: items),
+            RawBoardColumn(
+              id: name,
+              label: name,
+              items: items,
+              trailing: trailing?.call(name),
+            ),
         ],
         (move) => setState(() {
           lists[move.from.column]!.remove(move.item);
           lists[move.to.column]!.insert(move.to.index, move.item);
         }),
         canMove,
+        itemBuilder ?? (context, item) => Text(item),
       ),
     );
     Map<String, List<String>> lists() => {
@@ -600,6 +610,75 @@ class _Tests {
       await tester.pump();
       expect(now['Review'], contains('Order paper'));
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('board: Tab goes from a card to its own button, then to the '
+        'next column, and Shift+Tab back', (tester) async {
+      sized(tester, _desk);
+      final now = lists();
+      final nodes = <String, FocusNode>{
+        for (final name in [...now.keys, ...now.values.expand((i) => i)])
+          name: FocusNode(debugLabel: name),
+      };
+      for (final node in nodes.values) {
+        addTearDown(node.dispose);
+      }
+      final pressed = <String>[];
+      Widget button(String name) => RawButton(
+        focusNode: nodes[name],
+        onPressed: () => pressed.add(name),
+        semanticLabel: 'More',
+        builder: (context, _, _) => const SizedBox.square(dimension: 24),
+      );
+      await tester.pumpWidget(
+        page(
+          live(
+            now,
+            trailing: button,
+            itemBuilder: (context, item) => Row(
+              children: [
+                Expanded(child: Text(item)),
+                button(item),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      nodes['To do']!.requestFocus();
+      await tester.pump();
+      Future<void> tab() async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+
+      await tab();
+      final card = FocusManager.instance.primaryFocus!;
+      // To another card and back.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      expect(card.hasFocus, isFalse);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      expect(card.hasPrimaryFocus, isTrue);
+      await tab();
+      expect(nodes['Order paper']!.hasPrimaryFocus, isTrue);
+      expect(card.hasFocus, isTrue, reason: 'the button is in the card');
+      // The button's own keys: the card stays where it is.
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(pressed, ['Order paper', 'Order paper']);
+      expect(now, lists());
+      await tab();
+      expect(nodes['Review']!.hasPrimaryFocus, isTrue);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tab();
+      expect(nodes['Order paper']!.hasPrimaryFocus, isTrue);
+      await tab();
+      expect(card.hasPrimaryFocus, isTrue);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
     });
 
     testWidgets('board: on a phone a column takes most of the width', (
