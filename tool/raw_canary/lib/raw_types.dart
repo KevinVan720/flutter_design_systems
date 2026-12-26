@@ -412,6 +412,7 @@ const List<Type> rawTypes = [
   RawTypefaceScope,
   RawValueHandle,
   RawWebSemanticsActions,
+  RawWholeLetters,
   RawWidgetsLocalizations,
   RawWindowSizeClass,
 ];
