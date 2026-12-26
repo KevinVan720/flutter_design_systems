@@ -75,8 +75,18 @@ class _RenderRow extends RenderBox
   // What is drawn of [box], in its own coordinates: a small control is laid
   // out as large as a finger needs.
   static Rect _drawn(RenderBox box) {
-    final drawn = RenderTapTargetPadding.visibleRectOf(box);
-    return drawn.isEmpty ? Offset.zero & box.size : drawn;
+    RenderObject? node = box;
+    var offset = Offset.zero;
+    while (node is RenderObjectWithChildMixin<RenderBox>) {
+      if (node is RenderTapTargetPadding) {
+        final drawn = node.visibleRect;
+        if (drawn != null && !drawn.isEmpty) return drawn.shift(offset);
+      }
+      final child = node.child;
+      if (child?.parentData case final BoxParentData at) offset += at.offset;
+      node = child;
+    }
+    return Offset.zero & box.size;
   }
 
   // The same size before anything is laid out.
