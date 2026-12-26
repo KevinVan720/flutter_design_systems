@@ -240,7 +240,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: CarbonScreen(
+            child: _Page(
               topBar: CarbonAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

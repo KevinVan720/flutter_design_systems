@@ -382,3 +382,44 @@ class _WorkspaceState extends State<_Workspace> {
     body: Semantics(container: true, child: page),
   );
 }
+
+/// One of Stint's pages on Appliance's screen: in a wide window in the middle
+/// of its room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = 1200,
+    this.narrower,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+
+  /// The most its body takes in a wide window.
+  final double? narrower;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * ApplianceSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      narrower: switch (narrower) {
+        final width? => width + margins,
+        null => null,
+      },
+      builder: (_, beside, width) => ApplianceScreen(
+        topBar: topBar,
+        scroll: scroll,
+        maxWidth: beside.start == 0 ? maxWidth : width - margins,
+        footer: footer,
+        body: body,
+      ),
+    );
+  }
+}

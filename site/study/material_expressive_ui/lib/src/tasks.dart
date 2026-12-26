@@ -39,7 +39,7 @@ extension _Tasks on _WorkspaceState {
                     sideBySide: sideBySide,
                     child: _Editor(key: ValueKey(id), studio: this, id: id),
                   ),
-                  emptyDetailBuilder: (_) => ExpressiveScaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: ExpressiveAppBar.none,
                     scroll: false,
                     body: _centred(
@@ -83,7 +83,7 @@ extension _Tasks on _WorkspaceState {
   /// [wide]: a window that takes a table; [table]: the tasks show as one.
   Widget _taskList({required bool wide, required bool table}) {
     final rows = c.visible;
-    return ExpressiveScaffold(
+    return _Page(
       topBar: ExpressiveAppBar(
         title: Text(w.tasks),
         actions: [

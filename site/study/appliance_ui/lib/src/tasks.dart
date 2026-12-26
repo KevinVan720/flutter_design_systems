@@ -56,7 +56,7 @@ extension _Jobs on _WorkspaceState {
         ),
         // The pane keeps its bar with no task open, so the parting line runs
         // the window's width.
-        emptyDetailBuilder: (_) => ApplianceScreen(
+        emptyDetailBuilder: (_) => _Page(
           topBar: ApplianceAppBar(title: Text(w.taskDetail)),
           scroll: false,
           body: _centred(
@@ -98,7 +98,7 @@ extension _Jobs on _WorkspaceState {
     final filtered = c.data.tasks.isNotEmpty && f.active;
     return ApplianceRefresh(
       onRefresh: c.refresh,
-      child: ApplianceScreen(
+      child: _Page(
         topBar: ApplianceAppBar(
           title: Text(w.tasks),
           actions: [

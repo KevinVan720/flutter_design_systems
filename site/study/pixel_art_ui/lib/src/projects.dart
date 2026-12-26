@@ -41,7 +41,10 @@ extension _Projects on _WorkspaceState {
                   emptyDetailBuilder: (_) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PixelAppBar(title: Text(w.projects), style: barRoom),
+                      besideBar(
+                        (room) =>
+                            PixelAppBar(title: Text(w.projects), style: room),
+                      ),
                       Expanded(
                         child: _centred(
                           Visibility(
@@ -290,20 +293,22 @@ extension _Projects on _WorkspaceState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PixelAppBar(
-              title: Text(c.projectName(id)),
-              style: barRoom,
-              automaticallyImplyLeading: false,
-              leading: pushed
-                  ? PixelIconButton(
-                      flat: true,
-                      icon: const PixelIcon(PixelIcons.back),
-                      semanticLabel: RawWidgetsLocalizations.of(context)
-                          .backButtonTooltip,
-                      onPressed: () => c.openProject(null),
-                    )
-                  : null,
-              actions: [if (pushed) command],
+            besideBar(
+              (room) => PixelAppBar(
+                title: Text(c.projectName(id)),
+                style: room,
+                automaticallyImplyLeading: false,
+                leading: pushed
+                    ? PixelIconButton(
+                        flat: true,
+                        icon: const PixelIcon(PixelIcons.back),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .backButtonTooltip,
+                        onPressed: () => c.openProject(null),
+                      )
+                    : null,
+                actions: [if (pushed) command],
+              ),
             ),
             Expanded(
               child: scrolled(
@@ -468,6 +473,7 @@ extension _Projects on _WorkspaceState {
       _projectsBar,
       Expanded(
         child: scrolled(
+          edge: true,
           (_) => TabbedPage(
             place: place,
             spacing: 16,

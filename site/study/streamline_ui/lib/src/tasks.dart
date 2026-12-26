@@ -236,6 +236,8 @@ extension _Tasks on _WorkspaceState {
         ),
       );
     }
+    // A table stands in the middle of a wide window.
+    final start = margin + (table ? WideWindow.sideOf(context) : 0);
     // The rows build as they scroll into view, each on its own plate, the
     // plates stacked a hair apart.
     return screen(
@@ -248,7 +250,7 @@ extension _Tasks on _WorkspaceState {
             child: LayoutBuilder(
               builder: (_, box) {
                 final room = math
-                    .max(0.0, box.maxWidth - 2 * margin)
+                    .max(0.0, box.maxWidth - 2 * start)
                     .floorToDouble();
                 return CustomScrollView(
                   keyboardDismissBehavior:
@@ -256,9 +258,9 @@ extension _Tasks on _WorkspaceState {
                   slivers: [
                     SliverPadding(
                       padding: EdgeInsetsDirectional.fromSTEB(
-                        margin,
+                        start,
                         phone ? 8 : margin,
-                        box.maxWidth - margin - room,
+                        box.maxWidth - start - room,
                         (phone ? 16 : margin) +
                             MediaQuery.paddingOf(context).bottom +
                             // Room under the last row for the New task key.
@@ -301,7 +303,7 @@ extension _Tasks on _WorkspaceState {
           ),
           if (!c.selecting)
             PositionedDirectional(
-              end: margin,
+              end: start,
               bottom:
                   (phone ? 16 : margin) + MediaQuery.paddingOf(context).bottom,
               child: StreamlineFloatingActionButton(

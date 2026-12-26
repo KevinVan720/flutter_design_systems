@@ -759,3 +759,57 @@ class _Heading extends StatelessWidget {
     ),
   );
 }
+
+/// One of Stint's pages on Expressive's scaffold: in a wide window in the
+/// middle of its room, its bar, its foot and its floating key with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.narrower,
+    this.footer,
+    this.floating,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+
+  /// The most it takes in a wide window, its margins and all.
+  final double? narrower;
+  final Widget? footer;
+  final Widget? floating;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: narrower,
+    builder: (context, beside, _) {
+      final media = MediaQuery.of(context);
+      Widget? over(Widget? part) => part == null || beside.horizontal == 0
+          ? part
+          : Padding(padding: beside, child: part);
+      return ExpressiveScaffold(
+        // The bar's ground runs over the whole pane, its words over the page.
+        topBar: beside.horizontal == 0 || topBar == null
+            ? topBar
+            : identical(topBar, ExpressiveAppBar.none)
+            ? topBar
+            : MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding
+                      .add(beside)
+                      .resolve(Directionality.of(context)),
+                ),
+                child: topBar!,
+              ),
+        scroll: scroll,
+        padding: beside.horizontal == 0
+            ? null
+            : ExpressiveScaffold.defaultPadding.add(beside),
+        footer: over(footer),
+        floating: over(floating),
+        body: body,
+      );
+    },
+  );
+}

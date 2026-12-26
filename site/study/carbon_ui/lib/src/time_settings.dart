@@ -25,7 +25,7 @@ extension _TimeAndSettings on _WorkspaceState {
           CarbonSegment(value: v, label: w.timeView(v)),
       ],
     );
-    return CarbonScreen(
+    return _Page(
       topBar: CarbonAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -465,7 +465,7 @@ extension _TimeAndSettings on _WorkspaceState {
         leading: const _Lead(child: Icon(CarbonIcons.information)),
       ),
     ]);
-    return CarbonScreen(
+    return _Page(
       topBar: CarbonAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(

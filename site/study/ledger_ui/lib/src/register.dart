@@ -36,7 +36,7 @@ extension _Register on _BookState {
                   detailBuilder: (_, id) => StintPane.detail(
                     child: _Record(key: ValueKey(id), book: this, id: id),
                   ),
-                  emptyDetailBuilder: (_) => LedgerScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     body: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 22,
@@ -251,7 +251,7 @@ extension _Register on _BookState {
     if (c.state != DataState.ready) {
       return LedgerPullToRefresh(
         onRefresh: c.refresh,
-        child: LedgerScreen(
+        child: _Page(
           topBar: top,
           padding: room,
           body: Column(
@@ -277,6 +277,7 @@ extension _Register on _BookState {
         body: Builder(
           builder: (inner) {
             final strip = !desk && !LedgerSideInset.besideOf(inner);
+            final side = WideWindow.beside(inner);
             return Stack(
               children: [
                 Positioned.fill(
@@ -286,6 +287,8 @@ extension _Register on _BookState {
                     slivers: [
                       SliverPadding(
                         padding: room.copyWith(
+                          start: room.start + side,
+                          end: room.end + side,
                           top:
                               room.top +
                               (strip ? LedgerChromeMetrics.topBarHeight : 0),

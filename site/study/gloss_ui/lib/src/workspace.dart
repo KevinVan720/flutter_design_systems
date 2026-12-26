@@ -458,3 +458,91 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 }
+
+/// One of Stint's pages on Gloss's screen: in a wide window in the middle of its
+/// room, its bar's strip and its foot's line from edge to edge.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.fullBleed = false,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll, fullBleed;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = GlossSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    final widest = GlossSpacing.pageMeasure + 2 * margin;
+    return WidePage(
+      widest: widest,
+      builder: (_, beside, width) => Column(
+        children: [
+          Expanded(
+            child: GlossScreen(
+              topBar: switch (topBar) {
+                final bar? => WideBar(
+                  beside: beside.start == 0
+                      ? EdgeInsetsDirectional.zero
+                      : beside,
+                  strip: const GlossTopBar(title: SizedBox.shrink()),
+                  child: bar,
+                ),
+                null => null,
+              },
+              scroll: scroll,
+              fullBleed: fullBleed,
+              footer: beside.start > 0 ? null : footer,
+              body: beside.start == 0 || fullBleed
+                  ? body
+                  : Padding(
+                      // The screen's own column is wider, and in the middle too.
+                      padding: EdgeInsets.symmetric(
+                        horizontal: math.max(
+                          0,
+                          (math.min(widest, beside.horizontal + width) -
+                                  width) /
+                              2,
+                        ),
+                      ),
+                      child: body,
+                    ),
+            ),
+          ),
+          // The screen's own foot ends where its widest page does.
+          if (footer case final foot? when beside.start > 0)
+            RawToasterKeepClear(
+              child: ColoredBox(
+                color: GlossTheme.of(context).colors.page,
+                child: Column(
+                  children: [
+                    const GlossDivider(),
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        beside.start + margin,
+                        GlossSpacing.medium,
+                        beside.end + margin,
+                        GlossSpacing.medium,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: foot,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

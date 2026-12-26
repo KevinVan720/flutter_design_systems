@@ -263,6 +263,7 @@ class _ServiceState extends State<_Service> {
                       container: true,
                       explicitChildNodes: true,
                       child: StintPane.body(
+                        centred: true,
                         child: switch (c.place) {
                           Place.today => overview(),
                           Place.tasks => taskService(),

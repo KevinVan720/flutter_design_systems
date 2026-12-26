@@ -3,7 +3,7 @@ part of '../stint_appliance.dart';
 extension _TimesheetAndSettings on _WorkspaceState {
   Widget time() {
     final view = c.timeView;
-    return ApplianceScreen(
+    return _Page(
       topBar: ApplianceAppBar(title: Text(w.time), actions: [commandKey]),
       body: dataBody(
         () => LayoutBuilder(
@@ -229,7 +229,8 @@ extension _TimesheetAndSettings on _WorkspaceState {
 
   Widget settings() {
     final p = c.settings;
-    return ApplianceScreen(
+    return _Page(
+      narrower: 680,
       topBar: ApplianceAppBar(title: Text(w.settings), actions: [commandKey]),
       // The settings' measure on the page's start line, under the title, as
       // Today's, Tasks' and Time's content (centred, it began at 500).

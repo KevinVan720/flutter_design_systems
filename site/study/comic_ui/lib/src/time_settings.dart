@@ -9,7 +9,7 @@ extension _TimeAndSettings on _WorkspaceState {
       onTap: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) w.timeView(v)],
     );
-    return ComicScaffold(
+    return _Page(
       topBar: ComicAppBar(title: Text(w.time), actions: [commands]),
       body: data(
         () => LayoutBuilder(
@@ -225,7 +225,7 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    return ComicScaffold(
+    return _Page(
       topBar: ComicAppBar(title: Text(w.settings), actions: [commands]),
       body: ComicSections(
         children: [

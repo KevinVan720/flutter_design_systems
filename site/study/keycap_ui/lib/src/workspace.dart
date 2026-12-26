@@ -315,3 +315,54 @@ class _StintMark extends StatelessWidget {
     );
   }
 }
+
+/// One of Stint's pages on Keycap's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = KeycapScreen.pageWidth,
+    this.fullBleed = false,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final bool fullBleed;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * KeycapSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        Widget on(Widget child) => Padding(
+          padding: EdgeInsetsDirectional.only(start: beside.start),
+          child: child,
+        );
+        return KeycapScreen(
+          topBar: switch (topBar) {
+            final bar? when fullBleed => WideBar.across(
+              start: beside.start,
+              child: bar,
+            ),
+            final bar? => on(bar),
+            null => null,
+          },
+          scroll: scroll,
+          fullBleed: fullBleed,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: footer,
+          body: on(body),
+        );
+      },
+    );
+  }
+}

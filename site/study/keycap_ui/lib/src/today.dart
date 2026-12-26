@@ -11,7 +11,7 @@ extension _Today on _WorkspaceState {
   String get _metaSep =>
       MediaQuery.textScalerOf(context).scale(1) >= 1.5 ? '\n' : _sep;
 
-  Widget today() => KeycapScreen(
+  Widget today() => _Page(
     topBar: KeycapAppBar(
       title: Text(w.today),
       actions: [

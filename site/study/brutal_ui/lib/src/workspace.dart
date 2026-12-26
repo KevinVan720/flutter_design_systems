@@ -404,3 +404,89 @@ class _Columns extends StatelessWidget {
     },
   );
 }
+
+/// One of Stint's pages on Brutal's screen: in a wide window in the middle of its
+/// room, its bar's strip and its foot's line from edge to edge.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    final widest = 1200 + 2 * margin;
+    return WidePage(
+      widest: widest,
+      builder: (_, beside, width) => Column(
+        children: [
+          Expanded(
+            child: BrutalScreen(
+              topBar: switch (topBar) {
+                final bar? => WideBar(
+                  beside: beside.start == 0
+                      ? EdgeInsetsDirectional.zero
+                      : beside,
+                  strip: const BrutalAppBar(title: SizedBox.shrink()),
+                  child: bar,
+                ),
+                null => null,
+              },
+              scroll: scroll,
+              footer: beside.start > 0 ? null : footer,
+              body: beside.start == 0
+                  ? body
+                  : Padding(
+                      // The screen's own column is wider, and in the middle too.
+                      padding: EdgeInsets.symmetric(
+                        horizontal: math.max(
+                          0,
+                          (math.min(widest, beside.horizontal + width) -
+                                  width) /
+                              2,
+                        ),
+                      ),
+                      child: body,
+                    ),
+            ),
+          ),
+          // The screen's own foot ends where its widest page does.
+          if (footer case final foot? when beside.start > 0)
+            RawToasterKeepClear(
+              child: ColoredBox(
+                color: context.brutalTheme.colors.paper,
+                child: Column(
+                  children: [
+                    const BrutalRule(),
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        beside.start + margin,
+                        BrutalSpacing.regular,
+                        beside.end + margin,
+                        BrutalSpacing.regular,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: foot,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

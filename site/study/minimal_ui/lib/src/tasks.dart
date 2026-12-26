@@ -49,7 +49,7 @@ extension _TaskList on _WorkspaceState {
         ),
         // The pane keeps its bar with no task open, so the header's rule runs
         // the window's width.
-        emptyDetailBuilder: (_) => MinimalScaffold(
+        emptyDetailBuilder: (_) => _Page(
           topBar: MinimalAppBar(title: w.taskDetail, large: false),
           scroll: false,
           body: _centred(
@@ -94,7 +94,7 @@ extension _TaskList on _WorkspaceState {
     final filtered = c.data.tasks.isNotEmpty && f.active;
     return MinimalRefreshIndicator(
       onRefresh: c.refresh,
-      child: MinimalScaffold(
+      child: _Page(
         topBar: MinimalAppBar(
           title: w.tasks,
           // No count over a list that failed to load or is loading.

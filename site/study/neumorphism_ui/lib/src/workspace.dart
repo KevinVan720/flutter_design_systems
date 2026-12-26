@@ -429,3 +429,37 @@ class _WallBorder extends RoundedRectangleBorder {
   Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
       getOuterPath(rect, textDirection: textDirection);
 }
+
+/// One of Stint's pages on Neumorphism's scaffold: in a wide window in the
+/// middle of its room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    widest: neumorphicPageMaxWidth,
+    builder: (_, beside, width) => NeumorphicScaffold(
+      // Over a page that doesn't scroll the scaffold's bar keeps to no measure.
+      topBar: switch (topBar) {
+        final bar? when !scroll => Padding(
+          padding: beside.start == 0 ? EdgeInsets.zero : beside,
+          child: bar,
+        ),
+        final bar => bar,
+      },
+      scroll: scroll,
+      maxWidth: beside.start == 0 ? neumorphicPageMaxWidth : width,
+      footer: footer,
+      body: body,
+    ),
+  );
+}

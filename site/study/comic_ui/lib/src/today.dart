@@ -6,7 +6,7 @@ part of '../stint_comic.dart';
 extension _Today on _WorkspaceState {
   Widget today() {
     final week = mondayOf(studyToday);
-    return ComicScaffold(
+    return _Page(
       topBar: ComicAppBar(
         title: Text(w.today),
         actions: [

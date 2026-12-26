@@ -424,15 +424,17 @@ class _EditorState extends State<_Editor> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                PixelAppBar(
-                  style: widget.studio.barRoom,
-                  title: Text(d.isNew ? w.newTask : w.taskDetail),
-                  leading: PixelIconButton(
-                    flat: true,
-                    icon: const PixelIcon(PixelIcons.back),
-                    semanticLabel: RawWidgetsLocalizations.of(ctx)
-                        .backButtonTooltip,
-                    onPressed: close,
+                widget.studio.besideBar(
+                  (room) => PixelAppBar(
+                    style: room,
+                    title: Text(d.isNew ? w.newTask : w.taskDetail),
+                    leading: PixelIconButton(
+                      flat: true,
+                      icon: const PixelIcon(PixelIcons.back),
+                      semanticLabel: RawWidgetsLocalizations.of(ctx)
+                          .backButtonTooltip,
+                      onPressed: close,
+                    ),
                   ),
                 ),
                 Expanded(
@@ -533,6 +535,7 @@ class _Foot extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = PixelTheme.of(context).colors;
     final grid = PixelGrid.of(context);
+    final start = grid.floor(WideWindow.beside(context)) + margin;
     // A notice stands above the foot, never over its key.
     return RawToasterKeepClear(
       child: PixelPaint(
@@ -541,7 +544,7 @@ class _Foot extends StatelessWidget {
           ..rect(0, 0, canvas.width, 1, c.edge),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            grid.art(margin),
+            grid.art(start),
             grid.art(4),
             0,
             grid.art(4) + grid.ceilExtent(MediaQuery.paddingOf(context).bottom),
@@ -552,7 +555,7 @@ class _Foot extends StatelessWidget {
               // even count of art pixels as the form's is.
               final room = math.max(
                 0,
-                math.min(grid.floor(box.maxWidth) - margin, measure) & ~1,
+                math.min(grid.floor(box.maxWidth) - start, measure) & ~1,
               );
               return Align(
                 alignment: AlignmentDirectional.centerStart,

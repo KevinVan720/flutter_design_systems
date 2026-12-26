@@ -359,3 +359,56 @@ class _StintMark extends StatelessWidget {
     );
   }
 }
+
+/// One of Stint's pages on Clay's screen: in a wide window in the middle of its
+/// room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.fullBleed = false,
+    this.maxWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll, fullBleed;
+  final double? maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: (maxWidth ?? ClayMetrics.pageWidth) + margins,
+      column: ClayMetrics.pageWidth + margins,
+      builder: (_, beside, width) {
+        Widget? on(Widget? child) => child == null
+            ? null
+            : Padding(
+                padding: EdgeInsetsDirectional.only(start: beside.start),
+                child: child,
+              );
+        return ClayScreen(
+          topBar: switch (topBar) {
+            final bar? => WideBar(
+              beside: beside.start == 0 ? EdgeInsetsDirectional.zero : beside,
+              column: ClayMetrics.pageWidth + margins,
+              child: bar,
+            ),
+            null => null,
+          },
+          scroll: scroll,
+          fullBleed: fullBleed,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: on(footer),
+          body: fullBleed ? body : on(body)!,
+        );
+      },
+    );
+  }
+}

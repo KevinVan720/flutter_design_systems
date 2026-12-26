@@ -239,16 +239,17 @@ extension _Tasks on _WorkspaceState {
       PixelRefreshIndicator(
         onRefresh: c.refresh,
         child: LayoutBuilder(
-          builder: (_, box) {
-            final room = math.max(0, grid.floor(box.maxWidth) - 2 * margin);
+          builder: (ctx, box) {
+            final start = besideOf(ctx) + margin;
+            final room = math.max(0, grid.floor(box.maxWidth) - 2 * start);
             return CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverPadding(
                   padding: EdgeInsetsDirectional.fromSTEB(
-                    grid.art(margin),
+                    grid.art(start),
                     grid.art(phone ? 4 : margin),
-                    box.maxWidth - grid.art(margin + room),
+                    box.maxWidth - grid.art(start + room),
                     grid.art(phone ? 8 : margin) +
                         MediaQuery.paddingOf(context).bottom,
                   ),

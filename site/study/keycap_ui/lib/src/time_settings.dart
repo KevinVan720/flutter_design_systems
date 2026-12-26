@@ -12,7 +12,7 @@ extension _TimeAndSettings on _WorkspaceState {
           KeycapSegment(value: v, label: Text(w.timeView(v))),
       ],
     );
-    return KeycapScreen(
+    return _Page(
       topBar: KeycapAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -420,7 +420,7 @@ extension _TimeAndSettings on _WorkspaceState {
         ),
       ],
     );
-    return KeycapScreen(
+    return _Page(
       topBar: KeycapAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(

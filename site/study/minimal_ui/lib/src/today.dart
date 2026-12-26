@@ -5,7 +5,7 @@ extension _Today on _WorkspaceState {
     final t = context.minimalTheme;
     final scale = MediaQuery.textScalerOf(context).scale(1);
     final narrowType = MediaQuery.sizeOf(context).width / scale < 275;
-    return MinimalScaffold(
+    return _Page(
       topBar: MinimalAppBar(
         title: w.today,
         subtitle: narrowType ? null : w.teamName,

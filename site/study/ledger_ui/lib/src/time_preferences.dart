@@ -1,7 +1,7 @@
 part of '../stint_ledger.dart';
 
 extension _TimesAndPreferences on _BookState {
-  Widget timesheet() => LedgerScreen(
+  Widget timesheet() => _Page(
     topBar: bar(w.time),
     body: load(
       () => LayoutBuilder(
@@ -183,7 +183,7 @@ extension _TimesAndPreferences on _BookState {
 
   Widget preferences() {
     final p = c.settings;
-    return LedgerScreen(
+    return _Page(
       topBar: bar(w.settings),
       body: _Spread(
         main: _FormColumn(

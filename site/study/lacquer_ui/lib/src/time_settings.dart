@@ -25,7 +25,7 @@ extension _TimeAndSettings on _WorkspaceState {
           LacquerSegment(value: v, label: Text(w.timeView(v))),
       ],
     );
-    return LacquerScreen(
+    return _Page(
       topBar: LacquerAppBar(title: StintTitle(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -448,7 +448,7 @@ extension _TimeAndSettings on _WorkspaceState {
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
     ]);
-    return LacquerScreen(
+    return _Page(
       topBar: LacquerAppBar(title: StintTitle(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(

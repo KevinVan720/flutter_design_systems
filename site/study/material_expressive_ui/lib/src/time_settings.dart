@@ -11,7 +11,7 @@ extension _TimeAndSettings on _WorkspaceState {
           ExpressiveTab(label: Text(w.timeView(v))),
       ],
     );
-    return ExpressiveScaffold(
+    return _Page(
       topBar: ExpressiveAppBar(title: Text(w.time), actions: [commandKey]),
       body: data(
         () => LayoutBuilder(
@@ -242,7 +242,8 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    return ExpressiveScaffold(
+    return _Page(
+      narrower: 2 * _settingsColumn + 16 + 2 * ExpressiveChromeMetrics.margin,
       topBar: ExpressiveAppBar(title: Text(w.settings), actions: [commandKey]),
       body: Align(
         alignment: AlignmentDirectional.topStart,

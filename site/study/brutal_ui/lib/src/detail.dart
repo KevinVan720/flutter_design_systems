@@ -256,7 +256,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) close();
             },
-            child: BrutalScreen(
+            child: _Page(
               topBar: BrutalAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: BrutalAppBarAction(

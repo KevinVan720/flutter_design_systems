@@ -573,6 +573,7 @@ class _Pane extends StatelessWidget {
     this.active = true,
     this.footer,
     this.scroll = true,
+    this.edge = false,
   });
   final RetroDesktopWindow window;
   final bool active;
@@ -580,6 +581,10 @@ class _Pane extends StatelessWidget {
 
   /// False: the window fills the pane (its content scrolls itself).
   final bool scroll;
+
+  /// Keeps to the pane's edges in a wide window, where another pane stands in
+  /// the middle of its room.
+  final bool edge;
   @override
   Widget build(BuildContext context) => RawRoutePresentationScope(
     presentation: RawRoutePresentation.root,
@@ -589,9 +594,9 @@ class _Pane extends StatelessWidget {
       footer: footer,
       body: Padding(
         padding: EdgeInsets.fromLTRB(
-          10,
+          10 + (edge ? 0 : WideWindow.beside(context)),
           MediaQuery.sizeOf(context).width >= 1040 ? 24 : 12,
-          10,
+          10 + (edge ? 0 : WideWindow.beside(context)),
           scroll ? 12 : 0,
         ),
         child: scroll
@@ -671,3 +676,15 @@ Widget _centred(Widget child) => LayoutBuilder(
     ),
   ),
 );
+
+/// A page of windows on the desk: in a wide window in the middle of its room,
+/// the desk running on to the window's edges.
+class _Desk extends RetroDesktopDesktop {
+  const _Desk({required super.tiles, super.active, super.phoneOrder});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: WideWindow.padding(context, EdgeInsets.zero),
+    child: super.build(context),
+  );
+}

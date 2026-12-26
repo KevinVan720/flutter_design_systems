@@ -17,7 +17,7 @@ extension _Today on _WorkspaceState {
   /// A section's index, two figures in the app's digits: 01, 02…
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
-  Widget today() => SketchScreen(
+  Widget today() => _Page(
     topBar: SketchAppBar(
       title: Text(w.today),
       actions: [

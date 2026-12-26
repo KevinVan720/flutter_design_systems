@@ -15,7 +15,7 @@ const double _columnGap = 26;
 extension _Today on _WorkspaceState {
   Widget today() {
     final scale = MediaQuery.textScalerOf(context).scale(1);
-    return NeumorphicScaffold(
+    return _Page(
       topBar: NeumorphicAppBar(
         title: Text(w.greeting),
         subtitle: Text(

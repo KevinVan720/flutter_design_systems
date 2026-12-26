@@ -459,3 +459,46 @@ class _Spread extends StatelessWidget {
     },
   );
 }
+
+/// One of Stint's pages on Ledger's screen: in a wide window in the middle of
+/// its room, its heading and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.padding,
+    this.scrollable = true,
+    required this.body,
+  }) : form = false,
+       footer = null;
+  const _Page.form({this.topBar, this.padding, this.footer, required this.body})
+    : form = true,
+      scrollable = true;
+  final bool form;
+  final Widget? topBar;
+  final EdgeInsetsGeometry? padding;
+  final bool scrollable;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    builder: (context, beside, _) {
+      final padding = beside.horizontal == 0
+          ? this.padding
+          : (this.padding ?? LedgerInsets.screenWide).add(beside);
+      return form
+          ? LedgerScreen.form(
+              topBar: topBar,
+              padding: padding,
+              footer: footer,
+              body: body,
+            )
+          : LedgerScreen(
+              topBar: topBar,
+              padding: padding,
+              scrollable: scrollable,
+              body: body,
+            );
+    },
+  );
+}

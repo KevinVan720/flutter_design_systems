@@ -65,7 +65,13 @@ extension _Tasks on _Desk {
         ),
         Expanded(
           child: StintPane.detail(
-            child: barred(columnBar(trailing: [commandsKey()]), editor),
+            child: barred(
+              columnBar(
+                side: WideWindow.sideOf(context),
+                trailing: [commandsKey()],
+              ),
+              editor,
+            ),
           ),
         ),
       ],
@@ -74,13 +80,20 @@ extension _Tasks on _Desk {
 
   Widget list({bool wide = false, bool table = false}) {
     final tasks = c.visible;
+    // A table stands in the middle of a wide window.
+    final side = table ? WideWindow.sideOf(context) : 0.0;
     return CustomScrollView(
       primary: false,
       slivers: [
         CupertinoSliverRefreshControl(onRefresh: c.refresh),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 16, 0),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              16 + side,
+              12,
+              16 + side,
+              0,
+            ),
             // The clear key stands over the field, a node of its own: the
             // field's own clear key, appearing inside the field's node on
             // the first key, split it in two, and the web set up a new
@@ -119,7 +132,7 @@ extension _Tasks on _Desk {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
+            padding: EdgeInsets.symmetric(horizontal: 12 + side),
             child: Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -137,7 +150,7 @@ extension _Tasks on _Desk {
         if (wide)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(16, 4, 16, 4),
+              padding: EdgeInsetsDirectional.fromSTEB(16 + side, 4, 16, 4),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: Semantics(
@@ -177,20 +190,23 @@ extension _Tasks on _Desk {
           ),
         if (removed.isNotEmpty)
           SliverToBoxAdapter(
-            child: _RowTile(
-              title: Text(w.deleted),
-              trailing: CupertinoButton(
-                onPressed: () {
-                  c.undoDelete(removed);
-                  removed = [];
-                },
-                child: Text(w.undo),
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              child: _RowTile(
+                title: Text(w.deleted),
+                trailing: CupertinoButton(
+                  onPressed: () {
+                    c.undoDelete(removed);
+                    removed = [];
+                  },
+                  child: Text(w.undo),
+                ),
               ),
             ),
           ),
         if (table && tasks.isNotEmpty)
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
+            padding: EdgeInsets.fromLTRB(16 + side, 10, 16 + side, 24),
             sliver: SliverToBoxAdapter(child: taskTable()),
           )
         else
@@ -198,7 +214,7 @@ extension _Tasks on _Desk {
             child: CupertinoListSection.insetGrouped(
               hasLeading: false,
               margin: EdgeInsets.symmetric(
-                horizontal: c.settings.compact ? 8 : 16,
+                horizontal: (c.settings.compact ? 8 : 16) + side,
                 vertical: c.settings.compact ? 4 : 10,
               ),
               separatorColor: const Color(0x00000000),
@@ -1084,12 +1100,14 @@ class _EditorState extends State<_Editor> {
           t = draft.task,
           errors = draft.submitted ? draft.errors(w) : const <String, String>{};
       final commenting = !draft.isNew && c.taskView == TaskView.comments;
+      EdgeInsetsGeometry room(EdgeInsets padding) =>
+          WideWindow.padding(context, padding);
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (widget.titled && draft.isNew)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+              padding: room(const EdgeInsets.fromLTRB(20, 16, 20, 0)),
               child: Semantics(
                 header: true,
                 child: Text(
@@ -1099,11 +1117,14 @@ class _EditorState extends State<_Editor> {
               ),
             ),
           if (!draft.isNew && MediaQuery.sizeOf(context).width >= 600)
-            _crumbs(draft.original),
+            Padding(
+              padding: room(EdgeInsets.zero),
+              child: _crumbs(draft.original),
+            ),
           // A new task has nothing to say yet: its form alone.
           if (!draft.isNew)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+              padding: room(const EdgeInsets.fromLTRB(16, 12, 16, 0)),
               // A phone's control spans the screen; in a wide pane it takes
               // its segments' width, centred, as iPadOS sets one in content.
               child: _segmentsPlace(
@@ -1135,9 +1156,8 @@ class _EditorState extends State<_Editor> {
                 : SingleChildScrollView(
                     controller: scroll,
                     primary: false,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 12,
+                    padding: room(
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     ),
                     // Every row built at once, as a form's are, so a screen
                     // reader finds the files at the foot without scrolling.
@@ -1344,7 +1364,8 @@ class _EditorState extends State<_Editor> {
                     ),
                   ),
           ),
-          if (commenting) _writeComment(),
+          if (commenting)
+            Padding(padding: room(EdgeInsets.zero), child: _writeComment()),
         ],
       );
     },
@@ -1355,7 +1376,7 @@ class _EditorState extends State<_Editor> {
     final c = desk.c, w = c.words, id = draft.task.id;
     if (c.thread(id).isEmpty) return Center(child: Text(w.noComments));
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: WideWindow.padding(context, const EdgeInsets.all(16)),
       child: TaskThread(
         model: c,
         task: id,

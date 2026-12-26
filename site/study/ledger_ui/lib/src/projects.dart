@@ -38,7 +38,7 @@ extension _Projects on _BookState {
                   detailBuilder: (_, id) => sideBySide
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => LedgerScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: null,
                     scrollable: false,
                     body: _centred(
@@ -134,7 +134,7 @@ extension _Projects on _BookState {
   }
 
   /// The projects under their clients: a group of rows for each client.
-  Widget _projectList({required bool tree}) => LedgerScreen(
+  Widget _projectList({required bool tree}) => _Page(
     topBar: _projectsBar,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -257,7 +257,7 @@ extension _Projects on _BookState {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
-        child: LedgerScreen(
+        child: _Page(
           topBar: LedgerTopBar(
             title: Text(c.projectName(id)),
             leading: pushed

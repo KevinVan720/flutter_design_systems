@@ -9,7 +9,7 @@ extension _TimeAndSettings on _WorkspaceState {
       onChanged: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
     );
-    return Fluent2Scaffold(
+    return _Page(
       topBar: Fluent2AppBar(title: Text(w.time), actions: [commands]),
       body: data(
         () => LayoutBuilder(
@@ -238,7 +238,8 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    return Fluent2Scaffold(
+    return _Page(
+      narrower: 680 + 64,
       topBar: Fluent2AppBar(title: Text(w.settings), actions: [commands]),
       // On the title's start line, not centred beside it.
       body: Align(

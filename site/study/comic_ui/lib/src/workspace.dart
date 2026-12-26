@@ -561,3 +561,54 @@ class _InkRow extends StatelessWidget {
 
 Widget _tip(String label, Widget child) =>
     ComicTooltip(message: label, child: child);
+
+/// One of Stint's pages on Comic's scaffold: in a wide window in the middle of
+/// its room, its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = ComicScaffold.readableWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    widest: maxWidth + 2 * ComicSpace.tier,
+    // The scaffold's own column.
+    column: 1376,
+    builder: (_, beside, width) => ComicScaffold(
+      topBar: switch (topBar) {
+        final bar? when beside.start > 0 => WideBar(
+          beside: beside,
+          column: 1376,
+          strip: const ComicAppBar(title: SizedBox.shrink()),
+          child: bar,
+        ),
+        final bar => bar,
+      },
+      scroll: scroll,
+      maxWidth: beside.start == 0 ? maxWidth : width - 2 * ComicSpace.tier,
+      style: beside.start == 0
+          ? null
+          : ComicStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  beside.start + ComicSpace.tier,
+                  ComicSpace.room,
+                  ComicSpace.tier,
+                  ComicSpace.spread + ComicSpace.gap,
+                ),
+              ),
+            ),
+      footer: footer,
+      body: body,
+    ),
+  );
+}

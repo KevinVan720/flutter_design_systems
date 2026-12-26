@@ -26,7 +26,7 @@ extension _TimeAndSettings on _WorkspaceState {
           SketchSegment(value: v, label: w.timeView(v)),
       ],
     );
-    return SketchScreen(
+    return _Page(
       topBar: SketchAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -447,7 +447,7 @@ extension _TimeAndSettings on _WorkspaceState {
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
     ]);
-    return SketchScreen(
+    return _Page(
       topBar: SketchAppBar(title: Text(w.settings), actions: [command]),
       maxWidth: _measure,
       body: LayoutBuilder(
