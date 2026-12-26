@@ -5,6 +5,7 @@ const _places = [
   AuroraIcons.check,
   AuroraIcons.folder,
   AuroraIcons.clock,
+  AuroraIcons.chat,
   AuroraIcons.settings,
 ];
 
@@ -233,7 +234,8 @@ class _WorkspaceState extends State<_Workspace> {
   double get margin => phone ? 14 : 24;
 
   /// A page: its title and what is done on it, over [body] and, where there
-  /// are many, [rows]: a sliver that builds those in view.
+  /// are many, [rows]: a sliver that builds those in view. [head] stands in
+  /// the title's place on a page opened over another.
   Widget screen(
     String title,
     Widget Function(double width) body, {
@@ -241,6 +243,7 @@ class _WorkspaceState extends State<_Workspace> {
     String? count,
     List<Widget> actions = const [],
     double measure = _measure,
+    Widget? head,
     Widget? rows,
   }) => LayoutBuilder(
     builder: (context, box) {
@@ -257,14 +260,20 @@ class _WorkspaceState extends State<_Workspace> {
           SliverPadding(
             padding: EdgeInsets.fromLTRB(
               side,
-              pad.top + (phone ? 20 : 26),
+              pad.top + (head != null ? 8 : (phone ? 20 : 26)),
               side,
               rows == null ? foot : 0,
             ),
             sliver: SliverList.list(
               children: [
-                _Head(title: title, over: over, count: count, actions: actions),
-                SizedBox(height: phone ? 16 : 20),
+                head ??
+                    _Head(
+                      title: title,
+                      over: over,
+                      count: count,
+                      actions: actions,
+                    ),
+                SizedBox(height: head != null ? 12 : (phone ? 16 : 20)),
                 body(width),
               ],
             ),
@@ -332,6 +341,7 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           AuroraScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      final places = bar ? Place.bar : Place.values;
       return AuroraTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -351,18 +361,25 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: AuroraScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               AuroraDestination(
                 icon: AuroraIcon(_places[p.index]),
                 label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: Padding(
             padding: const EdgeInsetsDirectional.only(start: 11),
-            child: Text('Stint', style: theme.textTheme.title),
+            // On one line with the page's title, whose row has buttons in it.
+            child: SizedBox(
+              height: _touch(context) ? 44 : 38,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('Stint', style: theme.textTheme.title),
+              ),
+            ),
           ),
           footer: AuroraListTile(
             leading: AuroraAvatar(initials: _initials(me), size: 30),
@@ -370,13 +387,16 @@ class _WorkspaceState extends State<_Workspace> {
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),
           ),
+          // Every page here stands in the middle of its room.
           body: StintPane.body(
+            centred: true,
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
               Place.settings => settings(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
             },
           ),
         ),
@@ -408,6 +428,43 @@ class _Head extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = AuroraTheme.of(context).textTheme;
     final c = AuroraTheme.of(context).colors;
+    final line = over;
+    final heading = Semantics(
+      header: true,
+      child: Text.rich(
+        TextSpan(
+          text: title,
+          children: [
+            if (count case final number?)
+              TextSpan(
+                text: '  $number',
+                style: TextStyle(color: c.inkFaint),
+              ),
+          ],
+        ),
+        style: type.headline,
+      ),
+    );
+    final quiet = line == null
+        ? null
+        : Text(line, style: type.body.copyWith(color: c.inkMuted));
+    // On a phone a title under a line has its own width whole.
+    if (quiet != null && MediaQuery.sizeOf(context).width < 600) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(child: quiet),
+              ...actions,
+            ],
+          ),
+          const SizedBox(height: 4),
+          heading,
+        ],
+      );
+    }
     // Where large text has no room for both, the actions go under the title.
     return SizedBox(
       width: double.infinity,
@@ -423,26 +480,8 @@ class _Head extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (over case final line?) ...[
-                Text(line, style: type.body.copyWith(color: c.inkMuted)),
-                const SizedBox(height: 2),
-              ],
-              Semantics(
-                header: true,
-                child: Text.rich(
-                  TextSpan(
-                    text: title,
-                    children: [
-                      if (count case final number?)
-                        TextSpan(
-                          text: '  $number',
-                          style: TextStyle(color: c.inkFaint),
-                        ),
-                    ],
-                  ),
-                  style: type.headline,
-                ),
-              ),
+              if (quiet != null) ...[quiet, const SizedBox(height: 2)],
+              heading,
             ],
           ),
           if (actions.isNotEmpty)

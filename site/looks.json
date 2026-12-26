@@ -2003,6 +2003,38 @@
         ]
       },
       {
+        "id": "fjord",
+        "name": "Fjord",
+        "day": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ],
+        "night": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ]
+      },
+      {
+        "id": "heather",
+        "name": "Heather",
+        "day": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ],
+        "night": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ]
+      },
+      {
         "id": "moon",
         "name": "Moon",
         "day": [

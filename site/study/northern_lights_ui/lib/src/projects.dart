@@ -191,7 +191,7 @@ extension _Projects on _WorkspaceState {
               key: PageStorageKey('project-$id'),
               padding: EdgeInsets.fromLTRB(
                 side,
-                pad.top + (phone ? 8 : 24),
+                pad.top + (phone ? 8 : 26),
                 side,
                 pad.bottom + 32,
               ),
@@ -238,6 +238,10 @@ extension _Projects on _WorkspaceState {
             ],
           ],
         ),
+      ),
+      _Section(
+        title: w.brief,
+        child: Text(c.briefOf(id), style: type.reading),
       ),
       _Section(
         title: w.hoursUsed,

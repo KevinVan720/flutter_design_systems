@@ -241,17 +241,14 @@ const double auroraRound = 22;
 double auroraFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// The buttons at the foot of a dialog or a sheet; null when there are none.
+/// The buttons at the foot of a dialog or a sheet, in a row, or under each
+/// other with the main one on top where a row has no room; null when there are
+/// none.
 Widget? auroraFoot(List<Widget> actions, {double gap = 24}) => actions.isEmpty
     ? null
     : Padding(
         padding: EdgeInsets.only(top: gap),
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
-          children: actions,
-        ),
+        child: RawActionBar(children: actions),
       );
 
 /// [layers] of a part as the one style of a part inside it, without the face

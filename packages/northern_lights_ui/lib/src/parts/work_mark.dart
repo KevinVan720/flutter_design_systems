@@ -155,7 +155,7 @@ class _SignPainter extends CustomPainter {
     Paint pen(Color color, double share) => Paint()
       ..color = color.withValues(alpha: color.a * math.min(1, share * 2))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.085
+      ..strokeWidth = s * 0.1
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 

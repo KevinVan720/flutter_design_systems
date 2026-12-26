@@ -57,7 +57,8 @@ class AuroraSkeleton extends StatefulWidget {
        height = size,
        _kind = _Kind.circle;
 
-  /// How wide it is; null fills the room.
+  /// How wide it is; null fills the room, and is 160 in a [Row], which gives
+  /// none.
   final double? width;
 
   /// How high it is.
@@ -131,29 +132,32 @@ class _AuroraSkeletonState extends State<AuroraSkeleton> {
         ? MediaQuery.textScalerOf(context).scale(widget.height)
         : widget.height;
     final base = part.look.backgroundColor ?? c.track;
-    final block = SizedBox(
-      width: widget.width ?? double.infinity,
-      height: height,
-      child: CustomPaint(
-        painter: _BlockPainter(
-          wave: _wave,
-          low: Color.lerp(c.panel, base, 0.55)!,
-          high: base,
-          radius:
-              part.look.borderRadius?.resolve(part.direction).topLeft.x ??
-              switch (widget._kind) {
-                _Kind.block => 13,
-                _Kind.text => height / 2,
-                _Kind.circle => height / 2,
-              },
-          mirrored: part.direction == TextDirection.rtl,
+    final block = LimitedBox(
+      maxWidth: 160,
+      child: SizedBox(
+        width: widget.width ?? double.infinity,
+        height: height,
+        child: CustomPaint(
+          painter: _BlockPainter(
+            wave: _wave,
+            low: Color.lerp(c.panel, base, 0.55)!,
+            high: base,
+            radius:
+                part.look.borderRadius?.resolve(part.direction).topLeft.x ??
+                switch (widget._kind) {
+                  _Kind.block => 13,
+                  _Kind.text => height / 2,
+                  _Kind.circle => height / 2,
+                },
+            mirrored: part.direction == TextDirection.rtl,
+          ),
         ),
       ),
     );
     final label = widget.semanticLabel;
     return label == null
         ? ExcludeSemantics(child: block)
-        : Semantics(label: label, child: block);
+        : Semantics(container: true, label: label, child: block);
   }
 }
 

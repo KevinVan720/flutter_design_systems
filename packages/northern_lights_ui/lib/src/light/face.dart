@@ -171,10 +171,15 @@ class AuroraFace with Diagnosticable {
     this.lift = 0,
     this.lights,
     this.edge,
+    this.bare = false,
   });
 
   /// The grey. Its opacity is drawn too.
   final Color fill;
+
+  /// Whether its light lies on what is behind the piece, with no [fill] under
+  /// it: words with a line of light, as a link's.
+  final bool bare;
 
   /// How much the 1 px line on its edge stands out from [fill]: lighter in
   /// the dark look, darker in the light one.
@@ -223,6 +228,7 @@ class AuroraFace with Diagnosticable {
     double? lift,
     AuroraLights? lights,
     Color? edge,
+    bool? bare,
   }) => AuroraFace(
     fill: fill ?? this.fill,
     hairline: hairline ?? this.hairline,
@@ -235,6 +241,7 @@ class AuroraFace with Diagnosticable {
     lift: lift ?? this.lift,
     lights: lights ?? this.lights,
     edge: edge ?? this.edge,
+    bare: bare ?? this.bare,
   );
 
   /// This without its flare.
@@ -249,6 +256,7 @@ class AuroraFace with Diagnosticable {
     lift: lift,
     lights: lights,
     edge: edge,
+    bare: bare,
   );
 
   /// Between [a] and [b]; the flare changes at the middle.
@@ -264,6 +272,7 @@ class AuroraFace with Diagnosticable {
     lift: lerpDouble(a.lift, b.lift, t)!,
     lights: t < 0.5 ? a.lights : b.lights,
     edge: t < 0.5 ? a.edge : b.edge,
+    bare: t < 0.5 ? a.bare : b.bare,
   );
 
   @override
@@ -279,7 +288,8 @@ class AuroraFace with Diagnosticable {
       other.line == line &&
       other.lift == lift &&
       other.lights == lights &&
-      other.edge == edge;
+      other.edge == edge &&
+      other.bare == bare;
 
   @override
   int get hashCode => Object.hash(
@@ -294,6 +304,7 @@ class AuroraFace with Diagnosticable {
     lift,
     lights,
     edge,
+    bare,
   );
 
   @override
@@ -303,6 +314,7 @@ class AuroraFace with Diagnosticable {
       ..add(ColorProperty('fill', fill))
       ..add(DoubleProperty('hairline', hairline))
       ..add(DoubleProperty('radius', radius))
-      ..add(DiagnosticsProperty<AuroraFlare>('flare', flare));
+      ..add(DiagnosticsProperty<AuroraFlare>('flare', flare))
+      ..add(FlagProperty('bare', value: bare, ifTrue: 'bare'));
   }
 }

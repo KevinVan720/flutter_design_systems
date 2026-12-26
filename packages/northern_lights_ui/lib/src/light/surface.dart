@@ -393,6 +393,7 @@ class RenderAuroraSurface extends RenderProxyBox {
 
   static final AuroraNumbers _numbers = AuroraNumbers();
   ui.FragmentShader? _shader;
+  ui.FragmentShader? _shade;
   // The piece's own picture while it is lit or on its way.
   PictureLayer? _picture;
   Offset _offset = Offset.zero;
@@ -454,6 +455,8 @@ class RenderAuroraSurface extends RenderProxyBox {
   void dispose() {
     _shader?.dispose();
     _shader = null;
+    _shade?.dispose();
+    _shade = null;
     _picture = null;
     super.dispose();
   }
@@ -507,14 +510,33 @@ class RenderAuroraSurface extends RenderProxyBox {
   void _paintShadow(Canvas canvas) {
     final a = _alpha * (_isLight ? 0.18 : 0.6);
     if (a <= 0) return;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        (_offset & _drawn).shift(Offset(0, _lift * 0.4)),
-        Radius.circular(_corner),
-      ),
+    final sigma = _lift * 1.2;
+    final rect = (_offset & _drawn).shift(Offset(0, _lift * 0.4));
+    final program = AuroraProgram.programOrNull;
+    if (program == null) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(rect, Radius.circular(_corner)),
+        Paint()
+          ..color = Color.fromRGBO(0, 0, 0, a)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, sigma),
+      );
+      return;
+    }
+    // The one program draws it too: a browser would need seven others for a
+    // blur, and build them while the first menu opens.
+    final shader = _shade ??= program.fragmentShader();
+    _numbers
+      ..box(rect.center.dx, rect.center.dy, rect.width / 2, rect.height / 2)
+      ..shape(_corner, _dpr, a, light: _isLight)
+      ..shadow(sigma)
+      ..edges = 0
+      ..rays = 0
+      ..write(shader);
+    canvas.drawRect(
+      rect.inflate(sigma * 3),
       Paint()
-        ..color = Color.fromRGBO(0, 0, 0, a)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, _lift * 1.2),
+        ..shader = shader
+        ..isAntiAlias = false,
     );
   }
 
@@ -651,7 +673,7 @@ class RenderAuroraSurface extends RenderProxyBox {
     if (_lit) {
       _paintLight(canvas, rect);
       // The program draws the line of focus as strong as the face.
-      if (_alpha < 0.99 * _shown) {
+      if (!_motion.goal.face.bare && _alpha < 0.99 * _shown) {
         _paintFocus(canvas, _box, _shown - _alpha);
       }
       if (_motion.goal.face.edge case final color?) {
@@ -673,10 +695,11 @@ class RenderAuroraSurface extends RenderProxyBox {
     final rise = effects.rise!;
     final set = auroraLinear(_lights);
     final seed = _own ??= _seed ?? _placeSeed();
+    final bare = m.goal.face.bare;
     n
       ..box(rect.center.dx, rect.center.dy, w / 2, h / 2)
-      ..shape(r, _dpr, _alpha, light: _isLight)
-      ..fill(m.red, m.green, m.blue, m.light)
+      ..shape(r, _dpr, bare ? _whole : _alpha, light: _isLight)
+      ..fill(bare ? -1 : m.red, m.green, m.blue, m.light)
       ..edge(_hairline, m.line, auroraFocusLine, m.open)
       ..touch(
         m.follow.dx - w / 2,

@@ -94,7 +94,8 @@ class AuroraTextField extends StatefulWidget {
   /// An icon before the text.
   final Widget? leading;
 
-  /// An icon or a small button after it.
+  /// An icon or a small button after it; in a field for several lines an
+  /// [AuroraFieldButton] stands on the last.
   final Widget? trailing;
 
   /// Words before the text that are not part of it, such as a currency.
@@ -298,17 +299,17 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
       cursorWidth: 1.5,
       builder: (context, details) => _well(context, details, layers, words),
     );
-    final name = widget.semanticLabel;
     return auroraField(
-      labelText: widget.labelText,
+      // One node for the name and the entry: it stays the same node as a
+      // button comes and goes at the end of the field.
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
       helperText: widget.helperText,
       errorText: errorText,
       required: widget.required,
       enabled: widget.enabled,
       focusNode: _focus,
-      child: widget.labelText == null && name != null
-          ? Semantics(container: true, label: name, child: raw)
-          : raw,
+      child: raw,
     );
   }
 
@@ -339,46 +340,65 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
         oneLine ? child : Padding(padding: tall, child: child);
-    final row = Padding(
-      padding: EdgeInsets.only(left: room.left, right: room.right),
-      child: Row(
-        crossAxisAlignment: oneLine
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          if (widget.leading case final lead?) ...[
-            beside(IconTheme.merge(data: glyphs, child: lead)),
-            const SizedBox(width: 10),
-          ],
-          if (widget.prefixText case final before?) ...[
-            beside(Text(_apart(before), style: quiet)),
-            const SizedBox(width: 6),
-          ],
-          Expanded(
-            child: Padding(
-              padding: tall,
-              child: auroraEntry(
-                details,
-                part,
-                words,
-                hintText: widget.hintText,
-                oneLine: oneLine,
-              ),
+    final text = Row(
+      crossAxisAlignment: oneLine
+          ? CrossAxisAlignment.center
+          : CrossAxisAlignment.start,
+      children: [
+        if (widget.leading case final lead?) ...[
+          beside(IconTheme.merge(data: glyphs, child: lead)),
+          const SizedBox(width: 10),
+        ],
+        if (widget.prefixText case final before?) ...[
+          beside(Text(_apart(before), style: quiet)),
+          const SizedBox(width: 6),
+        ],
+        Expanded(
+          child: Padding(
+            padding: tall,
+            child: auroraEntry(
+              details,
+              part,
+              words,
+              hintText: widget.hintText,
+              oneLine: oneLine,
             ),
           ),
-          if (widget.suffixText case final after?) ...[
-            const SizedBox(width: 6),
-            beside(Text(_apart(after), style: quiet)),
-          ],
-          if (widget.trailing case final end?) ...[
-            SizedBox(width: end is AuroraFieldButton ? 4 : 10),
-            if (end is AuroraFieldButton)
-              end
-            else
-              beside(IconTheme.merge(data: glyphs, child: end)),
-          ],
+        ),
+        if (widget.suffixText case final after?) ...[
+          const SizedBox(width: 6),
+          beside(Text(_apart(after), style: quiet)),
         ],
-      ),
+        if (widget.trailing case final end? when !button) ...[
+          const SizedBox(width: 10),
+          beside(IconTheme.merge(data: glyphs, child: end)),
+        ],
+      ],
+    );
+    // A button stands on the last line, where the text goes on.
+    final line =
+        MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+            words.height! +
+        room.vertical;
+    final row = Padding(
+      padding: EdgeInsets.only(left: room.left, right: room.right),
+      child: button
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Expanded(child: text),
+                const SizedBox(width: 4),
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: line),
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: widget.trailing,
+                  ),
+                ),
+              ],
+            )
+          : text,
     );
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,

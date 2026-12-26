@@ -82,6 +82,8 @@ class AuroraRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -116,6 +118,12 @@ class AuroraRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [AuroraThemeData.pickerStyle]: the light while it is held,
   /// the face, the figures and the corner.
   final AuroraStyle? style;
@@ -144,6 +152,8 @@ class AuroraRulerPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       tickBuilder: (context, tick) => SizedBox(
         height: height,
         child: Column(
@@ -291,6 +301,8 @@ class AuroraDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -328,6 +340,12 @@ class AuroraDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [AuroraThemeData.pickerStyle]: the light while it is held,
   /// the face and the figures.
   final AuroraStyle? style;
@@ -346,6 +364,8 @@ class AuroraDialPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       builder: (context, details) => _dial(
         AuroraPart(context, layers, {
           ...details.states,
@@ -366,6 +386,25 @@ class AuroraDialPicker extends StatelessWidget {
         details.startAngle +
         details.sweepAngle * (span == 0 ? 0 : (at - details.min) / span);
     final ring = size / 2 - 14;
+    final figures = part.theme.textTheme.caption.copyWith(
+      color: part.ink(c.inkMuted),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    final ticks = size >= 150 ? details.ticks : const <RawScaleTick>[];
+    // The value has the room that the figures leave.
+    var widest = 0.0;
+    final painter = TextPainter(
+      textDirection: TextDirection.ltr,
+      textScaler: scaler,
+    );
+    for (final tick in ticks) {
+      painter
+        ..text = TextSpan(text: tick.label, style: figures)
+        ..layout();
+      widest = math.max(widest, painter.width);
+    }
+    painter.dispose();
+    final room = 2 * (ring - 9 - widest - (ticks.isEmpty ? 0 : 6));
     return SizedBox.square(
       dimension: size,
       child: AuroraTouch(
@@ -404,23 +443,28 @@ class AuroraDialPicker extends StatelessWidget {
                   ),
                 ),
               ),
-              if (size >= 150)
-                for (final tick in details.ticks)
-                  _figure(
-                    part,
-                    scaler,
-                    tick.label,
-                    angleOf(tick.value),
-                    ring - 9,
-                  ),
+              for (final tick in ticks)
+                _figure(
+                  figures,
+                  scaler,
+                  tick.label,
+                  angleOf(tick.value),
+                  ring - 9,
+                ),
               Center(
-                child: Text(
-                  details.label,
-                  style: part.text(
-                    part.theme.textTheme.title.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: math.max(0, room)),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      details.label,
+                      style: part.text(
+                        part.theme.textTheme.title.copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                        part.ink(c.ink),
+                      ),
                     ),
-                    part.ink(c.ink),
                   ),
                 ),
               ),
@@ -434,7 +478,7 @@ class AuroraDialPicker extends StatelessWidget {
   // A figure inside the ring: its box stands as far out along [angle] as it
   // can with its farthest corner inside [edge].
   Widget _figure(
-    AuroraPart part,
+    TextStyle style,
     TextScaler scaler,
     String label,
     double angle,
@@ -447,10 +491,7 @@ class AuroraDialPicker extends StatelessWidget {
         maxLines: 1,
         softWrap: false,
         textScaler: scaler,
-        style: part.theme.textTheme.caption.copyWith(
-          color: part.ink(part.colors.inkMuted),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+        style: style,
       ),
     ),
   );

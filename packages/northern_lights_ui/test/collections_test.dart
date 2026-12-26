@@ -375,6 +375,24 @@ void main() {
   });
 
   group('tree', () {
+    testWidgets('its arrow grows with the words', (tester) async {
+      final arrow = find.descendant(
+        of: find.byType(AnimatedRotation).first,
+        matching: find.byType(AuroraIcon),
+      );
+      await show(tester, const _Tree());
+      final side = tester.getSize(arrow).width;
+      await show(
+        tester,
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: _Tree(),
+        ),
+      );
+      expect(tester.getSize(arrow).width, side * 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('opens by its arrow and lights the row chosen', (tester) async {
       late AuroraTreeController<String> folders;
       String? opened;

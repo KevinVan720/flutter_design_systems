@@ -123,66 +123,69 @@ class AuroraCodeBlock extends StatelessWidget {
     final face = part.face(AuroraFace(fill: c.well, hairline: 0.07));
     final padding = part.padding(const EdgeInsets.all(14));
     final label = this.label;
-    return RawCodeBlock(
-      lines: lines,
-      lineNumbers: lineNumbers,
-      wrap: wrap,
-      textDirection: textDirection,
-      onCopy: onCopy,
-      copiedLabel: copiedWord,
-      textStyle: part.text(
-        const TextStyle(
-          fontFamily: 'packages/$auroraFontPackage/$auroraCodeFontFamily',
-          fontFamilyFallback: ['monospace', 'Menlo', 'Consolas'],
-          fontSize: 13,
-          height: 20 / 13,
-          letterSpacing: 0,
+    return Semantics(
+      container: true,
+      child: RawCodeBlock(
+        lines: lines,
+        lineNumbers: lineNumbers,
+        wrap: wrap,
+        textDirection: textDirection,
+        onCopy: onCopy,
+        copiedLabel: copiedWord,
+        textStyle: part.text(
+          const TextStyle(
+            fontFamily: 'packages/$auroraFontPackage/$auroraCodeFontFamily',
+            fontFamilyFallback: ['monospace', 'Menlo', 'Consolas'],
+            fontSize: 13,
+            height: 20 / 13,
+            letterSpacing: 0,
+          ),
+          part.ink(c.ink),
         ),
-        part.ink(c.ink),
-      ),
-      numberStyle: TextStyle(color: c.inkMuted),
-      padding: padding,
-      rowColor: (change) => _toneOf(c, change).withValues(alpha: 0.1),
-      signColor: (change) => _toneOf(c, change),
-      builder: (context, details, child) => part.surface(
-        face.copyWith(line: details.isFocused ? 1 : 0),
-        // Inside the hairline, so that a tinted line ends at it.
-        child: Padding(
-          padding: const EdgeInsets.all(1),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(face.radius - 1),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (label != null || copyable) ...[
-                  Padding(
-                    padding: EdgeInsetsDirectional.only(
-                      start: part.direction == TextDirection.ltr
-                          ? padding.left
-                          : padding.right,
-                      end: 5,
-                    ),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 40),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              label ?? '',
-                              style: part.theme.textTheme.secondary,
+        numberStyle: TextStyle(color: c.inkMuted),
+        padding: padding,
+        rowColor: (change) => _toneOf(c, change).withValues(alpha: 0.1),
+        signColor: (change) => _toneOf(c, change),
+        builder: (context, details, child) => part.surface(
+          face.copyWith(line: details.isFocused ? 1 : 0),
+          // Inside the hairline, so that a tinted line ends at it.
+          child: Padding(
+            padding: const EdgeInsets.all(1),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(face.radius - 1),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (label != null || copyable) ...[
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: part.direction == TextDirection.ltr
+                            ? padding.left
+                            : padding.right,
+                        end: 5,
+                      ),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 40),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                label ?? '',
+                                style: part.theme.textTheme.secondary,
+                              ),
                             ),
-                          ),
-                          if (copyable)
-                            _copy(part, details, copyWord, copiedWord),
-                        ],
+                            if (copyable)
+                              _copy(part, details, copyWord, copiedWord),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                  const AuroraDivider(),
+                    const AuroraDivider(),
+                  ],
+                  AuroraEdgeFade(enabled: !wrap, child: child),
                 ],
-                AuroraEdgeFade(enabled: !wrap, child: child),
-              ],
+              ),
             ),
           ),
         ),

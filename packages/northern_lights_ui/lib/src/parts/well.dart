@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter/widgets.dart';
@@ -98,7 +100,10 @@ Widget auroraFieldKey(
       opacity: part.isOver ? 1 : 0,
     ),
     child: SizedBox.square(
-      dimension: part.isTouch ? 34 : 28,
+      dimension: math.max(
+        part.isTouch ? 34 : 28,
+        MediaQuery.textScalerOf(context).scale(17) + 8,
+      ),
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
@@ -197,7 +202,6 @@ class _AuroraWellState extends State<AuroraWell> {
       includeSemantics: false,
       onFocusChange: (has) => setState(() => _focused = has),
       child: MouseRegion(
-        opaque: false,
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
             : SystemMouseCursors.text,
@@ -279,6 +283,7 @@ class AuroraEntry extends StatefulWidget {
     this.onEditingComplete,
     this.onSubmitted,
     this.enabled = true,
+    this.minSize = Size.zero,
   });
 
   /// Its text.
@@ -307,6 +312,9 @@ class AuroraEntry extends StatefulWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// The least room that takes a press for it.
+  final Size minSize;
 
   @override
   State<AuroraEntry> createState() => _AuroraEntryState();
@@ -382,12 +390,23 @@ class _AuroraEntryState extends State<AuroraEntry> {
       style: words,
       cursorColor: part.colors.ink,
       cursorWidth: 1.5,
-      builder: (context, details) => auroraEntry(
-        details,
-        part,
-        words,
-        hintText: widget.hintText,
-        oneLine: true,
+      builder: (context, details) => ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: widget.minSize.width,
+          minHeight: widget.minSize.height,
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: 1,
+          heightFactor: 1,
+          child: auroraEntry(
+            details,
+            part,
+            words,
+            hintText: widget.hintText,
+            oneLine: true,
+          ),
+        ),
       ),
     );
   }

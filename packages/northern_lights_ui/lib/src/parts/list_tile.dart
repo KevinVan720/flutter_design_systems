@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
+import '../light/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -98,11 +99,19 @@ class AuroraListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
+      // A control at the row's end, such as its menu, is reached apart from it.
+      mergeSemantics: trailing == null,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: AuroraPart.cursor(layers, enabled: enabled),
-      builder: (context, states, _) =>
-          AuroraPressable(child: _row(AuroraPart(context, layers, states))),
+      builder: (context, states, _) {
+        final row = _row(AuroraPart(context, layers, states));
+        // A row is as tall as a finger needs; what makes a target larger would
+        // make one node of the row and its control.
+        return trailing == null
+            ? AuroraPressable(child: row)
+            : AuroraTouch(child: row);
+      },
     );
   }
 

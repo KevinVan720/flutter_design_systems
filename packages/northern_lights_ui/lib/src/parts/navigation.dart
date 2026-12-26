@@ -12,6 +12,16 @@ import 'common.dart';
 import 'lamp_row.dart';
 import 'tabs.dart';
 
+/// Where an app's places stand: a bar, a rail or a sidebar.
+///
+/// {@category Navigation}
+typedef AuroraNavigationMode = RawNavigationMode;
+
+/// What going back does at a place's first page.
+///
+/// {@category Navigation}
+typedef AuroraBackBehavior = RawBranchBackBehavior;
+
 /// One place of an [AuroraScaffold].
 ///
 /// {@category Navigation}
@@ -40,6 +50,9 @@ class AuroraDestination {
 /// The place that is open lies on a grey piece lit from below, which glides
 /// to the next.
 ///
+/// [AuroraScaffold.branches] keeps a navigator for each place, so that a page
+/// opened in one is still there after a visit to another.
+///
 /// ```dart
 /// AuroraScaffold(
 ///   destinations: const [
@@ -60,13 +73,46 @@ class AuroraScaffold extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    required this.body,
+    required Widget this.body,
     this.header,
     this.footer,
     this.showNavigation = true,
     this.modeForWidth = modeFor,
     this.style,
-  });
+  }) : branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = true;
+
+  /// The [destinations] round a navigator for each of them, which begins on
+  /// its page of [branches].
+  ///
+  /// ```dart
+  /// AuroraScaffold.branches(
+  ///   destinations: places,
+  ///   selectedIndex: place,
+  ///   onDestinationSelected: (index) => setState(() => place = index),
+  ///   branches: [
+  ///     (context) => const Today(),
+  ///     (context) => const Tasks(),
+  ///   ],
+  /// )
+  /// ```
+  const AuroraScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.header,
+    this.footer,
+    this.showNavigation = true,
+    this.modeForWidth = modeFor,
+    this.style,
+  }) : body = null;
 
   /// The places, in order.
   final List<AuroraDestination> destinations;
@@ -79,7 +125,20 @@ class AuroraScaffold extends StatelessWidget {
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
   /// its [MediaQueryData.padding].
-  final Widget body;
+  final Widget? body;
+
+  /// The first page of each place, each in a navigator of its own.
+  final List<WidgetBuilder>? branches;
+
+  /// The keys of the places' navigators, to open a page in one from outside.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// What going back does at a place's first page.
+  final AuroraBackBehavior backBehavior;
+
+  /// Whether a phone's bar goes away while a place has a page open over its
+  /// first.
+  final bool hideBarOnPush;
 
   /// What stands over the places in the wide column, such as the app's name.
   final Widget? header;
@@ -109,27 +168,25 @@ class AuroraScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).navigationStyle];
-    return LayoutBuilder(
-      builder: (context, box) => RawAdaptiveShell(
-        modeForWidth: modeForWidth,
-        showNavigation: showNavigation,
-        extendBody: modeForWidth(box.maxWidth) == RawNavigationMode.bar,
-        destinations: [
-          for (final d in destinations)
-            RawNavigationDestination(label: d.label, icon: d.icon),
-        ],
-        selectedIndex: selectedIndex,
-        onDestinationSelected: onDestinationSelected,
-        mouseCursor: AuroraPart.cursor(layers),
-        destinationBuilder: (context, _, details) => _Place(
-          destination: destinations[details.index],
-          names: destinations.map((d) => d.label),
-          open: details.index == selectedIndex,
-          wide: details.mode == RawNavigationMode.sidebar,
-          states: details.states,
-          layers: layers,
-        ),
-        navigationBuilder: (context, details) => switch (details.mode) {
+    final places = [
+      for (final d in destinations)
+        RawNavigationDestination(label: d.label, icon: d.icon),
+    ];
+    final cursor = AuroraPart.cursor(layers);
+    Widget place(
+      BuildContext context,
+      RawNavigationDestination _,
+      RawDestinationDetails details,
+    ) => _Place(
+      destination: destinations[details.index],
+      names: destinations.map((d) => d.label),
+      open: details.index == selectedIndex,
+      wide: details.mode == RawNavigationMode.sidebar,
+      states: details.states,
+      layers: layers,
+    );
+    Widget navigation(BuildContext context, RawNavigationDetails details) =>
+        switch (details.mode) {
           RawNavigationMode.bar => _bar(context, layers, details),
           _ => _column(
             context,
@@ -137,9 +194,41 @@ class AuroraScaffold extends StatelessWidget {
             details,
             wide: details.mode == RawNavigationMode.sidebar,
           ),
-        },
-        body: body,
-      ),
+        };
+    return LayoutBuilder(
+      builder: (context, box) {
+        final under = modeForWidth(box.maxWidth) == RawNavigationMode.bar;
+        final pages = branches;
+        if (pages == null) {
+          return RawAdaptiveShell(
+            modeForWidth: modeForWidth,
+            showNavigation: showNavigation,
+            extendBody: under,
+            destinations: places,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onDestinationSelected,
+            mouseCursor: cursor,
+            destinationBuilder: place,
+            navigationBuilder: navigation,
+            body: body!,
+          );
+        }
+        return RawAdaptiveShell.branches(
+          modeForWidth: modeForWidth,
+          showNavigation: showNavigation,
+          extendBody: under,
+          navigatorKeys: navigatorKeys,
+          backBehavior: backBehavior,
+          hideBarOnPush: hideBarOnPush,
+          destinations: places,
+          selectedIndex: selectedIndex,
+          onDestinationSelected: onDestinationSelected,
+          mouseCursor: cursor,
+          destinationBuilder: place,
+          navigationBuilder: navigation,
+          branches: pages,
+        );
+      },
     );
   }
 
@@ -172,16 +261,7 @@ class AuroraScaffold extends StatelessWidget {
       children: [
         Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [c.ground.withValues(alpha: 0), c.ground],
-                  stops: const [0, 0.55],
-                ),
-              ),
-            ),
+            child: CustomPaint(painter: _GoingOut(c.ground)),
           ),
         ),
         bar,
@@ -618,4 +698,32 @@ class _Place extends StatelessWidget {
       ),
     ),
   );
+}
+
+// The page's ground over the page's foot, stronger downwards. Its edges are
+// not smoothed: smoothed, a browser builds one more program the first time the
+// bar slides away.
+class _GoingOut extends CustomPainter {
+  const _GoingOut(this.ground);
+
+  final Color ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.drawRect(
+      box,
+      Paint()
+        ..isAntiAlias = false
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ground.withValues(alpha: 0), ground],
+          stops: const [0, 0.55],
+        ).createShader(box),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GoingOut old) => old.ground != ground;
 }

@@ -20,6 +20,9 @@ import 'common.dart';
 /// )
 /// ```
 ///
+/// With [onPressed] it acts, and with [onDeleted] it has a cross that takes it
+/// away.
+///
 /// {@category Inputs}
 class AuroraChip extends StatelessWidget {
   /// A chip that says [label].
@@ -28,12 +31,18 @@ class AuroraChip extends StatelessWidget {
     required this.label,
     this.selected = false,
     this.onSelected,
+    this.onPressed,
+    this.onDeleted,
+    this.deleteLabel,
     this.icon,
     this.enabled = true,
     this.focusNode,
     this.statesController,
     this.style,
-  });
+  }) : assert(
+         onSelected == null || onPressed == null,
+         'a press chooses the chip or acts, not both',
+       );
 
   /// Its words.
   final Widget label;
@@ -41,9 +50,19 @@ class AuroraChip extends StatelessWidget {
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the value a press asks for; null for a chip that only says
-  /// something.
+  /// Called with the value a press asks for. Without it and [onPressed] the
+  /// chip only says something.
   final ValueChanged<bool>? onSelected;
+
+  /// Called on a press, for a chip that acts.
+  final VoidCallback? onPressed;
+
+  /// Called by the cross at its end; without it there is no cross.
+  final VoidCallback? onDeleted;
+
+  /// What a screen reader says for the cross; the localized "Delete" and the
+  /// chip's words when null.
+  final String? deleteLabel;
 
   /// An icon before the words while it is off; the tick takes its place.
   final Widget? icon;
@@ -63,65 +82,119 @@ class AuroraChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = AuroraTheme.of(context);
-    final layers = [style, theme.chipStyle];
+    if (onDeleted == null) return _chip(context, null);
+    return IntrinsicWidth(
+      child: RawListRow(
+        control: _cross(context),
+        builder: (context, room) =>
+            _chip(context, SizedBox(width: 28, height: 0, child: room)),
+      ),
+    );
+  }
+
+  List<AuroraStyle?> _layers(BuildContext context) => [
+    style,
+    AuroraTheme.of(context).chipStyle,
+  ];
+
+  Widget _chip(BuildContext context, Widget? room) {
     final change = onSelected;
+    final press =
+        onPressed ?? (change == null ? null : () => change(!selected));
+    if (press == null && enabled) {
+      return MergeSemantics(
+        child: _words(context, {if (selected) WidgetState.selected}, room),
+      );
+    }
     return RawButton(
-      onPressed: change == null || !enabled ? null : () => change(!selected),
+      onPressed: enabled ? press : null,
       selected: selected,
       semanticSelected: change == null ? null : selected,
       focusNode: focusNode,
       statesController: statesController,
-      mouseCursor: AuroraPart.cursor(
-        layers,
-        enabled: enabled && change != null,
-      ),
-      builder: (context, given, _) {
-        // A chip that only says something is not off.
-        final states = {
-          for (final state in given)
-            if (state != WidgetState.disabled || !enabled) state,
-          if (!enabled) WidgetState.disabled,
-        };
-        final part = AuroraPart(context, layers, states);
-        final c = part.colors;
-        final ink = part.ink(selected ? c.ink : c.inkMuted);
-        final least = part.look.minimumSize;
-        final glyph = selected
-            ? const AuroraIcon(AuroraIcons.check, size: 14, weight: 2.2)
-            : icon;
-        return AuroraPressable(
-          child: part.surface(
-            _face(part),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minWidth: least?.width ?? 0,
-                minHeight: least?.height ?? part.height - 6,
+      mouseCursor: AuroraPart.cursor(_layers(context), enabled: enabled),
+      builder: (context, states, _) =>
+          AuroraPressable(child: _words(context, states, room)),
+    );
+  }
+
+  Widget _words(BuildContext context, Set<WidgetState> states, Widget? room) {
+    final part = AuroraPart(context, _layers(context), states);
+    final c = part.colors;
+    final ink = part.ink(selected ? c.ink : c.inkMuted);
+    final least = part.look.minimumSize;
+    final glyph = selected
+        ? const AuroraIcon(AuroraIcons.check, size: 14, weight: 2.2)
+        : icon;
+    return part.surface(
+      _face(part),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minWidth: least?.width ?? 0,
+          minHeight: least?.height ?? part.height - 6,
+        ),
+        child: Padding(
+          padding: part.padding(
+            EdgeInsetsDirectional.fromSTEB(
+              glyph == null ? 14 : 11,
+              6,
+              room == null ? 14 : 4,
+              6,
+            ),
+          ),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: auroraWords(
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (glyph != null) ...[glyph, const SizedBox(width: 6)],
+                  Flexible(child: label),
+                  ?room,
+                ],
               ),
-              child: Padding(
-                padding: part.padding(
-                  EdgeInsetsDirectional.fromSTEB(
-                    glyph == null ? 14 : 11,
-                    6,
-                    14,
-                    6,
-                  ),
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: auroraWords(
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (glyph != null) ...[glyph, const SizedBox(width: 6)],
-                        Flexible(child: label),
-                      ],
-                    ),
-                    style: part.text(theme.textTheme.label, ink),
-                    icon: part.iconInk(ink),
-                    iconSize: 15,
-                  ),
+              style: part.text(part.theme.textTheme.label, ink),
+              icon: part.iconInk(ink),
+              iconSize: 15,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _cross(BuildContext context) {
+    final words = switch (label) {
+      Text(:final data?) => data,
+      Text(:final textSpan?) => textSpan.toPlainText(),
+      _ => null,
+    };
+    final delete = RawWidgetsLocalizations.of(context).deleteButtonTooltip;
+    return RawButton(
+      onPressed: enabled ? onDeleted : null,
+      semanticLabel: deleteLabel ?? [delete, ?words].join(' '),
+      builder: (context, states, _) {
+        final part = AuroraPart(context, [
+          for (final layer in _layers(context)) auroraItemStyle(layer),
+        ], states);
+        final c = part.colors;
+        return AuroraPressable(
+          minSize: Size.square(part.isTouch ? 44 : 24),
+          child: part.surface(
+            AuroraFace(
+              fill: part.isPlain && part.isPressed ? c.chosen : part.raisedOver,
+              radius: 12,
+              opacity: part.isOver ? 1 : 0,
+              line: part.isFocused ? 1 : 0,
+            ),
+            child: SizedBox.square(
+              dimension: 24,
+              child: Center(
+                child: AuroraIcon(
+                  AuroraIcons.close,
+                  size: 13,
+                  color: part.iconInk(part.isOver ? c.ink : c.inkMuted),
                 ),
               ),
             ),
@@ -165,6 +238,8 @@ class AuroraChip extends StatelessWidget {
       ..add(
         ObjectFlagProperty<ValueChanged<bool>>.has('onSelected', onSelected),
       )
+      ..add(ObjectFlagProperty<VoidCallback>.has('onPressed', onPressed))
+      ..add(ObjectFlagProperty<VoidCallback>.has('onDeleted', onDeleted))
       ..add(
         DiagnosticsProperty<AuroraStyle>('style', style, defaultValue: null),
       );

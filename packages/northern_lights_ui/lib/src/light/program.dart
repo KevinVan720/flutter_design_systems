@@ -155,9 +155,12 @@ class AuroraNumbers {
     required bool light,
   }) => _four(4, radius, dpr, opacity, light ? 1 : 0);
 
-  /// Its face, and the amount of light.
+  /// Its face, a negative [r] for none, and the amount of light.
   void fill(double r, double g, double b, double light) =>
       _four(8, r, g, b, light);
+
+  /// Only its shadow, blurred by [sigma].
+  void shadow(double sigma) => _four(8, -2, sigma, 0, 0);
 
   /// Its hairline, its focus line and how far its whole edge is open.
   void edge(double hairline, double line, double width, double open) =>

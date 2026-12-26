@@ -12,6 +12,23 @@ import 'date_field.dart';
 import 'field.dart';
 import 'select.dart';
 
+// Two days as one span: a year they share is written once, and this year's
+// not at all.
+String _spanWords(
+  RawWidgetsLocalizations words,
+  AuroraDateRange span,
+  DateTime today,
+) {
+  final shared = span.start.year == span.end.year;
+  final from = shared
+      ? words.formatShortMonthDay(span.start)
+      : words.formatMediumDate(span.start);
+  final to = shared && span.end.year == today.year
+      ? words.formatShortMonthDay(span.end)
+      : words.formatMediumDate(span.end);
+  return '$from – $to';
+}
+
 Widget _field(
   BuildContext context, {
   required AuroraStyle? style,
@@ -285,8 +302,7 @@ class AuroraDateRangePicker extends StatelessWidget {
           wrong: errorText != null,
           shown: span == null
               ? null
-              : '${words.formatMediumDate(span.start)} – '
-                    '${words.formatMediumDate(span.end)}',
+              : _spanWords(words, span, currentDate ?? DateTime.now()),
           spoken: span == null
               ? null
               : '${words.dateRangeStartLabel} '
@@ -474,6 +490,7 @@ class AuroraDateTimePicker extends StatelessWidget {
                         [theme.textFieldStyle],
                         segments,
                         first: auroraFirstOfTime(
+                          context,
                           words,
                           picker.time,
                           long: long,

@@ -6,6 +6,16 @@ extension _Today on _WorkspaceState {
     over: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
       KeyedSubtree(key: commandSpot, child: command),
+      // A phone's bar has no place for Settings.
+      if (phone)
+        AuroraTooltip(
+          message: w.settings,
+          child: AuroraIconButton.plain(
+            icon: const AuroraIcon(AuroraIcons.settings),
+            semanticLabel: w.settings,
+            onPressed: () => go(Place.settings),
+          ),
+        ),
       if (phone)
         AuroraIconButton(
           icon: const AuroraIcon(AuroraIcons.add),
@@ -200,12 +210,7 @@ extension _Today on _WorkspaceState {
       running: active,
       style: AuroraStyle(
         padding: WidgetStatePropertyAll(
-          EdgeInsets.fromLTRB(
-            wide ? 20 : 18,
-            wide ? 22 : 18,
-            wide ? 20 : 18,
-            18,
-          ),
+          EdgeInsets.fromLTRB(20, wide ? 22 : 18, 20, 18),
         ),
       ),
       child: Column(
@@ -486,7 +491,7 @@ class _Shown extends StatelessWidget {
   );
 }
 
-// A week in seven bars, today's lit from its top.
+// A week in seven bars.
 class _WeekChart extends StatelessWidget {
   const _WeekChart({
     required this.words,
@@ -502,59 +507,100 @@ class _WeekChart extends StatelessWidget {
   final List<int> daily;
 
   @override
+  Widget build(BuildContext context) => _Bars(
+    height: height,
+    bars: [
+      for (final (i, minutes) in daily.indexed)
+        (
+          value: minutes.toDouble(),
+          now: addDays(week, i) == studyToday,
+          name: words.weekdayShort(addDays(week, i)),
+          letter: words.weekdayNarrow(addDays(week, i)),
+          spoken:
+              '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+        ),
+    ],
+  );
+}
+
+/// A bar: its name, a letter for it where the names would touch, what a
+/// screen reader says, and whether it is the one of now.
+typedef _Bar = ({
+  double value,
+  bool now,
+  String name,
+  String letter,
+  String spoken,
+});
+
+// Bars over their names, the one of now lit from its top.
+class _Bars extends StatelessWidget {
+  const _Bars({required this.bars, required this.height, this.grows = false});
+  final List<_Bar> bars;
+  final double height;
+
+  /// Whether they grow from the ground as they come.
+  final bool grows;
+
+  @override
   Widget build(BuildContext context) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
-    final most = daily.fold(1, math.max);
+    final most = bars.fold<double>(1, (most, bar) => math.max(most, bar.value));
     final style = theme.textTheme.secondary;
     return SizedBox(
       height: height,
       child: LayoutBuilder(
         builder: (context, box) {
-          // A letter for each day where their short names would touch.
-          final letters =
-              [for (var i = 0; i < 7; i++) words.weekdayShort(addDays(week, i))]
-                  .any(
-                    (name) =>
-                        textWidth(context, name, style) > box.maxWidth / 7 - 6,
-                  );
+          final letters = bars.any(
+            (bar) =>
+                textWidth(context, bar.name, style) >
+                box.maxWidth / bars.length - 6,
+          );
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, minutes) in daily.indexed)
+              for (final (i, bar) in bars.indexed)
                 Expanded(
                   child: Semantics(
-                    label:
-                        '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+                    label: bar.spoken,
                     excludeSemantics: true,
                     child: Column(
                       children: [
                         Expanded(
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: FractionallySizedBox(
-                              heightFactor: math.max(minutes / most, 0.03),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                begin: grows ? 0 : null,
+                                end: math.max(bar.value / most, 0.03),
+                              ),
+                              duration:
+                                  grows &&
+                                      !MediaQuery.disableAnimationsOf(context)
+                                  ? const Duration(milliseconds: 420)
+                                  : Duration.zero,
+                              curve: Curves.easeOutCubic,
+                              builder: (context, share, bar) =>
+                                  FractionallySizedBox(
+                                    heightFactor: share,
+                                    child: bar,
+                                  ),
                               child: _bar(
                                 context,
-                                today: addDays(week, i) == studyToday,
-                                empty: minutes == 0,
+                                now: bar.now,
+                                empty: bar.value == 0,
                               ),
                             ),
                           ),
                         ),
                         const SizedBox(height: 9),
                         Text(
-                          letters
-                              ? words.weekdayNarrow(addDays(week, i))
-                              : words.weekdayShort(addDays(week, i)),
+                          letters ? bar.letter : bar.name,
                           key: ValueKey('today-day-label-$i'),
                           maxLines: 1,
                           softWrap: false,
-                          style: style.copyWith(
-                            color: addDays(week, i) == studyToday
-                                ? c.ink
-                                : null,
-                          ),
+                          style: style.copyWith(color: bar.now ? c.ink : null),
                         ),
                       ],
                     ),
@@ -567,21 +613,17 @@ class _WeekChart extends StatelessWidget {
     );
   }
 
-  Widget _bar(
-    BuildContext context, {
-    required bool today,
-    required bool empty,
-  }) {
+  Widget _bar(BuildContext context, {required bool now, required bool empty}) {
     final theme = AuroraTheme.of(context);
     final c = theme.colors;
     final plain = _unlit(context);
     return AuroraSurface(
       face: AuroraFace(
-        fill: today && plain ? c.ink : c.bar,
+        fill: now && plain ? c.ink : c.bar,
         hairline: 0,
         radius: empty ? 3 : 8,
         reach: 0,
-        flare: today && !empty && !plain
+        flare: now && !empty && !plain
             ? const AuroraFlare(width: 1, height: 46, fromTop: true)
             : null,
       ),

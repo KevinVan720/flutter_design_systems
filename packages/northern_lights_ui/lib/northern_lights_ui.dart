@@ -1,7 +1,10 @@
 /// Flutter controls in neutral greys with coloured light at their edges.
 library;
 
+export 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show AuroraIcon, AuroraIconData, AuroraIcons;

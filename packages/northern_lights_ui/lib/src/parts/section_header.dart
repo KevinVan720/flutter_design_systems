@@ -55,6 +55,7 @@ class AuroraSectionHeader extends StatelessWidget {
             ? null
             : DefaultTextStyle(style: type.secondary, child: end),
         child: Semantics(
+          container: true,
           header: true,
           child: DefaultTextStyle(
             style: part.text(type.heading, part.ink(c.ink)),

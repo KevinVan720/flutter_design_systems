@@ -77,9 +77,12 @@ class AuroraListGroup extends StatelessWidget {
         if (foot != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-            child: DefaultTextStyle(
-              style: part.theme.textTheme.secondary,
-              child: foot,
+            child: Semantics(
+              container: true,
+              child: DefaultTextStyle(
+                style: part.theme.textTheme.secondary,
+                child: foot,
+              ),
             ),
           ),
       ],

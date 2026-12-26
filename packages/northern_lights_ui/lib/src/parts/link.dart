@@ -1,8 +1,10 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../light/face.dart';
+import '../light/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -55,7 +57,11 @@ class AuroraLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, AuroraTheme.of(context).linkStyle];
-    return RawButton(
+    // In a sentence (a WidgetSpan) it is some of its words: the sentence
+    // scales it with the reader's text size, and it is no taller than the line.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       role: RawButtonRole.link,
       onPressed: onPressed,
       focusNode: focusNode,
@@ -68,30 +74,32 @@ class AuroraLink extends StatelessWidget {
         final c = part.colors;
         final over = part.isOver;
         final ink = part.ink(c.ink);
-        return AuroraPressable(
-          child: part.surface(
-            auroraLinkFace(part),
-            child: Padding(
-              padding: part.padding(
-                const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-              ),
-              child: DefaultTextStyle.merge(
-                style: part
-                    .text(const TextStyle(), ink)
-                    .copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: over && part.isPlain
-                          ? ink
-                          : c.inkFaint.withValues(alpha: over ? 0 : 0.8),
-                      decorationThickness: 1,
-                    ),
-                child: child,
-              ),
+        final words = part.surface(
+          auroraLinkFace(part),
+          child: Padding(
+            padding: part.padding(
+              EdgeInsets.symmetric(horizontal: 3, vertical: inSentence ? 0 : 2),
+            ),
+            child: DefaultTextStyle.merge(
+              style: part
+                  .text(const TextStyle(), ink)
+                  .copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: over && part.isPlain
+                        ? ink
+                        : c.inkFaint.withValues(alpha: over ? 0 : 0.8),
+                    decorationThickness: 1,
+                  ),
+              child: child,
             ),
           ),
         );
+        return inSentence
+            ? AuroraTouch(child: words)
+            : AuroraPressable(child: words);
       },
     );
+    return inSentence ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override
@@ -108,6 +116,7 @@ class AuroraLink extends StatelessWidget {
 /// The face under a link's words: nothing but a line of light at their foot
 /// while a pointer is on them. Not exported.
 AuroraFace auroraLinkFace(AuroraPart part) => AuroraFace(
+  bare: true,
   fill: part.colors.raised.withValues(alpha: 0),
   hairline: 0,
   radius: 5,

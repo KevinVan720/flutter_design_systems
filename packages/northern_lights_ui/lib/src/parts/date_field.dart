@@ -120,7 +120,12 @@ class AuroraDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
+                first:
+                    (Directionality.of(context) == TextDirection.rtl
+                        ? words.dateFieldPattern.endsWith('y')
+                        : words.dateFieldPattern.startsWith('y'))
+                    ? '0000'
+                    : '00',
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -245,7 +250,7 @@ class AuroraTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: auroraFirstOfTime(words, value, long: long),
+                first: auroraFirstOfTime(context, words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   auroraDateLiteral(context, layers, literal, enabled: enabled),
@@ -272,10 +277,14 @@ class AuroraTimeField extends StatelessWidget {
 /// What the first part of a time field that shows [value] is as wide as. Not
 /// exported.
 String auroraFirstOfTime(
+  BuildContext context,
   RawWidgetsLocalizations words,
   AuroraTimeOfDay? value, {
   required bool long,
 }) {
+  // The figures run left to right in any language, so from right to left the
+  // minutes stand first.
+  if (Directionality.of(context) == TextDirection.rtl) return '00';
   final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
   if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
   if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
@@ -391,7 +400,7 @@ Widget auroraDateSegment(
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
   return RawTapTargetPadding(
-    alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
+    alignment: narrow ? Alignment.centerRight : Alignment.center,
     child: AuroraWellSpot(
       active: here,
       child: DecoratedBox(

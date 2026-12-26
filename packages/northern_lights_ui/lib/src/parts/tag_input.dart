@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -9,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
 
@@ -35,6 +38,8 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
     required this.values,
     required this.onChanged,
     this.options = const [],
+    this.search,
+    this.debounceDuration,
     this.displayStringForOption = _words,
     this.onCreate,
     this.maxTags,
@@ -60,6 +65,14 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
 
   /// What typing suggests.
   final Iterable<T> options;
+
+  /// Finds the suggestions for what is typed, in place of matching [options]. The
+  /// list says that they are on their way, or that they did not come.
+  final FutureOr<Iterable<T>> Function(String query)? search;
+
+  /// How long typing has to rest before [search] runs; at every letter when
+  /// null.
+  final Duration? debounceDuration;
 
   /// The words of a choice; typing is matched with them.
   final String Function(T value) displayStringForOption;
@@ -143,6 +156,10 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
     final theme = AuroraTheme.of(context);
     final layers = [widget.style, theme.textFieldStyle];
     final enabled = widget.enabled;
+    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    // Under a finger the line that is typed takes a press as high as the field,
+    // and the tags keep their distance from the edge by themselves.
+    final room = touch ? 1.0 : 6.0;
     return auroraField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -156,6 +173,11 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
           values: widget.values,
           onChanged: widget.onChanged,
           options: widget.options,
+          search: widget.search,
+          debounceDuration: widget.debounceDuration,
+          loadingBuilder: auroraOptionsLoading,
+          errorBuilder: (context, error) =>
+              auroraOptionsFailed(context, error, style: widget.menuStyle),
           displayStringForOption: widget.displayStringForOption,
           onCreate: widget.onCreate,
           maxTags: widget.maxTags,
@@ -169,6 +191,7 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             layers: layers,
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
+            minSize: Size(96, touch ? 44 : 28),
             onSubmitted: (_) => field.submit(),
           ),
           tagBuilder: (context, value, tag) => _tag(
@@ -196,33 +219,21 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             onTap: _focus.requestFocus,
             padding: EdgeInsetsDirectional.fromSTEB(
               tags.isEmpty ? 14 : 7,
-              6,
+              room,
               14,
-              6,
+              room,
             ),
             child: Wrap(
               spacing: 6,
-              runSpacing: 6,
+              runSpacing: touch ? 0 : 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ...tags,
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: 96,
-                    minHeight:
-                        RawTapTargets.of(context).inputOn() == RawInput.touch
-                        ? 32
-                        : 28,
+                for (final tag in tags)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: touch ? 5 : 0),
+                    child: tag,
                   ),
-                  child: IntrinsicWidth(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: field,
-                    ),
-                  ),
-                ),
+                IntrinsicWidth(child: field),
               ],
             ),
           ),
@@ -294,7 +305,6 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
                     child: AuroraIcon(
                       AuroraIcons.close,
                       size: 13,
-                      applyTextScaling: false,
                       color: part.iconInk(c.inkMuted),
                     ),
                   ),

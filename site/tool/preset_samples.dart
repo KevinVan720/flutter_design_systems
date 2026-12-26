@@ -16,11 +16,11 @@ final presetSamples = setSamples({
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
-  if (id == 'northern_lights') return northernLightsSample(style, palette);
-  if (id == 'nothing') return nothingSample(look, style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
   }
+  if (id == 'northern_lights') return northernLightsSample(style, palette);
+  if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);

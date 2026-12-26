@@ -328,6 +328,43 @@ void main() {
     expect(find.bySemanticsLabel('Done'), findsNothing);
   });
 
+  testWidgets('A style moves the way back in from the edges', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await show(
+      tester,
+      SizedBox(
+        height: 300,
+        child: AuroraFollowEnd(
+          controller: scroll,
+          alignment: AlignmentDirectional.bottomEnd,
+          style: const AuroraStyle(
+            padding: WidgetStatePropertyAll(
+              EdgeInsetsDirectional.only(end: 40, bottom: 20),
+            ),
+          ),
+          child: ListView(
+            controller: scroll,
+            children: [for (var i = 0; i < 40; i++) Text('Row $i')],
+          ),
+        ),
+      ),
+      width: 360,
+    );
+    await tester.drag(find.byType(ListView), const Offset(0, 160));
+    await tester.pumpAndSettle();
+    final list = tester.getRect(find.byType(AuroraFollowEnd));
+    final button = tester.getRect(
+      find.ancestor(
+        of: find.byType(AuroraIcon),
+        matching: find.byType(AuroraSurface),
+      ),
+    );
+    expect(list.right - button.right, 40);
+    expect(list.bottom - button.bottom, 20);
+    // With a mouse: a finger gets more room round the button.
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('A long line of code fades where it goes on', (tester) async {
     Iterable<ShaderMaskLayer> fades() =>
         tester.layers.whereType<ShaderMaskLayer>();

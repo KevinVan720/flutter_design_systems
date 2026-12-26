@@ -52,6 +52,7 @@ void main() {
             'team',
             'time',
             'report',
+            'assistant',
             'settings',
           ]) {
             await launch(
@@ -176,7 +177,7 @@ void main() {
     await rest(tester);
     final before = at();
     expect(before, greaterThan(200));
-    await tester.tap(find.text(w.settings).last);
+    await tester.tap(find.text(w.projects).last);
     await rest(tester);
     expect(at(), 0);
     await tester.tap(find.text(w.today).last);
@@ -205,7 +206,7 @@ void main() {
     window(tester, 1440);
     await launch(tester, const StintLaunch(place: Place.settings));
     BuildContext context(String words) => tester.element(find.text(words));
-    await tester.tap(find.text(w.appearanceName(Appearance.night)));
+    await tester.tap(find.text(w.appearanceName(Appearance.dark)));
     await rest(tester);
     expect(AuroraTheme.of(context(w.aboutDetail)).isDark, isTrue);
     await tester.tap(find.text(w.percent(2)));

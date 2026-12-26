@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -73,15 +75,17 @@ class AuroraTree<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       mouseCursor: AuroraPart.cursor(layers),
       rowBuilder: (context, item) =>
-          _row(AuroraPart(context, layers, item.states), item),
+          _row(context, AuroraPart(context, layers, item.states), item),
     );
   }
 
-  Widget _row(AuroraPart part, RawTreeItem<T> item) {
+  Widget _row(BuildContext context, AuroraPart part, RawTreeItem<T> item) {
     final c = part.colors;
     final type = part.theme.textTheme;
     final icon = iconOf?.call(item.row.node, expanded: item.expanded);
     final quiet = part.iconInk(item.selected ? c.ink : c.inkMuted);
+    // Room for the arrow, which grows with the words.
+    final room = math.max(28.0, MediaQuery.textScalerOf(context).scale(15) + 8);
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: AuroraTouch(
@@ -101,8 +105,8 @@ class AuroraTree<T extends Object> extends StatelessWidget {
               child: Row(
                 children: [
                   SizedBox(
-                    width: 28,
-                    child: item.hasChildren ? _arrow(item, quiet) : null,
+                    width: room,
+                    child: item.hasChildren ? _arrow(item, quiet, room) : null,
                   ),
                   if (icon != null) ...[
                     IconTheme.merge(
@@ -133,34 +137,34 @@ class AuroraTree<T extends Object> extends StatelessWidget {
   }
 
   // Points to the reading end, and down once its row is open.
-  Widget _arrow(RawTreeItem<T> item, Color color) => GestureDetector(
-    behavior: HitTestBehavior.opaque,
-    excludeFromSemantics: true,
-    onTap: item.toggle,
-    child: SizedBox.square(
-      dimension: 28,
-      child: Builder(
-        builder: (context) => AnimatedRotation(
-          turns: !item.expanded
-              ? 0
-              : Directionality.of(context) == TextDirection.rtl
-              ? -0.25
-              : 0.25,
-          duration: rawReduceMotionOf(context)
-              ? Duration.zero
-              : const Duration(milliseconds: 160),
-          child: Center(
-            child: AuroraIcon(
-              AuroraIcons.chevronEnd,
-              size: 15,
-              color: color,
-              applyTextScaling: false,
+  Widget _arrow(RawTreeItem<T> item, Color color, double room) =>
+      GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: item.toggle,
+        child: SizedBox.square(
+          dimension: room,
+          child: Builder(
+            builder: (context) => AnimatedRotation(
+              turns: !item.expanded
+                  ? 0
+                  : Directionality.of(context) == TextDirection.rtl
+                  ? -0.25
+                  : 0.25,
+              duration: rawReduceMotionOf(context)
+                  ? Duration.zero
+                  : const Duration(milliseconds: 160),
+              child: Center(
+                child: AuroraIcon(
+                  AuroraIcons.chevronEnd,
+                  size: 15,
+                  color: color,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ),
-  );
+      );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
