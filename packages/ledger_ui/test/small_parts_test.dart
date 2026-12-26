@@ -30,6 +30,12 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndInset: (controller, alignment, inset, child) => LedgerFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: LedgerStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => LedgerWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           LedgerCodeBlock.lines(lines, label: label, lineNumbers: true),

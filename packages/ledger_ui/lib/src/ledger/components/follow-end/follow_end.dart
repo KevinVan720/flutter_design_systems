@@ -69,7 +69,8 @@ class LedgerFollowEnd extends StatelessWidget {
 
   /// This part's style, over [LedgerComponentThemes.followEnd].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final LedgerStyle? style;
 
   @override
@@ -80,6 +81,10 @@ class LedgerFollowEnd extends StatelessWidget {
         style?.motion ??
         context.ledgerTheme.components.followEnd?.motion ??
         context.ledgerTheme.motion.base;
+    final inset =
+        (style?.padding ?? context.ledgerTheme.components.followEnd?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(LedgerSpacing.s16);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -92,7 +97,7 @@ class LedgerFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(LedgerSpacing.s16),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
