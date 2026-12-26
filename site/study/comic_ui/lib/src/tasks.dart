@@ -88,7 +88,7 @@ extension _Tasks on _WorkspaceState {
     return _Page(
       // The table's columns grow with their words, as far as the window goes.
       maxWidth:
-          ComicScaffold.readableWidth *
+          _Page.readableWidth *
           (table ? math.max(1, MediaQuery.textScalerOf(context).scale(1)) : 1),
       topBar: ComicAppBar(
         title: Text(w.tasks),

@@ -588,7 +588,7 @@ class _Page extends StatelessWidget {
   const _Page({
     this.topBar,
     this.scroll = true,
-    this.maxWidth = ComicScaffold.readableWidth,
+    this.maxWidth = readableWidth,
     this.footer,
     required this.body,
   });
@@ -597,6 +597,10 @@ class _Page extends StatelessWidget {
   final double maxWidth;
   final Widget? footer;
   final Widget body;
+
+  /// The most a page of Stint's takes: its panels stand two and three beside
+  /// each other.
+  static const double readableWidth = 1200;
 
   @override
   Widget build(BuildContext context) => WidePage(
