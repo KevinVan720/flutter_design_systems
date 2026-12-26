@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../surface/face.dart';
-import '../surface/surface.dart';
 import '../theme/style.dart';
 import '../theme/text_theme.dart';
 import '../theme/theme.dart';
@@ -11,6 +10,7 @@ import 'calendar.dart';
 import 'chooser.dart';
 import 'common.dart';
 import 'dialog.dart';
+import 'opening.dart';
 
 /// Asks for one day in a dialog: a band with the day in large letters over its
 /// month, and two buttons. The day chosen, or null when it is left as it was.
@@ -205,7 +205,11 @@ class _DayPanelState extends State<_DayPanel> {
     if (!asks) return wide;
     final theme = NothingTheme.of(context);
     final round = theme.corners.dialog;
-    return NothingSurface(
+    return NothingOpening(
+      part: NothingPart(context, const [], const {}),
+      animation: nothingDialogOpening(context),
+      from: nothingDialogFrom,
+      fromAtEnd: nothingDialogFromAtEnd,
       face: NothingFace(fill: theme.colors.page, radius: round),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(round),

@@ -63,8 +63,8 @@ class NothingDialog extends StatelessWidget {
       child: NothingOpening(
         part: part,
         animation: _DialogScope.maybeOf(context),
-        from: 1.1,
-        fromAtEnd: 1.05,
+        from: nothingDialogFrom,
+        fromAtEnd: nothingDialogFromAtEnd,
         face: NothingFace(
           fill: c.panel,
           radius: stacked ? part.corners.dialog * 5 / 7 : part.corners.dialog,
@@ -116,6 +116,13 @@ class NothingDialog extends StatelessWidget {
       );
   }
 }
+
+/// How open the dialog round [context] is; null outside one. Not exported.
+Animation<double>? nothingDialogOpening(BuildContext context) =>
+    _DialogScope.maybeOf(context);
+
+/// The size a dialog starts to open at, and the one it closes to. Not exported.
+const double nothingDialogFrom = 1.1, nothingDialogFromAtEnd = 1.05;
 
 // How open the dialog's route is.
 class _DialogScope extends InheritedWidget {

@@ -110,6 +110,18 @@ void main() {
       ),
     );
     await tester.tap(find.text('Ask'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // It fades in like any other dialog.
+    final fade = tester.widget<FadeTransition>(
+      find
+          .ancestor(
+            of: find.text('December 2026'),
+            matching: find.byType(FadeTransition),
+          )
+          .first,
+    );
+    expect(fade.opacity.value, inExclusiveRange(0, 1));
     await tester.pumpAndSettle();
     await tester.tap(find.text('3'));
     await tester.pump();
