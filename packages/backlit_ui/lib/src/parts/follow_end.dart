@@ -79,11 +79,13 @@ class BacklitFollowEnd extends StatelessWidget {
   final String Function(int count)? newLabel;
 
   /// The button's look over [BacklitThemeData.followEndStyle]: every value of
-  /// [BacklitStyle], and [RawStyle.motion] for the way the list goes to its end.
+  /// [BacklitStyle], with [RawStyle.padding] for its distance to the list's
+  /// edges and [RawStyle.motion] for the way the list goes to its end.
   final BacklitStyle? style;
 
   @override
   Widget build(BuildContext context) {
+    final theme = BacklitTheme.of(context).followEndStyle;
     final words = RawWidgetsLocalizations.of(context);
     final name = semanticLabel ?? words.followEndLabel;
     final count = newCount > 0
@@ -96,7 +98,7 @@ class BacklitFollowEnd extends StatelessWidget {
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
-          BacklitTheme.of(context).followEndStyle?.motion ??
+          theme?.motion ??
           const RawMotion.timed(
             duration: Duration(milliseconds: 280),
             curve: Curves.easeOutCubic,
@@ -107,7 +109,9 @@ class BacklitFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding:
+                  (style?.padding ?? theme?.padding)?.resolve(const {}) ??
+                  const EdgeInsets.all(12),
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
@@ -156,10 +160,11 @@ class BacklitFollowEnd extends StatelessWidget {
               fill: part.raised,
               radius: backlitRound,
               gap: 16,
-              // Close to the list, so that its light leaves the rows' words.
+              // Close to the list, so that its light leaves the rows' words; on a
+              // light panel, as white as itself, light alone shows it.
               lamp: part.isPlain
                   ? null
-                  : const BacklitLamp(power: 0.16, gap: 7),
+                  : BacklitLamp(power: c.isDark ? 0.16 : 0.4, gap: 7),
               edge: part.isPlain ? backlitPlainEdge(part) : null,
             ),
             over: c.wall,
@@ -169,12 +174,10 @@ class BacklitFollowEnd extends StatelessWidget {
                 minHeight: least?.height ?? 36,
               ),
               child: Padding(
-                padding: part.padding(
-                  // Round with its arrow alone.
-                  count == null
-                      ? const EdgeInsets.all(10)
-                      : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                ),
+                // Round with its arrow alone.
+                padding: count == null
+                    ? const EdgeInsets.all(10)
+                    : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
