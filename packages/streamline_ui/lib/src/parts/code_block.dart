@@ -121,8 +121,9 @@ class StreamlineCodeBlock extends StatelessWidget {
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
-        fontFamily: streamlineCodeFontFamily,
-        package: streamlineFontPackage,
+        // By its registered name: with `package:` an app's own family would be
+        // looked for in this package too.
+        fontFamily: 'packages/$streamlineFontPackage/$streamlineCodeFontFamily',
         fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
         fontSize: 14,
         height: 22 / 14,

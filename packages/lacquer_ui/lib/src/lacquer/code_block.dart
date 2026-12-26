@@ -123,8 +123,7 @@ class LacquerCodeBlock extends StatelessWidget {
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
-        fontFamily: lacquerCodeFamily,
-        package: lacquerFontPackage,
+        fontFamily: lacquerRegisteredFamily(lacquerCodeFamily),
         fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
         fontSize: 15,
         height: 22 / 15,

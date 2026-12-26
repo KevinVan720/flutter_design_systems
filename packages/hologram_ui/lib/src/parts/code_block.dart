@@ -126,8 +126,9 @@ class HologramCodeBlock extends StatelessWidget {
       onCopy: onCopy,
       copiedLabel: copiedWord,
       textStyle: TextStyle(
-        fontFamily: hologramCodeFontFamily,
-        package: hologramFontPackage,
+        // By its registered name: with `package:` an app's own family would be
+        // looked for in this package too.
+        fontFamily: 'packages/$hologramFontPackage/$hologramCodeFontFamily',
         fontFamilyFallback: theme.textTheme.body.fontFamilyFallback,
         fontSize: 13.5,
         height: 22 / 13.5,
