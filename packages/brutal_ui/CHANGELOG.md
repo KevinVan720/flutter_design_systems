@@ -19,6 +19,9 @@
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+- The faces of a `BrutalAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group grows with the reader's text size: at 200 % its letters were cut off. The count at its end reads "+2" from
+  right to left too; it read "2+".
 
 ## 5.3.5
 

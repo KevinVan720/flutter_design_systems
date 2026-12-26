@@ -977,6 +977,21 @@ class BrutalTimeline extends StatelessWidget {
   }
 }
 
+// An avatar's side: it grows with text up to twice its size.
+double _avatarSide(BuildContext context, RawStyleOf layered, double size) =>
+    layered.squareOf(
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(size),
+    );
+
+// Initials in an avatar [side] wide.
+TextStyle _avatarLetters(
+  BrutalThemeData theme,
+  RawStyleOf layered,
+  double side,
+) => layered
+    .text(theme.textTheme.label)
+    .copyWith(fontSize: (side * 0.38).clamp(10, 56), height: 1);
+
 /// A person as a square: their picture, or their initials on a block
 /// colour picked from their name (the same name, the same colour), in a
 /// 2 px rule.
@@ -1039,9 +1054,7 @@ class BrutalAvatar extends StatelessWidget {
     final words = layered.foregroundColor ?? c.onColor(fill);
     // It grows with text up to twice its side, its letters with it, so they
     // stay inside its square.
-    final side = layered.squareOf(
-      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(size),
-    );
+    final side = _avatarSide(context, layered, size);
     final initials = Center(
       child: RawCapCenter(
         capHeightFactor: BrutalTheme.of(context).capHeightFactor,
@@ -1049,13 +1062,7 @@ class BrutalAvatar extends StatelessWidget {
           initialsOf(name, locale: Localizations.maybeLocaleOf(context)),
           maxLines: 1,
           textScaler: TextScaler.noScaling,
-          style: layered
-              .text(theme.textTheme.label)
-              .copyWith(
-                color: words,
-                fontSize: (side * 0.38).clamp(10, 56),
-                height: 1,
-              ),
+          style: _avatarLetters(theme, layered, side).copyWith(color: words),
         ),
       ),
     );
@@ -1097,8 +1104,8 @@ class BrutalAvatar extends StatelessWidget {
   }
 }
 
-/// A pile of [avatars], each over the last by a quarter, past [max] the
-/// rest counted on a text-coloured square.
+/// A pile of [avatars], each over the last by a quarter, less where it would
+/// cover a letter; past [max] the rest counted on a text-coloured square.
 ///
 /// Its avatars read [BrutalThemeData.avatarStyle] as each does; the count
 /// square reads [style]'s `fill`, `edge` and `foreground`, then
@@ -1144,10 +1151,32 @@ class BrutalAvatarGroup extends StatelessWidget {
     final countWords = layered.foregroundColor ?? c.onColor(countFill);
     final shown = avatars.take(max).toList();
     final more = avatars.length - shown.length;
-    // Its sizes set each avatar's side.
-    final size = layered.squareOf(this.size);
-    final step = size * 0.75;
+    // Its sizes set each avatar's side, which grows with text as a lone one's.
+    final side = _avatarSide(context, layered, size);
     final count = shown.length + (more > 0 ? 1 : 0);
+    final step = avatarGroupStep(
+      context,
+      step: side * 0.75,
+      face: side,
+      ring: 0,
+      // A black letter so near a black rule would touch it to the eye.
+      clearance: 2,
+      initials: [
+        for (final (i, a) in shown.indexed)
+          if (i < count - 1 && a.image == null)
+            (
+              BrutalAvatar.initialsOf(
+                a.name,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+              _avatarLetters(
+                theme,
+                RawStyleOf([a.style, theme.avatarStyle], const {}),
+                side,
+              ),
+            ),
+      ],
+    );
     final names = [for (final a in shown) a.name];
     final label = more > 0
         ? BrutalLocalizations.of(context).andMore(names.join(', '), more)
@@ -1156,8 +1185,8 @@ class BrutalAvatarGroup extends StatelessWidget {
       label: label,
       excludeSemantics: true,
       child: SizedBox(
-        width: count == 0 ? 0 : size + step * (count - 1),
-        height: size,
+        width: count == 0 ? 0 : side + step * (count - 1),
+        height: side,
         child: Stack(
           children: [
             for (final (i, a) in shown.indexed)
@@ -1167,8 +1196,10 @@ class BrutalAvatarGroup extends StatelessWidget {
                 child: BrutalAvatar(
                   name: a.name,
                   image: a.image,
-                  size: size,
-                  style: a.style,
+                  style: RawStyle.layered([
+                    a.style,
+                    RawStyle.from(fixedSize: Size.square(side)),
+                  ]),
                 ),
               ),
             if (more > 0)
@@ -1176,7 +1207,7 @@ class BrutalAvatarGroup extends StatelessWidget {
                 start: step * shown.length,
                 top: 0,
                 child: SizedBox.square(
-                  dimension: size,
+                  dimension: side,
                   child: BrutalSurface(
                     decoration: layered.form(
                       BrutalSurfaceDecoration(
@@ -1191,7 +1222,12 @@ class BrutalAvatarGroup extends StatelessWidget {
                     child: Center(
                       child: Text(
                         '+$more',
+                        // "+2" in either direction.
+                        textDirection: TextDirection.ltr,
                         maxLines: 1,
+                        // It grows as far as the squares do.
+                        textScaler: MediaQuery.textScalerOf(context)
+                            .clamp(maxScaleFactor: 2),
                         style: layered
                             .text(theme.textTheme.caption)
                             .copyWith(color: countWords),
