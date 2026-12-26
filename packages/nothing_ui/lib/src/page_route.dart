@@ -20,10 +20,45 @@ class NothingPageRoute<T> extends RawPageRoute<T> {
     super.settings,
     super.maintainState,
     super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.requestFocus,
   }) : super(
          builder: (context) => NothingSight(child: builder(context)),
          transitionsBuilder: const NothingPageTransitionsBuilder(),
        );
+}
+
+/// A page of a [NothingApp] in a router's list of pages, which comes and goes
+/// as a [NothingPageRoute] does.
+///
+/// ```dart
+/// Navigator(
+///   pages: [
+///     const NothingPage<void>(child: Tasks()),
+///     if (open != null) NothingPage<void>(child: TaskPage(open!)),
+///   ],
+///   onDidRemovePage: (page) => close(),
+/// )
+/// ```
+///
+/// {@category App}
+class NothingPage<T> extends RawPage<T> {
+  /// A page that shows [child].
+  const NothingPage({
+    required super.child,
+    super.maintainState,
+    super.fullscreenDialog,
+    super.allowSnapshotting,
+    super.key,
+    super.canPop,
+    super.onPopInvoked,
+    super.name,
+    super.arguments,
+    super.restorationId,
+  }) : super(transitionsBuilder: const NothingPageTransitionsBuilder());
+
+  @override
+  Widget get child => NothingSight(child: super.child);
 }
 
 /// The transition of a [NothingPageRoute], for a page a router makes

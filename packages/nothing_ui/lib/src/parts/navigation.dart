@@ -14,6 +14,18 @@ import 'glide_row.dart';
 import 'list_group.dart';
 import 'row_place.dart';
 
+/// How a [NothingScaffold] shows its places: a bar at the foot, a rail or a
+/// sidebar.
+///
+/// {@category Navigation}
+typedef NothingNavigationMode = RawNavigationMode;
+
+/// What going back does at the first page of a place of
+/// [NothingScaffold.branches].
+///
+/// {@category Navigation}
+typedef NothingBackBehavior = RawBranchBackBehavior;
+
 /// One place of a [NothingScaffold].
 ///
 /// {@category Navigation}
@@ -68,14 +80,48 @@ class NothingScaffold extends StatelessWidget {
     required this.destinations,
     required this.selectedIndex,
     required this.onDestinationSelected,
-    required this.body,
+    required Widget this.body,
     this.action,
     this.header,
     this.footer,
     this.showNavigation = true,
     this.modeForWidth = modeFor,
     this.style,
-  });
+  }) : branches = null,
+       navigatorKeys = null,
+       backBehavior = RawBranchBackBehavior.firstDestination,
+       hideBarOnPush = true;
+
+  /// The [destinations] round a navigator for each of them, which begins on
+  /// its page of [branches].
+  ///
+  /// ```dart
+  /// NothingScaffold.branches(
+  ///   destinations: places,
+  ///   selectedIndex: place,
+  ///   onDestinationSelected: (index) => setState(() => place = index),
+  ///   branches: [
+  ///     (context) => const Today(),
+  ///     (context) => const Tasks(),
+  ///   ],
+  /// )
+  /// ```
+  const NothingScaffold.branches({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    required List<WidgetBuilder> this.branches,
+    this.navigatorKeys,
+    this.backBehavior = RawBranchBackBehavior.firstDestination,
+    this.hideBarOnPush = true,
+    this.action,
+    this.header,
+    this.footer,
+    this.showNavigation = true,
+    this.modeForWidth = modeFor,
+    this.style,
+  }) : body = null;
 
   /// The places, in order.
   final List<NothingDestination> destinations;
@@ -88,7 +134,20 @@ class NothingScaffold extends StatelessWidget {
 
   /// The open page. Under a phone's bar it runs on, with the bar's height in
   /// its [MediaQueryData.padding].
-  final Widget body;
+  final Widget? body;
+
+  /// The first page of each place, each in a navigator of its own.
+  final List<WidgetBuilder>? branches;
+
+  /// The keys of the places' navigators, to open a page in one from outside.
+  final List<GlobalKey<NavigatorState>>? navigatorKeys;
+
+  /// What going back does at a place's first page.
+  final NothingBackBehavior backBehavior;
+
+  /// Whether a phone's bar goes away while a place has a page open over its
+  /// first.
+  final bool hideBarOnPush;
 
   /// The button beside a phone's bar. A wide window has room for it on the
   /// page.
@@ -119,44 +178,72 @@ class NothingScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).navigationStyle];
+    final places = [
+      for (final d in destinations)
+        RawNavigationDestination(label: d.label, icon: d.icon),
+    ];
+    final cursor = NothingPart.cursor(layers);
+    Widget place(
+      BuildContext context,
+      RawNavigationDestination _,
+      RawDestinationDetails details,
+    ) => details.mode == RawNavigationMode.sidebar
+        ? _Name(
+            destination: destinations[details.index],
+            open: details.index == selectedIndex,
+            states: details.states,
+            layers: layers,
+          )
+        : _Disc(
+            destination: destinations[details.index],
+            open: details.index == selectedIndex,
+            states: details.states,
+            layers: layers,
+          );
+    Widget column(BuildContext context, RawNavigationDetails details) =>
+        _column(
+          context,
+          layers,
+          details,
+          wide: details.mode == RawNavigationMode.sidebar,
+        );
     return LayoutBuilder(
       builder: (context, box) {
         final floats = modeForWidth(box.maxWidth) == RawNavigationMode.bar;
+        if (branches case final pages?) {
+          return RawAdaptiveShell.branches(
+            modeForWidth: modeForWidth,
+            showNavigation: showNavigation,
+            extendBody: floats,
+            navigatorKeys: navigatorKeys,
+            backBehavior: backBehavior,
+            hideBarOnPush: hideBarOnPush,
+            destinations: places,
+            selectedIndex: selectedIndex,
+            onDestinationSelected: onDestinationSelected,
+            mouseCursor: cursor,
+            destinationBuilder: place,
+            navigationBuilder: (context, details) =>
+                details.mode == RawNavigationMode.bar
+                ? _foot(context, layers, details)
+                : column(context, details),
+            branches: pages,
+          );
+        }
         return RawAdaptiveShell(
           modeForWidth: modeForWidth,
           // The floating bar is the page's own: a sheet covers it.
           showNavigation: !floats,
           extendBody: floats,
-          destinations: [
-            for (final d in destinations)
-              RawNavigationDestination(label: d.label, icon: d.icon),
-          ],
+          destinations: places,
           selectedIndex: selectedIndex,
           onDestinationSelected: onDestinationSelected,
-          mouseCursor: NothingPart.cursor(layers),
-          destinationBuilder: (context, _, details) =>
-              details.mode == RawNavigationMode.sidebar
-              ? _Name(
-                  destination: destinations[details.index],
-                  open: details.index == selectedIndex,
-                  states: details.states,
-                  layers: layers,
-                )
-              : _Disc(
-                  destination: destinations[details.index],
-                  open: details.index == selectedIndex,
-                  states: details.states,
-                  layers: layers,
-                ),
-          navigationBuilder: (context, details) => switch (details.mode) {
-            RawNavigationMode.bar => const SizedBox.shrink(),
-            _ => _column(
-              context,
-              layers,
-              details,
-              wide: details.mode == RawNavigationMode.sidebar,
-            ),
-          },
+          mouseCursor: cursor,
+          destinationBuilder: place,
+          navigationBuilder: (context, details) =>
+              details.mode == RawNavigationMode.bar
+              ? const SizedBox.shrink()
+              : column(context, details),
           body: _Floating(
             shown: floats && showNavigation,
             bar: floats
@@ -168,12 +255,31 @@ class NothingScaffold extends StatelessWidget {
                   )
                 : null,
             action: action,
-            child: body,
+            child: body!,
           ),
         );
       },
     );
   }
+
+  // The bar over the places' own navigators, with the room round it that the
+  // pages keep clear.
+  Widget _foot(
+    BuildContext context,
+    List<NothingStyle?> layers,
+    RawNavigationDetails details,
+  ) => Padding(
+    padding: EdgeInsets.fromLTRB(12, 12, 12, _Floating.foot(context)),
+    child: Center(
+      heightFactor: 1,
+      child: _barAndAction(
+        details.group(
+          _discs(context, layers, details.destinations, selectedIndex),
+        ),
+        action,
+      ),
+    ),
+  );
 
   Widget _column(
     BuildContext context,
@@ -228,6 +334,14 @@ class NothingScaffold extends StatelessWidget {
   }
 }
 
+Widget _barAndAction(Widget bar, Widget? action) => Row(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Flexible(child: bar),
+    if (action != null) ...[const SizedBox(width: 8), action],
+  ],
+);
+
 // The page, and over its foot the bar with the button beside it.
 class _Floating extends StatelessWidget {
   const _Floating({
@@ -242,12 +356,13 @@ class _Floating extends StatelessWidget {
   final Widget child;
 
   // How far it stands over the window's foot.
-  static const double _foot = 36;
+  static double foot(BuildContext context) =>
+      math.max(36, MediaQuery.viewPaddingOf(context).bottom);
 
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
-    final foot = math.max(_foot, media.viewPadding.bottom);
+    final foot = _Floating.foot(context);
     final calm = rawReduceMotionOf(context);
     final row = bar;
     // The stack stays where the window grows wide, and the page with it.
@@ -292,18 +407,7 @@ class _Floating extends StatelessWidget {
                       curve: nothingEase,
                       child: Center(
                         heightFactor: 1,
-                        child: _keepsClear(
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Flexible(child: row),
-                              if (action case final button?) ...[
-                                const SizedBox(width: 8),
-                                button,
-                              ],
-                            ],
-                          ),
-                        ),
+                        child: _keepsClear(_barAndAction(row, action)),
                       ),
                     ),
                   ),
