@@ -13,7 +13,14 @@ extension _Today on _WorkspaceState {
   Widget today() => screen(
     w.today,
     actions: [
-      glyphKey(PixelIcons.info, w.takeTour, takeTour, flat: true),
+      // A phone's bar has no place for Settings.
+      if (phone)
+        glyphKey(
+          PixelIcons.settings,
+          w.settings,
+          () => go(Place.settings),
+          flat: true,
+        ),
       KeyedSubtree(key: commandSpot, child: command),
     ],
     scrolled((width) => dataBody(() => _todayBody(width))),

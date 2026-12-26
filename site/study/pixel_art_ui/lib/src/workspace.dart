@@ -5,6 +5,7 @@ const _places = [
   PixelIcons.tasks,
   PixelIcons.folder,
   PixelIcons.clock,
+  _Glyphs.sparkles,
   PixelIcons.settings,
 ];
 
@@ -190,14 +191,23 @@ class _WorkspaceState extends State<_Workspace> {
         );
 
   /// A place's page: its bar over [body].
-  Widget screen(String title, Widget body, {List<Widget> actions = const []}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PixelAppBar(title: Text(title), actions: actions, style: barRoom),
-          Expanded(child: body),
-        ],
-      );
+  Widget screen(
+    String title,
+    Widget body, {
+    Widget? leading,
+    List<Widget> actions = const [],
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      PixelAppBar(
+        title: Text(title),
+        leading: leading,
+        actions: actions,
+        style: barRoom,
+      ),
+      Expanded(child: body),
+    ],
+  );
 
   /// A page's own margins: 6 art pixels on a phone, 12 past it.
   int get margin => phone ? 6 : 12;
@@ -299,6 +309,8 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      // It has room for five: Settings opens from Today there.
+      final places = bar ? Place.bar : Place.values;
       return PixelTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -318,14 +330,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: PixelScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               PixelDestination(
                 icon: PixelIcon(_places[p.index]),
                 label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge, 3 art pixels past the head's start.
           header: Builder(
@@ -396,6 +408,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
