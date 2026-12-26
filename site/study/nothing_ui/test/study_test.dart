@@ -163,7 +163,8 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('each page keeps its own place', (tester) async {
+  testWidgets('each page keeps its own place, and Settings goes back on a '
+      'phone', (tester) async {
     window(tester, 390);
     await launch(tester, const StintLaunch());
     double at() => tester
@@ -180,9 +181,12 @@ void main() {
     await tester.tap(find.bySemanticsLabel(w.settings).first);
     await rest(tester);
     expect(at(), 0);
-    await tester.tap(find.bySemanticsLabel(w.today).last);
+    // Settings has no place in a phone's bar, so the bar is away.
+    expect(find.bySemanticsLabel(w.today), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Back'));
     await rest(tester);
     expect(at(), before);
+    expect(find.bySemanticsLabel(w.today), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 
