@@ -26,6 +26,7 @@ part 'src/register.dart';
 part 'src/record.dart';
 part 'src/time_preferences.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 part 'src/localizations.dart';
 
 /// Opens the studio register with Ledger's bundled typefaces.

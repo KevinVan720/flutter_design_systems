@@ -409,9 +409,18 @@ extension _TimeConsole on _WorkspaceState {
             style: rack.textTheme.body.copyWith(color: rack.colors.onDisplay),
           ),
         ),
+        const SizedBox(height: StudioSpacing.medium),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StudioButton(
+            Text(w.takeTour),
+            icon: const Icon(LucideIcons.circleQuestionMark),
+            onPressed: takeTour,
+          ),
+        ),
       ],
     );
-    return station(
+    final settings = station(
       w.settings,
       LayoutBuilder(
         builder: (_, room) => room.maxWidth >= 720
@@ -436,7 +445,27 @@ extension _TimeConsole on _WorkspaceState {
                 children: [account, prefs, target, about],
               ),
       ),
+      leading: onPhone
+          ? StudioIconButton(
+              icon: const Icon(LucideIcons.chevronLeftDir),
+              tooltip: w.back,
+              onPressed: () => go(Place.today),
+            )
+          : null,
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

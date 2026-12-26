@@ -459,9 +459,19 @@ extension _TimeAndSettings on _WorkspaceState {
         leading: const _Lead(child: Icon(LucideIcons.info)),
         showRule: rule,
       ),
+      (rule) => CyberdeckListTile(
+        title: Text(w.takeTour),
+        leading: const _Lead(child: Icon(LucideIcons.circleQuestionMark)),
+        showRule: rule,
+        onTap: takeTour,
+      ),
     ]);
-    return _Page(
-      topBar: CyberdeckAppBar(title: Text(w.settings), actions: [command]),
+    final settings = _Page(
+      topBar: CyberdeckAppBar(
+        title: Text(w.settings),
+        onBack: onPhone ? () => go(Place.today) : null,
+        actions: [command],
+      ),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -499,6 +509,19 @@ extension _TimeAndSettings on _WorkspaceState {
               ),
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

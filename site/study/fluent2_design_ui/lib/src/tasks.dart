@@ -324,7 +324,7 @@ extension _Tasks on _WorkspaceState {
         final deleted = c.deleteTasks(ids);
         showFluent2Toast(
           context,
-          w.deleted,
+          w.deleted(deleted.length),
           actionLabel: w.undo,
           onAction: () => c.undoDelete(deleted),
         );

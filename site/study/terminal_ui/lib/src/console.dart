@@ -165,11 +165,13 @@ class _ConsoleState extends State<_Console> {
       final enlarged = MediaQuery.textScalerOf(ctx).scale(1) > 1.45;
       // Each mark is in the bundled faces: a clock's quarter for Time, a
       // directory's slash for Projects.
-      const glyphs = ['~', '#', '/', '◔', '='];
+      const glyphs = ['~', '#', '/', '◔', '*', '='];
+      final places = phone ? Place.bar : Place.values;
+      final at = places.indexOf(phone ? c.place.inBar : c.place);
       final grid = ctx.termGrid;
       // The native bar drops the number and colon before shortening a name.
       // A fully named cell then needs only its mark and two inset cells.
-      final namedWindows = Place.values.fold(
+      final namedWindows = places.fold(
         grid.cols(2),
         (sum, p) =>
             sum +
@@ -181,7 +183,7 @@ class _ConsoleState extends State<_Console> {
       final reflow = phone && c.signedIn && namedWindows > width;
       // Wrapped, the windows stand three to a line where the longest name
       // fits a third of the width, else two.
-      final widestWindow = Place.values.fold(
+      final widestWindow = places.fold(
         0.0,
         (most, p) => math.max(
           most,
@@ -223,6 +225,7 @@ class _ConsoleState extends State<_Console> {
                     Place.tasks => queue(),
                     Place.projects => projectsPlace(),
                     Place.time => workLog(),
+                    Place.assistant => assistant(),
                     Place.settings => configuration(),
                   },
                 ),
@@ -247,11 +250,11 @@ class _ConsoleState extends State<_Console> {
         onStepChanged: c.showTourStep,
         child: TermScaffold(
           title: Text(w.workspace),
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: at,
+          onDestinationSelected: (i) => go(places[i]),
           destinations: [
             if (c.signedIn && !reflow)
-              for (final p in Place.values)
+              for (final p in places)
                 TermNavigationDestination(
                   label: Text(w.place(p)),
                   glyph: Text(glyphs[p.index]),
@@ -272,7 +275,16 @@ class _ConsoleState extends State<_Console> {
             ),
             actions: [
               if (c.signedIn) ...[
-                if (c.place == Place.today) act('?', w.takeTour, takeTour),
+                // A phone's bar has no place for Settings.
+                if (phone && c.place == Place.today)
+                  act('=', w.settings, () => go(Place.settings)),
+                if (c.place == Place.assistant)
+                  ListenableBuilder(
+                    listenable: c.assistant,
+                    builder: (_, _) => c.assistant.entries.isEmpty
+                        ? const SizedBox.shrink()
+                        : act('+', w.newChat, c.assistant.newChat),
+                  ),
                 KeyedSubtree(
                   key: commandSpot,
                   child: act(
@@ -300,10 +312,10 @@ class _ConsoleState extends State<_Console> {
           body: reflow
               ? RawAdaptiveShell(
                   mode: RawNavigationMode.bar,
-                  selectedIndex: c.place.index,
-                  onDestinationSelected: (i) => go(Place.values[i]),
+                  selectedIndex: at,
+                  onDestinationSelected: (i) => go(places[i]),
                   destinations: [
-                    for (final p in Place.values)
+                    for (final p in places)
                       RawNavigationDestination(
                         label: w.place(p),
                         icon: Icon(const IconData(0x20)),

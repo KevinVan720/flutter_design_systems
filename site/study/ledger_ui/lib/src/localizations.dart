@@ -30,6 +30,10 @@ class _StintControls extends LedgerLocalizations {
   final StintWords words;
 
   @override
+  String get stop => words.stopTimer;
+  @override
+  String get voiceMessage => words.speak;
+  @override
   String get breadcrumb => words.breadcrumb;
   @override
   String get currentPage => words.currentPage;

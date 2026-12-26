@@ -39,6 +39,13 @@ class _StintControls extends MinimalLocalizationsEn {
   @override
   String get sendMessage => words.send;
   @override
+  String get stopResponse => words.stopTimer;
+  @override
+  String get voiceMessage => words.speak;
+  // Stint's one block of lines shows a brief.
+  @override
+  String code(String? language) => language ?? words.brief;
+  @override
   String get reorder => words.dragToMove;
   @override
   String get date => words.date;

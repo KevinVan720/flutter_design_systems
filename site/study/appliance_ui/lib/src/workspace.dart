@@ -5,6 +5,7 @@ const _icons = [
   LucideIcons.clipboardList,
   LucideIcons.folderKanban,
   LucideIcons.timer,
+  LucideIcons.sparkles,
   LucideIcons.slidersHorizontal,
 ];
 
@@ -128,6 +129,10 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
+
   Widget keyButton(IconData glyph, String label, VoidCallback? action) =>
       ApplianceTooltip(
         message: label,
@@ -190,6 +195,7 @@ class _WorkspaceState extends State<_Workspace> {
           Place.tasks => tasks(),
           Place.projects => projectsPlace(),
           Place.time => time(),
+          Place.assistant => assistant(),
           Place.settings => settings(),
         },
       );
@@ -210,24 +216,24 @@ class _WorkspaceState extends State<_Workspace> {
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: _shell(page),
+        child: _shell(page, onPhone ? Place.bar : Place.values),
       );
     },
   );
 
   // One shell owns focus and keeps the task navigator across widths. Its
   // moulded keys grow with the label, including on a phone at double text.
-  Widget _shell(Widget page) => RawAdaptiveShell(
+  Widget _shell(Widget page, List<Place> places) => RawAdaptiveShell(
     showNavigation: c.draft == null && c.openedProject == null,
     destinations: [
-      for (final p in Place.values)
+      for (final p in places)
         RawNavigationDestination(
           label: w.place(p),
           icon: Icon(_icons[p.index]),
         ),
     ],
-    selectedIndex: c.place.index,
-    onDestinationSelected: (i) => go(Place.values[i]),
+    selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+    onDestinationSelected: (i) => go(places[i]),
     destinationBuilder: (ctx, item, details) {
       final side = details.mode == RawNavigationMode.sidebar;
       final active = details.states.contains(WidgetState.selected);
@@ -310,11 +316,8 @@ class _WorkspaceState extends State<_Workspace> {
               padding: const EdgeInsets.all(5),
               child: Row(
                 children: [
-                  for (final place in Place.values)
-                    Expanded(
-                      flex: tabFlex(place),
-                      child: nav.destinations[place.index],
-                    ),
+                  for (final (i, place) in places.indexed)
+                    Expanded(flex: tabFlex(place), child: nav.destinations[i]),
                 ],
               ),
             ),
