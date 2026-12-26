@@ -21,8 +21,17 @@ class _EditorState extends State<_Editor> {
     super.dispose();
   }
 
+  // What stood here last: a page that leaves keeps it, though its task is put
+  // away.
+  Widget? _last;
+
+  // Whether the task lies over the list as a page of its own.
+  bool get _pushed => !(ModalRoute.of(context)?.isFirst ?? true);
+
   Future<void> close() async {
-    if (await widget.studio.mayLeave() && mounted) c.openTask(null);
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    // A page goes back the way it came, and the list hears of it.
+    _pushed ? Navigator.pop(context) : c.openTask(null);
   }
 
   /// Up from the task: to the projects, or to [project]'s page.
@@ -36,16 +45,22 @@ class _EditorState extends State<_Editor> {
     listenable: c,
     builder: (ctx, _) {
       final d = c.draft;
-      if (d == null || d.task.id != widget.id) return const SizedBox.shrink();
-      return ListenableBuilder(
-        listenable: d,
-        builder: (ctx, _) => PopScope<Object?>(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) close();
-          },
-          child: LayoutBuilder(builder: (ctx, box) => _page(ctx, d, box)),
-        ),
+      final here = d != null && d.task.id == widget.id;
+      if (here) {
+        _last = ListenableBuilder(
+          listenable: d,
+          builder: (ctx, _) => PopScope<Object?>(
+            canPop: _pushed && !d.dirty,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
+            child: LayoutBuilder(builder: (ctx, box) => _page(ctx, d, box)),
+          ),
+        );
+      }
+      return IgnorePointer(
+        ignoring: !here,
+        child: _last ?? const SizedBox.shrink(),
       );
     },
   );

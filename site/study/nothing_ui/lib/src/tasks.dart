@@ -31,7 +31,11 @@ extension _Tasks on _WorkspaceState {
                       sideBySide: sideBySide,
                       child: _under != null && !sideBySide
                           ? today()
-                          : _taskList(wide: wide, table: table),
+                          : _taskList(
+                              wide: wide,
+                              table: table,
+                              sideBySide: sideBySide,
+                            ),
                     ),
                     detailRouteBuilder: (builder) =>
                         NothingPageRoute<void>(builder: builder),
@@ -77,14 +81,19 @@ extension _Tasks on _WorkspaceState {
     c.showLayout(layout);
   }
 
-  /// [wide]: a window that takes a table; [table]: the tasks show as one.
-  Widget _taskList({required bool wide, required bool table}) {
+  /// [wide]: a window that takes a table; [table]: the tasks show as one;
+  /// [sideBySide]: the open task stands beside them.
+  Widget _taskList({
+    required bool wide,
+    required bool table,
+    required bool sideBySide,
+  }) {
     final f = c.filters, result = c.visible;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
     // The status has its own chips; the button counts the others.
     final filters = f.count - (f.status == TaskStatus.all ? 0 : 1);
     final rows = c.state == DataState.ready && result.isNotEmpty && !table
-        ? _taskRows(result)
+        ? _taskRows(result, marksOpen: sideBySide)
         : null;
     return screen(
       w.tasks,
@@ -169,16 +178,20 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
-  /// The tasks as a group of rows, those in view built.
-  Widget _taskRows(List<Task> tasks) => NothingSliverListGroup(
-    itemCount: tasks.length,
-    findChildIndexCallback: (key) {
-      final at = tasks.indexWhere((t) => ValueKey(t.id) == key);
-      return at < 0 ? null : at;
-    },
-    itemBuilder: (_, i) =>
-        KeyedSubtree(key: ValueKey(tasks[i].id), child: _taskRow(tasks[i])),
-  );
+  /// The tasks as a group of rows, those in view built. [marksOpen]: the row of
+  /// the task that is open beside them is marked.
+  Widget _taskRows(List<Task> tasks, {required bool marksOpen}) =>
+      NothingSliverListGroup(
+        itemCount: tasks.length,
+        findChildIndexCallback: (key) {
+          final at = tasks.indexWhere((t) => ValueKey(t.id) == key);
+          return at < 0 ? null : at;
+        },
+        itemBuilder: (_, i) => KeyedSubtree(
+          key: ValueKey(tasks[i].id),
+          child: _taskRow(tasks[i], marksOpen: marksOpen),
+        ),
+      );
 
   /// How many tasks are picked, and what can be done with them.
   Widget _selection() => Wrap(
@@ -346,7 +359,7 @@ extension _Tasks on _WorkspaceState {
     );
   }
 
-  Widget _taskRow(Task t) {
+  Widget _taskRow(Task t, {required bool marksOpen}) {
     final ids = {t.id};
     final chosen = c.selecting
         ? c.selected.contains(t.id)
@@ -389,7 +402,7 @@ extension _Tasks on _WorkspaceState {
               spacing: 4,
               children: [if (!large) Text(w.shortDate(t.due)), _more(t)],
             ),
-      selected: chosen && !c.selecting,
+      selected: marksOpen && chosen && !c.selecting,
       style: const NothingStyle(
         padding: WidgetStatePropertyAll(
           EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),

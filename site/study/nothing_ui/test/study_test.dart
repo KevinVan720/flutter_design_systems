@@ -163,6 +163,27 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a task on a phone goes back the way it came', (tester) async {
+    window(tester, 390);
+    await launch(tester, const StintLaunch(place: Place.tasks));
+    await tester.tap(find.text('Proof the studio map').last);
+    await rest(tester);
+    expect(find.text(w.details), findsWidgets);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    // Both show for a moment, and no row is marked as open.
+    expect(find.text(w.details), findsWidgets);
+    expect(find.byType(NothingSearchField), findsOneWidget);
+    final row = find.byWidgetPredicate(
+      (part) => part is NothingListTile && part.selected,
+    );
+    expect(row, findsNothing);
+    await rest(tester);
+    expect(find.text(w.details), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('each page keeps its own place, and Settings goes back on a '
       'phone', (tester) async {
     window(tester, 390);

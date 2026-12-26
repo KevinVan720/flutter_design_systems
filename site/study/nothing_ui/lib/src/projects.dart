@@ -180,7 +180,7 @@ extension _Projects on _WorkspaceState {
       if (c.data.plans[id] == null) return const SizedBox.shrink();
       budget.showing(id);
       return PopScope<Object?>(
-        canPop: false,
+        canPop: pushed,
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
@@ -202,7 +202,9 @@ extension _Projects on _WorkspaceState {
                 _PageHead(
                   title: c.projectName(id),
                   pushed: pushed,
-                  onClose: () => c.openProject(null),
+                  // A page goes back the way it came, and the list hears of it.
+                  onClose: () =>
+                      pushed ? Navigator.pop(ctx) : c.openProject(null),
                 ),
                 const SizedBox(height: 12),
                 ..._projectSections(id, width),
