@@ -691,6 +691,45 @@ void main() {
     );
   });
 
+  testWidgets('from right to left it ends with the words too', (tester) async {
+    final controller = RawMentionsController(
+      text: 'قال @آدا لوفلايس',
+      mentions: const [RawMention(start: 4, text: '@آدا لوفلايس')],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      harness(
+        textDirection: TextDirection.rtl,
+        Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 140,
+            child: RawMentions(
+              triggers: const [],
+              optionBuilder: (context, option, states) => const SizedBox(),
+              piecePadding: EdgeInsets.zero,
+              pieceDecoration: (mention) =>
+                  const BoxDecoration(color: Color(0xFFFFFF00)),
+              child: RawTextField(controller: controller, maxLines: null),
+            ),
+          ),
+        ),
+      ),
+    );
+    final widths = <double>[];
+    expect(
+      find.byType(RawTextField),
+      paints..everything((method, arguments) {
+        if (method == #drawRect) {
+          widths.add((arguments.first as Rect).width);
+        }
+        return true;
+      }),
+    );
+    // Four letters on one line, seven on the next.
+    expect(widths.take(2), [closeTo(56, 1), closeTo(98, 1)]);
+  });
+
   testWidgets('a field without a mentions controller stops with what to do', (
     tester,
   ) async {

@@ -203,21 +203,48 @@ class _RenderPiecesBehind extends RenderProxyBox {
     canvas.restore();
   }
 
+  // The boxes of a word. A selection's may run on to the end of the longest
+  // line, as the field's platform draws it: these end where the word does.
+  static Iterable<Rect> _boxes(
+    RenderEditable editable,
+    int start,
+    int end,
+  ) sync* {
+    final caret = editable
+        .getLocalRectForCaret(
+          TextPosition(offset: end, affinity: TextAffinity.upstream),
+        )
+        .shift(-editable.cursorOffset);
+    for (final box in editable.getBoxesForSelection(
+      TextSelection(baseOffset: start, extentOffset: end),
+    )) {
+      final rect = box.toRect();
+      final ltr = box.direction == TextDirection.ltr;
+      final past = ltr ? rect.right - caret.left : caret.right - rect.left;
+      // A caret stands on whole pixels: less than one is no difference.
+      final runsOn =
+          past > 1 &&
+          rect.top < caret.center.dy &&
+          caret.center.dy < rect.bottom;
+      if (!runsOn) {
+        yield rect;
+      } else if (past < rect.width) {
+        yield ltr
+            ? Rect.fromLTRB(rect.left, rect.top, caret.left, rect.bottom)
+            : Rect.fromLTRB(caret.right, rect.top, rect.right, rect.bottom);
+      }
+    }
+  }
+
   // A box for each line [range] stands on, without the space at a line's end.
   static List<Rect> _lines(RenderEditable editable, TextRange range) {
     final lines = <Rect>[];
     final words = RegExp(r'\S+')
         .allMatches(range.textInside(editable.plainText));
-    for (final box in [
+    for (final rect in [
       for (final word in words)
-        ...editable.getBoxesForSelection(
-          TextSelection(
-            baseOffset: range.start + word.start,
-            extentOffset: range.start + word.end,
-          ),
-        ),
+        ..._boxes(editable, range.start + word.start, range.start + word.end),
     ]) {
-      final rect = box.toRect();
       if (lines.isNotEmpty &&
           lines.last.center.dy > rect.top &&
           lines.last.center.dy < rect.bottom) {
