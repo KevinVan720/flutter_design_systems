@@ -5,7 +5,7 @@ part of '../stint_ledger.dart';
 /// leader), the week on a second slip, and the day's plan, time, team and
 /// later work ruled in the page's own sections.
 extension _Today on _BookState {
-  Widget today() => LedgerScreen(
+  Widget today() => _Page(
     // The tab's masthead is the greeting under the day's date, the name in
     // the italic, as Ledger heads a home tab.
     topBar: switch (w.greeting.lastIndexOf(', ')) {

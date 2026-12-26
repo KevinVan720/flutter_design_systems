@@ -380,3 +380,67 @@ String _initials(String name) {
   if (words.length == 1) return first;
   return first + String.fromCharCode(words.last.runes.first);
 }
+
+/// One of Stint's pages on Cyberdeck's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = CyberdeckScreen.pageWidth,
+    this.footer,
+    required this.body,
+  });
+  final CyberdeckAppBar? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = CyberdeckSpacing.pageMargin(
+      MediaQuery.sizeOf(context).width,
+    );
+    final margins = 2 * margin;
+    final theme = CyberdeckTheme.of(context);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        final sides = beside.start == 0 ? EdgeInsetsDirectional.zero : beside;
+        return CyberdeckScreen(
+          topBar: switch (topBar) {
+            // One bar over the window, its trim at the window's start: what
+            // stands on it keeps to the page.
+            final bar? when beside.start > 0 => CyberdeckTheme(
+              data: theme.copyWith(
+                appBarStyle: CyberdeckStyle(
+                  padding: WidgetStatePropertyAll(
+                    EdgeInsetsDirectional.fromSTEB(
+                      beside.start + margin - (bar.onBack == null ? 0 : 8),
+                      14,
+                      max(0, 2 * WideWindow.beside(context) - beside.start) +
+                          margin -
+                          (bar.actions.isEmpty ? 0 : 8),
+                      14,
+                    ),
+                  ),
+                ),
+              ),
+              child: bar,
+            ),
+            final bar => bar,
+          },
+          scroll: scroll,
+          // In a wide window the grid runs on at both sides of the page.
+          maxWidth: beside.start == 0 ? maxWidth : double.infinity,
+          footer: switch (footer) {
+            final foot? => Padding(padding: sides, child: foot),
+            null => null,
+          },
+          body: Padding(padding: sides, child: body),
+        );
+      },
+    );
+  }
+}

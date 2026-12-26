@@ -97,8 +97,8 @@ class StreamlineTimeline extends StatelessWidget {
   final List<StreamlineTimelineEntry> entries;
 
   /// Its style over [StreamlineThemeData.timelineStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

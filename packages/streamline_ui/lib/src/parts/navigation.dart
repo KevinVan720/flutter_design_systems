@@ -55,7 +55,7 @@ class StreamlineAppBar extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.appBarStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -723,7 +723,7 @@ class StreamlineBreadcrumb extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.breadcrumbStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -840,7 +840,7 @@ class StreamlinePagination extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.paginationStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1113,8 +1113,8 @@ class StreamlineNavigationBar extends StatelessWidget {
   /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
   /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1194,8 +1194,8 @@ class StreamlineNavigationRail extends StatelessWidget {
   /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
   /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1270,7 +1270,7 @@ class StreamlineStepProgress extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.stepProgressStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

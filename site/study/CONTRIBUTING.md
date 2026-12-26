@@ -35,7 +35,7 @@ Paint `RawAdaptiveShell` as phone tabs, a tablet rail and desktop side navigatio
 
 Run `flutter pub get` in `site/`. From the look’s app directory, run `flutter test` and `flutter run -d chrome`. Run the shared model tests in `stint_core`. Build and serve the integrated [documentation site](../README.md) to try the frame and full-window app.
 
-Check Today, Tasks, task detail, Time and Settings at 390 and 1440 pixels, in both themes, in English and Arabic, and at 100% and 200% text. At 800 pixels check the navigation rail. Standalone launch parameters let you reopen a specific screen. [Launch parameters](README.md)
+Check Today, Tasks, task detail, Time and Settings at 390 and 1440 pixels, in both themes, in English and Arabic, and at 100% and 200% text. At 800 pixels check the navigation rail. At 1920 and 2560 pixels the side navigation stays at the window’s edge, a page keeps the width it has at 1440 and stands in the middle of its room, a form is at most 760 wide, and a list beside a task or project keeps its width. `StintPane.body`, `WidePage` and `WideBar` in `stint_core` do the measuring. [Shared check](../examples/test/stint_wide_test.dart) Standalone launch parameters let you reopen a specific screen. [Launch parameters](README.md)
 
 - Navigate by keyboard, open and dismiss a menu, open the command palette from search and save an edit. Listen for control names, selection, chart values and validation errors with a screen reader.
 - Search to zero results and clear the query. Combine filters, sort, select multiple tasks, delete them and restore them with Undo. Open `?page=tasks&state=error` and use Retry. Check the empty and loading states.

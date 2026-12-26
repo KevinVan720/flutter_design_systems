@@ -1,7 +1,7 @@
 part of '../stint_material_expressive.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => ExpressiveScaffold(
+  Widget today() => _Page(
     topBar: ExpressiveAppBar(
       title: Text(w.today),
       actions: [

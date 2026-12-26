@@ -1,7 +1,7 @@
 part of '../stint_appliance.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => ApplianceScreen(
+  Widget today() => _Page(
     topBar: ApplianceAppBar(
       title: Text(w.today),
       actions: [

@@ -88,8 +88,8 @@ class StreamlineGauge extends StatelessWidget {
   final RawChartValueFormat? valueFormat;
 
   /// Its style over [StreamlineThemeData.gaugeStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

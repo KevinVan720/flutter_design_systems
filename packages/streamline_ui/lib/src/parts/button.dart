@@ -146,7 +146,7 @@ class StreamlineButton extends StatelessWidget {
   /// (`backgroundColor`; chrome is metal and takes none), its legend
   /// (`foregroundColor`, `textStyle`), its icon (`iconColor`, `iconSize`),
   /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own
-  /// light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   ///
   /// ```dart
   /// StreamlineButton(
@@ -488,7 +488,7 @@ class StreamlineIconButton extends StatelessWidget {
   /// catalin it is cast in (`backgroundColor`), its icon (`iconColor`, else
   /// `foregroundColor`, and `iconSize`), `borderRadius`, its side
   /// (`minimumSize`'s height), `mouseCursor`, and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

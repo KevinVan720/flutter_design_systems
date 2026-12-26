@@ -25,7 +25,7 @@ extension _TimeAndSettings on _WorkspaceState {
           CarbonSegment(value: v, label: w.timeView(v)),
       ],
     );
-    return CarbonScreen(
+    return _Page(
       topBar: CarbonAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -472,7 +472,7 @@ extension _TimeAndSettings on _WorkspaceState {
     ]);
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = CarbonScreen(
+    final settings = _Page(
       topBar: CarbonAppBar(
         title: Text(w.settings),
         onBack: phone ? () => go(Place.today) : null,

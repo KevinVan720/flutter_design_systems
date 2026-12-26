@@ -80,8 +80,8 @@ class StreamlineTable extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.tableStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -263,8 +263,8 @@ class StreamlineDataTable<R> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.dataTableStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

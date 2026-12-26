@@ -81,8 +81,8 @@ class StreamlineSlider extends StatelessWidget {
   static const double _height = 36;
 
   /// Its style over [StreamlineThemeData.sliderStyle]: `backgroundColor` (the
-  /// glass of its run), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// glass of its run), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

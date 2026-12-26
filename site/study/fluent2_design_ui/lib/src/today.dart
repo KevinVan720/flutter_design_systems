@@ -1,7 +1,7 @@
 part of '../stint_fluent2_design.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => Fluent2Scaffold(
+  Widget today() => _Page(
     topBar: Fluent2AppBar(
       title: Text(w.today),
       actions: [

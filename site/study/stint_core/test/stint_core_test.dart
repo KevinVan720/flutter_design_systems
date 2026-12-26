@@ -523,6 +523,43 @@ void main() {
   });
 
   test(
+    'the settings name the open page, and a link with it opens it',
+    () async {
+      StintController open(String page) => StintController(
+        StintRepository(latency: Duration.zero),
+        launch: StintLaunch.fromUri(Uri.parse('https://x.example/?page=$page')),
+      );
+      for (final page in [
+        for (final place in Place.values) place.name,
+        'detail',
+        'comments',
+        'project',
+        'team',
+        'report',
+      ]) {
+        final c = open(page);
+        expect(c.settings.page.value, page);
+        await c.refresh();
+        expect(c.settings.page.value, page);
+        c.dispose();
+      }
+      final c = open('nowhere');
+      final named = <String?>[];
+      c.settings.page.addListener(() => named.add(c.settings.page.value));
+      await c.refresh();
+      c.navigate(Place.time);
+      c.showTime(TimeView.report);
+      c.openTask(c.openTasks.first);
+      c.openTask(null);
+      c.newTask();
+      c.showProject('guide');
+      c.navigate(Place.today);
+      expect(named, ['time', 'report', 'detail', 'tasks', 'project', 'today']);
+      c.dispose();
+    },
+  );
+
+  test(
     'a narrow timesheet unfolds the latest day and the day just added',
     () async {
       final c = StintController(StintRepository(latency: Duration.zero));

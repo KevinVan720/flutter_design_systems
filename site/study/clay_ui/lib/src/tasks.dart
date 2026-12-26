@@ -45,7 +45,7 @@ extension _Tasks on _WorkspaceState {
                   ),
                   // The pane keeps its bar with no task open, so the bar runs the
                   // window's width.
-                  emptyDetailBuilder: (_) => ClayScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: ClayTopBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
@@ -199,7 +199,7 @@ extension _Tasks on _WorkspaceState {
     if (c.state != DataState.ready || table) {
       return ClayPullToRefresh(
         onRefresh: c.refresh,
-        child: ClayScreen(
+        child: _Page(
           topBar: topBar,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -224,7 +224,7 @@ extension _Tasks on _WorkspaceState {
     final margin = ClaySpacing.pageMargin(media.size.width);
     return ClayPullToRefresh(
       onRefresh: c.refresh,
-      child: ClayScreen(
+      child: _Page(
         topBar: topBar,
         scroll: false,
         fullBleed: true,

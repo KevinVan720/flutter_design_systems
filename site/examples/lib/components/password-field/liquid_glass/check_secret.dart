@@ -17,11 +17,9 @@ class _CheckSecretState extends State<CheckSecret> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        GlassTextField(
-          obscureText: true,
+        GlassPasswordField(
           semanticLabel: 'Sample password',
           hintText: 'Password',
-          autofillHints: const [AutofillHints.password],
           onChanged: (value) => setState(() => entered = value.isNotEmpty),
         ),
         const SizedBox(height: 12),

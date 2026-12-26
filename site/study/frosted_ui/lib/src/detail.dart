@@ -242,8 +242,7 @@ class _EditorState extends State<_Editor> {
               presentation: wide
                   ? RawRoutePresentation.root
                   : RawRoutePresentation.pushed,
-              child: FrostedScaffold(
-                lights: true,
+              child: _Page(
                 topBar: FrostedAppBar(
                   title: Text(d.isNew ? w.newTask : w.taskDetail),
                   leading: wide

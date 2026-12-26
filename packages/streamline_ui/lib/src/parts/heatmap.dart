@@ -94,7 +94,8 @@ class StreamlineHeatmap extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.heatmapStyle]: `backgroundColor` (the
   /// glass of its cells), `foregroundColor` and `textStyle` (its words), and
-  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

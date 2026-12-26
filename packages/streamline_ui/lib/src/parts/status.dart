@@ -112,7 +112,7 @@ class StreamlineBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.badgeStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -262,7 +262,7 @@ class StreamlineStatusView extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.statusViewStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -417,7 +417,7 @@ class StreamlineSpinner extends StatefulWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.spinnerStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -556,8 +556,8 @@ class StreamlineRefreshIndicator extends StatelessWidget {
   final String? refreshLabel;
 
   /// Its style over [StreamlineThemeData.refreshStyle]: `backgroundColor` (its
-  /// enamel), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// enamel), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -669,7 +669,7 @@ class StreamlineTag extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.tagStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -875,8 +875,8 @@ class StreamlineBanner extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.bannerStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1046,7 +1046,7 @@ class StreamlineMeter extends StatelessWidget {
   final String? semanticValue;
 
   /// Its style over [StreamlineThemeData.meterStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1176,7 +1176,7 @@ class StreamlineSkeleton extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.skeletonStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

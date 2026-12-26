@@ -9,7 +9,7 @@ extension _Timesheet on _WorkspaceState {
       onChanged: (i) => c.showTime(TimeView.values[i]),
       tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
     );
-    return NeumorphicScaffold(
+    return _Page(
       topBar: NeumorphicAppBar(title: StintTitle(w.time), actions: [command]),
       body: data(
         () => LayoutBuilder(
@@ -379,7 +379,7 @@ extension _Timesheet on _WorkspaceState {
         ),
       ],
     );
-    final page = NeumorphicScaffold(
+    final page = _Page(
       topBar: NeumorphicAppBar(
         title: StintTitle(w.settings),
         // Not in a phone's bar: it opens from Today, and goes back there.

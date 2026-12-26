@@ -1,7 +1,7 @@
 part of '../stint_ledger.dart';
 
 extension _TimesAndPreferences on _BookState {
-  Widget timesheet() => LedgerScreen(
+  Widget timesheet() => _Page(
     topBar: bar(w.time),
     body: load(
       () => LayoutBuilder(
@@ -185,7 +185,7 @@ extension _TimesAndPreferences on _BookState {
     final p = c.settings;
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = LedgerScreen(
+    final settings = _Page(
       topBar: phone
           ? LedgerTopBar(
               title: Text(w.settings),

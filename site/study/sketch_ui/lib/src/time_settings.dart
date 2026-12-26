@@ -26,7 +26,7 @@ extension _TimeAndSettings on _WorkspaceState {
           SketchSegment(value: v, label: w.timeView(v)),
       ],
     );
-    return SketchScreen(
+    return _Page(
       topBar: SketchAppBar(title: Text(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -454,7 +454,7 @@ extension _TimeAndSettings on _WorkspaceState {
     ]);
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < _tabletWidth;
-    final page = SketchScreen(
+    final page = _Page(
       topBar: SketchAppBar(
         title: Text(w.settings),
         onBack: phone ? () => go(Place.today) : null,

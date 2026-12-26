@@ -28,7 +28,8 @@
 // First it checks the Stint page around the app (--page 0 skips it): its palette row stays hidden
 // until the running edition names its palettes, lists six with the look's own chosen, keeps a
 // choice across a reload and is rebuilt for another look; its tap-target note names the floor of
-// what reaches the app (a pointer's on a desktop, a finger's on a phone). Each row of choices is
+// what reaches the app (a pointer's on a desktop, a finger's on a phone); another look opens on the
+// page the last one was left on. Each row of choices is
 // one radiogroup: one tab stop, at the chosen option, and arrow keys, Home and End choose.
 //
 // With --shots, the screen as each failing control left it is saved there.
@@ -803,6 +804,21 @@ async function checkPage(browser) {
       record(width, 'Accent rebuilt for another look',
         next.options.length === 6 && next.options[0].pressed ? null
           : 'lists ' + next.options.map(o => o.id + (o.pressed ? '*' : '')).join(', '));
+
+      // It opens on the page the last one was left on, and the address names that page.
+      await page.goto(address(first) + '&a11y=1', {waitUntil: 'domcontentloaded'});
+      await listed(page);
+      const app = page.frameLocator('#study iframe');
+      const place = ['tab', 'button', 'link'].map(role => app.getByRole(role, {name: /^Settings/})).reduce((a, b) => a.or(b));
+      await place.first().click({timeout: LOAD_MS});
+      const named = () => page.waitForFunction(() => new URL(location.href).searchParams.get('page') === 'settings',
+        null, {timeout: LOAD_MS}).then(() => true, () => false);
+      const left = await named();
+      await page.selectOption('#look', second);
+      await listed(page);
+      const opened = new URL(await page.locator('#study iframe').getAttribute('src')).searchParams.get('page');
+      record(width, 'Another look opens on the same page',
+        !left ? 'the address does not name Settings' : opened !== 'settings' || !await named() ? 'opened on ' + opened : null);
     } catch (error) {
       record(width, '(page)', 'the check broke: ' + error.message.split('\n')[0]);
     } finally {

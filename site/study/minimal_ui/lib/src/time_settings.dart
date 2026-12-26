@@ -3,7 +3,7 @@ part of '../stint_minimal.dart';
 extension _TimeAndPreferences on _WorkspaceState {
   Widget time() {
     final view = c.timeView;
-    return MinimalScaffold(
+    return _Page(
       topBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -12,7 +12,9 @@ extension _TimeAndPreferences on _WorkspaceState {
             tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
             selectedIndex: view.index,
             onChanged: (i) => c.showTime(TimeView.values[i]),
-            padding: MinimalInsets.gutter,
+            padding: MinimalInsets.gutter.add(
+              EdgeInsets.symmetric(horizontal: WideWindow.sideOf(context)),
+            ),
           ),
         ],
       ),
@@ -239,7 +241,8 @@ extension _TimeAndPreferences on _WorkspaceState {
     final prefs = c.settings, t = context.minimalTheme;
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
-    final settings = MinimalScaffold(
+    final settings = _Page(
+      narrower: 620 + 2 * MinimalChromeMetrics.gutter,
       topBar: MinimalAppBar(
         title: w.settings,
         leading: phone
