@@ -17,6 +17,7 @@ export 'src/animated_rows.dart';
 export 'src/arriving_text.dart';
 export 'src/barrier.dart';
 export 'src/beside_or_under.dart';
+export 'src/board.dart';
 export 'src/bottom_sheet.dart';
 export 'src/calendar.dart';
 export 'src/cap_center.dart';
