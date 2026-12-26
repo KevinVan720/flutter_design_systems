@@ -4,6 +4,8 @@ import 'package:hyper_ui/hyper_ui.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/small_parts.dart';
 
+import 'support.dart';
+
 const _style = TextStyle(fontSize: 16, height: 1.5);
 
 Widget _app(Widget child, {double scale = 1}) => HyperApp(
@@ -181,5 +183,44 @@ void main() {
     );
     expect(painted, containsAll([ink.toARGB32(), pale.toARGB32()]));
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the numbers round a dial stand clear of its value', (
+    tester,
+  ) async {
+    for (final scale in [1.0, 2.0]) {
+      Future<List<String>> figures(double value) async {
+        await show(
+          tester,
+          HyperDialPicker(
+            value: value,
+            min: 10,
+            max: 30,
+            step: 0.5,
+            format: (value, words) => '${words.formatDecimal(value)} °C',
+            onChanged: (_) {},
+          ),
+          scale: scale,
+        );
+        final dial = tester.getRect(find.byType(HyperDialPicker));
+        final words = find.descendant(
+          of: find.byType(HyperDialPicker),
+          matching: find.byType(Text),
+        );
+        final middle = tester.getRect(words.last);
+        expect(middle.width, lessThan(dial.width - 56));
+        final round = [
+          for (var i = 0; i < words.evaluate().length - 1; i++) words.at(i),
+        ];
+        for (final figure in round) {
+          expect(tester.getRect(figure).overlaps(middle), isFalse);
+        }
+        return [for (final figure in round) tester.widget<Text>(figure).data!];
+      }
+
+      final whole = await figures(21);
+      expect(await figures(21.5), whole);
+      if (scale == 1) expect(whole, ['10 °C', '20 °C', '30 °C']);
+    }
   });
 }

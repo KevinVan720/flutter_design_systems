@@ -164,13 +164,18 @@ class HyperButtonGroup extends StatelessWidget {
   Widget build(BuildContext context) {
     final layers = [style, HyperTheme.of(context).buttonStyle];
     final group = HyperPart(context, layers, const {});
+    final face = HyperFace(
+      fill: group.ground.buttonColor(group.colors),
+      radius: 100,
+    );
     return Semantics(
       container: true,
       explicitChildNodes: true,
       label: semanticLabel,
       child: _tray(
         group,
-        HyperFace(fill: group.ground.buttonColor(group.colors), radius: 100),
+        // The group's corners go with its buttons'.
+        face.copyWith(radius: group.face(face).radius),
         expanded: expanded,
         children: [
           for (final item in items)

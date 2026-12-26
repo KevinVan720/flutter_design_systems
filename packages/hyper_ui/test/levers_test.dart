@@ -65,6 +65,38 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('the corners of a group of buttons', (tester) async {
+    Future<Color> corner(double corners) async {
+      await show(
+        tester,
+        HyperButtonGroup(
+          items: [
+            for (final label in ['Cut', 'Copy'])
+              HyperButtonGroupItem(label: label, onPressed: () {}),
+          ],
+        ),
+        feel: HyperFeel(corners: corners),
+      );
+      final box = tester.getRect(
+        find
+            .descendant(
+              of: find.byType(HyperButtonGroup),
+              matching: find.byType(HyperSurface),
+            )
+            .first,
+      );
+      return colorAt(
+        tester,
+        await seen(tester),
+        box.topLeft + const Offset(1, 1),
+      );
+    }
+
+    expect(near(await corner(1), HyperColors.light.page), isTrue);
+    expect(near(await corner(0), HyperColors.light.page), isFalse);
+    await clear(tester);
+  });
+
   testWidgets('how close the parts stand', (tester) async {
     double height() => tester.getSize(find.byType(HyperButton)).height;
     const button = HyperButton(onPressed: null, child: Text('Move'));

@@ -299,7 +299,8 @@ class HyperDialPicker extends StatelessWidget {
   /// The number from one stop to the next.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many numbers stand round it. One that would touch the number in the
+  /// middle is left out, and a dial under 150 across has none.
   final int tickCount;
 
   /// How wide it is.
@@ -337,6 +338,7 @@ class HyperDialPicker extends StatelessWidget {
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
       builder: (context, details) => _dial(
+        context,
         HyperPart(context, layers, {
           ...details.states,
           if (onChanged == null) WidgetState.disabled,
@@ -347,7 +349,12 @@ class HyperDialPicker extends StatelessWidget {
     );
   }
 
-  Widget _dial(HyperPart part, TextScaler scaler, RawDialDetails details) {
+  Widget _dial(
+    BuildContext context,
+    HyperPart part,
+    TextScaler scaler,
+    RawDialDetails details,
+  ) {
     final c = part.colors;
     final off = part.isDisabled;
     final span = details.max - details.min;
@@ -356,6 +363,41 @@ class HyperDialPicker extends StatelessWidget {
         details.sweepAngle * (span == 0 ? 0 : (at - details.min) / span);
     final ring = size / 2 - _thick / 2;
     final at = details.valueAngle;
+    final edge = ring - _thick / 2 - 5;
+    final large = part.text(
+      part.theme.textTheme.largeTitle.copyWith(
+        fontFeatures: const [FontFeature.tabularFigures()],
+      ),
+      part.ink(c.ink),
+    );
+    final small = part.theme.textTheme.caption.copyWith(
+      color: part.ink(c.inkMuted),
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // The number in the middle at its widest, and only the figures that stand
+    // clear of it: none comes or goes as the knob turns.
+    final words = RawWidgetsLocalizations.of(context);
+    final number =
+        [
+              details.label,
+              for (final value in [min, min + step, max - step, max])
+                format?.call(value, words) ?? words.formatDecimal(value),
+            ]
+            .map((text) => _sizeOf(context, text, large))
+            .reduce((a, b) => a.width > b.width ? a : b);
+    final middle = Rect.fromCenter(
+      center: Offset(size / 2, size / 2),
+      width: math.min(number.width, 2 * edge) + 8,
+      height: number.height * math.min(1, 2 * edge / number.width),
+    );
+    bool isClear(RawScaleTick tick) {
+      final figure = _sizeOf(context, tick.label, small, scaler);
+      final place = _Inside(angle: angleOf(tick.value), edge: edge);
+      return !middle.overlaps(
+        place.getPositionForChild(Size.square(size), figure) & figure,
+      );
+    }
+
     return SizedBox.square(
       dimension: size,
       child: HyperPressable(
@@ -395,21 +437,38 @@ class HyperDialPicker extends StatelessWidget {
               ),
               if (size >= 150)
                 for (final tick in details.ticks)
-                  _figure(
-                    part,
-                    scaler,
-                    tick.label,
-                    angleOf(tick.value),
-                    ring - _thick / 2 - 5,
-                  ),
-              Center(
-                child: Text(
-                  details.label,
-                  style: part.text(
-                    part.theme.textTheme.largeTitle.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                  if (isClear(tick))
+                    Positioned.fill(
+                      child: CustomSingleChildLayout(
+                        delegate: _Inside(
+                          angle: angleOf(tick.value),
+                          edge: edge,
+                        ),
+                        child: Text(
+                          tick.label,
+                          maxLines: 1,
+                          softWrap: false,
+                          textScaler: scaler,
+                          style: small,
+                        ),
+                      ),
                     ),
-                    part.ink(c.ink),
+              Center(
+                child: SizedBox(
+                  width: 2 * edge,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: number.width,
+                      child: Text(
+                        details.label,
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.visible,
+                        textAlign: TextAlign.center,
+                        style: large,
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -423,29 +482,22 @@ class HyperDialPicker extends StatelessWidget {
   // As thick as a slider.
   static const double _thick = 28;
 
-  // A figure inside the ring: its box stands as far out along [angle] as it
-  // can with its farthest corner inside [edge].
-  Widget _figure(
-    HyperPart part,
-    TextScaler scaler,
-    String label,
-    double angle,
-    double edge,
-  ) => Positioned.fill(
-    child: CustomSingleChildLayout(
-      delegate: _Inside(angle: angle, edge: edge),
-      child: Text(
-        label,
-        maxLines: 1,
-        softWrap: false,
-        textScaler: scaler,
-        style: part.theme.textTheme.caption.copyWith(
-          color: part.ink(part.colors.inkMuted),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-    ),
-  );
+  static Size _sizeOf(
+    BuildContext context,
+    String text,
+    TextStyle style, [
+    TextScaler? scaler,
+  ]) {
+    final painter = TextPainter(
+      text: TextSpan(text: text, style: style),
+      textDirection: Directionality.of(context),
+      textScaler: scaler ?? MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final size = painter.size;
+    painter.dispose();
+    return size;
+  }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -461,6 +513,8 @@ class HyperDialPicker extends StatelessWidget {
   }
 }
 
+// A figure inside the ring: its box stands as far out along [angle] as it can
+// with its farthest corner inside [edge].
 class _Inside extends SingleChildLayoutDelegate {
   const _Inside({required this.angle, required this.edge});
 
