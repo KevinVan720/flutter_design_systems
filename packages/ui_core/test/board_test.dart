@@ -576,7 +576,7 @@ void main() {
   testWidgets('on a phone a card held at the edge moves the board on, and it '
       'stops at the column the card went to', (tester) async {
     await tester.pumpWidget(board(size: const Size(200, 400)));
-    double left(String column) => tester.getTopLeft(find.text('[$column]')).dx;
+    double left(String column) => tester.getCenter(find.text('[$column]')).dx;
     final start = left('todo');
     final gesture = await drag(
       tester,

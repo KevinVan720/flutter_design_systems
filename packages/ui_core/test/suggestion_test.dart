@@ -47,6 +47,7 @@ void main() {
               suggestion: guess,
               suggestionButtonBuilder: button
                   ? (context, take) => GestureDetector(
+                      behavior: HitTestBehavior.opaque,
                       onTap: take,
                       child: const SizedBox(
                         key: ValueKey('take'),

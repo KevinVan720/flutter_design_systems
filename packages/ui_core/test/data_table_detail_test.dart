@@ -57,6 +57,7 @@ void main() {
                   if (row.toggleExpanded case final toggle?)
                     GestureDetector(
                       key: ValueKey('arrow ${row.row.name}'),
+                      behavior: HitTestBehavior.opaque,
                       onTap: toggle,
                       child: const SizedBox(width: 20, height: 20),
                     ),

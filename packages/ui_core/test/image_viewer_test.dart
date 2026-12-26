@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:leak_tracker_flutter_testing/leak_tracker_flutter_testing.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
@@ -45,6 +46,12 @@ class _TestImage extends ImageProvider<_TestImage> {
 }
 
 void main() {
+  // The image cache lets go of its pictures a frame after it is cleared, and
+  // the last test has none.
+  LeakTesting.settings = LeakTesting.settings.withIgnored(
+    notDisposed: {'ImageStreamCompleterHandle': null},
+  );
+
   late ui.Image wide;
   late List<_TestImage> loaded;
   late List<RawViewerImage> images;
@@ -811,7 +818,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(turned, [2]);
-    expect(find.bySemanticsLabel('Picture 1'), findsNothing);
+    // The page behind the viewer is not read.
+    expect(find.semantics.byLabel('Picture 1'), findsNothing);
+    expect(find.semantics.byLabel('Picture 2'), findsOne);
     semantics.dispose();
   });
 }
