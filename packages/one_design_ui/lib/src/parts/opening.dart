@@ -16,7 +16,7 @@ class OneOpening extends StatelessWidget {
     required this.face,
     required this.animation,
     this.from = Alignment.center,
-    this.least = 0.8,
+    this.least = 0.88,
     required this.child,
   });
 
@@ -58,8 +58,8 @@ class OneOpening extends StatelessWidget {
     );
   }
 
-  // Clear a little after half its time.
-  static double _shown(double t) => t / 0.93;
+  // Clear about half way through its time.
+  static double _shown(double t) => t / 0.95;
 }
 
 /// Where a piece opened as [info] says grows from: the corner next to what

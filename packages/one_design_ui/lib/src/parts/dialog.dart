@@ -171,7 +171,8 @@ Future<T?> showOneDialog<T>({
       isAlert: isAlert,
       semanticLabel: semanticLabel,
       barrierDismissible: barrierDismissible,
-      barrierColor: theme.colors.scrim,
+      barrierBuilder: (context, animation) =>
+          _Dark(animation: animation, color: theme.colors.scrim),
       builder: (context, details) => OneTheme(
         data: theme,
         child: _Place(
@@ -184,8 +185,76 @@ Future<T?> showOneDialog<T>({
   );
 }
 
+// How much of its time a dialog's route has had: the route runs on a spring
+// that rests after as long as its motion says.
+class _Time extends Curve {
+  const _Time();
+
+  // A spring is within a thousandth of its end after this many of its steps.
+  static const _rest = 9.2334;
+
+  @override
+  double transformInternal(double t) {
+    var least = 0.0, most = _rest;
+    for (var i = 0; i < 24; i++) {
+      final half = (least + most) / 2;
+      final way = 1 - (1 + half) * math.exp(-half);
+      if (way < t) {
+        least = half;
+      } else {
+        most = half;
+      }
+    }
+    return most / _rest;
+  }
+}
+
+CurvedAnimation _timeOf(Animation<double> route) => CurvedAnimation(
+  parent: route,
+  curve: const _Time(),
+  reverseCurve: const FlippedCurve(_Time()),
+);
+
+// The dark over the page behind a dialog, which comes and goes evenly.
+class _Dark extends StatefulWidget {
+  const _Dark({required this.animation, required this.color});
+
+  final Animation<double> animation;
+  final Color color;
+
+  @override
+  State<_Dark> createState() => _DarkState();
+}
+
+class _DarkState extends State<_Dark> {
+  late CurvedAnimation _time = _timeOf(widget.animation);
+
+  @override
+  void didUpdateWidget(_Dark old) {
+    super.didUpdateWidget(old);
+    if (old.animation == widget.animation) return;
+    _time.dispose();
+    _time = _timeOf(widget.animation);
+  }
+
+  @override
+  void dispose() {
+    _time.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _time,
+    builder: (context, _) => ColoredBox(
+      color: widget.color.withValues(alpha: widget.color.a * _time.value),
+      child: const SizedBox.expand(),
+    ),
+  );
+}
+
 // Where a dialog stands, and how it comes there: it rises a little as it shows.
-class _Place extends StatelessWidget {
+class _Place extends StatefulWidget {
   const _Place({
     required this.animation,
     required this.from,
@@ -197,16 +266,58 @@ class _Place extends StatelessWidget {
   final Widget child;
 
   @override
+  State<_Place> createState() => _PlaceState();
+}
+
+class _PlaceState extends State<_Place> {
+  late CurvedAnimation _time, _way;
+
+  @override
+  void initState() {
+    super.initState();
+    _follow();
+  }
+
+  void _follow() {
+    _time = _timeOf(widget.animation);
+    // The dialog is gone long before the page behind it is light again.
+    _way = CurvedAnimation(
+      parent: _time,
+      curve: OneMotion.dialogCurve,
+      reverseCurve: const Interval(0.62, 1),
+    );
+  }
+
+  void _leave() {
+    _way.dispose();
+    _time.dispose();
+  }
+
+  @override
+  void didUpdateWidget(_Place old) {
+    super.didUpdateWidget(old);
+    if (old.animation == widget.animation) return;
+    _leave();
+    _follow();
+  }
+
+  @override
+  void dispose() {
+    _leave();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final wide = _isWide(context);
     final moves = RawMotionScope.of(context) == RawMotionMode.full;
     final dialog = AnimatedBuilder(
-      animation: animation,
+      animation: _way,
       builder: (context, dialog) => Transform.translate(
-        offset: Offset(0, moves ? 35 * (1 - animation.value) : 0),
+        offset: Offset(0, moves ? 28 * (1 - _way.value) : 0),
         child: dialog,
       ),
-      child: OneFading(opacity: OneShown(animation, _shown), child: child),
+      child: OneFading(opacity: OneShown(_way, _shown), child: widget.child),
     );
     return RawAboveKeyboard(
       child: SafeArea(
@@ -216,7 +327,7 @@ class _Place extends StatelessWidget {
         child: wide
             ? Builder(
                 builder: (context) => CustomSingleChildLayout(
-                  delegate: OneBeside(from),
+                  delegate: OneBeside(widget.from),
                   child: dialog,
                 ),
               )
@@ -227,7 +338,7 @@ class _Place extends StatelessWidget {
 }
 
 // All there before it stands, and gone before it is down again.
-double _shown(double t) => (t - 0.1) / 0.7;
+double _shown(double t) => (t - 0.1) / 0.65;
 
 /// Puts a card under [from], over it where there is no room under it, and in
 /// the middle of the window without one. Not exported.

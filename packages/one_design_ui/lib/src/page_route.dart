@@ -14,6 +14,9 @@ import 'theme/theme.dart';
 /// A finger that pulls from an edge of the screen makes the page smaller and
 /// takes it back, and so does Android's own back gesture.
 ///
+/// [OnePageRoute.fade] is for a page that belongs to the one under it, as a
+/// search does to the list it looks through.
+///
 /// ```dart
 /// Navigator.push(
 ///   context,
@@ -29,10 +32,21 @@ class OnePageRoute<T> extends PageRoute<T> {
     super.settings,
     super.fullscreenDialog,
     this.maintainState = true,
-  });
+  }) : fades = false;
+
+  /// A page that comes in where it stands, through the one before it, which
+  /// doesn't move.
+  OnePageRoute.fade({
+    required this.builder,
+    super.settings,
+    this.maintainState = true,
+  }) : fades = true;
 
   /// Builds the page.
   final WidgetBuilder builder;
+
+  /// Whether it comes in where it stands, and not from the side.
+  final bool fades;
 
   @override
   final bool maintainState;
@@ -44,14 +58,18 @@ class OnePageRoute<T> extends PageRoute<T> {
   String? get barrierLabel => null;
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 350);
+  Duration get transitionDuration =>
+      fades ? OneMotion.pageFade : OneMotion.page;
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
+  Duration get reverseTransitionDuration =>
+      fades ? OneMotion.pageFade : OneMotion.pageBack;
 
   @override
   bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
-      nextRoute is PageRoute && !nextRoute.fullscreenDialog;
+      nextRoute is PageRoute &&
+      !nextRoute.fullscreenDialog &&
+      !(nextRoute is OnePageRoute && nextRoute.fades);
 
   @override
   Widget buildPage(
@@ -77,7 +95,8 @@ class OnePageRoute<T> extends PageRoute<T> {
     );
     return _BackSwipe<T>(
       route: this,
-      builder: (context, peel) => rawReduceMotionOf(context) && peel == null
+      builder: (context, peel) =>
+          peel == null && (fades || rawReduceMotionOf(context))
           ? FadeTransition(opacity: animation, child: page)
           : _Slide(
               animation: animation,
@@ -123,7 +142,7 @@ class _Slide extends StatefulWidget {
 }
 
 class _SlideState extends State<_Slide> {
-  late CurvedAnimation _in, _aside;
+  late CurvedAnimation _in, _aside, _dim;
 
   @override
   void initState() {
@@ -135,28 +154,39 @@ class _SlideState extends State<_Slide> {
     _in = CurvedAnimation(
       parent: widget.animation,
       curve: OneMotion.curve,
-      reverseCurve: OneMotion.curve.flipped,
+      reverseCurve: OneMotion.pageBackCurve.flipped,
     );
     _aside = CurvedAnimation(
       parent: widget.over,
       curve: OneMotion.curve,
-      reverseCurve: OneMotion.curve.flipped,
+      reverseCurve: OneMotion.pageBackCurve.flipped,
     );
+    // It gets darker evenly, and is light again before the page over it is
+    // gone.
+    _dim = CurvedAnimation(
+      parent: widget.over,
+      curve: const Interval(0, 0.45),
+      reverseCurve: const Interval(0.3, 1),
+    );
+  }
+
+  void _letGo() {
+    _in.dispose();
+    _aside.dispose();
+    _dim.dispose();
   }
 
   @override
   void didUpdateWidget(_Slide old) {
     super.didUpdateWidget(old);
     if (old.animation == widget.animation && old.over == widget.over) return;
-    _in.dispose();
-    _aside.dispose();
+    _letGo();
     _curve();
   }
 
   @override
   void dispose() {
-    _in.dispose();
-    _aside.dispose();
+    _letGo();
     super.dispose();
   }
 
@@ -164,7 +194,7 @@ class _SlideState extends State<_Slide> {
   Widget build(BuildContext context) {
     final way = Directionality.of(context) == TextDirection.ltr ? 1.0 : -1.0;
     return AnimatedBuilder(
-      animation: Listenable.merge([_in, _aside]),
+      animation: Listenable.merge([_in, _aside, _dim]),
       builder: (context, page) {
         final peel = widget.peel;
         final gone = 1 - _in.value;
@@ -173,24 +203,26 @@ class _SlideState extends State<_Slide> {
         final aside = widget.aside ? _aside.value : 0.0;
         // Let go, it goes the rest of the way from where the finger had it.
         final x =
-            side * (0.09 * far + (1 - 0.09 * far) * gone) - way * 0.18 * aside;
+            side * (0.09 * far + (1 - 0.09 * far) * gone) - way * 0.3 * aside;
         final corner = BorderRadius.circular(34 * far.clamp(0.0, 1.0));
         return FractionalTranslation(
           translation: Offset(x, 0),
           child: Transform.scale(
             scale: 1 - 0.1 * far,
-            child: Opacity(
-              opacity: peel == null ? 1 : 1 - 0.6 * gone,
-              child: ClipRRect(
-                borderRadius: corner,
-                clipBehavior: far > 0 ? Clip.antiAlias : Clip.none,
-                child: DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    color: Color.fromRGBO(0, 0, 0, 0.12 * aside),
+            child: ClipRRect(
+              borderRadius: corner,
+              clipBehavior: far > 0 ? Clip.antiAlias : Clip.none,
+              child: DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  color: Color.fromRGBO(
+                    0,
+                    0,
+                    0,
+                    widget.aside ? 0.13 * _dim.value : 0,
                   ),
-                  child: page,
                 ),
+                child: page,
               ),
             ),
           ),

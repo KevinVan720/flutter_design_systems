@@ -58,7 +58,7 @@ class _OneStretchState extends State<OneStretch>
     if (length <= 0) return false;
     switch (note) {
       case OverscrollNotification(:final velocity) when velocity != 0:
-        _release(-velocity / length * 0.2);
+        _release(-velocity / length * 0.07);
       case OverscrollNotification(:final overscroll, :final dragDetails?):
         if (dragDetails.primaryDelta == 0) return false;
         _pulled = (_pulled - overscroll / length).clamp(-1.0, 1.0);

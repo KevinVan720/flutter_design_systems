@@ -13,18 +13,21 @@ abstract final class OneMotion {
   // As a way back is given: read from its end.
   static const Curve _back = Cubic(1, 0, 0.78, 0.75);
 
+  // What is quick from the start and long in coming to rest.
+  static const Curve _out = Cubic(0.17, 0.17, 0.2, 1);
+
   /// A switch's knob on its way.
   static const knob = RawMotion.timed(
-    duration: Duration(milliseconds: 320),
-    curve: curve,
-    reverseCurve: _back,
+    duration: Duration(milliseconds: 240),
+    curve: _out,
+    reverseCurve: Cubic(0.8, 0, 0.83, 0.83),
   );
 
   /// A ring round a knob that is held.
   static const grow = RawMotion.spring(dampingRatio: 1, stiffness: 900);
 
   /// Colour that changes with a part's state.
-  static const colour = RawMotion.spring(dampingRatio: 1, stiffness: 900);
+  static const colour = RawMotion.spring(dampingRatio: 1, stiffness: 2200);
 
   /// A press coming.
   static const pressIn = RawMotion.spring(dampingRatio: 1, stiffness: 2600);
@@ -37,19 +40,20 @@ abstract final class OneMotion {
 
   /// A menu, a popover or a tip.
   static const pop = RawMotion.timed(
-    duration: Duration(milliseconds: 360),
-    reverseDuration: Duration(milliseconds: 190),
-    curve: curve,
-    reverseCurve: Cubic(0.33, 0, 0.67, 1),
+    duration: Duration(milliseconds: 230),
+    reverseDuration: Duration(milliseconds: 140),
+    curve: _out,
+    reverseCurve: Curves.linear,
   );
 
-  /// A dialog.
+  /// A dialog, and the dark behind it, which comes and goes evenly.
   static const dialog = RawMotion.timed(
-    duration: Duration(milliseconds: 300),
-    reverseDuration: Duration(milliseconds: 260),
-    curve: Cubic(0.17, 0.17, 0.2, 1),
-    reverseCurve: Cubic(0.7, 0, 0.83, 0.83),
+    duration: Duration(milliseconds: 290),
+    curve: Curves.linear,
   );
+
+  /// How the dialog itself comes in that time.
+  static const Curve dialogCurve = Cubic(0.33, 1, 0.68, 1);
 
   /// A sheet, and the list at a window's side.
   static const sheet = RawMotion.timed(
@@ -88,11 +92,16 @@ abstract final class OneMotion {
   );
 
   /// A page coming over another.
-  static const page = RawMotion.timed(
-    duration: Duration(milliseconds: 350),
-    reverseDuration: Duration(milliseconds: 300),
-    curve: curve,
-  );
+  static const page = Duration(milliseconds: 370);
+
+  /// The same page going back.
+  static const pageBack = Duration(milliseconds: 340);
+
+  /// How it goes back: it sets off a little slower than it came.
+  static const Curve pageBackCurve = Cubic(0.25, 0.05, 0.1, 1);
+
+  /// A page coming in where it stands, as a search does.
+  static const pageFade = Duration(milliseconds: 150);
 }
 
 /// The time and the path of [motion] under [mode], for a part that animates by

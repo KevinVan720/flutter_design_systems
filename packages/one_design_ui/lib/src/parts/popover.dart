@@ -113,6 +113,7 @@ class OnePopover extends StatelessWidget {
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: oneOpeningMotion,
+    consumeOutsideTaps: true,
     semanticLabel: semanticLabel,
     placement: _placement,
     anchorBuilder: builder,

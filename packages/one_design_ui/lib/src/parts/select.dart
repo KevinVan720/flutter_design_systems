@@ -134,6 +134,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: oneOpeningMotion,
+        consumeOutsideTaps: true,
         // The list opens over its field.
         placement: RawPopoverPlacement(
           gap: 4 - math.max(36, RawTapTargets.of(context).sizeOn().height),
@@ -415,6 +416,8 @@ class OneMenu extends StatelessWidget {
     final icons = entries.any((entry) => entry.leading != null);
     return RawPopover(
       motion: oneOpeningMotion,
+      // A touch beside it closes it and does nothing else.
+      consumeOutsideTaps: true,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(

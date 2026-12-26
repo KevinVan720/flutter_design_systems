@@ -78,6 +78,7 @@ class _OneChooserState extends State<OneChooser> {
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: oneOpeningMotion,
+    consumeOutsideTaps: true,
     semanticLabel: widget.semanticLabel ?? widget.title,
     placement: _placement,
     anchorBuilder: (context, anchor) => widget.fieldBuilder(

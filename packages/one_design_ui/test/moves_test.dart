@@ -4,6 +4,7 @@ import 'dart:ui' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
+import 'package:one_design_ui/src/face/fading.dart';
 
 import 'support.dart';
 
@@ -411,6 +412,78 @@ void main() {
     final opened = tester.getRect(find.byType(OneButton).first);
     expect(box.top, closeTo(opened.bottom + 10, 8));
     expect(box.center.dx, closeTo(opened.center.dx, 1));
+    await clear(tester);
+  });
+
+  testWidgets('a dialog is gone before the page behind it is light again', (
+    tester,
+  ) async {
+    await _app(
+      tester,
+      Builder(
+        builder: (context) => Center(
+          child: OneButton(
+            onPressed: () => showOneDialog<void>(
+              context: context,
+              builder: (context) => const OneDialog(title: Text('Saved')),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    Future<double> light() async =>
+        colorAt(tester, await seen(tester), const Offset(20, 200)).r;
+    final before = await light();
+    await tester.tap(find.text('Open'));
+    await wait(tester);
+    final under = await light();
+    expect(under, lessThan(before - 0.1));
+    await tester.tapAt(const Offset(200, 60));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 145));
+    // Half the way back, evenly, and nothing is left of the dialog.
+    expect(await light(), closeTo((before + under) / 2, 0.03));
+    final shown = tester.widget<OneFading>(
+      find
+          .ancestor(of: find.text('Saved'), matching: find.byType(OneFading))
+          .last,
+    );
+    expect(shown.opacity!.value, 0);
+    await wait(tester);
+    expect(find.text('Saved'), findsNothing);
+    expect(await light(), closeTo(before, 0.004));
+    await clear(tester);
+  });
+
+  testWidgets('a touch beside an open menu closes it and does no more', (
+    tester,
+  ) async {
+    var presses = 0;
+    await _app(
+      tester,
+      Column(
+        children: [
+          const SizedBox(height: 60),
+          OneMenu(
+            entries: [OneMenuEntry(label: 'Rename', onPressed: () {})],
+            builder: (context, anchor) =>
+                OneButton(onPressed: anchor.toggle, child: const Text('More')),
+          ),
+          const SizedBox(height: 400),
+          OneButton(onPressed: () => presses++, child: const Text('Below')),
+        ],
+      ),
+    );
+    await tester.tap(find.text('More'));
+    await wait(tester);
+    expect(find.text('Rename'), findsOneWidget);
+    await tester.tap(find.text('Below'), warnIfMissed: false);
+    await wait(tester);
+    expect(find.text('Rename'), findsNothing);
+    expect(presses, 0);
+    await tester.tap(find.text('Below'));
+    expect(presses, 1);
     await clear(tester);
   });
 
