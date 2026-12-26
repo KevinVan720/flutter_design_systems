@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- Under `KeycapApp` a scroll view's bar on a desktop is drawn in the theme's ink, and a list's end stretches on Android:
+  Flutter's pale grey bar was lost on a light case.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 
