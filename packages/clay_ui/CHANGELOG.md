@@ -23,6 +23,8 @@
   count at its end reads "+2" from right to left too; it read "2+".
 - `ClayDateRangePicker` writes a range outside this year in the language's own order, as the date field does: "Sep 7 –
   Dec 18, 2027", "2027年9月7日" in Chinese. It put the year after the day in every language.
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.4.4
 
