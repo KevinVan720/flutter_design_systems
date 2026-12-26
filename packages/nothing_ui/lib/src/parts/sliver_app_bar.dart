@@ -80,6 +80,7 @@ class NothingSliverAppBar extends StatelessWidget {
     final ink = part.ink(part.colors.ink);
     final compact = part.isCompact;
     final several = part.text(part.type.headline, ink);
+    final backGap = nothingBackGap(context, compact ? 12 : 4);
     // A phone's page with a way back has a smaller name.
     final large = back == null || compact
         ? part.text(part.type.display, ink)
@@ -108,7 +109,7 @@ class NothingSliverAppBar extends StatelessWidget {
         // On a desktop the bar's buttons stand on the same line.
         final room = compact
             ? width -
-                  (back == null ? 0 : part.height + 12) -
+                  (back == null ? 0 : part.height + backGap) -
                   actions.length * (part.height + 12)
             : width;
         final one = heightOf(large, math.max(room, 0), lines: 1);
@@ -118,6 +119,7 @@ class NothingSliverAppBar extends StatelessWidget {
             part: part,
             title: title,
             back: back,
+            backGap: backGap,
             actions: actions,
             padding: padding,
             indent: !phone
@@ -161,6 +163,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     required this.part,
     required this.title,
     required this.back,
+    required this.backGap,
     required this.actions,
     required this.padding,
     required this.indent,
@@ -173,6 +176,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   final NothingPart part;
   final String title;
   final Widget? back;
+  final double backGap;
   final List<Widget> actions;
   final EdgeInsets padding;
 
@@ -214,9 +218,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final page = part.look.backgroundColor ?? part.colors.page;
     final small = nothingBarTitle(part);
     final rtl = part.direction == TextDirection.rtl;
-    final beside = back == null
-        ? indent
-        : part.height + (part.isCompact ? 12 : 4);
+    final beside = back == null ? indent : part.height + backGap;
     return Stack(
       fit: StackFit.expand,
       children: [

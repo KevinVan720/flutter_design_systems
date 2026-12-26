@@ -110,7 +110,10 @@ class NothingAppBar extends StatelessWidget {
             ),
             child: Row(
               children: [
-                if (back != null) ...[back, const SizedBox(width: 4)],
+                if (back != null) ...[
+                  back,
+                  SizedBox(width: nothingBackGap(context, 4)),
+                ],
                 Expanded(
                   child: title == null
                       ? const SizedBox.shrink()
@@ -306,6 +309,12 @@ double nothingBarHeight(NothingPart part, {required bool back}) =>
     : back
     ? 48
     : 56;
+
+/// How far a page's name stands from the button back in front of it. The arrow
+/// grows with large text and the button does not, so the name makes room. Not
+/// exported.
+double nothingBackGap(BuildContext context, double usual) =>
+    usual + math.max(0, MediaQuery.textScalerOf(context).scale(24) - 24) / 2;
 
 /// The name of a page in its bar: the large one, small. Not exported.
 TextStyle nothingBarTitle(NothingPart part) {

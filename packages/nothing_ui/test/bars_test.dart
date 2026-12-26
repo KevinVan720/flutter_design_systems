@@ -169,6 +169,40 @@ void main() {
     });
   }
 
+  testWidgets('a name in large text stands clear of the arrow back', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      NothingApp(
+        debugShowCheckedModeBanner: false,
+        theme: NothingThemeData.light(),
+        builder: (context, page) => MediaQuery.withClampedTextScaling(
+          minScaleFactor: 2,
+          maxScaleFactor: 2,
+          child: page!,
+        ),
+        home: Column(
+          children: [
+            NothingAppBar(
+              leading: NothingIconButton.plain(
+                icon: const NothingIcon(NothingIcons.back),
+                semanticLabel: 'Back',
+                onPressed: () {},
+              ),
+              title: const Text('Ajustes'),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final arrow = tester.getRect(find.byType(NothingIcon));
+    expect(
+      tester.getRect(find.text('Ajustes')).left - arrow.right,
+      greaterThanOrEqualTo(8),
+    );
+  });
+
   testWidgets('the bar at the foot leaves the window without fading', (
     tester,
   ) async {
