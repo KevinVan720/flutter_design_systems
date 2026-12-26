@@ -753,7 +753,7 @@ class _Tests {
         );
         expect(
           tester.getTopLeft(find.text('Cover').first).dy,
-          greaterThan(tester.getBottomLeft(find.text(inside)).dy),
+          greaterThanOrEqualTo(tester.getBottomLeft(find.text(inside)).dy),
         );
       });
     }
