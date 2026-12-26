@@ -117,7 +117,6 @@ Widget _on() => const Column(
     NothingChip(label: Text('Print'), selected: true, onSelected: _any),
     NothingListTile(title: Text('Map'), selected: true, onTap: _none),
     NothingProgressBar(value: 0.6),
-    NothingAvatar(initials: 'MR', active: true),
     NothingSegmentedButton<int>(
       segments: [
         NothingSegment(value: 1, label: 'Day'),

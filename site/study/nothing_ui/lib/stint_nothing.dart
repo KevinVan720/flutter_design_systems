@@ -16,6 +16,7 @@ part 'src/report.dart';
 part 'src/detail.dart';
 part 'src/viewer.dart';
 part 'src/settings.dart';
+part 'src/assistant.dart';
 
 /// Opens the standalone app and the documentation site's embed with the
 /// look's bundled face.
@@ -43,7 +44,6 @@ class _StintNothingState extends State<StintNothing> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
-    places: Place.withoutAssistant,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
 

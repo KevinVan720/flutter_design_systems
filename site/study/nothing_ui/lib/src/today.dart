@@ -4,6 +4,13 @@ extension _Today on _WorkspaceState {
   Widget today() => screen(
     w.greeting,
     actions: [
+      // A phone's bar has no place for Settings.
+      if (_addOnPage == null)
+        NothingIconButton(
+          icon: const NothingIcon(NothingIcons.settings),
+          semanticLabel: w.settings,
+          onPressed: () => go(Place.settings),
+        ),
       KeyedSubtree(key: commandSpot, child: command),
       ?_addOnPage,
     ],
@@ -70,7 +77,8 @@ extension _Today on _WorkspaceState {
         onTap: () => go(Place.time),
         over: w.today,
         middle: Text(
-          _figure(today),
+          '${w.number(today ~/ 60)}:'
+          '${w.number(today % 60).padLeft(2, w.number(0))}',
           textDirection: TextDirection.ltr,
           semanticsLabel: w.duration(today),
           style: type.figure,
@@ -491,7 +499,8 @@ class _Widget extends StatelessWidget {
   Widget build(BuildContext context) {
     final type = NothingTheme.of(context).textTheme;
     final name = Text(
-      over.toUpperCase(),
+      upperCaseFor(over, Localizations.maybeLocaleOf(context)),
+      semanticsLabel: over,
       maxLines: 2,
       textAlign: under == null ? TextAlign.center : null,
       style: type.caps,

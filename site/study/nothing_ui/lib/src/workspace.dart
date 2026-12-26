@@ -5,6 +5,7 @@ const _places = [
   NothingIcons.checklist,
   NothingIcons.folder,
   NothingIcons.chart,
+  NothingIcons.chat,
   NothingIcons.settings,
 ];
 
@@ -142,7 +143,7 @@ class _WorkspaceState extends State<_Workspace> {
       context,
       hintText: w.findCommand,
       commands: [
-        for (final p in c.places)
+        for (final p in Place.values)
           NothingCommand(
             label: w.place(p),
             icon: NothingIcon(_places[p.index]),
@@ -362,6 +363,7 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           NothingScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      final places = bar ? Place.bar : Place.values;
       return NothingTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -381,14 +383,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: NothingScaffold(
           destinations: [
-            for (final p in c.places)
+            for (final p in places)
               NothingDestination(
                 icon: NothingIcon(_places[p.index]),
                 label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: c.places.indexOf(c.place),
-          onDestinationSelected: (i) => go(c.places[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           action: NothingFloatingActionButton(
             icon: const NothingIcon(NothingIcons.add),
@@ -421,7 +423,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
           body: StintPane.body(
             child: switch (c.place) {
-              Place.today || Place.assistant => today(),
+              Place.today => today(),
+              Place.assistant => assistant(),
               Place.tasks => tasks(),
               Place.settings => settings(),
               Place.projects => projectsPlace(),
@@ -433,10 +436,6 @@ class _WorkspaceState extends State<_Workspace> {
     },
   );
 }
-
-// The hours and minutes of [value], as the figures of a widget show them.
-String _figure(int minutes) =>
-    '${minutes ~/ 60}:${(minutes % 60).toString().padLeft(2, '0')}';
 
 String _initials(String name) => name
     .split(' ')
