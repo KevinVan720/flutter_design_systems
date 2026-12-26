@@ -439,6 +439,7 @@ void checkParts({
     testWidgets('an answer stops, and goes on', (tester) async {
       await open(tester, 'page=assistant');
       tester.semantics.tap(control(askFor(AssistantThing.week, w)).last);
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 1500));
       await tester.pump();
       await ask(tester, w.stopTimer);
@@ -575,7 +576,13 @@ void checkParts({
               ].firstWhere((s) => s.isNotEmpty, orElse: () => ''),
             )
             .where((s) => s.isNotEmpty);
-        expect(focused, isNotEmpty, reason: 'after $stops');
+        expect(
+          focused,
+          isNotEmpty,
+          reason:
+              'after $stops, at '
+              '${FocusManager.instance.primaryFocus?.context?.widget}',
+        );
         if (stops.isNotEmpty || focused.last == from) stops.add(focused.last);
         expect(++walked, lessThan(80), reason: 'round in $stops');
       } while (stops.length < 2 || stops.last != from);
@@ -616,7 +623,11 @@ void checkParts({
       await open(tester, 'page=tasks');
       expect(control(w.settings), findsNothing);
       for (final back in [
-        () => tap(tester, w.back),
+        // Ledger says where back goes.
+        () => tap(
+          tester,
+          control(w.back).evaluate().isEmpty ? w.backTo(w.today) : w.back,
+        ),
         () async {
           await tester.binding.handlePopRoute();
           await tester.pumpAndSettle();
