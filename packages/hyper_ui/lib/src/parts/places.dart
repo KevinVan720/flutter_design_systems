@@ -176,18 +176,24 @@ class _RenderPlaces extends RenderProxyBox {
     if (_way.isAnimating) return;
     _before?.dispose();
     _before = null;
-    if (attached) markNeedsPaint();
+    if (attached) _moved();
+  }
+
+  void _moved() {
+    markNeedsPaint();
+    // A screen reader finds the new page where it is now.
+    markNeedsSemanticsUpdate();
   }
 
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _way.addListener(markNeedsPaint);
+    _way.addListener(_moved);
   }
 
   @override
   void detach() {
-    _way.removeListener(markNeedsPaint);
+    _way.removeListener(_moved);
     super.detach();
   }
 

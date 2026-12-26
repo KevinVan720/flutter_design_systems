@@ -312,7 +312,11 @@ class _RenderGrowingWords extends RenderProxyBox {
   final LayerHandle<TransformLayer> _sized = LayerHandle();
   final LayerHandle<OpacityLayer> _faint = LayerHandle();
 
-  void _moved() => markNeedsPaint();
+  void _moved() {
+    markNeedsPaint();
+    // A screen reader finds the rows where they are now.
+    markNeedsSemanticsUpdate();
+  }
 
   @override
   void attach(PipelineOwner owner) {
