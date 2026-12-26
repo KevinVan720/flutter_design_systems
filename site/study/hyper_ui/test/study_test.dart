@@ -207,6 +207,17 @@ void main() {
     expect(find.byType(HyperListTile), findsWidgets);
   });
 
+  testWidgets('the rows of a compact Stint stand closer', (tester) async {
+    window(tester, 390);
+    final heights = <double>[];
+    for (final compact in [false, true]) {
+      await launch(tester, StintLaunch(place: Place.tasks, compact: compact));
+      heights.add(tester.getSize(find.byType(HyperListTile).first).height);
+    }
+    expect(heights.last, lessThan(heights.first));
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('settings change the look, the language and the account', (
     tester,
   ) async {

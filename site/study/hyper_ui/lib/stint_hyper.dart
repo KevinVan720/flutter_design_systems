@@ -58,6 +58,13 @@ class _StintHyperState extends State<StintHyper> {
     listenable: model.settings,
     builder: (context, _) {
       final settings = model.settings;
+      HyperThemeData themed(Brightness brightness) {
+        final theme = siteTheme(settings.preset, settings.accent, brightness);
+        return settings.compact
+            ? theme.copyWith(density: RawDensity.compact)
+            : theme;
+      }
+
       return MediaQuery(
         data: MediaQuery.of(context).copyWith(
           // Stint writes its times on the 24-hour clock.
@@ -67,12 +74,8 @@ class _StintHyperState extends State<StintHyper> {
               : TextScaler.linear(settings.scale!),
         ),
         child: HyperApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
+          theme: themed(Brightness.light),
+          darkTheme: themed(Brightness.dark),
           brightness: switch (settings.appearance) {
             Appearance.system => null,
             Appearance.light => Brightness.light,
