@@ -29,6 +29,7 @@ class ExpressiveFollowEnd extends StatelessWidget {
     required this.controller,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -47,6 +48,11 @@ class ExpressiveFollowEnd extends StatelessWidget {
   /// question's key follows anew. Null: the list always follows its end, as a
   /// log or a feed does.
   final GlobalKey? keepInView;
+
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -79,48 +85,50 @@ class ExpressiveFollowEnd extends StatelessWidget {
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion: motion,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: ExpressiveSpacing.s16,
-            end: ExpressiveSpacing.s16,
-            bottom: ExpressiveSpacing.s16,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion: motion,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, details, child) =>
-                    expressiveFadeThrough(details.presence, child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? ExpressiveIconButton.filledTonal(
-                        const ExpressiveIcon(ExpressiveSymbols.arrowDownward),
-                        semanticLabel: name,
-                        style: _lifted,
-                        onPressed: details.toEnd,
-                      )
-                    : Semantics(
-                        hint: name,
-                        child: ExpressiveFilledButton.tonal(
-                          icon: const ExpressiveIcon(
-                            ExpressiveSymbols.arrowDownward,
-                          ),
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(ExpressiveSpacing.s16),
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion: motion,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, details, child) =>
+                      expressiveFadeThrough(details.presence, child),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? ExpressiveIconButton.filledTonal(
+                          const ExpressiveIcon(ExpressiveSymbols.arrowDownward),
+                          semanticLabel: name,
                           style: _lifted,
                           onPressed: details.toEnd,
-                          child: Text(
-                            newLabel?.call(newCount) ??
-                                words.newCountLabel(newCount),
+                        )
+                      : Semantics(
+                          hint: name,
+                          child: ExpressiveFilledButton.tonal(
+                            icon: const ExpressiveIcon(
+                              ExpressiveSymbols.arrowDownward,
+                            ),
+                            style: _lifted,
+                            onPressed: details.toEnd,
+                            child: Text(
+                              newLabel?.call(newCount) ??
+                                  words.newCountLabel(newCount),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -140,6 +148,13 @@ class ExpressiveFollowEnd extends StatelessWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))

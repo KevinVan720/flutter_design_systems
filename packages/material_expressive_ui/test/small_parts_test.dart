@@ -25,6 +25,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => ExpressiveFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => ExpressiveWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           ExpressiveCodeBlock.lines(lines, label: label, lineNumbers: true),
