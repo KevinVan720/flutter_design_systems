@@ -19,6 +19,7 @@
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+- The count at the end of a `ApplianceAvatarGroup` reads "+2" from right to left too; it read "2+".
 
 ## 5.5.2
 
