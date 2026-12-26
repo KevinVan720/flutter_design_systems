@@ -24,6 +24,8 @@ import 'motion.dart';
 import 'slider.dart' show RawSliderInteraction;
 import 'web_semantics_actions.dart';
 
+part 'parts_meter.dart';
+
 /// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
 /// null.
 ///
