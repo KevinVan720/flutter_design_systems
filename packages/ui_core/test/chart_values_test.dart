@@ -29,6 +29,7 @@ Widget _host({
   RawChartValueFormat? valueFormat,
   RawChartFormat? formatY,
   double Function(List<RawScaleTick> yTicks)? yLabelGutter,
+  bool yLabelsAtEnd = false,
   EdgeInsetsGeometry padding = const EdgeInsets.all(8),
 }) => Localizations(
   locale: locale,
@@ -52,6 +53,7 @@ Widget _host({
           valueFormat: valueFormat,
           formatY: formatY,
           yLabelGutter: yLabelGutter,
+          yLabelsAtEnd: yLabelsAtEnd,
           builder: (context, d) {
             _last = d;
             return const SizedBox.expand();
@@ -163,6 +165,32 @@ void main() {
     expect(d.plotArea.left, 8);
     expect(d.xTicks.first.label, 'Mon');
     expect(d.xTicks.first.position, greaterThan(d.xTicks.last.position));
+  });
+
+  testWidgets('the gutter can stand at the reading end: the right, or the left '
+      'right to left', (tester) async {
+    for (final (direction, plot) in [
+      (TextDirection.ltr, const Rect.fromLTRB(8, 8, 400 - 8 - 30, 200 - 8)),
+      (TextDirection.rtl, const Rect.fromLTRB(8 + 30, 8, 400 - 8, 200 - 8)),
+    ]) {
+      await tester.pumpWidget(
+        _host(
+          direction: direction,
+          yLabelGutter: (ticks) => 30,
+          yLabelsAtEnd: true,
+        ),
+      );
+      final d = _last!;
+      expect(d.plotArea, plot, reason: '$direction');
+      expect(
+        [
+          d.xTicks.first,
+          d.xTicks.last,
+        ].map((t) => plot.left < t.position && t.position < plot.right),
+        everyElement(isTrue),
+        reason: '$direction',
+      );
+    }
   });
 
   testWidgets('a font that arrives late widens the gutter at once, as it does '
