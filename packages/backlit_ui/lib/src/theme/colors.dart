@@ -8,7 +8,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 ///
 /// A page is a [wall]. What can be pressed is a [panel] or a [raised] one in
 /// front of it, what is filled is an [open]ing in it, and the main button is
-/// the [eclipse]: the darkest thing on the page, in both looks.
+/// the [eclipse]: the darkest thing on the page, in light and dark mode.
 ///
 /// ```dart
 /// BacklitThemeData.dark().copyWith(

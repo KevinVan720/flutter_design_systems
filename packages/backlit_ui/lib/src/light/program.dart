@@ -85,9 +85,12 @@ abstract final class BacklitProgram {
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
         final picture = recorder.endRecording();
         final image = picture.toImageSync(16, 16);
-        await image.toByteData(); // Skwasm rasterises only what is read
-        image.dispose();
         picture.dispose();
+        // Skwasm rasterises only what is read. The image goes as soon as it is,
+        // in a widget test too, whose clock may stand still.
+        await Zone.root.run(
+          () => image.toByteData().whenComplete(image.dispose),
+        );
         shader.dispose();
       } catch (_) {
         // A backend that refuses the draw off screen builds the pipeline on
