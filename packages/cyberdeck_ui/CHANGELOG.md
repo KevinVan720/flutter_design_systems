@@ -19,6 +19,8 @@
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.6.0
 
