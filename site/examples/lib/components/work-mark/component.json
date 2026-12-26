@@ -3,6 +3,11 @@
   "group": "Feedback",
   "title": "Work mark",
   "phonePreviewHeight": 270,
+  "lookPreviewHeights": {
+    "nothing": {
+      "phonePreviewHeight": 280
+    }
+  },
   "examples": {
     "watch-upload": "Watch an upload"
   }
