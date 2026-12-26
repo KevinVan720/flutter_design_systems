@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A column of an [NothingTable].
+/// A column of a [NothingTable].
 ///
 /// {@category Containers}
 @immutable
@@ -31,7 +31,7 @@ class NothingTableColumn {
 }
 
 /// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is an `NothingDataTable`.
+/// whose rows are chosen, is a `NothingDataTable`.
 ///
 /// Where the columns have no room, the table goes sideways; no word breaks.
 ///

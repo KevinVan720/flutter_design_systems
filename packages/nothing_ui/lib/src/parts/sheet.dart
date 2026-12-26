@@ -206,7 +206,7 @@ class NothingSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on an [NothingSheet] that rises from the
+/// Shows what [builder] builds on a [NothingSheet] that rises from the
 /// window's foot. A drag moves it between [snapSizes], and down to close it.
 ///
 /// Its future ends with what `Navigator.pop` is given, or null.
@@ -344,7 +344,7 @@ class NothingSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on an [NothingSideSheet] that comes in at
+/// Shows what [builder] builds on a [NothingSideSheet] that comes in at
 /// [edge], [width] wide or the window less 56. A drag back out closes it.
 ///
 /// ```dart

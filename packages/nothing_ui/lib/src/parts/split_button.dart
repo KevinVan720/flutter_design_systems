@@ -9,7 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of an [NothingSplitButton].
+/// One action behind the arrow of a [NothingSplitButton].
 ///
 /// {@category Actions}
 typedef NothingSplitAction = RawSplitAction;

@@ -12,7 +12,7 @@ import 'opening.dart';
 /// rested on it for half a second, on a long press, and while it has keyboard
 /// focus.
 ///
-/// An [NothingIconButton] says what it does to a screen reader by itself; a
+/// A [NothingIconButton] says what it does to a screen reader by itself; a
 /// tooltip says it to everybody else.
 ///
 /// ```dart

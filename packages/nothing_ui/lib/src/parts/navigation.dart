@@ -14,7 +14,7 @@ import 'glide_row.dart';
 import 'list_group.dart';
 import 'row_place.dart';
 
-/// One place of an [NothingScaffold].
+/// One place of a [NothingScaffold].
 ///
 /// {@category Navigation}
 @immutable
@@ -493,7 +493,7 @@ class NothingNavigationBar extends StatelessWidget {
 /// window; the open one is filled.
 ///
 /// [NothingScaffold] brings one by itself on a wider window. Use this where an
-/// app lays out its own frame, or in an [NothingSideSheet].
+/// app lays out its own frame, or in a [NothingSideSheet].
 ///
 /// {@category Navigation}
 class NothingNavigationRail extends StatelessWidget {

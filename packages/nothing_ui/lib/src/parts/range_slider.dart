@@ -7,7 +7,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart' show NothingValueTrack, nothingKnob;
 
-/// Where the two knobs of an [NothingRangeSlider] stand: its `start` and its
+/// Where the two knobs of a [NothingRangeSlider] stand: its `start` and its
 /// `end`.
 ///
 /// {@category Inputs}

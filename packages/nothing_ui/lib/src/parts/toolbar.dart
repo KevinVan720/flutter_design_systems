@@ -133,7 +133,7 @@ class NothingToolbar extends StatelessWidget {
   }
 }
 
-/// A line between two groups of an [NothingToolbar]'s tools.
+/// A line between two groups of a [NothingToolbar]'s tools.
 ///
 /// {@category Actions}
 class NothingToolbarDivider extends StatelessWidget {

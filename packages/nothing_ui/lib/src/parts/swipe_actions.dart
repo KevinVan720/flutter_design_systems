@@ -9,12 +9,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind an [NothingSwipeActions]' row.
+/// One action behind a [NothingSwipeActions]' row.
 ///
 /// {@category Containers}
 typedef NothingSwipeAction = RawSwipeAction;
 
-/// Opens and closes an [NothingSwipeActions] from outside.
+/// Opens and closes a [NothingSwipeActions] from outside.
 ///
 /// {@category Containers}
 typedef NothingSwipeActionsController = RawSwipeActionsController;

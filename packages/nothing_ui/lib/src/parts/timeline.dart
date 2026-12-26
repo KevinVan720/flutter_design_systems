@@ -11,7 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far an [NothingTimelineEntry] has come.
+/// How far a [NothingTimelineEntry] has come.
 ///
 /// {@category Containers}
 enum NothingTimelineStatus {
@@ -28,7 +28,7 @@ enum NothingTimelineStatus {
   error,
 }
 
-/// One thing that happens on an [NothingTimeline].
+/// One thing that happens on a [NothingTimeline].
 ///
 /// {@category Containers}
 @immutable
@@ -55,7 +55,7 @@ class NothingTimelineEntry {
   /// How far it has come.
   final NothingTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as an `NothingWorkMark`: the
+  /// A mark of its own in place of [status]'s, such as a `NothingWorkMark`: the
   /// line makes room for it.
   final Widget? mark;
 

@@ -12,7 +12,7 @@ import 'common.dart';
 import 'pagination.dart';
 import 'scroll_area.dart';
 
-/// Turns an [NothingCarousel] from outside.
+/// Turns a [NothingCarousel] from outside.
 ///
 /// {@category Containers}
 typedef NothingCarouselController = RawCarouselController;

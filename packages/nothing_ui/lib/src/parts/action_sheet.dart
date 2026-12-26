@@ -8,7 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// One choice of an [NothingActionSheet].
+/// One choice of a [NothingActionSheet].
 ///
 /// {@category Overlays}
 @immutable
@@ -37,7 +37,7 @@ class NothingSheetAction {
 /// A short list of things to do with one thing, at the window's foot, with
 /// Cancel under it. [showNothingActionSheet] shows one.
 ///
-/// It is a phone's: beside a button on a wide window, take an [NothingMenu].
+/// It is a phone's: beside a button on a wide window, take a [NothingMenu].
 ///
 /// {@category Overlays}
 class NothingActionSheet extends StatelessWidget {
@@ -234,7 +234,7 @@ class _Row extends StatelessWidget {
   );
 }
 
-/// Shows an [NothingActionSheet] of [actions] at the window's foot. The one
+/// Shows a [NothingActionSheet] of [actions] at the window's foot. The one
 /// chosen is done once the sheet has closed.
 ///
 /// ```dart

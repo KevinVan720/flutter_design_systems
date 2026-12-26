@@ -10,7 +10,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what an [NothingWorkMark] shows.
+/// Where a piece of work stands: what a [NothingWorkMark] shows.
 ///
 /// {@category Feedback}
 typedef NothingWorkState = RawWorkState;

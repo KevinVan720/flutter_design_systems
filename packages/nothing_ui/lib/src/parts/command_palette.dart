@@ -14,7 +14,7 @@ import 'opening.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// One thing an [NothingCommandPalette] can do.
+/// One thing a [NothingCommandPalette] can do.
 ///
 /// {@category Navigation}
 @immutable
@@ -177,7 +177,7 @@ class NothingCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens an [NothingCommandPalette] over the page, above the on-screen
+/// Opens a [NothingCommandPalette] over the page, above the on-screen
 /// keyboard. The command chosen is done once it has closed.
 ///
 /// ```dart

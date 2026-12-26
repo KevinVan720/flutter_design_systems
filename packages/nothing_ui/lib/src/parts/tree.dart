@@ -8,7 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// The nodes of an [NothingTree], which of them are open and which are chosen.
+/// The nodes of a [NothingTree], which of them are open and which are chosen.
 ///
 /// {@category Containers}
 typedef NothingTreeController<T extends Object> = RawTreeController<T>;

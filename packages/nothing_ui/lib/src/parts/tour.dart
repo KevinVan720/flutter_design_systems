@@ -10,7 +10,7 @@ import 'common.dart';
 import 'foot.dart';
 import 'popover.dart' show NothingFloating;
 
-/// One stop of an [NothingTour]: a part of the page and words about it.
+/// One stop of a [NothingTour]: a part of the page and words about it.
 ///
 /// {@category Overlays}
 @immutable

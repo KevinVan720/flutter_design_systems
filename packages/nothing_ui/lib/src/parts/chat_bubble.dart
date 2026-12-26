@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message an [NothingChatBubble] is.
+/// Whose message a [NothingChatBubble] is.
 ///
 /// {@category Containers}
 typedef NothingChatSide = RawChatSide;
 
-/// Where an [NothingChatBubble] falls among the messages one person sent one
+/// Where a [NothingChatBubble] falls among the messages one person sent one
 /// after the other.
 ///
 /// {@category Containers}

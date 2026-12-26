@@ -7,7 +7,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// One line of an [NothingDescriptionList]: what it is, and what it says.
+/// One line of a [NothingDescriptionList]: what it is, and what it says.
 ///
 /// {@category Containers}
 @immutable

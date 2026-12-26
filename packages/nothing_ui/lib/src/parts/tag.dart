@@ -8,7 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 
 /// A word or two about something: its kind, how it stands. It is not pressed;
-/// a choice is an `NothingChip`.
+/// a choice is a `NothingChip`.
 ///
 /// A tag is grey, and says what it means in words. [active] it is filled,
 /// for what goes on now; a [tone] colours its words.

@@ -465,7 +465,7 @@ class _DialPainter extends CustomPainter {
       old.knob != knob;
 }
 
-/// One wheel of an [NothingWheelPicker]: how many rows it has and their words.
+/// One wheel of a [NothingWheelPicker]: how many rows it has and their words.
 ///
 /// {@category Inputs}
 typedef NothingWheelColumn = RawPickerColumn;

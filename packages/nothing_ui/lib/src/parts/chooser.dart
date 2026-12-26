@@ -6,7 +6,7 @@ import 'opening.dart';
 import 'popover.dart';
 import 'sheet.dart';
 
-/// Builds the field of an [NothingChooser].
+/// Builds the field of a [NothingChooser].
 typedef NothingChooserFieldBuilder = Widget Function(
   BuildContext context, {
   required bool isOpen,

@@ -9,7 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'glide_row.dart';
 
-/// One tab of an [NothingTabBar].
+/// One tab of a [NothingTabBar].
 ///
 /// {@category Navigation}
 @immutable

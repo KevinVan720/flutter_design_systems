@@ -9,7 +9,7 @@ import 'text_field.dart';
 
 /// A field that is typed in and shows the choices that match under it.
 ///
-/// For a few choices take an [NothingSelect].
+/// For a few choices take a [NothingSelect].
 ///
 /// ```dart
 /// NothingCombobox<City>(

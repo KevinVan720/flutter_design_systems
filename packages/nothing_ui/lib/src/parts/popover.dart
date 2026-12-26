@@ -69,7 +69,7 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
 /// [builder] builds the button and opens the popover with its anchor's
 /// `toggle`. A press outside, Escape or the `close` that [content] is given
 /// close it, and the focus goes back to the button. For a list of actions take
-/// an [NothingMenu].
+/// a [NothingMenu].
 ///
 /// ```dart
 /// NothingPopover(

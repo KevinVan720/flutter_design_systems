@@ -117,7 +117,7 @@ class NothingAppBar extends StatelessWidget {
   }
 }
 
-/// One step of an [NothingBreadcrumb].
+/// One step of a [NothingBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable

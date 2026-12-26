@@ -478,7 +478,7 @@ class NothingThemeData with Diagnosticable {
   /// Every [NothingSelect]'s field.
   final NothingStyle? selectStyle;
 
-  /// Every menu's look: an [NothingMenu]'s and an [NothingSelect]'s.
+  /// Every menu's look: a [NothingMenu]'s and a [NothingSelect]'s.
   final NothingStyle? menuStyle;
 
   /// Every [NothingTabBar]'s look.
@@ -598,8 +598,8 @@ class NothingThemeData with Diagnosticable {
   /// Every [NothingMeter]'s look.
   final NothingStyle? meterStyle;
 
-  /// Every chart's look, and an [NothingGauge]'s, an [NothingHeatmap]'s and
-  /// an [NothingSparkline]'s.
+  /// Every chart's look, and a [NothingGauge]'s, a [NothingHeatmap]'s and
+  /// a [NothingSparkline]'s.
   final NothingStyle? chartStyle;
 
   /// Every [NothingStat]'s look.
@@ -636,7 +636,7 @@ class NothingThemeData with Diagnosticable {
   /// card.
   final NothingStyle? popoverStyle;
 
-  /// Every sheet's look: an [NothingSheet]'s, an [NothingSideSheet]'s and an
+  /// Every sheet's look: a [NothingSheet]'s, a [NothingSideSheet]'s and an
   /// [NothingActionSheet]'s.
   final NothingStyle? sheetStyle;
 

@@ -203,7 +203,7 @@ class _NothingWellState extends State<NothingWell> {
   }
 }
 
-/// A line of typed text without a box of its own, for an [NothingWell]. Not
+/// A line of typed text without a box of its own, for a [NothingWell]. Not
 /// exported.
 class NothingEntry extends StatelessWidget {
   /// A line for [controller].

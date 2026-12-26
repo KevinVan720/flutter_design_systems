@@ -10,12 +10,12 @@ import 'choices.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// A column of an [NothingDataTable].
+/// A column of a [NothingDataTable].
 ///
 /// {@category Containers}
 typedef NothingDataColumn<R> = RawDataColumn<R>;
 
-/// The rows and columns of an [NothingDataTable], how they are sorted, which
+/// The rows and columns of a [NothingDataTable], how they are sorted, which
 /// page shows and which rows are chosen.
 ///
 /// {@category Containers}

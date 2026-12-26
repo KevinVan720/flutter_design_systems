@@ -45,7 +45,7 @@ Widget _field(
 
 /// A field that opens a calendar for one day.
 ///
-/// To type a date take an [NothingDateField].
+/// To type a date take a [NothingDateField].
 ///
 /// ```dart
 /// NothingDatePicker(

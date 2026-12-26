@@ -1073,7 +1073,7 @@ final RawGlyphs nothingGlyphs = RawGlyphs({
     ),
 });
 
-/// Draws an [NothingIconData] in the [IconTheme]'s size and colour.
+/// Draws a [NothingIconData] in the [IconTheme]'s size and colour.
 ///
 /// {@category Icons}
 class NothingIcon extends StatelessWidget {

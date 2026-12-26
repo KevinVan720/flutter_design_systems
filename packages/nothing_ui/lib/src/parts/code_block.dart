@@ -14,13 +14,13 @@ import 'edge_fade.dart';
 import 'kit.dart';
 import 'swap.dart';
 
-/// One line of an [NothingCodeBlock]: its words, its number, and whether a change
+/// One line of a [NothingCodeBlock]: its words, its number, and whether a change
 /// added it or took it away.
 ///
 /// {@category Display}
 typedef NothingCodeLine = RawCodeLine;
 
-/// What a change did to an [NothingCodeLine].
+/// What a change did to a [NothingCodeLine].
 ///
 /// {@category Display}
 typedef NothingLineChange = RawLineChange;

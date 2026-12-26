@@ -10,7 +10,7 @@ import 'common.dart';
 import 'glide_row.dart';
 import 'ground.dart';
 
-/// One choice of an [NothingSegmentedButton].
+/// One choice of a [NothingSegmentedButton].
 ///
 /// {@category Inputs}
 @immutable

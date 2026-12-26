@@ -12,7 +12,7 @@ import 'row_place.dart';
 /// A row of a list: something before it, a line or two of words and something
 /// after them.
 ///
-/// In an [NothingListGroup] it fills its place on the card. By itself it shows
+/// In a [NothingListGroup] it fills its place on the card. By itself it shows
 /// no face until it is pressed or under a pointer. The one that is [selected]
 /// is filled, black on a light page and white on a dark one.
 ///

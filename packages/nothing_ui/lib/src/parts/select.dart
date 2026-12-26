@@ -12,7 +12,7 @@ import 'field.dart';
 import 'opening.dart';
 import 'text_field.dart';
 
-/// One choice of an [NothingSelect].
+/// One choice of a [NothingSelect].
 ///
 /// {@category Inputs}
 @immutable
@@ -323,7 +323,7 @@ class NothingMenuRow extends StatelessWidget {
   }
 }
 
-/// One row of an [NothingMenu]: an action, or a line between actions.
+/// One row of a [NothingMenu]: an action, or a line between actions.
 ///
 /// {@category Actions}
 typedef NothingMenuEntry = RawMenuEntry;
@@ -377,7 +377,7 @@ class NothingMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     assert(
       entries.every((entry) => !entry.isSubmenu),
-      'An NothingMenu opens no menu from a menu.',
+      'A NothingMenu opens no menu from a menu.',
     );
     // An icon on one row gives every row its room: the words line up.
     final icons = entries.any((entry) => entry.leading != null);

@@ -51,7 +51,7 @@ class NothingAvatarGroup extends StatelessWidget {
   /// Who they are, for a screen reader; each says its own when null.
   final String? semanticLabel;
 
-  /// The look of the one that counts the rest, as an [NothingAvatar]'s.
+  /// The look of the one that counts the rest, as a [NothingAvatar]'s.
   final NothingStyle? style;
 
   @override

@@ -94,7 +94,7 @@ Widget _piece(
   );
 }
 
-/// One button of an [NothingButtonGroup].
+/// One button of a [NothingButtonGroup].
 ///
 /// {@category Actions}
 @immutable
@@ -118,8 +118,8 @@ class NothingButtonGroupItem {
 
 /// Buttons that belong together, in one pill: cut, copy and paste.
 ///
-/// Each acts at once. For a choice that stays take an [NothingSegmentedButton]
-/// or an [NothingToggleGroup]. Where a row has no room for a whole word, the
+/// Each acts at once. For a choice that stays take a [NothingSegmentedButton]
+/// or a [NothingToggleGroup]. Where a row has no room for a whole word, the
 /// buttons stand under each other.
 ///
 /// ```dart
@@ -214,7 +214,7 @@ class NothingButtonGroup extends StatelessWidget {
 /// Choices that can each be on or off, in one pill: bold, italic and
 /// underline. What is on is filled.
 ///
-/// For one choice of several take an [NothingSegmentedButton], whose piece
+/// For one choice of several take a [NothingSegmentedButton], whose piece
 /// glides from one to the next.
 ///
 /// ```dart
