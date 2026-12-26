@@ -2050,6 +2050,7 @@
     "fontLoader": "loadNorthernLights",
     "theme": "AuroraThemeData",
     "sheetOnBar": true,
+    "shipsPalettes": true,
     "version": "0.1.0",
     "styles": {
       "default": "Default",
