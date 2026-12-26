@@ -377,8 +377,9 @@ class _StudioAppState extends State<StudioApp> {
 }
 
 /// Studio's scroll behaviour, the one [StudioApp] installs: on a desktop a
-/// fine thumb in the slot's tone along a scroll view's edge, standing while
-/// it scrolls or a pointer is over it; on Android the page stretching at
+/// fine thumb in the slot's tone (on a display, in its supporting text's)
+/// along a scroll view's edge, standing while it scrolls or a pointer is
+/// over it; on Android the page stretching at
 /// its end; elsewhere the platform's own. A [StudioScrollArea] draws its own
 /// slot and cap in place of it.
 ///
@@ -405,7 +406,9 @@ class StudioScrollBehavior extends ScrollBehavior {
           radius: const Radius.circular(3),
           mainAxisMargin: 2,
           crossAxisMargin: 2,
-          thumbColor: StudioTheme.of(context).colors.slot,
+          thumbColor: StudioGroundScope.of(context) == StudioGround.glass
+              ? StudioTheme.of(context).colors.onDisplayMuted
+              : StudioTheme.of(context).colors.slot,
           child: child,
         );
       case TargetPlatform.android:

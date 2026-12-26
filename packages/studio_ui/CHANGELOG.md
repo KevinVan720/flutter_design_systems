@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- A scroll view's bar on a display is drawn in the display's own ink: in dark mode it was black on black.
 - The line under a page's bar falls on what scrolls there: a card covered it as it passed.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
