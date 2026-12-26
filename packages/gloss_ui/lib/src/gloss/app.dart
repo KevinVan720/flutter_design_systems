@@ -242,7 +242,8 @@ class GlossApp extends StatefulWidget {
   final String? restorationScopeId;
 
   /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar), as [WidgetsApp]'s scroll behaviour.
+  /// drag them, their bar); null, Gloss's own: a fine bar in the theme's ink
+  /// on a desktop, the page stretching at its end on Android.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -454,10 +455,10 @@ class _GlossAppState extends State<GlossApp> {
   // theme, so what it builds reads Gloss, and its scroll behaviour inside
   // the host's.
   Widget _host(BuildContext context, Widget? navigator) {
-    Widget app = navigator ?? const SizedBox.shrink();
-    if (widget.scrollBehavior case final behavior?) {
-      app = ScrollConfiguration(behavior: behavior, child: app);
-    }
+    Widget app = ScrollConfiguration(
+      behavior: widget.scrollBehavior ?? const _GlossScrollBehavior(),
+      child: navigator ?? const SizedBox.shrink(),
+    );
     if (widget.builder case final builder?) {
       final under = app;
       app = Builder(builder: (context) => builder(context, under));
@@ -942,4 +943,46 @@ class GlossPageRoute<T> extends PageRoute<T> {
     Widget child,
   ) => (defaultTargetPlatform == TargetPlatform.iOS ? _swipe : _change)
       .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
+}
+
+// A list's end stretches on Android and nothing glows. On a desktop a scroll
+// view takes Gloss's bar: a fine thumb in the ink of supporting text, which stands
+// off the page, a well and a panel in light and dark.
+class _GlossScrollBehavior extends ScrollBehavior {
+  const _GlossScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => RawScrollbar(
+      controller: details.controller,
+      thumbColor: GlossTheme.of(context).colors.textSecondary
+          .withValues(alpha: .6),
+      thickness: 6,
+      radius: const Radius.circular(3),
+      child: child,
+    ),
+    TargetPlatform.android ||
+    TargetPlatform.fuchsia ||
+    TargetPlatform.iOS => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
 }
