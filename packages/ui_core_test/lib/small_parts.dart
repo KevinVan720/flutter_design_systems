@@ -44,6 +44,7 @@ class SmallParts {
     this.arrivingText,
     this.followEnd,
     this.followEndAt,
+    this.followEndInset,
     this.workMark,
     this.workMarkApart,
     this.codeBlock,
@@ -99,6 +100,16 @@ class SmallParts {
   )?
   followEndAt;
 
+  /// The same round the list `child`, its way back at `alignment` and `inset`
+  /// from the edges, as a page gives it whose column stands further in.
+  final Widget Function(
+    ScrollController controller,
+    AlignmentGeometry alignment,
+    EdgeInsetsGeometry inset,
+    Widget child,
+  )?
+  followEndInset;
+
   /// Its part on [RawWorkMark] in `state`, `size` square where it has sizes.
   final Widget Function(RawWorkState state, double size)? workMark;
 
@@ -148,6 +159,7 @@ void testSmallParts(SmallParts parts, {Future<void> Function()? loadFonts}) {
   if (parts.arrivingText != null) t.arriving(parts.arrivingText!);
   if (parts.followEnd != null) t.follow(parts.followEnd!);
   if (parts.followEndAt != null) t.followAt(parts.followEndAt!);
+  if (parts.followEndInset != null) t.followInset(parts.followEndInset!);
   if (parts.workMark != null) t.mark(parts.workMark!);
   if (parts.timeline != null) t.timeline(parts.timeline!, parts.workMark!);
   for (final MapEntry(key: name, value: surface) in parts.surfaces.entries) {
@@ -494,83 +506,118 @@ class _Tests {
     });
   }
 
+  // How far the way back is from the list's left, top, right and bottom.
+  Future<(double, double, double, double)> _gaps(
+    WidgetTester tester,
+    Locale locale,
+    Widget Function(ScrollController scroll, Widget list) build,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    final list = GlobalKey();
+    await tester.pumpWidget(
+      page(
+        locale: locale,
+        SizedBox(
+          key: list,
+          width: 360,
+          height: 300,
+          child: build(
+            scroll,
+            ListView(
+              controller: scroll,
+              children: [
+                for (var i = 0; i < 40; i++) Text('row $i', style: _style),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(ListView), const Offset(0, 160));
+    await tester.pumpAndSettle();
+    final node = find.semantics
+        .byPredicate((node) => node.flagsCollection.isButton)
+        .evaluate()
+        .single;
+    var button = node.rect;
+    for (SemanticsNode? at = node; at != null; at = at.parent) {
+      final transform = at.transform;
+      if (transform == null) continue;
+      button = MatrixUtils.transformRect(transform, button);
+    }
+    final pixel = tester.view.devicePixelRatio;
+    final view = tester.getRect(find.byKey(list));
+    return (
+      button.left / pixel - view.left,
+      button.top / pixel - view.top,
+      view.right - button.right / pixel,
+      view.bottom - button.bottom / pixel,
+    );
+  }
+
+  static Matcher _near(double value) => moreOrLessEquals(value, epsilon: 1);
+
   void followAt(
     Widget Function(ScrollController, AlignmentGeometry, Widget) build,
   ) {
     testWidgets('followed list: the way back stands where it is told, as far '
         'from every edge', (tester) async {
       final handle = tester.ensureSemantics();
-      final scroll = ScrollController();
-      addTearDown(scroll.dispose);
-      final list = GlobalKey();
-      // How far the way back is from the list's left, top, right and bottom.
-      Future<(double, double, double, double)> gaps(
-        AlignmentGeometry alignment,
-        Locale locale,
-      ) async {
-        await tester.pumpWidget(
-          page(
-            locale: locale,
-            SizedBox(
-              key: list,
-              width: 360,
-              height: 300,
-              child: build(
-                scroll,
-                alignment,
-                ListView(
-                  controller: scroll,
-                  children: [
-                    for (var i = 0; i < 40; i++) Text('row $i', style: _style),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-        await tester.pumpAndSettle();
-        await tester.drag(find.byType(ListView), const Offset(0, 160));
-        await tester.pumpAndSettle();
-        final node = find.semantics
-            .byPredicate((node) => node.flagsCollection.isButton)
-            .evaluate()
-            .single;
-        var button = node.rect;
-        for (SemanticsNode? at = node; at != null; at = at.parent) {
-          final transform = at.transform;
-          if (transform == null) continue;
-          button = MatrixUtils.transformRect(transform, button);
-        }
-        final pixel = tester.view.devicePixelRatio;
-        final view = tester.getRect(find.byKey(list));
-        scroll.jumpTo(scroll.position.maxScrollExtent);
-        return (
-          button.left / pixel - view.left,
-          button.top / pixel - view.top,
-          view.right - button.right / pixel,
-          view.bottom - button.bottom / pixel,
-        );
-      }
-
-      Matcher near(double value) => moreOrLessEquals(value, epsilon: 1);
       for (final locale in [_en, _ar]) {
-        final (left, _, right, foot) = await gaps(
-          Alignment.bottomCenter,
+        Future<(double, double, double, double)> gaps(
+          AlignmentGeometry alignment,
+        ) => _gaps(
+          tester,
           locale,
+          (scroll, list) => build(scroll, alignment, list),
         );
-        expect(left, near(right), reason: '$locale: in the middle');
-        final end = await gaps(AlignmentDirectional.bottomEnd, locale);
-        final start = await gaps(AlignmentDirectional.topStart, locale);
+        final (left, _, right, foot) = await gaps(Alignment.bottomCenter);
+        expect(left, _near(right), reason: '$locale: in the middle');
+        final end = await gaps(AlignmentDirectional.bottomEnd);
+        final start = await gaps(AlignmentDirectional.topStart);
         final (atEnd, atStart) = locale == _ar
             ? (end.$1, start.$3)
             : (end.$3, start.$1);
-        expect(atEnd, near(foot), reason: '$locale: from the end');
-        expect(end.$4, near(foot), reason: '$locale: from the foot');
-        expect(atStart, near(foot), reason: '$locale: from the start');
-        expect(start.$2, near(foot), reason: '$locale: from the top');
+        expect(atEnd, _near(foot), reason: '$locale: from the end');
+        expect(end.$4, _near(foot), reason: '$locale: from the foot');
+        expect(atStart, _near(foot), reason: '$locale: from the start');
+        expect(start.$2, _near(foot), reason: '$locale: from the top');
       }
       handle.dispose();
       // With a mouse: the room a finger gets round a flat button is no distance.
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
+  void followInset(
+    Widget Function(
+      ScrollController,
+      AlignmentGeometry,
+      EdgeInsetsGeometry,
+      Widget,
+    )
+    build,
+  ) {
+    testWidgets("followed list: the way back stands on the page's own "
+        'margin', (tester) async {
+      final handle = tester.ensureSemantics();
+      for (final locale in [_en, _ar]) {
+        final gaps = await _gaps(
+          tester,
+          locale,
+          (scroll, list) => build(
+            scroll,
+            AlignmentDirectional.bottomEnd,
+            const EdgeInsetsDirectional.only(start: 8, end: 40, bottom: 24),
+            list,
+          ),
+        );
+        final end = locale == _ar ? gaps.$1 : gaps.$3;
+        expect(end, _near(40), reason: '$locale: from the end');
+        expect(gaps.$4, _near(24), reason: '$locale: from the foot');
+      }
+      handle.dispose();
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   }
 
