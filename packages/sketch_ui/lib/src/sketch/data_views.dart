@@ -139,16 +139,18 @@ class SketchGauge extends StatelessWidget {
         final readingStyle = ink.readingOf(gauge);
         // A label that would be cut inside the arc stands under the scale's
         // ends, as wide as the gauge.
-        final under =
-            label != null &&
-            _arcCaption(
-              context,
-              inner.deflateSize(Size.square(size)),
-              reading: reading,
-              readingStyle: readingStyle,
-              label: label,
-              labelStyle: ink.caption,
-            ).cut;
+        final room = inner.deflateSize(Size.square(size));
+        final caption = label == null
+            ? null
+            : _arcCaption(
+                context,
+                room,
+                reading: reading,
+                readingStyle: readingStyle,
+                label: label,
+                labelStyle: ink.caption,
+              );
+        final under = caption != null && caption.cut;
         final dial = SizedBox.square(
           dimension: size,
           child: CustomPaint(
@@ -160,6 +162,11 @@ class SketchGauge extends StatelessWidget {
                 readingStyle: readingStyle,
                 label: under ? null : label,
                 labelStyle: ink.caption,
+                // The reading stands as it does over a label of one line,
+                // where that line leaves it any size.
+                kept: under && room.height > caption.line * 1.5
+                    ? caption.line
+                    : 0,
               ),
             ),
           ),
@@ -298,7 +305,8 @@ Size _wordsSize(
 
 // How a gauge's label stands under its reading in [room]: how large, on one
 // line or two, how tall, and whether even so it would be cut.
-({TextScaler scaler, int lines, double height, bool cut}) _arcCaption(
+({TextScaler scaler, int lines, double height, double line, bool cut})
+_arcCaption(
   BuildContext context,
   Size room, {
   required String reading,
@@ -334,14 +342,19 @@ Size _wordsSize(
   final figure = _wordsSize(context, reading, readingStyle, scaler);
   final tall = figure.height * math.min(1, room.width / figure.width);
   final wraps =
-      one.width > room.width &&
-      word <= room.width &&
-      room.height - two >= math.min(tall, room.height * 0.4);
+      one.width > room.width && word <= room.width && room.height - two >= tall;
+  // What one line of any label leaves the reading, which so keeps its size
+  // from gauge to gauge.
+  final whole = math.min(
+    sizeOf(label, scaler).height,
+    math.max(line, room.height / 2),
+  );
   return (
     scaler: grown,
     lines: wraps ? 2 : 1,
     height: wraps ? two : one.height,
-    cut: !wraps && one.width > room.width,
+    line: whole,
+    cut: !wraps && one.width > room.width || room.height - whole < line * 0.7,
   );
 }
 
@@ -351,6 +364,7 @@ class _SketchArcWords extends StatelessWidget {
     required this.readingStyle,
     required this.label,
     required this.labelStyle,
+    this.kept = 0,
   });
 
   // The value, written.
@@ -365,6 +379,9 @@ class _SketchArcWords extends StatelessWidget {
   // The label's style.
   final TextStyle labelStyle;
 
+  // The room left empty under the reading where no label stands.
+  final double kept;
+
   @override
   Widget build(BuildContext context) {
     final number = FittedBox(
@@ -372,7 +389,12 @@ class _SketchArcWords extends StatelessWidget {
       child: Text(reading, maxLines: 1, style: readingStyle),
     );
     final label = this.label;
-    if (label == null) return Center(child: number);
+    if (label == null) {
+      return Padding(
+        padding: EdgeInsets.only(bottom: kept),
+        child: Center(child: number),
+      );
+    }
     return LayoutBuilder(
       builder: (context, box) {
         final room = box.biggest;

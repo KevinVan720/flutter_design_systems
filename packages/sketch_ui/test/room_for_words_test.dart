@@ -47,6 +47,21 @@ void main() {
     });
   }
 
+  for (final scale in const [1.0, 2.0]) {
+    testWidgets('the reading keeps its size and place, text $scale', (t) async {
+      final places = <Rect>[];
+      for (final label in const ['Goal', 'Week total']) {
+        await show(t, SketchGauge(value: .62, label: label), scale: scale);
+        places.add(
+          t
+              .getRect(find.text('62%'))
+              .shift(-t.getTopLeft(find.byType(SketchGauge))),
+        );
+      }
+      expect(places.last, rectMoreOrLessEquals(places.first, epsilon: .5));
+    });
+  }
+
   for (final size in const [110.0, 160.0, 220.0]) {
     for (final scale in const [1.0, 2.0]) {
       for (final label in const ['Week total', 'Hours tracked this week']) {
