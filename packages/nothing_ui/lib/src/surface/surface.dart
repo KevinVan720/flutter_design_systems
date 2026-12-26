@@ -201,6 +201,25 @@ class RenderNothingSurface extends RenderProxyBox {
     return out > 0 ? _drawn.inflate(out) : _drawn;
   }
 
+  // A soft shadow, in rings that grow fainter outward. A blur would look the
+  // same, but the web gives the graphics card six programs for its first one,
+  // and the page stands still for half a second meanwhile.
+  static void _shadow(Canvas canvas, RRect box, double lift, double most) {
+    final soft = lift / 2, step = soft / 6;
+    final from = box.shift(Offset(0, lift / 4));
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = step;
+    // From under the box, which hides what is further in.
+    for (var out = -lift / 4 - step; out < soft * 2.4; out += step) {
+      final share = 1 / (1 + math.exp(1.7 * (out + step / 2) / soft));
+      canvas.drawRRect(
+        from.inflate(out + step / 2),
+        paint..color = Color.fromRGBO(0, 0, 0, most * share),
+      );
+    }
+  }
+
   // A ring inside a row is round at every corner, also where the row is not.
   static RRect _inside(RRect box) {
     Radius round(Radius own) => Radius.circular(math.max(own.x, 8));
@@ -221,14 +240,7 @@ class RenderNothingSurface extends RenderProxyBox {
     final alpha = f.opacity * shown;
     if (!size.isEmpty && alpha > 0) {
       final box = f.boxIn(_drawn.shift(offset));
-      if (f.lift > 0) {
-        canvas.drawRRect(
-          box.shift(Offset(0, f.lift / 4)),
-          Paint()
-            ..color = Color.fromRGBO(0, 0, 0, 0.18 * alpha)
-            ..maskFilter = MaskFilter.blur(BlurStyle.normal, f.lift / 2),
-        );
-      }
+      if (f.lift > 0) _shadow(canvas, box, f.lift, 0.18 * alpha);
       final fill = f.fill;
       if (fill.a > 0) {
         canvas.drawRRect(

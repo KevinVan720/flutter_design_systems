@@ -2,7 +2,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 import 'package:nothing_ui/src/first_use.dart';
-import 'package:nothing_ui/src/parts/select.dart';
+import 'package:nothing_ui/src/parts/opening.dart';
 import 'package:ui_core/ui_core.dart';
 
 void main() {
@@ -14,7 +14,7 @@ void main() {
   });
 
   for (final theme in [NothingThemeData.light(), NothingThemeData.dark()]) {
-    testWidgets('each piece is drawn, a menu among them, and goes, '
+    testWidgets('each piece is drawn, a dialog among them, and goes, '
         '${theme.colors.brightness.name}', (tester) async {
       await tester.pumpWidget(
         NothingTheme(
@@ -30,14 +30,14 @@ void main() {
           ),
         ),
       );
-      final menu = find.byType(NothingMenuPanel);
+      final dialog = find.byType(NothingOpening);
       var seen = false;
       for (var i = 0; i < 60; i++) {
         await tester.pump(const Duration(milliseconds: 16));
-        seen = seen || menu.evaluate().isNotEmpty;
+        seen = seen || dialog.evaluate().isNotEmpty;
       }
       expect(seen, isTrue);
-      expect(menu, findsNothing);
+      expect(dialog, findsNothing);
       expect(find.byType(NothingSurface), findsNothing);
     });
   }
