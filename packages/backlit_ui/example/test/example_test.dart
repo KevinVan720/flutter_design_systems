@@ -14,7 +14,10 @@ void main() {
     expect(find.text('Stopped'), findsOneWidget);
     await tester.tap(find.text('Plain'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(BacklitTheme.of(tester.element(find.text('Notes'))).effects.light, 0);
+    expect(
+      BacklitTheme.of(tester.element(find.text('Notes'))).effects.light,
+      0,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 }
