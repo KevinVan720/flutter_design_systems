@@ -7,15 +7,21 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: KeycapScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => KeycapAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                glyphKey(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-              command,
-            ],
+        topBar: WideBar(
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => KeycapAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  glyphKey(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
+                command,
+              ],
+            ),
           ),
         ),
         scroll: false,

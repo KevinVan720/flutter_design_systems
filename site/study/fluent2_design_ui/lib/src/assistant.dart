@@ -2,7 +2,7 @@ part of '../stint_fluent2_design.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => AboveKeyboard(
-    child: Fluent2Scaffold(
+    child: _Page(
       scroll: c.state != DataState.ready,
       topBar: Fluent2AppBar(
         title: Text(w.assistant),
@@ -438,7 +438,7 @@ class _Fluent2Assistant extends AssistantKit {
   // How far the list reaches past the page's gutters, so that the cards'
   // shadows are whole: on a phone to the screen's edges.
   static double _reach(BuildContext context) =>
-      AssistantPage.onPhone(context) ? 16 : 8;
+      AssistantPage.onPhone(context) ? 16 : 8 + WideWindow.beside(context);
 
   @override
   EdgeInsets talkPadding(BuildContext context) => EdgeInsets.symmetric(

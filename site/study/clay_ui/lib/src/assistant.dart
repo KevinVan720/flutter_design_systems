@@ -3,21 +3,23 @@ part of '../stint_clay.dart';
 extension _Assistant on _WorkspaceState {
   Widget assistant() => KeyboardInPage(
     child: ClayScreen(
-      topBar: ClayTopBar(
-        title: Text(w.assistant),
-        actions: [
-          ListenableBuilder(
-            listenable: c.assistant,
-            builder: (context, _) => c.assistant.entries.isEmpty
-                ? const SizedBox.shrink()
-                : ClayIconButton(
-                    tooltip: w.newChat,
-                    icon: const Icon(LucideIcons.squarePen),
-                    onPressed: c.assistant.newChat,
-                  ),
-          ),
-          command,
-        ],
+      topBar: WideBar(
+        child: ClayTopBar(
+          title: Text(w.assistant),
+          actions: [
+            ListenableBuilder(
+              listenable: c.assistant,
+              builder: (context, _) => c.assistant.entries.isEmpty
+                  ? const SizedBox.shrink()
+                  : ClayIconButton(
+                      tooltip: w.newChat,
+                      icon: const Icon(LucideIcons.squarePen),
+                      onPressed: c.assistant.newChat,
+                    ),
+            ),
+            command,
+          ],
+        ),
       ),
       scroll: false,
       // The talk scrolls under the page's margins, so that no slab's shadow is

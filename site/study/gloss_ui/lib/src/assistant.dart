@@ -7,19 +7,22 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: GlossScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => GlossTopBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                GlossIconButton(
-                  tooltip: w.newChat,
-                  icon: const Icon(LucideIcons.squarePen, size: 18),
-                  onPressed: c.assistant.newChat,
-                ),
-              command,
-            ],
+        topBar: WideBar(
+          strip: const GlossTopBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => GlossTopBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  GlossIconButton(
+                    tooltip: w.newChat,
+                    icon: const Icon(LucideIcons.squarePen, size: 18),
+                    onPressed: c.assistant.newChat,
+                  ),
+                command,
+              ],
+            ),
           ),
         ),
         scroll: false,

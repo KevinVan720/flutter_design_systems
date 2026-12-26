@@ -7,15 +7,18 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: ComicScaffold(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => ComicAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-              commands,
-            ],
+        topBar: WideBar(
+          strip: const ComicAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => ComicAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
+                commands,
+              ],
+            ),
           ),
         ),
         scroll: false,

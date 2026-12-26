@@ -7,19 +7,22 @@ extension _Assistant on _WorkspaceState {
       context: context,
       removeBottom: true,
       child: ApplianceScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => ApplianceAppBar(
-            title: Text(w.assistant),
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                keyButton(
-                  LucideIcons.squarePen,
-                  w.newChat,
-                  c.assistant.newChat,
-                ),
-              commandKey,
-            ],
+        topBar: WideBar(
+          strip: const ApplianceAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => ApplianceAppBar(
+              title: Text(w.assistant),
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  keyButton(
+                    LucideIcons.squarePen,
+                    w.newChat,
+                    c.assistant.newChat,
+                  ),
+                commandKey,
+              ],
+            ),
           ),
         ),
         scroll: false,

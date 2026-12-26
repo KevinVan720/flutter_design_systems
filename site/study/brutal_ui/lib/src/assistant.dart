@@ -7,18 +7,21 @@ extension _Assistant on _StudioState {
       context: context,
       removeBottom: true,
       child: BrutalScreen(
-        topBar: ListenableBuilder(
-          listenable: c.assistant,
-          builder: (_, _) => bar(
-            w.assistant,
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                BrutalAppBarAction(
-                  icon: const Icon(LucideIcons.squarePen),
-                  semanticLabel: w.newChat,
-                  onPressed: c.assistant.newChat,
-                ),
-            ],
+        topBar: WideBar(
+          strip: const BrutalAppBar(title: SizedBox.shrink()),
+          child: ListenableBuilder(
+            listenable: c.assistant,
+            builder: (_, _) => bar(
+              w.assistant,
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  BrutalAppBarAction(
+                    icon: const Icon(LucideIcons.squarePen),
+                    semanticLabel: w.newChat,
+                    onPressed: c.assistant.newChat,
+                  ),
+              ],
+            ),
           ),
         ),
         scroll: false,

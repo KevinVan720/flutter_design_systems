@@ -2,7 +2,7 @@ part of '../stint_material_expressive.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => AboveKeyboard(
-    child: ExpressiveScaffold(
+    child: _Page(
       scroll: c.state != DataState.ready,
       topBar: ExpressiveAppBar(
         title: Text(w.assistant),

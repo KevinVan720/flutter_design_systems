@@ -385,12 +385,14 @@ class _Page extends StatelessWidget {
     this.topBar,
     this.scroll = true,
     this.maxWidth = CarbonScreen.pageWidth,
+    this.style,
     this.footer,
     required this.body,
   });
   final Widget? topBar;
   final bool scroll;
   final double maxWidth;
+  final CarbonStyle? style;
   final Widget? footer;
   final Widget body;
 
@@ -414,6 +416,7 @@ class _Page extends StatelessWidget {
           maxWidth: beside.start == 0
               ? maxWidth
               : beside.start + width - margins,
+          style: style,
           footer: footer,
           body: Padding(
             padding: EdgeInsetsDirectional.only(start: beside.start),

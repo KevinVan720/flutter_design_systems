@@ -2,7 +2,7 @@ part of '../stint_ledger.dart';
 
 extension _Assistant on _BookState {
   Widget assistant() => AboveKeyboard(
-    child: LedgerScreen(
+    child: _Page(
       scrollable: c.state != DataState.ready,
       topBar: ListenableBuilder(
         listenable: c.assistant,

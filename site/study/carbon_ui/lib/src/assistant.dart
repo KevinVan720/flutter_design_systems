@@ -2,7 +2,7 @@ part of '../stint_carbon.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => KeyboardInPage(
-    child: CarbonScreen(
+    child: _Page(
       scroll: c.state != DataState.ready,
       maxWidth: _measure,
       // The talk goes up to the bar's own line.
