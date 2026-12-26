@@ -26,7 +26,7 @@ class _SaveNoteState extends State<SaveNote> {
       ),
       HyperSliverPage(
         sliver: HyperSliverListGroup(
-          itemCount: 12,
+          itemCount: 8,
           itemBuilder: (context, i) =>
               HyperListTile(title: Text('Note ${i + 1}')),
         ),
