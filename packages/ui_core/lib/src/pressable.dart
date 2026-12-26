@@ -1108,6 +1108,9 @@ class RawButtonState extends State<RawButton> {
           ? null
           : widget.onPressed != null
           ? _press
+          // What has no role and nothing to press is no control that waits.
+          : role == RawButtonRole.none
+          ? null
           : _wait,
       onLongPress: presses && enabled ? widget.onLongPress : null,
       // A button that is a swipe row's whole content offers the row's

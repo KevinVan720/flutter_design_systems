@@ -25,6 +25,7 @@
 ### Fixed
 
 - A `RawButton` built with a `focusNode` that has the focus already shows it.
+- A `RawButton` with no role and no `onPressed` offers a screen reader no press.
 - `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
   showing its item. It was gone at once, with an empty frame before the list.
 

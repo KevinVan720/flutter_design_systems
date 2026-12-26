@@ -785,6 +785,11 @@ void main() {
     final node = tester.getSemantics(card('b'));
     expect(node.value, '1 of 3');
     expect(node.label, 'b');
+    expect(
+      node.getSemanticsData().hasAction(SemanticsAction.tap),
+      isFalse,
+      reason: 'a press opens nothing here',
+    );
     final actions = {
       for (final id in node.getSemanticsData().customSemanticsActionIds!)
         CustomSemanticsAction.getAction(id)!.label: id,
