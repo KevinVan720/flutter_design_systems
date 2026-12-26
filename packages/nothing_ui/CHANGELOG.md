@@ -4,6 +4,8 @@ The first release of Nothing: controls in black, white and grey, with round shap
 a slab serif.
 
 - `NothingApp` and `NothingThemeData`, light and dark, with Geist, Geist Mono and the two faces for figures and names.
+- `NothingApp.router` for a router, `NothingScaffold.branches` with a navigator for each place, and `NothingHost` for an
+  app that stands on another app widget.
 - The theme takes your accent, corners, density and typeface, and sets figures and titles with or without their own faces.
   A `NothingStyle` changes one kind of part, or one part.
 - 109 parts on ui_core's behaviours, among them charts, date and time pickers, a command palette, and the small parts for

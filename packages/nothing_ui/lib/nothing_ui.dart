@@ -2,7 +2,10 @@
 /// of dots and page names in a slab serif.
 library;
 
+export 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 export 'src/app.dart';
 export 'src/page_route.dart';

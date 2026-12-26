@@ -10,6 +10,7 @@
     "helperText": "Help under the options.",
     "errorText": "An error message under the options.",
     "direction": "Whether the options are in a column, or in a row that wraps.",
-    "semanticLabel": "The name of the group for a screen reader, when there is no `legendText`."
+    "semanticLabel": "The name of the group for a screen reader, when there is no `legendText`.",
+    "itemBuilder": "Builds what stands beside a circle, instead of the words of `labelOf`."
   }
 }

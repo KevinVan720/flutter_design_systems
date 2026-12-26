@@ -10,7 +10,10 @@ class ReviewChange extends StatelessWidget {
       child: NothingCodeBlock.lines(
         const [
           NothingCodeLine('void main() {', number: 1),
-          NothingCodeLine("  print('Hello');", change: NothingLineChange.removed),
+          NothingCodeLine(
+            "  print('Hello');",
+            change: NothingLineChange.removed,
+          ),
           NothingCodeLine(
             "  print('Good morning');",
             change: NothingLineChange.added,

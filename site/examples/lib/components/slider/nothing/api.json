@@ -10,7 +10,11 @@
     "decreaseLabel": "The name of the minus button, for a screen reader.",
     "increaseLabel": "The name of the plus button, for a screen reader.",
     "semanticLabel": "The name of the slider, for a screen reader.",
-    "label": "The value as text. It shows above the knob while you drag, and a screen reader reads it."
+    "semanticFormatterCallback": "How a screen reader says a value. By default as a percentage.",
+    "label": "The value as text. It shows above the knob while you drag, and a screen reader reads it.",
+    "icon": "With `NothingSlider.thick`: an icon at its start, for example a sun or a speaker.",
+    "onChangeStart": "Called when a drag starts.",
+    "onChangeEnd": "Called when a drag ends."
   },
   "keyboardNote": "Without `divisions` it is a thin line with a round knob. With them it is a thick track with a dot at each step. `NothingSlider.steps` is a row of short bars for a few values. `NothingSlider.thick` is a tall pill that fills up, with an icon in it."
 }

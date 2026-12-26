@@ -8,6 +8,8 @@
     "labelText": "The label above the box.",
     "message": "Which files are accepted, such as \"PDF or PNG, up to 10 MB\".",
     "helperText": "Help under the box.",
-    "errorText": "An error message under the box."
+    "errorText": "An error message under the box.",
+    "dragging": "Whether a file is held over the box. Its edge turns darker.",
+    "required": "Whether a file has to be chosen. The name gets a star."
   }
 }

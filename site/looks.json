@@ -2148,9 +2148,40 @@
           "#2e2e2e",
           "#1c1c1c"
         ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#b69cf0",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#b69cf0",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
       }
     ],
-    "parts": {},
+    "settings": {
+      "accent": "the one colour. The hand of a timer, the bar that plays now, a new badge and the button of NothingButton.accent have it. Words and icons on it turn black or white, whichever is easier to read.",
+      "titles": "the typeface of page names. A narrow slab serif by default, or the typeface of all other words.",
+      "figures": "the typeface of large figures. Dots by default, or the typeface of all other words.",
+      "corners": "how round each kind of part is: buttons, fields, groups of rows, cards, dialogs, menus and sheets. NothingCorners.all gives them all one radius.",
+      "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
+      "typeface": "the typeface of every word but page names. Geist by default.",
+      "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
+      "buttonStyle and one for each other part": "the colours, corners, edge, padding and text of one kind of part."
+    },
+    "parts": {
+      "NothingDotPicture": "nothing_ui/NothingDotPicture-class.html",
+      "NothingSliverAppBar": "nothing_ui/NothingSliverAppBar-class.html",
+      "NothingSliverPage": "nothing_ui/NothingSliverPage-class.html",
+      "NothingStyle": "nothing_ui/NothingStyle-class.html"
+    },
     "recipeSources": {}
   },
   "pixel_art": {

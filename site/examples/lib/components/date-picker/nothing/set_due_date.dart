@@ -1,4 +1,3 @@
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:nothing_ui/nothing_ui.dart';
 
 class SetDueDate extends StatefulWidget {

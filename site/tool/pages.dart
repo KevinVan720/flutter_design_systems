@@ -391,6 +391,11 @@ String lookFacts(String id, Json look) {
   final palettesNote = presets
       ? '$name ships its default palette. These five additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+  // What the theme can be given, each with what a person sees of it, where a look tells it.
+  final settings = look['settings'] as Map?;
+  final themeSettings = settings == null
+      ? ''
+      : '<section class="look-facts" id="settings-of-the-theme"><h2>Theme settings</h2><ul>${[for (final e in settings.entries) '<li><code>${escape(e.key as String)}</code>: ${escape(e.value as String)}</li>'].join()}</ul></section>\n';
   // A picture of every style side by side, in light and dark mode, where a look has one.
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
@@ -414,7 +419,7 @@ ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
 <details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details></section>
-<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>''';
+$themeSettings<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>''';
 }
 
 void renderStint() {

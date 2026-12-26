@@ -7,7 +7,9 @@
     "wrap": "Whether long lines wrap. By default the block scrolls sideways, and a line fades out where it goes on.",
     "textDirection": "The direction of the lines. By default from left to right, as code runs.",
     "copyable": "Whether to show the copy button.",
-    "onCopy": "Called after the code was copied."
+    "onCopy": "Called after the code was copied.",
+    "copyLabel": "The word on the copy button.",
+    "copiedLabel": "The word on the copy button for a moment after a press."
   },
   "keyboardNote": "The code is set in Geist Mono, which comes with the package. A font family in `style` replaces it."
 }

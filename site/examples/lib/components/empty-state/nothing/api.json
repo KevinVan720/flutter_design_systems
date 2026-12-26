@@ -6,6 +6,7 @@
     "icon": "The icon above the title. By default it follows the tone.",
     "actions": "Buttons under the message.",
     "compact": "Whether to use a smaller icon and title, for a small panel.",
-    "picture": "A picture in place of the icon, in a frame of dots."
+    "picture": "A picture in place of the icon, in a frame of dots.",
+    "tone": "The kind of message: neutral, success, warning or danger. It sets the icon and its colour."
   }
 }

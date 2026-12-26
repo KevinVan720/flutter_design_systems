@@ -245,6 +245,10 @@ extension _Projects on _WorkspaceState {
         ),
       ),
       _Section(
+        title: w.brief,
+        child: Text(c.briefOf(id), style: type.reading),
+      ),
+      _Section(
         title: w.hoursUsed,
         aside: w.usedOfBudget(used, plan.budget),
         over: used > plan.budget,

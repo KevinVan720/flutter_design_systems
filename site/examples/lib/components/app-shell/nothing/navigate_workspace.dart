@@ -14,7 +14,10 @@ class _NavigateWorkspaceState extends State<NavigateWorkspace> {
     header: const Text('Workspace'),
     destinations: const [
       NothingDestination(icon: NothingIcon(NothingIcons.home), label: 'Home'),
-      NothingDestination(icon: NothingIcon(NothingIcons.search), label: 'Search'),
+      NothingDestination(
+        icon: NothingIcon(NothingIcons.search),
+        label: 'Search',
+      ),
     ],
     selectedIndex: selected,
     onDestinationSelected: (next) => setState(() => selected = next),
