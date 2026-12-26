@@ -43,6 +43,7 @@ void main() {
     Size size = const Size(800, 400),
     double cardHeight = 40,
     bool reader = false,
+    Size? step,
   }) => harness(
     textDirection: direction,
     reduceMotion: still,
@@ -55,6 +56,7 @@ void main() {
             columnWidth: 200,
             columnSpacing: 10,
             itemSpacing: 10,
+            moveStep: step,
             columns: [
               for (final MapEntry(:key, :value) in lists.entries)
                 RawBoardColumn(id: key, label: key, items: [...value]),
@@ -212,6 +214,39 @@ void main() {
       expect(tester.getTopLeft(card('b')).dy, 20);
       await gesture.up();
       await tester.pumpAndSettle();
+    });
+
+    testWidgets('on a grid every card moves in whole steps', (tester) async {
+      await tester.pumpWidget(board(step: const Size(20, 25)));
+      final copy = find.descendant(
+        of: find.byType(Transform),
+        matching: find.text('a'),
+      );
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('a')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await gesture.moveBy(const Offset(0, 6));
+      await tester.pump(const Duration(milliseconds: 16));
+      await gesture.moveBy(const Offset(33, 49));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      // On the grid that starts at the board's corner.
+      final held = tester.getTopLeft(copy.last);
+      expect(held.dx % 20, 0);
+      expect(held.dy % 25, 0);
+      expect((held - const Offset(33, 75)).distance, lessThan(20));
+      // The one that makes room comes in steps from where it was.
+      for (var i = 0; i < 6; i++) {
+        final left = tester.getTopLeft(card('b')).dy - 20;
+        expect(left % 25, 0);
+        await tester.pump(const Duration(milliseconds: 30));
+      }
+      await gesture.up();
+      await tester.pumpAndSettle();
+      // At rest it is where the list puts it, on the grid or not.
+      expect(lists['todo'], ['b', 'a', 'c']);
+      expect(tester.getTopLeft(find.text('a')), const Offset(0, 70));
     });
 
     testWidgets('a click that slips a little is a click', (tester) async {

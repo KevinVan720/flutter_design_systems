@@ -24,7 +24,8 @@
 - `RawImageViewerRoute` and `RawThumbnail`: a picture opens out of its small one and goes back into it, to turn, zoom
   and pull away. Pictures come as an `ImageProvider` or from a builder, and only the neighbours are loaded.
 - `RawBoard`: columns of cards that move with a mouse, a finger, the keyboard or a screen reader. The app holds the
-  lists and may refuse a move; long columns are built as they come into view.
+  lists and may refuse a move; long columns are built as they come into view. In a design system on a grid the cards
+  move in whole steps (`moveStep`).
 - `RawTextField.suggestion`: how the text could go on, in grey after the caret. Tab takes it, Option or Ctrl with the
   arrow key takes a word, Escape hides it.
 - `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.

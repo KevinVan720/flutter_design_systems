@@ -259,6 +259,7 @@ class RawBoard<T extends Object> extends StatefulWidget {
     this.itemsPadding = EdgeInsets.zero,
     this.controller,
     this.semanticLabel,
+    this.moveStep,
     this.motion = const RawMotion.timed(
       duration: Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -319,6 +320,11 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// What a screen reader calls the board.
   final String? semanticLabel;
 
+  /// The steps, across and down, in which the cards move: the one a pointer
+  /// holds, counted from the board's corner, and those that make room for it. For
+  /// a design system that stands on a grid. Null: they move smoothly.
+  final Size? moveStep;
+
   /// How the cards make room, and how a card let go of goes to its place.
   final RawMotion motion;
 
@@ -365,6 +371,7 @@ class RawBoard<T extends Object> extends StatefulWidget {
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(DiagnosticsProperty<Size>('moveStep', moveStep, defaultValue: null))
       ..add(DiagnosticsProperty<RawMotion>('motion', motion));
   }
 }
@@ -446,6 +453,8 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   late final AnimationController _landing = AnimationController(vsync: this)
     ..addListener(_flyHome);
   Offset _landedFrom = Offset.zero;
+  // Where a card let go of goes, in the view.
+  Offset _home = Offset.zero;
   // Runs while a held card moves or moves something on, and a moment longer:
   // the cards still glide to their places. The time of its last frame, and of
   // the last one in which something moved.
@@ -904,11 +913,24 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     if (held == null || to == null || !held.landing) return;
     final box = _lane(to.column).items[held.key]?.context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
-    _flying.value = Offset.lerp(
-      _landedFrom,
-      box.localToGlobal(Offset.zero),
-      _landing.value,
-    )!;
+    _home = box.localToGlobal(Offset.zero);
+    _flying.value = Offset.lerp(_landedFrom, _home, _landing.value)!;
+  }
+
+  // Where a card at [at] is drawn: there, or at the nearest of its steps. They
+  // are counted from the board's corner, and on its way home from there, so that
+  // the last one is its place.
+  Offset _stepped(Offset at, {required bool landing}) {
+    final step = widget.moveStep;
+    final board = context.findRenderObject();
+    if (step == null || step.isEmpty || board is! RenderBox) return at;
+    final from = landing ? _home : board.localToGlobal(Offset.zero);
+    final way = at - from;
+    return from +
+        Offset(
+          (way.dx / step.width).roundToDouble() * step.width,
+          (way.dy / step.height).roundToDouble() * step.height,
+        );
   }
 
   // The offset the board shows column [index] whole at, moving least.
@@ -1196,6 +1218,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       order: _order,
       // Not a slot, which opens where the card is.
       motion: isSlot ? null : widget.motion,
+      step: widget.moveStep?.height,
       child: Listener(
         onPointerDown: (event) => _pointerDown(item, event),
         child: isSlot
@@ -1272,10 +1295,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                       builder: (context, at, child) {
                         final overlay = Overlay.of(this.context).context
                             .findRenderObject();
+                        final shown = _stepped(at, landing: held.landing);
                         return Transform.translate(
                           offset: overlay is RenderBox && overlay.hasSize
-                              ? overlay.globalToLocal(at)
-                              : at,
+                              ? overlay.globalToLocal(shown)
+                              : shown,
                           child: child,
                         );
                       },
@@ -1456,6 +1480,7 @@ class _BoardItem extends StatefulWidget {
     required this.itemKey,
     required this.order,
     required this.motion,
+    required this.step,
     required this.child,
   });
 
@@ -1463,6 +1488,7 @@ class _BoardItem extends StatefulWidget {
   final Object itemKey;
   final int order;
   final RawMotion? motion;
+  final double? step;
   final Widget child;
 
   @override
@@ -1515,6 +1541,7 @@ class _BoardItemState extends State<_BoardItem>
   @override
   Widget build(BuildContext context) => _Glide(
     away: _away,
+    step: widget.step,
     order: widget.order,
     glides:
         widget.motion != null &&
@@ -1527,6 +1554,7 @@ class _BoardItemState extends State<_BoardItem>
 class _Glide extends SingleChildRenderObjectWidget {
   const _Glide({
     required this.away,
+    required this.step,
     required this.order,
     required this.glides,
     required this.onMoved,
@@ -1534,6 +1562,7 @@ class _Glide extends SingleChildRenderObjectWidget {
   });
 
   final AnimationController away;
+  final double? step;
   final int order;
   final bool glides;
   final ValueChanged<double> onMoved;
@@ -1576,6 +1605,12 @@ class _RenderGlide extends RenderProxyBox {
 
   double get _away => _found ?? _widget.away.value;
 
+  // The same as drawn: in whole steps, where the cards move in them.
+  double get _shown => switch (_widget.step) {
+    final step? when step > 0 => (_away / step).roundToDouble() * step,
+    _ => _away,
+  };
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
@@ -1607,12 +1642,12 @@ class _RenderGlide extends RenderProxyBox {
       }
     }
     _place = place;
-    super.paint(context, offset.translate(0, _away));
+    super.paint(context, offset.translate(0, _shown));
   }
 
   @override
   void applyPaintTransform(RenderObject child, Matrix4 transform) =>
-      transform.translateByDouble(0, _away, 0, 1);
+      transform.translateByDouble(0, _shown, 0, 1);
 }
 
 // A mouse's drag, which starts a little later than Flutter's: a click that
