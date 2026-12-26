@@ -73,7 +73,7 @@ A set of your own changes only the values it gives:
 | `press` | How far a press pushes a panel to the wall. |
 | `run` | How fast the light runs round a part that is at work. |
 
-Without light every state still shows: what is chosen lies on a raised panel, the main action has a line round it, and what is wrong is red. People who ask their system for more contrast get this form, whatever the app sets.
+Without light every state still shows: what is chosen lies on a raised panel, the main action has a line round it, and what is wrong is red. People who ask their system for more contrast get this form whatever the app sets, with a line round every part and quiet words that are easier to read.
 
 ## Give the light room
 
