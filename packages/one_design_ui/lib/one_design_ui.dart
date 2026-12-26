@@ -7,6 +7,7 @@ export 'package:flutter/widgets.dart';
 
 export 'src/app.dart';
 export 'src/face/face.dart';
+export 'src/face/glow.dart' show OneGlow, OneGlowGround;
 export 'src/face/ground.dart';
 export 'src/face/outline.dart' show OneCorners;
 export 'src/face/surface.dart' show OneSurface, RenderOneSurface;
@@ -21,7 +22,8 @@ export 'src/parts/avatar_group.dart';
 export 'src/parts/badge.dart';
 export 'src/parts/banner.dart';
 export 'src/parts/breadcrumb.dart';
-export 'src/parts/button.dart' show OneButton, OneButtonSize, OneIconButton;
+export 'src/parts/button.dart'
+    show OneButton, OneButtonSize, OneFootButtons, OneIconButton;
 export 'src/parts/calendar.dart' show OneCalendar, OneDateRange;
 export 'src/parts/card.dart' show OneCard;
 export 'src/parts/carousel.dart';

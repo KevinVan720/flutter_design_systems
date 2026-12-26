@@ -16,6 +16,7 @@ import '../theme/theme.dart';
 import 'face.dart';
 import 'fading.dart';
 import 'outline.dart';
+import 'shadow.dart';
 
 /// One piece of One UI: a box of one colour with round corners behind [child].
 ///
@@ -546,14 +547,14 @@ class RenderOneSurface extends RenderProxyBox {
   ) {
     // The blur is whole from the start and fades in with the rest: one that
     // grows costs the graphics card a new program at every few steps.
-    final sigma =
-        (_piece.face.lift == OneLift.low ? 14.0 : 24.0) * _piece.glass.blur!;
+    final bar = _piece.face.lift == OneLift.low;
+    final sigma = (bar ? 17.0 : 24.0) * _piece.glass.blur!;
     final box = outline.rect;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
       layer.filter = ui.ImageFilter.compose(
         outer: ColorFilter.matrix(
-          _under(tint, 1 + 2.1 * _piece.glass.vividness!),
+          _under(tint, 1 + (bar ? 0.8 : 2.1) * _piece.glass.vividness!),
         ),
         inner: ui.ImageFilter.blur(
           sigmaX: sigma,
@@ -631,49 +632,13 @@ class RenderOneSurface extends RenderProxyBox {
         );
   }
 
-  void _paintShadow(Canvas canvas, OneOutline outline, double shown) {
-    final dark = _piece.isDark;
-    final high = _piece.face.lift == OneLift.high;
-    final slight = _piece.face.lift == OneLift.slight;
-    final strength = shown * _piece.lift;
-    final box = outline.rect;
-    Color black(double share) =>
-        Color.fromRGBO(0, 0, 0, math.min(share * strength, 1));
-    OneOutline moved(double y) => OneOutline(
-      box.translate(0, y),
-      outline.radius,
-      corners: outline.corners,
-    );
-    // Only round the piece: some of them let the page through.
-    canvas
-      ..save()
-      ..clipPath(
-        Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(box.inflate(90))
-          ..addPath(outline.toPath(), Offset.zero),
-      );
-    final (a, down, soft) = slight
-        ? (dark ? 0.3 : 0.09, 2.0, 3.0)
-        : high
-        ? (dark ? 0.4 : 0.14, 8.0, 14.0)
-        : dark
-        ? (0.4, 6.0, 9.0)
-        : (0.09, 5.0, 8.0);
-    moved(down).draw(
-      canvas,
-      Paint()
-        ..color = black(a)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft),
-    );
-    if (!dark) {
-      moved(0).draw(
+  void _paintShadow(Canvas canvas, OneOutline outline, double shown) =>
+      onePaintShadow(
         canvas,
-        Paint()
-          ..color = black(high ? 0.3 : (slight ? 0.1 : 0.16))
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 0.5),
+        outline,
+        _piece.face.lift,
+        strength: shown * _piece.lift,
+        isDark: _piece.isDark,
+        edged: _piece.face.edge != null,
       );
-    }
-    canvas.restore();
-  }
 }

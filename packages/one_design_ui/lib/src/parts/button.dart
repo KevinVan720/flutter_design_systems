@@ -9,6 +9,7 @@ import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'page.dart' show OnePage;
 
 enum _Kind { neutral, primary, text }
 
@@ -16,14 +17,14 @@ enum _Kind { neutral, primary, text }
 ///
 /// {@category Actions}
 enum OneButtonSize {
-  /// 52 high: the one button at the foot of a page.
-  large(52, 24, 160, 20, 17),
+  /// 53 high: a button at the foot of a page, as in [OneFootButtons].
+  large(53, 24, 160, 20, 17),
 
   /// 40 high: a button on a page or a card.
   medium(40, 20, 92, 18, 15.2),
 
-  /// 36 high: a button in a row.
-  small(36, 16, 0, 16, 14.6);
+  /// 32 high: a button in a row.
+  small(32, 16, 0, 16, 14.6);
 
   const OneButtonSize(
     this.height,
@@ -167,6 +168,15 @@ class OneButton extends StatelessWidget {
       builder: (context, states, _) {
         final part = OnePart(context, layers, states);
         final c = part.colors;
+        // Over the foot of a page it is large, and on a soft colour, where it is
+        // white, a little less so.
+        final foots = OneAtFoot.of(context);
+        final white = foots && OneGround.of(context) == OneGroundKind.glow;
+        final size = !foots
+            ? this.size
+            : white
+            ? OneButtonSize.medium
+            : OneButtonSize.large;
         final scope = OneFootScope.maybeOf(context);
         final foot = scope != null;
         final floats = scope?.floats ?? false;
@@ -184,7 +194,7 @@ class OneButton extends StatelessWidget {
         final height = part.height(
           floats
               ? 52
-              : foot
+              : foot || white
               ? 44
               : size.height,
         );
@@ -226,7 +236,7 @@ class OneButton extends StatelessWidget {
         }
         return OnePressable(
           child: part.surface(
-            _face(part, kind),
+            _face(context, part, kind),
             sinks: true,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -265,11 +275,12 @@ class OneButton extends StatelessWidget {
     );
   }
 
-  OneFace _face(OnePart part, _Kind kind) {
+  OneFace _face(BuildContext context, OnePart part, _Kind kind) {
     final c = part.colors;
-    // On the page itself a button stands out a little.
-    final lift = part.ground == OneGroundKind.page && !part.isDisabled
-        ? OneLift.slight
+    // Over the foot of a page a button floats.
+    final foot = OneAtFoot.of(context);
+    final lift = OneAtFoot.isAloneAt(context) && !part.isDisabled
+        ? OneLift.low
         : OneLift.none;
     if (kind == _Kind.primary) {
       return oneAccentFace(
@@ -277,15 +288,27 @@ class OneButton extends StatelessWidget {
         color: isDestructiveAction ? c.danger : null,
       ).copyWith(lift: lift);
     }
+    if (kind == _Kind.text) {
+      return OneFace(
+        fill: part.ground.fillColor(c).withValues(alpha: 0),
+        radius: 100,
+      );
+    }
+    if (foot) {
+      // On a page with a soft colour it is as white as the cards.
+      final white = part.ground == OneGroundKind.glow;
+      return OneFace(
+        fill: white ? c.bar : c.fill,
+        radius: 100,
+        edge: white ? null : c.outline,
+        edgeWidth: white ? 0 : 0.7,
+        lift: white ? OneLift.none : lift,
+      );
+    }
     final fill = part.ground.fillColor(c);
     return OneFace(
-      fill: kind == _Kind.text
-          ? fill.withValues(alpha: 0)
-          : part.isDisabled
-          ? part.faded(fill)
-          : fill,
+      fill: part.isDisabled ? part.faded(fill) : fill,
       radius: 100,
-      lift: kind == _Kind.text ? OneLift.none : lift,
     );
   }
 
@@ -305,6 +328,68 @@ class OneButton extends StatelessWidget {
         ),
       )
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}
+
+/// The one or two buttons over the foot of a page, for [OnePage.foot]: one alone
+/// is a little wider than its words, two share the width of a phone.
+///
+/// ```dart
+/// OnePage(
+///   foot: OneFootButtons(
+///     children: [
+///       OneButton(onPressed: cancel, child: const Text('Cancel')),
+///       OneButton.primary(onPressed: next, child: const Text('Next')),
+///     ],
+///   ),
+///   slivers: form,
+/// )
+/// ```
+///
+/// {@category Actions}
+class OneFootButtons extends StatelessWidget {
+  /// [children] beside each other.
+  const OneFootButtons({super.key, required this.children});
+
+  /// The buttons, the main one last. They are [OneButtonSize.large] here.
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final alone = children.length == 1;
+    final white = OneGround.of(context) == OneGroundKind.glow;
+    return OneAtFoot(
+      isAlone: alone,
+      child: Padding(
+        // They stand a little higher than a bar or a field does.
+        padding: EdgeInsets.fromLTRB(
+          alone ? 0 : (white ? 14 : 9.5),
+          0,
+          alone ? 0 : (white ? 14 : 9.5),
+          17,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: 201,
+            maxWidth: alone ? double.infinity : 200.0 * children.length + 9,
+          ),
+          child: alone
+              ? IntrinsicWidth(child: children.single)
+              : Row(
+                  spacing: white ? 8 : 9,
+                  children: [
+                    for (final child in children) Expanded(child: child),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(IntProperty('children', children.length));
   }
 }
 

@@ -2,11 +2,10 @@ part of '../stint_one_design.dart';
 
 extension _Today on _WorkspaceState {
   Widget today() {
-    final left = c.todayTasks.where((t) => !t.done).length;
     return screen(
       title: w.today,
-      largeTitle: w.greeting,
-      subtitle: w.openTaskCount(left),
+      small: true,
+      glow: const OneGlow(),
       actions: [
         KeyedSubtree(key: commandSpot, child: command),
         if (!wide)
@@ -375,10 +374,12 @@ class _Count extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: type.caption,
+                  style: type.caption.copyWith(
+                    color: OneTheme.of(context).colors.inkSoft,
+                  ),
                 ),
               ),
-              Text(value, style: type.control),
+              Text(value, style: type.bodyStrong),
             ],
           ),
         ],

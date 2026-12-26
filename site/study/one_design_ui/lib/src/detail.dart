@@ -141,7 +141,7 @@ class _EditorState extends State<_Editor> {
   Widget _page(BuildContext context, TaskDraft d) {
     final t = d.task;
     final comments = !d.isNew && c.taskView == TaskView.comments;
-    final page = widget.studio.screen(
+    return widget.studio.screen(
       title: d.isNew ? w.newTask : w.taskDetail,
       small: true,
       reading: true,
@@ -180,7 +180,7 @@ class _EditorState extends State<_Editor> {
           ),
       ],
       foot: comments
-          ? null
+          ? _writeComment()
           : OneToolbar(
               isFloating: true,
               semanticLabel: w.actions,
@@ -237,58 +237,22 @@ class _EditorState extends State<_Editor> {
         ),
       ],
     );
-    if (!comments) return page;
-    final pad = MediaQuery.paddingOf(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Expanded(child: page),
-        RawToasterKeepClear(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final side =
-                  (box.maxWidth - widget.studio.column(box.maxWidth)) / 2;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  8,
-                  side,
-                  math.min(
-                        pad.bottom,
-                        MediaQuery.viewPaddingOf(context).bottom,
-                      ) +
-                      12,
-                ),
-                child: _writeComment(),
-              );
-            },
-          ),
-        ),
-      ],
-    );
   }
 
   Widget _writeComment() => CommentField(
     onSend: (text) => c.comment(widget.id, text),
-    builder: (_, text, send) => Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      spacing: 10,
-      children: [
-        Expanded(
-          child: OneTextField(
-            controller: text,
-            hintText: w.writeComment,
-            semanticLabel: w.writeComment,
-            minLines: 1,
-            maxLines: 4,
-          ),
-        ),
-        OneIconButton.primary(
-          icon: const OneIcon(OneIcons.arrowUp, weight: 2.2),
-          semanticLabel: w.send,
-          onPressed: send,
-        ),
-      ],
+    builder: (_, text, send) => OneTextField(
+      floats: true,
+      controller: text,
+      hintText: w.writeComment,
+      semanticLabel: w.writeComment,
+      minLines: 1,
+      maxLines: 4,
+      trailing: OneFieldButton(
+        icon: const OneIcon(OneIcons.arrowUp),
+        semanticLabel: w.send,
+        onPressed: send,
+      ),
     ),
   );
 

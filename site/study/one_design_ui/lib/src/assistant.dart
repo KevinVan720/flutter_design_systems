@@ -2,43 +2,47 @@ part of '../stint_one_design.dart';
 
 extension _Assistant on _WorkspaceState {
   /// The talk with the assistant, between a bar and a field that stand still.
-  Widget assistant() => AboveKeyboard(
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => OneAppBar(
-            title: Text(w.assistant),
-            automaticallyImplyLeading: false,
-            actions: [
-              if (c.assistant.entries.isNotEmpty)
-                OneTooltip(
-                  message: w.newChat,
-                  child: OneIconButton.plain(
-                    icon: const OneIcon(OneIcons.edit),
-                    semanticLabel: w.newChat,
-                    onPressed: c.assistant.newChat,
+  Widget assistant() => OneGlowGround(
+    glow: const OneGlow(),
+    child: AboveKeyboard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => OneAppBar(
+              title: Text(w.assistant),
+              maxWidth: OnePage.forms,
+              automaticallyImplyLeading: false,
+              actions: [
+                if (c.assistant.entries.isNotEmpty)
+                  OneTooltip(
+                    message: w.newChat,
+                    child: OneIconButton.plain(
+                      icon: const OneIcon(OneIcons.edit),
+                      semanticLabel: w.newChat,
+                      onPressed: c.assistant.newChat,
+                    ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        Expanded(
-          child: Builder(
-            builder: (context) => MediaQuery.removePadding(
-              context: context,
-              removeTop: true,
-              child: dataBody(
-                () => AssistantPage(
-                  model: c,
-                  kit: _OneAssistant(margin: margin),
+          Expanded(
+            child: Builder(
+              builder: (context) => MediaQuery.removePadding(
+                context: context,
+                removeTop: true,
+                child: dataBody(
+                  () => AssistantPage(
+                    model: c,
+                    kit: _OneAssistant(margin: margin),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -405,19 +409,9 @@ class _OneAssistant extends AssistantKit {
       focusNode: focusNode,
       hintText: w.assistantHint,
       semanticLabel: w.assistantHint,
+      floats: true,
       minLines: 1,
       maxLines: 6,
-      // As high and as round as the bar with the app's places.
-      style: OneStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(0, _fieldHeight)),
-        borderRadius: const WidgetStatePropertyAll(
-          BorderRadius.all(Radius.circular(_fieldHeight / 2)),
-        ),
-        padding: const WidgetStatePropertyAll(
-          EdgeInsetsDirectional.fromSTEB(20, 14, 8, 14),
-        ),
-        textStyle: WidgetStatePropertyAll(_type(context).reading),
-      ),
       trailing: OneFieldButton(
         icon: swap<OneIconData>(
           icon,
@@ -437,7 +431,7 @@ class _OneAssistant extends AssistantKit {
     );
   }
 
-  static const double _fieldHeight = 54;
+  static const double _fieldHeight = 50;
 
   @override
   Widget speaking(
@@ -480,6 +474,18 @@ class _OneAssistant extends AssistantKit {
     ),
   );
 
+  // The talk goes out softly at both its ends.
+  static Shader _goesOut(Rect box) {
+    const full = Color(0xFF000000), none = Color(0x00000000);
+    final share = math.min(0.5, _out / math.max(1, box.height));
+    return LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment.bottomCenter,
+      colors: const [none, full, full, none],
+      stops: [0, share, 1 - share, 1],
+    ).createShader(box);
+  }
+
   @override
   EdgeInsets talkPadding(BuildContext context) =>
       EdgeInsets.symmetric(horizontal: margin, vertical: 20);
@@ -497,13 +503,12 @@ class _OneAssistant extends AssistantKit {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              talk,
-              const _GoesOut(top: true),
-              const _GoesOut(top: false),
-            ],
+          child: ClipRect(
+            child: ShaderMask(
+              blendMode: BlendMode.dstIn,
+              shaderCallback: _goesOut,
+              child: talk,
+            ),
           ),
         ),
         Padding(
@@ -516,35 +521,6 @@ class _OneAssistant extends AssistantKit {
           child: field,
         ),
       ],
-    );
-  }
-}
-
-// The page's grey over an end of the talk, so that it goes out softly.
-class _GoesOut extends StatelessWidget {
-  const _GoesOut({required this.top});
-  final bool top;
-
-  @override
-  Widget build(BuildContext context) {
-    final page = OneTheme.of(context).colors.page;
-    return Align(
-      alignment: top ? Alignment.topCenter : Alignment.bottomCenter,
-      child: IgnorePointer(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: top ? Alignment.topCenter : Alignment.bottomCenter,
-              end: top ? Alignment.bottomCenter : Alignment.topCenter,
-              colors: [page, page.withValues(alpha: 0)],
-            ),
-          ),
-          child: const SizedBox(
-            width: double.infinity,
-            height: _OneAssistant._out,
-          ),
-        ),
-      ),
     );
   }
 }

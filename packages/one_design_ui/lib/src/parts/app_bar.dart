@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/glow.dart';
 import '../face/surface.dart';
 import '../icons/icons.dart';
 import '../theme/feel.dart';
@@ -483,7 +484,8 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     return _TopOfPage(
       tall: tall,
       wide: wide,
-      page: part.colors.page,
+      above: MediaQuery.paddingOf(context).top,
+      page: OneGroundScope.of(context).at(0),
       stretch: OneStretch.maybeOf(context),
       onLaid: _laid,
       large: large ? _large(context) : null,
@@ -555,6 +557,7 @@ class _TopOfPage extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
   const _TopOfPage({
     required this.tall,
     required this.wide,
+    required this.above,
     required this.page,
     required this.stretch,
     required this.onLaid,
@@ -564,6 +567,9 @@ class _TopOfPage extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
 
   final double tall;
   final bool wide;
+
+  /// How high the window's own bar is.
+  final double above;
   final Color page;
   final ValueListenable<double>? stretch;
   final ValueChanged<double> onLaid;
@@ -597,6 +603,7 @@ class _RenderTopOfPage extends RenderSliver
   double _tall = 0;
   bool _wide = false;
   Color _page = const Color(0x00000000);
+  double _above = 0;
   ValueListenable<double>? _stretch;
   late ValueChanged<double> _onLaid;
 
@@ -610,8 +617,9 @@ class _RenderTopOfPage extends RenderSliver
       _stretch = w.stretch;
       if (attached) _stretch?.addListener(markNeedsPaint);
     }
-    if (w.page != _page) {
+    if (w.page != _page || w.above != _above) {
       _page = w.page;
+      _above = w.above;
       markNeedsPaint();
     }
     if (w.tall == _tall && w.wide == _wide) return;
@@ -743,12 +751,27 @@ class _RenderTopOfPage extends RenderSliver
     );
   }
 
+  // How much of the page lies over what goes under the buttons, from the top of
+  // the window down.
+  static const _out = [
+    (0.1, 1.0),
+    (0.16, 0.95),
+    (0.29, 0.84),
+    (0.39, 0.73),
+    (0.48, 0.58),
+    (0.65, 0.38),
+    (0.81, 0.22),
+    (0.92, 0.08),
+    (1.0, 0.0),
+  ];
+
   void _paintAll(PaintingContext context, Offset offset) {
     // What goes under the buttons fades into the page.
     final fades = ((constraints.scrollOffset - _room) / 24).clamp(0.0, 1.0);
     if (fades > 0) {
+      // To a third of the buttons' height; without a status bar over them, on.
       final box =
-          offset & Size(constraints.crossAxisExtent, _bar.size.height - 5);
+          offset & Size(constraints.crossAxisExtent, math.max(44, _above + 23));
       Color page(double share) =>
           _page.withValues(alpha: _page.a * share * fades);
       context.canvas.drawRect(
@@ -757,8 +780,8 @@ class _RenderTopOfPage extends RenderSliver
           ..shader = LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [page(1), page(0)],
-            stops: const [0.34, 1],
+            colors: [for (final (_, share) in _out) page(share)],
+            stops: [for (final (at, _) in _out) at],
           ).createShader(box),
       );
     }

@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'app_bar.dart' show OneFloatingPiece;
@@ -123,7 +122,7 @@ class OneToolbar extends StatelessWidget {
           : framed
           ? part.surface(
               OneFace(
-                fill: part.ground == OneGroundKind.page
+                fill: part.ground.isPage
                     ? part.colors.card
                     : part.ground.fillColor(part.colors),
                 radius: 100,

@@ -8,8 +8,9 @@ import 'glass.dart';
 import 'theme.dart';
 
 /// One UI's levers: the accent, the corners, the lines between rows, the empty
-/// part over a page, how much shows through what floats, how thick a slider is,
-/// what a press does and how deep the shadows are.
+/// part over a page, the soft colour behind one, how much shows through what
+/// floats, how thick a slider is, what a press does and how deep the shadows
+/// are.
 ///
 /// The same object goes in three places, and the nearest one wins, value by
 /// value:
@@ -38,6 +39,7 @@ class OneFeel with Diagnosticable {
     this.smooth,
     this.lines,
     this.headroom,
+    this.glow,
     this.glass,
     this.track,
     this.press,
@@ -45,6 +47,7 @@ class OneFeel with Diagnosticable {
   }) : assert(corners == null || corners >= 0),
        assert(smooth == null || smooth >= 0),
        assert(headroom == null || (headroom >= 0 && headroom <= 1)),
+       assert(glow == null || glow >= 0),
        assert(track == null || track > 0),
        assert(press == null || press >= 0),
        assert(lift == null || lift >= 0);
@@ -55,6 +58,7 @@ class OneFeel with Diagnosticable {
     smooth: 1,
     lines: true,
     headroom: 0.294,
+    glow: 1,
     glass: OneGlass.standard,
     track: 14,
     press: 1,
@@ -91,6 +95,10 @@ class OneFeel with Diagnosticable {
   /// middle, as a share of the window's height; 0 for none.
   final double? headroom;
 
+  /// How strong the soft colour behind a page that has one is (`OneGlow`), as
+  /// a multiple of the look's own; 0 leaves the page plain.
+  final double? glow;
+
   /// How much shows through what floats: dialogs, menus, bars, the round buttons
   /// over a page. [OneGlass.solid] makes them solid.
   final OneGlass? glass;
@@ -123,6 +131,7 @@ class OneFeel with Diagnosticable {
           smooth: other.smooth ?? smooth,
           lines: other.lines ?? lines,
           headroom: other.headroom ?? headroom,
+          glow: other.glow ?? glow,
           glass: glass?.merge(other.glass) ?? other.glass,
           track: other.track ?? track,
           press: other.press ?? press,
@@ -137,6 +146,7 @@ class OneFeel with Diagnosticable {
     double? smooth,
     bool? lines,
     double? headroom,
+    double? glow,
     OneGlass? glass,
     double? track,
     double? press,
@@ -148,6 +158,7 @@ class OneFeel with Diagnosticable {
     smooth: smooth ?? this.smooth,
     lines: lines ?? this.lines,
     headroom: headroom ?? this.headroom,
+    glow: glow ?? this.glow,
     glass: glass ?? this.glass,
     track: track ?? this.track,
     press: press ?? this.press,
@@ -169,6 +180,7 @@ class OneFeel with Diagnosticable {
       corners: l(a.corners, b.corners),
       smooth: l(a.smooth, b.smooth),
       headroom: l(a.headroom, b.headroom),
+      glow: l(a.glow, b.glow),
       glass: OneGlass.lerp(a.glass, b.glass, t),
       track: l(a.track, b.track),
       press: l(a.press, b.press),
@@ -185,6 +197,7 @@ class OneFeel with Diagnosticable {
       other.smooth == smooth &&
       other.lines == lines &&
       other.headroom == headroom &&
+      other.glow == glow &&
       other.glass == glass &&
       other.track == track &&
       other.press == press &&
@@ -198,6 +211,7 @@ class OneFeel with Diagnosticable {
     smooth,
     lines,
     headroom,
+    glow,
     glass,
     track,
     press,
@@ -214,6 +228,7 @@ class OneFeel with Diagnosticable {
       ..add(DoubleProperty('corners', corners, defaultValue: null))
       ..add(DoubleProperty('smooth', smooth, defaultValue: null))
       ..add(DoubleProperty('headroom', headroom, defaultValue: null))
+      ..add(DoubleProperty('glow', glow, defaultValue: null))
       ..add(DiagnosticsProperty<OneGlass>('glass', glass, defaultValue: null))
       ..add(DoubleProperty('track', track, defaultValue: null))
       ..add(DoubleProperty('press', press, defaultValue: null))

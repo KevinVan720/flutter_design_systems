@@ -4,6 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'face.dart';
+import 'shadow.dart';
+
 // The outline of a piece: straight sides and corners that are quarter circles
 // or run into the sides more smoothly. Not exported.
 
@@ -180,6 +183,8 @@ class OnePieceDecoration extends Decoration {
     required this.color,
     required this.radius,
     this.smooth = 0,
+    this.shadow = 0,
+    this.isDark = false,
   });
 
   /// Its colour.
@@ -191,6 +196,13 @@ class OnePieceDecoration extends Decoration {
   /// How much further along the sides they reach.
   final double smooth;
 
+  /// How strong its shadow is, that of a card on a page with a soft colour; 0
+  /// for none.
+  final double shadow;
+
+  /// Whether it is in the dark look.
+  final bool isDark;
+
   @override
   BoxPainter createBoxPainter([VoidCallback? onChanged]) => _PiecePainter(this);
 
@@ -199,10 +211,12 @@ class OnePieceDecoration extends Decoration {
       other is OnePieceDecoration &&
       other.color == color &&
       other.radius == radius &&
-      other.smooth == smooth;
+      other.smooth == smooth &&
+      other.shadow == shadow &&
+      other.isDark == isDark;
 
   @override
-  int get hashCode => Object.hash(color, radius, smooth);
+  int get hashCode => Object.hash(color, radius, smooth, shadow, isDark);
 }
 
 class _PiecePainter extends BoxPainter {
@@ -211,10 +225,21 @@ class _PiecePainter extends BoxPainter {
   final OnePieceDecoration piece;
 
   @override
-  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
-      OneOutline(
-        offset & configuration.size!,
-        piece.radius,
-        smooth: piece.smooth,
-      ).draw(canvas, Paint()..color = piece.color);
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
+    final outline = OneOutline(
+      offset & configuration.size!,
+      piece.radius,
+      smooth: piece.smooth,
+    );
+    if (piece.shadow > 0) {
+      onePaintShadow(
+        canvas,
+        outline,
+        OneLift.slight,
+        strength: piece.shadow,
+        isDark: piece.isDark,
+      );
+    }
+    outline.draw(canvas, Paint()..color = piece.color);
+  }
 }

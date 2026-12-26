@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
 import '../theme/text_theme.dart';
@@ -123,9 +122,7 @@ class OneCodeBlock extends StatelessWidget {
     final copiedWord = copiedLabel ?? words.copiedLabel;
     final face = part.face(
       OneFace(
-        fill: part.ground == OneGroundKind.page
-            ? c.card
-            : part.ground.fillColor(c),
+        fill: part.ground.isPage ? c.card : part.ground.fillColor(c),
         radius: 16,
       ),
     );

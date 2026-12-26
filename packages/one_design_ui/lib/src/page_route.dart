@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'face/glow.dart';
 import 'theme/motion.dart';
 import 'theme/theme.dart';
 
@@ -72,7 +73,7 @@ class OnePageRoute<T> extends PageRoute<T> {
   ) {
     final page = ColoredBox(
       color: OneTheme.of(context).colors.page,
-      child: child,
+      child: OneGlowGround(glow: null, child: child),
     );
     return _BackSwipe<T>(
       route: this,

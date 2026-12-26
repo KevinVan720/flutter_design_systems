@@ -86,28 +86,45 @@ extension _Tasks on _WorkspaceState {
     final f = c.filters, result = c.visible;
     final ready = c.state == DataState.ready;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
-    final selecting = c.selecting;
+    final selecting = c.selecting, seeking = _seeks;
     // The status has its own chips; the button counts the others.
     final filters = f.count - (f.status == TaskStatus.all ? 0 : 1);
     final list = screen(
-      title: selecting ? w.selected(c.selected.length) : w.tasks,
+      title: selecting
+          ? w.selected(c.selected.length)
+          : seeking
+          ? w.search
+          : w.tasks,
       pane: room && !selecting,
+      small: selecting || seeking,
       subtitle: selecting ? null : w.openTaskCount(c.openTasks.length),
+      // Beside a list of places the field is at the foot; over a phone's bar of
+      // them it opens from the top.
       foot: selecting
+          ? _selection()
+          : !wide && !seeking
           ? null
           : OneSearchField(
               floats: true,
+              autofocus: _asksSearch,
               controller: search,
               hintText: w.titleOrId,
               semanticLabel: w.search,
               onChanged: (v) => c.filter((f) => f.search = v),
             ),
-      pageKey: const PageStorageKey('tasks'),
+      pageKey: PageStorageKey(seeking ? 'tasks-sought' : 'tasks'),
       leading: selecting
           ? OneIconButton.plain(
               icon: const OneIcon(OneIcons.close),
               semanticLabel: w.stopSelecting,
               onPressed: c.toggleSelection,
+            )
+          : seeking
+          ? OneIconButton.plain(
+              icon: const OneIcon(OneIcons.back, weight: 1.65),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .backButtonTooltip,
+              onPressed: _endSearch,
             )
           : null,
       actions: selecting
@@ -122,6 +139,12 @@ extension _Tasks on _WorkspaceState {
               ),
             ]
           : [
+              if (!wide && !seeking)
+                OneIconButton.plain(
+                  icon: const OneIcon(OneIcons.search),
+                  semanticLabel: w.search,
+                  onPressed: () => _ask(true),
+                ),
               if (room)
                 OneIconButton.plain(
                   icon: const OneIcon(OneIcons.add),
@@ -138,7 +161,7 @@ extension _Tasks on _WorkspaceState {
                 semanticLabel: filters == 0 ? w.filters : w.filtersKey(filters),
                 onPressed: _filterTasks,
               ),
-              _listMenu(room: room),
+              if (!seeking) _listMenu(room: room),
             ],
       slivers: (width) => [
         SliverToBoxAdapter(
@@ -202,14 +225,17 @@ extension _Tasks on _WorkspaceState {
             itemBuilder: (_, i) =>
                 _taskRow(result[i], end: w.shortDate(result[i].due)),
           ),
-        // The bar at the foot covers no row.
-        if (selecting) const SliverToBoxAdapter(child: SizedBox(height: 76)),
       ],
     );
     return PopScope<Object?>(
-      canPop: !selecting,
+      canPop: !selecting && !seeking,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && c.selecting) c.toggleSelection();
+        if (didPop) return;
+        if (c.selecting) {
+          c.toggleSelection();
+        } else if (_seeks) {
+          _endSearch();
+        }
       },
       child: Actions(
         actions: {
@@ -218,45 +244,37 @@ extension _Tasks on _WorkspaceState {
               onInvoke: (_) => c.toggleSelection(),
             ),
         },
-        child: Stack(
-          fit: StackFit.expand,
-          children: [list, if (selecting) _selection()],
-        ),
+        child: list,
       ),
     );
   }
 
+  void _endSearch() {
+    search.clear();
+    _ask(false);
+    c.filter((f) => f.search = '');
+  }
+
   /// What can be done with the chosen tasks, in a bar where a phone's places
   /// stand.
-  Widget _selection() {
-    final foot = MediaQuery.paddingOf(context).bottom;
-    return Align(
-      alignment: Alignment.bottomCenter,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 0, 12, math.max(25.5, foot)),
-        child: RawToasterKeepClear(
-          child: OneToolbar(
-            isFloating: true,
-            semanticLabel: w.actions,
-            children: [
-              for (final act in _acts(c.selected))
-                OneTooltip(
-                  message: act.label,
-                  child: OneIconButton.plain(
-                    icon: OneIcon(act.icon),
-                    semanticLabel: act.label,
-                    onPressed: c.selected.isEmpty ? null : act.run,
-                    style: const OneStyle(
-                      minimumSize: WidgetStatePropertyAll(Size(72, 46)),
-                    ),
-                  ),
-                ),
-            ],
+  Widget _selection() => OneToolbar(
+    isFloating: true,
+    semanticLabel: w.actions,
+    children: [
+      for (final act in _acts(c.selected))
+        OneTooltip(
+          message: act.label,
+          child: OneIconButton.plain(
+            icon: OneIcon(act.icon),
+            semanticLabel: act.label,
+            onPressed: c.selected.isEmpty ? null : act.run,
+            style: const OneStyle(
+              minimumSize: WidgetStatePropertyAll(Size(72, 46)),
+            ),
           ),
         ),
-      ),
-    );
-  }
+    ],
+  );
 
   /// The order of the tasks, how they show, and the way to choose several.
   Widget _listMenu({required bool room}) => OneMenu(

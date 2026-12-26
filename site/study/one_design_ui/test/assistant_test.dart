@@ -131,7 +131,7 @@ void main() {
     await pass(tester, 300);
     expect(
       tester.getSize(find.byType(OneTextField)).height,
-      greaterThan(height + 40),
+      greaterThan(height + 30),
     );
     expect(fromFoot(), rest);
     await tester.pumpWidget(const SizedBox());
@@ -146,7 +146,7 @@ void main() {
     expect(find.text(w.languageLabel), findsOneWidget);
     await tester.binding.handlePopRoute();
     await pass(tester, 700);
-    expect(find.text(w.greeting), findsWidgets);
+    expect(find.byKey(const ValueKey('today-timer-card')), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 }

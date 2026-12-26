@@ -4,20 +4,21 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../face/surface.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'page.dart' show OnePage;
 import 'well.dart' show OneFieldButton;
 
 /// A text field: its name, the text and a line under it, which gets darker while
 /// the field has the caret.
 ///
 /// It stands on a card. With an [errorText] (or a [validator]'s) the line is
-/// red and the words under it say what to do.
+/// red and the words under it say what to do. One that [floats] is a piece of
+/// its own at the foot of a page, for a message or a new entry.
 ///
 /// ```dart
 /// OneTextField(
@@ -55,6 +56,7 @@ class OneTextField extends StatefulWidget {
     this.inputFormatters,
     this.enabled = true,
     this.readOnly = false,
+    this.floats = false,
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
@@ -134,6 +136,10 @@ class OneTextField extends StatefulWidget {
   /// Whether it can be read and copied but not changed.
   final bool readOnly;
 
+  /// Whether it lies over the foot of a page, as in [OnePage.foot], on a white
+  /// piece in place of over a line.
+  final bool floats;
+
   /// Whether it takes the focus when the page opens.
   final bool autofocus;
 
@@ -179,6 +185,7 @@ class OneTextField extends StatefulWidget {
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
+      ..add(FlagProperty('floats', value: floats, ifTrue: 'floats'))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
@@ -253,7 +260,11 @@ class _OneTextFieldState extends State<OneTextField> {
     });
     final floats = OneFieldShape.maybeOf(context)?.floats ?? false;
     final words = steady.text(
-      floats ? theme.textTheme.bodyStrong : theme.textTheme.body,
+      widget.floats
+          ? theme.textTheme.bodyStrong.copyWith(fontSize: 15.2)
+          : floats
+          ? theme.textTheme.bodyStrong
+          : theme.textTheme.body,
       steady.ink(c.ink),
     );
     final raw = RawTextField(
@@ -315,15 +326,18 @@ class _OneTextFieldState extends State<OneTextField> {
       color: part.isDisabled ? c.inkOff : c.inkMuted,
     );
     final shape = OneFieldShape.maybeOf(context);
+    final onLine = shape == null && !widget.floats;
     final glyphs = IconThemeData(
-      color: part.iconInk(shape == null ? c.inkMuted : c.hint),
-      size: shape == null ? 20 : 22,
+      color: part.iconInk(onLine ? c.inkMuted : c.hint),
+      size: onLine ? 20 : 22,
     );
     final least = part.look.minimumSize;
     final button = widget.trailing is OneFieldButton;
     final room = part.padding(
-      shape == null
+      onLine
           ? const EdgeInsets.symmetric(vertical: 6)
+          : widget.floats
+          ? EdgeInsetsDirectional.fromSTEB(19, 13, button ? 8 : 19, 13)
           : EdgeInsetsDirectional.fromSTEB(17, 12, button ? 8 : 17, 12),
     );
     final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
@@ -332,7 +346,9 @@ class _OneTextFieldState extends State<OneTextField> {
         oneLine ? child : Padding(padding: tall, child: child);
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,
-      minHeight: least?.height ?? part.height(shape?.height ?? 36),
+      minHeight:
+          least?.height ??
+          part.height(shape?.height ?? (widget.floats ? 50 : 36)),
     );
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
@@ -350,7 +366,7 @@ class _OneTextFieldState extends State<OneTextField> {
               children: [
                 if (widget.leading case final lead?) ...[
                   beside(IconTheme.merge(data: glyphs, child: lead)),
-                  SizedBox(width: shape == null ? 10 : 9),
+                  SizedBox(width: onLine ? 10 : 9),
                 ],
                 if (widget.prefixText case final before?) ...[
                   beside(Text(_apart(before), style: quiet)),
@@ -407,16 +423,33 @@ class _OneTextFieldState extends State<OneTextField> {
               child: Align(heightFactor: 1, child: row),
             ),
           );
-    return shape == null
+    return onLine
         ? OneFieldLine(part: part, child: whole)
         : OneSurface(
             states: states,
             feel: part.feel,
             washes: false,
-            face: shape.face(part),
+            face: shape?.face(part) ?? _raised(part),
             child: whole,
           );
   }
+}
+
+// The piece a field lies on over the foot of a page: a pill for one line.
+OneFace _raised(OnePart part) {
+  final c = part.colors;
+  return part
+      .face(
+        OneFace(
+          fill: c.field,
+          radius: 26,
+          edge: part.isError ? c.danger : c.rule,
+          edgeWidth: part.isError ? 1 : 0.7,
+          lift: OneLift.low,
+        ),
+      )
+      // The caret says that it is used.
+      .copyWith(line: 0);
 }
 
 /// The line under what takes something in: a text field, a select, a number.
@@ -492,11 +525,13 @@ class OneFieldShape extends InheritedWidget {
         .face(
           OneFace(
             fill: floats
-                ? c.bar
-                : part.ground == OneGroundKind.page
                 ? c.card
+                : part.ground.isPage
+                ? part.ground.cardColor(c)
                 : part.ground.fillColor(c),
             radius: 100,
+            edge: !floats && part.ground.isPage ? c.rule : null,
+            edgeWidth: !floats && part.ground.isPage ? 0.7 : 0,
             through: floats ? OneFace.barThrough : 0,
             lift: floats ? OneLift.low : OneLift.none,
           ),

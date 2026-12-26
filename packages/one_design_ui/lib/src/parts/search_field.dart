@@ -159,7 +159,7 @@ class _OneSearchFieldState extends State<OneSearchField> {
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final field = OneFieldShape(
-      height: widget.floats ? 52 : 48,
+      height: widget.floats ? 53 : 51,
       floats: widget.floats,
       child: OneTextField(
         controller: _text,
@@ -186,53 +186,58 @@ class _OneSearchFieldState extends State<OneSearchField> {
       ),
     );
     if (!widget.showCancel && !widget.floats) return field;
-    return Focus(
-      canRequestFocus: false,
-      skipTraversal: true,
-      includeSemantics: false,
-      onFocusChange: (has) => setState(() => _used = has),
-      child: widget.floats
-          ? RawToasterKeepClear(
-              child: OneSprung(
-                value: _used ? 340 : 244,
-                motion: OneMotion.pill,
-                builder: (context, width, child) => ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: width),
-                  child: child,
-                ),
-                child: field,
-              ),
-            )
-          : Row(
-              children: [
-                Expanded(child: field),
-                OneSprung(
-                  value: _used || !_empty ? 1 : 0,
-                  motion: OneMotion.fold,
-                  builder: (context, t, child) => t <= 0.001
-                      ? const SizedBox.shrink()
-                      : ClipRect(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            widthFactor: t.clamp(0.0, 1.0),
-                            child: Opacity(
-                              opacity: t.clamp(0.0, 1.0),
-                              child: child,
-                            ),
-                          ),
-                        ),
-                  child: OneButton.text(
-                    onPressed: () {
-                      _clear();
-                      _focus.unfocus();
-                    },
-                    child: Text(words.cancelButtonLabel),
+    if (widget.floats) {
+      final grows = OneSprung(
+        value: _used ? 340 : 243,
+        motion: OneMotion.pill,
+        builder: (context, width, child) => ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: width),
+          child: child,
+        ),
+        child: field,
+      );
+      return _watched(
+        // A page sees to its own foot.
+        OneAtFoot.of(context) ? grows : OneKeepsClear(child: grows),
+      );
+    }
+    return _watched(
+      Row(
+        children: [
+          Expanded(child: field),
+          OneSprung(
+            value: _used || !_empty ? 1 : 0,
+            motion: OneMotion.fold,
+            builder: (context, t, child) => t <= 0.001
+                ? const SizedBox.shrink()
+                : ClipRect(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      widthFactor: t.clamp(0.0, 1.0),
+                      child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
+                    ),
                   ),
-                ),
-              ],
+            child: OneButton.text(
+              onPressed: () {
+                _clear();
+                _focus.unfocus();
+              },
+              child: Text(words.cancelButtonLabel),
             ),
+          ),
+        ],
+      ),
     );
   }
+
+  // [child], told when something in it has the focus.
+  Widget _watched(Widget child) => Focus(
+    canRequestFocus: false,
+    skipTraversal: true,
+    includeSemantics: false,
+    onFocusChange: (has) => setState(() => _used = has),
+    child: child,
+  );
 }
 
 /// The small grey disc with a cross that empties a field. Not exported.

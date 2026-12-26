@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'face/face.dart';
 import 'face/fading.dart';
+import 'face/glow.dart';
 import 'face/surface.dart';
 import 'parts/common.dart';
 import 'parts/pickers.dart';
@@ -49,6 +50,7 @@ class OneFirstUse extends StatelessWidget {
   static const List<Widget> _onWindow = [
     _Fades(),
     _Fades(0.4),
+    _Ground(),
     _Piece(_Kind.button, shown: 1 / 255),
     _Piece(_Kind.bar, shown: 1 / 255),
     _Page(0.5),
@@ -243,7 +245,9 @@ class _Fades extends StatelessWidget {
             child: SizedBox(
               height: 150,
               width: double.infinity,
-              child: DecoratedBox(decoration: oneFootFade(page)),
+              child: DecoratedBox(
+                decoration: oneFootFade(OneGroundLook.plain(page)),
+              ),
             ),
           ),
           Center(
@@ -259,6 +263,45 @@ class _Fades extends StatelessWidget {
       ),
     );
   }
+}
+
+// A soft colour behind a page, with a card and a field on it.
+class _Ground extends StatelessWidget {
+  const _Ground();
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: 1 / 255,
+    child: OneGlowGround(
+      glow: const OneGlow(),
+      child: Center(
+        child: Builder(
+          builder: (context) {
+            final part = OnePart(context, const [], const {});
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 20,
+              children: [
+                part.surface(
+                  oneCardFace(part),
+                  child: const SizedBox(width: 300, height: 120),
+                ),
+                part.surface(
+                  OneFace(
+                    fill: part.colors.field,
+                    edge: part.colors.rule,
+                    edgeWidth: 0.7,
+                    lift: OneLift.low,
+                  ),
+                  child: const SizedBox(width: 300, height: 50),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    ),
+  );
 }
 
 // A page on its way in from the side, half clear and between two pixels.

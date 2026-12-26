@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../face/face.dart';
 import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -70,10 +69,7 @@ class OneCard extends StatelessWidget {
   Widget _panel(OnePart part) => OneGround(
     kind: OneGroundKind.card,
     child: part.surface(
-      OneFace(
-        fill: part.ground.cardColor(part.colors),
-        smooth: OneFace.running,
-      ),
+      oneCardFace(part),
       child: Padding(
         padding: part.padding(
           const EdgeInsets.symmetric(horizontal: 18, vertical: 17),

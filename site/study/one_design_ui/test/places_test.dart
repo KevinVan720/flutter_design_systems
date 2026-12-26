@@ -79,7 +79,7 @@ void main() {
       await press(
         tester,
         find.byWidgetPredicate(
-          (v) => v is OneIconButton && v.semanticLabel == w.send,
+          (v) => v is OneFieldButton && v.semanticLabel == w.send,
         ),
       );
       expect(find.text('The proof is on its way.'), findsOneWidget);

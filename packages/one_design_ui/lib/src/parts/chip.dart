@@ -3,13 +3,13 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'button.dart';
 import 'common.dart';
 
-/// A small choice or a filter: a pill with a line round it while it is off, in
-/// the accent while it is on.
+/// A small choice or a filter: a white pill, pale in the accent with a thin edge
+/// while it is on.
 ///
 /// ```dart
 /// OneChip(
@@ -44,7 +44,7 @@ class OneChip extends StatelessWidget {
   /// something.
   final ValueChanged<bool>? onSelected;
 
-  /// An icon before the words.
+  /// What stands before the words: an icon, or a small round picture 20 wide.
   final Widget? icon;
 
   /// Whether it can be used.
@@ -81,47 +81,61 @@ class OneChip extends StatelessWidget {
         };
         final part = OnePart(context, layers, states);
         final c = part.colors;
-        final ink = selected
-            ? (part.isDisabled
-                  ? part.onAccent.withValues(alpha: c.isDark ? 0.4 : 0.85)
-                  : part.look.foregroundColor ?? part.onAccent)
-            : part.ink(c.ink);
+        // On a card it is grey, on a page as white as a card.
+        final off = part.ground == OneGroundKind.card
+            ? part.ground.fillColor(c)
+            : part.ground.cardColor(c);
+        final on = Color.lerp(
+          c.card,
+          part.accent,
+          part.isStrong ? 0.18 : (c.isDark ? 0.36 : 0.384),
+        )!;
+        final ink = part.ink(
+          !selected
+              ? c.ink
+              : c.isDark
+              ? part.accentInk
+              : Color.lerp(part.accentInk, const Color(0xFF000000), 0.2)!,
+        );
         final least = part.look.minimumSize;
         final glyph = icon;
+        final fill = selected ? on : off;
         return OnePressable(
+          // Several stand close together: each is as large as it is drawn.
+          minSize: Size.zero,
           child: part.surface(
-            selected
-                ? oneAccentFace(part)
-                : OneFace(
-                    fill: c.card.withValues(alpha: 0),
-                    radius: 100,
-                    edge: part.isDisabled ? c.fade(c.outline) : c.outline,
-                    edgeWidth: 1,
-                  ),
+            OneFace(
+              fill: part.isDisabled ? part.faded(fill) : fill,
+              radius: 100,
+              edge: selected ? Color.lerp(on, part.accent, 0.22) : null,
+              edgeWidth: selected ? 0.7 : 0,
+            ),
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: least?.width ?? 0,
-                minHeight: least?.height ?? part.height(32),
+                minHeight: least?.height ?? part.height(36),
               ),
               child: Padding(
                 padding: part.padding(
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  glyph == null
+                      ? const EdgeInsets.symmetric(horizontal: 13, vertical: 5)
+                      : const EdgeInsetsDirectional.fromSTEB(12.5, 5, 16, 5),
                 ),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
                   child: OneWords(
                     style: part
-                        .text(theme.textTheme.control, ink)
+                        .text(oneWeight(theme.textTheme.control, 600), ink)
                         .copyWith(color: ink),
-                    iconSize: part.look.iconSize ?? 16,
+                    iconSize: part.look.iconSize ?? 20,
                     child: glyph == null
                         ? label
                         : Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               glyph,
-                              const SizedBox(width: 6),
+                              const SizedBox(width: 7),
                               Flexible(child: label),
                             ],
                           ),

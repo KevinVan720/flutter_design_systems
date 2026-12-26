@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-import '../face/face.dart';
 import '../face/ground.dart';
 import '../face/outline.dart';
 import '../theme/style.dart';
@@ -172,12 +171,7 @@ class OneSliverListGroup extends StatelessWidget {
       style,
       OneTheme.of(context).listGroupStyle,
     ], const {});
-    final face = part.face(
-      OneFace(
-        fill: part.ground.cardColor(part.colors),
-        smooth: OneFace.running,
-      ),
-    );
+    final face = part.face(oneCardFace(part));
     final rows = SliverList.builder(
       itemCount: itemCount,
       findChildIndexCallback: findChildIndexCallback,
@@ -198,6 +192,8 @@ class OneSliverListGroup extends StatelessWidget {
         color: face.fill,
         radius: face.radius,
         smooth: face.smooth,
+        shadow: part.ground == OneGroundKind.glow ? part.feel.lift! : 0,
+        isDark: part.colors.isDark,
       ),
       sliver: rows,
     );
@@ -227,10 +223,7 @@ class OnePanel extends StatelessWidget {
   Widget build(BuildContext context) => OneGround(
     kind: OneGroundKind.card,
     child: part.surface(
-      OneFace(
-        fill: part.ground.cardColor(part.colors),
-        smooth: OneFace.running,
-      ),
+      oneCardFace(part),
       child: Padding(
         padding: part.padding(EdgeInsets.zero),
         child: Column(

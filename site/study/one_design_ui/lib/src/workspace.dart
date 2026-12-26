@@ -57,6 +57,12 @@ class _WorkspaceState extends State<_Workspace> {
   late final budget = BudgetText(c);
   bool deciding = false;
 
+  // On a phone the search has a page of its own, with the field at its foot; it
+  // stays open while there is something in the field.
+  bool _asksSearch = false;
+  bool get _seeks =>
+      !wide && (_asksSearch || c.filters.search.isNotEmpty) && !c.selecting;
+
   // What the tour points at on Today.
   final timerSpot = GlobalKey(),
       planSpot = GlobalKey(),
@@ -342,6 +348,7 @@ class _WorkspaceState extends State<_Workspace> {
     bool pane = false,
     bool reading = false,
     bool small = false,
+    OneGlow? glow,
     required List<Widget> Function(double width) slivers,
     Widget? foot,
     Key? pageKey,
@@ -352,6 +359,7 @@ class _WorkspaceState extends State<_Workspace> {
         key: pageKey ?? PageStorageKey(_under ?? c.place),
         maxWidth: most,
         foot: foot,
+        glow: glow,
         appBar: OneSliverAppBar(
           title: Text(title),
           largeTitle: largeTitle == null ? null : Text(largeTitle),
@@ -364,6 +372,15 @@ class _WorkspaceState extends State<_Workspace> {
       );
     },
   );
+
+  void _ask(bool search) => setState(() => _asksSearch = search);
+
+  // Whether what is seen is about the one who holds it: such a page has a soft
+  // colour.
+  bool get _personal => switch (_under != null && !wide ? _under : c.place) {
+    Place.today || Place.assistant => true,
+    _ => false,
+  };
 
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
@@ -421,6 +438,7 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       if (c.place != _shown) {
+        _asksSearch = false;
         _under = c.draft != null && _shown == Place.today ? _shown : null;
         _shown = c.place;
       } else if (c.draft == null) {
@@ -452,7 +470,9 @@ class _WorkspaceState extends State<_Workspace> {
             c.draft == null &&
             c.openedProject == null &&
             !c.selecting &&
+            !(c.place == Place.tasks && _seeks) &&
             c.place != Place.settings,
+        glow: _personal ? const OneGlow() : null,
         floatingAction: OneFloatingActionButton(
           icon: const OneIcon(OneIcons.add),
           semanticLabel: w.newTask,

@@ -8,7 +8,7 @@ enum OneLift {
   /// It lies on the page.
   none,
 
-  /// A button on the page itself: a soft shadow just under it.
+  /// A card on a page with a soft colour: a thin shadow just under it.
   slight,
 
   /// A bar, a round button over the page.
@@ -46,7 +46,7 @@ class OneFace with Diagnosticable {
   static const double dialogThrough = 0.2;
 
   /// How much comes [through] the round buttons over a page.
-  static const double buttonThrough = 0.29;
+  static const double buttonThrough = 0.31;
 
   /// How much comes [through] a menu and the bar with an app's places.
   static const double barThrough = 0.05;

@@ -178,8 +178,19 @@ extension _Settings on _WorkspaceState {
                         c.personName('maya'),
                         style: theme.textTheme.title,
                       ),
-                      subtitle: Text(w.teamName),
-                      trailing: face('maya', size: 64),
+                      subtitle: Text(
+                        w.teamName,
+                        style: TextStyle(color: theme.colors.accentInk),
+                      ),
+                      trailing: Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          0,
+                          9.5,
+                          5,
+                          9.5,
+                        ),
+                        child: face('maya', size: 64),
+                      ),
                     ),
                   ],
                 )

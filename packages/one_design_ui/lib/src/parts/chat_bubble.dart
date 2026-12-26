@@ -4,7 +4,6 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -142,9 +141,7 @@ class OneChatBubble extends StatelessWidget {
         part.surface(
           OneFace(
             fill: !mine
-                ? (part.ground == OneGroundKind.page
-                      ? c.card
-                      : part.ground.fillColor(c))
+                ? (part.ground.isPage ? c.card : part.ground.fillColor(c))
                 : status == OneChatStatus.sending
                 ? c.fade(part.accent)
                 : part.accent,

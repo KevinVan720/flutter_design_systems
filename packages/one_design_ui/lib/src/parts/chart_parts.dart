@@ -4,7 +4,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../face/surface.dart';
 import 'common.dart';
 import 'scroll_area.dart';
@@ -33,9 +32,8 @@ const _onDark = [
 ];
 
 /// The colour of what a chart stands on.
-Color oneChartGround(OnePart part) => part.ground == OneGroundKind.page
-    ? part.colors.page
-    : part.ground.cardColor(part.colors);
+Color oneChartGround(OnePart part) =>
+    part.ground.isPage ? part.colors.page : part.ground.cardColor(part.colors);
 
 /// The small figures and names round a plot.
 TextStyle oneChartLabels(OnePart part) => part.text(

@@ -26,6 +26,7 @@ class OneColors with Diagnosticable {
     required this.float,
     required this.menu,
     required this.bar,
+    required this.field,
     required this.chosen,
     required this.fill,
     required this.fillOnSheet,
@@ -96,6 +97,7 @@ class OneColors with Diagnosticable {
       float: breath(base.float, dark ? 0.06 : 0.04),
       menu: breath(base.menu, dark ? 0.06 : 0.02),
       bar: breath(base.bar, dark ? 0.06 : 0.02),
+      field: breath(base.field, dark ? 0.06 : 0.02),
       chosen: breath(base.chosen, 0.1),
       fill: breath(base.fill, 0.1),
       fillOnSheet: breath(base.fillOnSheet, 0.1),
@@ -146,7 +148,7 @@ class OneColors with Diagnosticable {
   /// The light look: white groups on a pale grey page.
   static const OneColors light = OneColors(
     brightness: Brightness.light,
-    page: Color(0xFFF1F1F3),
+    page: Color(0xFFF3F3F5),
     card: Color(0xFFFCFCFE),
     sheet: Color(0xFFF6F6F7),
     cardOnSheet: Color(0xFFFCFCFE),
@@ -154,6 +156,7 @@ class OneColors with Diagnosticable {
     float: Color(0xFFFCFCFE),
     menu: Color(0xFFFDFDFE),
     bar: Color(0xFFFBFBFC),
+    field: Color(0xFFF8F8F8),
     chosen: Color(0xFFE3E3E6),
     fill: Color(0xFFE4E4E6),
     fillOnSheet: Color(0xFFDCDCDF),
@@ -201,6 +204,7 @@ class OneColors with Diagnosticable {
     float: Color(0xFF2F2F31),
     menu: Color(0xFF303031),
     bar: Color(0xFF282829),
+    field: Color(0xFF242425),
     chosen: Color(0xFF343434),
     fill: Color(0xFF39393B),
     fillOnSheet: Color(0xFF424244),
@@ -264,6 +268,9 @@ class OneColors with Diagnosticable {
   /// What floats over a page: the bar with an app's places, the round button
   /// beside it, the buttons at the top of a page that has scrolled.
   final Color bar;
+
+  /// A field that floats over the foot of a page.
+  final Color field;
 
   /// The open place in a list at the side, a chosen row.
   final Color chosen;
@@ -355,7 +362,7 @@ class OneColors with Diagnosticable {
   /// The dotted line after a name, in a menu and in a list at the side.
   final Color dots;
 
-  /// The edge of a chip.
+  /// The edge of a grey button that floats.
   final Color outline;
 
   /// The grip at the top of a sheet.
@@ -413,6 +420,7 @@ class OneColors with Diagnosticable {
     Color? float,
     Color? menu,
     Color? bar,
+    Color? field,
     Color? chosen,
     Color? fill,
     Color? fillOnSheet,
@@ -457,6 +465,7 @@ class OneColors with Diagnosticable {
     float: float ?? this.float,
     menu: menu ?? this.menu,
     bar: bar ?? this.bar,
+    field: field ?? this.field,
     chosen: chosen ?? this.chosen,
     fill: fill ?? this.fill,
     fillOnSheet: fillOnSheet ?? this.fillOnSheet,
@@ -502,6 +511,7 @@ class OneColors with Diagnosticable {
     float,
     menu,
     bar,
+    field,
     chosen,
     fill,
     fillOnSheet,
@@ -552,6 +562,7 @@ class OneColors with Diagnosticable {
       float: l(a.float, b.float),
       menu: l(a.menu, b.menu),
       bar: l(a.bar, b.bar),
+      field: l(a.field, b.field),
       chosen: l(a.chosen, b.chosen),
       fill: l(a.fill, b.fill),
       fillOnSheet: l(a.fillOnSheet, b.fillOnSheet),
@@ -611,6 +622,7 @@ class OneColors with Diagnosticable {
       ..add(ColorProperty('float', float))
       ..add(ColorProperty('menu', menu))
       ..add(ColorProperty('bar', bar))
+      ..add(ColorProperty('field', field))
       ..add(ColorProperty('chosen', chosen))
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('fillOnSheet', fillOnSheet))

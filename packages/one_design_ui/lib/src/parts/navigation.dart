@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/glow.dart';
 import '../face/surface.dart';
 import '../icons/icons.dart';
 import '../theme/colors.dart';
@@ -86,6 +87,7 @@ class OneScaffold extends StatefulWidget {
     this.sideChildren = const [],
     this.showNavigation = true,
     this.bar,
+    this.glow,
     this.style,
   });
 
@@ -121,6 +123,10 @@ class OneScaffold extends StatefulWidget {
   /// [OneThemeData.bar] when null.
   final OneBarPlace? bar;
 
+  /// The soft colour of the open place, for a place whose page has one
+  /// ([OnePage.glow]): in a wide window it lies behind the list at the side too.
+  final OneGlow? glow;
+
   /// The places' look over [OneThemeData.navigationStyle]: the levers, the
   /// words, the icons and the cursor; [OneStyle.backgroundColor] in
   /// [WidgetState.selected] is what lies under the open place.
@@ -136,6 +142,7 @@ class OneScaffold extends StatefulWidget {
       ..add(IntProperty('selectedIndex', selectedIndex))
       ..add(IntProperty('destinations', destinations.length))
       ..add(EnumProperty<OneBarPlace>('bar', bar, defaultValue: null))
+      ..add(DiagnosticsProperty<OneGlow>('glow', glow, defaultValue: null))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
 }
@@ -162,30 +169,34 @@ class _OneScaffoldState extends State<OneScaffold> {
         final named = _named ?? box.maxWidth >= _roomy;
         return ColoredBox(
           color: OneTheme.of(context).colors.page,
-          child: RawAdaptiveShell(
-            mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
-            showNavigation: widget.showNavigation,
-            navigationMotion: OneMotion.fold,
-            extendBody: !wide,
-            destinations: [
-              for (final d in widget.destinations)
-                RawNavigationDestination(label: d.label, icon: d.icon),
-            ],
-            selectedIndex: widget.selectedIndex,
-            onDestinationSelected: widget.onDestinationSelected,
-            mouseCursor: OnePart.cursor(layers),
-            destinationBuilder: (context, _, details) => _Place(
-              destination: widget.destinations[details.index],
-              names: widget.destinations.map((d) => d.label),
-              open: details.index == widget.selectedIndex,
-              wide: wide,
-              states: details.states,
-              layers: layers,
+          child: OneGlowGround(
+            // On a phone the page brings it along, and moves with it.
+            glow: wide ? widget.glow : null,
+            child: RawAdaptiveShell(
+              mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
+              showNavigation: widget.showNavigation,
+              navigationMotion: OneMotion.fold,
+              extendBody: !wide,
+              destinations: [
+                for (final d in widget.destinations)
+                  RawNavigationDestination(label: d.label, icon: d.icon),
+              ],
+              selectedIndex: widget.selectedIndex,
+              onDestinationSelected: widget.onDestinationSelected,
+              mouseCursor: OnePart.cursor(layers),
+              destinationBuilder: (context, _, details) => _Place(
+                destination: widget.destinations[details.index],
+                names: widget.destinations.map((d) => d.label),
+                open: details.index == widget.selectedIndex,
+                wide: wide,
+                states: details.states,
+                layers: layers,
+              ),
+              navigationBuilder: (context, details) => wide
+                  ? _list(context, details, named: named)
+                  : _dock(context, layers, details, place),
+              body: widget.body,
             ),
-            navigationBuilder: (context, details) => wide
-                ? _list(context, details, named: named)
-                : _dock(context, layers, details, place),
-            body: widget.body,
           ),
         );
       },
@@ -282,6 +293,8 @@ class _OneScaffoldState extends State<OneScaffold> {
     OneBarPlace place,
   ) {
     final c = OneTheme.of(context).colors;
+    final ground =
+        OneGroundLook.of(context, widget.glow) ?? OneGroundLook.plain(c.page);
     final foot = MediaQuery.paddingOf(context).bottom;
     final action = widget.floatingAction;
     final bar = _BarPiece(
@@ -327,7 +340,7 @@ class _OneScaffoldState extends State<OneScaffold> {
         Positioned.fill(
           top: -64,
           child: IgnorePointer(
-            child: DecoratedBox(decoration: oneFootFade(c.page)),
+            child: DecoratedBox(decoration: oneFootFade(ground)),
           ),
         ),
         Padding(

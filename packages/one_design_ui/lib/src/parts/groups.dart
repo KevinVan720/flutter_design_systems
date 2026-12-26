@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
-import '../face/ground.dart';
 import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -295,7 +294,7 @@ class OneToggleGroup<T> extends StatelessWidget {
         return _tray(
           part,
           OneFace(
-            fill: part.ground == OneGroundKind.page ? c.card : c.cardOnSheet,
+            fill: part.ground.isPage ? c.card : c.cardOnSheet,
             radius: 100,
             edge: c.rule,
             edgeWidth: part.isStrong ? 1 : 0.5,

@@ -4,9 +4,13 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme/theme.dart';
+import '../face/glow.dart';
+import '../theme/motion.dart';
 import 'app_bar.dart' show OneSliverAppBar, oneWideWidth;
-import 'common.dart' show oneFootFade;
+import 'button.dart' show OneFootButtons;
+import 'common.dart';
+import 'text_field.dart' show OneTextField;
+import 'toolbar.dart' show OneToolbar;
 
 /// A page of an app: its bar, what is on it, and what floats at its foot.
 ///
@@ -41,6 +45,7 @@ class OnePage extends StatefulWidget {
     this.appBar,
     required List<Widget> this.slivers,
     this.foot,
+    this.glow,
     this.maxWidth = cards,
     this.padding,
     this.controller,
@@ -52,6 +57,7 @@ class OnePage extends StatefulWidget {
     super.key,
     required Widget this.child,
     this.foot,
+    this.glow,
     this.maxWidth = cards,
   }) : appBar = null,
        slivers = null,
@@ -73,8 +79,14 @@ class OnePage extends StatefulWidget {
   /// The scroll view of [OnePage.custom].
   final Widget? child;
 
-  /// What floats in the middle of the page's foot.
+  /// What floats in the middle of the page's foot: a search field, a field to
+  /// write in ([OneTextField.floats]), a floating [OneToolbar] or
+  /// [OneFootButtons]. One of them at a time, and none over a phone's bar of
+  /// places: there a search field belongs on a page of its own.
   final Widget? foot;
+
+  /// The soft colour behind the page; null for a plain one.
+  final OneGlow? glow;
 
   /// How wide the content gets, without the room beside it;
   /// [double.infinity] for the whole width.
@@ -99,6 +111,7 @@ class OnePage extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('foot', value: foot != null, ifTrue: 'with a foot'))
+      ..add(DiagnosticsProperty<OneGlow>('glow', glow, defaultValue: null))
       ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: cards))
       ..add(DiagnosticsProperty('padding', padding, defaultValue: null));
   }
@@ -153,9 +166,16 @@ class _OnePageState extends State<OnePage> {
 
   @override
   Widget build(BuildContext context) {
+    final page = Builder(builder: _page);
+    return widget.glow == null
+        ? page
+        : OneGlowGround(glow: widget.glow, child: page);
+  }
+
+  Widget _page(BuildContext context) {
     final media = MediaQuery.of(context);
     final foot = widget.foot;
-    final color = OneTheme.of(context).colors.page;
+    final side = media.size.width >= oneWideWidth ? 20.0 : 10.0;
     final under = math.max(22.0, media.padding.bottom);
     // Over a bar with an app's places the page fades already, and a wide window
     // with nothing at its foot shows all of it.
@@ -184,18 +204,38 @@ class _OnePageState extends State<OnePage> {
             bottom: 0,
             height: fade,
             child: IgnorePointer(
-              child: DecoratedBox(decoration: oneFootFade(color)),
+              child: DecoratedBox(
+                decoration: oneFootFade(
+                  OneGroundScope.of(context),
+                  share: (fade / media.size.height).clamp(0.0, 1.0),
+                ),
+              ),
             ),
           ),
         if (foot != null)
           RawAboveKeyboard(
             child: Align(
               alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(20, 0, 20, under),
-                child: _Measured(
-                  onChanged: _measured,
-                  child: RawToasterKeepClear(child: foot),
+              // Where an app has a bar of places too, it goes down as that one
+              // leaves, and up as it comes.
+              child: OneSprung(
+                value: under,
+                motion: OneMotion.fold,
+                builder: (context, under, child) => Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    0,
+                    side,
+                    math.max(0, under),
+                  ),
+                  child: child,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: widget.maxWidth),
+                  child: _Measured(
+                    onChanged: _measured,
+                    child: OneKeepsClear(child: OneAtFoot(child: foot)),
+                  ),
                 ),
               ),
             ),

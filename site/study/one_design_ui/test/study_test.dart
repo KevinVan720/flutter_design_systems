@@ -164,13 +164,13 @@ void main() {
     await tester.tap(find.bySemanticsLabel(w.newTask).first);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
-    expect(find.text(w.greeting), findsWidgets);
+    expect(find.byKey(const ValueKey('today-timer-card')), findsWidgets);
     await rest(tester);
     await tester.binding.handlePopRoute();
     await rest(tester);
     await rest(tester);
-    expect(find.text(w.greeting), findsNothing);
-    expect(find.byType(OneSearchField), findsWidgets);
+    expect(find.byKey(const ValueKey('today-timer-card')), findsNothing);
+    expect(find.byType(OneSliverListGroup), findsWidgets);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -202,6 +202,8 @@ void main() {
   ) async {
     window(tester, 390);
     await launch(tester, const StintLaunch(place: Place.tasks));
+    await tester.tap(find.bySemanticsLabel(w.search).first);
+    await rest(tester);
     await tester.enterText(find.byType(EditableText).first, 'no such task');
     await rest(tester);
     expect(find.text(w.noMatches), findsOneWidget);

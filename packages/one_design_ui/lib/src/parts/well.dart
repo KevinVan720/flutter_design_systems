@@ -93,7 +93,11 @@ Widget oneFieldKey(
       dimension: 28,
       child: Center(
         child: IconTheme.merge(
-          data: IconThemeData(color: part.iconInk(c.inkMuted), size: 20),
+          data: IconThemeData(
+            // Over the foot of a page it is as dark as a bar's.
+            color: part.iconInk(OneAtFoot.of(context) ? c.ink : c.inkMuted),
+            size: 20,
+          ),
           child: icon,
         ),
       ),

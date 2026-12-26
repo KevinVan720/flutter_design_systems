@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/glow.dart';
 import '../face/ground.dart';
 import '../face/surface.dart';
 import '../theme/colors.dart';
@@ -53,7 +54,7 @@ class OnePart {
   /// A grey [fill] of a part that can't be used: half gone into its ground.
   Color faded(Color fill) => Color.lerp(
     fill,
-    ground == OneGroundKind.page ? colors.page : ground.cardColor(colors),
+    ground.isPage ? colors.page : ground.cardColor(colors),
     0.5,
   )!;
 
@@ -159,18 +160,76 @@ class OnePart {
 }
 
 /// How a page goes out under what floats at its foot: it begins well over it,
-/// and hardly to be seen.
-Decoration oneFootFade(Color page) => BoxDecoration(
-  gradient: LinearGradient(
-    begin: Alignment.topCenter,
-    end: Alignment.bottomCenter,
-    colors: [
-      for (final share in const [0.0, 0.1, 0.38, 0.78, 0.95])
-        page.withValues(alpha: share),
-    ],
-    stops: const [0, 0.25, 0.5, 0.75, 1],
-  ),
+/// and hardly to be seen. It takes the lowest [share] of a page that looks like
+/// [ground].
+Decoration oneFootFade(OneGroundLook ground, {double share = 0.2}) =>
+    BoxDecoration(
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          for (final (i, much) in const [0.0, 0.1, 0.38, 0.78, 0.95].indexed)
+            _thin(ground.at(1 - share * (1 - i / 4)), much),
+        ],
+        stops: const [0, 0.25, 0.5, 0.75, 1],
+      ),
+    );
+
+Color _thin(Color color, double much) =>
+    color.withValues(alpha: color.a * much);
+
+/// The face of a card or a group of rows on what [part] stands on.
+OneFace oneCardFace(OnePart part) => OneFace(
+  fill: part.ground.cardColor(part.colors),
+  smooth: OneFace.running,
+  lift: part.ground == OneGroundKind.glow ? OneLift.slight : OneLift.none,
 );
+
+/// Says that the parts in [child] stand at the foot of a page, over it: a button
+/// is large there, and one that [isAlone] has a shadow. Not exported.
+class OneAtFoot extends InheritedWidget {
+  /// Tells [child].
+  const OneAtFoot({super.key, this.isAlone = true, required super.child});
+
+  /// Whether nothing stands beside it.
+  final bool isAlone;
+
+  static OneAtFoot? _at(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneAtFoot>();
+
+  /// Whether [context] is at a page's foot.
+  static bool of(BuildContext context) => _at(context) != null;
+
+  /// Whether [context] is there by itself.
+  static bool isAloneAt(BuildContext context) => _at(context)?.isAlone ?? false;
+
+  @override
+  bool updateShouldNotify(OneAtFoot old) => isAlone != old.isAlone;
+}
+
+/// Keeps the notes of a page clear of [child], which stays where it is.
+///
+/// A [RawToasterKeepClear] round [child] itself would take it along with a bar
+/// that leaves under it. Not exported.
+class OneKeepsClear extends StatelessWidget {
+  /// Keeps them clear of [child].
+  const OneKeepsClear({super.key, required this.child});
+
+  /// What stands at the page's foot.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.passthrough,
+    clipBehavior: Clip.none,
+    children: [
+      const Positioned.fill(
+        child: RawToasterKeepClear(child: SizedBox.expand()),
+      ),
+      child,
+    ],
+  );
+}
 
 /// White or black, whichever shows better on [color].
 Color oneOn(Color color) => color.computeLuminance() > 0.42
