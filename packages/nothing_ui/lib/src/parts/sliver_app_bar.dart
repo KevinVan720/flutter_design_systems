@@ -9,13 +9,14 @@ import '../theme/theme.dart';
 import 'app_bar.dart';
 import 'common.dart';
 import 'page.dart';
+import 'page_order.dart';
 
 /// The bar at the top of a page that scrolls: the page's name stands large
 /// under it, and shrinks into it as the page scrolls.
 ///
 /// A name that is too long for one line is set smaller, over as many lines as
-/// it needs; it scrolls away with the page and comes back in the bar. On a
-/// desktop a short name stands in the bar from the start.
+/// it needs; it scrolls away with the page and comes back in the bar. In a
+/// window wider than a phone's a short name stands in the bar from the start.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -79,10 +80,12 @@ class NothingSliverAppBar extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final ink = part.ink(part.colors.ink);
     final compact = part.isCompact;
+    // Beside a list of places the names of the pages stand on one line.
+    final inBar = compact || !phone;
     final several = part.text(part.type.headline, ink);
     final backGap = nothingBackGap(context, compact ? 12 : 4);
     // A phone's page with a way back has a smaller name.
-    final large = back == null || compact
+    final large = back == null || inBar
         ? part.text(part.type.display, ink)
         : several;
     double heightOf(TextStyle style, double width, {int? lines}) {
@@ -106,8 +109,8 @@ class NothingSliverAppBar extends StatelessWidget {
         );
         final padding = own + EdgeInsets.symmetric(horizontal: side);
         final width = constraints.crossAxisExtent - padding.horizontal - 8;
-        // On a desktop the bar's buttons stand on the same line.
-        final room = compact
+        // In a wide window the bar's buttons stand on the same line.
+        final room = inBar
             ? width -
                   (back == null ? 0 : part.height + backGap) -
                   actions.length * (part.height + 12)
@@ -129,15 +132,15 @@ class NothingSliverAppBar extends StatelessWidget {
                 : 8,
             top: MediaQuery.paddingOf(context).top,
             large: one < 0 ? several : large,
-            // The name's own height; null for a short one in a desktop's bar.
+            // The name's own height; null for a short one in a wide bar.
             below: one < 0
                 ? heightOf(several, math.max(width, 0))
-                : compact
+                : inBar
                 ? null
                 : one,
             wraps: one < 0,
-            // Large text in a desktop's bar makes it higher.
-            least: compact && one >= 0 ? one + 8 : 0,
+            // Large text in a wide bar makes it higher.
+            least: inBar ? math.max(72, one + 8) : 0,
           ),
         );
       },
@@ -434,8 +437,9 @@ class _AnswersAtOnceState extends State<_AnswersAtOnce> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      _Gate(glides: _glides, child: widget.sliver);
+  Widget build(BuildContext context) => NothingPinned(
+    child: _Gate(glides: _glides, child: widget.sliver),
+  );
 }
 
 class _Gate extends SingleChildRenderObjectWidget {

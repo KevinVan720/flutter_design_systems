@@ -236,6 +236,9 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
+  // A page's bar comes before what the page holds.
+  final FocusTraversalPolicy _order = NothingTraversalPolicy();
+
   double get margin => phone ? 12 : 32;
 
   /// A page: its title and what is done on it, over [body] and, where there
@@ -253,27 +256,30 @@ class _WorkspaceState extends State<_Workspace> {
       final width = measure == _reading
           ? column(box.maxWidth)
           : math.min(box.maxWidth - 2 * margin, measure);
-      return CustomScrollView(
-        // Each page keeps its own place.
-        key: PageStorageKey(_under ?? c.place),
-        slivers: [
-          NothingSliverAppBar(
-            title: count == null ? title : '$title  $count',
-            leading: leading,
-            actions: actions,
-            automaticallyImplyLeading: false,
-            maxWidth: width,
-          ),
-          NothingSliverPage(
-            maxWidth: width,
-            sliver: SliverMainAxisGroup(
-              slivers: [
-                SliverToBoxAdapter(child: body(width)),
-                ?rows,
-              ],
+      return FocusTraversalGroup(
+        policy: _order,
+        child: CustomScrollView(
+          // Each page keeps its own place.
+          key: PageStorageKey(_under ?? c.place),
+          slivers: [
+            NothingSliverAppBar(
+              title: count == null ? title : '$title  $count',
+              leading: leading,
+              actions: actions,
+              automaticallyImplyLeading: false,
+              maxWidth: width,
             ),
-          ),
-        ],
+            NothingSliverPage(
+              maxWidth: width,
+              sliver: SliverMainAxisGroup(
+                slivers: [
+                  SliverToBoxAdapter(child: body(width)),
+                  ?rows,
+                ],
+              ),
+            ),
+          ],
+        ),
       );
     },
   );
@@ -437,7 +443,9 @@ class _WorkspaceState extends State<_Workspace> {
               ),
             ],
           ),
+          // Every page here stands in the middle of its room.
           body: StintPane.body(
+            centred: true,
             child: switch (c.place) {
               Place.today => today(),
               Place.assistant => assistant(),

@@ -18,6 +18,7 @@ export 'src/parts/animated_rows.dart';
 export 'src/parts/app_bar.dart'
     show NothingAppBar, NothingBreadcrumb, NothingCrumb;
 export 'src/parts/page.dart' show NothingSliverPage, nothingPageWidth;
+export 'src/parts/page_order.dart' hide NothingPinned;
 export 'src/parts/sliver_app_bar.dart';
 export 'src/parts/arriving_text.dart';
 export 'src/parts/avatar_group.dart';

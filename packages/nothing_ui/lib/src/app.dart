@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'first_use.dart';
 import 'page_route.dart';
+import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
 import 'theme/colors.dart';
@@ -365,9 +366,7 @@ class NothingHost extends StatefulWidget {
 
 class _NothingHostState extends State<NothingHost> {
   // Tab brings the control it goes to into view, whichever way that is.
-  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: rawFocusInView,
-  );
+  final FocusTraversalPolicy _order = NothingTraversalPolicy();
 
   NothingThemeData _themeIn(BuildContext context) {
     final wanted =

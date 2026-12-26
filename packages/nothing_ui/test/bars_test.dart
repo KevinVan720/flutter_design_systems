@@ -72,11 +72,14 @@ void main() {
 
   testWidgets('Tab and Shift+Tab reach a button in the bar without moving the '
       'page', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(402, 874);
+    addTearDown(tester.view.reset);
     final page = ScrollController();
     addTearDown(page.dispose);
     await tester.pumpWidget(
       NothingApp(
-        theme: NothingThemeData.light(),
+        theme: NothingThemeData.light(density: NothingDensity.comfortable),
         home: CustomScrollView(
           controller: page,
           slivers: [
@@ -113,6 +116,158 @@ void main() {
       await tester.pumpAndSettle();
       expect(inBar(), isTrue);
       expect(page.offset, from);
+    }
+  });
+
+  testWidgets('Shift+Tab goes back the way Tab came where the page has gone '
+      'under its bar', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(900, 600);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      NothingApp(
+        theme: NothingThemeData.light(density: NothingDensity.compact),
+        home: Column(
+          children: [
+            const NothingButton(onPressed: _none, child: Text('Over it')),
+            Expanded(
+              child: CustomScrollView(
+                slivers: [
+                  const NothingSliverAppBar(title: 'Tasks', actions: [action]),
+                  SliverToBoxAdapter(
+                    child: Column(
+                      children: [
+                        for (var i = 0; i < 30; i++)
+                          NothingButton(
+                            onPressed: () {},
+                            child: Text('Row $i'),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    String here() {
+      final at = FocusManager.instance.primaryFocus!.context!;
+      final words = find.descendant(
+        of: find.byElementPredicate((e) => e == at),
+        matching: find.byType(Text),
+      );
+      return words.evaluate().isEmpty
+          ? 'Search'
+          : (words.evaluate().first.widget as Text).data!;
+    }
+
+    final there = <String>[];
+    for (var i = 0; i < 25; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      there.add(here());
+    }
+    expect(there.take(4), ['Over it', 'Search', 'Row 0', 'Row 1']);
+    // The first rows are over the window's top now.
+    expect(tester.getRect(find.text('Row 0')).bottom, lessThan(0));
+    final back = <String>[here()];
+    for (var i = 1; i < 25; i++) {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      back.add(here());
+    }
+    expect(back.reversed, there);
+  });
+
+  for (final density in [NothingDensity.compact, NothingDensity.comfortable]) {
+    testWidgets('what stands over the places is on the line of the page\'s '
+        'name, ${density.name}', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(1280, 800);
+      addTearDown(tester.view.reset);
+      Future<void> show(double scale) => tester.pumpWidget(
+        NothingApp(
+          theme: NothingThemeData.light(density: density),
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: TextScaler.linear(scale)),
+              child: NothingScaffold(
+                destinations: const [
+                  NothingDestination(
+                    icon: NothingIcon(NothingIcons.home),
+                    label: 'Today',
+                  ),
+                  NothingDestination(
+                    icon: NothingIcon(NothingIcons.check),
+                    label: 'Proyectos',
+                  ),
+                ],
+                selectedIndex: 0,
+                onDestinationSelected: (_) {},
+                header: Text(
+                  'Studio',
+                  style: NothingTextTheme.sized(
+                    NothingTheme.of(context).textTheme.headline,
+                    26,
+                  ),
+                ),
+                body: const CustomScrollView(
+                  slivers: [
+                    NothingSliverAppBar(title: 'Tasks', actions: [action]),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await show(1);
+      expect(
+        tester.getRect(find.text('Studio')).center.dy,
+        moreOrLessEquals(
+          tester.getRect(find.text('Tasks')).center.dy,
+          epsilon: 1,
+        ),
+      );
+      final start = tester.getRect(find.text('Tasks')).left;
+      await show(2);
+      expect(
+        tester.getRect(find.text('Tasks')).left,
+        greaterThan(start + 60),
+        reason: 'large names have more room',
+      );
+    });
+  }
+
+  testWidgets('a command shows its keys on a tablet, not on a phone', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (final (width, shown) in [(1280.0, 1), (402.0, 0)]) {
+      tester.view.physicalSize = Size(width, 800);
+      await tester.pumpWidget(
+        NothingApp(
+          theme: NothingThemeData.light(density: NothingDensity.comfortable),
+          home: const Center(
+            child: NothingCommandPalette(
+              commands: [
+                NothingCommand(
+                  label: 'Save',
+                  shortcut: 'Ctrl S',
+                  onPressed: _none,
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      expect(find.text('Ctrl S'), findsNWidgets(shown));
     }
   });
 

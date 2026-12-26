@@ -101,7 +101,8 @@ class NothingCommandPalette extends StatelessWidget {
     final raws = [for (final command in commands) command._raw];
     final chosen = onSelected;
     final icons = commands.any((command) => command.icon != null);
-    final phone = !part.isCompact;
+    // A tablet may have keys to press; a phone has none.
+    final phone = !part.isCompact && MediaQuery.sizeOf(context).width < 600;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: NothingOpening(

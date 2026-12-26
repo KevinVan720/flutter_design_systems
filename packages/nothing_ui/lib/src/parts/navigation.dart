@@ -288,11 +288,16 @@ class NothingScaffold extends StatelessWidget {
     required bool wide,
   }) {
     final top = header;
+    // The names have room to grow with the text.
+    final larger = (MediaQuery.textScalerOf(context).scale(16) / 16 - 1).clamp(
+      0,
+      1,
+    );
     return SafeArea(
       right: false,
       left: false,
       child: SizedBox(
-        width: wide ? 272 : 95,
+        width: wide ? 272 + 72.0 * larger : 95,
         child: Padding(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 12, 16),
           child: Column(
