@@ -85,7 +85,9 @@ class NothingRating extends StatelessWidget {
           Row(mainAxisSize: MainAxisSize.min, children: stars),
       itemBuilder: (context, star) => _star(
         NothingPart(context, layers, {
-          ...star.states,
+          // The line of focus stands round the last star given.
+          for (final state in star.states)
+            if (state != WidgetState.focused || star.index == _last) state,
           if (off) WidgetState.disabled,
         }),
         star,
@@ -93,19 +95,21 @@ class NothingRating extends StatelessWidget {
     );
   }
 
+  int get _last => (value - 0.001).floor().clamp(0, count - 1);
+
   Widget _star(NothingPart part, RawRatingItemDetails star) {
     final c = part.colors;
     // The star that a press here would give.
-    final here =
-        (part.isPressed) ||
-        (part.isFocused &&
-            (star.index == (value - 0.001).floor().clamp(0, count - 1)));
+    final here = part.isPressed || part.isFocused;
     final ink = part.iconInk(c.ink);
     final full = CustomPaint(
       size: Size.square(size),
       painter: _StarPainter(
         fill: star.fill,
-        color: star.isPreview ? ink.withValues(alpha: ink.a * 0.62) : ink,
+        // Under a pointer, the stars it would add.
+        color: star.isPreview && star.index >= value
+            ? ink.withValues(alpha: ink.a * 0.62)
+            : ink,
         outline: part.isDisabled
             ? c.inkFaint.withValues(alpha: 0.38)
             : c.inkFaint,

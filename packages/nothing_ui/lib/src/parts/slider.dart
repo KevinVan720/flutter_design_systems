@@ -45,6 +45,7 @@ class NothingSlider extends StatelessWidget {
     this.increaseLabel,
     this.label,
     this.semanticLabel,
+    this.semanticFormatterCallback,
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
@@ -68,6 +69,7 @@ class NothingSlider extends StatelessWidget {
     this.increaseLabel,
     this.label,
     this.semanticLabel,
+    this.semanticFormatterCallback,
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
@@ -89,6 +91,7 @@ class NothingSlider extends StatelessWidget {
     this.icon,
     this.label,
     this.semanticLabel,
+    this.semanticFormatterCallback,
     this.onChangeStart,
     this.onChangeEnd,
     this.focusNode,
@@ -133,6 +136,9 @@ class NothingSlider extends StatelessWidget {
 
   /// What a screen reader calls it.
   final String? semanticLabel;
+
+  /// What a screen reader says for a value; its share of the whole when null.
+  final String Function(double value)? semanticFormatterCallback;
 
   /// Called with the value as a drag begins.
   final ValueChanged<double>? onChangeStart;
@@ -222,6 +228,7 @@ class NothingSlider extends StatelessWidget {
         max: max,
         divisions: divisions,
         semanticLabel: semanticLabel,
+        semanticFormatterCallback: semanticFormatterCallback,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         focusNode: focusNode,

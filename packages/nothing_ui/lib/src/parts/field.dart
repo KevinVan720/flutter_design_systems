@@ -77,7 +77,8 @@ class NothingField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words, drawn as [layers] say.
+/// [child] with a field's words. With [showsLabel] off the name is only heard.
+/// Not exported.
 Widget nothingField({
   String? labelText,
   String? helperText,
@@ -86,6 +87,7 @@ Widget nothingField({
   bool enabled = true,
   FocusNode? focusNode,
   bool? mergeSemantics,
+  bool showsLabel = true,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -96,13 +98,18 @@ Widget nothingField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) => _frame(NothingTheme.of(context), parts),
+  builder: (context, parts) =>
+      _frame(NothingTheme.of(context), parts, showsLabel),
   child: child,
 );
 
-Widget _frame(NothingThemeData theme, RawInputDecoratorDetails parts) {
+Widget _frame(
+  NothingThemeData theme,
+  RawInputDecoratorDetails parts,
+  bool showsLabel,
+) {
   final c = theme.colors;
-  final label = parts.label;
+  final label = showsLabel ? parts.label : null;
   final error = parts.errorText;
   final helper = parts.helperText;
   final quiet = theme.textTheme.secondary.copyWith(

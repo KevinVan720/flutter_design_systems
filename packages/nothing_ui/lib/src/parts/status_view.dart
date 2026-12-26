@@ -87,101 +87,108 @@ class NothingStatusView extends StatelessWidget {
       tone == NothingTone.neutral ? c.inkFaint : tone.of(c),
     );
     final more = message;
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: Padding(
-          padding: part.padding(EdgeInsets.all(compact ? 16 : 28)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (compact) ...[
-                if (glyph != null) ...[
+    // A node of its own: heard with what is round it, its words would change
+    // the group that holds them, and on the web a search field in that group
+    // would lose the keyboard as they come.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Padding(
+            padding: part.padding(EdgeInsets.all(compact ? 16 : 28)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (compact) ...[
+                  if (glyph != null) ...[
+                    part.surface(
+                      NothingFace(fill: c.disc, radius: 13),
+                      child: SizedBox.square(
+                        dimension: 40,
+                        child: Center(
+                          child: NothingIcon(
+                            glyph,
+                            size: part.look.iconSize ?? 18,
+                            applyTextScaling: false,
+                            color: part.iconInk(
+                              tone == NothingTone.neutral
+                                  ? c.inkMuted
+                                  : tone.of(c),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                ] else if (picture == null && glyph != null) ...[
+                  NothingIcon(
+                    glyph,
+                    size: part.look.iconSize ?? 48,
+                    applyTextScaling: false,
+                    color: part.iconInk(
+                      tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                ] else if (picture != null) ...[
                   part.surface(
-                    NothingFace(fill: c.disc, radius: 13),
-                    child: SizedBox.square(
-                      dimension: 40,
-                      child: Center(
-                        child: NothingIcon(
-                          glyph,
-                          size: part.look.iconSize ?? 18,
-                          applyTextScaling: false,
-                          color: part.iconInk(
-                            tone == NothingTone.neutral
-                                ? c.inkMuted
-                                : tone.of(c),
+                    NothingFace(
+                      fill: c.disc.withValues(alpha: 0),
+                      line: c.line,
+                      lineWidth: 2,
+                      radius: 17,
+                    ),
+                    child: CustomPaint(
+                      painter: _Corners(c.inkFaint),
+                      child: SizedBox.square(
+                        dimension: part.isCompact ? 100 : 117,
+                        child: Center(
+                          child: DefaultTextStyle.merge(
+                            style: TextStyle(color: faint),
+                            child: picture!,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 22),
                 ],
-              ] else if (picture == null && glyph != null) ...[
-                NothingIcon(
-                  glyph,
-                  size: part.look.iconSize ?? 48,
-                  applyTextScaling: false,
-                  color: part.iconInk(
-                    tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
-                  ),
-                ),
-                const SizedBox(height: 10),
-              ] else if (picture != null) ...[
-                part.surface(
-                  NothingFace(
-                    fill: c.disc.withValues(alpha: 0),
-                    line: c.line,
-                    lineWidth: 2,
-                    radius: 17,
-                  ),
-                  child: CustomPaint(
-                    painter: _Corners(c.inkFaint),
-                    child: SizedBox.square(
-                      dimension: part.isCompact ? 100 : 117,
-                      child: Center(
-                        child: DefaultTextStyle.merge(
-                          style: TextStyle(color: faint),
-                          child: picture!,
-                        ),
-                      ),
+                Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: part.text(
+                      compact
+                          ? type.heading
+                          : NothingTextTheme.sized(type.headline, 26),
+                      part.ink(compact ? c.ink : c.inkMuted),
                     ),
+                    textAlign: TextAlign.center,
+                    child: title,
                   ),
                 ),
-                const SizedBox(height: 22),
-              ],
-              Semantics(
-                header: true,
-                child: DefaultTextStyle(
-                  style: part.text(
-                    compact
-                        ? type.heading
-                        : NothingTextTheme.sized(type.headline, 26),
-                    part.ink(compact ? c.ink : c.inkMuted),
+                if (more != null) ...[
+                  const SizedBox(height: 6),
+                  DefaultTextStyle(
+                    style: type.body.copyWith(color: c.inkMuted),
+                    textAlign: TextAlign.center,
+                    child: more,
                   ),
-                  textAlign: TextAlign.center,
-                  child: title,
-                ),
-              ),
-              if (more != null) ...[
-                const SizedBox(height: 6),
-                DefaultTextStyle(
-                  style: type.body.copyWith(color: c.inkMuted),
-                  textAlign: TextAlign.center,
-                  child: more,
-                ),
+                ],
+                if (actions.isNotEmpty) ...[
+                  SizedBox(height: compact ? 14 : 20),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: actions,
+                  ),
+                ],
               ],
-              if (actions.isNotEmpty) ...[
-                SizedBox(height: compact ? 14 : 20),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: actions,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

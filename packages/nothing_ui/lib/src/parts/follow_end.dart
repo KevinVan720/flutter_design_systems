@@ -127,7 +127,7 @@ class NothingFollowEnd extends StatelessWidget {
                   ),
                   builder: (context, following) => following
                       ? const SizedBox.shrink()
-                      : _button(context, details.toEnd, name, count),
+                      : _button(context, details, name, count),
                 ),
               ),
             ),
@@ -140,13 +140,13 @@ class NothingFollowEnd extends StatelessWidget {
 
   Widget _button(
     BuildContext context,
-    VoidCallback toEnd,
+    RawFollowEndDetails details,
     String name,
     String? count,
   ) {
     final layers = [style, NothingTheme.of(context).followEndStyle];
     return RawButton(
-      onPressed: toEnd,
+      onPressed: details.toEnd,
       semanticLabel: count == null ? name : '$count, $name',
       mouseCursor: NothingPart.cursor(layers),
       builder: (context, states, _) {
@@ -155,6 +155,8 @@ class NothingFollowEnd extends StatelessWidget {
         final ink = part.ink(c.ink);
         final least = part.look.minimumSize;
         return NothingPressable(
+          // What is drawn stands at the edge, not the room for a finger.
+          alignment: details.alignment,
           child: part.surface(
             NothingFace(
               fill: part.over(c.menu),

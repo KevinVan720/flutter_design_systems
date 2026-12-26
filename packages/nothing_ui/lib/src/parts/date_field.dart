@@ -114,7 +114,12 @@ class NothingDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
+                first:
+                    (Directionality.of(context) == TextDirection.rtl
+                        ? words.dateFieldPattern.endsWith('y')
+                        : words.dateFieldPattern.startsWith('y'))
+                    ? '0000'
+                    : '00',
               ),
               literalBuilder: (context, literal) => nothingDateLiteral(
                 context,
@@ -246,7 +251,7 @@ class NothingTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: nothingFirstOfTime(words, value, long: long),
+                first: nothingFirstOfTime(context, words, value, long: long),
               ),
               literalBuilder: (context, literal) => nothingDateLiteral(
                 context,
@@ -281,10 +286,14 @@ class NothingTimeField extends StatelessWidget {
 /// What the first part of a time field that shows [value] is as wide as. Not
 /// exported.
 String nothingFirstOfTime(
+  BuildContext context,
   RawWidgetsLocalizations words,
   NothingTimeOfDay? value, {
   required bool long,
 }) {
+  // The figures run left to right in any language, so from right to left the
+  // minutes stand first.
+  if (Directionality.of(context) == TextDirection.rtl) return '00';
   final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
   if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
   if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
@@ -401,7 +410,7 @@ Widget nothingDateSegment(
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
   return RawTapTargetPadding(
-    alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
+    alignment: narrow ? Alignment.centerRight : Alignment.center,
     child: NothingWellSpot(
       active: here,
       child: DecoratedBox(

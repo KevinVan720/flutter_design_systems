@@ -57,6 +57,7 @@ class NothingSectionHeader extends StatelessWidget {
             ? null
             : DefaultTextStyle(style: type.secondary, child: end),
         child: Semantics(
+          container: true,
           header: true,
           child: DefaultTextStyle(
             style: nothingSectionWords(part),

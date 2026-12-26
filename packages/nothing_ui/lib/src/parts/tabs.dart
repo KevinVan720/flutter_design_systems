@@ -123,17 +123,7 @@ class NothingTabBar extends StatelessWidget {
             height: 1,
             child: ColoredBox(color: c.line),
           ),
-          if (expand)
-            row
-          else
-            ScrollConfiguration(
-              behavior: ScrollConfiguration.of(context)
-                  .copyWith(scrollbars: false),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: _InView(index: selectedIndex, child: row),
-              ),
-            ),
+          if (expand) row else _Strip(index: selectedIndex, child: row),
         ],
       ),
     );
@@ -152,19 +142,22 @@ class NothingTabBar extends StatelessWidget {
   }
 }
 
-// Keeps the chosen tab in the middle of a row that is wider than its place, as
-// far as the row's ends let it.
-class _InView extends StatefulWidget {
-  const _InView({required this.index, required this.child});
+// Scrolls a row that is wider than its place and keeps the chosen tab in the
+// middle of it, as far as the row's ends let it.
+class _Strip extends StatefulWidget {
+  const _Strip({required this.index, required this.child});
 
   final int index;
   final Widget child;
 
   @override
-  State<_InView> createState() => _InViewState();
+  State<_Strip> createState() => _StripState();
 }
 
-class _InViewState extends State<_InView> {
+class _StripState extends State<_Strip> {
+  final ScrollController _scroll = ScrollController();
+  double? _room;
+
   @override
   void initState() {
     super.initState();
@@ -172,7 +165,21 @@ class _InViewState extends State<_InView> {
   }
 
   @override
-  void didUpdateWidget(_InView old) {
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  // A window made narrower takes the chosen tab out of view.
+  bool _measured(ScrollMetricsNotification notification) {
+    final room = notification.metrics.viewportDimension;
+    if (_room != null && _room != room) _bring(Duration.zero);
+    _room = room;
+    return false;
+  }
+
+  @override
+  void didUpdateWidget(_Strip old) {
     super.didUpdateWidget(old);
     if (old.index == widget.index) return;
     _bring(
@@ -184,7 +191,7 @@ class _InViewState extends State<_InView> {
 
   void _bring(Duration duration) =>
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
+        if (!mounted || !_scroll.hasClients) return;
         Element? chosen;
         void find(Element element) {
           if (element.widget case _Tab(chosen: true)) {
@@ -197,7 +204,7 @@ class _InViewState extends State<_InView> {
         context.visitChildElements(find);
         final tab = chosen?.findRenderObject();
         if (tab == null) return;
-        Scrollable.of(context).position.ensureVisible(
+        _scroll.position.ensureVisible(
           tab,
           alignment: 0.5,
           duration: duration,
@@ -206,7 +213,18 @@ class _InViewState extends State<_InView> {
       });
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) =>
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: _measured,
+        child: ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(scrollbars: false),
+          child: SingleChildScrollView(
+            controller: _scroll,
+            scrollDirection: Axis.horizontal,
+            child: widget.child,
+          ),
+        ),
+      );
 }
 
 class _Tab extends StatelessWidget {

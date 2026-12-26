@@ -228,6 +228,8 @@ class _Card extends StatelessWidget {
         overDim: true,
         style: style,
         child: RawScrollingBody(
+          // Each step begins at its top.
+          key: ValueKey(details.step),
           minChildHeight: nothingFieldRoom(context),
           top: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

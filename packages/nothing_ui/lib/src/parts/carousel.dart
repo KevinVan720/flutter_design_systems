@@ -127,9 +127,11 @@ class NothingCarousel extends StatelessWidget {
               ? viewport
               : ClipRRect(borderRadius: corner(part), child: viewport),
         );
-        final foot = showControls ? _foot(context, layers, controls) : null;
         return LayoutBuilder(
           builder: (context, box) {
+            final foot = showControls
+                ? _foot(context, layers, controls, box.maxWidth)
+                : null;
             final tall = height ?? (box.hasBoundedHeight ? null : 220.0);
             return Column(
               mainAxisSize: MainAxisSize.min,
@@ -151,8 +153,15 @@ class NothingCarousel extends StatelessWidget {
     BuildContext context,
     List<NothingStyle?> layers,
     RawCarouselDetails controls,
+    double room,
   ) {
     final words = RawWidgetsLocalizations.of(context);
+    // Where not every dot has room for a finger beside the two buttons, they
+    // only show the page.
+    final target = RawTapTargets.of(context).sizeOn().width;
+    final presses =
+        controls.count * math.max(18, target) + 16 <=
+        room - 2 * math.max(44, target);
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -167,7 +176,7 @@ class NothingCarousel extends StatelessWidget {
             child: NothingPageDots(
               pageCount: controls.count,
               page: controls.page,
-              onPageChanged: controls.goToPage,
+              onPageChanged: presses ? controls.goToPage : null,
               style: nothingInnerStyle(layers),
             ),
           ),

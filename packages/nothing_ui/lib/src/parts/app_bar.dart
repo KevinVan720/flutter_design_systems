@@ -118,6 +118,7 @@ class NothingAppBar extends StatelessWidget {
                   child: title == null
                       ? const SizedBox.shrink()
                       : Semantics(
+                          container: true,
                           header: true,
                           child: RawWholeLetters(
                             child: nothingWords(

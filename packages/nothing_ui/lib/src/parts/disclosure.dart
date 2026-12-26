@@ -38,6 +38,7 @@ class NothingDisclosure extends StatelessWidget {
     this.initiallyExpanded = false,
     this.onExpansionChanged,
     this.enabled = true,
+    this.headingLevel,
     this.maintainState = false,
     this.style,
   });
@@ -69,6 +70,9 @@ class NothingDisclosure extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
+  /// The level of the heading its row is, from 1 to 6; none is said when null.
+  final int? headingLevel;
+
   /// Whether what it opens keeps its state while it is closed.
   final bool maintainState;
 
@@ -87,6 +91,7 @@ class NothingDisclosure extends StatelessWidget {
       onExpansionChanged: onExpansionChanged,
       enabled: enabled,
       heading: true,
+      headingLevel: headingLevel,
       maintainState: maintainState,
       motion: rawReduceMotionOf(context)
           ? RawMotion.none

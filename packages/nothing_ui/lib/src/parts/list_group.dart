@@ -65,6 +65,7 @@ class NothingListGroup extends StatelessWidget {
           Padding(
             padding: EdgeInsets.fromLTRB(8, 0, 8, part.isCompact ? 9 : 16),
             child: Semantics(
+              container: true,
               header: true,
               child: DefaultTextStyle(
                 style: nothingSectionWords(part),
@@ -76,7 +77,10 @@ class NothingListGroup extends StatelessWidget {
         if (foot != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(8, 8, 8, 0),
-            child: DefaultTextStyle(style: part.type.secondary, child: foot),
+            child: Semantics(
+              container: true,
+              child: DefaultTextStyle(style: part.type.secondary, child: foot),
+            ),
           ),
       ],
     );

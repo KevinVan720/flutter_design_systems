@@ -177,7 +177,6 @@ class NothingNumberField extends StatelessWidget {
           context,
           NothingIcon(
             button.isIncrement ? NothingIcons.add : NothingIcons.remove,
-            applyTextScaling: false,
           ),
           button.states,
         ),

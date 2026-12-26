@@ -76,6 +76,8 @@ class NothingRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -110,6 +112,12 @@ class NothingRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [NothingThemeData.pickerStyle]: the hand, the face, the
   /// figures and the corner.
   final NothingStyle? style;
@@ -138,6 +146,8 @@ class NothingRulerPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       tickBuilder: (context, tick) => SizedBox(
         height: height,
         child: Column(
@@ -276,6 +286,8 @@ class NothingDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.focusNode,
+    this.autofocus = false,
     this.style,
   });
 
@@ -313,6 +325,12 @@ class NothingDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
   /// Its look over [NothingThemeData.pickerStyle]: the hand
   /// ([RawStyle.iconColor]), the face and the figures.
   final NothingStyle? style;
@@ -331,6 +349,8 @@ class NothingDialPicker extends StatelessWidget {
       semanticLabel: semanticLabel,
       onChangeStart: onChangeStart,
       onChangeEnd: onChangeEnd,
+      focusNode: focusNode,
+      autofocus: autofocus,
       builder: (context, details) => _dial(
         NothingPart(context, layers, {
           ...details.states,

@@ -164,12 +164,17 @@ class NothingListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
+      // A control at the row's end, such as its menu, is reached apart from it.
+      mergeSemantics: trailing == null,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: NothingPart.cursor(layers, enabled: enabled),
-      builder: (context, states, _) => NothingPressable(
-        child: _row(context, NothingPart(context, layers, states)),
-      ),
+      builder: (context, states, _) {
+        final row = _row(context, NothingPart(context, layers, states));
+        // A row is as tall as a finger needs; what makes a target larger would
+        // make one node of the row and its control.
+        return trailing == null ? NothingPressable(child: row) : row;
+      },
     );
   }
 

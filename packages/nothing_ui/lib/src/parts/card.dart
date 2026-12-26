@@ -59,11 +59,13 @@ class NothingCard extends StatelessWidget {
     return RawButton(
       onPressed: tap,
       semanticLabel: semanticLabel,
+      // A control on the card is reached apart from it.
+      mergeSemantics: false,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: NothingPart.cursor(layers),
       builder: (context, states, _) =>
-          NothingPressable(child: _card(NothingPart(context, layers, states))),
+          _card(NothingPart(context, layers, states)),
     );
   }
 

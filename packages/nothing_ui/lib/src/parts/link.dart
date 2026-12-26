@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -54,7 +55,11 @@ class NothingLink extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).linkStyle];
-    return RawButton(
+    // In a sentence (a WidgetSpan) it is some of its words: the sentence
+    // scales it with the reader's text size, and it is no taller than the line.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       role: RawButtonRole.link,
       onPressed: onPressed,
       focusNode: focusNode,
@@ -67,30 +72,30 @@ class NothingLink extends StatelessWidget {
         final c = part.colors;
         final over = part.isOver;
         final ink = part.ink(c.ink);
-        return NothingPressable(
-          child: part.surface(
-            nothingLinkFace(part),
-            child: Padding(
-              padding: part.padding(
-                const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-              ),
-              child: DefaultTextStyle.merge(
-                style: part
-                    .text(const TextStyle(), ink)
-                    .copyWith(
-                      decoration: TextDecoration.underline,
-                      decorationColor: over
-                          ? ink
-                          : ink.withValues(alpha: ink.a * 0.4),
-                      decorationThickness: 1,
-                    ),
-                child: child,
-              ),
+        final words = part.surface(
+          nothingLinkFace(part),
+          child: Padding(
+            padding: part.padding(
+              EdgeInsets.symmetric(horizontal: 3, vertical: inSentence ? 0 : 2),
+            ),
+            child: DefaultTextStyle.merge(
+              style: part
+                  .text(const TextStyle(), ink)
+                  .copyWith(
+                    decoration: TextDecoration.underline,
+                    decorationColor: over
+                        ? ink
+                        : ink.withValues(alpha: ink.a * 0.4),
+                    decorationThickness: 1,
+                  ),
+              child: child,
             ),
           ),
         );
+        return inSentence ? words : NothingPressable(child: words);
       },
     );
+    return inSentence ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override

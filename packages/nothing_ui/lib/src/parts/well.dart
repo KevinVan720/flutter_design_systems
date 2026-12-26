@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart' show TextInputFormatter;
 import 'package:flutter/widgets.dart';
@@ -93,7 +95,10 @@ Widget nothingFieldKey(
     NothingFace(fill: part.veil, radius: part.corners.control),
     shrink: 0.9,
     child: SizedBox.square(
-      dimension: part.isCompact ? 30 : 40,
+      dimension: math.max(
+        part.isCompact ? 30 : 40,
+        MediaQuery.textScalerOf(context).scale(part.isCompact ? 20 : 22) + 8,
+      ),
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
@@ -183,7 +188,6 @@ class _NothingWellState extends State<NothingWell> {
       includeSemantics: false,
       onFocusChange: (has) => setState(() => _focused = has),
       child: MouseRegion(
-        opaque: false,
         cursor: widget.onTap == null || !widget.enabled
             ? MouseCursor.defer
             : SystemMouseCursors.text,
@@ -221,6 +225,7 @@ class NothingEntry extends StatelessWidget {
     this.onSubmitted,
     this.enabled = true,
     this.padding = EdgeInsets.zero,
+    this.minSize = Size.zero,
     this.suffix,
   });
 
@@ -254,6 +259,9 @@ class NothingEntry extends StatelessWidget {
   /// The room round it that is pressed to write in it.
   final EdgeInsetsGeometry padding;
 
+  /// The least room that takes a press for it.
+  final Size minSize;
+
   /// What stands after the text; a press on it writes in the line too.
   final Widget? suffix;
 
@@ -286,7 +294,18 @@ class NothingEntry extends StatelessWidget {
         return Padding(
           padding: padding,
           child: suffix == null
-              ? line
+              ? ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: minSize.width,
+                    minHeight: minSize.height,
+                  ),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: line,
+                  ),
+                )
               : Row(
                   spacing: 6,
                   children: [

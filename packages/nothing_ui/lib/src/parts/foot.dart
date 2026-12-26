@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 
@@ -6,9 +7,9 @@ import 'button.dart';
 bool nothingStacks(List<Widget> actions) =>
     actions.any((action) => action is NothingButton && action.wide);
 
-/// The buttons at the foot of a dialog or a sheet: a pair at the end of a
-/// line, or, when they are [NothingButton.wide], under each other. Null when
-/// there are none. Not exported.
+/// The buttons at the foot of a dialog or a sheet: at the end of a line, or
+/// under each other when they have no room or are [NothingButton.wide]. Null
+/// when there are none. Not exported.
 Widget? nothingFoot(List<Widget> actions, {double gap = 22}) {
   if (actions.isEmpty) return null;
   final stacked = nothingStacks(actions);
@@ -28,11 +29,6 @@ Widget? nothingFoot(List<Widget> actions, {double gap = 22}) {
               ],
             ),
           )
-        : Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 8,
-            runSpacing: 8,
-            children: actions,
-          ),
+        : RawActionBar(children: actions),
   );
 }

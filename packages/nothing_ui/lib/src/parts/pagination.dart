@@ -169,7 +169,6 @@ class NothingPagination extends StatelessWidget {
                     ? NothingIcons.chevronEnd
                     : NothingIcons.chevronStart,
                 size: 20,
-                applyTextScaling: false,
                 color: part.iconInk(
                   part.isOver ? part.colors.ink : part.colors.inkMuted,
                 ),
@@ -252,6 +251,8 @@ class NothingPageDots extends StatelessWidget {
   /// Its look over [NothingThemeData.pageDotsStyle]: the dots' face.
   final NothingStyle? style;
 
+  static const double _size = 7, _open = 18;
+
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).pageDotsStyle];
@@ -263,18 +264,15 @@ class NothingPageDots extends StatelessWidget {
         pageLabel?.call(index, pageCount) ??
         RawWidgetsLocalizations.of(context)
             .carouselSlideLabel(index, pageCount);
-    Widget cell(int index, Set<WidgetState> states) => ConstrainedBox(
-      constraints: BoxConstraints(
-        // The room between two dots is part of them, so that a finger finds
-        // them.
-        minWidth: math.max(18, reach.width),
-        minHeight: reach.height,
+    // The room between two dots is part of them, so that a finger finds them;
+    // it is the same between any two.
+    final beside = (math.max(18, reach.width) - _size) / 2;
+    Widget cell(int index, Set<WidgetState> states) => Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: beside,
+        vertical: (reach.height - _size) / 2,
       ),
-      child: Center(
-        widthFactor: 1,
-        heightFactor: 1,
-        child: _dot(context, layers, states, open: index == page),
-      ),
+      child: _dot(context, layers, states, open: index == page),
     );
     return Semantics(
       container: true,
@@ -319,8 +317,10 @@ class NothingPageDots extends StatelessWidget {
           fill: open
               ? c.ink
               : part.isOver
-              ? c.inkMuted
-              : c.inkFaint,
+              ? Color.lerp(c.inkMuted, c.ink, 0.4)!
+              : c.isDark
+              ? c.inkFaint
+              : Color.lerp(c.inkFaint, c.inkMuted, 0.7)!,
           radius: 4,
         ),
       ),
@@ -329,8 +329,8 @@ class NothingPageDots extends StatelessWidget {
             ? const Duration(milliseconds: 300)
             : Duration.zero,
         curve: nothingEase,
-        width: open ? 18 : 7,
-        height: 7,
+        width: open ? _open : _size,
+        height: _size,
       ),
     );
   }
