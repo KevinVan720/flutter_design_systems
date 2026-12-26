@@ -28,7 +28,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(
       const StintMaterialExpressive(
-        launch: StintLaunch(appearance: Appearance.night),
+        launch: StintLaunch(appearance: Appearance.dark),
       ),
     );
     await tester.pumpAndSettle();

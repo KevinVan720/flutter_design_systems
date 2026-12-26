@@ -98,8 +98,8 @@ class _StintRetroDesktopState extends State<StintRetroDesktop> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (settings.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         title: 'Stint',
         debugShowCheckedModeBanner: false,

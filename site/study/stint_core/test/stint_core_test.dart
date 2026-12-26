@@ -215,7 +215,7 @@ void main() {
     expect(model.draft!.task.id, 'ST-101');
     expect(model.settings.compact, isTrue);
     expect(model.settings.scale, 2);
-    expect(model.settings.appearance, Appearance.night);
+    expect(model.settings.appearance, Appearance.dark);
     expect(model.words.duration(90), '١\u00a0س ٣٠\u00a0د');
     expect(model.words.clock(545), '٠٩:٠٥');
     expect(model.words.shortDate(studyToday), '٢٠\u00a0نوفمبر');

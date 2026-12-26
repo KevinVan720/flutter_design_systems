@@ -544,7 +544,7 @@ void main() {
   ) async {
     window(tester, 390);
     for (final accent in sitePalettes.map((p) => p.id)) {
-      for (final appearance in [Appearance.day, Appearance.night]) {
+      for (final appearance in [Appearance.light, Appearance.dark]) {
         await launch(
           tester,
           StintLaunch(

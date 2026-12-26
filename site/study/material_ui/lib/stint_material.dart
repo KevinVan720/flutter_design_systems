@@ -54,8 +54,8 @@ class _AppState extends State<StintMaterial> {
         darkTheme: theme(Brightness.dark),
         themeMode: switch (s.appearance) {
           Appearance.system => ThemeMode.system,
-          Appearance.night => ThemeMode.dark,
-          Appearance.day => ThemeMode.light,
+          Appearance.dark => ThemeMode.dark,
+          Appearance.light => ThemeMode.light,
         },
         builder: (context, child) => StintTapTargets(
           settings: s,
