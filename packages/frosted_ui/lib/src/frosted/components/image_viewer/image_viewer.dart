@@ -266,8 +266,8 @@ class _Layout extends StatelessWidget {
           icon,
           semanticLabel: label,
           onPressed: press,
-          style: const FrostedStyle(
-            backgroundColor: WidgetStatePropertyAll(_glass),
+          style: t.components.imageViewer.merge(
+            const FrostedStyle(backgroundColor: WidgetStatePropertyAll(_glass)),
           ),
         );
     Widget shown(Widget child) => IgnorePointer(
