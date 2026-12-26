@@ -50,8 +50,12 @@ class _WorkspaceState extends State<_Workspace> {
   /// its 10 font pixels, 2 where at twice that.
   double get em => theme.textTheme.body.fontSize! / grid.art(10);
 
-  /// Whether the text is large enough that a line's figures go under its words.
-  bool get large => em >= 1.2;
+  /// The letters' size against the look's own on its pixel of 2: the reader's
+  /// text size and a larger pixel both count.
+  double get letters => theme.textTheme.body.fontSize! / 20;
+
+  /// Whether the letters are so large that a line's figures go under its words.
+  bool get large => letters >= 1.2;
 
   bool get phone => MediaQuery.sizeOf(context).width < 600;
 

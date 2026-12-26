@@ -121,8 +121,15 @@ extension _Projects on _WorkspaceState {
                               for (final plan in c.projectsFor(client.id))
                                 PixelListTile(
                                   title: Text(c.projectName(plan.project)),
-                                  subtitle: Text(_projectLine(plan)),
-                                  trailing: _people(plan, most: 3),
+                                  subtitle: large
+                                      ? _withPeople(
+                                          Text(_projectLine(plan)),
+                                          _people(plan, most: 3),
+                                        )
+                                      : Text(_projectLine(plan)),
+                                  trailing: large
+                                      ? null
+                                      : _people(plan, most: 3),
                                   onTap: () => c.openProject(plan.project),
                                 ),
                             ]),
@@ -158,6 +165,21 @@ extension _Projects on _WorkspaceState {
         ),
     ],
   );
+
+  /// [words] with [people] at their end; under them where the letters are large.
+  Widget _withPeople(Widget words, Widget people) => large
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [words, people],
+        )
+      : Row(
+          spacing: 16,
+          children: [
+            Expanded(child: words),
+            people,
+          ],
+        );
 
   /// [child], with [person]'s facts in a card as a pointer rests on it.
   Widget _personCard(String person, Widget child) => KeyedSubtree(
@@ -290,19 +312,14 @@ extension _Projects on _WorkspaceState {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 16,
                       children: [
-                        Row(
-                          spacing: 16,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                c.clientName(plan.client),
-                                style: type.caption.copyWith(
-                                  color: colors.textMuted,
-                                ),
-                              ),
+                        _withPeople(
+                          Text(
+                            c.clientName(plan.client),
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
                             ),
-                            _people(plan),
-                          ],
+                          ),
+                          _people(plan),
                         ),
                         PixelStepProgress(
                           steps: [

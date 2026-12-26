@@ -106,7 +106,7 @@ extension _TimeAndSettings on _WorkspaceState {
     final gauge = PixelGauge(
       value: hours,
       max: scale,
-      size: large ? 84 : 64,
+      size: em >= 1.2 ? 84 : 64,
       valueFormat: w.hoursFormat,
       semanticLabel: w.weekTotal,
       semanticValue: w.ofTarget(total, target),

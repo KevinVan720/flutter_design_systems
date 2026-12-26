@@ -221,7 +221,7 @@ class _EditorState extends State<_Editor> {
           final t = d.task,
               errors = d.submitted ? d.errors(w) : const <String, String>{};
           final grid = PixelGrid.of(ctx);
-          final em = widget.studio.em;
+          final large = widget.studio.large;
           final commenting = !d.isNew && c.taskView == TaskView.comments;
           final wide = MediaQuery.sizeOf(ctx).width >= 600;
           // Where the task covers the list the form runs the page's width;
@@ -256,7 +256,7 @@ class _EditorState extends State<_Editor> {
                 // Side by side the pair fills the row, its outer edges on
                 // the Title's; stacked, each takes the row.
                 final gap = grid.art(5);
-                final width = box.maxWidth >= 560 && em < 1.2
+                final width = box.maxWidth >= 560 && !large
                     ? (box.maxWidth - gap) / 2
                     : box.maxWidth;
                 return Wrap(
