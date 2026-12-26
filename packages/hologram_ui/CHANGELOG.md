@@ -18,6 +18,7 @@
 ### Fixed
 
 - A place's name longer than its place in a bar or a rail is set a little smaller, not cut: "Proyectos" in the rail.
+- The count at the end of a `HologramAvatarGroup` reads "+2" from right to left too; it read "2+".
 
 ## 5.2.0
 
