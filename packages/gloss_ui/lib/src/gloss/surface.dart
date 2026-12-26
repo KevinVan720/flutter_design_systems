@@ -95,9 +95,9 @@ class GlossSurfaceDecoration with Diagnosticable {
         bottom: colors.pearlBottom,
         foreground: colors.text,
         edge: colors.pearlEdge,
-        // By night no band of light across its crown (on a dark bead it reads
-        // as a bevel): its lustre is the soft cool light in its foot and the
-        // fall of its glaze from crown to foot.
+        // In dark mode no band of light across its crown (on a dark bead it
+        // reads as a bevel): its lustre is the soft cool light in its foot and
+        // the fall of its glaze from crown to foot.
         glow: colors.brightness == Brightness.light
             ? const Color(0xB3FFFFFF)
             : const Color(0x26DCE8F5),
@@ -761,7 +761,7 @@ void paintGlossSurface(
 
   final light = decoration.focus.a;
   final day = brightness == Brightness.light;
-  // White porcelain and neutral plastic keep their body colour in daylight.
+  // White porcelain and neutral plastic keep their body colour in light mode.
   // Only a coloured pigment deepens as its reflection comes into focus.
   final deepen = light == 0
       ? 0.0
@@ -823,7 +823,9 @@ void paintGlossSurface(
           0.7,
         )!.withValues(alpha: light),
         day: day,
-        strength: 1.5,
+        strength: 1.5 + 1.2 * _keyed(light),
+        // Below its words: under the keyboard their ground keeps its depth.
+        climbs: false,
       );
     }
   }
@@ -832,7 +834,7 @@ void paintGlossSurface(
   // pressed into a bar does.
   final held = raise == 0 && sink == 0 ? decoration.travel : 0.0;
   if (held > 0.01 && decoration.shade.a > 0) {
-    // By night a pocket is darker than the dark page round it.
+    // In dark mode a pocket is darker than the dark page round it.
     canvas.drawRRect(
       inner,
       Paint()
@@ -1094,6 +1096,7 @@ void _paintLamp(
   Color light, {
   required bool day,
   double strength = 1,
+  bool climbs = true,
 }) {
   if (light.a <= 0 || face.outerRect.isEmpty) return;
   final keyed = _keyed(light.a);
@@ -1105,7 +1108,7 @@ void _paintLamp(
                 strength)
             .clamp(0, 1),
   );
-  final foot = 0.58 - 0.26 * keyed;
+  final foot = 0.58 - (climbs ? 0.26 : 0.06) * keyed;
   canvas.drawRRect(
     face,
     Paint()
@@ -1374,7 +1377,7 @@ class _GlazePainter extends CustomPainter {
     // Held down, it sinks into that surface, shaded along its top as a
     // pocket is.
     if (value.dy > 0.01) {
-      // By night a pocket is darker than the dark page round it.
+      // In dark mode a pocket is darker than the dark page round it.
       final shade = day ? const Color(0xFF14283C) : const Color(0xFF000000);
       canvas
         ..save()

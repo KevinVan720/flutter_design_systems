@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/item.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
@@ -61,6 +63,7 @@ class PolariscopeCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.autofocus = false,
+    this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
        months = 1,
@@ -77,6 +80,7 @@ class PolariscopeCalendar extends StatefulWidget {
     this.selectableDayPredicate,
     this.months = 1,
     this.autofocus = false,
+    this.style,
   }) : selectedDate = null,
        onDateChanged = null,
        _range = true;
@@ -113,6 +117,12 @@ class PolariscopeCalendar extends StatefulWidget {
   final bool autofocus;
 
   final bool _range;
+
+  /// Its style over [PolariscopeThemeData.calendarStyle]: `backgroundColor`
+  /// (the ink of the chosen day), `foregroundColor` and `textStyle` (its
+  /// words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeCalendar> createState() => _CalendarState();
@@ -177,7 +187,12 @@ class _CalendarState extends State<PolariscopeCalendar> {
   }
 
   @override
-  Widget build(BuildContext context) => _CalendarFace(
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).calendarStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => _CalendarFace(
     controller: _controller,
     range: widget._range,
     months: widget.months,
@@ -523,6 +538,7 @@ class _PickerField extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final room = fieldRoom(theme.density);
     // Its frame names it by the field's label, with the help or error as
     // its hint; the button says only its value.
     return RawButton(
@@ -536,12 +552,13 @@ class _PickerField extends StatelessWidget {
         focused: focusedIn(states) || anchor.isOpen,
         enabled: enabled,
         error: error,
+        minHeight: theme.density.height(46),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             error ? kFieldNotchRoom : 14,
+            room,
             12,
-            12,
-            12,
+            room,
           ),
           child: Row(
             children: [
@@ -579,20 +596,21 @@ class _PickerField extends StatelessWidget {
 
 /// The plate a picker opens on, under its field. Where neither side of
 /// the field holds it, it keeps to the room there and scrolls.
-Widget _pickerPlate(RawPopoverInfo info, Widget child) =>
-    PolariscopeMenuSurface(
-      animation: info.animation,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(
-          maxWidth: info.maxSize.width,
-          maxHeight: info.maxSize.height,
-        ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(12),
-          child: child,
-        ),
+Widget _pickerPlate(RawPopoverInfo info, Widget child) => AppContent(
+  child: PolariscopeMenuSurface(
+    animation: info.animation,
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: info.maxSize.width,
+        maxHeight: info.maxSize.height,
       ),
-    );
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(12),
+        child: child,
+      ),
+    ),
+  ),
+);
 
 // A calendar keeps its own width (seven days, or two months of them) and
 // its whole height, taking the other side of its field when it must.
@@ -623,6 +641,7 @@ class PolariscopeDatePicker extends StatelessWidget {
     this.selectableDayPredicate,
     this.clearable = false,
     this.focusNode,
+    this.style,
   });
 
   /// The chosen day.
@@ -661,8 +680,21 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Its style over [PolariscopeThemeData.datePickerStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
@@ -739,6 +771,7 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     this.errorText,
     this.currentDate,
     this.focusNode,
+    this.style,
   });
 
   /// The chosen span.
@@ -771,8 +804,19 @@ class PolariscopeDateRangePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Its style over [PolariscopeThemeData.datePickerStyle]: as
+  /// [PolariscopeDatePicker.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final change = onChanged;
     final v = value;
@@ -887,17 +931,20 @@ Widget _segmentWindow(
   required PolariscopeIconData glyph,
   Object? kind,
 }) {
-  final c = PolariscopeTheme.of(context).colors;
+  final theme = PolariscopeTheme.of(context);
+  final c = theme.colors;
+  final room = fieldRoom(theme.density);
   // A segment's target (24 tall at rest) reaches into the window's room
   // above and below it, so the window stays as tall as a text field's.
   final reach = RawTapTargets.of(context).sizeOn().height;
-  final v = math.max(0.0, 12 - math.max(0.0, reach - 24) / 2);
+  final v = math.max(0.0, room - math.max(0.0, reach - 24) / 2);
   return FieldWindow(
     kind: kind,
     focused: focusedIn(states),
     typing: true,
     enabled: enabled,
     error: error,
+    minHeight: theme.density.height(46),
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         error ? kFieldNotchRoom : 12,
@@ -942,6 +989,7 @@ class PolariscopeTimeField extends StatelessWidget {
     this.showSeconds = false,
     this.alwaysUse24HourFormat,
     this.semanticLabel,
+    this.style,
   });
 
   /// The time.
@@ -969,8 +1017,21 @@ class PolariscopeTimeField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.timeFieldStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).timeFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
     return PolariscopeField(
@@ -1018,6 +1079,7 @@ class PolariscopeDateField extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.semanticLabel,
+    this.style,
   });
 
   /// The date.
@@ -1045,8 +1107,19 @@ class PolariscopeDateField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.timeFieldStyle]: as
+  /// [PolariscopeTimeField.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).timeFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
     return PolariscopeField(
@@ -1099,6 +1172,7 @@ class PolariscopeDateTimePicker extends StatelessWidget {
     this.selectableDayPredicate,
     this.alwaysUse24HourFormat,
     this.focusNode,
+    this.style,
   });
 
   /// The chosen moment.
@@ -1137,8 +1211,19 @@ class PolariscopeDateTimePicker extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Its style over [PolariscopeThemeData.datePickerStyle]: as
+  /// [PolariscopeDatePicker.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).datePickerStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final h24 =
         alwaysUse24HourFormat ?? MediaQuery.alwaysUse24HourFormatOf(context);

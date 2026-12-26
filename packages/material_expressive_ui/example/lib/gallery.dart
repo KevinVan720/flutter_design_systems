@@ -266,7 +266,7 @@ class GalleryApp extends StatefulWidget {
   /// The Customize choices the example starts with.
   final GalleryCustom initialCustom;
 
-  /// An app's own theme by day or by night, under the Customize choices;
+  /// An app's own theme in light or dark mode, under the Customize choices;
   /// null shows the look as it ships (Baseline).
   final ExpressiveThemeData Function(Brightness brightness)? theme;
 
@@ -355,7 +355,7 @@ class _GalleryAppState extends State<GalleryApp> {
         textScaler: _custom.textScaler(MediaQuery.textScalerOf(context)),
       ),
       // ExpressiveApp mounts the host above the navigator: it holds the
-      // theme, so day to night or a Customize choice springs from one theme
+      // theme, so light to dark or a Customize choice springs from one theme
       // to the next, and the layer snackbars show in, above every page.
       child: ExpressiveApp(
         debugShowCheckedModeBanner: false,
@@ -795,8 +795,8 @@ class _Overview extends StatelessWidget {
               wavy: true,
               expand: true,
               // The track's secondaryContainer all but vanishes on the
-              // tile's container, and the page's surface was a groove at
-              // night: the tile's content colour, faint.
+              // tile's container, and the page's surface was a groove in
+              // dark mode: the tile's content colour, faint.
               trackColor: context.expressiveTheme.colors.onSurface.withValues(
                 alpha: .2,
               ),

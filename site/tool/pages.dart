@@ -391,7 +391,7 @@ String lookFacts(String id, Json look) {
   final palettesNote = presets
       ? '$name ships its default palette. These five additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
-  // A picture of every style side by side, by day and by night, where a look has one.
+  // A picture of every style side by side, in light and dark mode, where a look has one.
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
       ? ''

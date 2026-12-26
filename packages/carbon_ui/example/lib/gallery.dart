@@ -8,8 +8,8 @@
 // the page is a part's page by its id (`buttons`, `fields`...) or a screen
 // by its name (`overview`, `books`, `settings`), or a scene of one
 // (`/#/scene/book`, `delete`, `add`, `addError`, `sort`, `lend`,
-// `progress`); `theme=dark` at
-// night, `dir=rtl` or `lang=ar` Arabic right to left (`lang=en&dir=rtl`
+// `progress`); `theme=dark` in
+// dark mode, `dir=rtl` or `lang=ar` Arabic right to left (`lang=en&dir=rtl`
 // English right to left), `text=200` the words at twice the size,
 // `density=comfortable|compact` that density.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the

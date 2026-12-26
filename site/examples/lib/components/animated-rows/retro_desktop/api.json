@@ -1,3 +1,9 @@
 {
-  "gap": "not drawn in this look yet"
+  "widget": "RetroDesktopAnimatedRows",
+  "parameters": {
+    "items": "The rows as they are now, in order.",
+    "keyOf": "What tells one row from another, when the items themselves do not.",
+    "itemBuilder": "Builds a row.",
+    "spacing": "Space between rows."
+  }
 }

@@ -235,9 +235,9 @@ class _Moves extends StatelessWidget {
         body:
             'A soft light inside the top-leading edge, a soft shade inside '
             'the bottom-trailing one, continuous corners, no stroke.',
-        // By night the volume is the risen clay a chosen part stands in,
-        // 2:1 from the card's clay: night clay on night clay all but
-        // vanished. By day the two are one.
+        // In dark mode the volume is the risen clay a chosen part stands in,
+        // 2:1 from the card's clay: dark clay on dark clay all but
+        // vanished. In light mode the two are one.
         specimen: SizedBox(
           width: 96,
           height: 64,

@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -194,49 +195,54 @@ class _StudioState extends State<_Studio> {
     if (mounted) selected?.onPressed?.call();
   }
 
-  Widget bar(String title, {bool refresh = false, bool tour = false}) =>
-      BrutalAppBar(
-        title: Text(title),
-        actions: [
-          if (refresh)
-            BrutalAppBarAction(
-              icon: const Icon(LucideIcons.refreshCw),
-              semanticLabel: w.refresh,
-              onPressed: c.refresh,
-            ),
-          if (tour)
-            BrutalAppBarAction(
-              icon: const Icon(LucideIcons.circleQuestionMark),
-              semanticLabel: w.takeTour,
-              onPressed: takeTour,
-            ),
-          // Commands in words on every page, as Today says it: a ⌘ glyph
-          // elsewhere, and on a phone, named a key the reader may not have.
-          // Where the words would push the page's own title off a phone (large
-          // text), the cell takes the search glyph and keeps the name to speak.
-          KeyedSubtree(
-            key: tour ? commandSpot : null,
-            child: _roomForWords
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 12),
-                    child: BrutalButton.text(
-                      onPressed: palette,
-                      child: Text(w.commands),
-                    ),
-                  )
-                : BrutalAppBarAction(
-                    icon: const Icon(LucideIcons.search),
-                    semanticLabel: w.commands,
-                    onPressed: palette,
-                  ),
-          ),
-        ],
-      );
+  Widget bar(
+    String title, {
+    bool refresh = false,
+    GlobalKey? spot,
+    VoidCallback? onBack,
+    List<Widget> actions = const [],
+  }) => BrutalAppBar(
+    title: Text(title),
+    onBack: onBack,
+    actions: [
+      if (refresh)
+        BrutalAppBarAction(
+          icon: const Icon(LucideIcons.refreshCw),
+          semanticLabel: w.refresh,
+          onPressed: c.refresh,
+        ),
+      ...actions,
+      // Commands in words on every page, as Today says it: a ⌘ glyph
+      // elsewhere, and on a phone, named a key the reader may not have.
+      // Where the words would push the page's own title off a phone (large
+      // text), the cell takes the search glyph and keeps the name to speak.
+      KeyedSubtree(
+        key: spot,
+        child: _roomForWords
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: BrutalButton.text(
+                  onPressed: palette,
+                  child: Text(w.commands),
+                ),
+              )
+            : BrutalAppBarAction(
+                icon: const Icon(LucideIcons.search),
+                semanticLabel: w.commands,
+                onPressed: palette,
+              ),
+      ),
+    ],
+  );
 
   bool get _roomForWords =>
       MediaQuery.sizeOf(context).width /
           MediaQuery.textScalerOf(context).scale(1) >=
       240;
+
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -256,6 +262,7 @@ class _StudioState extends State<_Studio> {
           ),
         );
       }
+      final places = onPhone ? Place.bar : Place.values;
       return BrutalTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -297,21 +304,22 @@ class _StudioState extends State<_Studio> {
             ),
           ),
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               BrutalDestination(
                 icon: Icon(_places[p.index]),
                 label: Text(w.place(p)),
               ),
           ],
           showNavigation: c.draft == null && c.openedProject == null,
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           body: StintPane.body(
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -403,4 +411,90 @@ class _Columns extends StatelessWidget {
       );
     },
   );
+}
+
+/// One of Stint's pages on Brutal's screen: in a wide window in the middle of its
+/// room, its bar's strip and its foot's line from edge to edge.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margin = BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    final widest = 1200 + 2 * margin;
+    return WidePage(
+      widest: widest,
+      builder: (_, beside, width) => Column(
+        children: [
+          Expanded(
+            child: BrutalScreen(
+              topBar: switch (topBar) {
+                final bar? => WideBar(
+                  beside: beside.start == 0
+                      ? EdgeInsetsDirectional.zero
+                      : beside,
+                  strip: const BrutalAppBar(title: SizedBox.shrink()),
+                  child: bar,
+                ),
+                null => null,
+              },
+              scroll: scroll,
+              footer: beside.start > 0 ? null : footer,
+              body: beside.start == 0
+                  ? body
+                  : Padding(
+                      // The screen's own column is wider, and in the middle too.
+                      padding: EdgeInsets.symmetric(
+                        horizontal: math.max(
+                          0,
+                          (math.min(widest, beside.horizontal + width) -
+                                  width) /
+                              2,
+                        ),
+                      ),
+                      child: body,
+                    ),
+            ),
+          ),
+          // The screen's own foot ends where its widest page does.
+          if (footer case final foot? when beside.start > 0)
+            RawToasterKeepClear(
+              child: ColoredBox(
+                color: context.brutalTheme.colors.paper,
+                child: Column(
+                  children: [
+                    const BrutalRule(),
+                    Padding(
+                      padding: EdgeInsetsDirectional.fromSTEB(
+                        beside.start + margin,
+                        BrutalSpacing.regular,
+                        beside.end + margin,
+                        BrutalSpacing.regular,
+                      ),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        heightFactor: 1,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 360),
+                          child: foot,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
 }

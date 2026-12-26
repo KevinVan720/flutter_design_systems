@@ -89,7 +89,7 @@ class LedgerPageDots extends StatelessWidget {
           decoration: BoxDecoration(
             color: Color.lerp(
               // A page not shown in the third text colour, at 3:1 at least
-              // on the paper and on a sheet, day and night: the rule's colour
+              // on the paper and on a sheet, light and dark mode: the rule's colour
               // read 1.3:1 and the marks were lost.
               so.sideColor ?? (hot ? t.textSecondary : t.textTertiary),
               picked.foregroundColor ?? t.textPrimary,

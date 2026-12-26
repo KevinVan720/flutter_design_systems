@@ -128,7 +128,7 @@ class _MinimalCircularProgressIndicatorState
           animation: _turn,
           builder: (context, _) => CustomPaint(
             painter: _RingPainter(
-              // By night the stronger hairline: a ring this thin in the
+              // In dark mode the stronger hairline: a ring this thin in the
               // hairline's grey all but sinks into the dark ground.
               track:
                   so.backgroundColor ??
@@ -235,7 +235,7 @@ class MinimalSkeleton extends StatefulWidget {
       lines = 1,
       circle = true;
 
-  /// Null fills the available width.
+  /// Null fills the width it is given (160 in a [Row], which gives none).
   final double? width;
 
   /// Its height; null takes the style's, else 12. A run of text's lines
@@ -326,7 +326,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
         ? const CircleBorder()
         : widget.shape ?? so.outlineOr(t, RawCorner.extraSmall, t.shapes.mark);
     // The hairline's grey, not the quiet fill: pulsed down to half, the
-    // quiet fill all but vanishes on a white page. By night the stronger
+    // quiet fill all but vanishes on a white page. In dark mode the stronger
     // hairline's, for the same reason on the dark ground.
     final fill =
         so.backgroundColor ?? (t.isLightAppearance ? t.border : t.borderStrong);
@@ -335,7 +335,7 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
       Size(widget.width ?? double.infinity, widget.height ?? 12),
     );
     final height = widget.height ?? face.height;
-    Widget block(double? width) => Container(
+    Widget block(double width) => Container(
       width: width,
       height: height,
       decoration: minimalFrame(
@@ -355,19 +355,23 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
             for (var i = 0; i < widget.lines; i++) ...[
               if (i > 0) const SizedBox.square(dimension: MinimalSpacing.s8),
               block(
-                i == widget.lines - 1 && box.maxWidth.isFinite
-                    ? box.maxWidth * 0.6
-                    : null,
+                i == widget.lines - 1 ? box.maxWidth * 0.6 : double.infinity,
               ),
             ],
           ],
         ),
       );
     } else {
-      body = block(widget.width ?? (face.width.isFinite ? face.width : null));
+      body = block(widget.width ?? face.width);
     }
     return ExcludeSemantics(
-      child: FadeTransition(opacity: _opacity, child: body),
+      child: FadeTransition(
+        opacity: _opacity,
+        child: LimitedBox(
+          maxWidth: widget.width ?? (face.width.isFinite ? face.width : 160),
+          child: body,
+        ),
+      ),
     );
   }
 }

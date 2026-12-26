@@ -1,6 +1,6 @@
 /// Flutter controls drawn as projected light: one hue rising from each
 /// part's emitter (its own bottom edge), lit edges over faint planes, a fine scan raster, and words solid
-/// and crisp above it, by night or by day.
+/// and crisp above it, in dark or light mode.
 ///
 /// ```dart
 /// import 'package:hologram_ui/hologram_ui.dart';
@@ -72,3 +72,11 @@ export 'src/theme/merge.dart';
 export 'src/theme/oklch.dart' show hologramOklch;
 export 'src/theme/text_theme.dart';
 export 'src/theme/theme.dart';
+export 'src/parts/animated_rows.dart';
+export 'src/parts/arriving_text.dart';
+export 'src/parts/code_block.dart';
+export 'src/parts/counter.dart';
+export 'src/parts/follow_end.dart';
+export 'src/parts/sound_bars.dart';
+export 'src/parts/swap.dart';
+export 'src/parts/work_mark.dart';

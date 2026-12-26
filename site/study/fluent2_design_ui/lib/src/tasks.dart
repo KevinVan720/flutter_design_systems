@@ -34,7 +34,7 @@ extension _Tasks on _WorkspaceState {
                   detailBuilder: (_, id) => StintPane.detail(
                     child: _Editor(key: ValueKey(id), studio: this, id: id),
                   ),
-                  emptyDetailBuilder: (_) => Fluent2Scaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: Fluent2AppBar.none,
                     scroll: false,
                     body: _centred(
@@ -99,7 +99,7 @@ extension _Tasks on _WorkspaceState {
 
   Widget _taskPage(bool wide, bool table) {
     final tasks = c.visible;
-    return Fluent2Scaffold(
+    return _Page(
       topBar: Fluent2AppBar(
         title: Text(w.tasks),
         actions: [

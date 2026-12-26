@@ -1,7 +1,7 @@
 name: keycap_ui
 description: >-
   Flutter controls drawn as mechanical keyboard keycaps: sculpted keys that travel when pressed, latching choices and wells, in Keycap's classic colours or your own.
-version: 5.4.0
+version: 5.5.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/keycap/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/keycap_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - keyboard
 screenshots:
-  - description: "Keycap on a 1024 × 768 desktop by day: the book list in a well cut into the case beside the open book's form, a cobalt Save key."
+  - description: "Keycap on a 1024 × 768 desktop in light mode: the book list in a well cut into the case beside the open book's form, a cobalt Save key."
     path: screenshots/desktop_light.webp
-  - description: "Keycap on a 375 × 812 phone by day: the book list in a well with status tags, above a row of keys for the places."
+  - description: "Keycap on a 375 × 812 phone in light mode: the book list in a well with status tags, above a row of keys for the places."
     path: screenshots/phone_light.webp
-  - description: "Keycap on a 1024 × 768 desktop by night: the same list and form on a dark keyboard case, legends lit."
+  - description: "Keycap on a 1024 × 768 desktop in dark mode: the same list and form on a dark keyboard case, legends lit."
     path: screenshots/desktop_dark.webp
-  - description: "Keycap on a 375 × 812 phone by night: the book list and the row of place keys on the dark case."
+  - description: "Keycap on a 375 × 812 phone in dark mode: the book list and the row of place keys on the dark case."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:
@@ -55,3 +55,7 @@ flutter:
           weight: 500
         - asset: assets/fonts/Rubik-SemiBold.ttf
           weight: 600
+    - family: Sono
+      fonts:
+        - asset: assets/fonts/Sono-Regular.ttf
+          weight: 400

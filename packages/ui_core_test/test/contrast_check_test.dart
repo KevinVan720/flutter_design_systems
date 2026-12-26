@@ -757,7 +757,7 @@ void main() {
     );
     expect(
       report.problems,
-      contains(startsWith('navy + white, night: words "Stop"')),
+      contains(startsWith('navy + white, dark mode: words "Stop"')),
     );
     expect(
       report.problems.where((p) => p.startsWith('its own palette')),

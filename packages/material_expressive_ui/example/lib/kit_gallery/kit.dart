@@ -58,8 +58,8 @@ List<String> get kitPresetIds => const ['baseline'];
 /// Preset [id] as a palette choice names it, for [ExpressivePaletteSwatch].
 RawNamedPalette kitPalette(String id) => kitBaseline;
 
-/// Baseline as a palette choice names it: its primary and its surface, by
-/// day and by night.
+/// Baseline as a palette choice names it: its primary and its surface, in
+/// light and dark mode.
 final RawNamedPalette kitBaseline = RawNamedPalette(
   id: 'baseline',
   label: 'Baseline',

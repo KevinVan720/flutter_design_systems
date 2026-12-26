@@ -287,6 +287,13 @@ extension _Projects on _ConsoleState {
                         ),
                     ],
                   ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _heading(w.brief),
+                      Text(c.briefOf(id), style: t.textStyle),
+                    ],
+                  ),
                   if (wide)
                     // Budget and Dates side by side, level, and the hours used under
                     // them across the whole width: nothing stands alone in a half.
@@ -398,6 +405,7 @@ extension _Projects on _ConsoleState {
       _projectsBar,
       TabbedPage(
         place: place,
+        margins: 2 * context.termGrid.cellWidth,
         spacing: 12.0,
         measure: 960,
         tabs: _projectTabs,

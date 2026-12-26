@@ -265,7 +265,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: GlossScreen(
+            child: _Page(
               topBar: GlossTopBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 onBack: close,

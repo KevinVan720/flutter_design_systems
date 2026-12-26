@@ -128,7 +128,7 @@ class CarbonApp extends StatefulWidget {
   /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
-  /// Day or night, whatever the device says; the device's when null.
+  /// Light or dark, whatever the device says; the device's when null.
   final Brightness? brightness;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
@@ -180,7 +180,7 @@ class CarbonApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the day theme's
+  /// The app's colour in the platform's task switcher; the light theme's
   /// accent when null.
   final Color? color;
 
@@ -249,6 +249,11 @@ class CarbonApp extends StatefulWidget {
 }
 
 class _CarbonAppState extends State<CarbonApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -279,9 +284,12 @@ class _CarbonAppState extends State<CarbonApp> {
       theme: widget.theme,
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
-      child: builder == null
-          ? app
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? app
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 
@@ -449,7 +457,7 @@ class CarbonHost extends StatelessWidget {
   /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
-  /// Day or night, whatever the platform says; by the platform when null.
+  /// Light or dark, whatever the platform says; by the platform when null.
   final Brightness? brightness;
 
   @override

@@ -29,6 +29,7 @@ class TermFollowEnd extends StatelessWidget {
     required this.controller,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -48,6 +49,11 @@ class TermFollowEnd extends StatelessWidget {
   /// log or a feed does.
   final GlobalKey? keepInView;
 
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own, and is its arrow alone until rows came.
+  final AlignmentGeometry alignment;
+
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
   final int newCount;
@@ -66,7 +72,8 @@ class TermFollowEnd extends StatelessWidget {
   /// This part's style, over the theme's
   /// [TermComponentThemes.followEnd].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final TermStyle? style;
 
   @override
@@ -76,9 +83,15 @@ class TermFollowEnd extends StatelessWidget {
         this.semanticLabel ?? termSmall(context, words.followEndLabel);
     final newLabel = this.newLabel ?? words.newCountLabel;
     final theme = TermTheme.of(context);
+    final name = newCount == 0 ? semanticLabel : newLabel(newCount);
+    final inset =
+        (style?.padding ?? TermTheme.of(context).components.followEnd?.padding)
+            ?.resolve(const {}) ??
+        EdgeInsets.zero;
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -88,40 +101,53 @@ class TermFollowEnd extends StatelessWidget {
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: 0,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion:
-                    style?.motion ??
-                    TermTheme.of(context).components.followEnd?.motion ??
-                    termTypingOf(context),
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, swap, child) =>
-                    TermTyped(presence: swap.presence, child: child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : Semantics(
-                        hint: newCount == 0 ? null : semanticLabel,
-                        child: ColoredBox(
-                          color: theme.background,
-                          child: TermButton(
-                            label: Text(
-                              '${theme.glyphs.down} '
-                              '${newCount == 0 ? semanticLabel : newLabel(newCount)}',
-                              semanticsLabel: newCount == 0
-                                  ? semanticLabel
-                                  : newLabel(newCount),
+          Positioned.fill(
+            child: Padding(
+              padding: inset,
+              child: LayoutBuilder(
+                builder: (context, room) {
+                  // In a corner, or where its words need a second line, they
+                  // would hide what is read there: the arrow alone says it too.
+                  final grid = context.termGrid;
+                  final words = '${theme.glyphs.down} $name';
+                  final fits =
+                      (newCount > 0 ||
+                          details.alignment
+                                  .resolve(Directionality.of(context))
+                                  .x ==
+                              0) &&
+                      grid.widthOf(words) + grid.cols(4) <= room.maxWidth;
+                  return Align(
+                    alignment: details.alignment,
+                    child: RawSwap<bool>(
+                      value: details.isFollowing,
+                      motion:
+                          style?.motion ??
+                          TermTheme.of(context).components.followEnd?.motion ??
+                          termTypingOf(context),
+                      sizeMotion: RawMotion.none,
+                      alignment: details.alignment,
+                      clipBehavior: Clip.none,
+                      transitionBuilder: (context, swap, child) =>
+                          TermTyped(presence: swap.presence, child: child),
+                      builder: (context, following) => following
+                          ? const SizedBox.shrink()
+                          : Semantics(
+                              hint: newCount == 0 ? null : semanticLabel,
+                              child: ColoredBox(
+                                color: theme.background,
+                                child: TermButton(
+                                  label: Text(
+                                    fits ? words : theme.glyphs.down,
+                                    semanticsLabel: name,
+                                  ),
+                                  onPressed: details.toEnd,
+                                ),
+                              ),
                             ),
-                            onPressed: details.toEnd,
-                          ),
-                        ),
-                      ),
+                    ),
+                  );
+                },
               ),
             ),
           ),
@@ -147,6 +173,13 @@ class TermFollowEnd extends StatelessWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))

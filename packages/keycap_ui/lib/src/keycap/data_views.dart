@@ -1384,7 +1384,7 @@ class _KeycapDataInk {
       );
 
   /// Keyboard focus in a chart or picker: Keycap's backlight, in the lighter
-  /// of the focus and accent colours so it shows by day as well (the
+  /// of the focus and accent colours so it shows in light mode as well (the
   /// backlight itself is dark then).
   Color get focusLight {
     final accent = c.accent.top;

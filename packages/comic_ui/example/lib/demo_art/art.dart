@@ -186,7 +186,7 @@ Color? _ink(String name, ComicColors c, bool onNight) => switch (name) {
   'shadow' => c.scene.shadow,
   'potDot' => c.scene.potDot,
   'amber' => c.scene.amber,
-  'nightLine' => onNight ? c.paper : c.nightLine,
+  'darkModeLine' => onNight ? c.paper : c.darkModeLine,
   'onPaper' => c.onPaper,
   'onPaperSecondary' => c.onPaperSecondary,
   'highlight' => c.scene.highlight,
@@ -282,8 +282,9 @@ class _ArtPainter extends CustomPainter {
       o.flat != flat;
 }
 
-/// A drawing from its compact string, to the box it is given. [fit] `contain` shows it all and `cover` crops, as an SVG's
-/// `slice` does. [onNight] lets its loose lines read on a night background. A page doesn't write these strings: use `ComicMark`.
+/// A drawing from its compact string, to the box it is given. [fit] `contain` shows it all and `cover` crops, as an
+/// SVG's `slice` does. [onNight] lets its loose lines read on a dark background. A page doesn't write these strings:
+/// use `ComicMark`.
 ///
 /// ```dart
 /// ComicDrawing(comicMarkData(ComicMarks.mug))
@@ -309,7 +310,7 @@ class ComicDrawing extends StatelessWidget {
   /// Where content stands within its available space.
   final AlignmentGeometry alignment;
 
-  /// Uses light loose-line colour against a night background.
+  /// Uses light loose-line colour against a dark background.
   final bool onNight;
 
   /// A part of the drawing to frame, in its own units.
@@ -475,7 +476,7 @@ class ComicMark extends StatelessWidget {
   /// Its height. A drawing wider than it's tall, a step's scene, takes the width that goes with it.
   final double size;
 
-  /// It stands on a night background (`ComicArtBand`'s fourth): its loose lines take paper.
+  /// It stands on a dark background (`ComicArtBand`'s fourth): its loose lines take paper.
   final bool onNight;
   @override
   Widget build(BuildContext context) => comicOwnSize(

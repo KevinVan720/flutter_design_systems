@@ -268,6 +268,11 @@ class SketchApp extends StatefulWidget {
 }
 
 class _SketchAppState extends State<SketchApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -296,9 +301,12 @@ class _SketchAppState extends State<SketchApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       effects: widget.effects,
-      child: builder == null
-          ? app
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? app
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

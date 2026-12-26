@@ -254,6 +254,10 @@ class _RawDateTimePickerState extends State<RawDateTimePicker> {
       includeSemantics: false,
       onKeyEvent: _key,
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: widget.builder(
           context,
           RawDateTimePickerDetails(
@@ -582,6 +586,10 @@ class _RawDateTimeFieldState extends State<RawDateTimeField> {
           onEnter: (_) => setState(() => _hovered = true),
           onExit: (_) => setState(() => _hovered = false),
           child: FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(
+              requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                  ?.requestFocusCallback,
+            ),
             child: widget.frameBuilder?.call(context, states, parts) ?? parts,
           ),
         ),

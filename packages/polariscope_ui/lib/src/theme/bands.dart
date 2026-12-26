@@ -1,21 +1,24 @@
 import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetStatePropertyAll;
+import 'package:ui_core/ui_core.dart';
+
+import 'style.dart';
 
 /// The bands of colour Polariscope's plastic holds at rest: the stress left
 /// in each piece as it was moulded, seen in the light.
 ///
-/// No setting is below 0. They belong to the theme's effects, so one part
-/// of an app takes its own with a theme around it, and a card takes its own
-/// with its `bands`:
+/// No setting is below 0. They belong to the theme's effects; one part, or
+/// one kind of part on the theme, takes its own in its style ([asStyle]):
 ///
 /// ```dart
-/// PolariscopeThemeData.day(
+/// PolariscopeThemeData.light(
 ///   effects: PolariscopeEffects.standard.copyWith(
 ///     bands: const PolariscopeBands(strength: 0.5, cover: 0.4),
 ///   ),
 /// )
-/// PolariscopeCard(bands: PolariscopeBands.rich, child: hero)
+/// PolariscopeButton(style: PolariscopeBands.rich.asStyle(), onPressed: start, child: const Text('Start'))
 /// ```
 ///
 /// Words keep 4.5:1 at every setting: the plastic never takes more colour
@@ -89,6 +92,16 @@ class PolariscopeBands with Diagnosticable {
   /// twenty times a second, and only while they can be seen; between two
   /// steps no frame is scheduled, so a widget test's `pumpAndSettle` settles.
   final double drift;
+
+  /// Carries a part's own bands in its style ([asStyle]).
+  static const RawStyleSlot<PolariscopeBands> slot =
+      RawStyleSlot<PolariscopeBands>('polariscope.bands', lerp: lerp);
+
+  /// These bands as a part's style. A part with bands of its own is a piece
+  /// of its own: they end at its outline.
+  PolariscopeStyle asStyle() => PolariscopeStyle(
+    slots: {slot: WidgetStatePropertyAll<PolariscopeBands>(this)},
+  );
 
   /// A copy with the given settings replaced.
   PolariscopeBands copyWith({

@@ -93,8 +93,8 @@ class _Inks {
         );
       case Fluent2RatingColor.marigold:
         final gold = t.sharedColors.paletteMarigoldBorderActive;
-        // Light marigold fades into a light page: by day the stars take
-        // marigold's deeper ink as an edge; by night none.
+        // Light marigold fades into a light page: in light mode the stars take
+        // marigold's deeper ink as an edge; in dark mode none.
         final edge = t.isDark
             ? null
             : t.sharedColors.paletteMarigoldForeground2;

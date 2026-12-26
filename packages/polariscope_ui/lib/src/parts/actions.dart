@@ -2,10 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// A row (or a column) of keys on a plate: a text editor's formatting, a
@@ -43,6 +45,7 @@ class PolariscopeToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
     this.overflowBuilder,
     this.framed = true,
+    this.style,
   });
 
   /// The keys, with [PolariscopeToolbarDivider]s between groups.
@@ -61,8 +64,20 @@ class PolariscopeToolbar extends StatelessWidget {
   /// Whether the keys stand on a plate, or straight on the page.
   final bool framed;
 
+  /// Its style over [PolariscopeThemeData.toolbarStyle]: `backgroundColor` (its
+  /// plate), `borderRadius`, `sideColor` (its hairlines), `padding`, and its
+  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).toolbarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final overflow = overflowBuilder;
     final Widget line = overflow == null
@@ -75,7 +90,7 @@ class PolariscopeToolbar extends StatelessWidget {
                 direction: direction,
                 mainAxisSize: MainAxisSize.min,
                 spacing: 4,
-                children: children,
+                children: AppContent.all(children),
               ),
             ),
           )
@@ -84,7 +99,7 @@ class PolariscopeToolbar extends StatelessWidget {
             spacing: 4,
             overflowBuilder: overflow,
             isSeparator: (i) => children[i] is PolariscopeToolbarDivider,
-            children: children,
+            children: AppContent.all(children),
           );
     return RawToolbar(
       orientation: direction,
@@ -97,7 +112,15 @@ class PolariscopeToolbar extends StatelessWidget {
                 radius: theme.shapes.control + 4,
                 plate: true,
               ),
-              child: Padding(padding: const EdgeInsets.all(4), child: line),
+              child: Padding(
+                padding:
+                    RawStyleOf([
+                      style,
+                      theme.toolbarStyle,
+                    ], const {}).padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(4),
+                child: line,
+              ),
             )
           : line,
     );
@@ -165,6 +188,7 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
     this.label,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(semanticLabel != null || label != null);
 
   /// Its icon.
@@ -185,13 +209,27 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
   /// Whether it takes focus when it first shows.
   final bool autofocus;
 
+  /// Its style over [PolariscopeThemeData.fabStyle]: `backgroundColor` (the ink
+  /// of its face), `foregroundColor` and `textStyle` (its words),
+  /// `mouseCursor`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawToasterKeepClear(
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).fabStyle],
+    _build,
+    ground: DressedGround.face,
+  );
+
+  Widget _build(BuildContext context) => RawToasterKeepClear(
     child: RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
+      mouseCursor: cursorOf([style, PolariscopeTheme.of(context).fabStyle]),
       builder: (context, states, _) {
         final theme = PolariscopeTheme.of(context);
         final c = theme.colors;

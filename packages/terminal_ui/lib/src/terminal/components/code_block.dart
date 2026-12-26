@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -96,12 +98,57 @@ class TermCodeBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final own = RawStyleOf([
       style,
       TermTheme.of(context).components.codeBlock,
     ], const {});
+    if (!wrap) {
+      return LayoutBuilder(
+        builder: (context, room) => _block(
+          context,
+          own,
+          under: _scrollsIn(context, room.maxWidth) ? grid.lineHeight : 0,
+        ),
+      );
+    }
+    return _block(context, own);
+  }
+
+  // Whether a bar scrolls the lines in a pane [width] wide: it takes a line of
+  // its own under them.
+  bool _scrollsIn(BuildContext context, double width) {
+    switch (ScrollConfiguration.of(context).getPlatform(context)) {
+      case TargetPlatform.android ||
+          TargetPlatform.fuchsia ||
+          TargetPlatform.iOS:
+        return false;
+      case TargetPlatform.linux ||
+          TargetPlatform.macOS ||
+          TargetPlatform.windows:
+        break;
+    }
+    final grid = context.termGrid;
+    var (last, digits, longest) = (0, 1, 0.0);
+    for (final line in lines) {
+      longest = math.max(longest, grid.widthOf(line.text));
+      final removed = line.change == RawLineChange.removed;
+      if (removed && line.number == null) continue;
+      final number = line.number ?? last + 1;
+      if (!removed) last = number;
+      digits = math.max(digits, '$number'.length);
+    }
+    // The pane's sides, the room beside the lines, the numbers and the signs.
+    final cells =
+        4 +
+        (lineNumbers ? digits + 2 : 0) +
+        (lines.any((line) => line.change != null) ? 2 : 0);
+    return grid.cols(cells) + longest > width + .5;
+  }
+
+  Widget _block(BuildContext context, RawStyleOf own, {double under = 0}) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
     final label = this.label;
     final words = RawWidgetsLocalizations.of(context);
     final copyWord = copyLabel ?? termSmall(context, words.copyButtonLabel);
@@ -115,7 +162,7 @@ class TermCodeBlock extends StatelessWidget {
       copiedLabel: copiedWord,
       textStyle: theme.textStyle.merge(own.textStyle),
       numberStyle: TextStyle(color: theme.dim),
-      padding: EdgeInsets.symmetric(horizontal: grid.cols(1)),
+      padding: EdgeInsets.fromLTRB(grid.cols(1), 0, grid.cols(1), under),
       rowColor: (change) =>
           (change == RawLineChange.added ? theme.success : theme.danger)
               .withValues(alpha: .16),

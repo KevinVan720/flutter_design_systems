@@ -1,0 +1,23 @@
+// The names that said day and night, light and dark since the next frosted_ui. light_dark_names.dart calls them as
+// before `dart fix --apply`, light_dark_names.dart.expect as after.
+// ignore_for_file: unused_element
+import 'package:frosted_ui/frosted_parts.dart';
+
+FrostedSheens _sheens({required bool dark}) =>
+    dark ? FrostedSheens.dark : FrostedSheens.light;
+
+double _boost() => FrostedLights.backdropBoost(dark: true);
+
+List<Color> _peaks(FrostedLights lights, Color page) =>
+    lights.peaksOver(page, dark: true);
+
+double _step({required bool dark}) => dark
+    ? FrostedChromeMetrics.glassStepDark
+    : FrostedChromeMetrics.glassStepLight;
+
+double _opening({required bool on}) => on
+    ? FrostedChromeMetrics.openingStepLight
+    : FrostedChromeMetrics.openingStepOffLight;
+
+double _clearing({required bool dark}) =>
+    dark ? FrostedClearPatch.dark : FrostedClearPatch.light;

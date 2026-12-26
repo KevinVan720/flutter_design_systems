@@ -11,7 +11,7 @@ Widget _page() => WidgetsApp(
   key: UniqueKey(),
   color: const Color(0xFF000000),
   builder: (context, _) => PixelTheme(
-    data: PixelThemeData.day(),
+    data: PixelThemeData.light(),
     child: SingleChildScrollView(child: Column(children: _parts)),
   ),
 );

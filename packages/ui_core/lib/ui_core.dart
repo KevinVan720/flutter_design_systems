@@ -10,6 +10,7 @@
 /// carries the same recipes.
 library;
 
+export 'src/above_keyboard.dart';
 export 'src/action_bar.dart';
 export 'src/adaptive_shell.dart';
 export 'src/anchored_overlay.dart';
@@ -41,6 +42,7 @@ export 'src/date_field.dart';
 export 'src/date_time_picker.dart';
 export 'src/dialog.dart';
 export 'src/disclosure.dart';
+export 'src/focus_in_view.dart';
 export 'src/focus_shown.dart';
 export 'src/follow_end.dart';
 export 'src/font_loading.dart';
@@ -65,7 +67,10 @@ export 'src/pagination.dart';
 export 'src/paint.dart';
 export 'src/palette.dart';
 export 'src/platform.dart';
+export 'src/scrolling_body.dart';
 export 'src/status_bar.dart';
+export 'src/steady_align.dart';
+export 'src/press_reach.dart';
 export 'src/pressable.dart';
 export 'src/pressable_heading.dart';
 export 'src/progress.dart';

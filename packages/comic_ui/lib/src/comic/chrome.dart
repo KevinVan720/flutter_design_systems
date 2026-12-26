@@ -329,7 +329,7 @@ class ComicNavigationBar extends StatelessWidget {
               top:
                   look.side ??
                   BorderSide(
-                    color: look.sideColor ?? c.nightLine,
+                    color: look.sideColor ?? c.darkModeLine,
                     width: t.borderWidth(3),
                   ),
             ),
@@ -422,7 +422,7 @@ class _TabAct extends StatelessWidget {
                       : c.control,
                   shape: t.shapes.small.copyWith(
                     side: BorderSide(
-                      color: c.nightLine,
+                      color: c.darkModeLine,
                       width: t.borderWidth(3),
                     ),
                   ),
@@ -810,7 +810,7 @@ class _ShellBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.card,
         border: Border(
-          top: BorderSide(color: c.nightLine, width: t.borderWidth(3)),
+          top: BorderSide(color: c.darkModeLine, width: t.borderWidth(3)),
         ),
       ),
       child: Padding(
@@ -867,7 +867,7 @@ class _ShellMasthead extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.card,
         border: Border(
-          bottom: BorderSide(color: c.nightLine, width: t.borderWidth(3)),
+          bottom: BorderSide(color: c.darkModeLine, width: t.borderWidth(3)),
         ),
       ),
       child: SafeArea(
@@ -959,7 +959,7 @@ class _ShellSide extends StatelessWidget {
       decoration: BoxDecoration(
         color: c.card,
         border: BorderDirectional(
-          end: BorderSide(color: c.nightLine, width: t.borderWidth(3)),
+          end: BorderSide(color: c.darkModeLine, width: t.borderWidth(3)),
         ),
       ),
       child: SizedBox(
@@ -1207,7 +1207,7 @@ class ComicScaffold extends StatelessWidget {
                             top:
                                 look.side ??
                                 BorderSide(
-                                  color: look.sideColor ?? c.nightLine,
+                                  color: look.sideColor ?? c.darkModeLine,
                                   width: t.borderWidth(3),
                                 ),
                           ),
@@ -1514,7 +1514,7 @@ class ComicAppBar extends StatelessWidget {
               bottom:
                   look.side ??
                   BorderSide(
-                    color: look.sideColor ?? c.nightLine,
+                    color: look.sideColor ?? c.darkModeLine,
                     width: t.borderWidth(3),
                   ),
             ),
@@ -1744,14 +1744,17 @@ class ComicMedia extends StatelessWidget {
                   border: Border(
                     bottom:
                         look.side ??
-                        BorderSide(color: c.nightLine, width: t.borderWidth(3)),
+                        BorderSide(
+                          color: c.darkModeLine,
+                          width: t.borderWidth(3),
+                        ),
                   ),
                 )
               : ShapeDecoration(
                   shape: outline.copyWith(
                     side:
                         look.side ??
-                        BorderSide(color: c.nightLine, width: small ? 2 : 3),
+                        BorderSide(color: c.darkModeLine, width: small ? 2 : 3),
                   ),
                 ),
           child: ClipPath(

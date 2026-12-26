@@ -161,7 +161,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The app: the theme by day and by night in the palette chosen (easing
+    // The app: the theme in light and dark mode in the palette chosen (easing
     // between them and between palettes), the toasts, Appliance's page
     // change and the shared words in 30 languages.
     builder: (context, _) => ApplianceApp(

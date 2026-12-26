@@ -1,4 +1,4 @@
-// The app's one mount above its navigator: Comic's theme by day and by night, its print run, the page's ground, the
+// The app's one mount above its navigator: Comic's theme in light and dark mode, its print run, the page's ground, the
 // text defaults and the app's toaster. In the main library, so an app needs nothing past it.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -61,7 +61,7 @@ class ComicHost extends StatelessWidget {
     final theme =
         (wanted == Brightness.dark ? dark : light) ??
         ComicThemeData(palette: palette, brightness: wanted, density: density);
-    // Day to night (and one preset to another) moves: every colour of the page lerps to the new palette.
+    // Light to dark (and one preset to another) moves: every colour of the page lerps to the new palette.
     return AnimatedComicTheme(
       data: theme,
       duration: ComicMotion.of(context).raise,

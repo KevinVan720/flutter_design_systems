@@ -1,18 +1,18 @@
-// Shelf, a reading list built on Terminal: one app you can copy. TermApp
-// (by day, by night or as the device is, in Terminal's palette or Shelf's
-// own), TermScaffold.branches with three places (a
-// window list along a phone's foot, a rail from 600 wide, the side pane from
-// 1100), each keeping its own screens; the list of books with a pushed
-// screen for each, a form that checks its answers, a question popped with
-// its answer, and the settings. Terminal's gallery, every part on a page of
-// its own, is lib/gallery.dart: `flutter run -t lib/gallery.dart`.
+// Shelf, a reading list built on Terminal: one app you can copy. TermApp (in
+// light mode, in dark mode or as the device is, in Terminal's palette or
+// Shelf's own), TermScaffold.branches with three places (a window list along a
+// phone's foot, a rail from 600 wide, the side pane from 1100), each keeping
+// its own screens; the list of books with a pushed screen for each, a form that
+// checks its answers, a question popped with its answer, and the settings.
+// Terminal's gallery, every part on a page of its own, is lib/gallery.dart:
+// `flutter run -t lib/gallery.dart`.
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 
-/// Shelf's own palette: a forest green accent on Terminal's screens, by day
-/// and by night ([TermThemeData.fromPalette] draws it as given).
+/// Shelf's own palette: a forest green accent on Terminal's screens, in light
+/// and dark mode ([TermThemeData.fromPalette] draws it as given).
 const RawNamedPalette forest = RawNamedPalette(
   id: 'forest',
   label: 'forest',

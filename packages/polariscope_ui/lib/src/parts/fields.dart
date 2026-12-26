@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'field.dart';
@@ -52,6 +54,7 @@ class PolariscopeNumberField extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.semanticFormatterCallback,
+    this.style,
   });
 
   /// The figure; null while the field is empty.
@@ -102,8 +105,24 @@ class PolariscopeNumberField extends StatelessWidget {
   /// How a screen reader says a figure.
   final String Function(double value)? semanticFormatterCallback;
 
+  /// Its style over [PolariscopeThemeData.numberFieldStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).numberFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final look = RawStyleOf([style, theme.numberFieldStyle], const {});
+    final room = fieldRoom(theme.density);
     final enabled = onChanged != null;
     final error = errorText != null;
     return PolariscopeField(
@@ -148,12 +167,13 @@ class PolariscopeNumberField extends StatelessWidget {
             typing: true,
             enabled: enabled,
             error: error,
+            minHeight: heightOf(context, look, 46),
             child: Padding(
               padding: EdgeInsetsDirectional.fromSTEB(
                 error ? kFieldNotchRoom : 14,
-                12,
+                room,
                 8,
-                12,
+                room,
               ),
               child: Row(
                 children: [
@@ -195,6 +215,7 @@ class PolariscopeOtpField extends StatelessWidget {
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// How many characters the code has.
@@ -233,12 +254,33 @@ class PolariscopeOtpField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.otpFieldStyle]: `backgroundColor`
+  /// (its panes), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, `minimumSize` (its height), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).otpFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final error = errorText != null;
     final scaler = MediaQuery.textScalerOf(context);
+    final tall = math.max(
+      heightOf(
+        context,
+        RawStyleOf([this.style, theme.otpFieldStyle], const {}),
+        52,
+      ),
+      scaler.scale(22) + 24,
+    );
     final cellWide = math.max(36.0, scaler.scale(20) + 18);
     final style = theme.textTheme.title.copyWith(
       color: enabled ? c.ink : c.annealedInk,
@@ -272,7 +314,7 @@ class PolariscopeOtpField extends StatelessWidget {
                 typing: true,
                 enabled: enabled,
                 error: error,
-                minHeight: math.max(52, scaler.scale(22) + 24),
+                minHeight: tall,
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     error ? kFieldNotchRoom : 8,
@@ -306,7 +348,7 @@ class PolariscopeOtpField extends StatelessWidget {
                     ),
                     slotBuilder: (context, slot) => SizedBox(
                       width: cell,
-                      height: math.max(52, scaler.scale(22) + 24),
+                      height: tall,
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
@@ -376,6 +418,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.enabled = true,
+    this.style,
   });
 
   static String _words(Object option) => option.toString();
@@ -422,8 +465,25 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
   /// Whether it takes tags.
   final bool enabled;
 
+  /// Its style over [PolariscopeThemeData.tagInputStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).tagInputStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
+    final look = RawStyleOf([
+      style,
+      PolariscopeTheme.of(context).tagInputStyle,
+    ], const {});
     final error = errorText != null;
     return PolariscopeField(
       labelText: label,
@@ -466,8 +526,10 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
           ),
           surfaceBuilder: (context, list) => Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: PolariscopeMenuSurface(
-              child: Padding(padding: const EdgeInsets.all(6), child: list),
+            child: AppContent(
+              child: PolariscopeMenuSurface(
+                child: Padding(padding: const EdgeInsets.all(6), child: list),
+              ),
             ),
           ),
           layoutBuilder: (context, tags, field) => FocusWithin(
@@ -495,9 +557,9 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                   children: [
                     ...tags,
                     ConstrainedBox(
-                      constraints: const BoxConstraints(
+                      constraints: BoxConstraints(
                         minWidth: 96,
-                        minHeight: 32,
+                        minHeight: heightOf(context, look, 46) - 14,
                       ),
                       child: IntrinsicWidth(
                         child: Padding(
@@ -615,6 +677,7 @@ class PolariscopeFileUpload extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.dragging = false,
+    this.style,
   });
 
   /// Opens the picker; null disables the box.
@@ -646,8 +709,21 @@ class PolariscopeFileUpload extends StatelessWidget {
   /// off stays as it is.
   final bool dragging;
 
+  /// Its style over [PolariscopeThemeData.fileUploadStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `sideColor`
+  /// (its hairlines), `borderRadius`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).fileUploadStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onPressed != null;
@@ -770,6 +846,7 @@ class PolariscopeRating extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The rating.
@@ -799,8 +876,18 @@ class PolariscopeRating extends StatelessWidget {
   /// Whether it takes focus when it appears.
   final bool autofocus;
 
+  /// Its style over [PolariscopeThemeData.ratingStyle]: `backgroundColor` (the
+  /// ink of its marks) and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).ratingStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     final enabled = onChanged != null && !readOnly;
     return FocusWithin(
@@ -940,6 +1027,7 @@ class PolariscopeRangeSlider extends StatefulWidget {
     this.startLabel,
     this.endLabel,
     this.semanticFormatterCallback,
+    this.style,
   });
 
   /// The range.
@@ -975,6 +1063,11 @@ class PolariscopeRangeSlider extends StatefulWidget {
   /// How a screen reader says a value.
   final String Function(double value)? semanticFormatterCallback;
 
+  /// Its style over [PolariscopeThemeData.rangeSliderStyle]: `backgroundColor`
+  /// (the ink of its knobs and run) and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeRangeSlider> createState() => _RangeSliderState();
 }
@@ -1009,7 +1102,12 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).rangeSliderStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     final enabled = widget.onChanged != null;
     return LayoutBuilder(
@@ -1104,7 +1202,7 @@ class _RangeSliderState extends State<PolariscopeRangeSlider>
                   fill: off ? c.annealedInk : c.key,
                   groove: off
                       ? c.annealed
-                      : c.isDay
+                      : c.isLight
                       ? c.inkSoft.withValues(alpha: 0.7)
                       : c.rule,
                 ),

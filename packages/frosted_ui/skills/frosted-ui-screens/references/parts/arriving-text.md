@@ -1,6 +1,13 @@
 # Arriving text: `FrostedArrivingText`
 
-Arriving text shows words as they come in, without moving what is already there. Use it for live captions, dictation, a translation or an answer that is still being written; use plain text for anything that is ready when the page opens.
+Arriving text shows words as they come in, without moving what is already there.
+
+**Use it** for words that are still being spoken or written, such as live captions. Words that are ready when the page opens are plain text.
+
+**Use instead:**
+
+- [`FrostedSkeleton`](skeleton.md) while nothing has come yet.
+- [`FrostedMessageBubble`](chat-bubble.md) for a message that arrives whole.
 
 ## How it is made
 

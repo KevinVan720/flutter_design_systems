@@ -226,8 +226,8 @@ class MinimalElevation with Diagnosticable {
     this.lg = const [],
   });
 
-  /// Minimal's own, cast for [brightness]: soft neutral drops, deeper by
-  /// night.
+  /// Minimal's own, cast for [brightness]: soft neutral drops, deeper in
+  /// dark mode.
   factory MinimalElevation.of(Brightness brightness) =>
       brightness == Brightness.dark ? _lookDark : _lookLight;
 
@@ -1199,11 +1199,11 @@ class MinimalTextTheme with Diagnosticable {
 /// Minimal screen writes them.
 ///
 /// ```dart
-/// final night = MinimalThemeData.from(
+/// final dark = MinimalThemeData.from(
 ///   primary: const Color(0xFFFF8A5C),
 ///   brightness: Brightness.dark,
 /// );
-/// final mine = night.copyWith(
+/// final mine = dark.copyWith(
 ///   shapeScheme: const MinimalShapes(radius: 12).scheme,
 ///   density: MinimalDensity.compact,
 ///   components: const MinimalComponentThemes(
@@ -1243,12 +1243,12 @@ class MinimalThemeData with Diagnosticable {
        text = text ?? MinimalTextTheme.from(colors, typeface),
        elevation = elevation ?? MinimalElevation.of(colors.brightness);
 
-  /// Minimal's own palette: neutral greys under a blue accent, in light mode or by
-  /// night, the theme an app gets when it names none. The same brightness
-  /// always returns the same instance, so a rebuild that asks again notifies
-  /// nothing. An app's own colours: [MinimalThemeData.from] draws every role
-  /// from an accent and a neutral, and the constructor takes them all as a
-  /// [MinimalColors].
+  /// Minimal's own palette: neutral greys under a blue accent, in light mode or
+  /// in dark mode, the theme an app gets when it names none. The same
+  /// brightness always returns the same instance, so a rebuild that asks again
+  /// notifies nothing. An app's own colours: [MinimalThemeData.from] draws
+  /// every role from an accent and a neutral, and the constructor takes them
+  /// all as a [MinimalColors].
   factory MinimalThemeData.standard([
     Brightness brightness = Brightness.light,
   ]) => _presets[('standard', brightness)] ??= MinimalThemeData(
@@ -2245,8 +2245,8 @@ const _Palette _standardLight = (
 
 const _Palette _standardDark = (
   background: Color(0xFF0E0E11),
-  // By night as by day a card is the ground in a hairline, and every quiet
-  // fill steps away from the ground the same way: lighter, the well more.
+  // In dark mode as in light mode a card is the ground in a hairline, and every
+  // quiet fill steps away from the ground the same way: lighter, the well more.
   card: Color(0xFF0E0E11),
   muted: Color(0xFF1A1A1F),
   sunken: Color(0xFF1D1D22),
@@ -2272,7 +2272,7 @@ const _Palette _standardDark = (
   warning: _warningDark,
   warningSubtle: _warningSubtleDark,
   warningText: _warningDark,
-  // The destructive fill is the day's deep red under white words (4.75:1),
+  // The destructive fill is light mode's deep red under white words (4.75:1),
   // 4.1:1 on the ground; danger words and thin marks take the lighter red
   // (6.4:1 on the ground, 5.7:1 on the subtle fill).
   destructive: _dangerLight,
@@ -2364,7 +2364,7 @@ MinimalColors _colors(_Palette p) => MinimalColors(
   warningText: p.warningText,
   destructive: p.destructive,
   // White where it reads at AA on the fill, else the ground's ink: white on
-  // every red but ember's night pink, which takes the dark ink.
+  // every red but ember's dark-mode pink, which takes the dark ink.
   destructiveForeground: RawPalette.contrastRatio(_white, p.destructive) >= 4.5
       ? _white
       : p.textInverse,
@@ -2372,7 +2372,7 @@ MinimalColors _colors(_Palette p) => MinimalColors(
   destructiveText: p.destructiveText,
   info: p.primaryText,
   overlay: p.overlay,
-  // By night the ring is the accent's ink: a thin mark that stands 7.3:1 on
+  // In dark mode the ring is the accent's ink: a thin mark that stands 7.3:1 on
   // the ground and 5.9:1 on a selected row's wash (the solid accent, 3.2:1).
   ring: p.dark ? p.primaryText : p.primary,
   selection: p.primarySubtle,
@@ -2448,7 +2448,7 @@ double _deltaE(Color a, Color b) {
 
 /// The greys a named [neutral] tints: its hue at each grey's own tone, its
 /// chroma held to a grey's (a warm or a cool grey, never a colour) and to
-/// RawNeutralTones' cap at the dark end, so a cream's night is a warm
+/// RawNeutralTones' cap at the dark end, so a cream's dark mode is a warm
 /// charcoal, not brown.
 RawNeutralTones _neutralTones(Color neutral) {
   final hct = RawHct.fromColor(neutral);

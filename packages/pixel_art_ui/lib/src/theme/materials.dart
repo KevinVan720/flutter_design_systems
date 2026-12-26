@@ -40,12 +40,12 @@ enum PixelKeyState {
 /// {@category Grid}
 extension PixelMaterials on PixelCanvas {
   /// A raised key of [ramp]: a face on a front band [front] art pixels deep
-  /// ([PixelEffects.band] when null), its bevel lit from the top start,
+  /// ([PixelRelief.band] when null), its bevel lit from the top start,
   /// outlined in its edge (or [edge]). A press sinks it into its band.
   void key(
     PixelRamp ramp, {
     required PixelColors colors,
-    required PixelEffects effects,
+    required PixelRelief effects,
     List<int> corner = PixelCorners.medium,
     PixelKeyState state = PixelKeyState.rest,
     Color? edge,
@@ -115,7 +115,7 @@ extension PixelMaterials on PixelCanvas {
   /// danger colour, doubled inside.
   void well({
     required PixelColors colors,
-    required PixelEffects effects,
+    required PixelRelief effects,
     List<int> corner = PixelCorners.medium,
     bool hovered = false,
     bool disabled = false,
@@ -147,13 +147,13 @@ extension PixelMaterials on PixelCanvas {
 
   /// A window (a card, a dialog, a menu, a toast) of [ramp] (the surface's
   /// by default): an outline, an inner rim, the light falling from its top
-  /// in three dither steps, and a drop under it, at [PixelEffects.full]. A
+  /// in three dither steps, and a drop under it, as [effects] has them. A
   /// [double] frame adds a second outline two pixels in. [lightDepth]
   /// keeps the light within that many rows of the top (a menu's, over its
   /// first row only); null spreads it over the window's height.
   void window({
     required PixelColors colors,
-    required PixelEffects effects,
+    required PixelRelief effects,
     PixelRamp? ramp,
     List<int> corner = PixelCorners.large,
     PixelKeyState state = PixelKeyState.rest,
@@ -168,7 +168,7 @@ extension PixelMaterials on PixelCanvas {
   }) {
     final r = ramp ?? colors.surface;
     final ww = w ?? width, hh = h ?? height;
-    final drop = raised && effects.light ? 2 : 0;
+    final drop = raised ? effects.drop : 0;
     final sink = state == PixelKeyState.pressed ? drop : 0;
     final s = PixelShape.box(ww, hh - drop, corner);
     final line = edge ?? r.edge;
@@ -183,7 +183,7 @@ extension PixelMaterials on PixelCanvas {
     };
     shape(s, face, dx: x, dy: y + sink);
     if (effects.light && state != PixelKeyState.pressed) {
-      // The light from the top. By night it is a near step of the face, so
+      // The light from the top. In dark mode it is a near step of the face, so
       // the dither reads as a tone, not as grain, on a small screen.
       final ink = colors.isDark ? Color.lerp(r.face, r.light, 0.4)! : r.light;
       final rows = lightDepth == null || lightDepth > s.height
@@ -198,7 +198,7 @@ extension PixelMaterials on PixelCanvas {
         ditherShape(part, ink, level, dx: x, dy: y + sink);
       }
     }
-    if (effects != PixelEffects.plain) {
+    if (effects.bevels || effects.light) {
       runs(
         s.erode().outline(),
         colors.isDark ? r.band : r.light,

@@ -724,6 +724,7 @@ what it already announces, and which keys it takes.
 | Split button | `RawSplitButton` |
 | Toolbar | `RawToolbar`; `RawToolbarOverflow` folds what does not fit into a More control |
 | A grid of choices, a row of toggles | `RawRovingFocusGroup`, `RawRovingFocusItem` |
+| Tab to a control scrolled out of sight | `rawFocusInView`, in the app's one `FocusTraversalGroup` under its `builder`; a part's own group hands on `FocusTraversalGroup.maybeOf(context)?.requestFocusCallback` |
 | Password, one-time code, number field | `RawPasswordReveal`, `RawOtpField`, `RawNumberField` |
 | Input group (add-ons) | `RawInputGroup` |
 | Select, popover, hover card | `RawPopover` |
@@ -749,6 +750,8 @@ what it already announces, and which keys it takes.
 | A value or a control at a row's end, under its title where it has no room | `RawBesideOrUnder` |
 | Swipe actions, pull to refresh | `RawSwipeActions`, `RawRefreshIndicator` |
 | Dialog | `RawModalDialogRoute`, `RawAlertDialog` |
+| Over the on-screen keyboard | `RawAboveKeyboard` (a route of your own), `RawScrollingBody` (a title, content that scrolls and buttons; all three scroll where the room is short) |
+| A palette's panel, its field staying as the list gets shorter | `RawSteadyAlign` (a route of your own; `showRawCommandPalette` has it) |
 | Modal page, not a dialog | `RawModalRoute` |
 | Bottom sheet, side sheet | `RawBottomSheetRoute`, `RawSideSheetRoute`, `RawActionBar` |
 | Toast | `RawToaster`, `RawToasterKeepClear` |

@@ -236,6 +236,6 @@ void main() {
     await tester.tap(find.text('Night'));
     await tester.pumpAndSettle();
     final theme = TendTheme.of(tester.element(find.byType(TendScaffold).last));
-    expect(theme.colors, TendColors.night);
+    expect(theme.colors, TendColors.dark);
   });
 }

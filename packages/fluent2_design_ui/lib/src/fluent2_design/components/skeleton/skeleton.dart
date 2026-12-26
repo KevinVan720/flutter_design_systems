@@ -214,7 +214,8 @@ class Fluent2SkeletonItem extends StatelessWidget {
   /// A rectangle's height, a circle's or square's side.
   final double size;
 
-  /// A rectangle's width; null fills the parent.
+  /// A rectangle's width; null fills the width it is given (160 in a [Row],
+  /// which gives none).
   final double? width;
 
   /// How it looks over its component theme
@@ -252,18 +253,21 @@ class Fluent2SkeletonItem extends StatelessWidget {
     final w = shape == Fluent2SkeletonShape.rectangle
         ? (width ?? double.infinity)
         : size;
-    return SizedBox(
-      width: w,
-      height: size,
-      child: CustomPaint(
-        painter: _ItemPainter(
-          beat: scope?.beat,
-          moving: scope?.moving ?? false,
-          pulse: pulse,
-          base: base,
-          from: band.$1,
-          to: band.$2,
-          radius: radius,
+    return LimitedBox(
+      maxWidth: w.isFinite ? w : 160,
+      child: SizedBox(
+        width: w,
+        height: size,
+        child: CustomPaint(
+          painter: _ItemPainter(
+            beat: scope?.beat,
+            moving: scope?.moving ?? false,
+            pulse: pulse,
+            base: base,
+            from: band.$1,
+            to: band.$2,
+            radius: radius,
+          ),
         ),
       ),
     );

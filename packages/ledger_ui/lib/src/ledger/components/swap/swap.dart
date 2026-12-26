@@ -54,7 +54,6 @@ class LedgerSwap<T> extends StatelessWidget {
         style?.motion ??
         context.ledgerTheme.components.swap?.motion ??
         context.ledgerTheme.motion.slow,
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) => ledgerWritten(
       context,
       details.presence,

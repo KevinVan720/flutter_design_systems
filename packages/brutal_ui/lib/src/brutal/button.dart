@@ -252,7 +252,7 @@ class BrutalButton extends StatelessWidget {
         );
         final words = DefaultTextStyle.merge(
           // The face's words: the label's own colour is ink, which on
-          // signal by night would be light words on orange.
+          // signal in dark mode would be light words on orange.
           style: theme.textTheme.label
               .copyWith(
                 color: held

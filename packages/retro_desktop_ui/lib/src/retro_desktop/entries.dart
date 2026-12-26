@@ -1812,7 +1812,7 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
               // The PC's: a sunken field holding the choice, with a bevelled
               // arrow button at its end. To the shared checks it is its box, as
               // a Chisel button is: its shade row on top sits barely off the
-              // window's grey by night, and read from the pixels the face
+              // window's grey in dark mode, and read from the pixels the face
               // started a row late.
               ? RetroDesktopFaceBounds(
                   child: retroDesktopSurface(

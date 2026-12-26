@@ -1,6 +1,8 @@
 import 'package:flutter/scheduler.dart';
 import 'package:polariscope_ui/polariscope_ui.dart';
 
+import 'presets/polariscope_presets.dart';
+import 'sheets/changes.dart';
 import 'sheets/charts.dart';
 import 'sheets/feedback.dart';
 import 'sheets/forms.dart';
@@ -49,11 +51,18 @@ class _GalleryState extends State<Gallery> {
     return s.isEmpty ? 'parts' : s;
   }();
 
+  // `preset=amber` in the query draws one of presets/polariscope_presets.dart;
+  // the bar's Effects and Accent then stand over it.
+  static final PolariscopePreset? _preset = polariscopePresets
+      .where((p) => _query.split('&').contains('preset=${p.id}'))
+      .firstOrNull;
+
   late PolariscopeEffects _effects = switch (_query.split('&')) {
     final q when q.contains('vivid') => PolariscopeEffects.vivid,
     final q when q.contains('quiet') => PolariscopeEffects.quiet,
     final q when q.contains('plain') => PolariscopeEffects.plain,
-    _ => PolariscopeEffects.standard,
+    _ =>
+      _preset?.theme(Brightness.light).effects ?? PolariscopeEffects.standard,
   };
   late bool _big = _query.split('&').contains('big');
 
@@ -61,7 +70,7 @@ class _GalleryState extends State<Gallery> {
   late PolariscopeDye _dye = switch (_query.split('&')) {
     final q when q.contains('accent=amber') => PolariscopeDye.amber,
     final q when q.contains('accent=blue') => PolariscopeDye.blue,
-    _ => PolariscopeDye.clear,
+    _ => _preset?.theme(Brightness.light).dye ?? PolariscopeDye.clear,
   };
   late bool _rtl = _query.split('&').contains('rtl');
 
@@ -73,6 +82,7 @@ class _GalleryState extends State<Gallery> {
     'navigation': 'Navigation',
     'overlays': 'Overlays',
     'feedback': 'Feedback',
+    'changes': 'Changes in place',
     'charts': 'Charts',
     'material': 'The material',
     'langs': 'Languages',
@@ -163,8 +173,8 @@ class _GalleryState extends State<Gallery> {
   Widget build(BuildContext context) => PolariscopeApp(
     title: 'Polariscope',
     brightness: _brightness,
-    theme: PolariscopeThemeData.day(dye: _dye),
-    darkTheme: PolariscopeThemeData.night(dye: _dye),
+    theme: PolariscopeThemeData.light(dye: _dye),
+    darkTheme: PolariscopeThemeData.dark(dye: _dye),
     effects: _effects,
     debugShowCheckedModeBanner: false,
     // `rtl`, `big` (200% text) and `still` (Reduce Motion) in the query
@@ -201,6 +211,7 @@ class _GalleryState extends State<Gallery> {
               'navigation' => const NavigationSheet(),
               'overlays' => const OverlaysSheet(),
               'feedback' => const FeedbackSheet(),
+              'changes' => const ChangesSheet(),
               'charts' => const ChartsSheet(),
               'langs' => const LangsSheet(),
               'today' => const StintToday(),

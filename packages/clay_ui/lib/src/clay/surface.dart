@@ -394,7 +394,7 @@ double clayRadiusOf(OutlinedBorder? shape, double fallback) {
 /// The clay a chosen part is moulded in when it is not the screen's one
 /// action (a chip turned on, a toggle held on): in light mode the clay warmed toward
 /// the accent; in dark mode the clay lifted toward the light, barely warm (a
-/// night accent mixed in turns maroon, which reads as an error), apart from
+/// dark accent mixed in turns maroon, which reads as an error), apart from
 /// the clay beside it, with the text colour reading on it, in light and dark mode.
 ///
 /// ```dart
@@ -905,7 +905,7 @@ class _ClayPainter extends CustomPainter {
       // lip catches the light.
       // The shade is tight to its edge (offset past its blur), so none of
       // it reaches round to the lower trailing edge; the lip's light is a
-      // little, by day and by night alike.
+      // little, in light and dark mode alike.
       clayPaintSprite(
         canvas,
         kind: ClaySpriteKind.insetStart,
@@ -978,8 +978,8 @@ class _ClayPainter extends CustomPainter {
         ..fillType = PathFillType.evenOdd
         ..addPath(shapeAt(face), Offset.zero)
         ..addPath(shapeAt(face.shift(shift)), Offset.zero);
-      // As bright as the face's own light lets it be: a glint by day, a
-      // faint sheen by night.
+      // As bright as the face's own light lets it be: a glint in light mode, a
+      // faint sheen in dark mode.
       final alpha =
           (sheen.strength * f.lightOpacity * relief.light * (1 - fade)).clamp(
             0.0,

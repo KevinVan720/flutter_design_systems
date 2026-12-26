@@ -10,6 +10,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -761,7 +762,7 @@ class KeycapLegendKey extends StatelessWidget {
                         textAlign: TextAlign.end,
                         maxLines: 1,
                         // A quarter of the way to the key's top: quieter than
-                        // the legend, still clear on the key by night.
+                        // the legend, still clear on the key in dark mode.
                         style: theme.textTheme.figure.copyWith(
                           color: Color.lerp(face.legend, face.top, 0.25),
                         ),
@@ -932,7 +933,11 @@ class KeycapLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    final inLine =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       mouseCursor: keycapCursor([style, theme.linkStyle]),
       onPressed: onPressed,
       focusNode: focusNode,
@@ -947,66 +952,65 @@ class KeycapLink extends StatelessWidget {
         final down = Color.lerp(rest, c.textMuted, 0.6)!;
         final focused = states.contains(WidgetState.focused);
         final pressed = states.contains(WidgetState.pressed);
-        return RawTapTargetPadding(
-          minSize: layered.tapTargetSize,
-          child: KeycapSpringValue(
-            value: focused ? 1 : 0,
-            spring: KeycapTheme.of(context).motion.colour,
-            spatial: false,
-            // The keyboard's focus: the backlight under the link's words.
-            builder: (context, f, child) => CustomPaint(
-              painter: KeycapLegendLight(
-                keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
-                inset:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.symmetric(
-                      horizontal: KeycapSpacing.tight,
-                      vertical: KeycapSpacing.tight / 2,
-                    ),
-              ),
-              child: child,
-            ),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(
+        final room =
+            layered.padding(Directionality.of(context)) ??
+            (inLine
+                ? EdgeInsets.zero
+                : const EdgeInsets.symmetric(
                     horizontal: KeycapSpacing.tight,
                     vertical: KeycapSpacing.tight / 2,
-                  ),
-              child: KeycapSpringValue(
-                value: pressed && !disabled ? 1 : 0,
-                spring: KeycapTheme.of(context).motion.colour,
-                spatial: false,
-                builder: (context, t, _) {
-                  final color = Color.lerp(rest, down, t.clamp(0.0, 1.0))!;
-                  return DefaultTextStyle.merge(
-                    style: theme.textTheme.body
-                        .merge(layered.textStyle)
-                        .copyWith(
-                          color: color,
-                          fontWeight: FontWeight.w500,
-                          decoration: TextDecoration.underline,
-                          decorationColor: color.withValues(
-                            alpha: color.a * 0.55,
-                          ),
-                          decorationThickness: 1.5,
-                        ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(
+                  ));
+        final words = KeycapSpringValue(
+          value: focused ? 1 : 0,
+          spring: KeycapTheme.of(context).motion.colour,
+          spatial: false,
+          // The keyboard's focus: the backlight under the link's words.
+          builder: (context, f, child) => CustomPaint(
+            painter: KeycapLegendLight(
+              keycapFocusLight(c).withValues(alpha: f.clamp(0.0, 1.0)),
+              inset: room,
+            ),
+            child: child,
+          ),
+          child: Padding(
+            padding: room,
+            child: KeycapSpringValue(
+              value: pressed && !disabled ? 1 : 0,
+              spring: KeycapTheme.of(context).motion.colour,
+              spatial: false,
+              builder: (context, t, _) {
+                final color = Color.lerp(rest, down, t.clamp(0.0, 1.0))!;
+                return DefaultTextStyle.merge(
+                  style: theme.textTheme.body
+                      .merge(layered.textStyle)
+                      .copyWith(
                         color: color,
-                        size: MediaQuery.textScalerOf(context)
-                            .scale(layered.iconSize ?? 16),
+                        fontWeight: FontWeight.w500,
+                        decoration: TextDecoration.underline,
+                        decorationColor: color.withValues(
+                          alpha: color.a * 0.55,
+                        ),
+                        decorationThickness: 1.5,
                       ),
-                      child: child,
+                  child: IconTheme.merge(
+                    data: IconThemeData(
+                      color: color,
+                      size: MediaQuery.textScalerOf(context)
+                          .scale(layered.iconSize ?? 16),
                     ),
-                  );
-                },
-              ),
+                    child: child,
+                  ),
+                );
+              },
             ),
           ),
         );
+        return inLine
+            ? words
+            : RawTapTargetPadding(minSize: layered.tapTargetSize, child: words);
       },
     );
+    return inLine ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override

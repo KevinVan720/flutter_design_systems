@@ -41,8 +41,7 @@ extension _TaskPages on _WorkspaceState {
                           : _Editor(key: ValueKey(id), host: this, id: id),
                     ),
                   ),
-                  emptyDetailBuilder: (_) => FrostedScaffold(
-                    lights: true,
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: FrostedAppBar.none,
                     scroll: false,
                     // The empty state is a pane of glass of its own: no card round it.

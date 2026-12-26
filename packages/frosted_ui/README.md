@@ -2,15 +2,15 @@
 
 Frosted is a design system for Flutter made of frosted glass: translucent panes rimmed with light over a pale canvas
 tinted with colour, one solid button for each page's main action, across a full set of navigation, forms, lists,
-overlays, amounts and charts, in Opal's colours by day and by night or in a palette built from a colour of your own.
+overlays, amounts and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop by day: the book list in a glass panel beside the open book's form, over a pale canvas tinted with colour.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted on a 375 × 812 phone by day: the book list with status tags in a glass panel, above the floating glass tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop in light mode: the book list in a glass panel beside the open book's form, over a pale canvas tinted with colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="25.2%" alt="Frosted on a 375 × 812 phone in light mode: the book list with status tags in a glass panel, above the floating glass tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop by night: the same list and form as dark glass rimmed with light, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted on a 375 × 812 phone by night: the book list and the glass tab bar on the dark canvas.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Frosted on a 1024 × 768 desktop in dark mode: the same list and form as dark glass rimmed with light, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="25.2%" alt="Frosted on a 375 × 812 phone in dark mode: the book list and the glass tab bar on the dark canvas.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in
@@ -42,8 +42,8 @@ void main() => runApp(
 );
 ```
 
-`FrostedApp` is the whole app: Frosted's theme by day and by night, its page motion, its thin scroll bar on a desktop,
-its words and each language's reading direction, with no other import.
+`FrostedApp` is the whole app: Frosted's theme in light and dark mode, its page motion, its thin scroll bar on a
+desktop, its words and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures.
 
@@ -61,7 +61,7 @@ its words and each language's reading direction, with no other import.
 ## Colour
 
 Opal is the default: `FrostedThemeData.opal(brightness)`, a solid button under pastel tints of colour on a pale canvas
-by day and on deep glass by night, which `FrostedApp` and `FrostedHost` use when you give no theme.
+in light mode and on deep glass in dark mode, which `FrostedApp` and `FrostedHost` use when you give no theme.
 
 ```dart
 FrostedApp(
@@ -150,7 +150,7 @@ FrostedOnGlass(
   light and its face takes one step toward the middle; while the keyboard holds it the frost clears in full, the rim is
   lit, a filled part's solid glass lets more light through, and in light mode the part lifts off the page. A link
   answers in its words, a page's dot and a slider's knob in their size. No colour and no ring of its own.
-- **Contrast.** Words hold 4.5:1 on their glass (3:1 when large), by day and by night, focused or not.
+- **Contrast.** Words read on their glass, in light and dark mode, focused or not.
 - **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
   under the top bar.
 - **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words.
@@ -161,7 +161,7 @@ FrostedOnGlass(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

@@ -1,9 +1,9 @@
-// A resting mouse loads the plastic softly: the pixels it changes on a key,
-// a printed key and a list row, by night and day, against those its design
-// was tuned on. The largest
-// luminance change round the pointer, the mean change within 14 px of it,
-// how far out the change still exceeds 0.02, and on a printed key how much
-// colour it adds: a press's vivid bands never show under a resting mouse.
+// A resting mouse loads the plastic softly: the pixels it changes on a key, a
+// printed key and a list row, in dark and light mode, against those its design
+// was tuned on. The largest luminance change round the pointer, the mean change
+// within 14 px of it, how far out the change still exceeds 0.02, and on a
+// printed key how much colour it adds: a press's vivid bands never show under a
+// resting mouse.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -15,8 +15,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();
@@ -65,19 +65,19 @@ Future<_Image> _grab(WidgetTester tester, Rect r) async {
   return out;
 }
 
-/// Measured on the build the resting load was tuned on: the largest luminance change, the
-/// mean change within 14 px (a row's is left out: its load now keeps inside
-/// the row's own plastic, where it spread over the whole list then), the
-/// colour a printed key may gain (52 then by night, 244 under a press's
-/// vivid bands), and the reach. A printed key's reach is its load's alone
-/// now (31 by night, 36.5 by day; 44 then): the ink has no stressed edge of
-/// its own to rise round it. Two moves since: a broad load no longer leaves
-/// a dark point at its centre, so its largest change is at the pointer (a
-/// row 0.718 by night and 0.696 by day then); and round a dark print's words
-/// the halo waits for a press, so a printed key by day changes more within
-/// 14 px (0.0394 then) and as far as its words run (36.5 then). And a dark
-/// print keeps to its light words' side, so by day a resting mouse lightens
-/// it less (0.322 then).
+/// Measured on the build the resting load was tuned on: the largest luminance
+/// change, the mean change within 14 px (a row's is left out: its load now
+/// keeps inside the row's own plastic, where it spread over the whole list
+/// then), the colour a printed key may gain (52 then in dark mode, 244 under a
+/// press's vivid bands), and the reach. A printed key's reach is its load's
+/// alone now (31 in dark mode, 36.5 in light mode; 44 then): the ink has no
+/// stressed edge of its own to rise round it. Two moves since: a broad load no
+/// longer leaves a dark point at its centre, so its largest change is at the
+/// pointer (a row 0.718 in dark mode and 0.696 in light mode then); and round a
+/// dark print's words the halo waits for a press, so a printed key in light
+/// mode changes more within 14 px (0.0394 then) and as far as its words run
+/// (36.5 then). And a dark print keeps to its light words' side, so in light
+/// mode a resting mouse lightens it less (0.322 then).
 const _then = <String, (double, double?, double?, double)>{
   'key night': (0.976, 0.3054, null, 37.0),
   'printed key night': (0.509, 0.1771, 90, 31.1),
@@ -132,9 +132,9 @@ Future<double> _change(
 }
 
 void main() {
-  // By day the light field shows a soft load faintly: a small round piece
-  // (an icon key, a calendar's day) must still read about as clearly as a
-  // row does. By night they keep their measure.
+  // In light mode the light field shows a soft load faintly: a small round
+  // piece (an icon key, a calendar's day) must still read about as clearly as a
+  // row does. In dark mode they keep their measure.
   for (final brightness in Brightness.values) {
     final day = brightness == Brightness.light;
     testWidgets('a resting mouse on a small round piece, by '

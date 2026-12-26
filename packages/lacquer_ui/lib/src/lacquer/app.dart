@@ -372,6 +372,11 @@ class LacquerApp extends StatefulWidget {
 }
 
 class _LacquerAppState extends State<LacquerApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroController = HeroController();
 
   bool get _usesRouter =>
@@ -399,9 +404,12 @@ class _LacquerAppState extends State<LacquerApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       ornament: widget.ornament,
-      child: builder == null
-          ? child ?? const SizedBox.shrink()
-          : Builder(builder: (context) => builder(context, child)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox.shrink()
+            : Builder(builder: (context) => builder(context, child)),
+      ),
     );
   }
 

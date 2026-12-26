@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -185,7 +183,7 @@ class _ButtonFace extends StatelessWidget {
   Widget build(BuildContext context) {
     final grid = PixelGrid.of(context);
     final c = theme.colors;
-    final effects = theme.effects;
+    final effects = look.relief(theme.relief);
     final state = pixelKeyState(states);
     final disabled = state == PixelKeyState.disabled;
     final pressed = state == PixelKeyState.pressed;
@@ -205,7 +203,7 @@ class _ButtonFace extends StatelessWidget {
     final glyphInk = disabled ? ink : look.glyph(ink);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
-        (left: 7, top: 3, right: 7, bottom: 3);
+        pixelRoom(theme, (left: 7, top: 3, right: 7, bottom: 3));
     final u = grid.unit;
     final glyph = icon;
     final content = Row(
@@ -348,7 +346,7 @@ class PixelIconButton extends StatelessWidget {
         final state = pixelKeyState(states, latched: selected);
         final look = PixelStyleOf(layers, states);
         final ramp = look.ramp(c.key);
-        final band = look.band(theme.effects.band);
+        final band = look.band(look.relief(theme.relief).band);
         final sink = switch (state) {
           PixelKeyState.pressed => band,
           PixelKeyState.latched => band ~/ 2,
@@ -364,9 +362,10 @@ class PixelIconButton extends StatelessWidget {
             : look.glyph(onFill ?? (selected ? c.fill.shade : c.text));
         // As tall as a text key beside it: a script whose lines stand taller
         // (Arabic, Thai) or large text grows both alike.
-        final face = math.max(
-          18,
-          pixelLineArt(context, look.text(theme.textTheme.label)) + 6,
+        final face = pixelKeyFace(
+          context,
+          theme,
+          look.text(theme.textTheme.label),
         );
         return RawTapTargetPadding(
           child: PixelFocusMark(
@@ -384,7 +383,7 @@ class PixelIconButton extends StatelessWidget {
                 canvas.key(
                   ramp,
                   colors: c,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   corner: look.cornerSteps(PixelCorners.small, height: face),
                   state: state,
                   front: band,

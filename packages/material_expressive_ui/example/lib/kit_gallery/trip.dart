@@ -845,7 +845,7 @@ class _TripCard extends StatelessWidget {
                 expand: true,
                 // The track's secondaryContainer all but vanishes on the
                 // card's primaryContainer, and the page's surface was a
-                // groove at night: the card's content colour, faint.
+                // groove in dark mode: the card's content colour, faint.
                 trackColor: c.onPrimaryContainer.withValues(alpha: .2),
                 semanticLabel: w.packingProgress(packed, all),
               ),

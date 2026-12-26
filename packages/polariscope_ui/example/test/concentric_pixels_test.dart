@@ -1,5 +1,5 @@
 // The user's shot: the rail's selected place in its plate. All measured off
-// the pixels, by night and by day: the plate's outline corner, the gap in to
+// the pixels, in dark and light mode: the plate's outline corner, the gap in to
 // the selected place's ink, and the ink's corner, which must be the plate's
 // less the gap (concentric).
 import 'dart:math' as math;

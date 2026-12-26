@@ -1,8 +1,8 @@
 // A knob's ink and a print's fringes, measured off the pixels. A knob (a
-// switch's, a radio's dot) is ink on the plastic like any print: no rings
-// round it, the part's edge its one stressed boundary. A dark print pressed
-// by day keeps its bands' hue though they stay deep enough for its words:
-// the fringes lit on the ink in their own colours, not greys and olives.
+// switch's, a radio's dot) is ink on the plastic like any print: no rings round
+// it, the part's edge its one stressed boundary. A dark print pressed in light
+// mode keeps its bands' hue though they stay deep enough for its words: the
+// fringes lit on the ink in their own colours, not greys and olives.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -14,8 +14,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();

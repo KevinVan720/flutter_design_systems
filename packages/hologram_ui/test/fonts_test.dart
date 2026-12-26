@@ -16,7 +16,7 @@ double _width(TextStyle style) {
 void main() {
   // One test: a font loads once in a test's process.
   testWidgets('hologramLoadFonts sets the theme type in Sora', (tester) async {
-    final style = HologramThemeData.night().textTheme.label;
+    final style = HologramThemeData.dark().textTheme.label;
     final before = _width(style);
     await tester.runAsync(hologramLoadFonts);
     expect(_width(style), isNot(before));

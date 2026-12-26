@@ -93,7 +93,7 @@ void main() {
     );
 
     testWidgets(
-      'a focused raised face colours only the lower shadow edge in ${theme.colors.brightness}',
+      'a focused raised face colours only the shadow under it in ${theme.colors.brightness}',
       (tester) async {
         addTearDown(tester.view.reset);
         final colors = theme.colors;
@@ -128,8 +128,10 @@ void main() {
           color,
         );
         final bottom = rect.bottomCenter + Offset(0, theme.shadow.offset.dy);
+        // The bar is as thick as the shadow, 4 px. The face's edge follows.
         expect(matches(bottom - const Offset(0, 1), colors.signal), isTrue);
-        expect(matches(bottom - const Offset(0, 3), colors.foreground), isTrue);
+        expect(matches(bottom - const Offset(0, 3), colors.signal), isTrue);
+        expect(matches(bottom - const Offset(0, 5), colors.foreground), isTrue);
         expect(
           matches(rect.topCenter - const Offset(0, 3), colors.paper),
           isTrue,

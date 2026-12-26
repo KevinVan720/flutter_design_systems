@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../chrome_metrics.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../icon-button/icon_button.dart';
@@ -122,7 +123,13 @@ class LedgerCodeBlock extends StatelessWidget {
       copiedLabel: copiedWord,
       textStyle: type,
       numberStyle: TextStyle(color: t.textTertiary),
-      padding: const EdgeInsets.symmetric(horizontal: LedgerSpacing.s12),
+      // The scroll bar stands in the strip under the last line.
+      padding: const EdgeInsets.fromLTRB(
+        LedgerSpacing.s12,
+        0,
+        LedgerSpacing.s12,
+        LedgerSpacing.s8,
+      ),
       rowColor: (change) =>
           change == RawLineChange.added ? t.successSubtle : t.dangerSubtle,
       signColor: (change) =>
@@ -145,10 +152,11 @@ class LedgerCodeBlock extends StatelessWidget {
                   decoration: BoxDecoration(
                     border: Border(bottom: BorderSide(color: t.headRule)),
                   ),
-                  child: Padding(
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: _headHeight),
                     padding: const EdgeInsetsDirectional.only(
                       start: LedgerSpacing.s16,
-                      end: LedgerSpacing.s4,
+                      end: LedgerSpacing.s12,
                     ),
                     child: Row(
                       children: [
@@ -169,6 +177,11 @@ class LedgerCodeBlock extends StatelessWidget {
                             semanticLabel: details.copied
                                 ? copiedWord
                                 : copyWord,
+                            style: const LedgerStyle(
+                              fixedSize: WidgetStatePropertyAll(
+                                Size.square(LedgerChromeMetrics.iconGlyph),
+                              ),
+                            ),
                             onPressed: details.copy,
                           ),
                       ],
@@ -198,6 +211,9 @@ class LedgerCodeBlock extends StatelessWidget {
       ),
     );
   }
+
+  // Room under the copy button for its focus rule.
+  static const double _headHeight = 44;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

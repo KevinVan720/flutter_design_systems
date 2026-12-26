@@ -67,7 +67,7 @@ LacquerButtonLook lacquerButtonLook(
         );
       }
       if (c.brightness != Brightness.dark) {
-        // By day the main action is lacquer, strung with brass.
+        // In light mode the main action is lacquer, strung with brass.
         return (
           fill: c.lacquer,
           brass: false,

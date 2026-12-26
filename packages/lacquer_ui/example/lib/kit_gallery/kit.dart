@@ -13,7 +13,7 @@ const List<RawNamedPalette> kitPalettes = [
 ];
 
 /// A lacquer of an app's own, built as an app builds one: its ground, its
-/// brass and its red lacquer, by day and by night.
+/// brass and its red lacquer, in light and dark mode.
 const RawNamedPalette kitOwnPalette = RawNamedPalette(
   id: 'indigo',
   label: 'Indigo',

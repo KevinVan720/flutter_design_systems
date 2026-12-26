@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'lists.dart';
+import 'shared/field_room.dart';
 import 'shared/ruled_column.dart';
 import 'shared/pointer_rule.dart';
 import 'surface.dart';
@@ -231,6 +232,9 @@ class BrutalDialog extends StatelessWidget {
         shadow: theme.shadowColor,
       ),
     );
+    final pad =
+        layered.padding(Directionality.of(context)) ??
+        const EdgeInsets.all(BrutalSpacing.large);
     return Semantics(
       scopesRoute: true,
       namesRoute: true,
@@ -240,79 +244,88 @@ class BrutalDialog extends StatelessWidget {
         constraints: layered.boxOf(const BoxConstraints(maxWidth: maxWidth)),
         child: BrutalSurface(
           decoration: face,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding:
-                    layered.padding(Directionality.of(context)) ??
-                    const EdgeInsets.all(BrutalSpacing.large),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (icon != null) ...[
-                      IconTheme.merge(
-                        data: IconThemeData(
-                          size: layered.iconSize ?? 28,
-                          color: face.foreground,
-                        ),
-                        child: icon!,
+          child: RawScrollingBody(
+            minChildHeight: brutalFieldRoom(context),
+            top: Padding(
+              padding: pad.copyWith(bottom: 0),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (icon != null) ...[
+                    IconTheme.merge(
+                      data: IconThemeData(
+                        size: layered.iconSize ?? 28,
+                        color: face.foreground,
                       ),
-                      const SizedBox(height: BrutalSpacing.medium),
-                    ],
-                    Semantics(
-                      header: true,
-                      child: brutalSlot(
-                        title,
-                        layered.text(
-                          theme.textTheme.title.copyWith(
-                            color: face.foreground,
-                          ),
-                        ),
-                        (w, s) => Text(w, style: s),
-                      ),
+                      child: icon!,
                     ),
-                    if (content != null) ...[
-                      const SizedBox(height: BrutalSpacing.medium),
-                      DefaultTextStyle.merge(
+                    const SizedBox(height: BrutalSpacing.medium),
+                  ],
+                  Semantics(
+                    header: true,
+                    child: brutalSlot(
+                      title,
+                      layered.text(
+                        theme.textTheme.title.copyWith(color: face.foreground),
+                      ),
+                      (w, s) => Text(w, style: s),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            bottom: actions.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      BrutalRule(color: face.border),
+                      // ui_core's action bar lays the cells: side by side in
+                      // equal shares while every action's words fit its share,
+                      // else one above another, full width, the main one on
+                      // top. The rules between them are the dialog's ink
+                      // showing through the bar's gaps.
+                      ColoredBox(
+                        color: face.border,
+                        child: RawActionBar(
+                          expanded: true,
+                          spacing: theme.borderWidth,
+                          overflowSpacing: theme.borderWidth,
+                          children: [
+                            for (final action in actions)
+                              ColoredBox(
+                                color: face.fill,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: 56,
+                                  ),
+                                  child: action,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+            child: Padding(
+              padding: pad.copyWith(
+                top: content == null ? 0 : BrutalSpacing.medium,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                heightFactor: 1,
+                child: content == null
+                    ? null
+                    : DefaultTextStyle.merge(
                         style: theme.textTheme.body.copyWith(
                           color: face.foreground,
                         ),
                         child: content!,
                       ),
-                    ],
-                  ],
-                ),
               ),
-              if (actions.isNotEmpty) ...[
-                BrutalRule(color: face.border),
-                // ui_core's action bar lays the cells: side by side in
-                // equal shares while every action's words fit its share,
-                // else one above another, full width, the main one on
-                // top. The rules between them are the dialog's ink
-                // showing through the bar's gaps.
-                ColoredBox(
-                  color: face.border,
-                  child: RawActionBar(
-                    expanded: true,
-                    spacing: theme.borderWidth,
-                    overflowSpacing: theme.borderWidth,
-                    children: [
-                      for (final action in actions)
-                        ColoredBox(
-                          color: face.fill,
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 56),
-                            child: action,
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -358,7 +371,7 @@ Future<T?> showBrutalDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => BrutalTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -372,24 +385,6 @@ Future<T?> showBrutalDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-/// Stands [child] clear of the keyboard: what is under it is padded away,
-/// and the child is told there is none.
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -781,8 +776,9 @@ class BrutalSheet extends StatelessWidget {
     final controller = this.controller ?? _SheetScroll.maybeOf(context);
     final body = DefaultTextStyle.merge(
       style: theme.textTheme.body.copyWith(color: face.foreground),
-      child: slivers != null
-          ? CustomScrollView(
+      child: slivers == null
+          ? Padding(padding: padding, child: child)
+          : CustomScrollView(
               controller: controller,
               shrinkWrap: true,
               slivers: [
@@ -791,11 +787,6 @@ class BrutalSheet extends StatelessWidget {
                   sliver: SliverMainAxisGroup(slivers: slivers!),
                 ),
               ],
-            )
-          : SingleChildScrollView(
-              controller: controller,
-              padding: padding,
-              child: child,
             ),
     );
     final header = title == null && onClose == null
@@ -869,33 +860,41 @@ class BrutalSheet extends StatelessWidget {
             ],
           );
     final panel = LayoutBuilder(
-      builder: (context, constraints) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (header != null) ...[header, BrutalRule(color: face.border)],
-          Flexible(
-            // Given a height, the body takes what the head and foot leave.
-            fit: constraints.minHeight > 0 ? FlexFit.tight : FlexFit.loose,
-            child: body,
-          ),
-          if (footer.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                BrutalSpacing.large,
-                0,
-                BrutalSpacing.large,
-                BrutalSpacing.large + (framed ? 0 : pad.bottom),
+      builder: (context, constraints) => RawScrollingBody(
+        // Given a height, the body takes what the head and foot leave.
+        expand: constraints.minHeight > 0,
+        // Slivers scroll by themselves.
+        controller: slivers == null ? controller : null,
+        childMayScroll: slivers != null,
+        minChildHeight: brutalFieldRoom(context),
+        top: header == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  header,
+                  BrutalRule(color: face.border),
+                ],
               ),
-              // A child that draws nothing adds no gap.
-              child: BrutalRuledColumn(
-                gap: BrutalSpacing.medium,
-                children: footer,
-              ),
-            )
-          else if (!framed)
-            SizedBox(height: pad.bottom),
-        ],
+        bottom: footer.isNotEmpty
+            ? Padding(
+                padding: EdgeInsets.fromLTRB(
+                  BrutalSpacing.large,
+                  0,
+                  BrutalSpacing.large,
+                  BrutalSpacing.large + (framed ? 0 : pad.bottom),
+                ),
+                // A child that draws nothing adds no gap.
+                child: BrutalRuledColumn(
+                  gap: BrutalSpacing.medium,
+                  children: footer,
+                ),
+              )
+            : framed
+            ? null
+            : SizedBox(height: pad.bottom),
+        child: body,
       ),
     );
     return Semantics(

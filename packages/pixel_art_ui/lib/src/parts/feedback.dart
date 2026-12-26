@@ -142,7 +142,7 @@ class PixelBanner extends StatelessWidget {
           canvas
             ..window(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               ramp: ramp,
               corner: look.cornerSteps(
                 PixelCorners.small,
@@ -152,7 +152,7 @@ class PixelBanner extends StatelessWidget {
               edge: look.sideColor,
             )
             ..startRect(2, 2, 3, canvas.height - 4, toneRamp.face);
-          if (theme.effects.bevels) {
+          if (look.relief(theme.relief).bevels) {
             canvas.startRect(2, 2, 1, canvas.height - 4, toneRamp.light);
           }
         },
@@ -283,7 +283,8 @@ class PixelSkeleton extends StatefulWidget {
        height = size,
        circle = true;
 
-  /// Its width in art pixels; null fills the room.
+  /// Its width in art pixels; null fills the width it is given (80 in a [Row],
+  /// which gives none).
   final int? width;
 
   /// Its height in art pixels.
@@ -374,9 +375,12 @@ class _PixelSkeletonState extends State<PixelSkeleton>
           }
         }
       },
-      child: SizedBox(
-        width: wide == null ? double.infinity : grid.art(wide),
-        height: grid.art(widget.height),
+      child: LimitedBox(
+        maxWidth: grid.art(wide ?? 80),
+        child: SizedBox(
+          width: wide == null ? double.infinity : grid.art(wide),
+          height: grid.art(widget.height),
+        ),
       ),
     );
     final said = widget.semanticLabel;
@@ -472,7 +476,7 @@ class PixelStatusView extends StatelessWidget {
               size: (disc, disc),
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: PixelCorners.circle(disc),
               ),
               child: Center(

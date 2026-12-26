@@ -6,6 +6,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -669,7 +670,11 @@ class ApplianceLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    final inLine =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: applianceTextOf(label),
@@ -685,34 +690,34 @@ class ApplianceLink extends StatelessWidget {
                 : states.contains(WidgetState.pressed)
                 ? c.text
                 : c.signalText);
-        return applianceTapTarget(
-          context,
-          layered,
-          child: AnimatedApplianceSurface(
-            decoration: ApplianceSurfaceDecoration(
-              top: c.surface.withValues(alpha: 0),
-              bottom: c.surface.withValues(alpha: 0),
-              radius: BorderRadius.circular(ApplianceSpacing.tight),
-              foreground: ink,
-              focus: states.contains(WidgetState.focused)
-                  ? c.focus
-                  : c.focus.withValues(alpha: 0),
-            ),
-            child: applianceSlot(
-              label,
-              layered.text(
-                theme.textTheme.body.copyWith(
-                  color: ink,
-                  decoration: disabled ? null : TextDecoration.underline,
-                  decorationColor: ink,
-                ),
+        final words = AnimatedApplianceSurface(
+          decoration: ApplianceSurfaceDecoration(
+            top: c.surface.withValues(alpha: 0),
+            bottom: c.surface.withValues(alpha: 0),
+            radius: BorderRadius.circular(ApplianceSpacing.tight),
+            foreground: ink,
+            focus: states.contains(WidgetState.focused)
+                ? c.focus
+                : c.focus.withValues(alpha: 0),
+          ),
+          child: applianceSlot(
+            label,
+            layered.text(
+              theme.textTheme.body.copyWith(
+                color: ink,
+                decoration: disabled ? null : TextDecoration.underline,
+                decorationColor: ink,
               ),
-              (words, style) => Text(words, style: style),
             ),
+            (words, style) => Text(words, style: style),
           ),
         );
+        return inLine
+            ? words
+            : applianceTapTarget(context, layered, child: words);
       },
     );
+    return inLine ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override

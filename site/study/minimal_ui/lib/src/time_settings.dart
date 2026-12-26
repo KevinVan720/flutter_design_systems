@@ -3,7 +3,7 @@ part of '../stint_minimal.dart';
 extension _TimeAndPreferences on _WorkspaceState {
   Widget time() {
     final view = c.timeView;
-    return MinimalScaffold(
+    return _Page(
       topBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -12,7 +12,9 @@ extension _TimeAndPreferences on _WorkspaceState {
             tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
             selectedIndex: view.index,
             onChanged: (i) => c.showTime(TimeView.values[i]),
-            padding: MinimalInsets.gutter,
+            padding: MinimalInsets.gutter.add(
+              EdgeInsets.symmetric(horizontal: WideWindow.sideOf(context)),
+            ),
           ),
         ],
       ),
@@ -237,8 +239,17 @@ extension _TimeAndPreferences on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings, t = context.minimalTheme;
-    return MinimalScaffold(
-      topBar: MinimalAppBar(title: w.settings, actions: [commandKey]),
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final settings = _Page(
+      narrower: 620 + 2 * MinimalChromeMetrics.gutter,
+      topBar: MinimalAppBar(
+        title: w.settings,
+        leading: phone
+            ? icon(LucideIcons.chevronLeftDir, w.back, () => go(Place.today))
+            : null,
+        actions: [commandKey],
+      ),
       // On the page's start line, as the task form stands.
       body: Align(
         alignment: AlignmentDirectional.topStart,
@@ -323,7 +334,19 @@ extension _TimeAndPreferences on _WorkspaceState {
               ),
               MinimalSection(
                 title: w.about,
-                child: Text(w.aboutDetail, style: t.body),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 12,
+                  children: [
+                    Text(w.aboutDetail, style: t.body),
+                    MinimalButton(
+                      icon: const Icon(LucideIcons.circleQuestionMark),
+                      variant: MinimalButtonVariant.secondary,
+                      onPressed: takeTour,
+                      child: Text(w.takeTour),
+                    ),
+                  ],
+                ),
               ),
               Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -348,6 +371,17 @@ extension _TimeAndPreferences on _WorkspaceState {
             ],
           ),
         ),
+      ),
+    );
+    if (!phone) return settings;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: settings,
       ),
     );
   }

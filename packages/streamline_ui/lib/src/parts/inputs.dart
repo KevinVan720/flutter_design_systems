@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
@@ -11,6 +12,7 @@ import '../material/part.dart';
 import '../material/throw.dart';
 import '../material/touch.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// A control with its words beside it, all one target.
@@ -88,6 +90,7 @@ class StreamlineCheckbox extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   }) : assert(tristate || value != null);
 
   /// Checked, unchecked, or mixed (null, with [tristate]).
@@ -120,11 +123,23 @@ class StreamlineCheckbox extends StatelessWidget {
     null => false,
   };
 
+  /// Its style over [StreamlineThemeData.checkboxStyle]: `backgroundColor` (the
+  /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).checkboxStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final change = onChanged;
     return RawButton(
       role: RawButtonRole.checkbox,
+      mouseCursor: cursorOf([style, StreamlineTheme.of(context).checkboxStyle]),
       checked: value ?? false,
       mixed: value == null,
       isError: isError,
@@ -198,6 +213,7 @@ class StreamlineRadio<T> extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The value this key stands for.
@@ -225,6 +241,12 @@ class StreamlineRadio<T> extends StatefulWidget {
   /// Whether it takes the focus when first shown.
   final bool autofocus;
 
+  /// Its style over [StreamlineThemeData.radioStyle]: `backgroundColor` (the
+  /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
   State<StreamlineRadio<T>> createState() => _RadioState<T>();
 }
@@ -243,13 +265,23 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
   String? get _words => widget.semanticLabel ?? wordsOf(widget.label);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).radioStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final group = RadioGroup.maybeOf<T>(context);
+    final cursor = cursorOf([
+      widget.style,
+      StreamlineTheme.of(context).radioStyle,
+    ]);
     if (group == null) {
       final change = widget.onChanged;
       final on = widget.value == widget.groupValue;
       return RawButton(
         role: RawButtonRole.radio,
+        mouseCursor: cursor,
         checked: on,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
@@ -264,7 +296,7 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
+        mouseCursor: cursor ?? WidgetStateMouseCursor.clickable,
         toggleable: false,
         focusNode: _node,
         autofocus: widget.autofocus,
@@ -370,6 +402,7 @@ class StreamlineSwitch extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// On or off.
@@ -389,6 +422,12 @@ class StreamlineSwitch extends StatefulWidget {
 
   /// Whether it takes the focus when first shown.
   final bool autofocus;
+
+  /// Its style over [StreamlineThemeData.switchStyle]: `backgroundColor` (the
+  /// light behind its I when on), `foregroundColor` and `textStyle` (its
+  /// words), `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineSwitch> createState() => _StreamlineSwitchState();
@@ -410,11 +449,20 @@ class _StreamlineSwitchState extends State<StreamlineSwitch> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).switchStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final StreamlineSwitch(:value, :label) = widget;
     final live = widget.onChanged != null;
     return RawButton(
       role: RawButtonRole.toggleSwitch,
+      mouseCursor: cursorOf([
+        widget.style,
+        StreamlineTheme.of(context).switchStyle,
+      ]),
       checked: value,
       focusNode: widget.focusNode,
       autofocus: widget.autofocus,

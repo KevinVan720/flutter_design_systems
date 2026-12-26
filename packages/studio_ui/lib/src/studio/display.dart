@@ -124,7 +124,7 @@ class StudioDisclosure extends StatefulWidget {
       child: RawButton(
         onPressed: details.toggle,
         semanticLabel: words,
-        excludeSemantics: true,
+        excludeSemantics: words != null,
         builder: (context, states, _) => AnimatedStudioSurface(
           motion: StudioTheme.of(context).motion.lamp,
           decoration: RawStyleOf([style, theme.components.disclosure], states)
@@ -588,6 +588,7 @@ class StudioTimelineEntry {
     this.time,
     this.detail,
     this.done = false,
+    this.mark,
   });
 
   /// What happened.
@@ -601,6 +602,10 @@ class StudioTimelineEntry {
 
   /// Whether it has happened: its lamp lit.
   final bool done;
+
+  /// A small mark on the line in the lamp's place, 20 across at the reader's normal text size: a `StudioWorkMark`. Its
+  /// words say how far it is then, in place of [done]'s.
+  final Widget? mark;
 }
 
 /// Events down an engraved line, each a lamp with its title and time beside
@@ -638,6 +643,10 @@ class StudioTimeline extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
+    final markSize = MediaQuery.textScalerOf(context).scale(20);
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(24.0, markSize + 4)
+        : 24.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -645,17 +654,28 @@ class StudioTimeline extends StatelessWidget {
         for (final (i, e) in entries.indexed)
           Semantics(
             container: true,
-            label: e.done ? StudioLocalizations.of(context).doneLabel : null,
+            label: e.done && e.mark == null
+                ? StudioLocalizations.of(context).doneLabel
+                : null,
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SizedBox(
-                    width: 24,
+                    width: rail,
                     child: Column(
                       children: [
-                        const SizedBox(height: StudioMetrics.lampDrop),
-                        StudioLamp(on: e.done, size: 10),
+                        if (e.mark case final mark?)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: StudioSpacing.hair,
+                            ),
+                            child: mark,
+                          )
+                        else ...[
+                          const SizedBox(height: StudioMetrics.lampDrop),
+                          StudioLamp(on: e.done, size: 10),
+                        ],
                         if (i < entries.length - 1)
                           Expanded(
                             child: Container(

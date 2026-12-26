@@ -161,9 +161,9 @@ class FrostedSnackBar extends StatelessWidget {
           FrostedTone.danger => RawGlyph.error,
           FrostedTone.info || FrostedTone.quiet => RawGlyph.info,
         });
-    // By night every tone wears success's recipe, its ink over its own
+    // In dark mode every tone wears success's recipe, its ink over its own
     // tint: a pale opaque warning or danger disc beside success's dark tint
-    // read as two kinds of mark. By day the tones'
+    // read as two kinds of mark. In light mode the tones'
     // inks are too dark to stand on the slab as a glyph, so their discs
     // stay opaque.
     final success = tone == FrostedTone.success;
@@ -217,7 +217,7 @@ class FrostedSnackBar extends StatelessWidget {
                         size: s.iconSize ?? FrostedChromeMetrics.toastMarkGlyph,
                         // Success wears its own tint and ink; another tone's
                         // disc is opaque, and the success ink on it read
-                        // 1.3:1 by night (law 8).
+                        // 1.3:1 in dark mode (law 8).
                         color: success
                             ? t.toast.onMark
                             : tinted

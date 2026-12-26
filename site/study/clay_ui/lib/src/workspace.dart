@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -208,6 +209,8 @@ class _WorkspaceState extends State<_Workspace> {
       }
       final width = MediaQuery.sizeOf(ctx).width;
       final desk = width >= ClayMetrics.sidebarBreakpoint;
+      final bar = width < ClayMetrics.railBreakpoint;
+      final places = bar ? Place.bar : Place.values;
       return ClayTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -227,7 +230,7 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: ClayScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               ClayDestination(
                 icon: Icon(_places[p.index]),
                 // On a phone, beside the coral ball, 'Proyectos' outgrows its
@@ -235,16 +238,14 @@ class _WorkspaceState extends State<_Workspace> {
                 // then, close to one size.
                 label: Text(
                   w.place(p),
-                  style:
-                      w.language == StintLanguage.es &&
-                          width < ClayMetrics.railBreakpoint
+                  style: w.language == StintLanguage.es && bar
                       ? const TextStyle(fontSize: 10)
                       : null,
                 ),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           brand: _StintMark(withName: desk),
           // Clay's one action is the coral ball at the dock's end (on a desk,
@@ -305,6 +306,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -356,6 +358,59 @@ class _StintMark extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// One of Stint's pages on Clay's screen: in a wide window in the middle of its
+/// room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.fullBleed = false,
+    this.maxWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll, fullBleed;
+  final double? maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: (maxWidth ?? ClayMetrics.pageWidth) + margins,
+      column: ClayMetrics.pageWidth + margins,
+      builder: (_, beside, width) {
+        Widget? on(Widget? child) => child == null
+            ? null
+            : Padding(
+                padding: EdgeInsetsDirectional.only(start: beside.start),
+                child: child,
+              );
+        return ClayScreen(
+          topBar: switch (topBar) {
+            final bar? => WideBar(
+              beside: beside.start == 0 ? EdgeInsetsDirectional.zero : beside,
+              column: ClayMetrics.pageWidth + margins,
+              child: bar,
+            ),
+            null => null,
+          },
+          scroll: scroll,
+          fullBleed: fullBleed,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: on(footer),
+          body: fullBleed ? body : on(body)!,
+        );
+      },
     );
   }
 }

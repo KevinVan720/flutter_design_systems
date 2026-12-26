@@ -239,16 +239,17 @@ extension _Tasks on _WorkspaceState {
       PixelRefreshIndicator(
         onRefresh: c.refresh,
         child: LayoutBuilder(
-          builder: (_, box) {
-            final room = math.max(0, grid.floor(box.maxWidth) - 2 * margin);
+          builder: (ctx, box) {
+            final start = besideOf(ctx) + margin;
+            final room = math.max(0, grid.floor(box.maxWidth) - 2 * start);
             return CustomScrollView(
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               slivers: [
                 SliverPadding(
                   padding: EdgeInsetsDirectional.fromSTEB(
-                    grid.art(margin),
+                    grid.art(start),
                     grid.art(phone ? 4 : margin),
-                    box.maxWidth - grid.art(margin + room),
+                    box.maxWidth - grid.art(start + room),
                     grid.art(phone ? 8 : margin) +
                         MediaQuery.paddingOf(context).bottom,
                   ),
@@ -527,7 +528,7 @@ extension _Tasks on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           StintColumns(
-            minWidth: 160 * em,
+            minWidth: 160 * letters,
             spacing: grid.art(5),
             children: [
               PixelSelect<TaskStatus>(
@@ -552,7 +553,7 @@ extension _Tasks on _WorkspaceState {
           ),
           const PixelGapY(6),
           StintColumns(
-            minWidth: 160 * em,
+            minWidth: 160 * letters,
             spacing: grid.art(5),
             children: [
               PixelCheckboxGroup(

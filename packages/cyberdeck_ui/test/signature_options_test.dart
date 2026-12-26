@@ -312,8 +312,8 @@ void main() {
         await tester.pumpWidget(
           CyberdeckApp(
             debugShowCheckedModeBanner: false,
-            theme: option.apply(CyberdeckThemeData.day()),
-            darkTheme: option.apply(CyberdeckThemeData.night()),
+            theme: option.apply(CyberdeckThemeData.light()),
+            darkTheme: option.apply(CyberdeckThemeData.dark()),
             brightness: brightness,
             home: _Panel(button: button, field: field),
           ),

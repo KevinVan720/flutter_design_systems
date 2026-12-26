@@ -17,6 +17,7 @@ part 'src/projects.dart';
 part 'src/detail.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 
 Future<Widget> openStintMaterialExpressive(StintLaunch launch) async {
   await expressiveLoadFonts();
@@ -72,8 +73,8 @@ class _AppState extends State<StintMaterialExpressive> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',

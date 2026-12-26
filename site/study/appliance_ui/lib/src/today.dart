@@ -1,11 +1,17 @@
 part of '../stint_appliance.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => ApplianceScreen(
+  Widget today() => _Page(
     topBar: ApplianceAppBar(
       title: Text(w.today),
       actions: [
-        keyButton(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        // A phone's bar has no place for Settings.
+        if (onPhone)
+          keyButton(
+            LucideIcons.slidersHorizontal,
+            w.settings,
+            () => go(Place.settings),
+          ),
         KeyedSubtree(key: commandSpot, child: commandKey),
       ],
     ),

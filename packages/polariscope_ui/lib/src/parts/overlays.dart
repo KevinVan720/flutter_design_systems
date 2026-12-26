@@ -5,14 +5,17 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
+import 'field_room.dart';
 
 /// The plate an anchored overlay is moulded as, dropping from its anchor
 /// (or rising, above it) as it opens: it never fades, so the material keeps
@@ -24,16 +27,24 @@ class _Plate extends StatelessWidget {
     this.above = false,
     this.radius,
     this.padding = const EdgeInsets.all(16),
+    this.styles = const [],
   });
 
+  /// The content, as the plate's own words.
   final Widget child;
+
+  /// The part's style over its kind's on the theme.
+  final List<PolariscopeStyle?> styles;
   final Animation<double>? animation;
   final bool above;
   final double? radius;
   final EdgeInsetsGeometry padding;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      dressed(context, styles, _build, ground: DressedGround.plate);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     Widget plate = Moulding(
@@ -43,7 +54,9 @@ class _Plate extends StatelessWidget {
         plate: true,
       ),
       child: Padding(
-        padding: padding,
+        padding:
+            RawStyleOf(styles, const {}).padding(Directionality.of(context)) ??
+            padding,
         child: DefaultTextStyle.merge(
           style: theme.textTheme.body.copyWith(color: c.ink),
           child: child,
@@ -85,6 +98,7 @@ class PolariscopeTooltip extends StatelessWidget {
     this.message,
     this.richMessage,
     required this.child,
+    this.style,
   }) : assert(message != null || richMessage != null);
 
   /// The words.
@@ -96,10 +110,15 @@ class PolariscopeTooltip extends StatelessWidget {
   /// What the tooltip is about.
   final Widget child;
 
+  /// Its style over [PolariscopeThemeData.tooltipStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
     return MergeSemantics(
       child: RawTooltipPlacement(
         placement: const RawPopoverPlacement(
@@ -119,10 +138,16 @@ class PolariscopeTooltip extends StatelessWidget {
             above: true,
             radius: theme.shapes.small,
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            child: relieved(
-              richMessage ?? Text(message!),
-              theme.textTheme.small.copyWith(color: c.ink),
-              maxLines: 4,
+            styles: [style, theme.tooltipStyle],
+            child: Builder(
+              builder: (context) {
+                final own = PolariscopeTheme.of(context);
+                return relieved(
+                  richMessage ?? Text(message!),
+                  own.textTheme.small.copyWith(color: own.colors.ink),
+                  maxLines: 4,
+                );
+              },
             ),
           ),
           child: RawTooltipFocusTrigger(child: child),
@@ -170,6 +195,7 @@ class PolariscopePopover extends StatelessWidget {
     required this.content,
     this.semanticLabel,
     this.width = 320,
+    this.style,
   });
 
   /// Builds the key that opens the popover.
@@ -184,6 +210,12 @@ class PolariscopePopover extends StatelessWidget {
   /// The plate's widest.
   final double width;
 
+  /// Its style over [PolariscopeThemeData.popoverStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     semanticLabel: semanticLabel,
@@ -197,7 +229,13 @@ class PolariscopePopover extends StatelessWidget {
       child: _Plate(
         animation: info.animation,
         above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: content(context, info.close)),
+        styles: [style, PolariscopeTheme.of(context).popoverStyle],
+        child: RawScrollingBody(
+          minChildHeight: polariscopeFieldRoom(context),
+          child: AppContent.builder(
+            builder: (context) => content(context, info.close),
+          ),
+        ),
       ),
     ),
   );
@@ -227,6 +265,7 @@ class PolariscopeHoverCard extends StatelessWidget {
     required this.card,
     required this.child,
     this.width = 300,
+    this.style,
   });
 
   /// The preview.
@@ -237,6 +276,10 @@ class PolariscopeHoverCard extends StatelessWidget {
 
   /// The plate's widest.
   final double width;
+
+  /// Its style over [PolariscopeThemeData.popoverStyle]: as
+  /// [PolariscopePopover.style].
+  final PolariscopeStyle? style;
 
   @override
   Widget build(BuildContext context) => RawPopover(
@@ -252,7 +295,8 @@ class PolariscopeHoverCard extends StatelessWidget {
       child: _Plate(
         animation: info.animation,
         above: info.side == RawPopoverSide.above,
-        child: SingleChildScrollView(child: Builder(builder: card)),
+        styles: [style, PolariscopeTheme.of(context).popoverStyle],
+        child: SingleChildScrollView(child: AppContent.builder(builder: card)),
       ),
     ),
   );
@@ -488,32 +532,37 @@ Widget _sheetBody(
   bool expand = false,
 }) {
   final theme = PolariscopeTheme.of(context);
-  final content = SingleChildScrollView(
+  return RawScrollingBody(
     controller: scrollController,
-    padding: EdgeInsets.only(top: title != null || onClose != null ? 8 : 0),
-    child: DefaultTextStyle.merge(
-      style: theme.textTheme.body.copyWith(color: theme.colors.ink),
-      child: child,
-    ),
-  );
-  return Column(
-    mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (grip) const _Grip() else const SizedBox(height: 16),
-      if (title != null || onClose != null)
-        _Heading(title: title, onClose: onClose),
-      if (expand) Expanded(child: content) else Flexible(child: content),
-      if (footer.isNotEmpty) ...[
-        const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 8,
-          runSpacing: 8,
-          children: footer,
-        ),
+    expand: expand,
+    minChildHeight: polariscopeFieldRoom(context),
+    top: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (grip) const _Grip() else const SizedBox(height: 16),
+        if (title != null || onClose != null)
+          _Heading(title: title, onClose: onClose),
       ],
-    ],
+    ),
+    bottom: footer.isEmpty
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: 16),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
+              children: AppContent.all(footer),
+            ),
+          ),
+    child: Padding(
+      padding: EdgeInsets.only(top: title != null || onClose != null ? 8 : 0),
+      child: DefaultTextStyle.merge(
+        style: theme.textTheme.body.copyWith(color: theme.colors.ink),
+        child: AppContent(child: child),
+      ),
+    ),
   );
 }
 
@@ -531,6 +580,7 @@ class PolariscopeSheet extends StatelessWidget {
     this.footer = const [],
     this.onClose,
     this.scrollController,
+    this.style,
   });
 
   /// The content.
@@ -548,10 +598,26 @@ class PolariscopeSheet extends StatelessWidget {
   /// The content's scroll controller, so a drag hands over to the sheet.
   final ScrollController? scrollController;
 
+  /// Its style over [PolariscopeThemeData.sheetStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).sheetStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final r = theme.shapes.dialog;
+    final r = radiusOf(
+      RawStyleOf([style, theme.sheetStyle], const {}),
+      theme.shapes.dialog,
+      Directionality.of(context),
+    );
     return _Overhang(
       overhang: EdgeInsets.only(bottom: r),
       child: Moulding(
@@ -632,6 +698,7 @@ class PolariscopeSideSheet extends StatelessWidget {
     this.footer = const [],
     this.onClose,
     this.edge = RawSheetEdge.end,
+    this.style,
   });
 
   /// The content.
@@ -649,11 +716,27 @@ class PolariscopeSideSheet extends StatelessWidget {
   /// The edge it stands at.
   final RawSheetEdge edge;
 
+  /// Its style over [PolariscopeThemeData.sheetStyle]: as
+  /// [PolariscopeSheet.style].
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).sheetStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    final r = theme.shapes.dialog;
-    final ltr = Directionality.of(context) == TextDirection.ltr;
+    final direction = Directionality.of(context);
+    final r = radiusOf(
+      RawStyleOf([style, theme.sheetStyle], const {}),
+      theme.shapes.dialog,
+      direction,
+    );
+    final ltr = direction == TextDirection.ltr;
     final atLeft = (edge == RawSheetEdge.start) == ltr;
     return _Overhang(
       overhang: EdgeInsets.only(
@@ -764,6 +847,7 @@ class PolariscopeActionSheet extends StatelessWidget {
     this.title,
     this.message,
     this.cancelLabel,
+    this.style,
   });
 
   /// The choices.
@@ -781,8 +865,21 @@ class PolariscopeActionSheet extends StatelessWidget {
   /// Cancel's words; the localized "Cancel" when null.
   final Widget? cancelLabel;
 
+  /// Its style over [PolariscopeThemeData.actionSheetStyle]: `backgroundColor`
+  /// (its plate), `foregroundColor` and `textStyle` (its words),
+  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).actionSheetStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -1016,6 +1113,7 @@ class PolariscopeTour extends StatelessWidget {
     required this.child,
     this.onFinish,
     this.onSkip,
+    this.style,
   });
 
   /// The stops, in order.
@@ -1035,6 +1133,12 @@ class PolariscopeTour extends StatelessWidget {
 
   /// Called when the tour is skipped.
   final VoidCallback? onSkip;
+
+  /// Its style over [PolariscopeThemeData.tourStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -1068,7 +1172,11 @@ class PolariscopeTour extends StatelessWidget {
       ),
       cardBuilder: (context, details) => PolariscopeTheme(
         data: theme,
-        child: _TourCard(step: steps[details.step], details: details),
+        child: _TourCard(
+          step: steps[details.step],
+          details: details,
+          styles: [style, theme.tourStyle],
+        ),
       ),
       child: child,
     );
@@ -1109,76 +1217,84 @@ class _Scrim extends CustomPainter {
 }
 
 class _TourCard extends StatelessWidget {
-  const _TourCard({required this.step, required this.details});
+  const _TourCard({
+    required this.step,
+    required this.details,
+    required this.styles,
+  });
 
+  final List<PolariscopeStyle?> styles;
   final PolariscopeTourStep step;
   final RawTourDetails details;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 340),
+    child: _Plate(
+      styles: styles,
+      child: Builder(builder: _content),
+    ),
+  );
+
+  Widget _content(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final body = step.body;
     final back = details.back;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 340),
-      child: _Plate(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ReliefText(
+          details.stepLabel,
+          style: theme.textTheme.caption.copyWith(color: c.inkSoft),
+        ),
+        const SizedBox(height: 4),
+        Semantics(
+          header: true,
+          child: relieved(
+            step.title,
+            theme.textTheme.title.copyWith(color: c.ink),
+            maxLines: 3,
+          ),
+        ),
+        if (body != null) ...[
+          const SizedBox(height: 6),
+          relieved(
+            body,
+            theme.textTheme.body.copyWith(color: c.inkSoft),
+            maxLines: 8,
+          ),
+        ],
+        const SizedBox(height: 16),
+        Wrap(
+          alignment: WrapAlignment.end,
+          spacing: 8,
+          runSpacing: 8,
           children: [
-            ReliefText(
-              details.stepLabel,
-              style: theme.textTheme.caption.copyWith(color: c.inkSoft),
-            ),
-            const SizedBox(height: 4),
-            Semantics(
-              header: true,
-              child: relieved(
-                step.title,
-                theme.textTheme.title.copyWith(color: c.ink),
-                maxLines: 3,
+            if (!details.isLast)
+              PolariscopeButton.text(
+                onPressed: details.skip,
+                child: Text(words.tourSkipButtonLabel),
               ),
-            ),
-            if (body != null) ...[
-              const SizedBox(height: 6),
-              relieved(
-                body,
-                theme.textTheme.body.copyWith(color: c.inkSoft),
-                maxLines: 8,
+            if (back != null)
+              PolariscopeButton(
+                onPressed: back,
+                child: Text(words.backButtonTooltip),
               ),
-            ],
-            const SizedBox(height: 16),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                if (!details.isLast)
-                  PolariscopeButton.text(
-                    onPressed: details.skip,
-                    child: Text(words.tourSkipButtonLabel),
-                  ),
-                if (back != null)
-                  PolariscopeButton(
-                    onPressed: back,
-                    child: Text(words.backButtonTooltip),
-                  ),
-                PolariscopeButton.primary(
-                  autofocus: true,
-                  onPressed: details.next,
-                  child: Text(
-                    details.isLast
-                        ? words.doneButtonLabel
-                        : words.tourNextButtonLabel,
-                  ),
-                ),
-              ],
+            PolariscopeButton.primary(
+              autofocus: true,
+              onPressed: details.next,
+              child: Text(
+                details.isLast
+                    ? words.doneButtonLabel
+                    : words.tourNextButtonLabel,
+              ),
             ),
           ],
         ),
-      ),
+      ],
     );
   }
 }

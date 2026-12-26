@@ -6,7 +6,8 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Cyberdeck's typefaces, or null when the app does.
-/// Every Cyberdeck text style passes it as `TextStyle.package`.
+/// Every Cyberdeck text style names its family under it, as Flutter registers
+/// it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? cyberdeckFontPackage = 'cyberdeck_ui';
 

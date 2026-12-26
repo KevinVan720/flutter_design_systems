@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart'
+    show RawWidgetsLocalizations, rawFocusInView;
 
 import '../density.dart';
 import '../page_motion.dart';
@@ -189,7 +190,7 @@ class LedgerApp extends StatefulWidget {
   /// (an app's own colours: [LedgerThemeData.from]).
   final LedgerThemeData? theme;
 
-  /// The theme in dark mode; null is Ledger's own book by lamplight,
+  /// The theme in dark mode; null is Ledger's own dark book,
   /// [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
@@ -442,6 +443,11 @@ class LedgerApp extends StatefulWidget {
 }
 
 class _LedgerAppState extends State<LedgerApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -481,7 +487,7 @@ class _LedgerAppState extends State<LedgerApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

@@ -6,7 +6,7 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Gloss's typeface, or null when the app does. Every
-/// Gloss text style passes it as `TextStyle.package`.
+/// Gloss text style names its family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? glossFontPackage = 'gloss_ui';
 
@@ -18,6 +18,10 @@ const String glossFontFamily = 'PlusJakartaSans';
 /// height, 745, over its 1000 units per em): what `RawCapCenter` centres a
 /// label by.
 const double glossCapHeightFactor = 0.745;
+
+/// The typeface of code, every letter as wide as the next: Red Hat Mono, as round and open as Plus Jakarta Sans, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Gloss text.
+const String glossCodeFontFamily = 'RedHatMono';
 
 /// [family] under the name Flutter registers it by: `PlusJakartaSans` when
 /// the app bundles it, `packages/gloss_ui/PlusJakartaSans` from the package.
@@ -47,6 +51,11 @@ Future<void> glossLoadFonts() => rawLoadFonts({
     glossFontPackage == null
         ? 'assets/fonts/PlusJakartaSans.ttf'
         : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
+  ],
+  glossRegisteredFamily(glossCodeFontFamily): const [
+    glossFontPackage == null
+        ? 'assets/fonts/RedHatMono-Regular.ttf'
+        : 'packages/$glossFontPackage/assets/fonts/RedHatMono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

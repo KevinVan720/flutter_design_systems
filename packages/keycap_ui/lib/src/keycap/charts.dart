@@ -58,9 +58,9 @@ List<Color> _inks(KeycapColors c) => [
   c.dangerText,
 ];
 
-/// The cap a series' marks are moulded in: the first series an accent key,
-/// the rest (or a series given its own colour) moulded in their ink (the
-/// legends' ink a black key by day and a white one by night), each clear on
+/// The cap a series' marks are moulded in: the first series an accent key, the
+/// rest (or a series given its own colour) moulded in their ink (the legends'
+/// ink a black key in light mode and a white one in dark mode), each clear on
 /// the well.
 KeycapCapColors _capOf(KeycapColors c, int index, Color? given) {
   if (given == null && index == 0) return c.accent;
@@ -87,8 +87,8 @@ KeycapCapDecoration _keyFace(
     wall: cap.wall,
     front: cap.front,
     back: cap.back,
-    // The key read out is lit from under in its own plastic's light, by day
-    // as by night; the rest stand unlit.
+    // The key read out is lit from under in its own plastic's light, in light
+    // mode as in dark mode; the rest stand unlit.
     backlight: picked ? _glowOf(cap) : face.backlight.withValues(alpha: 0),
     glow: KeycapGlow.halo,
   );

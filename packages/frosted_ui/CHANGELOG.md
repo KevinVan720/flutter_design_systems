@@ -1,18 +1,7 @@
-## next
+## 5.9.0
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `FrostedSwap` (a word or an icon changes where it stands
-  and its width follows), `FrostedAnimatedRows` (rows come, go and move over), `FrostedCounter.number` (a number rolls,
-  as money does), `FrostedArrivingText` (text that comes in pieces, what is there never moving), `FrostedFollowEnd` (a
-  list that stays at its newest row until the reader scrolls away, with a way back), `FrostedWorkMark` (waiting,
-  working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with numbers, additions, removals and copying)
-  and `FrostedSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
-  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
-- `FrostedTimelineEntry.mark` puts a mark of your own, such as a `FrostedWorkMark`, on the line.
-  `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
-- The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An
-  app's own still wins, in the theme and at the block.
 - `FrostedSlideToConfirm` and `FrostedHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `FrostedMentions` round a text field: people after @, commands after /, each one piece of the text.
@@ -23,13 +12,58 @@
 - `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
   and values below it, each picked by a pointer, a tap or the arrow keys.
 
+## 5.8.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `FrostedSwap` (a word or an icon
+  changes where it stands and its width follows), `FrostedAnimatedRows` (rows come, go and move over),
+  `FrostedCounter.number` (a number rolls, as money does), `FrostedArrivingText` (text that comes in pieces, what is
+  there never moving), `FrostedFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a
+  way back), `FrostedWorkMark` (waiting, working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with
+  numbers, additions, removals and copying) and `FrostedSoundBars` (a recording drawn as bars, to move through or as
+  it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own
+  words in the app's language and has a slot in the theme.
+- `FrostedTimelineEntry.mark` puts a mark of your own, such as a `FrostedWorkMark`, on the line.
+  `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An
+  app's own still wins, in the theme and at the block.
+
 ### Fixed
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
+
+## 5.7.0
+
+### Deprecated
+
+- `FrostedSheens.day` and `.night` are `.light` and `.dark`; `night:` of `FrostedLights.backdropBoost` and `peaksOver`
+  is `dark:`. `FrostedBackdrop.night` stays: it is a night sky, not the backdrop for dark mode.
+- `FrostedChromeMetrics.glassStepDay`, `glassStepNight`, `openingStepDay` and `openingStepOffDay` are
+  `glassStepLight`, `glassStepDark`, `openingStepLight` and `openingStepOffLight`; `FrostedClearPatch.day` and
+  `.night` are `.light` and `.dark`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- `FrostedNavigationDrawer` is 240 wide where its parent sets no width, and always leaves a phone at least 56 of the
+  page. It took all the width there was, and straight in a `Row` it threw an error. A width its parent sets stays.
+- The on-screen keyboard no longer covers part of a dialog, a sheet, a side sheet or the command palette. Where the
+  window is too short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a
+  dialog, a sheet or a side sheet scroll together, and the field being typed in stays in view. A popover's content
+  scrolls where it has no room. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `FrostedSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `FrostedSparkline` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew
+  nothing in a `Column` that lines its children up at the start, and in a `Row`.
 - On the web with Flutter 3.50 the grey of a field with the focus, and of the chosen line in menus, lists and the command
   palette, no longer goes away after a while.
+- Keyboard focus shows at a glance on the main button and every other filled part: its glass lets more light through (in
+  dark mode the white glass gets a little darker), and in light mode a focused part stands higher off the page. Only a
+  thin lit edge told it from its neighbour.
 
 ## 5.6.0
 

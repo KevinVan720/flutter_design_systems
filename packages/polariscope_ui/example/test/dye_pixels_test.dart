@@ -1,8 +1,8 @@
 // On dyed resin all light passes the dye, so a press's fringes come in the
-// dye's own shades: they stay in the hue of the dyed ink at rest, by night
-// and by day. Measured off the pixels of a switch that is on, pressed, under
-// an amber and a blue dye; clear plastic, pressed the same way, shows the
-// whole spectrum.
+// dye's own shades: they stay in the hue of the dyed ink at rest, in dark and
+// light mode. Measured off the pixels of a switch that is on, pressed, under an
+// amber and a blue dye; clear plastic, pressed the same way, shows the whole
+// spectrum.
 import 'dart:math' as math;
 
 import 'package:flutter/gestures.dart';
@@ -76,8 +76,8 @@ void main() {
             key: _root,
             child: PolariscopeApp(
               brightness: brightness,
-              theme: PolariscopeThemeData.day(dye: dye),
-              darkTheme: PolariscopeThemeData.night(dye: dye),
+              theme: PolariscopeThemeData.light(dye: dye),
+              darkTheme: PolariscopeThemeData.dark(dye: dye),
               home: Center(
                 child: PolariscopeSwitch(value: true, onChanged: (_) {}),
               ),

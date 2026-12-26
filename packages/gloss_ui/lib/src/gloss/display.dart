@@ -887,6 +887,7 @@ class GlossTimelineEntry {
     this.time,
     this.body,
     this.done = false,
+    this.mark,
   });
 
   /// What happened or will.
@@ -900,6 +901,9 @@ class GlossTimelineEntry {
 
   /// Whether it has happened.
   final bool done;
+
+  /// A small mark on the groove in the socket's place, 20 across at the reader's normal text size: a `GlossWorkMark`.
+  final Widget? mark;
 }
 
 /// A timeline: events down a groove pressed into the page, a socket at
@@ -937,6 +941,10 @@ class GlossTimeline extends StatelessWidget {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
     const bead = 18.0;
+    final marked = MediaQuery.textScalerOf(context).scale(20);
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(bead + 8, marked + 6)
+        : bead + 8;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -947,59 +955,83 @@ class GlossTimeline extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SizedBox(
-                  width: bead + 8,
+                  width: rail,
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
                       // The socket's room, so a one-line event is no shorter.
-                      const SizedBox(height: 4 + bead),
+                      SizedBox(height: e.mark == null ? 4 + bead : 3 + marked),
                       // One engraved groove runs from socket to socket,
-                      // unbroken behind them: a dark line with the light
-                      // caught beside it.
+                      // unbroken behind them and up to a mark on either side:
+                      // a dark line with the light caught beside it.
                       if (entries.length > 1)
+                        for (final (top, bottom, height)
+                            in e.mark == null
+                                ? [
+                                    (
+                                      i == 0 ? 4 + bead / 2 : 0.0,
+                                      i == entries.length - 1 ? null : 0.0,
+                                      i == entries.length - 1
+                                          ? 4 + bead / 2
+                                          : null,
+                                    ),
+                                  ]
+                                : [
+                                    if (i > 0) (0.0, null, 1.0),
+                                    if (i < entries.length - 1)
+                                      (5 + marked, 0.0, null),
+                                  ])
+                          PositionedDirectional(
+                            top: top,
+                            bottom: bottom,
+                            height: height,
+                            start: rail / 2 - 1,
+                            width: 2,
+                            // Stretched: a bare ColoredBox has no height of
+                            // its own and would draw nothing.
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(child: ColoredBox(color: c.hairline)),
+                                Expanded(child: ColoredBox(color: c.lip)),
+                              ],
+                            ),
+                          ),
+                      if (e.mark case final mark?)
                         PositionedDirectional(
-                          top: i == 0 ? 4 + bead / 2 : 0,
-                          bottom: i == entries.length - 1 ? null : 0,
-                          height: i == entries.length - 1 ? 4 + bead / 2 : null,
-                          start: (bead + 8) / 2 - 1,
-                          width: 2,
-                          // Stretched: a bare ColoredBox has no height of
-                          // its own and would draw nothing.
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                          top: 3,
+                          start: 0,
+                          end: 0,
+                          child: Center(child: mark),
+                        )
+                      else
+                        // Every node is a socket; a done one holds a jade
+                        // bead, as a chosen radio does.
+                        PositionedDirectional(
+                          top: 4,
+                          start: (rail - bead) / 2,
+                          width: bead,
+                          height: bead,
+                          child: Stack(
+                            fit: StackFit.expand,
                             children: [
-                              Expanded(child: ColoredBox(color: c.hairline)),
-                              Expanded(child: ColoredBox(color: c.lip)),
+                              GlossSurface(
+                                decoration: GlossSurfaceDecoration.well(c)
+                                    .copyWith(edge: glossSocketBorderColor(c)),
+                              ),
+                              if (e.done)
+                                Padding(
+                                  padding: const EdgeInsets.all(
+                                    GlossSpacing.tight,
+                                  ),
+                                  child: GlossSurface(
+                                    decoration: GlossSurfaceDecoration.gel(c)
+                                        .copyWith(lift: 0.2),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
-                      // Every node is a socket; a done one holds a jade
-                      // bead, as a chosen radio does.
-                      PositionedDirectional(
-                        top: 4,
-                        start: 4,
-                        width: bead,
-                        height: bead,
-                        child: Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            GlossSurface(
-                              decoration: GlossSurfaceDecoration.well(c)
-                                  .copyWith(edge: glossSocketBorderColor(c)),
-                            ),
-                            if (e.done)
-                              Padding(
-                                padding: const EdgeInsets.all(
-                                  GlossSpacing.tight,
-                                ),
-                                child: GlossSurface(
-                                  decoration: GlossSurfaceDecoration.gel(c)
-                                      .copyWith(lift: 0.2),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
                     ],
                   ),
                 ),
@@ -1343,11 +1375,11 @@ class GlossAvatar extends StatelessWidget {
                 decoration: face.copyWith(
                   foreground: layered.foregroundColor ?? c.text,
                 ),
-                // The initials are the disc's picture, sized to the disc as
-                // it is laid out (a row's leading slot may hold it smaller
-                // than [size]): they do not grow with the reader's text size
-                // (the name is what a screen reader says). They take the
-                // ink, which reads on the bead by night as well as by day.
+                // The initials are the disc's picture, sized to the disc as it
+                // is laid out (a row's leading slot may hold it smaller than
+                // [size]): they do not grow with the reader's text size (the
+                // name is what a screen reader says). They take the ink, which
+                // reads on the bead in dark mode as well as in light mode.
                 child: LayoutBuilder(
                   builder: (context, box) => Center(
                     child: Text(
@@ -1729,17 +1761,17 @@ Color glossSuccessPlate(GlossColors colors) => _successIsLeaf(colors)
       );
 
 // Leaf: the green a success takes where the gel is near jade, a third of the
-// way toward yellow (about 33 degrees of hue from jade), with its words by
-// day and by night.
+// way toward yellow (about 33 degrees of hue from jade), with its words in
+// light and dark mode.
 const _leaf = Color(0xFF5B8C16);
 const _leafInk = Color(0xFF486810);
 const _leafInkNight = Color(0xFFAAD36A);
 
-// A plain tag's plate by day: the page's own grey.
+// A plain tag's plate in light mode: the page's own grey.
 const _plainPlateDay = Color(0xFFE4E8ED);
 
-// A danger tag's plate by day: a deeper ruby than a gel's pale plate, so it
-// stands apart from a rose or an amber gel's.
+// A danger tag's plate in light mode: a deeper ruby than a gel's pale plate, so
+// it stands apart from a rose or an amber gel's.
 const _dangerPlateDay = Color(0xFFFFCECD);
 
 // Whether a success takes leaf: the gel stands within 40 degrees of jade's hue,
@@ -2077,7 +2109,8 @@ class GlossSkeleton extends StatefulWidget {
     this.radius,
   });
 
-  /// Its width; null: the space it has.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -2132,27 +2165,32 @@ class _GlossSkeletonState extends State<GlossSkeleton>
     return Semantics(
       label: RawWidgetsLocalizations.of(context).loadingLabel,
       excludeSemantics: true,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: GlossSurface(
-          decoration: well,
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(
-              widget.radius ?? widget.height / 2,
-            ),
-            child: AnimatedBuilder(
-              animation: _sweep,
-              builder: (context, _) => DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment(-3 + 6 * _sweep.value, 0),
-                    end: Alignment(-1 + 6 * _sweep.value, 0),
-                    colors: [
-                      const Color(0x00FFFFFF),
-                      light ? const Color(0x59FFFFFF) : const Color(0x14FFFFFF),
-                      const Color(0x00FFFFFF),
-                    ],
+      child: LimitedBox(
+        maxWidth: widget.width ?? 160,
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: GlossSurface(
+            decoration: well,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(
+                widget.radius ?? widget.height / 2,
+              ),
+              child: AnimatedBuilder(
+                animation: _sweep,
+                builder: (context, _) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment(-3 + 6 * _sweep.value, 0),
+                      end: Alignment(-1 + 6 * _sweep.value, 0),
+                      colors: [
+                        const Color(0x00FFFFFF),
+                        light
+                            ? const Color(0x59FFFFFF)
+                            : const Color(0x14FFFFFF),
+                        const Color(0x00FFFFFF),
+                      ],
+                    ),
                   ),
                 ),
               ),

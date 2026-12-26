@@ -3,6 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme/motion.dart';
+
 /// A full press on a key, a plate or an item (a card, a menu's row, a
 /// calendar's day, a chart): the resting mouse's load ([kPolariscopeHover])
 /// risen to its full force, its field and core the same, where the pointer
@@ -101,8 +103,8 @@ class _Live {
 /// The loads on one part and how far the focus tint has slid in, easing
 /// toward their targets.
 ///
-/// A load rises in about 100 ms and relaxes in about 250 ms; the focus tint slides
-/// in about 150 ms. A ticker runs only while something moves: a part at
+/// A load rises and relaxes as [motion] says; the focus tint slides in about
+/// 150 ms. A ticker runs only while something moves: a part at
 /// rest costs no frames. With [reduceMotion] every change is immediate and
 /// the load still shows.
 class PolariscopeStress extends ChangeNotifier {
@@ -118,11 +120,14 @@ class PolariscopeStress extends ChangeNotifier {
   double _focusTarget = 0;
   Rect? _focusBox;
 
-  /// Rise and relaxation time constants, in milliseconds.
-  static const double riseMs = 45;
+  /// How fast loads rise and relax.
+  PolariscopeMotion motion = const PolariscopeMotion();
 
-  /// See [riseMs].
-  static const double relaxMs = 85;
+  // The rise's and the relaxation's time constants, in milliseconds: a load
+  // is nearly there after two or three of them.
+  double get _riseMs => math.max(0.01, motion.press.inMicroseconds * 0.00045);
+  double get _relaxMs =>
+      math.max(0.01, motion.release.inMicroseconds * 0.00034);
 
   /// The focus tint's time constant, in milliseconds.
   static const double focusMs = 60;
@@ -297,7 +302,7 @@ class PolariscopeStress extends ChangeNotifier {
         final nc =
             l.core +
             (goal - l.core) *
-                (1 - math.exp(-dt / (goal > l.core ? riseMs : relaxMs)));
+                (1 - math.exp(-dt / (goal > l.core ? _riseMs : _relaxMs)));
         if ((nc - goal).abs() > 0.05) {
           moving = true;
           l.core = nc;
@@ -305,7 +310,7 @@ class PolariscopeStress extends ChangeNotifier {
           l.core = goal;
         }
         if (held) {
-          final tf = l.target > l.force ? riseMs : relaxMs;
+          final tf = l.target > l.force ? _riseMs : _relaxMs;
           final nf = l.force + (l.target - l.force) * (1 - math.exp(-dt / tf));
           if ((nf - l.target).abs() > 0.002) {
             moving = true;
@@ -316,7 +321,7 @@ class PolariscopeStress extends ChangeNotifier {
         }
         return !held && l.core < 0.6;
       }
-      final tau = l.target > l.force ? riseMs : relaxMs;
+      final tau = l.target > l.force ? _riseMs : _relaxMs;
       final next = l.force + (l.target - l.force) * (1 - math.exp(-dt / tau));
       if ((next - l.target).abs() > 0.002) {
         moving = true;

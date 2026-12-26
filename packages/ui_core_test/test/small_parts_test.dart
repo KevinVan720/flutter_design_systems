@@ -90,6 +90,15 @@ class _Bars extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (details.states.contains(WidgetState.focused)) {
+      canvas.drawRect(
+        (Offset.zero & size).inflate(4),
+        Paint()
+          ..color = ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
     final step = size.width / math.max(1, details.bars.length);
     for (final (i, level) in details.bars.indexed) {
       final along = (i + .5) * step;
@@ -170,7 +179,12 @@ void main() => testSmallParts(
             ),
             // The page has the focus, as a route's has.
             child: Overlay.wrap(
-              child: FocusScope(autofocus: true, child: child),
+              child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: rawFocusInView,
+                ),
+                child: FocusScope(autofocus: true, child: child),
+              ),
             ),
           ),
         ),
@@ -204,6 +218,8 @@ void main() => testSmallParts(
     followEnd: _followed,
     followEndAt: (controller, alignment, child) =>
         _followed(controller, 0, child, alignment: alignment),
+    followEndInset: (controller, alignment, inset, child) =>
+        _followed(controller, 0, child, alignment: alignment, inset: inset),
     surfaces: {
       'plain box': (child) =>
           Padding(padding: const EdgeInsets.all(8), child: child),
@@ -259,6 +275,7 @@ Widget _followed(
   int newCount,
   Widget child, {
   AlignmentGeometry alignment = Alignment.bottomCenter,
+  EdgeInsetsGeometry inset = const EdgeInsets.all(8),
 }) => RawFollowEnd(
   controller: controller,
   alignment: alignment,
@@ -271,7 +288,7 @@ Widget _followed(
         if (!details.isFollowing)
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawButton(

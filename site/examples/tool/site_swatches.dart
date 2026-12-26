@@ -5,7 +5,7 @@
 //   flutter test tool/site_swatches.dart --dart-define=out=<file>
 //
 // It fails when a look's swatch roles don't give back its palettes' own
-// swatches, by day and by night.
+// swatches, in light and dark mode.
 import 'dart:convert';
 import 'dart:io';
 

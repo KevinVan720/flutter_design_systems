@@ -15,10 +15,10 @@ export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
 /// A reading on an arc, as an energy monitor shows one behind its glass: a
-/// window sunk in the panel (a pale LCD by day, smoked glass at night), the
-/// arc a recessed slot lit to the reading in the display's figure colour;
-/// the reading in the display's figures inside the arc, [label] under it,
-/// the scale's ends printed faint under the arc's.
+/// window sunk in the panel (a pale LCD in light mode, smoked glass in dark
+/// mode), the arc a recessed slot lit to the reading in the display's figure
+/// colour; the reading in the display's figures inside the arc, [label] under
+/// it, the scale's ends printed faint under the arc's.
 ///
 /// With [low] or [high] (an HTML meter's marks) the lit part takes the
 /// zone's light: the display's figure colour where the reading is in the

@@ -252,13 +252,15 @@ extension _TodayService on _ServiceState {
                   ),
                 );
                 return sections([
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CivicLink(
-                      onPressed: takeTour,
-                      child: Text(w.takeTour),
+                  // A phone's bar has no place for Settings.
+                  if (MediaQuery.sizeOf(ctx).width < CivicLayout.medium)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CivicLink(
+                        onPressed: () => enter(Place.settings),
+                        child: Text(w.settings),
+                      ),
                     ),
-                  ),
                   CivicCard(
                     key: const ValueKey('today-timer-card'),
                     child: LayoutBuilder(
@@ -545,7 +547,7 @@ extension _TodayService on _ServiceState {
             initialData: c.repository.now(),
             builder: (_, snapshot) => digits(snapshot.data!),
           );
-    // At night both the action blue and the focus yellow are light. Carry
+    // In dark mode both the action blue and the focus yellow are light. Carry
     // the button's blue edge around the resting face. Civic's focus flood
     // then replaces that edge as well as the seat beneath the label.
     final primarySide = t.isDark

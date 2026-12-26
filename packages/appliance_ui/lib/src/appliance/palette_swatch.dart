@@ -84,7 +84,7 @@ class AppliancePaletteSwatch extends StatelessWidget {
           plastic: swatches.last,
           seam: c.seamShade,
           highlight: c.highlight,
-          // A raised part's shade, a little stronger by night, where the
+          // A raised part's shade, a little stronger in dark mode, where the
           // housing is dark.
           shade: c.shade.withValues(
             alpha: c.brightness == Brightness.dark ? 0.55 : 0.22,

@@ -1,6 +1,13 @@
 # Media with fallback: `FrostedMedia`
 
-A media frame reserves space for a picture while it is unavailable. Give the image a meaningful description and choose a shape that suits the content.
+Media with fallback keeps the place of a picture, and fills it when the picture is missing.
+
+**Use it** for covers and photos that may load late or not at all.
+
+**Use instead:**
+
+- [`FrostedAvatar`](avatar.md) for a person.
+- [`FrostedSkeleton`](skeleton.md) for a whole part of the page that is still loading.
 
 ## How it is made
 
@@ -12,7 +19,7 @@ A media frame reserves space for a picture while it is unavailable. Give the ima
 - `double? radius`: The corners; null takes 14, a tile's inner pane.
 - `BoxFit fit = BoxFit.cover`: Controls how the image fills the available space.
 - `String? label`: Describes the media to a screen reader.
-- `Widget? child`: A part laid over the picture, in the night's text colour.
+- `Widget? child`: A part laid over the picture, in dark mode's text colour.
 
 Used with it: [`FrostedButton`](button.md).
 

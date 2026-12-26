@@ -19,6 +19,7 @@ part 'src/detail.dart';
 part 'src/localizations.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 
 Future<Widget> openStintFluent2Design(StintLaunch launch) async {
   await loadStintFluent2Fonts();
@@ -84,8 +85,8 @@ class _AppState extends State<StintFluent2Design> {
         dark: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',

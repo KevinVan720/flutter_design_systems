@@ -92,6 +92,10 @@ final _fixed = <String, _Fixed>{
     const Size(24, 24),
     () => NeumorphicPaletteSwatch(neumorphicPalettes.first),
   ),
+  'NeumorphicWorkMark': _Fixed(
+    const Size(20, 20),
+    () => const NeumorphicWorkMark(state: RawWorkState.done),
+  ),
   // A wrong field's mark: a bead at the field's end.
   'NeumorphicErrorMark': _Fixed(
     const Size(24, 24),
@@ -247,6 +251,9 @@ const _flows = <String, String>{
   'NeumorphicHeatmap':
       'the grid fills its width in square cells, the key painted to its size',
   'NeumorphicScatterChart': 'fills the plot width at its own height, each key mark painted to its size',
+  'NeumorphicFollowEnd':
+      'the list it is given, the way back to its end laid over it',
+  'NeumorphicSoundBars': 'grooves the width of its column at its own height',
   'NeumorphicAxisLabels':
       'words across the width of its row, each in its sample\'s share',
 };

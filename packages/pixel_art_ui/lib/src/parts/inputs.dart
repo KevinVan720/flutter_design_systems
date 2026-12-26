@@ -512,7 +512,7 @@ class _OtpWell extends StatelessWidget {
         painter: (canvas) {
           canvas.well(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             corner: PixelCorners.small,
             disabled: !slot.enabled,
             error: slot.isError,
@@ -1065,7 +1065,7 @@ class PixelFileUpload extends StatelessWidget {
               minSize: (0, 20),
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: PixelStyleOf(layers, const {}).relief(theme.relief),
                 corner: PixelCorners.small,
               ),
               // The room above and below is the name's: the row is 20 high

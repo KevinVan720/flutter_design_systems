@@ -74,19 +74,36 @@ enum StintPaneKind {
 /// left they follow the mirrored layout.
 class StintPane extends StatelessWidget {
   /// The page under the app's bars and beside its sidebar.
-  const StintPane.body({super.key, required this.child})
-    : kind = StintPaneKind.body;
+  const StintPane.body({
+    super.key,
+    this.policy,
+    this.centred = false,
+    required this.child,
+  }) : kind = StintPaneKind.body;
 
   /// A list beside its detail.
   const StintPane.list({super.key, required this.child})
-    : kind = StintPaneKind.list;
+    : kind = StintPaneKind.list,
+      centred = false,
+      policy = null;
 
   /// The open item beside its list.
   const StintPane.detail({super.key, required this.child})
-    : kind = StintPaneKind.detail;
+    : kind = StintPaneKind.detail,
+      centred = false,
+      policy = null;
 
   /// Which pane it is.
   final StintPaneKind kind;
+
+  /// The look's own order inside it, where its package has one;
+  /// [StintPaneTraversalPolicy] when null.
+  final FocusTraversalPolicy? policy;
+
+  /// Whether the look keeps its pages in the middle of a wide window itself:
+  /// what the window leaves beside them ([WideWindow.beside]) is then none of
+  /// theirs.
+  final bool centred;
 
   /// What the pane holds.
   final Widget child;
@@ -96,8 +113,264 @@ class StintPane extends StatelessWidget {
       context.findAncestorWidgetOfExactType<StintPane>()?.kind;
 
   @override
-  Widget build(BuildContext context) =>
-      FocusTraversalGroup(policy: StintPaneTraversalPolicy(), child: child);
+  Widget build(BuildContext context) => FocusTraversalGroup(
+    policy: policy ?? StintPaneTraversalPolicy(),
+    child: switch (kind) {
+      StintPaneKind.body => WideWindow._(
+        side: centred ? 0 : WideWindow.sideOf(context),
+        child: child,
+      ),
+      // A list on its own, as a table is, is the page.
+      StintPaneKind.list => LayoutBuilder(
+        builder: (context, box) => WideWindow._(
+          side: box.maxWidth > WideWindow.widest / 2
+              ? WideWindow.beside(context)
+              : 0,
+          child: child,
+        ),
+      ),
+      StintPaneKind.detail => child,
+    },
+  );
+}
+
+/// A page in a window wider than Stint is drawn for.
+///
+/// Up to [widest] a page takes the room beside the side list. In a wider window
+/// it stays about as it is at [widest] and stands in the middle of its room: the
+/// look's ground and the lines of its bars run on to the window's edge, and what
+/// stands on them doesn't. A list beside its detail keeps its edge, and the
+/// detail stands in the middle of the room beside it.
+class WideWindow extends InheritedWidget {
+  const WideWindow._({required this.side, required super.child});
+
+  /// The widest window a page fills: beside the side list, about 1200 for its
+  /// cards and charts.
+  static const double widest = 1440;
+
+  /// What the window leaves at each side of the page.
+  final double side;
+
+  /// What the window leaves at each side of the page round [context]: nothing
+  /// up to [widest], and nothing in a list beside its detail.
+  static double beside(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<WideWindow>()?.side ?? 0;
+
+  /// [padding] of a page's scroll view, and what the window leaves beside the
+  /// page.
+  static EdgeInsetsGeometry padding(
+    BuildContext context,
+    EdgeInsetsGeometry padding,
+  ) => padding.add(EdgeInsets.symmetric(horizontal: beside(context)));
+
+  /// What the window leaves at each side of a page, in whole pixels so the
+  /// lines of the page stay sharp: for a bar that stands over the page, outside
+  /// its pane. In a page, [beside].
+  static double sideOf(BuildContext context) => math.max(
+    0,
+    ((MediaQuery.sizeOf(context).width - widest) / 2).floorToDouble(),
+  );
+
+  @override
+  bool updateShouldNotify(WideWindow oldWidget) => side != oldWidget.side;
+}
+
+/// A page laid out by its look, in the middle of its room in a wide window.
+///
+/// [builder] gets what the page leaves beside it, at its start and at its end,
+/// and how wide it is between the two, its margins and all. Up to
+/// [WideWindow.widest] a page begins at the start and takes the room, or as much
+/// of it as [widest] lets it; from there on it moves to the middle as the window
+/// grows.
+class WidePage extends StatelessWidget {
+  /// A page at most [widest] wide, and [narrower] in a wide window.
+  const WidePage({
+    super.key,
+    this.widest = double.infinity,
+    this.narrower,
+    this.column = double.infinity,
+    required this.builder,
+  });
+
+  /// The most the look lets the page take.
+  final double widest;
+
+  /// The most it takes in a wide window, for a page whose forms stand at its
+  /// start with room beside them: the bar over them ends where they do.
+  final double? narrower;
+
+  /// The width of the column the look itself keeps in the middle of its screen,
+  /// with the page at the column's start.
+  final double column;
+
+  /// Lays the page out.
+  final Widget Function(
+    BuildContext context,
+    EdgeInsetsDirectional beside,
+    double width,
+  )
+  builder;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final spare = 2 * WideWindow.beside(context);
+      final room = math.min(box.maxWidth, column);
+      var width = math.min(widest, math.min(box.maxWidth - spare, room));
+      if (narrower case final narrower?) {
+        width = math.max(math.min(narrower, width), width - spare);
+      }
+      final start = math.max(
+        0.0,
+        math.min(spare, ((room - width) / 2).floorToDouble()),
+      );
+      return builder(
+        context,
+        EdgeInsetsDirectional.only(
+          start: start,
+          end: math.max(0, room - width - start),
+        ),
+        width,
+      );
+    },
+  );
+}
+
+/// A page's bar in a wide window: its title and its keys keep to the page's
+/// edges, and its [strip] runs on to the window's.
+class WideBar extends StatelessWidget {
+  /// [child] with its [strip] beside it.
+  const WideBar({
+    super.key,
+    this.beside,
+    this.column = double.infinity,
+    this.strip,
+    required this.child,
+  });
+
+  /// [child] over a page that begins [start] from its room's start, as wide as
+  /// it is over the page at [WideWindow.widest]: from the page's start to the
+  /// window's end.
+  static Widget across({
+    required double start,
+    Widget? strip,
+    required Widget child,
+  }) => Builder(
+    builder: (context) => WideBar(
+      beside: EdgeInsetsDirectional.only(
+        start: start,
+        end: start == 0
+            ? 0
+            : math.max(0, 2 * WideWindow.beside(context) - start),
+      ),
+      strip: strip,
+      child: child,
+    ),
+  );
+
+  /// What the page leaves beside it; what the window leaves when null.
+  final EdgeInsetsDirectional? beside;
+
+  /// The width of the column the look keeps its page in, in the middle of its
+  /// screen, when [beside] counts from there ([WidePage.column]).
+  final double column;
+
+  /// The bar with nothing in it; null for a bar that draws no strip.
+  final Widget? strip;
+
+  /// The bar.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = WideWindow.beside(context);
+    final beside =
+        this.beside ?? EdgeInsetsDirectional.only(start: side, end: side);
+    if (beside.horizontal == 0) return child;
+    if (column.isFinite) {
+      return LayoutBuilder(
+        builder: (_, box) {
+          final side = math.max(0.0, (box.maxWidth - column) / 2);
+          return WideBar(
+            beside: beside + EdgeInsetsDirectional.only(start: side, end: side),
+            strip: strip,
+            child: child,
+          );
+        },
+      );
+    }
+    if (strip == null) return Padding(padding: beside, child: child);
+    final place = beside.resolve(Directionality.of(context));
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: ExcludeSemantics(
+            child: ClipPath(
+              clipper: _BarClip(place, beside: true),
+              clipBehavior: Clip.hardEdge,
+              child: strip,
+            ),
+          ),
+        ),
+        ClipPath(
+          clipper: _BarClip(place, beside: false),
+          clipBehavior: Clip.hardEdge,
+          child: Padding(padding: beside, child: child),
+        ),
+      ],
+    );
+  }
+}
+
+/// The room of a [WideBar]'s child, or what is [beside] it, a little inside the
+/// child's edges: a line or a shadow of a bar that thins out there runs on. Over
+/// and under the bar nothing is cut.
+class _BarClip extends CustomClipper<Path> {
+  const _BarClip(this.place, {required this.beside});
+  final EdgeInsets place;
+  final bool beside;
+
+  static const double _seam = 6, _open = 200;
+
+  @override
+  Path getClip(Size size) {
+    double inside(double edge) => edge == 0 ? 0 : edge + _seam;
+    final (top, bottom) = (-_open, size.height + _open);
+    final (left, right) = (
+      inside(place.left),
+      size.width - inside(place.right),
+    );
+    return beside
+        ? (Path()
+            ..addRect(Rect.fromLTRB(0, top, left, bottom))
+            ..addRect(Rect.fromLTRB(right, top, size.width, bottom)))
+        : (Path()..addRect(Rect.fromLTRB(left, top, right, bottom)));
+  }
+
+  @override
+  bool shouldReclip(_BarClip old) => place != old.place || beside != old.beside;
+}
+
+/// A page whose own layout stands at its start, further in in a wide window:
+/// in the middle of its room, or as near to it as the window has grown.
+class WideStart extends StatelessWidget {
+  /// [child] stands [width] wide at its start.
+  const WideStart({super.key, required this.width, required this.child});
+
+  /// How wide what [child] shows is.
+  final double width;
+
+  /// The page.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: width,
+    builder: (_, beside, _) => Padding(
+      padding: EdgeInsetsDirectional.only(start: beside.start),
+      child: child,
+    ),
+  );
 }
 
 /// A pane's reading order, with each scroll view in it walked whole and
@@ -193,7 +466,8 @@ class StintPaneTraversalPolicy extends ReadingOrderTraversalPolicy {
 /// pointer that pressed one is still on it, and their mark goes from word to
 /// word and nowhere else. On a wide window the [tabs] stand here as they do
 /// over the list, at its edge and as wide as it is, with the [body] under them
-/// from the same edge, at most [measure] wide. Where the list is the page, the
+/// from the same edge, at most [measure] wide, and in the middle of a wider
+/// window ([WideWindow]). Where the list is the page, the
 /// two are as wide as the page.
 ///
 /// It stands in the look's own page, held to no measure there: what the page
@@ -239,10 +513,15 @@ class TabbedPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (_, box) {
+    builder: (context, box) {
       final page = box.maxWidth;
       final sideBySide = PaneNotices.sideBySideAt(place);
       final list = listWidth - seam - (margins ?? place - page);
+      final width = sideBySide ? math.min(measure, page) : page;
+      final start = math.min(
+        2 * WideWindow.beside(context),
+        ((page - width) / 2).floorToDouble(),
+      );
       return SizedBox(
         width: page,
         child: Column(
@@ -250,9 +529,9 @@ class TabbedPage extends StatelessWidget {
           spacing: spacing,
           children: [
             SizedBox(width: sideBySide ? list : page, child: tabs),
-            SizedBox(
-              width: sideBySide ? math.min(measure, page) : page,
-              child: body,
+            Padding(
+              padding: EdgeInsetsDirectional.only(start: start),
+              child: SizedBox(width: width, child: body),
             ),
           ],
         ),

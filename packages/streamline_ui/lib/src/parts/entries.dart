@@ -5,11 +5,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
 import 'menus.dart';
@@ -75,7 +77,11 @@ class FieldWindow extends StatelessWidget {
     required this.enabled,
     required this.error,
     this.onTap,
+    this.height,
   });
+
+  /// Its least height; a field's at the theme's density when null.
+  final double? height;
 
   /// The kind of part it is drawn for, whose choice to sit in a seat it
   /// follows ([StreamlineMerges.byKind]).
@@ -103,7 +109,9 @@ class FieldWindow extends StatelessWidget {
     return FocusWithin(
       typing: true,
       builder: (context, focused) => ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: fieldHeight),
+        constraints: BoxConstraints(
+          minHeight: height ?? m.theme.density.height(fieldHeight, least: 24),
+        ),
         child: _pressable(
           MetalPart(
             states: {
@@ -210,7 +218,7 @@ class FieldPane extends StatelessWidget {
       cursorErrorColor: c.error,
       selectionColor: c.lamp.withValues(alpha: 0.4),
       builder: (context, field) => Padding(
-        padding: EdgeInsets.symmetric(vertical: air),
+        padding: EdgeInsets.symmetric(vertical: airOf(theme, air)),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           heightFactor: 1,
@@ -345,6 +353,7 @@ class StreamlineSearchField extends StatefulWidget {
     this.onSubmitted,
     this.enabled = true,
     this.autofocus = false,
+    this.style,
   });
 
   /// Holds its words; one of its own when null.
@@ -377,6 +386,10 @@ class StreamlineSearchField extends StatefulWidget {
 
   /// Whether it takes focus when it first shows.
   final bool autofocus;
+
+  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// [StreamlineTextField.style].
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineSearchField> createState() => _SearchFieldState();
@@ -424,6 +437,7 @@ class _SearchFieldState extends State<StreamlineSearchField> {
         widget.semanticLabel ??
         (widget.label == null ? words.searchFieldLabel : null);
     return StreamlineTextField(
+      style: widget.style,
       controller: _controller,
       focusNode: widget.focusNode,
       label: widget.label,
@@ -479,6 +493,7 @@ class StreamlinePasswordField extends StatefulWidget {
     this.hideOnBlur = true,
     this.textInputAction,
     this.autofillHints = const [AutofillHints.password],
+    this.style,
   });
 
   /// Holds the password.
@@ -520,6 +535,10 @@ class StreamlinePasswordField extends StatefulWidget {
   /// What a password manager may fill it with.
   final Iterable<String> autofillHints;
 
+  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// [StreamlineTextField.style].
+  final StreamlineStyle? style;
+
   @override
   State<StreamlinePasswordField> createState() => _PasswordFieldState();
 }
@@ -539,6 +558,7 @@ class _PasswordFieldState extends State<StreamlinePasswordField> {
     focusNode: _focus,
     hideOnBlur: widget.hideOnBlur,
     builder: (context, password) => StreamlineTextField(
+      style: widget.style,
       controller: widget.controller,
       focusNode: _focus,
       label: widget.label,
@@ -601,6 +621,7 @@ class StreamlineNumberField extends StatelessWidget {
     this.errorText,
     this.semanticLabel,
     this.semanticFormatterCallback,
+    this.style,
   });
 
   /// The value, or null for none.
@@ -651,8 +672,21 @@ class StreamlineNumberField extends StatelessWidget {
   /// How a screen reader says the value.
   final String Function(double value)? semanticFormatterCallback;
 
+  /// Its style over [StreamlineThemeData.numberFieldStyle]: `backgroundColor`
+  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).numberFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final enabled = onChanged != null;
     final error = errorText != null;
     // The line's node, for a press on the window round it.
@@ -698,6 +732,10 @@ class StreamlineNumberField extends StatelessWidget {
             _StepKey(states: button.states, up: button.isIncrement),
         layoutBuilder: (context, field, decrement, increment) => FieldWindow(
           kind: StreamlineNumberField,
+          height: RawStyleOf([
+            style,
+            StreamlineTheme.of(context).numberFieldStyle,
+          ], const {}).minimumSize?.height,
           enabled: enabled,
           error: error,
           onTap: () => line?.requestFocus(),
@@ -710,9 +748,9 @@ class StreamlineNumberField extends StatelessWidget {
               children: [
                 Expanded(child: field),
                 const Gap(8),
-                decrement,
+                AppContent.lit(child: decrement),
                 const Gap(5),
-                increment,
+                AppContent.lit(child: increment),
               ],
             ),
           ),
@@ -802,6 +840,7 @@ class StreamlineOtpField extends StatelessWidget {
     this.enabled = true,
     this.autofocus = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// How many figures the code has.
@@ -840,14 +879,29 @@ class StreamlineOtpField extends StatelessWidget {
   /// What a screen reader calls it; [label] when null.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.otpFieldStyle]: `backgroundColor` (its
+  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).otpFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
     final error = errorText != null;
     final scaler = MediaQuery.textScalerOf(context);
-    final tall = math.max(54.0, scaler.scale(22) + 26);
+    final look = RawStyleOf([this.style, theme.otpFieldStyle], const {});
+    final corner = radiusOf(look, Directionality.of(context)) ?? 12;
+    final tall = math.max(heightOf(context, look, 54), scaler.scale(22) + 26);
     final style = theme.textTheme.title.copyWith(
       color: enabled ? c.ink : c.inkSoft,
       fontFeatures: const [FontFeature.tabularFigures()],
@@ -901,7 +955,7 @@ class StreamlineOtpField extends StatelessWidget {
                   },
                   paint: (cv, s, v) => m.window(
                     cv,
-                    rr(Offset.zero & s, math.min(12, s.width / 3)),
+                    rr(Offset.zero & s, math.min(corner, s.width / 3)),
                     v,
                     seated,
                   ),
@@ -970,6 +1024,8 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
     this.isOptionEnabled,
     this.controller,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   /// What it suggests.
@@ -1011,6 +1067,13 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
   /// Its focus node.
   final FocusNode? focusNode;
 
+  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// [StreamlineTextField.style].
+  final StreamlineStyle? style;
+
+  /// The list's style over [StreamlineThemeData.menuStyle].
+  final StreamlineStyle? menuStyle;
+
   @override
   Widget build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
@@ -1028,6 +1091,7 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
       fieldBuilder: (context, field) => FieldList(
         open: field.isOpen,
         child: StreamlineTextField(
+          style: style,
           controller: field.controller,
           focusNode: field.focusNode,
           label: label,
@@ -1050,6 +1114,7 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
       surfaceBuilder: (context, list) => Padding(
         padding: const EdgeInsets.only(top: 6),
         child: StreamlineMenuSurface(
+          style: menuStyle,
           child: Padding(
             padding: const EdgeInsets.all(8),
             child: RimScroll(
@@ -1119,6 +1184,7 @@ class StreamlineInputGroup extends StatefulWidget {
     this.keyboardType = TextInputType.text,
     this.inputFormatters,
     this.enabled = true,
+    this.style,
   });
 
   /// Holds its words; one of its own when null.
@@ -1165,6 +1231,12 @@ class StreamlineInputGroup extends StatefulWidget {
 
   /// Whether it takes input.
   final bool enabled;
+
+  /// Its style over [StreamlineThemeData.inputGroupStyle]: `backgroundColor`
+  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineInputGroup> createState() => _InputGroupState();
@@ -1222,7 +1294,14 @@ class _InputGroupState extends State<StreamlineInputGroup> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, StreamlineTheme.of(context).inputGroupStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final w = widget;
     final error = w.errorText != null;
@@ -1239,7 +1318,9 @@ class _InputGroupState extends State<StreamlineInputGroup> {
         enabled: w.enabled,
         isError: error,
         builder: (context, states, child) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: fieldHeight),
+          constraints: BoxConstraints(
+            minHeight: m.theme.density.height(fieldHeight, least: 24),
+          ),
           child: MetalPart(
             states: states,
             paint: (cv, s, v) => m.window(
@@ -1267,7 +1348,7 @@ class _InputGroupState extends State<StreamlineInputGroup> {
           child: Row(
             children: [
               if (w.prefix case final p?) ...[
-                _Nameplate(p, enabled: w.enabled),
+                AppContent.lit(child: _Nameplate(p, enabled: w.enabled)),
                 const Gap(10),
               ],
               Expanded(
@@ -1286,9 +1367,12 @@ class _InputGroupState extends State<StreamlineInputGroup> {
               ),
               if (w.suffix case final s?) ...[
                 const Gap(10),
-                _Nameplate(s, enabled: w.enabled),
+                AppContent.lit(child: _Nameplate(s, enabled: w.enabled)),
               ],
-              if (w.trailing case final t?) ...[const Gap(6), t],
+              if (w.trailing case final t?) ...[
+                const Gap(6),
+                AppContent.orWords(t, key: t is StreamlineFieldButton),
+              ],
               if (w.suffix == null && w.trailing == null) const Gap(9),
             ],
           ),

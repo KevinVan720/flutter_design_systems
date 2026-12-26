@@ -1,7 +1,7 @@
 name: sketch_ui
 description: >-
   Flutter controls drawn in pencil on calm paper: every line, circle and icon by hand, hand-lettered labels, a default blue ink, and your own colours in a few lines.
-version: 5.3.2
+version: 5.4.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/sketch/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/sketch/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/sketch_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - hand-drawn
 screenshots:
-  - description: "Sketch on a 1024 × 768 desktop by day: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
+  - description: "Sketch on a 1024 × 768 desktop in light mode: the book list in pencil-drawn boxes on paper beside the open book, hand-lettered headings, a blue Read button."
     path: screenshots/desktop_light.webp
-  - description: "Sketch on a 375 × 812 phone by day: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
+  - description: "Sketch on a 375 × 812 phone in light mode: the book list drawn in pencil on paper, with hatched status tags, above a row of places."
     path: screenshots/phone_light.webp
-  - description: "Sketch on a 1024 × 768 desktop by night: the same list and open book drawn in light pencil on dark paper."
+  - description: "Sketch on a 1024 × 768 desktop in dark mode: the same list and open book drawn in light pencil on dark paper."
     path: screenshots/desktop_dark.webp
-  - description: "Sketch on a 375 × 812 phone by night: the pencil-drawn book list and its row of places on dark paper."
+  - description: "Sketch on a 375 × 812 phone in dark mode: the pencil-drawn book list and its row of places on dark paper."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:
@@ -65,3 +65,8 @@ flutter:
           weight: 400
         - asset: assets/fonts/NotoSansArabic-700.ttf
           weight: 700
+
+    - family: Fantasque Sans Mono
+      fonts:
+        - asset: assets/fonts/FantasqueSansMono-Regular.ttf
+          weight: 400

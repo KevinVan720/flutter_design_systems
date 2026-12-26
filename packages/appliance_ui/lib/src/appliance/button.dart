@@ -308,10 +308,10 @@ class ApplianceButton extends StatelessWidget {
   }
 }
 
-/// A key's surface in [states].
-/// The pale lamp-light a filled key's border glows with when it has the focus.
+/// The pale lamp-light a filled key glows with in dark mode when it has the focus.
 const Color _litRim = Color(0xFFFFE8BD);
 
+/// A key's surface in [states].
 ApplianceSurfaceDecoration _keyFace(
   ApplianceThemeData theme,
   Set<WidgetState> states,
@@ -370,9 +370,9 @@ ApplianceSurfaceDecoration _keyFace(
           ? Color.lerp(c.danger, c.shade, 0.15)!
           : c.signalBottom;
       final words = destructive ? c.onDanger : c.onSignal;
-      // Focused, the lit key's rim glows a pale lamp-light from inside, as
-      // another key's rim lights: the signal's own colour would not show on
-      // it, and a line under the words would read as a link.
+      // Focused, the lit key's lamp leaks from under it, as another key's
+      // does: a pale light in dark mode, the lamp's own deep one in light
+      // mode, where a pale one is lost on the housing.
       return ApplianceSurfaceDecoration(
         top: pressed ? Color.lerp(bottom, c.shade, 0.08)! : top,
         bottom: pressed ? Color.lerp(top, c.shade, 0.04)! : bottom,
@@ -380,7 +380,9 @@ ApplianceSurfaceDecoration _keyFace(
         travel: pressed ? 1 : 0,
         radius: BorderRadius.circular(theme.radiusKey),
         foreground: words,
-        focus: _litRim.withValues(alpha: applianceControlLight(states)),
+        focus: c.brightness == Brightness.light
+            ? focus
+            : _litRim.withValues(alpha: applianceControlLight(states)),
       );
   }
 }

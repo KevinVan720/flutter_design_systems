@@ -97,7 +97,7 @@ extension _Timesheet on _WorkspaceState {
       ),
     );
     return RetroDesktopScaffold(
-      body: RetroDesktopDesktop(
+      body: _Desk(
         active: w.time,
         tiles: switch (view) {
           TimeView.timesheet => [
@@ -253,8 +253,8 @@ extension _Timesheet on _WorkspaceState {
 
   Widget settings() {
     final s = c.settings;
-    return RetroDesktopScaffold(
-      body: RetroDesktopDesktop(
+    final settings = RetroDesktopScaffold(
+      body: _Desk(
         active: w.settings,
         phoneOrder: [w.settings, w.weekTarget, w.account, w.about],
         tiles: [
@@ -264,6 +264,7 @@ extension _Timesheet on _WorkspaceState {
               RetroDesktopWindow(
                 title: Text(w.settings),
                 icon: Icon(LucideIcons.slidersHorizontal),
+                onClose: onPhone ? () => go(Place.today) : null,
                 child: RetroDesktopSections(
                   children: [
                     RetroDesktopSelect(
@@ -377,13 +378,35 @@ extension _Timesheet on _WorkspaceState {
               RetroDesktopWindow(
                 title: Text(w.about),
                 icon: Icon(RetroDesktopGlyphs.fileText),
-                child: Text(w.aboutDetail, style: desk.textTheme.read),
+                child: RetroDesktopSections(
+                  children: [
+                    Text(w.aboutDetail, style: desk.textTheme.read),
+                    RetroDesktopButton(
+                      Text(w.takeTour),
+                      icon: Icon(RetroDesktopGlyphs.info),
+                      onPressed: takeTour,
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ],
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

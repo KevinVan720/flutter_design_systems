@@ -9,9 +9,9 @@ import 'parts/toast.dart';
 import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// Pixel over [child]: the theme by day ([theme]) or night ([darkTheme]) in
-/// the [brightness] asked for or the platform's, the ground under every
-/// page sized to whole art pixels, and the toaster.
+/// Pixel over [child]: the theme in light mode ([theme]) or dark mode
+/// ([darkTheme]) in the [brightness] asked for or the platform's, the ground
+/// under every page sized to whole art pixels, and the toaster.
 ///
 /// ```dart
 /// PixelHost(child: navigator)
@@ -32,13 +32,13 @@ class PixelHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme by day; Pixel's own when null.
+  /// The theme in light mode; Pixel's own when null.
   final PixelThemeData? theme;
 
-  /// The theme by night; Pixel's own when null.
+  /// The theme in dark mode; Pixel's own when null.
   final PixelThemeData? darkTheme;
 
-  /// Day or night; the platform's when null.
+  /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   /// How much decoration shows, over the theme's.
@@ -48,8 +48,8 @@ class PixelHost extends StatelessWidget {
   Widget build(BuildContext context) {
     final wanted = brightness ?? MediaQuery.platformBrightnessOf(context);
     var data = wanted == Brightness.dark
-        ? darkTheme ?? PixelThemeData.night()
-        : theme ?? PixelThemeData.day();
+        ? darkTheme ?? PixelThemeData.dark()
+        : theme ?? PixelThemeData.light();
     final dial = effects;
     if (dial != null) data = data.copyWith(effects: dial);
     return PixelTheme(
@@ -169,13 +169,13 @@ class PixelApp extends StatefulWidget {
   /// The app's title.
   final String title;
 
-  /// The theme by day.
+  /// The theme in light mode.
   final PixelThemeData? theme;
 
-  /// The theme by night.
+  /// The theme in dark mode.
   final PixelThemeData? darkTheme;
 
-  /// Day or night; the platform's when null.
+  /// Light or dark; the platform's when null.
   final Brightness? brightness;
 
   /// How much decoration shows.
@@ -207,6 +207,11 @@ class PixelApp extends StatefulWidget {
 }
 
 class _PixelAppState extends State<PixelApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   List<LocalizationsDelegate<dynamic>> get _delegates => [
     ...?widget.localizationsDelegates,
     ...RawWidgetsLocalizations.delegates,
@@ -219,9 +224,12 @@ class _PixelAppState extends State<PixelApp> {
       darkTheme: widget.darkTheme,
       brightness: widget.brightness,
       effects: widget.effects,
-      child: builder == null
-          ? child ?? const SizedBox()
-          : builder(context, child),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: builder == null
+            ? child ?? const SizedBox()
+            : builder(context, child),
+      ),
     );
   }
 
@@ -232,8 +240,8 @@ class _PixelAppState extends State<PixelApp> {
     final data =
         (wanted == Brightness.dark ? widget.darkTheme : widget.theme) ??
         (wanted == Brightness.dark
-            ? PixelThemeData.night()
-            : PixelThemeData.day());
+            ? PixelThemeData.dark()
+            : PixelThemeData.light());
     final color = data.colors.fill.face;
     final config = widget.routerConfig;
     final Widget app = config != null

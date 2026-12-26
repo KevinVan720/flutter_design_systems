@@ -126,7 +126,11 @@ class TermButton extends StatelessWidget {
         onPressed: onPressed,
         focusNode: focusNode,
         autofocus: autofocus,
-        semanticLabel: termTextOf(label),
+        // A glyph for a label says what its text is given to say.
+        semanticLabel: switch (label) {
+          Text(semanticsLabel: final said?) => said,
+          _ => termTextOf(label),
+        },
         semanticHint: keys,
         excludeSemantics: termTextOf(label) != null,
         mouseCursor: termMouseCursor([

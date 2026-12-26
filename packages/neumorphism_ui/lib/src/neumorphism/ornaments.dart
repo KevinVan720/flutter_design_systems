@@ -106,7 +106,7 @@ void neumorphicPaintLed(
   // An app's own colour lights the LED: its glow and its dome in that colour, lit as the pigment's are.
   final glow = tone == null ? c.ledGlow : tone.withValues(alpha: c.ledGlow.a);
   final hi = tone == null
-      ? c.pigmentHi
+      ? c.markHi
       : Color.lerp(tone, const Color(0xFFFFFFFF), .3)!;
   if (!flat) canvas.drawCircle(at, r + 3, neumorphicFillPaint(glow));
   final box = Rect.fromCircle(center: at, radius: r);
@@ -119,7 +119,7 @@ void neumorphicPaintLed(
         box,
         c.litAcross(.35),
         .35,
-        [hi, tone ?? c.pigment],
+        [hi, tone ?? c.mark],
         const [0, .7],
       ),
   );
@@ -479,7 +479,7 @@ class NeumorphicIconWell extends StatelessWidget {
           child: neumorphicIconSlot(
             icon,
             size: glyph,
-            color: look.foregroundColor ?? (live ? c.pigment : c.textSecondary),
+            color: look.foregroundColor ?? (live ? c.mark : c.textSecondary),
           ),
         ),
       ),
@@ -738,20 +738,26 @@ class NeumorphicEngraved extends StatelessWidget {
     final width = side?.width ?? neumorphicRuleWidth;
     final crease = side?.color;
     final flat = NeumorphicFlatScope.of(context);
-    return neumorphicPaint(null, 2 * width, (c, flat, width, crease), (
-      canvas,
-      s,
-    ) {
-      neumorphicPaintEngraved(
-        canvas,
-        Offset.zero,
-        s.width,
-        c,
-        flat: flat,
-        thickness: width,
-        crease: crease,
-      );
-    });
+    return LimitedBox(
+      maxWidth: 0,
+      child: SizedBox(
+        width: double.infinity,
+        child: neumorphicPaint(null, 2 * width, (c, flat, width, crease), (
+          canvas,
+          s,
+        ) {
+          neumorphicPaintEngraved(
+            canvas,
+            Offset.zero,
+            s.width,
+            c,
+            flat: flat,
+            thickness: width,
+            crease: crease,
+          );
+        }),
+      ),
+    );
   }
 }
 

@@ -7,7 +7,7 @@ import 'package:material_expressive_ui/material_expressive_ui.dart';
 
 void main() => runApp(const BooksApp());
 
-/// The app, in Expressive's Baseline colours by day or by night, as the
+/// The app, in Expressive's Baseline colours in light or dark mode, as the
 /// device is.
 class BooksApp extends StatelessWidget {
   const BooksApp({super.key});

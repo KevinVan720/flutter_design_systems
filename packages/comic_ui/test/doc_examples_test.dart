@@ -1630,9 +1630,9 @@ final Map<String, DocExample> _examples = {
   ),
   'ComicThemeData (5)': (context) {
     void example() {
-      final night = ComicThemeData.offset(Brightness.dark);
-      final other = night.copyWith(
-        colors: night.colors.copyWith(primary: const Color(0xFF7B3FF2)),
+      final dark = ComicThemeData.offset(Brightness.dark);
+      final other = dark.copyWith(
+        colors: dark.colors.copyWith(primary: const Color(0xFF7B3FF2)),
       );
     }
 
@@ -1876,6 +1876,43 @@ final Map<String, DocExample> _examples = {
       child: bubble,
     );
   },
+  'ComicSwap': (context) {
+    const copied = false;
+    return ComicSwap<bool>(
+      value: copied,
+      builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'),
+    );
+  },
+  'ComicAnimatedRows': (context) {
+    const tasks = ['Read the draft', 'Answer it'];
+    return ComicAnimatedRows<String>(
+      items: tasks,
+      itemBuilder: (context, task) => Text(task),
+      spacing: 12,
+    );
+  },
+  'ComicCounter': (context) => const ComicCounter(value: 1204),
+  'ComicArrivingText': (context) =>
+      ComicArrivingText('The first train leaves at ', done: false),
+  'ComicFollowEnd': (context) {
+    final scroll = _own(ScrollController());
+    const unread = 2;
+    const messages = [Text('Two seats are free.'), Text('Take both.')];
+    return ComicFollowEnd(
+      controller: scroll,
+      newCount: unread,
+      child: ListView(controller: scroll, children: messages),
+    );
+  },
+  'ComicWorkMark': (context) =>
+      const ComicWorkMark(state: RawWorkState.working),
+  'ComicCodeBlock': (context) =>
+      ComicCodeBlock('flutter pub add ui_core', label: 'Terminal'),
+  'ComicSoundBars': (context) => const ComicSoundBars(
+    levels: [.2, .7, .4],
+    position: Duration(seconds: 4),
+    duration: Duration(seconds: 21),
+  ),
 };
 
 void main() {

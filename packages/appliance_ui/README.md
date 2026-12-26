@@ -1,16 +1,16 @@
 # appliance_ui
 
 Appliance is a design system for Flutter that looks like a household appliance: moulded plastic keys, indicator lamps
-and recessed displays, across a full set of navigation, forms, lists, overlays and charts, by day and by night, in its
-own warm plastic or moulded round your brand's colour.
+and recessed displays, across a full set of navigation, forms, lists, overlays and charts, in light and dark mode, in
+its own warm plastic or moulded round your brand's colour.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_light.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop by day: the book list on a raised plate beside the open book's form, and the side panel with its places.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_light.webp" width="25.2%" alt="Appliance on a 375 × 812 phone by day: the book list with status tags on a raised plate, above the bottom bar of moulded keys.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_light.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in light mode: the book list on a raised plate beside the open book's form, and the side panel with its places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_light.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in light mode: the book list with status tags on a raised plate, above the bottom bar of moulded keys.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop by night: the same list and form in the dark plastic, designed rather than inverted.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_dark.webp" width="25.2%" alt="Appliance on a 375 × 812 phone by night: the book list and the bottom bar in the dark plastic.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Appliance on a 1024 × 768 desktop in dark mode: the same list and form in the dark plastic, designed rather than inverted.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/appliance_ui/screenshots/phone_dark.webp" width="25.2%" alt="Appliance on a 375 × 812 phone in dark mode: the book list and the bottom bar in the dark plastic.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/) · [Try it in
@@ -52,15 +52,15 @@ dialog answered, and settings with Appliance's palette and two of the app's own.
 |---|---|
 | Shell and navigation | host, scaffold, screen, page, sheet page, app bar, tab bar, navigation bar, navigation rail, side navigation, toolbar, breadcrumb, pagination, page dots, step progress, menu bar |
 | Forms | button, icon button, toggle group, split button, link, kbd, form, field, text field, text form field, password field, search field, input group, otp field, tag input, select, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, avatar, avatar group, accordion, message bubble and more |
+| Lists and data | panel, list group, list tile, section header, swipe actions, reorderable list, tree, description list, table, disclosure, carousel, split view, scroll area, refresh, avatar, avatar group, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet, menu, context menu, popover, hover card, tooltip, tour |
-| Feedback | tag, badge, banner, lamp, status view, skeleton, progress bar, progress ring, meter, timeline |
+| Feedback | tag, badge, banner, lamp, status view, skeleton, progress bar, progress ring, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, donut chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
 
-Appliance ships one palette, its own, by day and by night: warm-white plastic with an orange signal, the colour of the
-main button, the lamps and the focus (`ApplianceColors.light`, `ApplianceColors.dark`).
+Appliance ships one palette, its own, in light and dark mode: warm-white plastic with an orange signal, the colour of
+the main button, the lamps and the focus (`ApplianceColors.light`, `ApplianceColors.dark`).
 
 - **Your brand's colour.** `ApplianceThemeData.from(brightness:, signal:, finish:)` fills the signal key with the
   brand's colour as given, its legend the print or white, whichever reads better on it.
@@ -166,10 +166,11 @@ ApplianceGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Barlow uses the SIL Open Font License 1.1. Lucide icons use the ISC
-license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Barlow and Overpass Mono use the SIL Open Font License 1.1. Lucide icons
+use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+`THIRD_PARTY_NOTICES/`.

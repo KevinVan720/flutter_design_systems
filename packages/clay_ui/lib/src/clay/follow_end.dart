@@ -28,6 +28,7 @@ class ClayFollowEnd extends StatelessWidget {
     required this.controller,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -47,6 +48,11 @@ class ClayFollowEnd extends StatelessWidget {
   /// log or a feed does.
   final GlobalKey? keepInView;
 
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
+
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
   final int newCount;
@@ -64,7 +70,8 @@ class ClayFollowEnd extends StatelessWidget {
 
   /// This part's style, over [ClayThemeData.followEndStyle].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final ClayStyle? style;
 
   @override
@@ -73,9 +80,14 @@ class ClayFollowEnd extends StatelessWidget {
     final semanticLabel = this.semanticLabel ?? words.followEndLabel;
     final newLabel = this.newLabel ?? ClayLocalizations.of(context).newCount;
     final motion = ClayTheme.of(context).motion;
+    final inset =
+        (style?.padding ?? ClayTheme.of(context).followEndStyle?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(ClaySpacing.medium);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -85,38 +97,39 @@ class ClayFollowEnd extends StatelessWidget {
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: ClaySpacing.medium,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion:
-                    style?.motion ??
-                    ClayTheme.of(context).followEndStyle?.motion ??
-                    motion.panel,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, swap, child) =>
-                    ClaySettle(presence: swap.presence, child: child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? ClayIconButton(
-                        icon: clayGlyph(context, RawGlyph.expand),
-                        tooltip: semanticLabel,
-                        onPressed: details.toEnd,
-                      )
-                    : Semantics(
-                        hint: semanticLabel,
-                        child: ClayButton(
+          Positioned.fill(
+            child: Padding(
+              padding: inset,
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion:
+                      style?.motion ??
+                      ClayTheme.of(context).followEndStyle?.motion ??
+                      motion.panel,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, swap, child) =>
+                      ClaySettle(presence: swap.presence, child: child),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? ClayIconButton(
                           icon: clayGlyph(context, RawGlyph.expand),
+                          tooltip: semanticLabel,
                           onPressed: details.toEnd,
-                          child: Text(newLabel(newCount)),
+                        )
+                      : Semantics(
+                          hint: semanticLabel,
+                          child: ClayButton(
+                            icon: clayGlyph(context, RawGlyph.expand),
+                            onPressed: details.toEnd,
+                            child: Text(newLabel(newCount)),
+                          ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -142,6 +155,13 @@ class ClayFollowEnd extends StatelessWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))

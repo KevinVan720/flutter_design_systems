@@ -401,6 +401,10 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
         popover: (context) => Fluent2PopoverSurface(
           child: _keys(
             FocusTraversalGroup(
+              policy: ReadingOrderTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
               child: Fluent2ListboxColumn(
                 children: [
                   for (var i = 0; i < widget.options.length; i++)

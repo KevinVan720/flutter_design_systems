@@ -14,14 +14,14 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// Values in a grid of rows by columns (hours by days, weeks by months), as
-/// an energy monitor's display shows them: behind the window's glass (a pale
-/// LCD by day, smoked glass at night), a recessed slot to each cell, lit in
-/// the display's figure colour at one of five strengths (on a scale that
-/// crosses zero, the values under it lit in the ready lamp's green). A
-/// missing value is an unlit slot. The rows' names stand at the start and
-/// the columns' under the grid, printed faint on the glass; a legend of the
-/// five strengths sits on the panel under it.
+/// Values in a grid of rows by columns (hours by days, weeks by months), as an
+/// energy monitor's display shows them: behind the window's glass (a pale LCD
+/// in light mode, smoked glass in dark mode), a recessed slot to each cell, lit
+/// in the display's figure colour at one of five strengths (on a scale that
+/// crosses zero, the values under it lit in the ready lamp's green). A missing
+/// value is an unlit slot. The rows' names stand at the start and the columns'
+/// under the grid, printed faint on the glass; a legend of the five strengths
+/// sits on the panel under it.
 ///
 /// A mouse picks the cell under it, a finger scrubs, a tap holds; the
 /// picked cell lights in the display's signal, the only signal on the

@@ -1,7 +1,7 @@
 // The Comic gallery (`flutter run -t lib/gallery.dart`): every part the package exports, live, on pages with plain
 // names; lib/main.dart is the small app to copy. The look's own navigation moves
 // between them: a side nav at a desktop's width, a drawer from the app bar's menu button on a phone. The app bar's
-// moon or sun turns the page to night or day; Customize opens the theme's knobs (the strokes, the density,
+// moon or sun turns the page to dark or light; Customize opens the theme's knobs (the strokes, the density,
 // the faces, your own colours, the reading direction and the text scaling) and every page takes them as you set them.
 // Comic's corners stay square and its type at the look's sizes: the platform's text scaling serves readers.
 import 'dart:math' as math;
@@ -256,14 +256,14 @@ class GalleryCustom {
 /// ltr or rtl; `text` the text scaling in percent). Right to left reads in Arabic: the everyday screens, the pages'
 /// names and the sections' labels, so the direction is checked on real script, not English reordered.
 class GalleryApp extends StatefulWidget {
-  /// The gallery, opening on the page, theme, direction and text size its link names, else the overview by day.
+  /// The gallery, opening on the page, theme, direction and text size its link names, else the overview in light mode.
   /// [page], [brightness] and [direction], when given, open it there whatever the link says.
   const GalleryApp({super.key, this.page, this.brightness, this.direction});
 
   /// The page it opens on, by its id (as `buttons` or `form`).
   final String? page;
 
-  /// Whether it opens by day or by night.
+  /// Whether it opens in light or dark mode.
   final Brightness? brightness;
 
   /// The direction it opens in; right to left reads in Arabic.
@@ -450,7 +450,7 @@ class _GalleryAppState extends State<GalleryApp> with WidgetsBindingObserver {
                 color: t.colors.card,
                 border: Border(
                   bottom: BorderSide(
-                    color: t.colors.nightLine,
+                    color: t.colors.darkModeLine,
                     width: t.borderWidth(3),
                   ),
                 ),

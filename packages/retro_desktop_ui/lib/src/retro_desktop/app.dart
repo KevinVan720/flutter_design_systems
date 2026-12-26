@@ -8,7 +8,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawNamedPalette, RawPlatformScope, RawWidgetsLocalizations;
+    show
+        RawNamedPalette,
+        RawPlatformScope,
+        RawWidgetsLocalizations,
+        rawFocusInView;
 
 import 'behavior.dart' show RetroDesktopPageRoute;
 import 'localizations.dart' show RetroDesktopLocalizations;
@@ -95,8 +99,8 @@ class RetroDesktopHost extends StatelessWidget {
             final ink = _deskInk(colors);
             return RetroDesktopDesk(
               // Words and icons straight on the desk, with no window round them, take whichever of the window's two
-              // extremes reads on it (by day the classic desk's indigo is too deep for the ink, so the paper's white);
-              // every window, panel and row sets its own again.
+              // extremes reads on it (in light mode the classic desk's indigo is too deep for the ink, so the paper's
+              // white); every window, panel and row sets its own again.
               child: DefaultTextStyle.merge(
                 style: TextStyle(color: ink),
                 child: IconTheme.merge(
@@ -640,6 +644,11 @@ class RetroDesktopApp extends StatefulWidget {
 }
 
 class _RetroDesktopAppState extends State<RetroDesktopApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   @override
@@ -680,9 +689,12 @@ class _RetroDesktopAppState extends State<RetroDesktopApp> {
       platform: widget.platform,
       density: widget.density,
       duration: widget.duration,
-      child: own == null
-          ? page
-          : Builder(builder: (context) => own(context, page)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: own == null
+            ? page
+            : Builder(builder: (context) => own(context, page)),
+      ),
     );
   }
 

@@ -234,7 +234,7 @@ class _TaskEditorState extends State<_TaskEditor> {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) close();
             },
-            child: NeumorphicScaffold(
+            child: _Page(
               footer: commenting
                   ? (wide ? null : _writeComment())
                   : NeumorphicTooltip(

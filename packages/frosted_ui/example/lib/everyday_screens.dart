@@ -1,9 +1,9 @@
 // Frosted's ten everyday screens, each the whole gallery app opened at that
-// screen, by day or by night, either way round: Harbor's Activity (on a phone
-// and, at 1440, with its sidebar and detail pane: one screen at two widths),
-// a transaction, Harbor's Settings, and the gallery's forms, sign-in fields,
-// sheets, dialogs, states and menus. ui_core's sweep reads this list, and
-// `runApp(everydayScreens.first.app(Brightness.light, TextDirection.ltr))`
+// screen, in light or dark mode, either way round: Harbor's Activity (on a
+// phone and, at 1440, with its sidebar and detail pane: one screen at two
+// widths), a transaction, Harbor's Settings, and the gallery's forms, sign-in
+// fields, sheets, dialogs, states and menus. ui_core's sweep reads this list,
+// and `runApp(everydayScreens.first.app(Brightness.light, TextDirection.ltr))`
 // opens one by hand.
 import 'package:flutter/widgets.dart';
 

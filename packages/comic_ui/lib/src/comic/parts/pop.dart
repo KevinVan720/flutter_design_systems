@@ -22,6 +22,10 @@ class ComicPopInside extends InheritedWidget {
 /// depth of 1.
 const double comicFocusLift = 2;
 
+/// How far a part that already stands on a print (a button) lifts under the keyboard's focus, at a theme's depth of 1:
+/// its print, there at rest too, shows twice as deep.
+const double comicPrintedFocusLift = 4;
+
 /// Wraps the list a person types for in a focused field (a combobox's, a multi-select's): the field's surface stands
 /// [comicFocusLift] toward the start while it has the focus, and the list starts on the part as drawn, its text on
 /// the field's. It keeps its height: the part's print stands under the part.

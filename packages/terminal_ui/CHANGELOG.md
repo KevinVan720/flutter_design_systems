@@ -1,16 +1,7 @@
-## next
+## 5.7.0
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `TermSwap` (a word or an icon changes where it stands and
-  its width follows), `TermAnimatedRows` (rows come, go and move over), `TermCounter` (a number is typed over),
-  `TermArrivingText` (text that comes in pieces, what is there never moving), `TermFollowEnd` (a list that stays at its
-  newest row until the reader scrolls away, with a way back), `TermWorkMark` (waiting, working, needs you, paused, done,
-  failed), `TermCodeBlock` (lines with numbers, additions, removals and copying) and `TermSoundBars` (a recording drawn
-  as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its own
-  words in the app's language and has a slot in the theme.
-- `TermTimelineEntry.mark` puts a mark of your own, such as a `TermWorkMark`, on the line. `TermHoverCard.controller`
-  opens the card from a press as well, where there is no pointer.
 - `TermSlideToConfirm` and `TermHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
   time and may fail: the part shows both.
 - `TermMentions` round a text field: people after @, commands after /, each one piece of the text.
@@ -22,11 +13,48 @@
 - `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
   arrow keys.
 
+## 5.6.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `TermSwap` (a word or an icon changes
+  where it stands and its width follows), `TermAnimatedRows` (rows come, go and move over), `TermCounter` (a number is
+  typed over), `TermArrivingText` (text that comes in pieces, what is there never moving), `TermFollowEnd` (a list
+  that stays at its newest row until the reader scrolls away, with a way back), `TermWorkMark` (waiting, working,
+  needs you, paused, done, failed), `TermCodeBlock` (lines with numbers, additions, removals and copying) and
+  `TermSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it is
+  done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in the
+  theme.
+- `TermTimelineEntry.mark` puts a mark of your own, such as a `TermWorkMark`, on the line. `TermHoverCard.controller`
+  opens the card from a press as well, where there is no pointer.
+
 ### Fixed
 
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - A `TermDisclosure` whose title is more than words is named by it to a screen reader.
+- A `TermButton` whose label is a `Text` with a `semanticsLabel` is called that by a screen reader, not by the letters
+  or the glyph it shows.
+
+## 5.5.0
+
+### Deprecated
+
+- `TermPalette.night` is `TermPalette.dark`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- `TermSideBar` is 26 cells wide where its parent sets no width, as in `TermScaffold`, and always leaves a phone at
+  least 56 of the page. It took all the width there was, and straight in a `Row` it threw an error. A width its
+  parent sets stays.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a sheet
+  scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Terminal: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `terminal_ui` and drawn in another font.
 
 ## 5.4.2
 

@@ -1833,7 +1833,8 @@ class SketchSparkline extends StatelessWidget {
   /// What they are, for a screen reader.
   final String semanticLabel;
 
-  /// Its width; null fills the row.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -1862,16 +1863,19 @@ class SketchSparkline extends StatelessWidget {
     String say(double v) => formatValue?.call(v) ?? l.formatDecimal(v);
     Widget line = sketchSized(
       rest,
-      SizedBox(
-        width: width,
-        height: height,
-        child: CustomPaint(
-          painter: _SparkPainter(
-            values: values,
-            color: rest.iconColor ?? c.accent,
-            width: rest.side?.width ?? 1.8,
-            roughness: theme.effects.line,
-            rtl: Directionality.of(context) == TextDirection.rtl,
+      LimitedBox(
+        maxWidth: width ?? 160,
+        child: SizedBox(
+          width: width ?? double.infinity,
+          height: height,
+          child: CustomPaint(
+            painter: _SparkPainter(
+              values: values,
+              color: rest.iconColor ?? c.accent,
+              width: rest.side?.width ?? 1.8,
+              roughness: theme.effects.line,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+            ),
           ),
         ),
       ),

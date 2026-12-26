@@ -1,17 +1,17 @@
 # polariscope_ui
 
 Flutter controls moulded in clear plastic and seen between polarisers. Stress shows as interference colour: each
-piece holds the bands it was moulded with, and a touch bends them and grows new orders that relax as it lifts. Night
-is the dark field, day the light field. Labels stay solid on annealed plastic under any load and read at 4.5:1 over
+piece holds the bands it was moulded with, and a touch bends them and grows new orders that relax as it lifts. Dark
+mode is the dark field, light mode the light field. Labels stay solid on annealed plastic under any load and read over
 every band.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by day: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan, each plate holding pale rainbow bands round a clear middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by day: the running timer and the week's bars above today's plan, the plates in pale rainbow bands, with a navigation bar at the foot.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in light mode: Stint's Today beside its navigation sidebar: a running timer, a printed Stop button, the week's hours as bars and today's plan, each plate holding pale rainbow bands round a clear middle.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_light.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in light mode: the running timer and the week's bars above today's plan, the plates in pale rainbow bands, with a navigation bar at the foot.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop by night: the same Today in the dark field, each plate banded in deep blue, violet and green round a black middle.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone by night: the timer and the week's bars in the dark field, the plates banded in deep colour.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Polariscope on a 1024 × 768 desktop in dark mode: the same Today in the dark field, each plate banded in deep blue, violet and green round a black middle.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="25.2%" alt="Polariscope on a 375 × 812 phone in dark mode: the timer and the week's bars in the dark field, the plates banded in deep colour.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in
@@ -24,7 +24,7 @@ reference](https://pub.dev/documentation/polariscope_ui/latest/)
 flutter pub add polariscope_ui
 ```
 
-The material's shader, its typeface (Archivo) and its icons come with the package.
+The material's shader, its typefaces (Archivo, and Azeret Mono for code) and its icons come with the package.
 
 ## A first app
 
@@ -34,8 +34,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 void main() => runApp(
   PolariscopeApp(
     title: 'Hello',
-    theme: PolariscopeThemeData.day(),
-    darkTheme: PolariscopeThemeData.night(),
+    theme: PolariscopeThemeData.light(),
+    darkTheme: PolariscopeThemeData.dark(),
     home: Builder(
       builder: (context) => Center(
         child: PolariscopeButton.primary(
@@ -69,7 +69,7 @@ bends the piece's bands round it. A `PolariscopeMergeScope` round a part, or rou
 it pieces of their own (`PolariscopeMerge.separate`), and the theme chooses for every part of a kind:
 
 ```dart
-PolariscopeThemeData.day().copyWith(
+PolariscopeThemeData.light().copyWith(
   merges: const PolariscopeMerges(
     byKind: {PolariscopeCard: PolariscopeMerge.separate},
   ),
@@ -86,7 +86,7 @@ pointer moves or the page scrolls, and how fast they `drift` by themselves (Vivi
 card takes its own:
 
 ```dart
-PolariscopeThemeData.day(
+PolariscopeThemeData.light(
   effects: PolariscopeEffects.standard.copyWith(
     bands: const PolariscopeBands(strength: 0.4, cover: 0.4),
   ),
@@ -97,17 +97,65 @@ PolariscopeCard(bands: PolariscopeBands.rich, child: hero)
 
 Text stays solid in every one, and Reduce Motion lands every load at once and keeps the bands still.
 
+`example/lib/presets/polariscope_presets.dart` builds four presets from these settings, as code to copy: Vivid, Quiet,
+Plain and Amber (an amber dye and calm bands).
+
+## One part, one kind, the whole app
+
+Every part takes a `PolariscopeStyle`: the ink its face is printed in or the plate it is, its words, corners, padding,
+least size, and its own light. The nearest one wins, field by field: the part's own `style`, then its kind's on the
+theme (`cardStyle`, `textFieldStyle`, `chipStyle`, …), then Polariscope's drawing. Each part's `style` lists what it
+follows.
+
+```dart
+// This button.
+PolariscopeButton(
+  style: PolariscopeBands.rich.asStyle(),
+  onPressed: start,
+  child: const Text('Start'),
+)
+
+// Every plain button.
+PolariscopeThemeData.dark().copyWith(
+  buttonStyle: PolariscopeBands.none.asStyle(),
+)
+
+// Every card, with square corners.
+PolariscopeThemeData.dark().copyWith(
+  cardStyle: const PolariscopeStyle(
+    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(4))),
+  ),
+)
+```
+
+What you put in a part (a card's content, a dialog's buttons, a row's switch) keeps the app's own theme; plain words take
+the part's ink.
+
+`PolariscopeBands.asStyle()` sets the bands a part shows at rest, `PolariscopeEffects.asStyle()` all of its light, the
+press included. On an ink of your own the words are black or white, whichever reads, and so they are on a plate or a field
+of your own that the theme's words don't read on; give a `foregroundColor` to choose them yourself.
+
+`density` makes the controls lower and narrower (`PolariscopeDensity.compact` takes 8 from a height), and `motion` sets
+how fast the plastic answers:
+
+```dart
+PolariscopeThemeData.dark().copyWith(
+  density: PolariscopeDensity.compact,
+  motion: const PolariscopeMotion(release: Duration(milliseconds: 500)),
+)
+```
+
 ## An accent dye
 
 The plastic is clear by default. A dye moulds the parts that carry meaning in tinted resin: the ink of primary actions
 and selections, a switch that is on, a chosen radio, a link's underline, the focus glow and a chart's first series. All
 light through dyed resin passes the dye, so a press on it shows fringes in the dye's own colours. Plates, plain keys and
-danger's red stay as they are, and the words on the dyed ink read at 4.5:1 by night and by day.
+danger's red stay as they are, and the words on the dyed ink read in dark and light mode.
 
 ```dart
 PolariscopeApp(
-  theme: PolariscopeThemeData.day(dye: PolariscopeDye.amber),
-  darkTheme: PolariscopeThemeData.night(dye: PolariscopeDye.amber),
+  theme: PolariscopeThemeData.light(dye: PolariscopeDye.amber),
+  darkTheme: PolariscopeThemeData.dark(dye: PolariscopeDye.amber),
   home: const Home(),
 )
 ```
@@ -116,7 +164,7 @@ PolariscopeApp(
 
 ## Your own palette
 
-Polariscope ships one palette by day and by night. Build your own from a few colours; the rest follow:
+Polariscope ships one palette in light and dark mode. Build your own from a few colours; the rest follow:
 
 ```dart
 PolariscopeApp(
@@ -142,7 +190,7 @@ much round its face; the rest keep their drawn size and spacing. For a platform'
 ```dart
 RawTapTargetScope(
   targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: PolariscopeApp(theme: PolariscopeThemeData.day(), home: const Today()),
+  child: PolariscopeApp(theme: PolariscopeThemeData.light(), home: const Today()),
 )
 ```
 
@@ -155,17 +203,17 @@ RawTapTargetScope(
 | Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload |
 | Choices | checkbox, checkbox group, radio group, switch |
 | Dates and times | calendar, date field, date picker, date range picker, date and time picker, time field, dial picker, wheel picker, ruler picker |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure, animated rows, followed list, code block, sound bars |
 | Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat |
 | Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu |
-| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble |
+| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble, work mark, swap, counter, arriving text |
 | Charts | line, area, bar, scatter and donut charts, heatmap, sparkline |
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
 
 ## Licence
 
-BSD 3-Clause. The typeface (SIL Open Font License 1.1) carries its own licence; see
+BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

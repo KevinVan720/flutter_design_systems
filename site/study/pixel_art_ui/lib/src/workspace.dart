@@ -5,6 +5,7 @@ const _places = [
   PixelIcons.tasks,
   PixelIcons.folder,
   PixelIcons.clock,
+  _Glyphs.sparkles,
   PixelIcons.settings,
 ];
 
@@ -50,8 +51,12 @@ class _WorkspaceState extends State<_Workspace> {
   /// its 10 font pixels, 2 where at twice that.
   double get em => theme.textTheme.body.fontSize! / grid.art(10);
 
-  /// Whether the text is large enough that a line's figures go under its words.
-  bool get large => em >= 1.2;
+  /// The letters' size against the look's own on its pixel of 2: the reader's
+  /// text size and a larger pixel both count.
+  double get letters => theme.textTheme.body.fontSize! / 20;
+
+  /// Whether the letters are so large that a line's figures go under its words.
+  bool get large => letters >= 1.2;
 
   bool get phone => MediaQuery.sizeOf(context).width < 600;
 
@@ -190,55 +195,79 @@ class _WorkspaceState extends State<_Workspace> {
         );
 
   /// A place's page: its bar over [body].
-  Widget screen(String title, Widget body, {List<Widget> actions = const []}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          PixelAppBar(title: Text(title), actions: actions, style: barRoom),
-          Expanded(child: body),
-        ],
-      );
+  Widget screen(
+    String title,
+    Widget body, {
+    Widget? leading,
+    List<Widget> actions = const [],
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      besideBar(
+        (room) => PixelAppBar(
+          title: Text(title),
+          leading: leading,
+          actions: actions,
+          style: room,
+        ),
+      ),
+      Expanded(child: body),
+    ],
+  );
 
   /// A page's own margins: 6 art pixels on a phone, 12 past it.
   int get margin => phone ? 6 : 12;
 
   /// A page bar's room: its title and keys stand on the page's margins, over
   /// the body's edges.
-  PixelStyle get barRoom => PixelStyle(
+  PixelStyle get barRoom => _barRoom(0);
+  PixelStyle _barRoom(int side) => PixelStyle(
     padding: WidgetStatePropertyAll(
       EdgeInsets.fromLTRB(
-        grid.art(margin),
+        grid.art(side + margin),
         grid.art(3),
-        grid.art(margin),
+        grid.art(side + margin),
         grid.art(4),
       ),
     ),
   );
 
+  /// What a wide window leaves at each side of a page, in art pixels.
+  int besideOf(BuildContext context) => grid.floor(WideWindow.beside(context));
+
+  /// A page's bar over the page, in a wide window too.
+  Widget besideBar(Widget Function(PixelStyle room) bar) =>
+      Builder(builder: (context) => bar(_barRoom(besideOf(context))));
+
   /// [child] scrolled in the page's margins, from the start edge, at most
   /// [measure] art pixels wide. It is given its width in art pixels, an even
   /// count, so a half of it, or of a half, falls on the art grid.
-  Widget scrolled(Widget Function(int width) child, {int measure = _measure}) =>
-      LayoutBuilder(
-        builder: (context, box) {
-          final room = math.max(
-            0,
-            math.min(grid.floor(box.maxWidth) - 2 * margin, measure) & ~1,
-          );
-          return SingleChildScrollView(
-            padding: EdgeInsetsDirectional.fromSTEB(
-              grid.art(margin),
-              grid.art(phone ? 4 : margin),
-              0,
-              grid.art(phone ? 8 : margin),
-            ),
-            child: Align(
-              alignment: AlignmentDirectional.topStart,
-              child: SizedBox(width: grid.art(room), child: child(room)),
-            ),
-          );
-        },
+  /// In a wide window it stands in the middle, or with [edge] at the start.
+  Widget scrolled(
+    Widget Function(int width) child, {
+    int measure = _measure,
+    bool edge = false,
+  }) => LayoutBuilder(
+    builder: (context, box) {
+      final side = edge ? 0 : besideOf(context);
+      final room = math.max(
+        0,
+        math.min(grid.floor(box.maxWidth) - 2 * (side + margin), measure) & ~1,
       );
+      return SingleChildScrollView(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          grid.art(side + margin),
+          grid.art(phone ? 4 : margin),
+          0,
+          grid.art(phone ? 8 : margin),
+        ),
+        child: Align(
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(width: grid.art(room), child: child(room)),
+        ),
+      );
+    },
+  );
 
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
@@ -299,6 +328,8 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           PixelScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      // It has room for five: Settings opens from Today there.
+      final places = bar ? Place.bar : Place.values;
       return PixelTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -318,14 +349,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: PixelScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               PixelDestination(
                 icon: PixelIcon(_places[p.index]),
                 label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge, 3 art pixels past the head's start.
           header: Builder(
@@ -396,6 +427,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

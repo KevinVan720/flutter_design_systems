@@ -30,7 +30,7 @@ void main() {
         StintBrutal(launch: launch, repository: repository),
   );
   const w = StintWords();
-  for (final appearance in [Appearance.day, Appearance.night]) {
+  for (final appearance in [Appearance.light, Appearance.dark]) {
     testWidgets(
       'timer focus contrasts with ink and paper by ${appearance.name}',
       (tester) async {

@@ -1,4 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show WidgetStatePropertyAll;
+import 'package:ui_core/ui_core.dart';
+
+import 'style.dart';
 
 /// How chrome is polished.
 ///
@@ -13,6 +17,31 @@ enum StreamlineFinish {
 
   /// Brushed metal: the simplest ramp, almost flat.
   brushed,
+}
+
+/// A finish for one part, or one kind of part.
+///
+/// {@category Theme}
+extension StreamlineFinishStyle on StreamlineFinish {
+  /// Carries a part's own finish in its style ([asStyle]).
+  static const RawStyleSlot<StreamlineFinish> slot =
+      RawStyleSlot<StreamlineFinish>('streamline.finish', lerp: _lerp);
+
+  static StreamlineFinish _lerp(
+    StreamlineFinish a,
+    StreamlineFinish b,
+    double t,
+  ) => t < 0.5 ? a : b;
+
+  /// This finish as a part's style: on the part, or on the theme for every
+  /// part of its kind. The rest of its light stays the theme's.
+  ///
+  /// ```dart
+  /// StreamlineButton.chrome(style: StreamlineFinish.brushed.asStyle(), onPressed: open, child: const Text('Open'))
+  /// ```
+  StreamlineStyle asStyle() => StreamlineStyle(
+    slots: {slot: WidgetStatePropertyAll<StreamlineFinish>(this)},
+  );
 }
 
 /// How strongly Streamline's materials answer the light and the pointer.
@@ -69,16 +98,16 @@ class StreamlineEffects with Diagnosticable {
   ///
   /// One upright streak stands exactly under the pointer and follows it; it
   /// fades in within 80 ms and out within 150 ms, and is never there at rest.
-  /// By Space night it is half as strong, since cream on navy shows far more
+  /// In dark mode it is half as strong, since cream on navy shows far more
   /// than white on silver.
   final double reflection;
 
   /// The same reflection in glossy catalin and enamel and in a window's glass,
   /// 0 for none.
   ///
-  /// On a key or a row it shows as much by Space night as by day, and a little
-  /// more on a small key than on a large one; on flat enamel it is round. A
-  /// window's glass keeps it faint, behind what is written there.
+  /// On a key or a row it shows as much in dark mode as in light mode, and a
+  /// little more on a small key than on a large one; on flat enamel it is
+  /// round. A window's glass keeps it faint, behind what is written there.
   final double glossReflection;
 
   /// Speed lines, halftone, portholes and sparkles on large
@@ -88,6 +117,34 @@ class StreamlineEffects with Diagnosticable {
   /// How far a lit lamp's light spills past a part (focus, lit legends),
   /// 0 to 1. The lit gap round a focused part always shows.
   final double lampGlow;
+
+  /// Carries a part's own effects in its style ([asStyle]).
+  static const RawStyleSlot<StreamlineEffects> slot =
+      RawStyleSlot<StreamlineEffects>('streamline.effects', lerp: lerp);
+
+  /// These effects as a part's style: on the part, or on the theme for every
+  /// part of its kind, in place of the theme's own.
+  ///
+  /// ```dart
+  /// StreamlineThemeData.light().copyWith(buttonStyle: StreamlineEffects.plain.asStyle())
+  /// ```
+  StreamlineStyle asStyle() => StreamlineStyle(
+    slots: {slot: WidgetStatePropertyAll<StreamlineEffects>(this)},
+  );
+
+  /// The effects [t] of the way from [a] to [b].
+  static StreamlineEffects lerp(
+    StreamlineEffects a,
+    StreamlineEffects b,
+    double t,
+  ) => StreamlineEffects(
+    finish: t < 0.5 ? a.finish : b.finish,
+    reflection: a.reflection + (b.reflection - a.reflection) * t,
+    glossReflection:
+        a.glossReflection + (b.glossReflection - a.glossReflection) * t,
+    ornament: t < 0.5 ? a.ornament : b.ornament,
+    lampGlow: a.lampGlow + (b.lampGlow - a.lampGlow) * t,
+  );
 
   /// A copy with the given knobs replaced.
   StreamlineEffects copyWith({

@@ -336,7 +336,7 @@ class KitDesk extends InheritedWidget {
 }
 
 /// Minimal's own palette as a palette choice names it: the standard theme's
-/// accent and ground by day and by night, for [MinimalPaletteSwatch].
+/// accent and ground in light and dark mode, for [MinimalPaletteSwatch].
 final RawNamedPalette kitStandardPalette = RawNamedPalette(
   id: 'standard',
   label: 'Standard',

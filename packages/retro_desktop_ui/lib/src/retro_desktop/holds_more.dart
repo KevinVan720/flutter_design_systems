@@ -764,8 +764,8 @@ class RetroDesktopResizable extends StatelessWidget {
           t,
           held: states.contains(WidgetState.pressed),
           child: DecoratedBox(
-            // The bar's sides are a control's line, which night lifts off
-            // the graphite (the day's is the outline's black); by night the
+            // The bar's sides are a control's line, which dark mode lifts off
+            // the graphite (light mode's is the outline's black); in dark mode the
             // bevel's shade sits too near the bar's grey, so the grip takes
             // that line too.
             decoration: BoxDecoration(
@@ -1406,6 +1406,7 @@ class RetroDesktopTimelineEntry {
     this.note,
     this.done = false,
     this.current = false,
+    this.mark,
   });
 
   /// What happened, or will.
@@ -1422,6 +1423,9 @@ class RetroDesktopTimelineEntry {
 
   /// Whether it is happening now.
   final bool current;
+
+  /// A small mark on the rule in the box's place, 16 across at the reader's normal text size: a `RetroDesktopWorkMark`.
+  final Widget? mark;
 }
 
 /// What happened, in order, down a line: each step a square on it, filled in the text colour once done, lit while it is the one
@@ -1454,6 +1458,8 @@ class RetroDesktopTimeline extends StatelessWidget {
   Widget _bare(BuildContext context) {
     final t = RetroDesktopTheme.of(context);
     final c = t.colors;
+    final markSize = MediaQuery.textScalerOf(context).scale(16);
+    final rail = entries.any((entry) => entry.mark != null) ? markSize : 10.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1467,28 +1473,29 @@ class RetroDesktopTimeline extends StatelessWidget {
                   // The mark's own width: it stands on the column's edge,
                   // the words where they were.
                   SizedBox(
-                    width: 10,
+                    width: rail,
                     child: Column(
                       children: [
                         SizedBox(
                           width: 1,
-                          height: 6,
+                          height: entries[i].mark == null ? 6 : 3,
                           child: i == 0 ? null : ColoredBox(color: c.outline),
                         ),
-                        Container(
-                          width: 10,
-                          height: 10,
-                          decoration: ShapeDecoration(
-                            color: entries[i].current
-                                ? c.highlight
-                                : entries[i].done
-                                ? c.text
-                                : c.paper,
-                            shape: t.shapes.small.copyWith(
-                              side: BorderSide(color: c.text),
+                        entries[i].mark ??
+                            Container(
+                              width: 10,
+                              height: 10,
+                              decoration: ShapeDecoration(
+                                color: entries[i].current
+                                    ? c.highlight
+                                    : entries[i].done
+                                    ? c.text
+                                    : c.paper,
+                                shape: t.shapes.small.copyWith(
+                                  side: BorderSide(color: c.text),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
                         Expanded(
                           child: SizedBox(
                             width: 1,

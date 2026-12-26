@@ -234,13 +234,17 @@ class RetroDesktopSheetPage<T> extends Page<T> {
         settings: this,
         barrierLabel: RawWidgetsLocalizations.of(context).closeButtonLabel,
         time: motion.raise,
-        builder: (sheetContext, _) => Center(
-          child: SizedBox(
-            width: 560,
-            height: drawer ? null : most(sheetContext),
-            child: ConstrainedBox(
-              constraints: BoxConstraints(maxHeight: most(sheetContext)),
-              child: card(sheetContext),
+        builder: (sheetContext, _) => RawAboveKeyboard(
+          child: Builder(
+            builder: (sheetContext) => Center(
+              child: SizedBox(
+                width: 560,
+                height: drawer ? null : most(sheetContext),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: most(sheetContext)),
+                  child: card(sheetContext),
+                ),
+              ),
             ),
           ),
         ),

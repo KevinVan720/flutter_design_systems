@@ -7,9 +7,9 @@ part of '../checks.dart';
 /// `ClipRect`, a rounded clip, a scroll view's edge, a box round a label and
 /// its specimen) cuts the shadow at the clip's edge, a straight line where a
 /// soft falloff belongs: a raised part cut flat at the side its light comes
-/// from by day, and at its foot by night. A shadow cast by a square box behind
-/// a visible box with round corners shows as a square corner behind the round
-/// one.
+/// from in light mode, and at its foot in dark mode. A shadow cast by a square
+/// box behind a visible box with round corners shows as a square corner behind
+/// the round one.
 ///
 /// Each box that casts (a decoration with shadows, a physical model with an
 /// elevation, a custom paint) is painted alone, with room round it, and

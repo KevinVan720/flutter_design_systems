@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/corners.dart';
 import 'button.dart';
 import 'overlays.dart';
+import 'parts/field_room.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
@@ -54,12 +55,14 @@ Widget _panel(
       ),
       child: StudioSurface(
         decoration: face,
-        child: Padding(
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: studioFieldRoom(context),
           padding:
               layered.padding(Directionality.of(context)) ??
               const EdgeInsets.all(StudioSpacing.regular),
-          // The panel is a plate: a key on it sits in a socket.
-          child: StudioGroundScope(
+          child: // The panel is a plate: a key on it sits in a socket.
+          StudioGroundScope(
             ground: StudioGround.plate,
             child: DefaultTextStyle.merge(
               style: layered.text(
@@ -161,6 +164,7 @@ class StudioHoverCard extends StatelessWidget {
     required this.content,
     this.width = 300,
     this.style,
+    this.controller,
   });
 
   /// What the pointer rests on.
@@ -179,12 +183,17 @@ class StudioHoverCard extends StatelessWidget {
   /// `fixedSize`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
       dampingRatio: StudioTheme.of(context).motion.overlay.dampingRatio,
       stiffness: StudioTheme.of(context).motion.overlay.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: const RawPopoverPlacement(

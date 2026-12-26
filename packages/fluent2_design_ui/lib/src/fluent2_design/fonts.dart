@@ -7,8 +7,8 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Fluent 2's typefaces, or null when the app does. Every
-/// Fluent 2 text style and glyph passes it (`TextStyle.package`,
-/// `IconData.fontPackage`).
+/// Fluent 2 text style names its family under it, as Flutter registers it, and
+/// every glyph passes it (`IconData.fontPackage`).
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? fluent2FontPackage = 'fluent2_design_ui';
 

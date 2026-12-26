@@ -74,7 +74,7 @@ Color claySeriesColor(ClayColors c, int i) {
   return pastel.withSaturation(math.min(pastel.saturation, 0.42)).toColor();
 }
 
-// The accent by night, as given.
+// The accent in dark mode, as given.
 Color _nightAccent(ClayColors c) => c.accent;
 
 /// In light mode, the [i]th series: the accent itself first, then each pastel's hue
@@ -345,7 +345,8 @@ abstract class _AxesPainter extends CustomPainter {
     final plot = d.plotArea;
     final rtl = direction == TextDirection.rtl;
     final dark = c.shadeOf(c.clay).withValues(alpha: 0.16);
-    // By night the lit edge is a whisper: a bright line would read as a rule.
+    // In dark mode the lit edge is a whisper: a bright line would read as a
+    // rule.
     final lit = c.light.withValues(
       alpha: c.brightness == Brightness.dark ? 0.08 : 0.7,
     );
@@ -457,8 +458,8 @@ class _LinePainter extends _AxesPainter {
     if (filled) {
       // Under each line a slab of its pastel clay laid on the floor, its
       // feet rounded: lit inside its top-leading edge, shaded inside its
-      // bottom-trailing one. By night the clay lifted toward the light and
-      // barely warmed (the line's colour mixed into night clay turns to
+      // bottom-trailing one. In dark mode the clay lifted toward the light and
+      // barely warmed (the line's colour mixed into dark mode's clay turns to
       // brick). Every series' slab first, so every line lies over them.
       final night = c.brightness == Brightness.dark;
       for (final (i, s) in d.series.indexed) {

@@ -46,7 +46,7 @@ class FrostedHost extends StatelessWidget {
   /// A change of theme eases from the old colours to the new.
   final FrostedThemeData? theme;
 
-  /// The dark theme; null is [theme]'s night, else Opal's.
+  /// The dark theme; null is [theme]'s dark twin, else Opal's.
   final FrostedThemeData? darkTheme;
 
   /// How compact both appearances stand (the app's stored choice, say), over [theme]'s and [darkTheme]'s own; null keeps
@@ -127,7 +127,7 @@ class FrostedHost extends StatelessWidget {
     final app = FrostedLightFrame(
       child: FrostedToaster(child: _HostMark(child: child)),
     );
-    // Day to night (or one theme to another) eases through
+    // Light to dark (or one theme to another) eases through
     // FrostedThemeData.lerp over the look's base timing; a cut under Reduce
     // Motion.
     final themed = MediaQuery.withClampedTextScaling(

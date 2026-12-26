@@ -1,3 +1,43 @@
+## 5.4.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `GlossSwap` (a word or an icon changes
+  where it stands), `GlossAnimatedRows` (rows come, go and move over), `GlossCounter` (a number moves to its new value
+  digit by digit), `GlossArrivingText` (text that comes in pieces, what is there never moving), `GlossFollowEnd` (a
+  list that stays at its newest row until the reader scrolls away, with a way back), `GlossWorkMark` (waiting,
+  working, needs you, paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and copying)
+  and `GlossSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
+  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
+  the theme.
+- `GlossTimelineEntry.mark` puts a mark of your own, such as a `GlossWorkMark`, on the line.
+  `GlossHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Red Hat Mono along, a typeface with letters all as wide, for `GlossCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- Under `GlossApp` a scroll view's bar on a desktop is drawn in the theme's ink, and a list's end stretches on Android:
+  Flutter's pale grey bar was lost in a light well.
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
+## 5.3.4
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room.
+  Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Gloss: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
+  part's `textStyle` or a part's theme. They were looked for in `gloss_ui` and drawn in another font.
+- `GlossSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`.
+- Keyboard focus shows at a glance on a filled button, a checked box and a switch that is on: the light at the foot of
+  the coloured glass is stronger. It was hard to tell from the glass at rest.
+
 ## 5.3.3
 
 - A label that ends in an ellipsis keeps the feet of its letters: in buttons, menus, tables and steps. Its line cut them

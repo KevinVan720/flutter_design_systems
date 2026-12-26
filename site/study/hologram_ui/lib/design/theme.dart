@@ -21,8 +21,8 @@ HologramThemeData siteTheme(
       : HologramEffects.calm;
   final c = colors.hologramPaletteColors(palette, brightness);
   return brightness == Brightness.dark
-      ? HologramThemeData.night(colors: c, effects: effects)
-      : HologramThemeData.day(colors: c, effects: effects);
+      ? HologramThemeData.dark(colors: c, effects: effects)
+      : HologramThemeData.light(colors: c, effects: effects);
 }
 
 /// The colours a Style or Palette chip draws for [style] on [palette]: the

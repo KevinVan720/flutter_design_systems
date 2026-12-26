@@ -178,8 +178,12 @@ class _ServiceState extends State<_Service> {
         LucideIcons.listChecks,
         LucideIcons.folderKanban,
         LucideIcons.clock3,
+        LucideIcons.messageSquare,
         LucideIcons.settings,
       ];
+      final shown = MediaQuery.sizeOf(ctx).width < CivicLayout.medium
+          ? Place.bar
+          : Place.values;
       return CivicTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -246,30 +250,40 @@ class _ServiceState extends State<_Service> {
                             frame: _frame,
                           ),
                   ),
-                  child: CivicAppShell(
-                    destinations: [
-                      for (final p in Place.values)
-                        CivicNavigationDestination(
-                          icon: Icon(places[p.index]),
-                          label: w.place(p),
+                  // The page's frame stands above the keyboard: the places
+                  // stand aside then, and leave the page their room.
+                  child: WithKeyboard(
+                    builder: (_, keyboard) => CivicAppShell(
+                      destinations: [
+                        for (final p in shown)
+                          CivicNavigationDestination(
+                            icon: Icon(places[p.index]),
+                            label: w.place(p),
+                          ),
+                      ],
+                      selectedIndex: shown.indexOf(
+                        shown == Place.bar ? c.place.inBar : c.place,
+                      ),
+                      onDestinationSelected: (i) => enter(shown[i]),
+                      showPlaces:
+                          (keyboard == 0 &&
+                              c.draft == null &&
+                              c.openedProject == null) ||
+                          MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
+                      child: Semantics(
+                        container: true,
+                        explicitChildNodes: true,
+                        child: StintPane.body(
+                          centred: true,
+                          child: switch (c.place) {
+                            Place.today => overview(),
+                            Place.tasks => taskService(),
+                            Place.projects => projectsPlace(),
+                            Place.time => timePage(),
+                            Place.assistant => assistantPage(),
+                            Place.settings => settingsPage(),
+                          },
                         ),
-                    ],
-                    selectedIndex: c.place.index,
-                    onDestinationSelected: (i) => enter(Place.values[i]),
-                    showPlaces:
-                        (c.draft == null && c.openedProject == null) ||
-                        MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
-                    child: Semantics(
-                      container: true,
-                      explicitChildNodes: true,
-                      child: StintPane.body(
-                        child: switch (c.place) {
-                          Place.today => overview(),
-                          Place.tasks => taskService(),
-                          Place.projects => projectsPlace(),
-                          Place.time => timePage(),
-                          Place.settings => settingsPage(),
-                        },
                       ),
                     ),
                   ),

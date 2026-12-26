@@ -419,7 +419,8 @@ class _Slots extends StatelessWidget {
                       : 'Groceries, ${LedgerFormat.money(context, 412.36)}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  // The initials in the avatar's own ink, by day and night.
+                  // The initials in the avatar's own ink, in light and dark
+                  // mode.
                   style: name == 'initials' ? style.colored(t.onAvatar) : style,
                 ),
               ),

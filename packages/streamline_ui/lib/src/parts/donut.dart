@@ -4,9 +4,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/ink.dart';
 import '../material/metal.dart';
 import '../material/part.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
@@ -49,6 +52,7 @@ class StreamlineDonutChart extends StatelessWidget {
     this.formatValue,
     this.semanticSummary,
     this.onActiveSliceChanged,
+    this.style,
   });
 
   /// The slices, the first from twelve o'clock.
@@ -73,8 +77,18 @@ class StreamlineDonutChart extends StatelessWidget {
   /// Called with the picked slice's index, or null.
   final ValueChanged<int?>? onActiveSliceChanged;
 
+  /// Its style over [StreamlineThemeData.donutChartStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).donutChartStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineDonutChart);
     final l = RawWidgetsLocalizations.of(context);
@@ -228,7 +242,11 @@ class _Middle extends StatelessWidget {
               fontFeatures: const [FontFeature.tabularFigures()],
             ),
             textAlign: TextAlign.center,
-            child: child ?? const SizedBox.shrink(),
+            child: switch (child) {
+              null => const SizedBox.shrink(),
+              final _Reading reading => reading,
+              final own => AppContent.orWords(own),
+            },
           ),
         ),
       ),

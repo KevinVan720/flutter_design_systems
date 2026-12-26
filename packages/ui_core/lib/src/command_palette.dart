@@ -10,6 +10,7 @@ import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'above_keyboard.dart';
 import 'barrier.dart';
 import 'combobox.dart';
 import 'form_field.dart';
@@ -19,6 +20,8 @@ import 'internal/painted_barrier.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
+import 'scrolling_body.dart';
+import 'steady_align.dart';
 
 /// A command in a palette.
 ///
@@ -543,20 +546,22 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
       child: results,
     );
     return widget.layoutBuilder?.call(context, field, list) ??
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            field,
-            Flexible(child: list),
-          ],
+        RawScrollingBody(
+          // A row at least; with less, the field scrolls away with the list.
+          minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+          childMayScroll: true,
+          top: field,
+          child: list,
         );
   }
 }
 
 /// Opens [palette] in a modal route over a barrier; [surfaceBuilder]
 /// paints the panel around it. A command runs after the route has closed
-/// and focus is back where it was.
+/// and focus is back where it was. The panel stands above the on-screen
+/// keyboard, its list giving up the height. [alignment] places it as it
+/// opens; its field then stays where it is while the list gets shorter
+/// ([RawSteadyAlign]).
 ///
 /// The barrier is [barrierColor], or [barrierBuilder]'s painting (a design
 /// system's own screen, as its other modals wear) when given.
@@ -585,17 +590,19 @@ Future<void> showRawCommandPalette({
           FadeTransition(opacity: animation, child: child),
       pageBuilder: (context, _, _) {
         final body = palette((c) => Navigator.of(context).pop(c));
-        return SafeArea(
-          child: Align(
-            alignment: alignment,
-            child: Semantics(
-              scopesRoute: true,
-              namesRoute: true,
-              explicitChildNodes: true,
-              label:
-                  body.semanticLabel ??
-                  RawWidgetsLocalizations.of(context).commandPaletteLabel,
-              child: surfaceBuilder?.call(context, body) ?? body,
+        return RawAboveKeyboard(
+          child: SafeArea(
+            child: RawSteadyAlign(
+              alignment: alignment,
+              child: Semantics(
+                scopesRoute: true,
+                namesRoute: true,
+                explicitChildNodes: true,
+                label:
+                    body.semanticLabel ??
+                    RawWidgetsLocalizations.of(context).commandPaletteLabel,
+                child: surfaceBuilder?.call(context, body) ?? body,
+              ),
             ),
           ),
         );

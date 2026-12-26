@@ -52,9 +52,9 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
 | Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
 | Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
-| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter |
+| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
@@ -76,7 +76,7 @@ const indigo = RawNamedPalette(
 
 Every value Lacquer draws is open.
 
-- **Night and day.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
+- **Dark and light mode.** `LacquerApp(brightness:)` (or `LacquerHost(brightness:)`) left null follows the device;
   `Brightness.dark` or `Brightness.light` pins it, and the change moves on a calm spring.
 - **Your own lacquer and typefaces.** `LacquerThemeData.from(brightness:, ground:, metal:, lacquer:, text:, display:)`
   builds a theme from a brand's colours (see Colour) and its typefaces.
@@ -97,8 +97,8 @@ Every value Lacquer draws is open.
 - **Words and pictures.** Every label, title and message takes a widget.
 - **Copying a part.** To change a part beyond its style, copy its source into your app, rename it and import
   `package:lacquer_ui/lacquer_parts.dart`, the shared helpers (the plate, the trim, the frames' painters).
-- **Presets.** `example/lib/presets/lacquer_presets.dart` builds five from the public API, as code to copy: Salon,
-  Lapis study, Brand house, Cinnabar nacre and Deco office.
+- **Presets.** `example/lib/presets/lacquer_presets.dart` builds six from the public API, as code to copy: Salon,
+  Lapis study, Brand house, Cinnabar nacre, Deco office and Silver.
 
 ## Surfaces
 
@@ -144,12 +144,12 @@ LacquerGroundScope(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the 5.0.0
 changelog shows.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Marcellus, Jost and Amiri use the SIL Open Font License 1.1. Lucide icons
-use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+The package uses the BSD 3-Clause License. Marcellus, Jost, Courier Prime and Amiri use the SIL Open Font License 1.1.
+Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
 `THIRD_PARTY_NOTICES/`.

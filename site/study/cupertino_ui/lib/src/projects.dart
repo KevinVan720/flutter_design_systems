@@ -38,6 +38,7 @@ extension _Projects on _Desk {
           child: StintPane.detail(
             child: barred(
               columnBar(
+                side: WideWindow.sideOf(context),
                 title: open ? c.projectName(id) : null,
                 trailing: [commandsKey()],
               ),
@@ -154,7 +155,7 @@ extension _Projects on _Desk {
 
       return ListView(
         key: PageStorageKey('project-$id'),
-        padding: const EdgeInsets.only(bottom: 24),
+        padding: WideWindow.padding(context, const EdgeInsets.only(bottom: 24)),
         children: [
           Align(
             alignment: AlignmentDirectional.topStart,
@@ -303,37 +304,47 @@ extension _Projects on _Desk {
   /// The team: each teammate's role, their week and what they are on now.
   /// On a wide window the control stands as it does over the list, so it stays
   /// under the pointer that pressed it.
-  Widget _teamPage(bool wide) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 12),
-        children: [
-          Align(
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(
-              width: wide ? _listWidth : null,
-              child: _projectTabs(),
-            ),
+  Widget _teamPage(bool wide) => Builder(
+    builder: (context) {
+      final side = WideWindow.beside(context);
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: wide ? side + 760 : double.infinity,
           ),
-          CupertinoListSection.insetGrouped(
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 12),
             children: [
-              for (final person in team)
-                _RowTile(
-                  title: Text(c.personName(person.id)),
-                  subtitle: Text(
-                    '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'
-                    '${switch (c.currentTask(person.id)) {
-                      final task? => w.nowOn(w.text(task.title)),
-                      null => w.noTimerRunning,
-                    }}',
-                  ),
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: wide ? _listWidth : null,
+                  child: _projectTabs(),
                 ),
+              ),
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: side),
+                child: CupertinoListSection.insetGrouped(
+                  children: [
+                    for (final person in team)
+                      _RowTile(
+                        title: Text(c.personName(person.id)),
+                        subtitle: Text(
+                          '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'
+                          '${switch (c.currentTask(person.id)) {
+                            final task? => w.nowOn(w.text(task.title)),
+                            null => w.noTimerRunning,
+                          }}',
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ],
-      ),
-    ),
+        ),
+      );
+    },
   );
 }

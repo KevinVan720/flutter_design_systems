@@ -17,11 +17,13 @@ extension _Today on _WorkspaceState {
   /// A section's index, two figures in the app's digits: 01, 02…
   String index(int n) => n < 10 ? '${w.number(0)}${w.number(n)}' : w.number(n);
 
-  Widget today() => LacquerScreen(
+  Widget today() => _Page(
     topBar: LacquerAppBar(
       title: Text(w.today),
       actions: [
-        glyphKey(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        // A phone's bar has no place for Settings.
+        if (MediaQuery.sizeOf(context).width < _tabletWidth)
+          glyphKey(LucideIcons.settings2, w.settings, () => go(Place.settings)),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),
@@ -439,6 +441,11 @@ extension _Today on _WorkspaceState {
         // Switch task is an outlined key beside it.
         final stop = LacquerButton.primary(
           key: const ValueKey('today-action-first'),
+          isDestructiveAction: switch (LacquerTheme.of(ctx)) {
+            LacquerThemeData(:final colors, :final ornament) =>
+              colors.brightness == Brightness.light &&
+                  ornament.inlay == LacquerInlay.silver,
+          },
           icon: const Icon(LucideIcons.square),
           onPressed: c.stopTimer,
           child: Text(w.stopTimer),

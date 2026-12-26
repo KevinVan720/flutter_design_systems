@@ -74,7 +74,7 @@ class ComicMenuBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.menuStyle], _none);
-    final rim = comicBorderSide(t, look, c.nightLine, 3);
+    final rim = comicBorderSide(t, look, c.darkModeLine, 3);
     final shape = (comicPartShape(
       t,
       look,
@@ -511,7 +511,7 @@ Future<void> showComicCommand(
   );
   return showRawCommandPalette(
     context: context,
-    // Screened with dots (law 1), over an overprint of the ground at night.
+    // Screened with dots (law 1), over an overprint of the ground in dark mode.
     barrierBuilder: (context, animation) => ComicScreenScrim(
       animation: animation,
       color: ComicTheme.of(context).colors.scrim,
@@ -659,7 +659,7 @@ class ComicDataTable<R> extends StatelessWidget {
             bottom:
                 look.side ??
                 BorderSide(
-                  color: look.sideColor ?? c.nightLine,
+                  color: look.sideColor ?? c.darkModeLine,
                   width: t.borderWidth(3),
                 ),
           ),
@@ -869,7 +869,7 @@ class ComicScrollArea extends StatelessWidget {
                   look.at(thumb.states).backgroundColor ??
                   (thumb.states.contains(WidgetState.pressed)
                       ? c.caption
-                      : c.nightLine),
+                      : c.darkModeLine),
               shape: comicShapeOr(
                 look,
                 t.shapes.capsule,
@@ -1015,7 +1015,7 @@ class ComicResizable extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             ColoredBox(
-              color: look.sideColor ?? look.side?.color ?? c.nightLine,
+              color: look.sideColor ?? look.side?.color ?? c.darkModeLine,
             ),
             OverflowBox(
               minWidth: across ? 14 : 40,
@@ -1035,7 +1035,7 @@ class ComicResizable extends StatelessWidget {
                         side: BorderSide(
                           color: states.contains(WidgetState.focused)
                               ? t.focus.color
-                              : c.nightLine,
+                              : c.darkModeLine,
                           width: thickness,
                         ),
                       ),
@@ -1162,7 +1162,7 @@ class ComicReorderableListView<T extends Object> extends StatelessWidget {
           side:
               look.side ??
               BorderSide(
-                color: look.sideColor ?? c.nightLine,
+                color: look.sideColor ?? c.darkModeLine,
                 width: t.borderWidth(3),
               ),
         );

@@ -855,7 +855,7 @@ class BrutalInsetFocusPainter extends CustomPainter {
       canvas,
       (Offset.zero & size).deflate(BrutalMetrics.focusGap),
       color,
-      BrutalMetrics.focusWidth,
+      brutalFocusBar,
     );
   }
 

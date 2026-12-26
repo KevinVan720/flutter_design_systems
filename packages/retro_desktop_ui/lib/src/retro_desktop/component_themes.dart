@@ -107,6 +107,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
     this.pagination = const RetroDesktopStyle(),
     this.colorPicker = const RetroDesktopStyle(),
     this.desktop = const RetroDesktopStyle(),
+    this.animatedRows = const RetroDesktopStyle(),
+    this.arrivingText = const RetroDesktopStyle(),
+    this.codeBlock = const RetroDesktopStyle(),
+    this.counter = const RetroDesktopStyle(),
+    this.followEnd = const RetroDesktopStyle(),
+    this.soundBars = const RetroDesktopStyle(),
+    this.swap = const RetroDesktopStyle(),
+    this.workMark = const RetroDesktopStyle(),
     this.well = const RetroDesktopStyle(),
     this.window = const RetroDesktopStyle(),
   });
@@ -270,6 +278,30 @@ class RetroDesktopComponentThemes with Diagnosticable {
   /// The desktop's background appearance.
   final RetroDesktopStyle desktop;
 
+  /// A `RetroDesktopAnimatedRows`'s appearance.
+  final RetroDesktopStyle animatedRows;
+
+  /// A `RetroDesktopArrivingText`'s appearance.
+  final RetroDesktopStyle arrivingText;
+
+  /// A `RetroDesktopCodeBlock`'s appearance.
+  final RetroDesktopStyle codeBlock;
+
+  /// A `RetroDesktopCounter`'s appearance.
+  final RetroDesktopStyle counter;
+
+  /// A `RetroDesktopFollowEnd`'s appearance.
+  final RetroDesktopStyle followEnd;
+
+  /// A `RetroDesktopSoundBars`'s appearance.
+  final RetroDesktopStyle soundBars;
+
+  /// A `RetroDesktopSwap`'s appearance.
+  final RetroDesktopStyle swap;
+
+  /// A `RetroDesktopWorkMark`'s appearance.
+  final RetroDesktopStyle workMark;
+
   static const List<String> _names = [
     'defaultButton',
     'button',
@@ -324,6 +356,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
     'pagination',
     'colorPicker',
     'desktop',
+    'animatedRows',
+    'arrivingText',
+    'codeBlock',
+    'counter',
+    'followEnd',
+    'soundBars',
+    'swap',
+    'workMark',
   ];
 
   List<RetroDesktopStyle> get _all => [
@@ -380,6 +420,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
     pagination,
     colorPicker,
     desktop,
+    animatedRows,
+    arrivingText,
+    codeBlock,
+    counter,
+    followEnd,
+    soundBars,
+    swap,
+    workMark,
   ];
 
   static RetroDesktopComponentThemes _of(List<RetroDesktopStyle> s) =>
@@ -437,6 +485,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
         pagination: s[50],
         colorPicker: s[51],
         desktop: s[52],
+        animatedRows: s[53],
+        arrivingText: s[54],
+        codeBlock: s[55],
+        counter: s[56],
+        followEnd: s[57],
+        soundBars: s[58],
+        swap: s[59],
+        workMark: s[60],
       );
 
   /// This with the named themes changed.
@@ -494,6 +550,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
     RetroDesktopStyle? pagination,
     RetroDesktopStyle? colorPicker,
     RetroDesktopStyle? desktop,
+    RetroDesktopStyle? animatedRows,
+    RetroDesktopStyle? arrivingText,
+    RetroDesktopStyle? codeBlock,
+    RetroDesktopStyle? counter,
+    RetroDesktopStyle? followEnd,
+    RetroDesktopStyle? soundBars,
+    RetroDesktopStyle? swap,
+    RetroDesktopStyle? workMark,
   }) => RetroDesktopComponentThemes(
     defaultButton: defaultButton ?? this.defaultButton,
     button: button ?? this.button,
@@ -548,6 +612,14 @@ class RetroDesktopComponentThemes with Diagnosticable {
     pagination: pagination ?? this.pagination,
     colorPicker: colorPicker ?? this.colorPicker,
     desktop: desktop ?? this.desktop,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    codeBlock: codeBlock ?? this.codeBlock,
+    counter: counter ?? this.counter,
+    followEnd: followEnd ?? this.followEnd,
+    soundBars: soundBars ?? this.soundBars,
+    swap: swap ?? this.swap,
+    workMark: workMark ?? this.workMark,
   );
 
   /// Between [a] and [b], theme by theme.

@@ -4,10 +4,12 @@ import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/bands.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'kit.dart';
 
@@ -30,6 +32,7 @@ class PolariscopeRulerPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.style,
   });
 
   /// The value under the pointer.
@@ -63,8 +66,19 @@ class PolariscopeRulerPicker extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its style over [PolariscopeThemeData.rulerPickerStyle]: `backgroundColor`
+  /// (the ink of its pointer), `foregroundColor` and `textStyle` (its words),
+  /// `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).rulerPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -268,6 +282,7 @@ class PolariscopeDialPicker extends StatelessWidget {
     this.semanticLabel,
     this.onChangeStart,
     this.onChangeEnd,
+    this.style,
   });
 
   /// The value the knob points to.
@@ -304,8 +319,19 @@ class PolariscopeDialPicker extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
+  /// Its style over [PolariscopeThemeData.dialPickerStyle]: `backgroundColor`
+  /// (the ink of its pointer), `foregroundColor` and `textStyle` (its words),
+  /// `sideColor` (its hairlines), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).dialPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;
@@ -358,7 +384,7 @@ class PolariscopeDialPicker extends StatelessWidget {
                       radius: r - band / 2,
                       width: 4,
                       groove: enabled
-                          ? (c.isDay
+                          ? (c.isLight
                                 ? c.inkSoft.withValues(alpha: 0.7)
                                 : c.rule)
                           : c.annealed,
@@ -517,6 +543,7 @@ class PolariscopeColorPicker extends StatefulWidget {
     required this.value,
     required this.onChanged,
     this.showAlpha = false,
+    this.style,
   });
 
   /// The colour.
@@ -527,6 +554,11 @@ class PolariscopeColorPicker extends StatefulWidget {
 
   /// Whether it offers an opacity strip.
   final bool showAlpha;
+
+  /// Its style over [PolariscopeThemeData.colorPickerStyle]: `foregroundColor`
+  /// and `textStyle` (its words), `sideColor` (its hairlines), and its own
+  /// light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeColorPicker> createState() => _ColorPickerState();
@@ -563,7 +595,12 @@ class _ColorPickerState extends State<PolariscopeColorPicker> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).colorPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -769,6 +806,7 @@ class PolariscopeWheelPicker extends StatelessWidget {
     required this.onChanged,
     this.semanticLabel,
     this.visibleItemCount = 5,
+    this.style,
   });
 
   /// The drums.
@@ -786,8 +824,18 @@ class PolariscopeWheelPicker extends StatelessWidget {
   /// How many items each drum shows.
   final int visibleItemCount;
 
+  /// Its style over [PolariscopeThemeData.wheelPickerStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).wheelPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final enabled = onChanged != null;

@@ -915,7 +915,10 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
     // picker: by reading order alone the grid, whose focus spans the
     // headers, would come first.
     return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
+      policy: OrderedTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: FocusTraversalOrder(
         order: const NumericFocusOrder(1),
         child: Focus(

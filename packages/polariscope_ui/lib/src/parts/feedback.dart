@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
@@ -11,6 +12,7 @@ import '../material/stress.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
@@ -74,6 +76,7 @@ class PolariscopeBadge extends StatelessWidget {
     this.child,
     this.tone = PolariscopeTone.danger,
     this.semanticLabel,
+    this.style,
   });
 
   /// Its words, short: a count. A dot when null.
@@ -88,11 +91,26 @@ class PolariscopeBadge extends StatelessWidget {
   /// What a screen reader says for it.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.badgeStyle]: `backgroundColor` (the
+  /// ink of its face), `foregroundColor` and `textStyle` (its words), and its
+  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).badgeStyle],
+    _build,
+    ground: DressedGround.face,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final ink = tone == PolariscopeTone.neutral ? c.key : _toneInk(c, tone);
+    final look = RawStyleOf([style, theme.badgeStyle], const {});
+    final ink =
+        look.backgroundColor ??
+        (tone == PolariscopeTone.neutral ? c.key : _toneInk(c, tone));
     final words = label;
     final mark = Semantics(
       label: semanticLabel ?? words,
@@ -119,7 +137,7 @@ class PolariscopeBadge extends StatelessWidget {
                       words,
                       maxLines: 1,
                       style: theme.textTheme.caption.copyWith(
-                        color: _onInk(c, ink),
+                        color: look.foregroundColor ?? _onInk(c, ink),
                         fontVariations: const [FontVariation.weight(650)],
                         fontFeatures: const [FontFeature.tabularFigures()],
                         height: 1.2,
@@ -135,7 +153,7 @@ class PolariscopeBadge extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        marked,
+        AppContent(child: marked),
         PositionedDirectional(
           top: words == null ? -1 : -8,
           end: words == null ? -1 : -10,
@@ -170,6 +188,7 @@ class PolariscopeTag extends StatelessWidget {
     this.tone = PolariscopeTone.neutral,
     this.icon,
     this.onDeleted,
+    this.style,
   });
 
   /// Its words.
@@ -184,8 +203,16 @@ class PolariscopeTag extends StatelessWidget {
   /// Shows a remove cross that calls this.
   final VoidCallback? onDeleted;
 
+  /// Its style over [PolariscopeThemeData.tagStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      dressed(context, [style, PolariscopeTheme.of(context).tagStyle], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final ink = _toneInk(c, tone);
@@ -282,6 +309,7 @@ class PolariscopeBanner extends StatelessWidget {
     this.icon,
     this.actions = const [],
     this.onDismiss,
+    this.style,
   });
 
   /// What it says.
@@ -302,8 +330,20 @@ class PolariscopeBanner extends StatelessWidget {
   /// Shows a close key that calls this.
   final VoidCallback? onDismiss;
 
+  /// Its style over [PolariscopeThemeData.bannerStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).bannerStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final ink = _toneInk(c, tone);
@@ -356,7 +396,11 @@ class PolariscopeBanner extends StatelessWidget {
                     ),
                     if (actions.isNotEmpty) ...[
                       const SizedBox(height: 10),
-                      Wrap(spacing: 8, runSpacing: 8, children: actions),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: AppContent.all(actions),
+                      ),
                     ],
                   ],
                 ),
@@ -416,6 +460,7 @@ class PolariscopeStatusView extends StatelessWidget {
     this.tone,
     this.actions = const [],
     this.compact = false,
+    this.style,
   });
 
   /// What happened, short.
@@ -436,8 +481,18 @@ class PolariscopeStatusView extends StatelessWidget {
   /// Smaller, for a card or a list.
   final bool compact;
 
+  /// Its style over [PolariscopeThemeData.statusViewStyle]: `foregroundColor`
+  /// and `textStyle` (its words), and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).statusViewStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final t = tone;
@@ -499,7 +554,7 @@ class PolariscopeStatusView extends StatelessWidget {
                 alignment: WrapAlignment.center,
                 spacing: 8,
                 runSpacing: 8,
-                children: actions,
+                children: AppContent.all(actions),
               ),
             ],
           ],
@@ -524,13 +579,22 @@ class PolariscopeStatusView extends StatelessWidget {
 /// {@category Feedback}
 class PolariscopeSpinner extends StatefulWidget {
   /// A spinner [size] across.
-  const PolariscopeSpinner({super.key, this.size = 28, this.semanticLabel});
+  const PolariscopeSpinner({
+    super.key,
+    this.size = 28,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// Its diameter.
   final double size;
 
   /// What a screen reader says; the localized "loading" when null.
   final String? semanticLabel;
+
+  /// Its style over [PolariscopeThemeData.spinnerStyle]: its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeSpinner> createState() => _SpinnerState();
@@ -567,7 +631,12 @@ class _SpinnerState extends State<PolariscopeSpinner>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).spinnerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final s = widget.size;
     final band = math.max(4.0, s * 0.2);
     final mid = s / 2 - band / 2;
@@ -611,6 +680,7 @@ class PolariscopeSkeleton extends StatelessWidget {
     this.width,
     this.height = 12,
     this.semanticLabel,
+    this.style,
   }) : circle = false;
 
   /// A disc [height] across: an avatar's place.
@@ -618,10 +688,12 @@ class PolariscopeSkeleton extends StatelessWidget {
     super.key,
     this.height = 40,
     this.semanticLabel,
+    this.style,
   }) : width = height,
        circle = true;
 
-  /// Its width; the room's when null.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -633,19 +705,31 @@ class PolariscopeSkeleton extends StatelessWidget {
   /// What a screen reader says; the localized "loading" when null.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.skeletonStyle]: its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => Semantics(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).skeletonStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => Semantics(
     label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
     excludeSemantics: true,
-    child: SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: Moulding(
-        kind: PolariscopeSkeleton,
-        mould: Mould(
-          ground: groundOf(context),
-          radius: circle ? height / 2 : math.min(height / 2, 8),
-          residual: 0.6,
+    child: LimitedBox(
+      maxWidth: width ?? 160,
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: Moulding(
+          kind: PolariscopeSkeleton,
+          mould: Mould(
+            ground: groundOf(context),
+            radius: circle ? height / 2 : math.min(height / 2, 8),
+            residual: 0.6,
+          ),
         ),
       ),
     ),
@@ -683,6 +767,7 @@ class PolariscopeMeter extends StatelessWidget {
     this.optimum,
     this.semanticLabel,
     this.semanticValue,
+    this.style,
   }) : assert(min < max);
 
   /// The measure.
@@ -709,8 +794,17 @@ class PolariscopeMeter extends StatelessWidget {
   /// What a screen reader says for the value; a percentage when null.
   final String? semanticValue;
 
+  /// Its style over [PolariscopeThemeData.meterStyle]: its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).meterStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     return RawMeter(
       value: value,
@@ -793,6 +887,7 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
     required this.onRefresh,
     required this.child,
     this.refreshLabel,
+    this.style,
   });
 
   /// Refreshes the list; the spinner shows until it completes.
@@ -804,8 +899,20 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
   /// What a screen reader calls the refresh action.
   final String? refreshLabel;
 
+  /// Its style over [PolariscopeThemeData.refreshStyle]: `backgroundColor` (its
+  /// plate), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).refreshStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final c = PolariscopeTheme.of(context).colors;
     return RawRefreshIndicator(
       onRefresh: onRefresh,
@@ -855,7 +962,7 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
           ),
         ),
       ),
-      child: child,
+      child: AppContent(child: child),
     );
   }
 }

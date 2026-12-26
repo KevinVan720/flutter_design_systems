@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/selection.dart';
 import '../material/resting.dart';
@@ -12,6 +13,7 @@ import '../material/item.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'editing.dart';
 
@@ -80,7 +82,8 @@ class PolariscopeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = PolariscopeTheme.of(context);
+    // The words round the control stand on the page.
+    final theme = pageThemeOf(context);
     final c = theme.colors;
     return RawInputDecorator(
       labelText: labelText,
@@ -354,6 +357,7 @@ class PolariscopeTextField extends StatelessWidget {
     this.trailing,
     this.contextMenuBuilder = PolariscopeTextSelectionMenu.editable,
     this.semanticLabel,
+    this.style,
   });
 
   /// The text; the field keeps its own when null.
@@ -430,8 +434,21 @@ class PolariscopeTextField extends StatelessWidget {
   /// given; null for none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
+  /// Its style over [PolariscopeThemeData.textFieldStyle]: `backgroundColor`
+  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).textFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final style = theme.textTheme.body.copyWith(
@@ -444,11 +461,13 @@ class PolariscopeTextField extends StatelessWidget {
     final line =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 15) *
         (style.height ?? 22 / 15);
+    final look = RawStyleOf([this.style, theme.textFieldStyle], const {});
+    final room = fieldRoom(theme.density);
     final v = trailing == null || (maxLines ?? 2) > 1
-        ? 12.0
+        ? room
         : math.max(
             0.0,
-            12 -
+            room -
                 math.max(
                       0.0,
                       RawTapTargets.of(context).sizeOn().height - line,
@@ -491,7 +510,7 @@ class PolariscopeTextField extends StatelessWidget {
           typing: true,
           enabled: enabled,
           error: field.states.contains(WidgetState.error),
-          minHeight: (maxLines ?? 2) > 1 ? 84 : 46,
+          minHeight: heightOf(context, look, (maxLines ?? 2) > 1 ? 84 : 46),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(kFieldNotchRoom, v, 14, v),
             child: IconTheme.merge(
@@ -576,6 +595,8 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   /// The choices.
@@ -604,10 +625,27 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
 
+  /// Its style over [PolariscopeThemeData.selectStyle]: `backgroundColor` (its
+  /// pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
+  /// The list's style over [PolariscopeThemeData.menuStyle].
+  final PolariscopeStyle? menuStyle;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).selectStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final look = RawStyleOf([style, theme.selectStyle], const {});
     final enabled = onChanged != null;
     return PolariscopeField(
       labelText: label,
@@ -625,9 +663,12 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
         isOptionEnabled: (o) => items.firstWhere((i) => i.value == o).enabled,
         presentation: RawSelectPopover<T>(
           placement: const RawPopoverPlacement(gap: 6),
-          surfaceBuilder: (context, info, menu) => PolariscopeMenuSurface(
-            animation: info.animation,
-            child: menu.buildList(context, padding: const EdgeInsets.all(6)),
+          surfaceBuilder: (context, info, menu) => AppContent(
+            child: PolariscopeMenuSurface(
+              animation: info.animation,
+              style: menuStyle,
+              child: menu.buildList(context, padding: const EdgeInsets.all(6)),
+            ),
           ),
         ),
         optionBuilder: (context, option, states) => PolariscopeMenuItem(
@@ -647,6 +688,7 @@ class PolariscopeSelect<T extends Object> extends StatelessWidget {
             focused: focusedIn(states) || field.isOpen,
             enabled: enabled,
             error: errorText != null,
+            minHeight: heightOf(context, look, 46),
             child: Padding(
               padding: const EdgeInsetsDirectional.fromSTEB(
                 kFieldNotchRoom,
@@ -698,6 +740,7 @@ class PolariscopeMenuSurface extends StatelessWidget {
     super.key,
     required this.child,
     this.animation,
+    this.style,
   });
 
   /// The menu's items.
@@ -706,8 +749,20 @@ class PolariscopeMenuSurface extends StatelessWidget {
   /// Its opening, or null when shown at once.
   final Animation<double>? animation;
 
+  /// Its style over [PolariscopeThemeData.menuStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).menuStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     Widget plate = Moulding(
@@ -796,7 +851,9 @@ class PolariscopeMenuItem extends StatelessWidget {
         ? polariscopeTintedFace(ground, opticsOf(context), 1)
         : ground;
     return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 40),
+      constraints: BoxConstraints(
+        minHeight: theme.density.height(40, least: 24),
+      ),
       child: MouldedItem(
         states: states,
         selected: printed,

@@ -1,7 +1,7 @@
 name: comic_ui
 description: >-
   A Flutter design system drawn as a printed comic page: inked panels, speech balloons and Ben-Day dots in flat inks, every change of state a quick cut or pop.
-version: 5.5.0
+version: 5.7.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/comic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/comic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/comic_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - comic
 screenshots:
-  - description: "Comic on a 1024 × 768 desktop by day: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint."
+  - description: "Comic on a 1024 × 768 desktop in light mode: the book list in inked rows beside the open book's form, lettered in capitals on warm newsprint."
     path: screenshots/desktop_light.webp
-  - description: "Comic on a 375 × 812 phone by day: the book list with coloured status tags in inked rows, above the tab bar."
+  - description: "Comic on a 375 × 812 phone in light mode: the book list with coloured status tags in inked rows, above the tab bar."
     path: screenshots/phone_light.webp
-  - description: "Comic on a 1024 × 768 desktop by night: the same list and form in the night issue's dark inks."
+  - description: "Comic on a 1024 × 768 desktop in dark mode: the same list and form in the dark issue's inks."
     path: screenshots/desktop_dark.webp
-  - description: "Comic on a 375 × 812 phone by night: the book list and the tab bar in dark inks."
+  - description: "Comic on a 375 × 812 phone in dark mode: the book list and the tab bar in dark inks."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
     sdk: flutter
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:
@@ -61,3 +61,7 @@ flutter:
           weight: 700
         - asset: assets/fonts/ShantellSans-800.ttf
           weight: 800
+    - family: RecursiveMono
+      fonts:
+        - asset: assets/fonts/RecursiveMono-Regular.ttf
+          weight: 400

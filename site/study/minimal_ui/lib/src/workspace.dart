@@ -5,6 +5,7 @@ const _icons = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -186,6 +187,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return MinimalTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -208,14 +211,14 @@ class _WorkspaceState extends State<_Workspace> {
           child: RawAdaptiveShell(
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_icons[p.index]),
                 ),
             ],
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             destinationBuilder: (ctx, item, details) {
               final selected = details.states.contains(WidgetState.selected);
               final focused = details.states.contains(WidgetState.focused);
@@ -302,10 +305,10 @@ class _WorkspaceState extends State<_Workspace> {
                   child: bar
                       ? Row(
                           children: [
-                            for (final place in Place.values)
+                            for (final (i, place) in places.indexed)
                               Expanded(
                                 flex: tabFlex(place),
-                                child: destinations[place.index],
+                                child: destinations[i],
                               ),
                           ],
                         )
@@ -365,6 +368,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),
@@ -436,3 +440,36 @@ EdgeInsets _washPadding(BuildContext context) => EdgeInsets.fromLTRB(
 /// A tile's style with [_washPadding].
 MinimalStyle _washed(BuildContext context) =>
     MinimalStyle(padding: WidgetStatePropertyAll(_washPadding(context)));
+
+/// One of Stint's pages on Minimal's scaffold: in a wide window in the middle
+/// of its room, its bar's words and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth,
+    this.narrower,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double? maxWidth;
+
+  /// The most it takes in a wide window, its margins and all.
+  final double? narrower;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: narrower,
+    builder: (context, beside, width) => MinimalScaffold(
+      topBar: topBar,
+      scroll: scroll,
+      maxWidth: maxWidth ?? (beside.horizontal == 0 ? null : width),
+      footer: footer,
+      body: body,
+    ),
+  );
+}

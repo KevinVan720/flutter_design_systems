@@ -610,9 +610,9 @@ class StudioListBezel extends StatelessWidget {
         ],
       ),
       child: CustomPaint(
-        // By night the rim is laid over the glass's edge, so the glass's own
-        // contact shadow can't darken it; by day that shadow shades the rim's
-        // lower edge, as it always has.
+        // In dark mode the rim is laid over the glass's edge, so the glass's
+        // own contact shadow can't darken it; in light mode that shadow shades
+        // the rim's lower edge, as it always has.
         painter: night
             ? null
             : _BezelRimPainter(c, StudioTheme.of(context).radiusBank),
@@ -653,19 +653,19 @@ class StudioListBezel extends StatelessWidget {
 // How wide the bezel's metal rim is.
 const double _bezelRim = 2;
 
-// The light the bezel's top edge catches by night: brighter than the panels'
-// faint edge, as bare aluminium catches more of the room's light than
+// The light the bezel's top edge catches in dark mode: brighter than the
+// panels' faint edge, as bare aluminium catches more of the room's light than
 // graphite does.
 const Color _nightEdgeLight = Color(0x59FFFFFF);
 
-// The bezel's metal rim, framing the glass, its top edge catching the light,
-// so an open list stands apart from any glass under it. By day it is the
+// The bezel's metal rim, framing the glass, its top edge catching the light, so
+// an open list stands apart from any glass under it. In light mode it is the
 // bars' anodised tone, and the list's shadow on the pale panel parts it from
-// what lies under it. By night a field's glass is as black as the list's and
-// no shadow reads on it, so the rim is the caps' brushed aluminium, lit from
-// above: falling from the caps' tone to halfway to their lower tone, it
-// stands clear of the glass on both sides of it, all round, and its
-// top edge catches the room's light.
+// what lies under it. In dark mode a field's glass is as black as the list's
+// and no shadow reads on it, so the rim is the caps' brushed aluminium, lit
+// from above: falling from the caps' tone to halfway to their lower tone, it
+// stands clear of the glass on both sides of it, all round, and its top edge
+// catches the room's light.
 class _BezelRimPainter extends CustomPainter {
   _BezelRimPainter(this.colors, this.radius, {this.over = false});
 

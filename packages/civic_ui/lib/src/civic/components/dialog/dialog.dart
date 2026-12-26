@@ -49,17 +49,19 @@ Future<T?> showCivicDialog<T>({
       ),
       isAlert: !barrierDismissible,
       barrierDismissible: barrierDismissible,
-      // By night the scrim is black and deeper, so the page behind falls
-      // back as far as it does by day.
+      // In dark mode the scrim is black and deeper, so the page behind falls
+      // back as far as it does in light mode.
       barrierColor: t.isDark
           ? const Color(0xFF000000).withValues(alpha: 0.85)
           : const Color(0xFF0C1116).withValues(alpha: 0.6),
-      builder: (context, _) => CivicTheme(
-        data: t,
-        // One that must be answered: neither Escape nor back closes it.
-        child: PopScope<T>(
-          canPop: barrierDismissible,
-          child: Builder(builder: builder),
+      builder: (context, _) => RawAboveKeyboard(
+        child: CivicTheme(
+          data: t,
+          // One that must be answered: neither Escape nor back closes it.
+          child: PopScope<T>(
+            canPop: barrierDismissible,
+            child: Builder(builder: builder),
+          ),
         ),
       ),
     ),
@@ -118,7 +120,7 @@ class CivicDialog extends StatelessWidget {
     final body = content;
     final so = RawStyleOf([style, t.dialogStyle], const {});
     final words = text.body.copyWith(color: so.foregroundColor);
-    // By night it stands on the raised band, and what it holds takes that
+    // In dark mode it stands on the raised band, and what it holds takes that
     // band for its page, as a popover's content does: a calendar's days and
     // a field's well sit on the dialog, not on the darker page under it.
     final face = so.backgroundColor ?? (t.isDark ? t.surface : t.background);
@@ -140,8 +142,8 @@ class CivicDialog extends StatelessWidget {
               child: civicSized(
                 so,
                 DecoratedBox(
-                  // A card over the scrim, its corners a card's; by night it
-                  // stands on the raised band, apart from the page under it.
+                  // A card over the scrim, its corners a card's; in dark mode
+                  // it stands on the raised band, apart from the page under it.
                   decoration: civicFloating(
                     color: face,
                     hairline: so.sideColor ?? t.floatingEdge,

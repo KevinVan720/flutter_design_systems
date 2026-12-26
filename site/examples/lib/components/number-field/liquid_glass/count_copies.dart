@@ -17,20 +17,16 @@ class _CountCopiesState extends State<CountCopies> {
     child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 12,
-          children: [
-            Text('Copies: $copies'),
-            GlassStepper(
-              semanticLabel: 'Copies',
-              min: 1,
-              max: 9,
-              value: copies.toDouble(),
-              onChanged: (value) => setState(() => copies = value.round()),
-            ),
-          ],
+        GlassNumberField(
+          label: const Text('Copies'),
+          min: 1,
+          max: 9,
+          value: copies.toDouble(),
+          onChanged: (value) =>
+              setState(() => copies = value?.round() ?? copies),
         ),
+        const SizedBox(height: 12),
+        Text('Copies: $copies'),
       ],
     ),
   );

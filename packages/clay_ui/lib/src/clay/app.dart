@@ -392,6 +392,11 @@ class ClayApp extends StatefulWidget {
 }
 
 class _ClayAppState extends State<ClayApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   @override
@@ -436,9 +441,12 @@ class _ClayAppState extends State<ClayApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
-      child: own == null
-          ? app
-          : Builder(builder: (context) => own(context, app)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: own == null
+            ? app
+            : Builder(builder: (context) => own(context, app)),
+      ),
     );
   }
 

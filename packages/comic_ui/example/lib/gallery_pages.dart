@@ -8,6 +8,7 @@ import 'kit_gallery/demos/controls.dart';
 import 'kit_gallery/demos/rows.dart';
 import 'kit_gallery/demos/print.dart';
 import 'kit_gallery/demos/speech.dart';
+import 'kit_gallery/demos/live.dart';
 import 'kit_gallery/demos/people.dart';
 import 'kit_gallery/demos/charts.dart';
 import 'kit_gallery/demos/panels.dart';
@@ -16,7 +17,7 @@ import 'kit_gallery/demos/raised.dart';
 import 'kit_gallery/demos/complete.dart';
 import 'kit_gallery/demos/inventory.dart';
 
-/// One page of the gallery: its title and the screen it shows, by day or by night.
+/// One page of the gallery: its title and the screen it shows, in light or dark mode.
 typedef GalleryPage = ({
   String id,
   String title,
@@ -44,6 +45,7 @@ const List<GalleryPage> galleryPages = [
     build: kitPrintDemo,
   ),
   (id: 'speech', title: 'Balloons, bursts and stamps', build: kitSpeechDemo),
+  (id: 'live', title: 'Work, code and sound', build: kitLiveDemo),
   (id: 'people', title: 'The cast', build: kitPeopleDemo),
   (id: 'charts', title: 'Numbers in print', build: kitChartsDemo),
   (id: 'panels', title: 'Panels that carry something', build: kitPanelsDemo),

@@ -19,7 +19,7 @@ import 'toast.dart';
 /// platform's appearance unless
 /// [brightness] pins one, and blends to a new appearance or palette in
 /// Minimal's slow fade (at once with reduced motion). It installs the theme
-/// with a [MinimalTheme] (the night theme riding along for media backgrounds),
+/// with a [MinimalTheme] (the dark theme riding along for media backgrounds),
 /// paints the background, hosts the toasts ([MinimalToaster]), sets the status
 /// bar's colour, and holds text scaling at [MinimalChromeMetrics.maxTextScale]
 /// (200%), the largest size its parts are laid out for.
@@ -79,7 +79,7 @@ class MinimalHost extends StatelessWidget {
     final t = brightness == Brightness.dark
         ? dark
         : customize(light ?? _base(Brightness.light));
-    // Day to night (and a change of theme) blends, in Minimal's slow fade;
+    // Light to dark (and a change of theme) blends, in Minimal's slow fade;
     // with reduced motion it switches at once.
     return AnimatedMinimalTheme(
       data: t,

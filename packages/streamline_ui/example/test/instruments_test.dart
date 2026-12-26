@@ -1,5 +1,5 @@
-// The gallery's pickers, dates, table and charts on a phone and a desktop, by
-// day and by night, right to left and at 200% text, under ui_core's shared
+// The gallery's pickers, dates, table and charts on a phone and a desktop, in
+// light and dark mode, right to left and at 200% text, under ui_core's shared
 // checks; every preset keeps their words readable.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:streamline_ui/streamline_ui.dart';

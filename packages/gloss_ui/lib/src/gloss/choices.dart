@@ -1077,7 +1077,7 @@ class _SocketPainter extends CustomPainter {
       shadows: styles.shadows,
       lift: disabled ? -0.5 : (pressed ? -1 : -0.85),
       // A fine rim round the socket's mouth, so an empty one (a box not
-      // ticked, a dot not chosen) reads on a well's floor, day and night.
+      // ticked, a dot not chosen) reads on a well's floor, light and dark mode.
       edge: glossSocketBorderColor(colors, disabled: disabled),
       focus: t < 0.01 || round ? focus : null,
       travel: pressed ? 0.7 : 0,
@@ -1497,11 +1497,11 @@ class _SwitchPainter extends CustomPainter {
     final travel = rtl ? 1 - t : t;
     final x = 2 + travel * math.max(0, size.width - bead - 4);
     final beadRect = Rect.fromLTWH(x, (size.height - bead) / 2, bead, bead);
-    // By night the bead is the brightest thing on the gel, as by day.
-    // By night the bead a finger carries is moonlit pearl: light against
-    // the dark slot, so a switch never reads as switched off for good. A
-    // switch that is off for good sinks it halfway to the page, as a key
-    // off does, so it reads apart from one that is only switched off.
+    // In dark mode the bead is the brightest thing on the gel, as in light
+    // mode. In dark mode the bead a finger carries is moonlit pearl: light
+    // against the dark slot, so a switch never reads as switched off for good.
+    // A switch that is off for good sinks it halfway to the page, as a key off
+    // does, so it reads apart from one that is only switched off.
     Color? moonlit(int tone) => day
         ? null
         : disabled
@@ -1850,7 +1850,7 @@ class GlossSegmentedButton<T> extends StatelessWidget {
 }
 
 // The jade ink of words on a pearl part (a chosen segment): the jade ink
-// is set to read on a well, and by night the slate pearl is lighter than a
+// is set to read on a well, and in dark mode the slate pearl is lighter than a
 // well, so the jade takes its nearest tone, its hue kept, that reads at 4.5:1
 // on the pearl's crown, the lightest of its glaze, behind the tops of the
 // words.

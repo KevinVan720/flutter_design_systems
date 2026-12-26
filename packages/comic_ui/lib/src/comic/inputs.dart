@@ -63,7 +63,7 @@ Widget _fieldFrame(
           states.contains(WidgetState.error) || comicFieldInError(context),
       focused = states.contains(WidgetState.focused);
   final shape = comicPartShape(t, look, RawCorner.small);
-  final rim = comicBorderSide(t, look, error ? c.tones.danger : c.nightLine);
+  final rim = comicBorderSide(t, look, error ? c.tones.danger : c.darkModeLine);
   final off = states.contains(WidgetState.disabled);
   return ComicScreened(
     on: off,
@@ -1029,7 +1029,7 @@ class _ComicMultiSelectState<T extends Object>
           t.components.textFieldStyle,
         ], states);
         final tagInset =
-            comicBorderSide(t, style, t.colors.nightLine).strokeInset +
+            comicBorderSide(t, style, t.colors.darkModeLine).strokeInset +
             ComicSpace.close;
         final tagShape = comicInsetShape(
           comicPartShape(t, style, RawCorner.small),
@@ -1193,7 +1193,9 @@ class _ComicTag extends StatelessWidget {
       child: DecoratedBox(
         decoration: ShapeDecoration(
           color: c.caption,
-          shape: shape.copyWith(side: BorderSide(color: c.nightLine, width: 2)),
+          shape: shape.copyWith(
+            side: BorderSide(color: c.darkModeLine, width: 2),
+          ),
         ),
         child: Padding(
           // The words stand as far in from the start as the cross's ink from the end: the cross is a 14 glyph in a
@@ -1358,7 +1360,7 @@ class ComicRangeSlider extends StatelessWidget {
             fill:
                 look.backgroundColor ??
                 (live ? c.primaryText : c.textSecondary),
-            rim: comicBorderSide(t, look, c.nightLine, 2),
+            rim: comicBorderSide(t, look, c.darkModeLine, 2),
             shape: comicPartShape(t, look, RawCorner.extraSmall),
           ),
         ),
@@ -1464,7 +1466,7 @@ class _Knob extends StatelessWidget {
     final held = states.contains(WidgetState.pressed);
     final size = held ? 24.0 : 22.0;
     final shape = t.shapes.full.copyWith(
-      side: BorderSide(color: c.nightLine, width: 2.5),
+      side: BorderSide(color: c.darkModeLine, width: 2.5),
     );
     return Center(
       child: ComicHighlight(
@@ -1753,8 +1755,8 @@ class _CalendarDay extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final end = day.selected || day.isRangeStart || day.isRangeEnd;
     final between = !end && (day.inRange || day.inPreview);
-    // A lit day's contour is the ink on its lamp: the night line's cream all but vanished on the yellow. At night the
-    // night line is laid over its outer edge, where the ink was lost on the page (comicLampNightLine).
+    // A lit day's contour is the ink on its lamp: the dark line's cream all but vanished on the yellow. In dark mode
+    // the dark line is laid over its outer edge, where the ink was lost on the page (comicLampDarkModeLine).
     final rim = end
         ? look.side ?? BorderSide(color: c.onCaption, width: 2.5)
         : BorderSide.none;
@@ -1810,7 +1812,7 @@ class _CalendarDay extends StatelessWidget {
               position: DecorationPosition.foreground,
               decoration: ShapeDecoration(
                 shape: shape.copyWith(
-                  side: end ? comicLampNightLine(c) : BorderSide.none,
+                  side: end ? comicLampDarkModeLine(c) : BorderSide.none,
                 ),
               ),
               child: Container(
@@ -2341,7 +2343,7 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
               side: comicBorderSide(
                 t,
                 look,
-                c.nightLine,
+                c.darkModeLine,
               ).copyWith(width: look.side?.width ?? 2.5),
             ),
           ),
@@ -2371,11 +2373,13 @@ class _ComicWheelPickerState<T> extends State<ComicWheelPicker<T>>
                             side: BorderSide(color: c.onCaption, width: 2.5),
                           ),
                         ),
-                        // At night the night line round the lamp's ink, which the page swallowed.
+                        // In dark mode the dark line round the lamp's ink, which the page swallowed.
                         child: DecoratedBox(
                           position: DecorationPosition.foreground,
                           decoration: ShapeDecoration(
-                            shape: band.copyWith(side: comicLampNightLine(c)),
+                            shape: band.copyWith(
+                              side: comicLampDarkModeLine(c),
+                            ),
                           ),
                           child: const SizedBox.expand(),
                         ),
@@ -2644,7 +2648,9 @@ class _ComicInputOtpState extends State<ComicInputOtp> {
     final rim = comicBorderSide(
       t,
       look,
-      slot.isError || comicFieldInError(context) ? c.tones.danger : c.nightLine,
+      slot.isError || comicFieldInError(context)
+          ? c.tones.danger
+          : c.darkModeLine,
     );
     // The boxes read left to right in any app; their corners mirror with the page's.
     final shape = comicPlacedShape(

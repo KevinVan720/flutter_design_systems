@@ -1,7 +1,7 @@
 name: ledger_ui
 description: >-
-  A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, by day and by lamplight.
-version: 5.4.2
+  A Flutter design system kept in ink: warm paper, ink rules where other looks draw boxes, dot leaders, engraved figures and mono amounts, in light and dark mode.
+version: 5.5.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/ledger/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ledger/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ledger_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - finance
 screenshots:
-  - description: "Ledger on a 1024 × 768 desktop by day: a side bar, the book list ruled in ink on warm paper beside the open book's form under a serif heading."
+  - description: "Ledger on a 1024 × 768 desktop in light mode: a side bar, the book list ruled in ink on warm paper beside the open book's form under a serif heading."
     path: screenshots/desktop_light.webp
-  - description: "Ledger on a 375 × 812 phone by day: the book list in ruled rows on warm paper, above a tab bar."
+  - description: "Ledger on a 375 × 812 phone in light mode: the book list in ruled rows on warm paper, above a tab bar."
     path: screenshots/phone_light.webp
-  - description: "Ledger on a 1024 × 768 desktop by night: the same ruled list and form in cream ink on dark paper."
+  - description: "Ledger on a 1024 × 768 desktop in dark mode: the same ruled list and form in cream ink on dark paper."
     path: screenshots/desktop_dark.webp
-  - description: "Ledger on a 375 × 812 phone by night: the ruled book list and the tab bar on dark paper."
+  - description: "Ledger on a 375 × 812 phone in dark mode: the ruled book list and the tab bar on dark paper."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
   intl: ^0.20.3
 
@@ -43,7 +43,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   assets:

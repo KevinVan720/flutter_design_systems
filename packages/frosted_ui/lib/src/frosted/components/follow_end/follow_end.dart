@@ -72,7 +72,8 @@ class FrostedFollowEnd extends StatelessWidget {
 
   /// This part's style, over the theme's `components.followEnd`.
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final FrostedStyle? style;
 
   @override
@@ -82,6 +83,10 @@ class FrostedFollowEnd extends StatelessWidget {
     final newLabel = this.newLabel ?? words.newCountLabel;
     final timing = context.frostedTheme.motion;
     final glide = RawMotion.timed(duration: timing.slow, curve: timing.curve);
+    final inset =
+        (style?.padding ?? context.frostedTheme.components.followEnd.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(FrostedSpacing.s12);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -97,7 +102,7 @@ class FrostedFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(FrostedSpacing.s12),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(

@@ -13,7 +13,7 @@ RenderPolariscopeSurface _surface(WidgetTester tester, Finder of) => tester
     .first;
 
 Widget _app(Widget child, {PolariscopeMerges? merges}) => PolariscopeApp(
-  theme: PolariscopeThemeData.day().copyWith(merges: merges),
+  theme: PolariscopeThemeData.light().copyWith(merges: merges),
   home: Center(child: child),
 );
 
@@ -171,6 +171,6 @@ void main() {
       PolariscopeMerge.separate,
     );
     expect(a == const PolariscopeMerges(), isFalse);
-    expect(PolariscopeThemeData.day().copyWith(merges: a).merges, a);
+    expect(PolariscopeThemeData.light().copyWith(merges: a).merges, a);
   });
 }

@@ -15,6 +15,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
 import 'cut.dart';
+import 'field_room.dart';
 import 'label.dart';
 import 'lists.dart' show CyberdeckHazard;
 
@@ -116,6 +117,19 @@ class CyberdeckDialog extends StatelessWidget {
         ? c.danger
         : (layered.side?.color ?? layered.sideColor ?? c.fillEdge);
     final narrow = MediaQuery.sizeOf(context).width < 400;
+    final room =
+        layered.padding(dir) ??
+        const EdgeInsets.fromLTRB(
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.large,
+          CyberdeckSpacing.regular,
+        );
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(2, room.top),
+      bottom: math.min(2, room.bottom),
+    );
     final least = layered.minimumSize;
     return ConstrainedBox(
       constraints: cyberdeckConstraints(
@@ -174,19 +188,18 @@ class CyberdeckDialog extends StatelessWidget {
                     ),
                   Flexible(
                     child: Padding(
-                      padding:
-                          layered.padding(dir) ??
-                          const EdgeInsets.fromLTRB(
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.large,
-                            CyberdeckSpacing.regular,
+                      padding: edge,
+                      child: RawScrollingBody(
+                        padding: room - edge,
+                        childMayScroll: true,
+                        minChildHeight: cyberdeckFieldRoom(context),
+                        top: Padding(
+                          padding: EdgeInsets.only(
+                            bottom: content == null
+                                ? 0
+                                : CyberdeckSpacing.small,
                           ),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
+                          child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               // The diamond centres on the title's first line,
@@ -250,58 +263,64 @@ class CyberdeckDialog extends StatelessWidget {
                               ),
                             ],
                           ),
-                          if (content != null) ...[
-                            const SizedBox(height: CyberdeckSpacing.small),
-                            Flexible(
-                              child: DefaultTextStyle(
-                                style: theme.textTheme.body.copyWith(
-                                  color: c.textMuted,
-                                ),
-                                child: content!,
-                              ),
-                            ),
-                          ],
-                          if (actions.isNotEmpty) ...[
-                            const SizedBox(height: CyberdeckSpacing.regular),
-                            ExcludeSemantics(
-                              child: SizedBox(
-                                height: 8,
-                                child: CustomPaint(
-                                  painter: _DialogDividerPainter(
-                                    ruleColor: c.rule,
-                                    nodeColor: ink,
-                                    showNodes: fx.connectors,
-                                  ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: CyberdeckSpacing.medium),
-                            if (narrow && actions.length > 1)
-                              Column(
+                        ),
+                        bottom: actions.isEmpty
+                            ? null
+                            : Column(
+                                mainAxisSize: MainAxisSize.min,
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  for (final (i, a)
-                                      in (isDestructiveAction
-                                              ? actions
-                                              : actions.reversed)
-                                          .indexed) ...[
-                                    if (i > 0)
-                                      const SizedBox(
-                                        height: CyberdeckSpacing.small,
+                                  const SizedBox(
+                                    height: CyberdeckSpacing.regular,
+                                  ),
+                                  ExcludeSemantics(
+                                    child: SizedBox(
+                                      height: 8,
+                                      child: CustomPaint(
+                                        painter: _DialogDividerPainter(
+                                          ruleColor: c.rule,
+                                          nodeColor: ink,
+                                          showNodes: fx.connectors,
+                                        ),
                                       ),
-                                    a,
-                                  ],
+                                    ),
+                                  ),
+                                  const SizedBox(
+                                    height: CyberdeckSpacing.medium,
+                                  ),
+                                  if (narrow && actions.length > 1)
+                                    Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        for (final (i, a)
+                                            in (isDestructiveAction
+                                                    ? actions
+                                                    : actions.reversed)
+                                                .indexed) ...[
+                                          if (i > 0)
+                                            const SizedBox(
+                                              height: CyberdeckSpacing.small,
+                                            ),
+                                          a,
+                                        ],
+                                      ],
+                                    )
+                                  else
+                                    Wrap(
+                                      alignment: WrapAlignment.end,
+                                      spacing: CyberdeckSpacing.small,
+                                      runSpacing: CyberdeckSpacing.small,
+                                      children: actions,
+                                    ),
                                 ],
-                              )
-                            else
-                              Wrap(
-                                alignment: WrapAlignment.end,
-                                spacing: CyberdeckSpacing.small,
-                                runSpacing: CyberdeckSpacing.small,
-                                children: actions,
                               ),
-                          ],
-                        ],
+                        child: DefaultTextStyle(
+                          style: theme.textTheme.body.copyWith(
+                            color: c.textMuted,
+                          ),
+                          child: content ?? const SizedBox.shrink(),
+                        ),
                       ),
                     ),
                   ),
@@ -327,8 +346,26 @@ Future<T?> showCyberdeckDialog<T>({
   required WidgetBuilder builder,
   bool? barrierDismissible,
   bool isAlert = false,
+}) => cyberdeckRaise<T>(
+  context: context,
+  builder: builder,
+  barrierDismissible: barrierDismissible,
+  isAlert: isAlert,
+);
+
+/// [showCyberdeckDialog], for a panel whose top stays where it opened as its
+/// height changes when [steady]: the command palette's, whose list gets
+/// shorter under the field being typed in.
+Future<T?> cyberdeckRaise<T>({
+  required BuildContext context,
+  required WidgetBuilder builder,
+  bool? barrierDismissible,
+  bool isAlert = false,
+  bool steady = false,
 }) {
   final theme = CyberdeckTheme.of(context);
+  Widget place(Widget panel) =>
+      steady ? RawSteadyAlign(child: panel) : Center(child: panel);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawModalDialogRoute<T>(
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
@@ -337,10 +374,10 @@ Future<T?> showCyberdeckDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => CyberdeckTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
-            child: Center(
-              child: Padding(
+            child: place(
+              Padding(
                 padding: const EdgeInsets.all(CyberdeckSpacing.regular),
                 child: _CutDown(
                   animation: details.animation,
@@ -355,24 +392,9 @@ Future<T?> showCyberdeckDialog<T>({
   );
 }
 
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
-    ),
-  );
-}
-
-// A panel cut in from its top: revealed downward as the route runs, solid
-// from the start, no scale or fade.
+// A panel cut in from its middle: its strip grows up and down as the route
+// runs, its top showing first, solid from the start, no scale or fade. Its
+// room is its whole height all along.
 class _CutDown extends StatelessWidget {
   const _CutDown({required this.animation, required this.child});
 
@@ -385,11 +407,13 @@ class _CutDown extends StatelessWidget {
     child: child,
     builder: (context, child) {
       final t = animation.value.clamp(0.0, 1.0);
-      if (t >= 1) return child!;
-      return ClipRect(
-        child: Align(
-          alignment: Alignment.topCenter,
-          heightFactor: t,
+      // The same boxes while it opens and once it is open, so what the panel
+      // holds keeps its state; open, they clip nothing.
+      return FractionalTranslation(
+        translation: Offset(0, (1 - t) / 2),
+        child: ClipRect(
+          clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
+          clipper: _CutTo(t),
           child: Transform.translate(
             offset: Offset(0, -8 * (1 - t)),
             child: child,
@@ -398,6 +422,20 @@ class _CutDown extends StatelessWidget {
       );
     },
   );
+}
+
+// The top [share] of a panel.
+class _CutTo extends CustomClipper<Rect> {
+  const _CutTo(this.share);
+
+  final double share;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTWH(0, 0, size.width, size.height * share);
+
+  @override
+  bool shouldReclip(_CutTo old) => old.share != share;
 }
 
 /// A sheet's panel: its top corners cut 18 on a line of the fill text colour, its
@@ -475,7 +513,7 @@ class CyberdeckSheet extends StatelessWidget {
             ),
           ),
         ),
-        child: Padding(
+        child: RawScrollingBody(
           padding:
               layered
                   .padding(Directionality.of(context))
@@ -486,7 +524,9 @@ class CyberdeckSheet extends StatelessWidget {
                 CyberdeckSpacing.large,
                 CyberdeckSpacing.regular + media.padding.bottom,
               ),
-          child: Column(
+          childMayScroll: true,
+          minChildHeight: cyberdeckFieldRoom(context),
+          top: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -518,18 +558,24 @@ class CyberdeckSheet extends StatelessWidget {
                   ],
                 ),
               const SizedBox(height: CyberdeckSpacing.small),
-              Flexible(child: child),
-              if (footer.isNotEmpty) ...[
-                const SizedBox(height: CyberdeckSpacing.regular),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: CyberdeckSpacing.small,
-                  runSpacing: CyberdeckSpacing.small,
-                  children: footer,
-                ),
-              ],
             ],
           ),
+          bottom: footer.isEmpty
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: CyberdeckSpacing.regular),
+                    Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: CyberdeckSpacing.small,
+                      runSpacing: CyberdeckSpacing.small,
+                      children: footer,
+                    ),
+                  ],
+                ),
+          child: child,
         ),
       ),
     );
@@ -1009,47 +1055,59 @@ class CyberdeckSideSheet extends StatelessWidget {
                 CyberdeckSpacing.large,
                 CyberdeckSpacing.regular + media.padding.bottom,
               ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (title != null || onClose != null)
-                Row(
-                  children: [
-                    Expanded(
-                      child: switch (title) {
-                        null => const SizedBox.shrink(),
-                        final words => Semantics(
-                          header: true,
-                          child: cyberdeckText(
-                            context,
-                            words,
-                            caps: true,
-                            inherit: false,
-                            style: _overlayTitle(context, theme, layered),
+          child: RawScrollingBody(
+            minChildHeight: cyberdeckFieldRoom(context),
+            childMayScroll: true,
+            expand: true,
+            top: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (title != null || onClose != null)
+                  Row(
+                    children: [
+                      Expanded(
+                        child: switch (title) {
+                          null => const SizedBox.shrink(),
+                          final words => Semantics(
+                            header: true,
+                            child: cyberdeckText(
+                              context,
+                              words,
+                              caps: true,
+                              inherit: false,
+                              style: _overlayTitle(context, theme, layered),
+                            ),
                           ),
-                        ),
-                      },
-                    ),
-                    if (onClose != null)
-                      CyberdeckIconButton(
-                        icon: cyberdeckGlyph(context, RawGlyph.close),
-                        semanticLabel: words.closeButtonLabel,
-                        onPressed: onClose,
+                        },
                       ),
-                  ],
-                ),
-              const SizedBox(height: CyberdeckSpacing.small),
-              Expanded(child: child),
-              if (footer.isNotEmpty) ...[
-                const SizedBox(height: CyberdeckSpacing.regular),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: CyberdeckSpacing.small,
-                  runSpacing: CyberdeckSpacing.small,
-                  children: footer,
-                ),
+                      if (onClose != null)
+                        CyberdeckIconButton(
+                          icon: cyberdeckGlyph(context, RawGlyph.close),
+                          semanticLabel: words.closeButtonLabel,
+                          onPressed: onClose,
+                        ),
+                    ],
+                  ),
+                const SizedBox(height: CyberdeckSpacing.small),
               ],
-            ],
+            ),
+            bottom: footer.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: CyberdeckSpacing.regular),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: CyberdeckSpacing.small,
+                        runSpacing: CyberdeckSpacing.small,
+                        children: footer,
+                      ),
+                    ],
+                  ),
+            child: child,
           ),
         ),
       ),
@@ -1264,6 +1322,13 @@ class CyberdeckPopover extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
+    final room =
+        layered.padding(dir) ?? const EdgeInsets.all(CyberdeckSpacing.regular);
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(2, room.top),
+      bottom: math.min(2, room.bottom),
+    );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
       controller: controller,
@@ -1299,10 +1364,13 @@ class CyberdeckPopover extends StatelessWidget {
               child: ClipPath(
                 clipper: ShapeBorderClipper(shape: border, textDirection: dir),
                 child: Padding(
-                  padding:
-                      layered.padding(dir) ??
-                      const EdgeInsets.all(CyberdeckSpacing.regular),
-                  child: overlayBuilder(context, info),
+                  padding: edge,
+                  child: RawScrollingBody(
+                    childMayScroll: true,
+                    minChildHeight: cyberdeckFieldRoom(context),
+                    padding: room - edge,
+                    child: overlayBuilder(context, info),
+                  ),
                 ),
               ),
             ),
@@ -1330,6 +1398,7 @@ class CyberdeckHoverCard extends StatelessWidget {
       maxWidth: 280,
     ),
     this.style,
+    this.controller,
   });
 
   /// The trigger widget.
@@ -1347,6 +1416,10 @@ class CyberdeckHoverCard extends StatelessWidget {
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
+
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -1367,6 +1440,7 @@ class CyberdeckHoverCard extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
+      controller: controller,
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
       placement: placement,

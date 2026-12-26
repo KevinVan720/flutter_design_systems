@@ -4,10 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'pickers.dart';
 
@@ -65,6 +68,7 @@ class StreamlineColorPicker extends StatefulWidget {
     required this.onChanged,
     this.showAlpha = false,
     this.swatches = const [],
+    this.style,
   });
 
   /// The colour.
@@ -78,6 +82,10 @@ class StreamlineColorPicker extends StatefulWidget {
 
   /// Ready-made colours, under the slots.
   final List<StreamlineSwatch> swatches;
+
+  /// Its style over [StreamlineThemeData.colorPickerStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
 
   @override
   State<StreamlineColorPicker> createState() => _ColorPickerState();
@@ -132,7 +140,12 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
   static const double _knob = 13.5;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    StreamlineTheme.of(context).colorPickerStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, StreamlineColorPicker);
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -154,6 +167,10 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
     // Its parts are one after the other for the keyboard, whatever stands
     // beside it.
     return FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: RawColorPicker(
         controller: _controller,
         showAlpha: widget.showAlpha,

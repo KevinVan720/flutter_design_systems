@@ -13,7 +13,7 @@ import 'slipway_pages.dart';
 /// A part's page in the index: its id and its title.
 typedef OverviewPart = ({String id, String title});
 
-/// The Overview, in [brightness]; [onBrightness] flips night and paper,
+/// The Overview, in [brightness]; [onBrightness] flips dark and paper,
 /// [parts] and [onOpenPart] list and open the parts' pages.
 class OverviewPage extends StatelessWidget {
   /// The pitch.

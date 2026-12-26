@@ -1,16 +1,16 @@
-/// Streamline Chrome: Flutter controls in 1930s-50s streamline chrome.
-/// Polished bezels and trim, vitreous enamel panels and cast catalin keys
-/// that travel into their bezels when pressed, lit from behind by one warm
-/// lamp; by day cream and silver, by the Space night navy and brass. An app
-/// imports this library for every widget it draws.
+/// Streamline Chrome: Flutter controls in 1930s-50s streamline chrome. Polished
+/// bezels and trim, vitreous enamel panels and cast catalin keys that travel
+/// into their bezels when pressed, lit from behind by one warm lamp; in light
+/// mode cream and silver, in dark mode navy and brass. An app imports
+/// this library for every widget it draws.
 ///
 /// ```dart
 /// import 'package:streamline_ui/streamline_ui.dart';
 ///
 /// void main() => runApp(
 ///   StreamlineApp(
-///     theme: StreamlineThemeData.day(),
-///     darkTheme: StreamlineThemeData.night(),
+///     theme: StreamlineThemeData.light(),
+///     darkTheme: StreamlineThemeData.dark(),
 ///     home: const Home(),
 ///   ),
 /// );
@@ -65,4 +65,14 @@ export 'src/theme/colors.dart';
 export 'src/theme/effects.dart';
 export 'src/theme/fonts.dart';
 export 'src/theme/merge.dart';
+export 'src/theme/motion.dart';
+export 'src/theme/style.dart';
 export 'src/theme/theme.dart';
+export 'src/parts/animated_rows.dart';
+export 'src/parts/arriving_text.dart';
+export 'src/parts/code_block.dart';
+export 'src/parts/counter.dart';
+export 'src/parts/follow_end.dart';
+export 'src/parts/sound_bars.dart';
+export 'src/parts/swap.dart';
+export 'src/parts/work_mark.dart';

@@ -10,7 +10,7 @@ Widget _host(Widget child, {PixelThemeData? theme}) => PixelApp(
 );
 
 void main() {
-  final colors = PixelColors.day();
+  final colors = PixelColors.light();
   const grid = PixelGrid(devicePixelRatio: 2.625);
 
   group('PixelStyleOf', () {

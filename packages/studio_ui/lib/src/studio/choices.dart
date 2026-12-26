@@ -1132,11 +1132,7 @@ class _StudioSwitchState extends State<StudioSwitch>
                       enabled: enabled,
                       pressed: pressed,
                       cue: cue,
-                      capFocus: studioLitFocus(
-                        c,
-                        states,
-                        lit: widget.value && enabled,
-                      ),
+                      capFocus: studioLitFocus(c, states, lit: enabled),
                       ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
                     ),
                   ),
@@ -1186,7 +1182,8 @@ class _SwitchPainter extends CustomPainter {
   final bool enabled;
   final bool pressed;
   final double cue;
-  // An on switch's window is lit already: focus lights the cap's rim.
+  // Focus lights the cap's rim, on or off: an on switch's window is lit
+  // already, and an off one's lit any brighter would read as on.
   final Color capFocus;
   final double ratio;
   // The slot's corners and the cap's, the theme's.
@@ -1246,10 +1243,10 @@ class _SwitchPainter extends CustomPainter {
       textDirection: rtl ? ui.TextDirection.rtl : ui.TextDirection.ltr,
     );
     // The slot is a lamp window: unlit glass when off, so an off switch
-    // still shows where it stands on dark glass; at night its lip catches
+    // still shows where it stands on dark glass; in dark mode its lip catches
     // the light as well.
     final window = _window(slot.deflate(lip));
-    // By night the unlit lens is fainter, so it never reads half lit.
+    // In dark mode the unlit lens is fainter, so it never reads half lit.
     final night = c.brightness == ui.Brightness.dark;
     canvas.drawRRect(
       window,

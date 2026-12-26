@@ -155,7 +155,7 @@ class Fluent2Host extends StatelessWidget {
         : shaped(light ?? Fluent2ThemeData.lapis(Brightness.light, made));
     final themed = MediaQuery.withClampedTextScaling(
       maxScaleFactor: maxTextScale,
-      // Day to night (and a new preset) eases over Fluent's durationNormal,
+      // Light to dark (and a new preset) eases over Fluent's durationNormal,
       // every token at once; a cut under Reduce Motion.
       child: AnimatedFluent2Theme(
         data: t,

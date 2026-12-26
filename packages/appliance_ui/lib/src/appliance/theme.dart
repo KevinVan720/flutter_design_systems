@@ -196,7 +196,7 @@ class ApplianceColors with Diagnosticable {
     focus: Color(0xFFAC3A02),
     lampOff: Color(0xFFC9C4BB),
     // Crimson, a step from Material's error red, so the orange signal's words
-    // stay apart, as by night.
+    // stay apart, as in dark mode.
     danger: Color(0xFFB51A36),
     onDanger: Color(0xFFFFFFFF),
     display: Color(0xFFD9DCCB),
@@ -274,7 +274,7 @@ class ApplianceColors with Diagnosticable {
     return colors;
   }
 
-  /// Day or night.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The housing's grained plastic at the top of a bar or a page.
@@ -364,8 +364,8 @@ class ApplianceColors with Diagnosticable {
   /// pale LCD, in dark mode smoked glass.
   final Color display;
 
-  /// A display's figures: dark segments on the day's LCD, a highlighted legend on
-  /// the night's glass.
+  /// A display's figures: dark segments on light mode's LCD, a highlighted legend on
+  /// dark mode's glass.
   final Color onDisplay;
 
   /// Brushed aluminium in the light.
@@ -508,7 +508,7 @@ class ApplianceColors with Diagnosticable {
     displaySignal,
   ];
 
-  /// Between [a] and [b] by [t]: day turning to night.
+  /// Between [a] and [b] by [t]: light turning to dark.
   static ApplianceColors lerp(ApplianceColors a, ApplianceColors b, double t) {
     if (identical(a, b)) return a;
     final x = a._all;
@@ -612,11 +612,11 @@ ApplianceColors _signalled(ApplianceColors base, Color signal) {
       hsl.withLightness((hsl.lightness + by).clamp(0.0, 1.0)).toColor();
   final hue = RawHct.fromColor(signal);
   Color toneOf(Color own) => hue.withTone(RawHct.fromColor(own).tone).toColor();
-  // A signal in a lamp's own hue (a green brand, a red one) would read as
-  // the ready lamp or the danger lamp: that lamp turns to 40° from the
-  // signal, the side it already stood, at its own tone. Measured on the
-  // signal as given against the day's lamps, so day and night agree; warm's
-  // orange stands 31° from red, so 30° is the least apart.
+  // A signal in a lamp's own hue (a green brand, a red one) would read as the
+  // ready lamp or the danger lamp: that lamp turns to 40° from the signal, the
+  // side it already stood, at its own tone. Measured on the signal as given
+  // against light mode's lamps, so light and dark mode agree; warm's orange stands
+  // 31° from red, so 30° is the least apart.
   final asked = hsl.hue;
   Color apart(Color lamp, Color dayLamp) {
     final d = (HSLColor.fromColor(dayLamp).hue - asked + 540) % 360 - 180;
@@ -668,9 +668,14 @@ class ApplianceTextTheme with Diagnosticable {
     ApplianceColors colors, {
     RawTypeface typeface = ApplianceThemeData.barlow,
   }) {
-    final family = typeface.family;
-    final package = typeface.package;
-    final fallback = typeface.fallback;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: typeface.family,
+      package: typeface.package,
+      fontFamilyFallback: typeface.fallback.isEmpty ? null : typeface.fallback,
+    );
     TextStyle style(
       double size,
       double height,
@@ -679,9 +684,8 @@ class ApplianceTextTheme with Diagnosticable {
       double tracking = 0,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      package: package,
-      fontFamilyFallback: fallback.isEmpty ? null : fallback,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       leadingDistribution: TextLeadingDistribution.even,
@@ -892,6 +896,14 @@ class ApplianceThemeData with Diagnosticable {
     this.swipeActionsStyle,
     this.refreshStyle,
     this.reorderableListStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme =
            textTheme ?? ApplianceTextTheme.from(colors, typeface: typeface),
        density = density ?? RawDensity.adaptivePlatformDensity,
@@ -1294,7 +1306,31 @@ class ApplianceThemeData with Diagnosticable {
   /// [ApplianceReorderableList]'s rows.
   final ApplianceStyle? reorderableListStyle;
 
-  /// Day or night.
+  /// `ApplianceAnimatedRows`'s.
+  final ApplianceStyle? animatedRowsStyle;
+
+  /// `ApplianceArrivingText`'s.
+  final ApplianceStyle? arrivingTextStyle;
+
+  /// `ApplianceCodeBlock`'s.
+  final ApplianceStyle? codeBlockStyle;
+
+  /// `ApplianceCounter`'s.
+  final ApplianceStyle? counterStyle;
+
+  /// `ApplianceFollowEnd`'s.
+  final ApplianceStyle? followEndStyle;
+
+  /// `ApplianceSoundBars`'s.
+  final ApplianceStyle? soundBarsStyle;
+
+  /// `ApplianceSwap`'s.
+  final ApplianceStyle? swapStyle;
+
+  /// `ApplianceWorkMark`'s.
+  final ApplianceStyle? workMarkStyle;
+
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
   /// A key's height at this density.
@@ -1360,6 +1396,14 @@ class ApplianceThemeData with Diagnosticable {
     ApplianceStyle? swipeActionsStyle,
     ApplianceStyle? refreshStyle,
     ApplianceStyle? reorderableListStyle,
+    ApplianceStyle? animatedRowsStyle,
+    ApplianceStyle? arrivingTextStyle,
+    ApplianceStyle? codeBlockStyle,
+    ApplianceStyle? counterStyle,
+    ApplianceStyle? followEndStyle,
+    ApplianceStyle? soundBarsStyle,
+    ApplianceStyle? swapStyle,
+    ApplianceStyle? workMarkStyle,
   }) => ApplianceThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -1422,6 +1466,14 @@ class ApplianceThemeData with Diagnosticable {
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
     refreshStyle: refreshStyle ?? this.refreshStyle,
     reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   List<ApplianceStyle?> get _styles => [
@@ -1465,6 +1517,14 @@ class ApplianceThemeData with Diagnosticable {
     swipeActionsStyle,
     refreshStyle,
     reorderableListStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -1533,6 +1593,14 @@ class ApplianceThemeData with Diagnosticable {
       swipeActionsStyle: at(37),
       refreshStyle: at(38),
       reorderableListStyle: at(39),
+      animatedRowsStyle: at(40),
+      arrivingTextStyle: at(41),
+      codeBlockStyle: at(42),
+      counterStyle: at(43),
+      followEndStyle: at(44),
+      soundBarsStyle: at(45),
+      swapStyle: at(46),
+      workMarkStyle: at(47),
     );
   }
 
@@ -1690,10 +1758,10 @@ class _InheritedApplianceTheme extends InheritedTheme
 }
 
 /// [ApplianceTheme] that moves to a new [data] as a space's light changes
-/// (day to night), on the lamp's spring; at once under Reduce Motion.
+/// (light to dark), on the lamp's spring; at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedApplianceTheme(data: night ? ApplianceThemeData.dark() : ApplianceThemeData.light(), child: page)
+/// AnimatedApplianceTheme(data: dark ? ApplianceThemeData.dark() : ApplianceThemeData.light(), child: page)
 /// ```
 class AnimatedApplianceTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.
@@ -1721,7 +1789,7 @@ class AnimatedApplianceTheme extends StatefulWidget {
 
 class _AnimatedApplianceThemeState extends State<AnimatedApplianceTheme>
     with SingleTickerProviderStateMixin {
-  // The whole panel's light changing (day to night): slower than a lamp, as
+  // The whole panel's light changing (light to dark): slower than a lamp, as
   // a room's light is, settled in about 380 ms.
   static const double _fadeStiffness = 300;
 

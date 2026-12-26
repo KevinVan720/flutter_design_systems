@@ -216,8 +216,8 @@ class MinimalHeatmap extends StatelessWidget {
   /// the squares, so the day's level always shows in the middle.
   static const double ringStroke = 1.5;
 
-  /// The fill of [level] in [t]. An empty day is the hairline's grey; by
-  /// night the stronger hairline's, since a small square of the hairline
+  /// The fill of [level] in [t]. An empty day is the hairline's grey; in
+  /// dark mode the stronger hairline's, since a small square of the hairline
   /// all but sinks into the dark background. The middle step is the success
   /// tone at 45% in light mode and 60% in dark mode, so it stands about as far from
   /// the empty grey as from the full tone in both (at 45% in dark mode it sat

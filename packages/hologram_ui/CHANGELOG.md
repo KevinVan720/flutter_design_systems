@@ -1,3 +1,60 @@
+## 5.3.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `HologramSwap` (a word or an icon changes
+  where it stands and its width follows), `HologramAnimatedRows` (rows come, go and move over), `HologramCounter` (a
+  number that moves on digit by digit), `HologramArrivingText` (text that comes in pieces, what is there never
+  moving), `HologramFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `HologramWorkMark` (waiting, working, needs you, paused, done, failed), `HologramCodeBlock` (lines with numbers,
+  additions, removals and copying) and `HologramSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `HologramWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Azeret Mono along, a typeface with letters all as wide, for `HologramCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A place's name longer than its place in a bar or a rail is set a little smaller, not cut: "Proyectos" in the rail.
+
+## 5.2.0
+
+### Added
+
+- `HologramEffects.pitch`: how far apart the scan lines stand, 3 by default; 6 is a coarse raster. The lines are whole
+  device pixels on every screen.
+- `HologramEffects.fill`: how much of its plane a part shows at rest. At 0 a part is its outline alone; the main action,
+  a hover, a press and a choice keep their light.
+- `HologramEffects.asStyle` and `HologramEffects.slot` give one kind of part, or one part, effects of its own.
+- `HologramSparkline.style`, over the theme's `chartStyle`.
+- `HologramThemeData.density`: how compact controls and rows stand, as in the other looks.
+
+### Deprecated
+
+- `HologramThemeData.night` and `.day`, and `HologramColors.night` and `.day`, are `.dark` and `.light`, as in the
+  other looks; `isNight` is `isDark`; `HologramLight.night` is `dark`; `inkByDay` is `inkInLightMode`;
+  `HologramDayStyle`, `dayStyle` and `defaultDayStyle` are `HologramLightModeStyle`, `lightModeStyle` and
+  `defaultLightModeStyle`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- An extended `HologramNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In larger
+  text it grew to 372: on a phone 360 wide it covered the page, and at 320 it ran off the screen.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or
+  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- LICENSE lists the files this package ships. It listed Pixel's.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Hologram: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `hologram_ui` and drawn in another font.
+- `HologramSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `HologramMeter` and `HologramProgress` are 160 wide in a `Row`, which gives them no width. With a meter the app
+  stopped responding; the bar drew nothing.
+
 ## 5.1.3
 
 - `HologramListRow.trailing` stands under the words, whole, where it leaves the title no room for its longest word: a

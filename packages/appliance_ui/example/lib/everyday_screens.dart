@@ -1,5 +1,5 @@
-// Larder's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left, at every width: the screens the
+// Larder's everyday screens, each the whole app opened on it, in light or dark
+// mode, left to right or right to left, at every width: the screens the
 // screen tests and goldens open, by id.
 import 'package:flutter/widgets.dart';
 

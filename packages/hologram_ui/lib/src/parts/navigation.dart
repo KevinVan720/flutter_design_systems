@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -70,6 +71,7 @@ class HologramAppBar extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.header,
         color: look.sideColor,
+        effects: look.effects,
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             back == null ? 16 : 6,
@@ -78,7 +80,9 @@ class HologramAppBar extends StatelessWidget {
             6,
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: theme.controlHeight + 4),
+            constraints: BoxConstraints(
+              minHeight: theme.density.height(theme.controlHeight + 4),
+            ),
             child: Row(
               children: [
                 if (back != null) ...[back, const SizedBox(width: 6)],
@@ -188,6 +192,7 @@ class _StackedPlace extends StatelessWidget {
       kind: HologramSurfaceKind.segment,
       states: lit,
       color: look.sideColor,
+      effects: look.effects,
       radius: 12,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 54),
@@ -205,14 +210,17 @@ class _StackedPlace extends StatelessWidget {
                 child: place.icon,
               ),
               const SizedBox(height: 3),
-              Text(
-                place.label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall
-                    .copyWith(color: ink)
-                    .merge(look.textStyle),
+              // A name longer than its place is set smaller, not cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  place.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: theme.textTheme.labelSmall
+                      .copyWith(color: ink)
+                      .merge(look.textStyle),
+                ),
               ),
             ],
           ),
@@ -252,11 +260,16 @@ class _RowPlace extends StatelessWidget {
       kind: HologramSurfaceKind.segment,
       states: lit,
       color: look.sideColor,
+      effects: look.effects,
       radius: 10,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: theme.controlHeight),
+        constraints: BoxConstraints(
+          minHeight: theme.density.height(theme.controlHeight),
+        ),
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 12, 8),
+          padding: theme.density.padding(
+            const EdgeInsets.fromLTRB(12, 8, 12, 8),
+          ),
           child: Row(
             children: [
               IconTheme.merge(
@@ -420,6 +433,7 @@ class HologramNavigationBar extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.bar,
         color: look.sideColor,
+        effects: look.effects,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             8,
@@ -480,7 +494,8 @@ class HologramNavigationBar extends StatelessWidget {
 
 /// A wider window's places: a rail of light down its start, the places
 /// stacked; or, [extended], a sidebar of rows under a [header], with a
-/// [footer].
+/// [footer]. The sidebar is 248 wide, wider with the reader's text (up to
+/// 372), and at most the screen less 56.
 ///
 /// {@category Navigation}
 class HologramNavigationRail extends StatelessWidget {
@@ -569,10 +584,15 @@ class HologramNavigationRail extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.rail,
         color: look.sideColor,
+        effects: look.effects,
         child: SizedBox(
-          // The rail widens with the reader's text.
+          // The rail widens with the reader's text; the sidebar never past
+          // the screen less a strip of the page to press on.
           width: extended
-              ? 248 * math.min(scale, 1.5)
+              ? math.min(
+                  248 * math.min(scale, 1.5),
+                  math.max(0, MediaQuery.widthOf(context) - 56),
+                )
               : 88 * math.min(scale, 1.6),
           child: Padding(
             padding: EdgeInsetsDirectional.fromSTEB(
@@ -594,7 +614,9 @@ class HologramNavigationRail extends StatelessWidget {
                     // makes it taller.
                     child: ConstrainedBox(
                       constraints: BoxConstraints(
-                        minHeight: theme.controlHeight + 4,
+                        minHeight: theme.density.height(
+                          theme.controlHeight + 4,
+                        ),
                       ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,

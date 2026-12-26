@@ -52,9 +52,9 @@ text selection menu's included.
 |---|---|
 | Shell and navigation | app, host, page route, scroll behavior, app shell, shell action, scaffold, screen, page, app bar, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, toolbar and more |
 | Forms | button, icon button, transport key, split key, floating key, toggle bank, key row, link, form, form field, text field, text form field, password field, search field, code field, input group, checkbox group, date-time picker, ruler picker and more |
-| Lists and data | list group, list tile, swipe row, reorderable list, description list, table, data table, tree, timeline, disclosure, scroll area, pull to refresh, display, readout, media, carousel, accordion, message bubble and more |
+| Lists and data | list group, list tile, swipe row, reorderable list, description list, table, data table, tree, timeline, disclosure, scroll area, pull to refresh, display, readout, media, carousel, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet, menu, popover, hover card, tooltip, tour |
-| Feedback | toaster, tag, badge, banner, status view, error state, loading state, skeleton, progress bar, spinner, meter, lamp, lamp ring |
+| Feedback | toaster, tag, badge, banner, status view, error state, loading state, skeleton, progress bar, spinner, meter, lamp, lamp ring, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
 ## Colour
@@ -167,6 +167,6 @@ as the 5.0.0 changelog shows.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Barlow and Noto Sans Arabic (for chart labels in Arabic) use the SIL Open
-Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license.
-Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Barlow, Overpass Mono and Noto Sans Arabic (for chart labels in Arabic) use
+the SIL Open Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT
+license. Full notices are in `THIRD_PARTY_NOTICES/`.

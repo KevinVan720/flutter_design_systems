@@ -4,7 +4,7 @@
 // part's page. A link opens it as the looks' galleries share: `/#/<page>?theme=dark&dir=rtl`, where the page is a
 // part's page by its id (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`, `today`,
 // `habits`, `settings`), or a scene of one (`/#/scene/habit`, `newHabit`, `editHabit`, `deleteHabit`,
-// `reminder`, `checkIn`, `search`, `searchEmpty`, `syncFailed`, `empty`); `theme=dark` at night, `dir=rtl`
+// `reminder`, `checkIn`, `search`, `searchEmpty`, `syncFailed`, `empty`); `theme=dark` in dark mode, `dir=rtl`
 // right to left, `text=200` the words at twice the size, `density=comfortable|compact` that density. `?slow=8` runs
 // every animation eight times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:clay_ui/clay_ui.dart';

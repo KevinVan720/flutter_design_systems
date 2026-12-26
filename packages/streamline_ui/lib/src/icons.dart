@@ -212,6 +212,9 @@ abstract final class StreamlineIcons {
   /// Play.
   static const play = StreamlineIconData('M7 4v16l13-8Z');
 
+  /// Pause.
+  static const pause = StreamlineIconData('M6 5h4v14H6ZM14 5h4v14h-4Z');
+
   /// Stop.
   static const stop = StreamlineIconData('M6 6h12v12H6Z');
 

@@ -149,7 +149,7 @@ Color? keycapGivenBack(KeycapCapColors cap) => cap._back;
 /// plastic laid over the keyboard: a dialog, a sheet, a menu). The roles
 /// never swap: a key's colour says what kind of key it is.
 ///
-/// [KeycapColors.light] is the classic colourway in daylight: light cool-grey
+/// [KeycapColors.light] is the classic colourway in light mode: light cool-grey
 /// alphas, slate modifiers, a cobalt accent on a cool slate case.
 /// [KeycapColors.dark] is the same keyboard in a dark colourway, the accent
 /// faintly backlit. [KeycapColors.from] recolours the accent (and the alphas
@@ -194,7 +194,7 @@ class KeycapColors with Diagnosticable {
     this._toastAction,
   });
 
-  /// The classic colourway in daylight: light cool-grey alphas, slate
+  /// The classic colourway in light mode: light cool-grey alphas, slate
   /// modifiers, a cobalt accent, on a cool slate case whose wells are cut a
   /// shade darker.
   static const KeycapColors light = KeycapColors(
@@ -263,7 +263,7 @@ class KeycapColors with Diagnosticable {
     wellPressed: Color(0xFF22252B),
     wellShade: Color(0x80000000),
     wellLip: Color(0x0FFFFFFF),
-    // By night a page stays sunk, a shade under the case (a lighter page
+    // In dark mode a page stays sunk, a shade under the case (a lighter page
     // reads as a raised card in the dark), and lighter than a small well.
     page: Color(0xFF181A1F),
     pagePressed: Color(0xFF292C33),
@@ -304,8 +304,8 @@ class KeycapColors with Diagnosticable {
     info: Color(0xFF4AA5AF),
     hairline: Color(0x14FFFFFF),
     // A third of white: the edge of a key, a well or a panel stands 3:1 from
-    // the case, so a checkbox, a switch's slot and a field read by night as
-    // they do by day.
+    // the case, so a checkbox, a switch's slot and a field read in dark mode as
+    // they do in light mode.
     edge: Color(0x5CFFFFFF),
     focus: Color(0xFF8DA7F2),
     shadow: Color(0xFF000000),
@@ -715,14 +715,14 @@ KeycapColors _cased(KeycapColors colors, Color ground) {
   );
 }
 
-// The tone an accent's words and focus take: dark on the light case by day,
-// light on the dark case by night.
+// The tone an accent's words and focus take: dark on the light case in light
+// mode, light on the dark case in dark mode.
 double _inkTone(Brightness brightness) =>
     brightness == Brightness.dark ? 75 : 35;
 
 // [base] with its accent key moulded in [accent] as given, its legend white
 // or the classic ink, whichever stands further from it; its words, its focus
-// and, by night, a latched key's legend in its hue at a set tone.
+// and, in dark mode, a latched key's legend in its hue at a set tone.
 KeycapColors _keyed(KeycapColors base, Color accent) {
   final night = base.brightness == Brightness.dark;
   final hue = RawHct.fromColor(accent);
@@ -835,9 +835,14 @@ class KeycapTextTheme with Diagnosticable {
   /// ```
   factory KeycapTextTheme.from(KeycapColors colors, {RawTypeface? typeface}) {
     final type = typeface ?? rubik;
-    final family = type.family ?? keycapFontFamily;
-    final package = type.family == null ? keycapFontPackage : type.package;
-    final fallback = type.fallback;
+    // The family and its fallbacks as Flutter registers them, and no `package:`
+    // on the styles: a style keeps its package under another (TextStyle.merge),
+    // which would put it before an app's own family.
+    final names = TextStyle(
+      fontFamily: type.family ?? keycapFontFamily,
+      package: type.family == null ? keycapFontPackage : type.package,
+      fontFamilyFallback: type.fallback.isEmpty ? null : type.fallback,
+    );
     TextStyle style(
       double size,
       double height,
@@ -846,9 +851,8 @@ class KeycapTextTheme with Diagnosticable {
       double tracking = 0,
     }) => TextStyle(
       inherit: false,
-      fontFamily: family,
-      package: package,
-      fontFamilyFallback: fallback.isEmpty ? null : fallback,
+      fontFamily: names.fontFamily,
+      fontFamilyFallback: names.fontFamilyFallback,
       fontSize: size,
       height: height / size,
       leadingDistribution: TextLeadingDistribution.even,
@@ -1826,10 +1830,18 @@ class KeycapThemeData with Diagnosticable {
     this.checkboxStyle,
     this.radioStyle,
     this.switchStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
-  /// The classic colourway in daylight.
+  /// The classic colourway in light mode.
   factory KeycapThemeData.light({RawDensity? density}) =>
       KeycapThemeData(colors: KeycapColors.light, density: density);
 
@@ -2188,6 +2200,30 @@ class KeycapThemeData with Diagnosticable {
   /// shape.
   final KeycapStyle? switchStyle;
 
+  /// `KeycapAnimatedRows`'s.
+  final KeycapStyle? animatedRowsStyle;
+
+  /// `KeycapArrivingText`'s.
+  final KeycapStyle? arrivingTextStyle;
+
+  /// `KeycapCodeBlock`'s.
+  final KeycapStyle? codeBlockStyle;
+
+  /// `KeycapCounter`'s.
+  final KeycapStyle? counterStyle;
+
+  /// `KeycapFollowEnd`'s.
+  final KeycapStyle? followEndStyle;
+
+  /// `KeycapSoundBars`'s.
+  final KeycapStyle? soundBarsStyle;
+
+  /// `KeycapSwap`'s.
+  final KeycapStyle? swapStyle;
+
+  /// `KeycapWorkMark`'s.
+  final KeycapStyle? workMarkStyle;
+
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -2271,6 +2307,14 @@ class KeycapThemeData with Diagnosticable {
     KeycapStyle? checkboxStyle,
     KeycapStyle? radioStyle,
     KeycapStyle? switchStyle,
+    KeycapStyle? animatedRowsStyle,
+    KeycapStyle? arrivingTextStyle,
+    KeycapStyle? codeBlockStyle,
+    KeycapStyle? counterStyle,
+    KeycapStyle? followEndStyle,
+    KeycapStyle? soundBarsStyle,
+    KeycapStyle? swapStyle,
+    KeycapStyle? workMarkStyle,
   }) => KeycapThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -2351,6 +2395,14 @@ class KeycapThemeData with Diagnosticable {
     checkboxStyle: checkboxStyle ?? this.checkboxStyle,
     radioStyle: radioStyle ?? this.radioStyle,
     switchStyle: switchStyle ?? this.switchStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   List<KeycapStyle?> get _styles => [
@@ -2416,6 +2468,14 @@ class KeycapThemeData with Diagnosticable {
     checkboxStyle,
     radioStyle,
     switchStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -2500,6 +2560,14 @@ class KeycapThemeData with Diagnosticable {
       checkboxStyle: at(59),
       radioStyle: at(60),
       switchStyle: at(61),
+      animatedRowsStyle: at(62),
+      arrivingTextStyle: at(63),
+      codeBlockStyle: at(64),
+      counterStyle: at(65),
+      followEndStyle: at(66),
+      soundBarsStyle: at(67),
+      swapStyle: at(68),
+      workMarkStyle: at(69),
     );
   }
 
@@ -2663,11 +2731,11 @@ class _InheritedKeycapTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [KeycapTheme] that moves to a new [data] as the room's light changes (day
-/// to night) on a calm spring; at once under Reduce Motion.
+/// [KeycapTheme] that moves to a new [data] as the room's light changes (light
+/// to dark) on a calm spring; at once under Reduce Motion.
 ///
 /// ```dart
-/// AnimatedKeycapTheme(data: night ? KeycapThemeData.dark() : KeycapThemeData.light(), child: page)
+/// AnimatedKeycapTheme(data: dark ? KeycapThemeData.dark() : KeycapThemeData.light(), child: page)
 /// ```
 class AnimatedKeycapTheme extends StatefulWidget {
   /// Moves to [data] whenever it changes.

@@ -630,8 +630,8 @@ class _FrostedPainter extends CustomPainter {
         // pale box with a hard top corner off the prism's face.
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
         ..shader = LinearGradient(
-          // Gone before the art's edge, and past the rays' end: by night
-          // the wash (the surface, lighter than the night glass) ran out on
+          // Gone before the art's edge, and past the rays' end: in dark mode
+          // the wash (the surface, lighter than the dark glass) ran out on
           // the edge, then on the rays' own line.
           colors: eased(fan, 0.9 * 0.6),
           stops: const [0, 0.22, 0.44, 0.66, 0.88],

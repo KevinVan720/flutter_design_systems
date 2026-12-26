@@ -1,5 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+
+import 'style.dart';
+import 'theme.dart';
 
 Color _shift(
   Color c, {
@@ -13,6 +18,12 @@ Color _shift(
       .withSaturation((h.saturation + saturation).clamp(0.0, 1.0))
       .withHue((h.hue + hue) % 360)
       .toColor();
+}
+
+/// How far [a] stands from [b], as WCAG measures it: 1 to 21.
+double _contrast(Color a, Color b) {
+  final x = a.computeLuminance(), y = b.computeLuminance();
+  return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
 }
 
 /// One material's colours, as a pixel artist ramps them: a [light] and a
@@ -177,8 +188,8 @@ class PixelColors with Diagnosticable {
     required this.info,
   });
 
-  /// Pixel's palette by day: indigo ink on parchment, a blue fill.
-  factory PixelColors.day() => PixelColors.from(
+  /// Pixel's palette in light mode: indigo ink on parchment, a blue fill.
+  factory PixelColors.light() => PixelColors.from(
     brightness: Brightness.light,
     background: const Color(0xFFEFE6CF),
     surface: const Color(0xFFFBF6E8),
@@ -190,8 +201,8 @@ class PixelColors with Diagnosticable {
     focus: const Color(0xFFE8452C),
   );
 
-  /// Pixel's palette by night: a deep blue night, pale ink, a gold fill.
-  factory PixelColors.night() => PixelColors.from(
+  /// Pixel's palette in dark mode: a deep blue night, pale ink, a gold fill.
+  factory PixelColors.dark() => PixelColors.from(
     brightness: Brightness.dark,
     background: const Color(0xFF0E1030),
     surface: const Color(0xFF262F78),
@@ -202,6 +213,18 @@ class PixelColors with Diagnosticable {
     onFill: const Color(0xFF2A1405),
     focus: const Color(0xFFFFE066),
   );
+
+  /// The old name of [PixelColors.light].
+  @Deprecated(
+    'Use PixelColors.light. This was deprecated after pixel_art_ui 5.2.1.',
+  )
+  factory PixelColors.day() = PixelColors.light;
+
+  /// The old name of [PixelColors.dark].
+  @Deprecated(
+    'Use PixelColors.dark. This was deprecated after pixel_art_ui 5.2.1.',
+  )
+  factory PixelColors.night() = PixelColors.dark;
 
   /// A palette from a few colours: [fill] for the main action, and the
   /// ground, windows, ink and words when given (else Pixel's own for
@@ -234,8 +257,15 @@ class PixelColors with Diagnosticable {
     final muted = textMuted ?? Color.lerp(words, ground, night ? 0.35 : 0.42)!;
     final deep = night ? const Color(0xFF06071A) : ink;
     final onStatus = night ? const Color(0xFF0A0A14) : const Color(0xFFFFFFFF);
+    // A status the app colours itself takes Pixel's words while they read on
+    // it, else the palette's own ink or ground, whichever reads better.
+    Color readOn(Color face, Color usual) => _contrast(usual, face) >= 4.5
+        ? usual
+        : _contrast(words, face) >= _contrast(ground, face)
+        ? words
+        : ground;
     PixelRamp status(Color c) =>
-        PixelRamp.shaded(c, onFace: onStatus, edge: deep);
+        PixelRamp.shaded(c, onFace: readOn(c, onStatus), edge: deep);
     final wellFace = night
         ? _shift(face, light: -0.07)
         : _shift(face, light: 0.03);
@@ -246,6 +276,16 @@ class PixelColors with Diagnosticable {
         (fill.computeLuminance() > 0.4
             ? const Color(0xFF1A1206)
             : const Color(0xFFFFFFFF));
+    // The fill's own tint, taken toward the ground until the words read on it.
+    final tint = _shift(fill, light: night ? -0.18 : 0.28);
+    var selection = ground;
+    for (var step = 0; step < 10; step++) {
+      final wash = Color.lerp(tint, ground, step / 10)!;
+      if (_contrast(words, wash) >= 4.5) {
+        selection = wash;
+        break;
+      }
+    }
     return PixelColors(
       brightness: brightness,
       background: ground,
@@ -258,7 +298,7 @@ class PixelColors with Diagnosticable {
           : _shift(ground, light: -0.30, saturation: -0.1),
       focus:
           focus ?? (night ? const Color(0xFFFFE066) : const Color(0xFFE8452C)),
-      selection: night ? _shift(fill, light: -0.18) : _shift(fill, light: 0.28),
+      selection: selection,
       surface: PixelRamp.shaded(
         face,
         onFace: words,
@@ -294,7 +334,7 @@ class PixelColors with Diagnosticable {
         shade: _shift(warn, light: -0.08),
         band: _shift(warn, light: -0.2),
         edge: deep,
-        onFace: const Color(0xFF2A1404),
+        onFace: readOn(warn, const Color(0xFF2A1404)),
       ),
       info: status(
         info ?? (night ? const Color(0xFF4AB0F0) : const Color(0xFF2779BC)),
@@ -302,7 +342,7 @@ class PixelColors with Diagnosticable {
     );
   }
 
-  /// Whether the palette is a day or a night one.
+  /// Whether the palette is a light or a dark one.
   final Brightness brightness;
 
   /// The ground under everything.
@@ -326,7 +366,9 @@ class PixelColors with Diagnosticable {
   /// The focus cursor: the corner brackets round the focused part.
   final Color focus;
 
-  /// Selected text's highlight.
+  /// The wash under chosen things that are not keys: words marked in a field,
+  /// a calendar's span, a wheel's band, a time field's part. The words on it
+  /// are [text].
   final Color selection;
 
   /// Windows: cards, dialogs, menus, toasts.
@@ -353,10 +395,11 @@ class PixelColors with Diagnosticable {
   /// Information.
   final PixelRamp info;
 
-  /// Whether it is a night palette.
+  /// Whether it is a dark palette.
   bool get isDark => brightness == Brightness.dark;
 
-  /// Danger's words on the ground: its light by night, its shade by day.
+  /// Danger's words on the ground: its light in dark mode, its shade in light
+  /// mode.
   Color get dangerText => isDark ? danger.light : danger.shade;
 
   /// A link's words on the ground.
@@ -463,8 +506,11 @@ class PixelColors with Diagnosticable {
 /// How much of Pixel's decoration shows. The art grid, the stepped corners
 /// and the pixel type are the look itself and stay at every setting.
 ///
+/// Each is a [PixelRelief]; for the band, the bevels and the light each on
+/// their own, give the theme a [PixelRelief] ([PixelThemeData.relief]).
+///
 /// {@category Theme}
-enum PixelEffects {
+enum PixelEffects implements PixelRelief {
   /// Everything: keys on their bands, bevels, the light falling in windows,
   /// the windows' drop.
   full,
@@ -475,13 +521,121 @@ enum PixelEffects {
   /// Flat faces and outlines: no bands, bevels or light.
   plain;
 
-  /// A key's front, in art pixels.
+  @override
   int get band => this == plain ? 0 : 2;
 
-  /// Whether faces carry a bevel lit from the top start.
+  @override
   bool get bevels => this != plain;
 
-  /// Whether windows carry the dithered light from the top and stand on a
-  /// drop.
+  @override
   bool get light => this == full;
+
+  @override
+  int get drop => this == full ? 2 : 0;
+
+  @override
+  PixelStyle asStyle() => _reliefStyle(this);
+}
+
+/// How far Pixel's parts stand out, piece by piece: the [band] under a key,
+/// the [bevels] round a face, the [light] falling in a window and the [drop]
+/// under it.
+///
+/// On the theme it is for the whole app; in a part's style it is for that
+/// part alone:
+///
+/// ```dart
+/// PixelThemeData(relief: const PixelRelief(band: 3, light: false))
+///
+/// PixelCard(style: const PixelRelief(drop: 0).asStyle(), child: note)
+/// ```
+///
+/// {@category Theme}
+@immutable
+abstract interface class PixelRelief {
+  /// A relief of the given pieces; Pixel's own ([PixelEffects.full]) where
+  /// one is left out.
+  const factory PixelRelief({int band, bool bevels, bool light, int drop}) =
+      _PixelRelief;
+
+  /// How high a key stands on its front, in art pixels: 0 lies flat.
+  int get band;
+
+  /// Whether a face is lit along its top start and shaded along its bottom
+  /// end.
+  bool get bevels;
+
+  /// Whether the light falls in from a window's top, in dots.
+  bool get light;
+
+  /// How far a window (a card, a menu, a dialog) stands off the page, in art
+  /// pixels: 0 lies flat.
+  int get drop;
+
+  /// This relief for one part ([PixelButton.style]) or one kind of part
+  /// ([PixelThemeData.buttonStyle]).
+  PixelStyle asStyle();
+
+  /// Between [a] and [b]: whole art pixels, and a bevel or a light that
+  /// changes halfway.
+  static PixelRelief lerp(PixelRelief a, PixelRelief b, double t) {
+    if (identical(a, b) || t <= 0) return a;
+    if (t >= 1) return b;
+    final near = t < 0.5 ? a : b;
+    return PixelRelief(
+      band: (a.band + (b.band - a.band) * t).round(),
+      bevels: near.bevels,
+      light: near.light,
+      drop: (a.drop + (b.drop - a.drop) * t).round(),
+    );
+  }
+}
+
+PixelStyle _reliefStyle(PixelRelief relief) =>
+    PixelStyle(slots: {PixelStyleSlots.relief: WidgetStatePropertyAll(relief)});
+
+class _PixelRelief with Diagnosticable implements PixelRelief {
+  const _PixelRelief({
+    this.band = 2,
+    this.bevels = true,
+    this.light = true,
+    this.drop = 2,
+  }) : assert(band >= 0),
+       assert(drop >= 0);
+
+  @override
+  final int band;
+
+  @override
+  final bool bevels;
+
+  @override
+  final bool light;
+
+  @override
+  final int drop;
+
+  @override
+  PixelStyle asStyle() => _reliefStyle(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is _PixelRelief &&
+      other.band == band &&
+      other.bevels == bevels &&
+      other.light == light &&
+      other.drop == drop;
+
+  @override
+  int get hashCode => Object.hash(band, bevels, light, drop);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('band', band))
+      ..add(FlagProperty('bevels', value: bevels, ifFalse: 'no bevels'))
+      ..add(FlagProperty('light', value: light, ifFalse: 'no light'))
+      ..add(IntProperty('drop', drop));
+  }
 }

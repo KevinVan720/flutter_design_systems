@@ -1,7 +1,7 @@
 name: terminal_ui
 description: >-
   Terminal widgets for Flutter: an app drawn on a character grid, with box-drawn panes, bracketed buttons, inverse selection and keys beside every action.
-version: 5.4.2
+version: 5.6.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/terminal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/terminal_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - terminal
 screenshots:
-  - description: "Terminal on a 1024 × 768 desktop by day: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons."
+  - description: "Terminal on a 1024 × 768 desktop in light mode: numbered places down the left, the book list in a box-drawn pane beside the open book's form, bracketed buttons."
     path: screenshots/desktop_light.webp
-  - description: "Terminal on a 375 × 812 phone by day: the book list in a box-drawn pane on paper, above a window list."
+  - description: "Terminal on a 375 × 812 phone in light mode: the book list in a box-drawn pane on paper, above a window list."
     path: screenshots/phone_light.webp
-  - description: "Terminal on a 1024 × 768 desktop by night: the same panes, list and form in light ink on a dark screen."
+  - description: "Terminal on a 1024 × 768 desktop in dark mode: the same panes, list and form in light ink on a dark screen."
     path: screenshots/desktop_dark.webp
-  - description: "Terminal on a 375 × 812 phone by night: the book list and the window list on a dark screen."
+  - description: "Terminal on a 375 × 812 phone in dark mode: the book list and the window list on a dark screen."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.10.0
+  ui_core: ^3.15.0
 
 dev_dependencies:
   # The tests of an app that keeps Material or Cupertino widgets beside the look.
@@ -41,7 +41,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:

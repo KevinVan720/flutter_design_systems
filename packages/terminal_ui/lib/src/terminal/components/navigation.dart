@@ -1202,7 +1202,8 @@ String _cutTo(TermGrid grid, String name, int cells) {
 
 /// The side pane at a desk: [destinations] as rows, each with its glyph and
 /// key, the current one in inverse video, in a pane titled [title], with
-/// [children] under them (a project list, a session).
+/// [children] under them (a project list, a session). 26 cells wide, less
+/// on a screen without 56 more than that; a parent that sets a width wins.
 ///
 /// ```dart
 /// TermSideBar(
@@ -1256,6 +1257,13 @@ class TermSideBar extends StatelessWidget {
     // the shell presses them and gives them their keys; each row paints in
     // the shell's states.
     final shell = TermShellDestinations.maybeOf(context);
+    // 26 cells wide, as the scaffold stands it, and always a strip of the
+    // page left to press on; a parent that sets a width wins.
+    final grid = theme.grid;
+    final cells = math.min(
+      26,
+      grid.colsIn(math.max(0, MediaQuery.widthOf(context) - 56)),
+    );
     Widget row(int i, {required bool pressable}) => TermListTile(
       leading: destinations[i].glyph == null
           ? null
@@ -1285,36 +1293,39 @@ class TermSideBar extends StatelessWidget {
     );
     return Semantics(
       explicitChildNodes: true,
-      child: TermPane(
-        title: title,
-        padding: EdgeInsets.zero,
-        // The frame: the bar's line, outline and shadows.
-        style: TermStyle(
-          sideColor: layered.sideColor,
-          side: layered.side,
-          shape: layered.shape,
-          borderRadius: layered.borderRadius,
-          corners: layered.corners,
-          shadows: layered.shadows,
-        ),
-        // Places past the bottom of a short window scroll; the frame stays.
-        child: SingleChildScrollView(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              for (var i = 0; i < destinations.length; i++)
-                if (shell != null)
-                  TermShellDestinationBuilder(
-                    builder: (context, states) => TermPressableStates(
-                      states: states,
-                      child: row(i, pressable: false),
-                    ),
-                    child: shell[i],
-                  )
-                else
-                  row(i, pressable: true),
-              ...children,
-            ],
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: grid.cols(cells)),
+        child: TermPane(
+          title: title,
+          padding: EdgeInsets.zero,
+          // The frame: the bar's line, outline and shadows.
+          style: TermStyle(
+            sideColor: layered.sideColor,
+            side: layered.side,
+            shape: layered.shape,
+            borderRadius: layered.borderRadius,
+            corners: layered.corners,
+            shadows: layered.shadows,
+          ),
+          // Places past the bottom of a short window scroll; the frame stays.
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (var i = 0; i < destinations.length; i++)
+                  if (shell != null)
+                    TermShellDestinationBuilder(
+                      builder: (context, states) => TermPressableStates(
+                        states: states,
+                        child: row(i, pressable: false),
+                      ),
+                      child: shell[i],
+                    )
+                  else
+                    row(i, pressable: true),
+                ...children,
+              ],
+            ),
           ),
         ),
       ),

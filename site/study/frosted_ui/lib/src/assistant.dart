@@ -2,8 +2,7 @@ part of '../stint_frosted.dart';
 
 extension _Assistant on _WorkspaceState {
   Widget assistant() => AboveKeyboard(
-    child: FrostedScaffold(
-      lights: true,
+    child: _Page(
       scroll: false,
       topBar: FrostedAppBar(
         title: Text(w.assistant),
@@ -97,6 +96,7 @@ class _FrostedAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -104,6 +104,11 @@ class _FrostedAssistant extends AssistantKit {
   }) => FrostedFollowEnd(
     keepInView: question,
     alignment: wayAt,
+    style: FrostedStyle(
+      padding: WidgetStatePropertyAll(
+        wayIn.copyWith(bottom: FrostedSpacing.s12),
+      ),
+    ),
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,
@@ -371,9 +376,10 @@ class _FrostedAssistant extends AssistantKit {
   static EdgeInsets _bleed(BuildContext context) {
     final wide = FrostedBreakpoints.isWide(context);
     final room = wide ? FrostedInsets.screenWide : FrostedInsets.screen;
+    final beside = WideWindow.beside(context);
     return EdgeInsets.only(
-      left: room.left,
-      right: room.right,
+      left: room.left + beside,
+      right: room.right + beside,
       top: wide ? 0 : FrostedBreakpoints.gap(context),
     );
   }

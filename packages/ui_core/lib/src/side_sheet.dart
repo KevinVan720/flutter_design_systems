@@ -5,8 +5,11 @@
 /// it; under Reduce Motion it fades instead of sliding.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 
+import 'above_keyboard.dart';
 import 'barrier.dart';
 import 'internal/barrier_clip.dart';
 import 'internal/gesture_focus.dart';
@@ -61,7 +64,8 @@ class RawSideSheetDetails {
 /// full height down to `RawAdaptiveShell`'s navigation bar where an app's
 /// `RawToaster` keeps it clear, which stays whole under its barrier and
 /// takes the bottom inset under it, as a bottom sheet stands on it. A
-/// page's foot kept clear with `RawToasterKeepClear` is covered.
+/// page's foot kept clear with `RawToasterKeepClear` is covered. While the
+/// on-screen keyboard is up it stands on that ([RawAboveKeyboard]).
 ///
 /// It opens, settles and closes on [motion], a spring by default, or
 /// closes on its own [closeMotion], from wherever it is when it turns. A
@@ -370,16 +374,29 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     );
     // It stands on the shell's navigation bar the nearest toaster keeps
     // clear (not on a page's foot, which it covers); the bar takes the
-    // bottom inset under it.
-    return KeptFloorBuilder(
-      route: this,
-      builder: (context, floor) => Padding(
-        padding: EdgeInsets.only(bottom: floor),
-        child: MediaQuery(
-          data: KeptFloorBuilder.standingOn(MediaQuery.of(context), floor),
-          child: panel,
-        ),
-      ),
+    // bottom inset under it. A keyboard comes up over the bar.
+    return Builder(
+      builder: (context) {
+        final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+        return RawAboveKeyboard(
+          child: KeptFloorBuilder(
+            route: this,
+            builder: (context, floor) {
+              final under = math.max(0.0, floor - keyboard);
+              return Padding(
+                padding: EdgeInsets.only(bottom: under),
+                child: MediaQuery(
+                  data: KeptFloorBuilder.standingOn(
+                    MediaQuery.of(context),
+                    under,
+                  ),
+                  child: panel,
+                ),
+              );
+            },
+          ),
+        );
+      },
     );
   }
 

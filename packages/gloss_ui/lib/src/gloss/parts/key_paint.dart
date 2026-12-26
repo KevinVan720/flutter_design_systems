@@ -63,7 +63,7 @@ GlossSurfaceDecoration glossKeyDecoration(
             0.2,
           )
         : rest;
-    // By night a key off sinks halfway to the page, so it reads as off
+    // In dark mode a key off sinks halfway to the page, so it reads as off
     // beside a lit pearl and its clouded words still read on it.
     final night = c.brightness == Brightness.dark;
     Color dim(Color v) => night ? Color.lerp(v, c.page, 0.5)! : v;
@@ -97,7 +97,7 @@ GlossSurfaceDecoration glossKeyDecoration(
 }
 
 // A pearl key's face: its words ink, or ruby words on a key that destroys.
-// Where ruby words can't read on the pearl (by night, on the moonlit
+// Where ruby words can't read on the pearl (in dark mode, on the moonlit
 // pearl, where no rose both reads and stays rose) the pearl is smoked:
 // its tones most of the way to the page's, so rose words read on it and it
 // stays plainly a pearl beside the ruby gel, raised and lit from above as

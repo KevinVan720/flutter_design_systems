@@ -6,7 +6,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-import 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs;
+import 'package:ui_core/ui_core.dart' show RawGlyph, RawGlyphs, RawWorkState;
 
 import '../glyphs.dart';
 import '../pixels.dart';
@@ -157,6 +157,85 @@ List<String> _stop(bool octagon) => [
     ].join(),
 ];
 
+// Work that waits, that is paused: a box with three dots, with two bars.
+const _waits = [
+  '................',
+  '.kkkkkkkkkkkkkk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwkkwkkwkkwwk.',
+  '.kwwkkwkkwkkwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kkkkkkkkkkkkkk.',
+  '................',
+];
+
+const _paused = [
+  '................',
+  '.kkkkkkkkkkkkkk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwkkwwkkwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kwwwwwwwwwwwwk.',
+  '.kkkkkkkkkkkkkk.',
+  '................',
+];
+
+// Work that needs its reader: the note's balloon with a question.
+const _asks = [
+  '..kkkkkkkkkkkk..',
+  '.kwwwwwwwwwwwwk.',
+  'kwwwwwbbbbwwwwwk',
+  'kwwwwbbwwbbwwwwk',
+  'kwwwwwwwwbbwwwwk',
+  'kwwwwwwwbbwwwwwk',
+  'kwwwwwwbbwwwwwwk',
+  'kwwwwwwbbwwwwwwk',
+  'kwwwwwwwwwwwwwwk',
+  'kwwwwwwbbwwwwwwk',
+  '.kwwwwwbbwwwwwk.',
+  '..kkkwwkkkkkkk..',
+  '....kwwk........',
+  '...kwwk.........',
+  '...kkk..........',
+  '................',
+];
+
+/// The picture of work in [state] but for the busy one ([retroDesktopBusyRows]): its balloons turn their tail right to
+/// left, and the question with [turnedQuestion], where the language writes it so.
+List<String> retroDesktopWorkRows(
+  RawWorkState state, {
+  required bool chisel,
+  required bool rtl,
+  required bool turnedQuestion,
+}) => switch (state) {
+  RawWorkState.waiting || RawWorkState.working => _waits,
+  RawWorkState.paused => _paused,
+  RawWorkState.needsYou =>
+    turnedQuestion
+        ? [for (final row in _asks) row.split('').reversed.join()]
+        : rtl
+        ? _asksRtl
+        : _asks,
+  RawWorkState.done => rtl ? _doneRtl : _done,
+  RawWorkState.failed => chisel ? _stopDisc : _stopOctagon,
+};
+
 // A balloon with its tail on the other side, for right to left: the rows under the balloon mirrored, the mark inside
 // it as it is.
 List<String> _tailTurned(List<String> rows) => [
@@ -165,6 +244,7 @@ List<String> _tailTurned(List<String> rows) => [
 ];
 final _noteRtl = _tailTurned(_note);
 final _doneRtl = _tailTurned(_done);
+final _asksRtl = _tailTurned(_asks);
 
 final _stopOctagon = _stop(true);
 final _stopDisc = _stop(false);

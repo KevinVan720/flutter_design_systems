@@ -38,7 +38,7 @@ extension _Projects on _WorkspaceState {
                   detailBuilder: (_, id) => sideBySide
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => ComicScaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: ComicAppBar(title: Text(w.projects)),
                     scroll: false,
                     body: _centred(
@@ -89,7 +89,7 @@ extension _Projects on _WorkspaceState {
 
   /// The projects under their clients: a tree on a wide window, a group of
   /// rows for each client on a phone.
-  Widget _projectList({required bool tree}) => ComicScaffold(
+  Widget _projectList({required bool tree}) => _Page(
     topBar: _projectsBar,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -248,7 +248,7 @@ extension _Projects on _WorkspaceState {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
-        child: ComicScaffold(
+        child: _Page(
           topBar: ComicAppBar(
             title: Text(c.projectName(id)),
             leading: pushed
@@ -294,6 +294,14 @@ extension _Projects on _WorkspaceState {
                           child: Text(w.moveTo(next)),
                         ),
                       ),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12.0,
+                  children: [
+                    _heading(w.brief),
+                    Text(c.briefOf(id), style: type.body),
                   ],
                 ),
                 if (wide)
