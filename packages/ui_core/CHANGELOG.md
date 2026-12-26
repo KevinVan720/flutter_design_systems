@@ -16,6 +16,11 @@
 - `RawWidgetsLocalizations.showSidebarTooltip` and `hideSidebarTooltip`: the names of the button that brings in the
   list at the side of a wide window and puts it away, in the 30 languages.
 
+### Fixed
+
+- `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
+  showing its item. It was gone at once, with an empty frame before the list.
+
 ## 3.15.0
 
 ### Added

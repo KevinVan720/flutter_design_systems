@@ -20,8 +20,9 @@ import 'split_view.dart';
 /// [dividerBuilder], a [RawSplitView] the reader can resize. Narrow, the
 /// list alone: choosing an item pushes [detailRouteBuilder]'s route (the
 /// design system's page route) with its detail, and that route's pop clears
-/// the choice. Narrow to wide, the pushed detail leaves and shows beside the
-/// list; wide to narrow with an item chosen, it is pushed.
+/// the choice; a choice the app clears closes the route by its own movement,
+/// still showing its item. Narrow to wide, the pushed detail leaves and shows
+/// beside the list; wide to narrow with an item chosen, it is pushed.
 ///
 /// ```dart
 /// RawListDetail<String>(
@@ -162,10 +163,8 @@ class _RawListDetailState<T extends Object> extends State<RawListDetail<T>> {
 
   void _sync() {
     final item = widget.selectedItem;
-    if (_wide || item == null) {
-      _drop();
-      return;
-    }
+    if (_wide) return _drop();
+    if (item == null) return _close();
     if (_pushed != null && _pushedItem == item) return;
     _drop();
     final route = widget.detailRouteBuilder(
@@ -179,6 +178,19 @@ class _RawListDetailState<T extends Object> extends State<RawListDetail<T>> {
       _pushedItem = null;
       if (mounted) widget.onSelectedItemChanged(null);
     });
+  }
+
+  // The app cleared the choice: the pushed detail leaves as its route does on
+  // a way back, and says nothing of it. Under another route, or with a step
+  // back of its own, it has no movement to show.
+  void _close() {
+    final route = _pushed;
+    if (route == null || !route.isCurrent || route.willHandlePopInternally) {
+      return _drop();
+    }
+    _pushed = null;
+    _pushedItem = null;
+    route.navigator?.pop();
   }
 
   // Takes a pushed detail away without clearing the choice.
