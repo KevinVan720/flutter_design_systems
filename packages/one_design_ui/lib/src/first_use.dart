@@ -54,7 +54,9 @@ class _OneFirstUseState extends State<OneFirstUse>
     _Behind(0, 20),
     _Behind(0, 28),
     _Behind(2, 0),
+    _Behind(9, 0, isVivid: false),
     _Behind(9, 0),
+    _Halved(),
     _Behind(17, 0),
     _Glow(),
     _Piece(_Kind.button),
@@ -72,7 +74,7 @@ class _OneFirstUseState extends State<OneFirstUse>
     _Piece(_Kind.dialog, shown: 0.5),
     _Piece(_Kind.dialog),
     _Piece(_Kind.side),
-    _Word(0.7),
+    _Word(tilt: 0.6),
     _Words(),
     _Values(),
   ];
@@ -134,40 +136,67 @@ class _ThenState extends State<_Then> {
   Widget build(BuildContext context) => const SizedBox.shrink();
 }
 
-// A word, as large as it is or [scale] times.
+// A word, flat or leaning back by [tilt], as those of a wheel do.
 class _Word extends StatelessWidget {
-  const _Word([this.scale = 1]);
+  const _Word({this.tilt = 0});
 
-  final double scale;
+  final double tilt;
 
   @override
-  Widget build(BuildContext context) {
-    final word = Text('08', style: OneTheme.of(context).textTheme.largeTitle);
-    return Center(
-      child: scale == 1 ? word : Transform.scale(scale: scale, child: word),
-    );
-  }
+  Widget build(BuildContext context) => Center(
+    child: Transform(
+      alignment: Alignment.center,
+      transform: Matrix4.identity()
+        ..setEntry(3, 2, tilt == 0 ? 0 : 0.001)
+        ..rotateX(tilt),
+      child: Text('08', style: OneTheme.of(context).textTheme.largeTitle),
+    ),
+  );
+}
+
+// What lies behind it at half its size: the first step of a wide blur.
+class _Halved extends StatelessWidget {
+  const _Halved();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ClipRect(
+      child: BackdropFilter(
+        filter: ui.ImageFilter.matrix(
+          Matrix4.diagonal3Values(0.5, 0.5, 1).storage,
+          filterQuality: FilterQuality.low,
+        ),
+        child: const SizedBox(width: 320, height: 56),
+      ),
+    ),
+  );
 }
 
 // What lies behind a bar, blurred so [far] and cut [round].
 class _Behind extends StatelessWidget {
-  const _Behind(this.far, this.round);
+  const _Behind(this.far, this.round, {this.isVivid = true});
 
   final double far, round;
+
+  // Whether its colours are made stronger.
+  final bool isVivid;
 
   @override
   Widget build(BuildContext context) {
     // Round all the way it is as wide as high: a circle.
     final size = Size(round == 28 ? 56 : 320, 56);
+    final blur = ui.ImageFilter.blur(
+      sigmaX: far,
+      sigmaY: far,
+      tileMode: TileMode.mirror,
+    );
     final blurred = BackdropFilter(
-      filter: ui.ImageFilter.compose(
-        outer: const ColorFilter.matrix(_vivid),
-        inner: ui.ImageFilter.blur(
-          sigmaX: far,
-          sigmaY: far,
-          tileMode: TileMode.mirror,
-        ),
-      ),
+      filter: isVivid
+          ? ui.ImageFilter.compose(
+              outer: const ColorFilter.matrix(_vivid),
+              inner: blur,
+            )
+          : blur,
       child: SizedBox.fromSize(size: size),
     );
     return Center(
