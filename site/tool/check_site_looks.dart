@@ -22,6 +22,7 @@ const designSystems = [
   'frosted',
   'gloss',
   'hologram',
+  'one_ui',
   'keycap',
   'lacquer',
   'ledger',

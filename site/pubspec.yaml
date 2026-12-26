@@ -18,8 +18,10 @@ dev_dependencies:
   highlight: ^0.7.0
   markdown: ^7.3.0
 
-# Until northern_lights_ui and the ui_core it needs are on pub.dev.
+# Until these and the ui_core they need are on pub.dev.
 dependency_overrides:
+  one_design_ui:
+    path: ../packages/one_design_ui
   northern_lights_ui:
     path: ../packages/northern_lights_ui
   ui_core:

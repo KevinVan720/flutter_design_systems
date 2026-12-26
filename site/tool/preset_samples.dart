@@ -17,6 +17,7 @@ final presetSamples = setSamples({
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'northern_lights') return northernLightsSample(style, palette);
+  if (id == 'one_ui') return oneSample(style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -347,6 +348,48 @@ void main() => runApp(
   StreamlineApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// One UI: a style is a set of levers, a site palette the colours made from one.
+String oneSample(String style, String palette) {
+  const seeds = {
+    'meadow': '0xFF3F8F5B',
+    'clay': '0xFFB5603A',
+    'plum': '0xFF8A5BB8',
+    'rose': '0xFFC94F78',
+    'slate': '0xFF55687F',
+  };
+  final seed = seeds[palette];
+  final compact = style == 'compact';
+  String theme(String brightness) {
+    final given = [
+      if (seed != null) ...[
+        'colors: OneColors.from(',
+        '  const Color($seed),',
+        if (brightness == 'dark') '  brightness: Brightness.dark,',
+        '  page: true,',
+        ')',
+      ],
+      if (compact) ...[
+        'feel: const OneFeel(corners: 0.6, headroom: 0)',
+        'bar: OneBarPlace.fixed',
+      ],
+    ];
+    return given.isEmpty
+        ? 'OneThemeData.$brightness()'
+        : 'OneThemeData.$brightness(\n      '
+              '${given.map((line) => line.endsWith('(') || line.endsWith(',') ? line : '$line,').join('\n      ')}\n    )';
+  }
+
+  return '''import 'package:one_design_ui/one_design_ui.dart';
+
+void main() => runApp(
+  OneApp(
+    theme: ${theme('light')},
+    darkTheme: ${theme('dark')},
     home: const Center(child: Text('Hello')),
   ),
 );''';

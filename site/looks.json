@@ -1188,6 +1188,108 @@
       "plain": "hologram_presets.dart"
     }
   },
+  "one_ui": {
+    "name": "One UI",
+    "group": "general",
+    "package": "one_design_ui",
+    "swatch": "#3482ff",
+    "fontLoader": "oneLoadFonts",
+    "theme": "OneThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "compact": "Compact"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#3482ff",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#277af7",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#f2660a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#ff7a1f",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#12a05f",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#1fb871",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#6a5ae8",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#8577f5",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#e5407a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#f05a8e",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#3c4048",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#d5d8de",
+          "#242424",
+          "#000000"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "keycap": {
     "name": "Keycap",
     "group": "themed",

@@ -1,0 +1,231 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/surface.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'pill_row.dart';
+
+/// One choice of a [OneSegmentedButton].
+///
+/// {@category Inputs}
+@immutable
+class OneSegment<T> {
+  /// The choice [value], shown as [label].
+  const OneSegment({
+    required this.value,
+    required this.label,
+    this.icon,
+    this.semanticLabel,
+    this.enabled = true,
+  });
+
+  /// What it stands for.
+  final T value;
+
+  /// Its words.
+  final String label;
+
+  /// An icon before them.
+  final Widget? icon;
+
+  /// What a screen reader says in place of [label].
+  final String? semanticLabel;
+
+  /// Whether it can be chosen.
+  final bool enabled;
+}
+
+/// A few choices side by side on one grey bar, of which one holds: a dark pill
+/// lies under it, goes to the next, and can be carried there by a finger.
+///
+/// ```dart
+/// OneSegmentedButton<int>(
+///   segments: const [
+///     OneSegment(value: 1, label: 'Monday'),
+///     OneSegment(value: 7, label: 'Sunday'),
+///   ],
+///   value: first,
+///   semanticLabel: 'Week starts on',
+///   onChanged: (value) => setState(() => first = value),
+/// )
+/// ```
+///
+/// {@category Inputs}
+class OneSegmentedButton<T> extends StatelessWidget {
+  /// The choices [segments], at [value].
+  const OneSegmentedButton({
+    super.key,
+    required this.segments,
+    required this.value,
+    required this.onChanged,
+    this.expanded = false,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The choices, in order.
+  final List<OneSegment<T>> segments;
+
+  /// The one chosen; null for none yet.
+  final T? value;
+
+  /// Called with the choice made; null turns it off.
+  final ValueChanged<T>? onChanged;
+
+  /// Whether it is as wide as its place.
+  final bool expanded;
+
+  /// What a screen reader calls it.
+  final String? semanticLabel;
+
+  /// Its look over [OneThemeData.segmentedStyle]: the levers, the words
+  /// and the cursor; [OneStyle.backgroundColor] in [WidgetState.selected] is
+  /// the pill's colour.
+  final OneStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, OneTheme.of(context).segmentedStyle];
+    final change = onChanged;
+    final byValue = {for (final s in segments) s.value: s};
+    final chosen = segments.indexWhere((s) => s.value == value);
+    return RawSegmentedButton<T>(
+      options: [for (final s in segments) s.value],
+      selected: {if (chosen >= 0) segments[chosen].value},
+      onSelectionChanged: change == null
+          ? null
+          : (next) {
+              if (next.isNotEmpty) change(next.first);
+            },
+      isEnabled: (v) => byValue[v]!.enabled,
+      labelOf: (v) => byValue[v]!.semanticLabel ?? byValue[v]!.label,
+      semanticLabel: semanticLabel,
+      minimumSize: Size.zero,
+      mouseCursor: OnePart.cursor(layers, enabled: change != null),
+      layoutBuilder: (context, items) =>
+          _well(context, layers, items, chosen, off: change == null),
+      itemBuilder: (context, v, states) =>
+          _segment(context, layers, byValue[v]!, states),
+    );
+  }
+
+  Widget _well(
+    BuildContext context,
+    List<OneStyle?> layers,
+    List<Widget> items,
+    int chosen, {
+    required bool off,
+  }) {
+    final part = OnePart(context, layers, {
+      WidgetState.selected,
+      if (off) WidgetState.disabled,
+    });
+    final c = part.colors;
+    final radius = part.look.borderRadius?.resolve(part.direction).topLeft.x;
+    final corner = radius ?? (part.feel.corners == 0 ? 0.0 : 100.0);
+    return OneSurface(
+      feel: part.feel,
+      face: OneFace(
+        fill: part.ground.fillColor(c),
+        radius: corner,
+        edge: c.rule,
+        edgeWidth: part.isStrong ? 1 : 0,
+      ),
+      child: OnePillRow(
+        index: chosen,
+        equal: true,
+        expand: expanded,
+        stacks: true,
+        onCarried: off
+            ? null
+            : (index) {
+                final to = segments[index];
+                to.enabled ? onChanged?.call(to.value) : null;
+              },
+        pill: (context, held) => OneSurface(
+          feel: part.feel,
+          face: OneFace(
+            fill:
+                part.look.backgroundColor ??
+                (off ? c.fade(c.segment) : c.segment),
+            radius: corner,
+          ),
+        ),
+        children: items,
+      ),
+    );
+  }
+
+  Widget _segment(
+    BuildContext context,
+    List<OneStyle?> layers,
+    OneSegment<T> segment,
+    Set<WidgetState> states,
+  ) {
+    final part = OnePart(context, layers, states);
+    final c = part.colors;
+    final ink = part.isSelected
+        ? part.look.foregroundColor ?? c.onSegment
+        : part.ink(c.inkMuted);
+    final type = part.theme.textTheme.label.copyWith(
+      fontSize: 15.3,
+      height: 20 / 15.3,
+    );
+    final words = Text(segment.label, textAlign: TextAlign.center);
+    final glyph = segment.icon;
+    // The segment itself shows no face: the pill under it does. The line of
+    // keyboard focus goes round the segment.
+    return OneSurface(
+      states: states,
+      feel: part.feel,
+      washes: !part.isSelected,
+      face: OneFace(
+        fill: c.card.withValues(alpha: 0),
+        radius: part.feel.corners == 0 ? 0 : 100,
+        line: part.isFocused ? 1 : 0,
+      ),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(minHeight: part.height(39)),
+        child: Padding(
+          padding: part.padding(const EdgeInsets.symmetric(horizontal: 18)),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: OneWords(
+              style: part.text(
+                part.isSelected ? type : oneWeight(type, 400),
+                ink,
+              ),
+              textAlign: TextAlign.center,
+              iconSize: 18,
+              child: glyph == null
+                  ? words
+                  : Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        glyph,
+                        const SizedBox(width: 6),
+                        Flexible(child: words),
+                      ],
+                    ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<T>('value', value))
+      ..add(IntProperty('segments', segments.length))
+      ..add(ObjectFlagProperty<ValueChanged<T>>.has('onChanged', onChanged))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}

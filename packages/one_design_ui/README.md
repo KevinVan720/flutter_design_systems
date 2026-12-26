@@ -1,0 +1,88 @@
+# one_design_ui
+
+Flutter controls for one hand: a page rests with its name in an empty upper third, and what you press stands within
+reach of the thumb. White groups on pale grey, one blue for what is on, and buttons that float over the page.
+
+The look follows Samsung's One UI as closely as public material allows. The package is independent: it is neither made
+nor endorsed by the company, and has none of its artwork, icons or typefaces.
+
+## Install
+
+```sh
+flutter pub add one_design_ui
+```
+
+The typefaces come with the package: Figtree, and Geist Mono for code.
+
+## A first app
+
+```dart
+import 'package:one_design_ui/one_design_ui.dart';
+
+void main() => runApp(
+  OneApp(
+    title: 'Hello',
+    home: CustomScrollView(
+      slivers: [
+        const OneSliverAppBar(title: Text('Today')),
+        SliverPadding(
+          padding: const EdgeInsets.all(10),
+          sliver: OneSliverListGroup(
+            itemCount: tasks.length,
+            itemBuilder: (context, index) =>
+                OneListTile(title: Text(tasks[index])),
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+```
+
+`OneApp` follows the system's light or dark look unless you give it a `brightness`.
+
+## Making it yours
+
+`OneFeel` holds what you can turn: the accent, how round the corners are and how far they run into the sides, the
+lines between rows, the empty part over a page, how solid the floating bars are, how thick a slider is, how much a
+press darkens and how deep the shadows are. The same object goes in three places, and the nearest one wins, value by
+value:
+
+```dart
+// The whole app: no empty part over a page.
+OneThemeData.light(feel: const OneFeel(headroom: 0))
+
+// One kind of part.
+OneThemeData.light(sliderStyle: const OneFeel(track: 28).asStyle())
+
+// One part.
+OneListGroup(
+  style: const OneFeel(corners: 0.5, lines: false).asStyle(),
+  children: rows,
+)
+```
+
+`OneColors.from` makes a set of colours from one, as a phone does from its wallpaper; with `page: true` the page and
+the groups take a breath of it too:
+
+```dart
+OneThemeData.light(colors: OneColors.from(const Color(0xFF3F8F5B), page: true))
+```
+
+The theme has three more settings: `bar` puts a phone's bar at its foot in place of floating (`OneBarPlace.fixed`),
+`density` brings the parts closer together, and `typeface` sets your own typeface.
+
+## Phones and wide windows
+
+`OneScaffold` holds an app's places. On a phone they are a floating bar as wide as its tabs, with the main action
+beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
+pressed there, and at the foot of a phone.
+
+## Platforms and requirements
+
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+
+## Licence
+
+BSD 3-Clause. The typefaces (SIL Open Font License 1.1) and the icons (Lucide, ISC; Phosphor, MIT) carry their own
+licences; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

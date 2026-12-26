@@ -1,0 +1,365 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import 'theme/motion.dart';
+import 'theme/theme.dart';
+
+/// A page of a [OneApp]: it comes in from the end of the line over the one
+/// before it, which moves a little aside and gets darker.
+///
+/// A finger that pulls from an edge of the screen makes the page smaller and
+/// takes it back, and so does Android's own back gesture.
+///
+/// ```dart
+/// Navigator.push(
+///   context,
+///   OnePageRoute<void>(builder: (context) => const TaskDetails()),
+/// );
+/// ```
+///
+/// {@category App}
+class OnePageRoute<T> extends PageRoute<T> {
+  /// A page built by [builder].
+  OnePageRoute({
+    required this.builder,
+    super.settings,
+    super.fullscreenDialog,
+    this.maintainState = true,
+  });
+
+  /// Builds the page.
+  final WidgetBuilder builder;
+
+  @override
+  final bool maintainState;
+
+  @override
+  Color? get barrierColor => null;
+
+  @override
+  String? get barrierLabel => null;
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 350);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
+
+  @override
+  bool canTransitionTo(TransitionRoute<dynamic> nextRoute) =>
+      nextRoute is PageRoute && !nextRoute.fullscreenDialog;
+
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => Semantics(
+    scopesRoute: true,
+    explicitChildNodes: true,
+    child: builder(context),
+  );
+
+  @override
+  Widget buildTransitions(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    final page = ColoredBox(
+      color: OneTheme.of(context).colors.page,
+      child: child,
+    );
+    return _BackSwipe<T>(
+      route: this,
+      builder: (context, peel) => rawReduceMotionOf(context) && peel == null
+          ? FadeTransition(opacity: animation, child: page)
+          : _Slide(
+              animation: animation,
+              over: secondaryAnimation,
+              peel: peel,
+              aside: !(navigator?.userGestureInProgress ?? false),
+              child: page,
+            ),
+    );
+  }
+}
+
+/// How far a finger has a page: from 0 to 1, and from which side.
+class _Peel {
+  const _Peel(this.far, this.side);
+
+  final double far;
+
+  // 1 from the left of the window, -1 from its right.
+  final double side;
+}
+
+// The page's own way in and out, and its way aside for the one that comes over
+// it. Under a finger it gets smaller where it is.
+class _Slide extends StatefulWidget {
+  const _Slide({
+    required this.animation,
+    required this.over,
+    required this.peel,
+    required this.aside,
+    required this.child,
+  });
+
+  final Animation<double> animation, over;
+  final _Peel? peel;
+
+  // Whether it goes aside for the page over it: not for one a finger has.
+  final bool aside;
+  final Widget child;
+
+  @override
+  State<_Slide> createState() => _SlideState();
+}
+
+class _SlideState extends State<_Slide> {
+  late CurvedAnimation _in, _aside;
+
+  @override
+  void initState() {
+    super.initState();
+    _curve();
+  }
+
+  void _curve() {
+    _in = CurvedAnimation(
+      parent: widget.animation,
+      curve: OneMotion.curve,
+      reverseCurve: OneMotion.curve.flipped,
+    );
+    _aside = CurvedAnimation(
+      parent: widget.over,
+      curve: OneMotion.curve,
+      reverseCurve: OneMotion.curve.flipped,
+    );
+  }
+
+  @override
+  void didUpdateWidget(_Slide old) {
+    super.didUpdateWidget(old);
+    if (old.animation == widget.animation && old.over == widget.over) return;
+    _in.dispose();
+    _aside.dispose();
+    _curve();
+  }
+
+  @override
+  void dispose() {
+    _in.dispose();
+    _aside.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final way = Directionality.of(context) == TextDirection.ltr ? 1.0 : -1.0;
+    return AnimatedBuilder(
+      animation: Listenable.merge([_in, _aside]),
+      builder: (context, page) {
+        final peel = widget.peel;
+        final gone = 1 - _in.value;
+        final far = peel?.far ?? 0;
+        final side = peel == null ? way : peel.side;
+        final aside = widget.aside ? _aside.value : 0.0;
+        // Let go, it goes the rest of the way from where the finger had it.
+        final x =
+            side * (0.09 * far + (1 - 0.09 * far) * gone) - way * 0.18 * aside;
+        final corner = BorderRadius.circular(34 * far.clamp(0.0, 1.0));
+        return FractionalTranslation(
+          translation: Offset(x, 0),
+          child: Transform.scale(
+            scale: 1 - 0.1 * far,
+            child: Opacity(
+              opacity: peel == null ? 1 : 1 - 0.6 * gone,
+              child: ClipRRect(
+                borderRadius: corner,
+                clipBehavior: far > 0 ? Clip.antiAlias : Clip.none,
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    color: Color.fromRGBO(0, 0, 0, 0.12 * aside),
+                  ),
+                  child: page,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
+}
+
+// Takes the page back with a finger from the screen's edge, or with Android's
+// back gesture.
+class _BackSwipe<T> extends StatefulWidget {
+  const _BackSwipe({required this.route, required this.builder});
+
+  final PageRoute<T> route;
+  final Widget Function(BuildContext context, _Peel? peel) builder;
+
+  @override
+  State<_BackSwipe<T>> createState() => _BackSwipeState<T>();
+}
+
+class _BackSwipeState<T> extends State<_BackSwipe<T>>
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
+  // How far from an edge a finger may begin, how far it goes until the page is
+  // as small as it gets, and how fast a throw is.
+  static const double _edge = 24, _way = 170, _fast = 700;
+
+  late final HorizontalDragGestureRecognizer _drag =
+      HorizontalDragGestureRecognizer(
+          debugOwner: this,
+          supportedDevices: {PointerDeviceKind.touch},
+        )
+        ..onStart = ((_) => _begin(_side))
+        ..onUpdate = _follow
+        ..onEnd = _let
+        ..onCancel = (() => _settle(back: false));
+  late final AnimationController _far = AnimationController(vsync: this)
+    ..addListener(() => setState(() {}));
+  NavigatorState? _navigator;
+  double _side = 1;
+  double _pulled = 0;
+  bool _held = false;
+
+  PageRoute<T> get _route => widget.route;
+
+  bool get _may =>
+      _navigator == null &&
+      _route.isCurrent &&
+      !_route.isFirst &&
+      !_route.fullscreenDialog &&
+      _route.popGestureEnabled;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _drag.dispose();
+    _far.dispose();
+    final navigator = _navigator;
+    if (navigator != null && _held) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (navigator.mounted) navigator.didStopUserGesture();
+      });
+    }
+    super.dispose();
+  }
+
+  void _begin(double side) {
+    if (!_may) return;
+    _navigator = _route.navigator;
+    _held = true;
+    _side = side;
+    _pulled = 0;
+    // A hair short of whole: the page under it is there to be seen.
+    _route.handleStartBackGesture(progress: 0.9999);
+  }
+
+  void _follow(DragUpdateDetails details) {
+    if (!_held) return;
+    _pulled += (details.primaryDelta ?? 0) * _side;
+    _far.value = (_pulled / _way).clamp(0.0, 1.0);
+  }
+
+  void _let(DragEndDetails details) {
+    final speed = details.velocity.pixelsPerSecond.dx * _side;
+    _settle(back: speed.abs() >= _fast ? speed > 0 : _far.value > 0.4);
+  }
+
+  // Goes out from where it is, or back to its whole size, then tells the
+  // route.
+  void _settle({required bool back}) {
+    if (!_held) return;
+    _held = false;
+    if (back) {
+      _route.handleCommitBackGesture();
+      return;
+    }
+    _far
+        .animateTo(
+          0,
+          duration: const Duration(milliseconds: 200),
+          curve: OneMotion.curve,
+        )
+        .whenCompleteOrCancel(() {
+          if (!mounted || _navigator == null) return;
+          _navigator = null;
+          _route.handleCancelBackGesture();
+        });
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
+    if (backEvent.isButtonEvent || !_may) return false;
+    _begin(backEvent.swipeEdge == SwipeEdge.right ? -1 : 1);
+    return _held;
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
+    if (_held) _far.value = backEvent.progress.clamp(0.0, 1.0);
+  }
+
+  @override
+  void handleCommitBackGesture() => _settle(back: true);
+
+  @override
+  void handleCancelBackGesture() => _settle(back: false);
+
+  @override
+  Widget build(BuildContext context) {
+    final padding = MediaQuery.paddingOf(context);
+    Widget edge(double side, double inset) => Positioned(
+      left: side > 0 ? 0 : null,
+      right: side > 0 ? null : 0,
+      top: 0,
+      bottom: 0,
+      width: inset > _edge ? inset : _edge,
+      child: Listener(
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (event) {
+          if (!_may) return;
+          _side = side;
+          _drag.addPointer(event);
+        },
+      ),
+    );
+    return Stack(
+      fit: StackFit.passthrough,
+      children: [
+        widget.builder(
+          context,
+          _navigator == null ? null : _Peel(_far.value, _side),
+        ),
+        if (!_route.isFirst) ...[
+          edge(1, padding.left),
+          edge(-1, padding.right),
+        ],
+      ],
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('held', value: _held, ifTrue: 'held'));
+  }
+}

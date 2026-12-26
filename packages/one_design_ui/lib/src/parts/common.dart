@@ -1,0 +1,470 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/ground.dart';
+import '../face/surface.dart';
+import '../theme/colors.dart';
+import '../theme/feel.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'button.dart' show OneFootScope;
+
+// What every part shares. Not exported.
+
+/// One part at its states: its style, its levers and what its states say.
+class OnePart {
+  /// The part whose styles are [layers] (the first wins), in [states].
+  OnePart(BuildContext context, List<OneStyle?> layers, this.states)
+    : theme = OneTheme.of(context),
+      look = RawStyleOf(layers, states),
+      direction = Directionality.of(context),
+      ground = OneGround.of(context),
+      isStrong = MediaQuery.maybeHighContrastOf(context) ?? false {
+    feel = oneFeelOf(context, style: look);
+  }
+
+  /// Its states.
+  final Set<WidgetState> states;
+
+  /// The theme round it.
+  final OneThemeData theme;
+
+  /// Its style read at [states].
+  final RawStyleOf look;
+
+  /// The reading direction.
+  final TextDirection direction;
+
+  /// What it stands on.
+  final OneGroundKind ground;
+
+  /// Whether the system asks for more contrast.
+  final bool isStrong;
+
+  /// How solid a part is: one that can't be used lets most of its ground
+  /// through.
+  double get opacity => isDisabled ? 0.4 : 1;
+
+  /// Its levers.
+  late final OneFeel feel;
+
+  /// The look's colours.
+  OneColors get colors => theme.colors;
+
+  /// Its accent: the lever's, or the theme's.
+  Color get accent => feel.accent ?? colors.accent;
+
+  /// Words and icons on [accent].
+  Color get onAccent =>
+      feel.onAccent ??
+      (feel.accent == null ? colors.onAccent : oneOn(feel.accent!));
+
+  /// Words in the accent, dark enough (in the dark look, light enough) to read.
+  Color get accentInk => feel.accent == null
+      ? colors.accentInk
+      : OneColors.inkOf(feel.accent!, brightness: colors.brightness);
+
+  /// Under a pointer.
+  bool get isHovered => states.contains(WidgetState.hovered);
+
+  /// Under a press.
+  bool get isPressed => states.contains(WidgetState.pressed);
+
+  /// Under a pointer or a press.
+  bool get isOver => !isDisabled && (isHovered || isPressed);
+
+  /// Keyboard focus on it.
+  bool get isFocused => states.contains(WidgetState.focused) && !isDisabled;
+
+  /// Chosen, or on.
+  bool get isSelected => states.contains(WidgetState.selected);
+
+  /// Off.
+  bool get isDisabled => states.contains(WidgetState.disabled);
+
+  /// Wrong.
+  bool get isError => states.contains(WidgetState.error);
+
+  /// [own] at the theme's density.
+  double height(double own) => theme.density.height(own, least: 20);
+
+  /// [own] with what the style and the levers give, and the outline of
+  /// keyboard focus.
+  OneFace face(OneFace own) {
+    final given = look.borderRadius?.resolve(direction).topLeft.x;
+    return own.copyWith(
+      fill: look.backgroundColor,
+      radius: given ?? own.radius * feel.corners!,
+      smooth: own.smooth * feel.smooth!,
+      line: isFocused ? 1 : null,
+      edge: isStrong && own.edge == null && own.opacity == 1
+          ? colors.rule
+          : null,
+      edgeWidth: isStrong && own.edge == null ? 1 : null,
+    );
+  }
+
+  /// The words' colour: the style's, or [own].
+  Color ink(Color own) =>
+      isDisabled ? colors.inkOff : look.foregroundColor ?? own;
+
+  /// An icon's colour: the style's, or [own].
+  Color iconInk(Color own) => isDisabled
+      ? colors.inkOff
+      : look.iconColor ?? look.foregroundColor ?? own;
+
+  /// The words' style: [own] with the style's over it, in [ink].
+  TextStyle text(TextStyle own, Color ink) =>
+      own.merge(look.textStyle).copyWith(color: ink);
+
+  /// The room inside: the style's, or [own] at the theme's density.
+  EdgeInsets padding(EdgeInsetsGeometry own) =>
+      look.padding(direction) ?? own.resolve(direction);
+
+  /// The pointer's shape over it.
+  static MouseCursor? cursor(List<OneStyle?> layers, {bool enabled = true}) =>
+      RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
+
+  /// A piece with [own] as this part's face.
+  Widget surface(
+    OneFace own, {
+    bool washes = true,
+    Color? wash,
+    Widget? child,
+  }) => OneSurface(
+    face: face(own),
+    states: states,
+    feel: feel,
+    washes: washes,
+    wash: wash,
+    child: child,
+  );
+}
+
+/// White or black, whichever shows better on [color].
+Color oneOn(Color color) => color.computeLuminance() > 0.42
+    ? const Color(0xFF000000)
+    : const Color(0xFFFFFFFF);
+
+/// Words and icons in one colour.
+Widget oneWords(
+  Widget child, {
+  required TextStyle style,
+  Color? icon,
+  double? iconSize,
+  int? maxLines,
+  TextAlign? textAlign,
+}) => IconTheme.merge(
+  data: IconThemeData(color: icon ?? style.color, size: iconSize),
+  child: DefaultTextStyle(
+    style: style,
+    maxLines: maxLines,
+    textAlign: textAlign,
+    overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+    child: child,
+  ),
+);
+
+/// Words that change colour with their part, never at once.
+class OneWords extends StatefulWidget {
+  /// [child] in [style].
+  const OneWords({
+    super.key,
+    required this.style,
+    this.maxLines,
+    this.textAlign,
+    this.iconSize,
+    required this.child,
+  });
+
+  /// The words' style; its colour is the icons' too.
+  final TextStyle style;
+
+  /// The most lines they take.
+  final int? maxLines;
+
+  /// How they stand.
+  final TextAlign? textAlign;
+
+  /// How large the icons among them are.
+  final double? iconSize;
+
+  /// The words.
+  final Widget child;
+
+  @override
+  State<OneWords> createState() => _OneWordsState();
+}
+
+class _OneWordsState extends State<OneWords> {
+  OneColors? _colors;
+
+  @override
+  Widget build(BuildContext context) {
+    // From light to dark the page turns at once, and the words with it: a slow
+    // turn would show them white on white.
+    final colors = OneTheme.of(context).colors;
+    final turned = _colors != null && _colors != colors;
+    _colors = colors;
+    final maxLines = widget.maxLines;
+    final time = oneTimed(
+      OneMotion.colour,
+      RawMotionScope.of(context),
+      effects: true,
+    );
+    return AnimatedDefaultTextStyle(
+      duration: turned ? Duration.zero : time.duration,
+      curve: time.curve,
+      style: widget.style,
+      maxLines: maxLines,
+      textAlign: widget.textAlign,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+      child: Builder(
+        builder: (context) => IconTheme.merge(
+          data: IconThemeData(
+            color: DefaultTextStyle.of(context).style.color,
+            size: widget.iconSize,
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// [style] at [weight], in a typeface with one axis for it too.
+TextStyle oneWeight(TextStyle style, double weight) => style.copyWith(
+  fontWeight: FontWeight.values[((weight / 100).round() - 1).clamp(0, 8)],
+  fontVariations: style.fontVariations == null
+      ? null
+      : [FontVariation.weight(weight)],
+);
+
+/// A number on its way: [builder] draws it as it goes to [value], from
+/// wherever it is. Not exported.
+class OneSprung extends StatefulWidget {
+  /// [value], moved by [motion].
+  const OneSprung({
+    super.key,
+    required this.value,
+    required this.motion,
+    this.effects = false,
+    required this.builder,
+    this.child,
+  });
+
+  /// Where it goes.
+  final double value;
+
+  /// How it goes there.
+  final RawMotion motion;
+
+  /// Whether it is a colour or an opacity, which Reduce Motion lets change,
+  /// and not a place or a size, which it doesn't.
+  final bool effects;
+
+  /// Draws it.
+  final ValueWidgetBuilder<double> builder;
+
+  /// What doesn't change with it.
+  final Widget? child;
+
+  @override
+  State<OneSprung> createState() => _OneSprungState();
+}
+
+class _OneSprungState extends State<OneSprung>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _at = AnimationController.unbounded(
+    vsync: this,
+    value: widget.value,
+  );
+
+  @override
+  void didUpdateWidget(OneSprung old) {
+    super.didUpdateWidget(old);
+    if (old.value != widget.value) {
+      final mode = RawMotionScope.of(context);
+      widget.motion.drive(
+        _at,
+        widget.value,
+        mode: widget.effects || mode == RawMotionMode.full
+            ? mode
+            : RawMotionMode.off,
+        effects: widget.effects,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _at.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _at,
+    builder: (context, child) => widget.builder(context, _at.value, child),
+    child: widget.child,
+  );
+}
+
+/// A pressable part: its target is at least what a finger or a pointer needs,
+/// round [child]'s face.
+class OnePressable extends StatelessWidget {
+  /// A target round [child].
+  const OnePressable({
+    super.key,
+    this.minSize,
+    this.alignment = AlignmentDirectional.center,
+    required this.child,
+  });
+
+  /// The least target; the app's when null.
+  final Size? minSize;
+
+  /// Where the face stands in a larger target.
+  final AlignmentGeometry alignment;
+
+  /// The face.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Listener(
+    onPointerDown: (_) => OnePressedPlace._note(context),
+    child: RawTapTargetPadding(
+      minSize: minSize,
+      alignment: alignment,
+      child: child,
+    ),
+  );
+}
+
+/// Where the part stands that was pressed a moment ago: on a wide window what
+/// opens from it opens beside it. Not exported.
+abstract final class OnePressedPlace {
+  static Rect? _place;
+  static final Stopwatch _since = Stopwatch();
+
+  static void _note(BuildContext context) {
+    final box = context.findRenderObject();
+    if (box is! RenderBox || !box.hasSize) return;
+    _place = box.localToGlobal(Offset.zero) & box.size;
+    _since
+      ..reset()
+      ..start();
+  }
+
+  /// Its place in the window; null when nothing was pressed just now.
+  static Rect? get now {
+    if (_place != null && _since.elapsedMilliseconds < 1500) return _place;
+    // With the keyboard it is what has the focus.
+    final focus = FocusManager.instance.primaryFocus;
+    return focus is FocusScopeNode ||
+            FocusManager.instance.highlightMode !=
+                FocusHighlightMode.traditional
+        ? null
+        : focus?.rect;
+  }
+}
+
+/// The least height a dialog's or a sheet's content scrolls in by itself: a
+/// field with its name, at the reader's text size.
+double oneFieldRoom(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(40) + 40;
+
+/// The buttons at the foot of a dialog or a sheet: words side by side with a
+/// short line between two of them, or each on a line of its own where they have
+/// no room. Null when there are none.
+Widget? oneFoot(List<Widget> actions, {double gap = 10}) =>
+    actions.isEmpty ? null : _Foot(gap: gap, actions: actions);
+
+class _Foot extends StatefulWidget {
+  const _Foot({required this.gap, required this.actions});
+
+  final double gap;
+  final List<Widget> actions;
+
+  @override
+  State<_Foot> createState() => _FootState();
+}
+
+class _FootState extends State<_Foot> {
+  bool _stacked = false;
+
+  @override
+  Widget build(BuildContext context) => OneFootScope(
+    child: Padding(
+      padding: EdgeInsets.only(top: widget.gap),
+      child: RawActionBar(
+        spacing: 0,
+        overflowSpacing: 0,
+        expanded: true,
+        onStackedChanged: (stacked) => setState(() => _stacked = stacked),
+        children: [
+          for (final (i, action) in widget.actions.indexed)
+            if (i == 0)
+              action
+            else
+              Stack(
+                fit: StackFit.passthrough,
+                alignment: AlignmentDirectional.centerStart,
+                children: [
+                  action,
+                  if (!_stacked)
+                    const PositionedDirectional(
+                      start: 0,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(child: OneSplit(height: 16)),
+                    ),
+                ],
+              ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The short upright line before a switch, and between two buttons of a
+/// dialog. Not exported.
+class OneSplit extends StatelessWidget {
+  /// A line [height] high.
+  const OneSplit({super.key, this.height = 22});
+
+  /// How high it is.
+  final double height;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: 1,
+    height: height,
+    child: ColoredBox(color: OneTheme.of(context).colors.split),
+  );
+}
+
+/// [style] without its face and its corner, which are the whole part's: for
+/// the rows and items on it.
+OneStyle? oneItemStyle(OneStyle? style) => style?.copyWith(
+  backgroundColor: const WidgetStatePropertyAll(null),
+  borderRadius: const WidgetStatePropertyAll(null),
+  padding: const WidgetStatePropertyAll(null),
+  minimumSize: const WidgetStatePropertyAll(null),
+);
+
+/// Tells a field that it stands in a row, whose own line is under it. Not
+/// exported.
+class OneInRow extends InheritedWidget {
+  /// Tells [child].
+  const OneInRow({super.key, required super.child});
+
+  /// Whether [context] is in a row.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneInRow>() != null;
+
+  @override
+  bool updateShouldNotify(OneInRow old) => false;
+}

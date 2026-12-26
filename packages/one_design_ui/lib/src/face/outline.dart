@@ -1,0 +1,220 @@
+import 'dart:collection';
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+
+// The outline of a piece: straight sides and corners that are quarter circles
+// or run into the sides more smoothly. Not exported.
+
+/// An outline round a box, ready to be drawn.
+class OneOutline {
+  /// Round [rect] with corners as deep as a circle of [radius]; [smooth] is
+  /// how much further along the sides each one reaches (0: a circle).
+  factory OneOutline(
+    Rect rect,
+    double radius, {
+    double smooth = 0,
+    OneCorners corners = OneCorners.all,
+  }) {
+    final most = rect.shortestSide / 2;
+    final r = math.max(0.0, math.min(radius, most));
+    // A pill's ends are circles: there is no side left to run into.
+    final more = r <= 0 || _plain ? 0.0 : math.min(smooth, most / r - 1);
+    return OneOutline._(rect, r, math.max(0, more), corners);
+  }
+
+  // CanvasKit fills any path but a round box on the processor, in every frame: a
+  // page of large cards would scroll at a quarter of the frames in Firefox. It
+  // draws a web build without WebAssembly; the others take the corner that runs
+  // into its sides.
+  static const bool _plain = kIsWeb && !kIsWasm;
+
+  const OneOutline._(this.rect, this.radius, this.smooth, this.corners);
+
+  /// The box.
+  final Rect rect;
+
+  /// How deep the corners are.
+  final double radius;
+
+  /// How much further along the sides they reach.
+  final double smooth;
+
+  /// Which corners are round.
+  final OneCorners corners;
+
+  /// The outline [by] further in; further out when negative.
+  OneOutline deflate(double by) => OneOutline(
+    rect.deflate(by),
+    radius <= 0 ? 0 : math.max(0, radius - by),
+    smooth: smooth,
+    corners: corners,
+  );
+
+  RRect get _circles {
+    final r = Radius.circular(radius);
+    return RRect.fromRectAndCorners(
+      rect,
+      topLeft: corners.topLeft ? r : Radius.zero,
+      topRight: corners.topRight ? r : Radius.zero,
+      bottomLeft: corners.bottomLeft ? r : Radius.zero,
+      bottomRight: corners.bottomRight ? r : Radius.zero,
+    );
+  }
+
+  /// Draws it with [paint].
+  void draw(Canvas canvas, Paint paint) {
+    if (radius <= 0 || corners == OneCorners.none) {
+      canvas.drawRect(rect, paint);
+    } else if (smooth < 0.01) {
+      canvas.drawRRect(_circles, paint);
+    } else {
+      canvas
+        ..save()
+        ..translate(rect.left, rect.top)
+        ..drawPath(_path(), paint)
+        ..restore();
+    }
+  }
+
+  /// It as a path in the place of [rect].
+  Path toPath() => smooth < 0.01
+      ? (Path()..addRRect(_circles))
+      : _path().shift(rect.topLeft);
+
+  static final LinkedHashMap<Object, Path> _known = LinkedHashMap();
+
+  Path _path() {
+    final key = (rect.width, rect.height, radius, smooth, corners);
+    final known = _known.remove(key);
+    if (known != null) return _known[key] = known;
+    if (_known.length > 160) _known.remove(_known.keys.first);
+    return _known[key] = _build();
+  }
+
+  Path _build() {
+    final w = rect.width, h = rect.height;
+    final e = radius * (1 + smooth);
+    // As deep at its middle as the quarter circle of [radius].
+    final k = (8 * (1 - (1 - math.sqrt1_2) / (1 + smooth)) - 4) / 3;
+    final c = e * (1 - k);
+    final path = Path();
+    void corner(bool round, Offset from, Offset a, Offset b, Offset to) {
+      if (round) {
+        path
+          ..lineTo(from.dx, from.dy)
+          ..cubicTo(a.dx, a.dy, b.dx, b.dy, to.dx, to.dy);
+      } else {
+        // The corner itself lies where the two sides meet.
+        path.lineTo(
+          from.dx == 0 || from.dx == w ? from.dx : to.dx,
+          from.dy == 0 || from.dy == h ? from.dy : to.dy,
+        );
+      }
+    }
+
+    path.moveTo(corners.topLeft ? e : 0, 0);
+    corner(
+      corners.topRight,
+      Offset(w - e, 0),
+      Offset(w - c, 0),
+      Offset(w, c),
+      Offset(w, e),
+    );
+    corner(
+      corners.bottomRight,
+      Offset(w, h - e),
+      Offset(w, h - c),
+      Offset(w - c, h),
+      Offset(w - e, h),
+    );
+    corner(
+      corners.bottomLeft,
+      Offset(e, h),
+      Offset(c, h),
+      Offset(0, h - c),
+      Offset(0, h - e),
+    );
+    corner(
+      corners.topLeft,
+      Offset(0, e),
+      Offset(0, c),
+      Offset(c, 0),
+      Offset(e, 0),
+    );
+    return path..close();
+  }
+}
+
+/// Which corners of a piece are round.
+enum OneCorners {
+  /// All four.
+  all(true, true),
+
+  /// The upper two: a sheet's, the first row's of a group.
+  top(true, false),
+
+  /// The lower two: the last row's of a group.
+  bottom(false, true),
+
+  /// None.
+  none(false, false);
+
+  const OneCorners(bool top, bool bottom)
+    : topLeft = top,
+      topRight = top,
+      bottomLeft = bottom,
+      bottomRight = bottom;
+
+  /// Whether each one is.
+  final bool topLeft, topRight, bottomLeft, bottomRight;
+}
+
+/// Draws a piece in one colour under a long group, whose rows are built as they
+/// come. Not exported.
+@immutable
+class OnePieceDecoration extends Decoration {
+  /// A piece in [color] with corners as [OneOutline] draws them.
+  const OnePieceDecoration({
+    required this.color,
+    required this.radius,
+    this.smooth = 0,
+  });
+
+  /// Its colour.
+  final Color color;
+
+  /// How deep the corners are.
+  final double radius;
+
+  /// How much further along the sides they reach.
+  final double smooth;
+
+  @override
+  BoxPainter createBoxPainter([VoidCallback? onChanged]) => _PiecePainter(this);
+
+  @override
+  bool operator ==(Object other) =>
+      other is OnePieceDecoration &&
+      other.color == color &&
+      other.radius == radius &&
+      other.smooth == smooth;
+
+  @override
+  int get hashCode => Object.hash(color, radius, smooth);
+}
+
+class _PiecePainter extends BoxPainter {
+  _PiecePainter(this.piece);
+
+  final OnePieceDecoration piece;
+
+  @override
+  void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) =>
+      OneOutline(
+        offset & configuration.size!,
+        piece.radius,
+        smooth: piece.smooth,
+      ).draw(canvas, Paint()..color = piece.color);
+}

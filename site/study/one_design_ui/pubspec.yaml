@@ -1,0 +1,16 @@
+name: stint_one_design
+description: The Stint team planner, built with one_design_ui.
+publish_to: none
+environment:
+  sdk: ">=3.13.0 <4.0.0"
+resolution: workspace
+dependencies:
+  flutter:
+    sdk: flutter
+  one_design_ui: ^0.1.0
+  ui_core: ^3.12.0
+  stint_core:
+    path: ../stint_core
+dev_dependencies:
+  flutter_test:
+    sdk: flutter

@@ -1,0 +1,524 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../face/face.dart';
+import '../face/ground.dart';
+import '../face/surface.dart';
+import '../theme/motion.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+import 'field.dart';
+import 'well.dart' show OneFieldButton;
+
+/// A text field: its name, the text and a line under it, which gets darker while
+/// the field has the caret.
+///
+/// It stands on a card. With an [errorText] (or a [validator]'s) the line is
+/// red and the words under it say what to do.
+///
+/// ```dart
+/// OneTextField(
+///   labelText: 'Email',
+///   keyboardType: TextInputType.emailAddress,
+///   errorText: missing ? 'Add the part after the dot' : null,
+///   onChanged: check,
+/// )
+/// ```
+///
+/// {@category Inputs}
+class OneTextField extends StatefulWidget {
+  /// A field for a line of text, or for more with [maxLines].
+  const OneTextField({
+    super.key,
+    this.controller,
+    this.focusNode,
+    this.labelText,
+    this.hintText,
+    this.helperText,
+    this.errorText,
+    this.semanticLabel,
+    this.leading,
+    this.trailing,
+    this.prefixText,
+    this.suffixText,
+    this.onChanged,
+    this.onSubmitted,
+    this.onEditingComplete,
+    this.keyboardType,
+    this.textInputAction,
+    this.textCapitalization = TextCapitalization.none,
+    this.obscureText = false,
+    this.autofillHints,
+    this.inputFormatters,
+    this.enabled = true,
+    this.readOnly = false,
+    this.autofocus = false,
+    this.maxLines = 1,
+    this.minLines,
+    this.maxLength,
+    this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
+    this.statesController,
+    this.style,
+    this.validator,
+    this.onSaved,
+    this.autovalidateMode,
+    this.required = false,
+  });
+
+  /// Its text; its own when null.
+  final TextEditingController? controller;
+
+  /// Its focus; its own when null.
+  final FocusNode? focusNode;
+
+  /// Its name, over it.
+  final String? labelText;
+
+  /// What stands in it while it is empty.
+  final String? hintText;
+
+  /// A line of help under it.
+  final String? helperText;
+
+  /// What is wrong, in place of [helperText].
+  final String? errorText;
+
+  /// What a screen reader calls it when it has no [labelText].
+  final String? semanticLabel;
+
+  /// An icon before the text.
+  final Widget? leading;
+
+  /// An icon or a small button after it.
+  final Widget? trailing;
+
+  /// Words before the text that are not part of it, such as a currency.
+  final String? prefixText;
+
+  /// Words after the text that are not part of it, such as a unit.
+  final String? suffixText;
+
+  /// Called with the text at each change.
+  final ValueChanged<String>? onChanged;
+
+  /// Called with the text when the reader is done with it.
+  final ValueChanged<String>? onSubmitted;
+
+  /// Called as [onSubmitted], in place of moving the focus on.
+  final VoidCallback? onEditingComplete;
+
+  /// The keyboard a phone shows.
+  final TextInputType? keyboardType;
+
+  /// The keyboard's action key.
+  final TextInputAction? textInputAction;
+
+  /// What the keyboard capitalises.
+  final TextCapitalization textCapitalization;
+
+  /// Whether the text is hidden, as a password's.
+  final bool obscureText;
+
+  /// What the platform can fill in.
+  final Iterable<String>? autofillHints;
+
+  /// What may be typed.
+  final List<TextInputFormatter>? inputFormatters;
+
+  /// Whether it can be used.
+  final bool enabled;
+
+  /// Whether it can be read and copied but not changed.
+  final bool readOnly;
+
+  /// Whether it takes the focus when the page opens.
+  final bool autofocus;
+
+  /// The most lines it shows; null grows with the text.
+  final int? maxLines;
+
+  /// The least lines it shows.
+  final int? minLines;
+
+  /// The most characters it takes.
+  final int? maxLength;
+
+  /// The menu over a selection.
+  final EditableTextContextMenuBuilder? contextMenuBuilder;
+
+  /// Its states, to read or to set.
+  final WidgetStatesController? statesController;
+
+  /// Its look over [OneThemeData.textFieldStyle]: the levers, the box, the
+  /// text, the icons, the corner, the padding and the least size.
+  final OneStyle? style;
+
+  /// Says what is wrong with the text, or null, in a [Form].
+  final FormFieldValidator<String>? validator;
+
+  /// Called with the text when the [Form] is saved.
+  final FormFieldSetter<String>? onSaved;
+
+  /// When [validator] runs by itself.
+  final AutovalidateMode? autovalidateMode;
+
+  /// Whether it has to be filled in.
+  final bool required;
+
+  @override
+  State<OneTextField> createState() => _OneTextFieldState();
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
+      ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
+      ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
+  }
+}
+
+class _OneTextFieldState extends State<OneTextField> {
+  TextEditingController? _ownText;
+  FocusNode? _ownFocus;
+  final ScrollController _scroll = ScrollController();
+
+  TextEditingController get _text =>
+      widget.controller ?? (_ownText ??= TextEditingController());
+
+  FocusNode get _focus =>
+      widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'OneTextField'));
+
+  @override
+  void didUpdateWidget(OneTextField old) {
+    super.didUpdateWidget(old);
+    if (old.controller != widget.controller ||
+        old.focusNode != widget.focusNode) {
+      if (widget.controller != null) {
+        _ownText?.dispose();
+        _ownText = null;
+      }
+      if (widget.focusNode != null) {
+        _ownFocus?.dispose();
+        _ownFocus = null;
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    _ownText?.dispose();
+    _ownFocus?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final validator = widget.validator;
+    final saved = widget.onSaved;
+    if (validator == null && saved == null) {
+      return _field(context, widget.errorText, widget.onChanged);
+    }
+    return RawFormField<String>(
+      focusNode: _focus,
+      initialValue: _text.text,
+      validator: validator == null ? null : (_) => validator(_text.text),
+      onSaved: saved == null ? null : (_) => saved(_text.text),
+      autovalidateMode: widget.autovalidateMode,
+      enabled: widget.enabled,
+      builder: (state) =>
+          _field(context, widget.errorText ?? state.errorText, (value) {
+            state.didChange(value);
+            widget.onChanged?.call(value);
+          }),
+    );
+  }
+
+  Widget _field(
+    BuildContext context,
+    String? errorText,
+    ValueChanged<String>? onChanged,
+  ) {
+    final theme = OneTheme.of(context);
+    final c = theme.colors;
+    final layers = [widget.style, theme.textFieldStyle];
+    final steady = OnePart(context, layers, {
+      if (!widget.enabled) WidgetState.disabled,
+    });
+    final floats = OneFieldShape.maybeOf(context)?.floats ?? false;
+    final words = steady.text(
+      floats ? theme.textTheme.bodyStrong : theme.textTheme.body,
+      steady.ink(c.ink),
+    );
+    final raw = RawTextField(
+      controller: _text,
+      focusNode: _focus,
+      statesController: widget.statesController,
+      hintText: widget.hintText,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      textCapitalization: widget.textCapitalization,
+      obscureText: widget.obscureText,
+      autofillHints: widget.autofillHints,
+      inputFormatters: widget.inputFormatters,
+      enabled: widget.enabled,
+      readOnly: widget.readOnly,
+      autofocus: widget.autofocus,
+      maxLines: widget.maxLines,
+      minLines: widget.minLines,
+      maxLength: widget.maxLength,
+      onChanged: onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      contextMenuBuilder: widget.contextMenuBuilder,
+      scrollController: _scroll,
+      style: words,
+      cursorColor: steady.accent,
+      cursorWidth: 2,
+      builder: (context, details) => _well(context, details, layers, words),
+    );
+    return oneField(
+      // One node for the name and the entry: it stays the same node as a
+      // button comes and goes at the end of the field.
+      labelText: widget.labelText ?? widget.semanticLabel,
+      showsLabel: widget.labelText != null,
+      helperText: widget.helperText,
+      errorText: errorText,
+      required: widget.required,
+      enabled: widget.enabled,
+      focusNode: _focus,
+      child: raw,
+    );
+  }
+
+  Widget _well(
+    BuildContext context,
+    RawTextFieldDetails details,
+    List<OneStyle?> layers,
+    TextStyle words,
+  ) {
+    final states = {
+      ...details.states,
+      if (details.hovered) WidgetState.hovered,
+      if (details.isError) WidgetState.error,
+    };
+    final part = OnePart(context, layers, states);
+    final c = part.colors;
+    final oneLine = widget.maxLines == 1;
+    final quiet = words.copyWith(
+      color: part.isDisabled ? c.inkOff : c.inkMuted,
+    );
+    final shape = OneFieldShape.maybeOf(context);
+    final glyphs = IconThemeData(
+      color: part.iconInk(shape == null ? c.inkMuted : c.hint),
+      size: shape == null ? 20 : 22,
+    );
+    final least = part.look.minimumSize;
+    final button = widget.trailing is OneFieldButton;
+    final room = part.padding(
+      shape == null
+          ? const EdgeInsets.symmetric(vertical: 6)
+          : EdgeInsetsDirectional.fromSTEB(17, 12, button ? 8 : 17, 12),
+    );
+    final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    // Beside a line: in its middle. Beside several: at the first.
+    Widget beside(Widget child) =>
+        oneLine ? child : Padding(padding: tall, child: child);
+    final row = Padding(
+      padding: EdgeInsets.only(left: room.left, right: room.right),
+      child: Row(
+        crossAxisAlignment: oneLine
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.start,
+        children: [
+          if (widget.leading case final lead?) ...[
+            beside(IconTheme.merge(data: glyphs, child: lead)),
+            SizedBox(width: shape == null ? 10 : 9),
+          ],
+          if (widget.prefixText case final before?) ...[
+            beside(Text(_apart(before), style: quiet)),
+            const SizedBox(width: 6),
+          ],
+          Expanded(
+            child: Padding(
+              padding: tall,
+              child: oneEntry(
+                details,
+                part,
+                words,
+                hintText: widget.hintText,
+                oneLine: oneLine,
+              ),
+            ),
+          ),
+          if (widget.suffixText case final after?) ...[
+            const SizedBox(width: 6),
+            beside(Text(_apart(after), style: quiet)),
+          ],
+          if (widget.trailing case final end?) ...[
+            SizedBox(width: end is OneFieldButton ? 4 : 10),
+            if (end is OneFieldButton)
+              end
+            else
+              beside(IconTheme.merge(data: glyphs, child: end)),
+          ],
+        ],
+      ),
+    );
+    final size = BoxConstraints(
+      minWidth: least?.width ?? 0,
+      minHeight: least?.height ?? part.height(shape?.height ?? 36),
+    );
+    // Several lines begin at the top of a field an app makes taller; a first
+    // line alone stands in the middle, as in a field for one line.
+    final whole = oneLine
+        ? ConstrainedBox(constraints: size, child: row)
+        : Align(
+            alignment: AlignmentDirectional.topStart,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: size,
+              child: Align(heightFactor: 1, child: row),
+            ),
+          );
+    return shape == null
+        ? OneFieldLine(part: part, child: whole)
+        : OneSurface(
+            states: states,
+            feel: part.feel,
+            washes: false,
+            face: shape.face(part),
+            child: whole,
+          );
+  }
+}
+
+/// The line under what takes something in: a text field, a select, a number.
+/// Not exported.
+class OneFieldLine extends StatelessWidget {
+  /// A line under [child], as [part]'s states say.
+  const OneFieldLine({super.key, required this.part, required this.child});
+
+  /// The field.
+  final OnePart part;
+
+  /// What it holds.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = part.colors;
+    final fill = part.look.backgroundColor;
+    if (!part.isError && OneInRow.of(context)) {
+      return fill == null
+          ? child
+          : part.surface(OneFace(fill: fill, radius: 8), child: child);
+    }
+    final line = part.isError
+        ? c.danger
+        : part.isFocused
+        ? c.ink
+        : part.isDisabled
+        ? c.off.withValues(alpha: 0.4)
+        : c.off;
+    final field = OneSprung(
+      value: part.isError || part.isFocused ? 2 : 1,
+      motion: OneMotion.colour,
+      effects: true,
+      builder: (context, width, child) => DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(color: line, width: width.clamp(1.0, 2.0)),
+          ),
+        ),
+        child: child,
+      ),
+      child: child,
+    );
+    // An app may give it a face.
+    return fill == null
+        ? field
+        : part.surface(OneFace(fill: fill, radius: 8), child: field);
+  }
+}
+
+/// Draws the text field in [child] on a pill in place of over a line: a search
+/// field's. Not exported.
+class OneFieldShape extends InheritedWidget {
+  /// A field [height] high.
+  const OneFieldShape({
+    super.key,
+    required this.height,
+    this.floats = false,
+    required super.child,
+  });
+
+  /// How high it is.
+  final double height;
+
+  /// Whether it lies over a page.
+  final bool floats;
+
+  /// Its face for [part].
+  OneFace face(OnePart part) {
+    final c = part.colors;
+    return part
+        .face(
+          OneFace(
+            fill: floats
+                ? c.bar.withValues(alpha: part.feel.barOpacity)
+                : part.ground == OneGroundKind.page
+                ? c.card
+                : part.ground.fillColor(c),
+            radius: 100,
+            lift: floats ? OneLift.low : OneLift.none,
+          ),
+        )
+        // The caret says that it is used.
+        .copyWith(line: 0);
+  }
+
+  /// The shape the field at [context] is given.
+  static OneFieldShape? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<OneFieldShape>();
+
+  @override
+  bool updateShouldNotify(OneFieldShape old) =>
+      height != old.height || floats != old.floats;
+}
+
+/// A field's text with the words that show while it is empty. Not exported.
+Widget oneEntry(
+  RawTextFieldDetails details,
+  OnePart part,
+  TextStyle words, {
+  required String? hintText,
+  required bool oneLine,
+}) => Stack(
+  children: [
+    if (details.isEmpty && hintText != null)
+      Positioned.fill(
+        child: ExcludeSemantics(
+          child: Text(
+            hintText,
+            style: words.copyWith(
+              color: part.isDisabled ? part.colors.inkOff : part.colors.hint,
+            ),
+            maxLines: oneLine ? 1 : null,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
+      ),
+    details.editableText,
+  ],
+);
+
+// [words] in the direction of their own first letter, whatever the field's:
+// "https://" stays as written from right to left.
+String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
