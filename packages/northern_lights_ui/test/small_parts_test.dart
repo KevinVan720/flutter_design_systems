@@ -70,6 +70,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => AuroraFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => AuroraWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           AuroraCodeBlock.lines(lines, label: label, lineNumbers: true),
