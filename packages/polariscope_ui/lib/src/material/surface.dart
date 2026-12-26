@@ -448,6 +448,11 @@ Color polariscopeTintedFace(
 /// as an even band, never under it.
 const double kTintPull = 3;
 
+/// How far the ink of a print [shortest] on its shorter side pulls back:
+/// [kTintPull] on a small one (a checkbox), up to 5 on a button's or a row's,
+/// whose band is then wide enough to find at a glance.
+double tintPullOf(double shortest) => (shortest / 8).clamp(kTintPull, 5.0);
+
 /// A piece of Polariscope plastic, as it makes itself known to the parts
 /// inside it: [maybeOf] finds the one a part lies in. Every Polariscope part
 /// is one for what lies in it.
@@ -1471,7 +1476,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[84] = gw / 2;
       u[85] = gh / 2;
       // Focused, the ink pulls back: the tint shows round it, never under it.
-      final pull = kTintPull * focus;
+      final pull = tintPullOf(math.min(gw, gh)) * focus;
       u[86] = math.max(0.5, gw / 2 - pull);
       u[87] = math.max(0.5, gh / 2 - pull);
       u[88] = ink.color.r;

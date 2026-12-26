@@ -11,6 +11,8 @@
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
 - `PolariscopeSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- The band of colour round a focused button, switch or chosen row is wider: up to 5 px, in step with the part's size. It
+  was 3 px on all of them and hard to see on a large part.
 
 ## 5.1.1
 
