@@ -27,6 +27,9 @@
 - A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
   without a name.
 - The initials in a small `NeumorphicAvatarGroup` keep clear of the neck between two faces at 200 % text.
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
+- The names in a `NeumorphicTabBar` keep more room to the ends of their tabs where the row has it.
 
 ## 5.6.0
 
