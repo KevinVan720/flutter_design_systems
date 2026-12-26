@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'ground.dart';
 import 'row_place.dart';
+import 'section_header.dart';
 
 /// Rows that belong together: each on a card of its own, a hair apart, the
 /// first and the last with the group's round corners. A name stands over them
@@ -62,10 +63,13 @@ class NothingListGroup extends StatelessWidget {
       children: [
         if (head != null)
           Padding(
-            padding: EdgeInsets.fromLTRB(8, 0, 8, part.isCompact ? 7 : 9),
+            padding: EdgeInsets.fromLTRB(8, 0, 8, part.isCompact ? 9 : 16),
             child: Semantics(
               header: true,
-              child: DefaultTextStyle(style: part.type.secondary, child: head),
+              child: DefaultTextStyle(
+                style: nothingSectionWords(part),
+                child: head,
+              ),
             ),
           ),
         NothingPanel(part: part, children: children),

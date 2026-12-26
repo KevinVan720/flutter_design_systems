@@ -69,16 +69,21 @@ class NothingSliverAppBar extends StatelessWidget {
     final back =
         leading ?? (automaticallyImplyLeading ? nothingBack(context) : null);
     final phone = MediaQuery.sizeOf(context).width < 600;
+    final margin = nothingPageMargin(context);
     final own = part.padding(
-      EdgeInsets.symmetric(
-        horizontal: nothingPageMargin(context) + (phone ? 4 : 0),
+      EdgeInsetsDirectional.only(
+        start: margin + (phone && back == null ? 4 : 0),
+        end: margin + (phone ? 4 : 0),
       ),
     );
     final scaler = MediaQuery.textScalerOf(context);
     final ink = part.ink(part.colors.ink);
-    final large = part.text(part.type.display, ink);
-    final several = part.text(part.type.headline, ink);
     final compact = part.isCompact;
+    final several = part.text(part.type.headline, ink);
+    // A phone's page with a way back has a smaller name.
+    final large = back == null || compact
+        ? part.text(part.type.display, ink)
+        : several;
     double heightOf(TextStyle style, double width, {int? lines}) {
       final text = TextPainter(
         text: TextSpan(text: title, style: style),
@@ -115,7 +120,11 @@ class NothingSliverAppBar extends StatelessWidget {
             back: back,
             actions: actions,
             padding: padding,
-            indent: phone ? 4 : 0,
+            indent: !phone
+                ? 0
+                : back == null
+                ? 4
+                : 8,
             top: MediaQuery.paddingOf(context).top,
             large: one < 0 ? several : large,
             // The name's own height; null for a short one in a desktop's bar.
@@ -173,16 +182,24 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   final double? below;
   final bool wraps;
 
-  double get _bar => part.isCompact ? 72 : 64;
+  double get _bar => nothingBarHeight(part, back: back != null);
 
   // How far a phone's name stands under the middle of the bar.
-  double get _down => 44 + ((below ?? 43) - 43) / 2;
+  double get _down => (back == null ? 49 : 43) + _tall;
+
+  // Half of what a name in large text is higher than one in the usual size.
+  double get _tall => switch (below) {
+    null => 0,
+    final height => (height - (back == null ? 41 : 35)) / 2,
+  };
 
   // How much the name takes under the bar.
   double get _extra => switch (below) {
     null => 10,
-    // The content begins 53 under the middle of the name's last line.
-    final height => wraps ? height + 34 : height + _down - _bar / 2 + 10,
+    // The content begins 52 under the middle of the name, 55 where the page has
+    // a way back.
+    final height when wraps => height + 34,
+    _ => _down + _tall + (back == null ? 52 : 55) - _bar / 2,
   };
 
   @override
@@ -198,7 +215,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     final rtl = part.direction == TextDirection.rtl;
     final beside = back == null
         ? indent
-        : part.height + (part.isCompact ? 12 : 2);
+        : part.height + (part.isCompact ? 12 : 4);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -294,7 +311,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   Widget _shrinking(double offset, double beside, {required bool rtl}) {
     final inBar = below == null;
     final way = (offset / (inBar ? 40 : _extra - 4)).clamp(0.0, 1.0);
-    final share = inBar ? 0.36 : 0.45;
+    final share = 1 - nothingBarTitle(part).fontSize! / large.fontSize!;
     final across = indent + (beside - indent) * (inBar ? 1 : way);
     final down = inBar ? 0.0 : _down * (1 - way);
     return PositionedDirectional(

@@ -257,8 +257,7 @@ class _Band extends StatelessWidget {
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
-                    '${words.formatShortWeekday(day.weekday)} '
-                    '${words.formatShortMonthDay(day)}',
+                    words.formatShortMonthDay(day),
                     maxLines: 1,
                     style: style(small ? 27 : 34),
                   ),

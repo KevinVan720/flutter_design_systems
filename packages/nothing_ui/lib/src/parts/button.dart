@@ -406,13 +406,19 @@ class NothingIconButton extends StatelessWidget {
           : null,
       statesController: statesController,
       mouseCursor: NothingPart.cursor(layers, enabled: press != null),
-      builder: (context, states, _) =>
-          NothingPressable(child: _disc(NothingPart(context, layers, states))),
+      builder: (context, states, _) => NothingPressable(
+        child: _disc(
+          NothingPart(context, layers, states),
+          onCard: NothingGround.isCard(context),
+        ),
+      ),
     );
   }
 
-  Widget _disc(NothingPart part) {
+  Widget _disc(NothingPart part, {required bool onCard}) {
     final c = part.colors;
+    // On the page it is a small card, on a card a disc.
+    final rest = onCard ? c.disc : c.card;
     final on = isSelected ?? false;
     final (Color fill, Color ink) = switch (_kind) {
       _Kind.accent => (
@@ -425,10 +431,10 @@ class NothingIconButton extends StatelessWidget {
       _Kind.text => (part.veil, c.ink),
       _ => (
         part.isPressed
-            ? Color.lerp(c.disc, c.ink, 0.16)!
+            ? Color.lerp(rest, c.ink, 0.16)!
             : part.isHovered
-            ? Color.lerp(c.disc, c.ink, 0.08)!
-            : c.disc,
+            ? Color.lerp(rest, c.ink, 0.08)!
+            : rest,
         c.ink,
       ),
     };

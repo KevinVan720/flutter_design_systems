@@ -106,7 +106,33 @@ void main() {
     );
     final name = tester.getRect(find.text('Settings'));
     final content = tester.getRect(find.byKey(const Key('content')));
-    expect(content.top - name.center.dy, moreOrLessEquals(53, epsilon: 3));
+    expect(content.top - name.center.dy, moreOrLessEquals(52, epsilon: 1));
+    // With a way back the bar is lower.
+    await tester.pumpWidget(
+      NothingApp(
+        theme: NothingThemeData.light(density: NothingDensity.comfortable),
+        home: const CustomScrollView(
+          slivers: [
+            NothingSliverAppBar(
+              title: 'Display',
+              leading: NothingIconButton.plain(
+                icon: NothingIcon(NothingIcons.back),
+                semanticLabel: 'Back',
+                onPressed: _none,
+              ),
+            ),
+            NothingSliverPage(
+              sliver: SliverToBoxAdapter(
+                child: SizedBox(key: Key('content'), height: 100),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    final back = tester.getRect(find.byType(NothingIconButton));
+    expect(back.center, const Offset(32, 24));
+    expect(tester.getRect(find.byKey(const Key('content'))).top, 122);
   });
 }
 

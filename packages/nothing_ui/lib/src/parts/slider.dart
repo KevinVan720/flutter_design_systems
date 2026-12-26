@@ -173,7 +173,7 @@ class NothingSlider extends StatelessWidget {
       final next = min + to.clamp(0, steps) * step;
       return _StepButton(
         layers: layers,
-        icon: way > 0 ? NothingIcons.add : NothingIcons.remove,
+        icon: way > 0 ? _more : _less,
         semanticLabel: way > 0
             ? increaseLabel ?? [?semanticLabel, '+'].join(' ')
             : decreaseLabel ?? [?semanticLabel, '−'].join(' '),
@@ -294,6 +294,10 @@ class NothingSlider extends StatelessWidget {
 }
 
 // The minus or the plus at an end of a slider with steps.
+// As wide as in a row's icon, thinner than the two of a number field.
+const _less = NothingIconData('M2.8 12h18.4');
+const _more = NothingIconData('M2.8 12h18.4M12 2.8v18.4');
+
 class _StepButton extends StatelessWidget {
   const _StepButton({
     required this.layers,

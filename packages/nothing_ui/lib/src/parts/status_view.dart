@@ -118,7 +118,17 @@ class NothingStatusView extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                 ],
-              ] else if (picture != null || glyph != null) ...[
+              ] else if (picture == null && glyph != null) ...[
+                NothingIcon(
+                  glyph,
+                  size: part.look.iconSize ?? 48,
+                  applyTextScaling: false,
+                  color: part.iconInk(
+                    tone == NothingTone.neutral ? c.inkMuted : tone.of(c),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ] else if (picture != null) ...[
                 part.surface(
                   NothingFace(
                     fill: c.disc.withValues(alpha: 0),
@@ -133,14 +143,7 @@ class NothingStatusView extends StatelessWidget {
                       child: Center(
                         child: DefaultTextStyle.merge(
                           style: TextStyle(color: faint),
-                          child:
-                              picture ??
-                              NothingIcon(
-                                glyph!,
-                                size: part.look.iconSize ?? 44,
-                                applyTextScaling: false,
-                                color: faint,
-                              ),
+                          child: picture!,
                         ),
                       ),
                     ),

@@ -57,7 +57,7 @@ class NothingColors with Diagnosticable {
     page: Color(0xFFF1F1F1),
     card: Color(0xFFFCFCFC),
     panel: Color(0xFFE8E8E8),
-    menu: Color(0xFFFCFCFC),
+    menu: Color(0xFFEEEEEE),
     disc: Color(0xFFD4D4D4),
     line: Color(0xFFE3E3E3),
     rim: Color(0xFFC6C6C6),
@@ -86,7 +86,7 @@ class NothingColors with Diagnosticable {
     danger: Color(0xFFD71921),
     success: Color(0xFF1F9D57),
     warning: Color(0xFF8A6200),
-    scrim: Color(0x73000000),
+    scrim: Color(0x99000000),
   );
 
   /// The colours of the dark look.
@@ -95,7 +95,7 @@ class NothingColors with Diagnosticable {
     page: Color(0xFF1B1B1B),
     card: Color(0xFF303030),
     panel: Color(0xFF2A2A2A),
-    menu: Color(0xFF161616),
+    menu: Color(0xFF121212),
     disc: Color(0xFF474747),
     line: Color(0xFF404040),
     rim: Color(0xFF474747),

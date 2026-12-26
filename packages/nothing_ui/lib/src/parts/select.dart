@@ -167,7 +167,10 @@ class NothingSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: nothingOpeningMotion,
-        placement: RawPopoverPlacement(gap: 8, matchAnchorWidth: !_pill),
+        placement: RawPopoverPlacement(
+          gap: _pill ? 4 : 8,
+          matchAnchorWidth: !_pill,
+        ),
         surfaceBuilder: (context, info, menu) {
           final list = menu.buildList(
             context,
@@ -180,6 +183,7 @@ class NothingSelect<T extends Object> extends StatelessWidget {
                       ? AlignmentDirectional.bottomStart
                       : AlignmentDirectional.topStart
                 : nothingOpensFrom(info),
+            choices: true,
             style: menuStyle,
             child: _pill
                 ? ConstrainedBox(
@@ -311,6 +315,7 @@ class NothingMenuPanel extends StatelessWidget {
     super.key,
     this.animation,
     this.alignment = Alignment.topCenter,
+    this.choices = false,
     this.style,
     required this.child,
   });
@@ -320,6 +325,9 @@ class NothingMenuPanel extends StatelessWidget {
 
   /// The side toward what opened it, which keeps its place as it grows.
   final AlignmentGeometry alignment;
+
+  /// Whether it holds choices rather than actions: it is as grey as the page.
+  final bool choices;
 
   /// Its look over [NothingThemeData.menuStyle].
   final NothingStyle? style;
@@ -338,7 +346,7 @@ class NothingMenuPanel extends StatelessWidget {
       animation: animation,
       alignment: alignment,
       face: NothingFace(
-        fill: part.colors.menu,
+        fill: choices ? part.colors.page : part.colors.menu,
         radius: part.corners.menu,
         lift: 32,
       ),
@@ -391,7 +399,7 @@ class NothingMenuRow extends StatelessWidget {
       [style, NothingTheme.of(context).menuStyle],
       {...states, if (chosen ?? false) WidgetState.selected},
     );
-    const tick = NothingIcon(NothingIcons.check, size: 22);
+    const tick = NothingIcon(NothingIcons.tick, size: 22);
     final lead =
         leading ??
         switch (chosen) {
@@ -506,8 +514,8 @@ class NothingChoiceRow extends StatelessWidget {
               Row(
                 children: [
                   if (chosen) ...[
-                    NothingIcon(NothingIcons.check, size: small ? 18 : 20),
-                    const SizedBox(width: 11),
+                    NothingIcon(NothingIcons.tick, size: small ? 16 : 18),
+                    SizedBox(width: small ? 13 : 12),
                   ],
                   Expanded(child: label),
                 ],

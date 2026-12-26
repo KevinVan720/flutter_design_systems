@@ -44,11 +44,12 @@ class NothingSectionHeader extends StatelessWidget {
       style,
       NothingTheme.of(context).sectionHeaderStyle,
     ], const {});
-    final c = part.colors;
     final type = part.type;
     final end = trailing;
     return Padding(
-      padding: part.padding(const EdgeInsets.fromLTRB(8, 9, 8, 9)),
+      padding: part.padding(
+        EdgeInsets.fromLTRB(8, 9, 8, part.isCompact ? 9 : 16),
+      ),
       child: RawBesideOrUnder(
         spacing: 12,
         underSpacing: 2,
@@ -58,7 +59,7 @@ class NothingSectionHeader extends StatelessWidget {
         child: Semantics(
           header: true,
           child: DefaultTextStyle(
-            style: part.text(type.secondary, part.ink(c.inkMuted)),
+            style: nothingSectionWords(part),
             child: title,
           ),
         ),
@@ -74,3 +75,9 @@ class NothingSectionHeader extends StatelessWidget {
     );
   }
 }
+
+/// The words over a section. Not exported.
+TextStyle nothingSectionWords(NothingPart part) => part.text(
+  part.type.label.copyWith(height: part.type.secondary.height),
+  part.ink(part.colors.inkMuted),
+);

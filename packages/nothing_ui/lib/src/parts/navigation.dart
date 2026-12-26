@@ -355,13 +355,19 @@ Widget _discs(
   final c = part.colors;
   final round = part.corners.control;
   final pill = NothingSurface(
-    face: NothingFace(fill: c.glass, radius: round),
+    face: NothingFace(
+      fill: c.glass,
+      line: c.ink.withValues(alpha: 0.04),
+      radius: round,
+    ),
     child: Padding(
       padding: const EdgeInsets.all(3),
       child: NothingGlideRow(
         index: selected,
         direction: direction,
         equal: true,
+        // Up to four stand a little apart; more need the room on a phone.
+        gap: places.length > 4 ? 0 : 8,
         piece: NothingSurface(
           face: NothingFace(
             fill: part.look.backgroundColor ?? c.onGlass,

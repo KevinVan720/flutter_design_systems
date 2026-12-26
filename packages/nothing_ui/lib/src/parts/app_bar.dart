@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -77,7 +79,10 @@ class NothingAppBar extends StatelessWidget {
     final room = part.padding(
       // As high as the bar whose title shrinks into it.
       EdgeInsetsDirectional.symmetric(
-        vertical: ((part.isCompact ? 72 : 64) - part.height) / 2,
+        vertical: math.max(
+          0,
+          (nothingBarHeight(part, back: back != null) - part.height) / 2,
+        ),
       ).add(
         EdgeInsetsDirectional.only(
           start:
@@ -86,7 +91,7 @@ class NothingAppBar extends StatelessWidget {
                   ? 0
                   : back == null
                   ? 8
-                  : 4),
+                  : 0),
           end: margin + (phone ? 4 : 0),
         ),
       ),
@@ -292,6 +297,15 @@ class NothingBreadcrumb extends StatelessWidget {
       );
   }
 }
+
+/// How high a page's bar is: 72 on a desktop, on a phone 56, and 48 where it has
+/// a way [back]. Not exported.
+double nothingBarHeight(NothingPart part, {required bool back}) =>
+    part.isCompact
+    ? 72
+    : back
+    ? 48
+    : 56;
 
 /// The name of a page in its bar: the large one, small. Not exported.
 TextStyle nothingBarTitle(NothingPart part) {

@@ -994,6 +994,9 @@ abstract final class NothingIcons {
   /// A tick.
   static const check = NothingIconData('M19 7.2 10 16.4 5 11.6');
 
+  /// A longer tick, before the chosen row of a menu.
+  static const tick = NothingIconData('M20.6 4.8 9 18.8 3.4 12.9');
+
   /// Two bars side by side.
   static const pause = NothingIconData('M9 6v12M15 6v12');
 
@@ -1014,13 +1017,13 @@ abstract final class NothingIcons {
 
   /// An arrow back.
   static const back = NothingIconData(
-    'M19 12H5.2m6-6.3L5 12l6.2 6.3',
+    'M19.9 12H4.3m7.2-7.1L4.1 12l7.4 7.1',
     directional: true,
   );
 
   /// An arrow on.
   static const forward = NothingIconData(
-    'M5 12h13.8m-6-6.3L19 12l-6.2 6.3',
+    'M4.1 12h15.6m-7.2-7.1 7.4 7.1-7.4 7.1',
     directional: true,
   );
 

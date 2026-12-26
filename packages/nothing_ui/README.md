@@ -72,9 +72,15 @@ NothingCard(
 - Set hours, days and counts in `textTheme.figure`, and words never: dots are read slowly.
 - Keep the accent for one thing on a page: the day that is picked, the hand of a timer.
 
+## Wide windows
+
+What stands in a `NothingSliverPage` is at most 1200 wide, in the middle of the window, and the bar over it puts its name
+and buttons at the same edges. Give both `maxWidth: 760` for a form or a page of settings, or `double.infinity` to fill the
+window.
+
 ## Tap targets
 
-A finger's tap reaches 44 by 44, a pointer's 24 by 24, also where a part is drawn smaller. For a platform's own guideline
+A finger's tap reaches at least 40 by 36, a pointer's 24 by 24, also where a part is drawn smaller. For a platform's own guideline
 put ui_core's `RawTapTargetScope` round the app.
 
 ## What's inside
