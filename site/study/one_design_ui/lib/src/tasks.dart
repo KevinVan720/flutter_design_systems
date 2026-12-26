@@ -469,7 +469,8 @@ extension _Tasks on _WorkspaceState {
           : large
           ? null
           : Text(end),
-      selected: !plain && !choosing && c.draft?.task.id == t.id,
+      // On a phone the task covers the list.
+      selected: wide && !plain && !choosing && c.draft?.task.id == t.id,
       onTap: () => choosing ? c.toggleSelection(t.id) : open(t),
       onLongPress: plain ? null : () => c.toggleSelection(t.id),
     );
