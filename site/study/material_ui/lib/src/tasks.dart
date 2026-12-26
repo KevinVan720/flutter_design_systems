@@ -372,7 +372,7 @@ extension _Tasks on _Desk {
             final deleted = c.deleteTasks(ids);
             _say(
               context,
-              w.deleted,
+              w.deleted(deleted.length),
               action: SnackBarAction(
                 label: w.undo,
                 onPressed: () => c.undoDelete(deleted),

@@ -43,6 +43,9 @@ enum Without {
   /// A menu key on a task's row: a swipe and a long press hold a task's
   /// commands.
   rowMenu,
+
+  /// The Assistant's page: the edition keeps Settings in a phone's bar.
+  assistant,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
@@ -223,6 +226,32 @@ void checkParts({
     }
   }
 
+  /// Presses [label] in the assistant's talk and lets it run: its marks turn
+  /// for as long as it works, so nothing ever settles.
+  Future<void> ask(WidgetTester tester, String label) async {
+    final found = control(label);
+    expect(found, findsAtLeast(1), reason: label);
+    tester.semantics.tap(found.last);
+    for (var i = 0; i < 70; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  // The four things, and what each ends in.
+  List<(AssistantThing, String card, String press, String outcome)> talkIn(
+    StintWords w,
+  ) => [
+    (AssistantThing.monday, w.addToMonday, w.addToMonday, w.blocksAdded(4)),
+    (AssistantThing.brief, w.keep, w.keep, w.undo),
+    (AssistantThing.reminder, w.emailNotConnected, w.byComment, w.openTheTask),
+    (AssistantThing.week, w.openTheReport, w.copy, w.openTheReport),
+  ];
+  String askFor(AssistantThing thing, StintWords w) => w.askFor(
+    thing,
+    project: w.text(everyProject.firstWhere((p) => p.id == 'workshops').name),
+    person: w.firstName(w.text(team.firstWhere((p) => p.id == 'sam').name)),
+  );
+
   for (final width in [390.0, 820.0, 1440.0]) {
     for (final (name, options) in [
       ('day', ''),
@@ -236,6 +265,7 @@ void checkParts({
           'time',
           'detail',
           'comments',
+          if (has(Without.assistant)) 'assistant',
           'settings',
           'tasks&layout=table&status=done',
           'projects',
@@ -255,7 +285,7 @@ void checkParts({
           ('tasks', own.newTask),
           // The viewer, on a picture.
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('today', own.takeTour),
+          if (has(Without.tour)) ('settings', own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
           // A key the bar has no room for is in its More menu, as iPadOS
@@ -315,6 +345,7 @@ void checkParts({
           'comments',
           'time',
           if (has(Without.report)) 'report',
+          if (has(Without.assistant)) 'assistant',
           'settings',
           'projects',
           'project',
@@ -329,7 +360,7 @@ void checkParts({
           ('tasks', own.select),
           ('tasks', own.newTask),
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('today', own.takeTour),
+          if (has(Without.tour)) ('settings', own.takeTour),
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
           await tap(tester, starting(label));
@@ -346,8 +377,187 @@ void checkParts({
         expect(words(tester), contains(own.takeTour));
         hear();
       }
+      if (has(Without.assistant)) {
+        // The assistant's talk.
+        await open(tester, 'page=assistant&lang=$language');
+        for (final (thing, _, press, _) in talkIn(own)) {
+          await ask(tester, askFor(thing, own));
+          hear();
+          await ask(tester, press);
+          hear();
+        }
+        await ask(tester, own.newChat);
+        await tap(tester, own.speak);
+        hear();
+        await tester.pump(const Duration(seconds: 25));
+        hear();
+      }
       FlutterError.onError = report;
       expect(english, isEmpty);
+    });
+  }
+
+  if (has(Without.assistant)) {
+    for (final width in [390.0, 820.0, 1440.0]) {
+      for (final (name, options) in [
+        ('day', ''),
+        ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
+        ('Spanish at 150%', '&lang=es&scale=1.5'),
+        ('Chinese, compact', '&lang=zh&density=compact'),
+      ]) {
+        testWidgets('the assistant\'s answers fit ${width.round()}, $name', (
+          tester,
+        ) async {
+          await open(tester, 'page=assistant$options', width: width);
+          final own = StintWords(
+            StintLaunch.fromUri(Uri.parse('?x$options')).language,
+          );
+          expect(words(tester), contains(own.assistantGreeting));
+          for (final (thing, card, press, outcome) in talkIn(own)) {
+            await ask(tester, askFor(thing, own));
+            fits(tester, thing.name);
+            expect(words(tester), contains(card), reason: thing.name);
+            await ask(tester, press);
+            fits(tester, '${thing.name}, $press');
+            expect(words(tester), contains(outcome), reason: thing.name);
+          }
+        });
+      }
+    }
+
+    testWidgets('what the assistant did is in the app', (tester) async {
+      await open(tester, 'page=assistant');
+      await ask(tester, askFor(AssistantThing.reminder, w));
+      await ask(tester, w.byComment);
+      await ask(tester, w.openTheTask);
+      expect(
+        words(tester),
+        contains(w.signsComment('Sam', DateTime(2026, 11, 22))),
+      );
+    });
+
+    testWidgets('an answer stops, and goes on', (tester) async {
+      await open(tester, 'page=assistant');
+      tester.semantics.tap(control(askFor(AssistantThing.week, w)).last);
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pump();
+      await ask(tester, w.stopTimer);
+      expect(words(tester), contains(w.stopped));
+      expect(words(tester), isNot(contains(w.openTheReport)));
+      await ask(tester, w.goOn);
+      expect(words(tester), contains(w.openTheReport));
+      await tap(tester, w.newChat);
+      expect(words(tester), contains(w.assistantGreeting));
+      expect(words(tester), isNot(contains(w.openTheReport)));
+    });
+
+    testWidgets('a long answer is read from its question on', (tester) async {
+      await open(tester, 'page=assistant', height: 700);
+      for (final thing in [AssistantThing.week, AssistantThing.brief]) {
+        final asked = askFor(thing, w);
+        await ask(tester, asked);
+        final question = find.textContaining(asked, findRichText: true).first;
+        final top = tester.getTopLeft(question).dy;
+        expect(top, inInclusiveRange(0, 250), reason: asked);
+        final position = Scrollable.of(tester.element(question)).position;
+        expect(position.extentAfter, greaterThan(24), reason: asked);
+      }
+    });
+
+    testWidgets('a greeting higher than the screen starts at its top', (
+      tester,
+    ) async {
+      await open(tester, 'page=assistant&lang=es&scale=2', height: 600);
+      final own = StintWords(StintLanguage.es);
+      final greeting = find.textContaining(
+        own.assistantGreeting,
+        findRichText: true,
+      );
+      final position = Scrollable.of(tester.element(greeting.first)).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      expect(position.pixels, 0);
+    });
+
+    // Where Tab goes from [from] on, until it is there again: what each stop is
+    // called, none of them unseen.
+    Future<List<String>> walk(
+      WidgetTester tester,
+      String from, {
+      bool back = false,
+    }) async {
+      final stops = <String>[];
+      var walked = 0;
+      do {
+        if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+        await tester.pumpAndSettle();
+        final focused = heard(tester)
+            .where((data) => data.flagsCollection.isFocused == Tristate.isTrue)
+            .map(
+              (data) => [
+                data.label,
+                data.tooltip,
+                data.hint,
+              ].firstWhere((s) => s.isNotEmpty, orElse: () => ''),
+            )
+            .where((s) => s.isNotEmpty);
+        expect(focused, isNotEmpty, reason: 'after $stops');
+        if (stops.isNotEmpty || focused.last == from) stops.add(focused.last);
+        expect(++walked, lessThan(80), reason: 'round in $stops');
+      } while (stops.length < 2 || stops.last != from);
+      return stops..removeLast();
+    }
+
+    for (final (thing, _, press, _) in talkIn(w)) {
+      testWidgets('Tab walks through the card and on, ${thing.name}', (
+        tester,
+      ) async {
+        // High enough for the whole talk: scrolled, it has one more button.
+        await open(tester, 'page=assistant', width: 1440, height: 1600);
+        await ask(tester, askFor(thing, w));
+        final next = AssistantThing.values.firstWhere((t) => t != thing);
+        Future<void> through(String own) async {
+          final on = await walk(tester, own);
+          expect(on, containsAllInOrder([own, w.copy, askFor(next, w)]));
+          expect(on, contains(contains(w.assistantHint)));
+          expect(on.toSet(), hasLength(on.length));
+          expect(await walk(tester, own, back: true), [
+            own,
+            ...on.skip(1).toList().reversed,
+          ]);
+        }
+
+        await through(thing == AssistantThing.week ? w.openTheReport : press);
+        if (thing == AssistantThing.week) return;
+        await ask(tester, press);
+        await through(
+          thing == AssistantThing.reminder ? w.openTheTask : w.undo,
+        );
+      });
+    }
+
+    testWidgets('on a phone Settings opens from Today, and goes back there', (
+      tester,
+    ) async {
+      await open(tester, 'page=tasks');
+      expect(control(w.settings), findsNothing);
+      for (final back in [
+        () => tap(tester, w.back),
+        () async {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        },
+      ]) {
+        await open(tester, 'page=today');
+        await tap(tester, w.settings);
+        expect(words(tester), contains(w.aboutDetail));
+        await back();
+        expect(words(tester), contains(w.greeting));
+      }
+      await open(tester, 'page=today', width: 1440);
+      await tap(tester, starting(w.settings));
+      expect(words(tester), contains(w.aboutDetail));
     });
   }
 
@@ -830,9 +1040,9 @@ void checkParts({
   });
 
   if (has(Without.tour)) {
-    testWidgets('the tour starts from a key on Today or the command palette, '
-        'and Escape ends it', (tester) async {
-      await open(tester, 'page=today');
+    testWidgets('the tour starts from Settings or the command palette, and '
+        'Escape ends it', (tester) async {
+      await open(tester, 'page=settings');
       await tap(tester, w.takeTour);
       expect(words(tester), contains(w.tour.first.$1));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);
