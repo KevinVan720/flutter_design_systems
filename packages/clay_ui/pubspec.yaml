@@ -52,3 +52,7 @@ flutter:
       fonts:
         - asset: assets/fonts/Rubik.ttf
           weight: 400
+    - family: Sono
+      fonts:
+        - asset: assets/fonts/Sono-Mono.ttf
+          weight: 400

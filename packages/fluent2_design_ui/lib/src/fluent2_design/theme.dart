@@ -1107,6 +1107,18 @@ final class Fluent2ThemeData with Diagnosticable {
   /// `display`, 68/92 semibold: the one display figure of a page.
   late final TextStyle display = _ramp(typeRamp.display);
 
+  /// Code, 13/20 regular in [monoTypeface], or in Cascadia Mono, which the
+  /// look brings: a [Fluent2CodeBlock]'s lines, or a name of code in a
+  /// sentence.
+  late final TextStyle code = _ramp(
+    (monoTypeface ?? const Fluent2Typeface(family: fluent2CodeFamily)).style(
+      13,
+      20,
+      400,
+      null,
+    ),
+  );
+
   TextStyle _ramp(TextStyle given) {
     final step = given.color == null
         ? given.copyWith(color: colors.neutralForeground1)

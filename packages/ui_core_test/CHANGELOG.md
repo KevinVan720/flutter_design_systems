@@ -1,3 +1,14 @@
+## 2.6.0
+
+### Added
+
+- `package:ui_core_test/small_parts.dart`: `testSmallParts` runs a design system's small parts for change (those it
+  draws on `RawSwap`, `RawAnimatedRows`, `RawCounter`, `RawArrivingText`, `RawFollowEnd`, `RawWorkMark`, `RawCodeBlock`
+  and `RawSoundBars`) through what its drawing can take away: six states of work told apart without colour, rows that
+  form in their own place, a card, a panel or a list's row that keeps what it holds, its text field's text and focus
+  included, as it comes and moves, words in the app's language, text of 200 % on a narrow phone, right to left, nothing
+  moving under Reduce Motion. Asks for the ui_core that has these parts.
+
 ## 2.5.0
 
 ### Added

@@ -15,11 +15,13 @@ extension _Today on _WorkspaceState {
     topBar: ClayTopBar(
       title: Text(w.today),
       actions: [
-        ClayIconButton(
-          tooltip: w.takeTour,
-          icon: const Icon(LucideIcons.circleQuestionMark),
-          onPressed: takeTour,
-        ),
+        // A phone's dock has no place for Settings.
+        if (MediaQuery.sizeOf(context).width < ClayMetrics.railBreakpoint)
+          ClayIconButton(
+            tooltip: w.settings,
+            icon: const Icon(LucideIcons.settings2),
+            onPressed: () => go(Place.settings),
+          ),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),

@@ -47,9 +47,9 @@ and `lib/gallery.dart` shows every part.
 |---|---|
 | Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, menu bar, search bar, toolbars, pagination, breadcrumb, steps, splash screen, floating toolbar, docked toolbar |
 | Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers, checkbox group, date-time picker, ruler picker, dial picker |
-| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble |
+| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble, animated rows, followed list, code block, sound bars |
 | Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks, tour |
-| Feedback | snackbars, banners, status views, tags, badges, skeletons, progress indicators, meters, pull to refresh |
+| Feedback | snackbars, banners, status views, tags, badges, skeletons, progress indicators, meters, pull to refresh, work mark, swap, counter, arriving text |
 | Charts | line, area, bar and pie charts, sparklines, scatter chart, heatmap, gauge, stat |
 
 ## Colour
@@ -122,6 +122,6 @@ itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsD
 
 The package uses the BSD 3-Clause License. It is an independent implementation of Material 3 Expressive. Its ripple,
 iOS page slide and predictive back are copied from Flutter's Material and Cupertino libraries, under Flutter's BSD
-license (in `LICENSE`). Roboto Flex
-and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and the AndroidX graphics-shapes port use the
-Apache License 2.0, and the material_new_shapes port the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+license (in `LICENSE`). Roboto Flex, Roboto Mono and Jost use the SIL Open Font License 1.1. Material Symbols Rounded and
+the AndroidX graphics-shapes port use the Apache License 2.0, and the material_new_shapes port the MIT license. Full
+notices are in `THIRD_PARTY_NOTICES/`.

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -121,24 +122,47 @@ class FrostedClearing extends InheritedWidget {
 /// (one there reads an empty layer); as the panel closes the frost melts
 /// back. The glass hands 1 to the surfaces it holds, so nothing fades
 /// twice. Without one, glass stands whole.
+///
+/// What fades as a whole, glass and bare words together ([FrostedGlide]),
+/// gives [face] 1 and holds [value] at 0 until it has faded in: the glass is
+/// its tint alone under the Opacity, and its frost forms once that is gone.
 class FrostedPresence extends InheritedWidget {
   /// Forms the frost under [child] to [value].
-  const FrostedPresence({required this.value, required super.child, super.key});
+  const FrostedPresence({
+    required this.value,
+    this.face,
+    required super.child,
+    super.key,
+  });
 
   /// How far the frost has formed: 0 to 1.
   final double value;
+
+  /// The share the glass's tint, rim and what stands on it are laid at; null:
+  /// [value].
+  final double? face;
 
   /// The nearest presence's value, or null where none is set.
   static double? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FrostedPresence>()?.value;
 
+  /// The nearest presence's [face], or null where none is set.
+  static double? faceOf(BuildContext context) {
+    final nearest = context
+        .dependOnInheritedWidgetOfExactType<FrostedPresence>();
+    return nearest?.face ?? nearest?.value;
+  }
+
   @override
-  bool updateShouldNotify(FrostedPresence old) => old.value != value;
+  bool updateShouldNotify(FrostedPresence old) =>
+      old.value != value || old.face != face;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('value', value));
+    properties
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('face', face, defaultValue: null));
   }
 }
 
@@ -1073,9 +1097,9 @@ class FrostedGlass extends StatelessWidget {
     // surfaces it holds whole within it.
     final presence = FrostedPresence.maybeOf(context);
     final formed = (presence ?? 1).clamp(0.0, 1.0);
-    if (inside != null && presence != null) {
-      inside = FrostedPresence(value: 1, child: inside);
-    }
+    // There with nothing forming too: what the face holds would begin again
+    // under another shape of tree once a panel or a row has arrived.
+    if (inside != null) inside = FrostedPresence(value: 1, child: inside);
     if (inside != null && clipChild) inside = clip(inside);
     // Glass's own layers under the face's: the tint (raised on glass, opaque
     // without transparency), then the face's fill over it.
@@ -1170,7 +1194,8 @@ class FrostedGlass extends StatelessWidget {
     // Forming, the face (its tint, fill, rim, shadows and what stands on
     // it) lays at the presence's share: an Opacity over paint alone, the
     // blur under it its own layer, never faded.
-    if (presence != null) face = Opacity(opacity: formed, child: face);
+    final laid = (FrostedPresence.faceOf(context) ?? 1).clamp(0.0, 1.0);
+    face = _Laid(opacity: laid, child: face);
     // Always a stack, the face its last child: a face turning from glass to
     // paint (a chip chosen) keeps its paint's state and eases.
     final shares =
@@ -1182,27 +1207,40 @@ class FrostedGlass extends StatelessWidget {
       children: [
         if (recipe != null && !opaque && !onGlass) ...[
           Positioned.fill(
-            child: clip(
-              TweenAnimationBuilder<double>(
-                tween: Tween(end: clearing),
-                duration: motion.fast,
-                curve: motion.curve,
-                builder: (context, cleared, _) => shares
-                    ? BackdropFilter.grouped(
-                        filter: recipe.clearedFilter(cleared, presence: formed),
-                        child: const SizedBox.expand(),
-                      )
-                    : BackdropFilter(
-                        filter: recipe.clearedFilter(cleared, presence: formed),
-                        child: const SizedBox.expand(),
-                      ),
-              ),
-            ),
+            // None formed, none laid: a blur under an Opacity reads an empty
+            // layer.
+            child: formed <= 0
+                ? const SizedBox.expand()
+                : clip(
+                    TweenAnimationBuilder<double>(
+                      tween: Tween(end: clearing),
+                      duration: motion.fast,
+                      curve: motion.curve,
+                      builder: (context, cleared, _) => shares
+                          ? BackdropFilter.grouped(
+                              filter: recipe.clearedFilter(
+                                cleared,
+                                presence: formed,
+                              ),
+                              child: const SizedBox.expand(),
+                            )
+                          : BackdropFilter(
+                              filter: recipe.clearedFilter(
+                                cleared,
+                                presence: formed,
+                              ),
+                              child: const SizedBox.expand(),
+                            ),
+                    ),
+                  ),
           ),
           // Light glass's floor, added over the filtered backdrop.
           if (recipe.floor > 0)
             Positioned.fill(
-              child: clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
+              // Its grey is solid in a layer of its own.
+              child: formed <= 0
+                  ? const SizedBox.expand()
+                  : clip(CustomPaint(painter: _Lift(recipe.floor * formed))),
             ),
           // The theme's grain over the blur.
           if (!t.grain.isNone)
@@ -1220,21 +1258,44 @@ class FrostedGlass extends StatelessWidget {
         ],
         if (softens)
           Positioned.fill(
-            child: clip(
-              BackdropFilter(
-                filter: ui.ImageFilter.blur(
-                  sigmaX: t.materials.sheer.blur * formed,
-                  sigmaY: t.materials.sheer.blur * formed,
-                ),
-                child: const SizedBox.expand(),
-              ),
-            ),
+            child: formed <= 0
+                ? const SizedBox.expand()
+                : clip(
+                    BackdropFilter(
+                      filter: ui.ImageFilter.blur(
+                        sigmaX: t.materials.sheer.blur * formed,
+                        sigmaY: t.materials.sheer.blur * formed,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
           ),
         face,
       ],
     );
     return face;
   }
+}
+
+/// An [Opacity] with no layer of its own at 1, so that it can stay in the tree
+/// at rest.
+class _Laid extends Opacity {
+  const _Laid({required super.opacity, required super.child});
+
+  @override
+  RenderOpacity createRenderObject(BuildContext context) => _RenderLaid(
+    opacity: opacity,
+    alwaysIncludeSemantics: alwaysIncludeSemantics,
+  );
+}
+
+class _RenderLaid extends RenderOpacity {
+  _RenderLaid({super.opacity, super.alwaysIncludeSemantics});
+
+  // Also whether it is a repaint boundary.
+  @override
+  bool get alwaysNeedsCompositing =>
+      super.alwaysNeedsCompositing && opacity < 1;
 }
 
 /// Light glass's minimum: a grey of [floor] added (`BlendMode.plus`) over the

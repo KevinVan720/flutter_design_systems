@@ -79,6 +79,7 @@ class FrostedPressable extends StatelessWidget {
     this.ringInside = false,
     this.excludeChild = true,
     this.pressedOpacity = 1,
+    this.padded = true,
     this.focusNode,
     this.autofocus = false,
     super.key,
@@ -151,6 +152,10 @@ class FrostedPressable extends StatelessWidget {
   /// press read being the surface sinking a little.
   final double pressedOpacity;
 
+  /// Whether the platform's touch target is laid out round the surface; false
+  /// for words in a sentence, whose line it would push apart.
+  final bool padded;
+
   /// The caller's focus node; null keeps one of its own.
   final FocusNode? focusNode;
 
@@ -204,6 +209,7 @@ class FrostedPressable extends StatelessWidget {
       ringInsets: ringInsets,
       ringInside: ringInside,
       pressedOpacity: pressedOpacity,
+      padded: padded,
     ),
     child: child,
   );
@@ -254,6 +260,7 @@ class FrostedPressable extends StatelessWidget {
         ),
       )
       ..add(DoubleProperty('pressedOpacity', pressedOpacity, defaultValue: 1))
+      ..add(FlagProperty('padded', value: padded, ifFalse: 'padded: false'))
       ..add(
         DiagnosticsProperty<FocusNode>(
           'focusNode',
@@ -323,6 +330,7 @@ Widget frostedPressableSurface(
   EdgeInsetsGeometry ringInsets = EdgeInsets.zero,
   bool ringInside = false,
   double pressedOpacity = 1,
+  bool padded = true,
 }) {
   // All three always stand round the face, so a press or a focus coming
   // and going eases (from where it is, when it turns mid-way) and the
@@ -360,7 +368,7 @@ Widget frostedPressableSurface(
     child: child,
   );
   // The control spans the target round its face.
-  return FrostedHitSlop(child: child);
+  return padded ? FrostedHitSlop(child: child) : child;
 }
 
 // How far a part's rim catches the light under a pointer: half the

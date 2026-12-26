@@ -298,6 +298,13 @@ extension _Projects on _ServiceState {
                     ),
                 ],
               ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _heading(w.brief),
+                  Text(c.briefOf(id), style: ctx.civicText.body),
+                ],
+              ),
               if (wide)
                 // Budget and Dates side by side, level, and the hours used under
                 // them across the whole width: nothing stands alone in a half.

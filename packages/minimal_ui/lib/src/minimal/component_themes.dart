@@ -133,6 +133,11 @@ class MinimalComponentThemes with Diagnosticable {
     this.filter,
     this.filterBar,
     this.counter,
+    this.swap,
+    this.animatedRows,
+    this.arrivingText,
+    this.followEnd,
+    this.soundBars,
     this.rating,
     this.actionSheet,
     this.barChart,
@@ -410,6 +415,21 @@ class MinimalComponentThemes with Diagnosticable {
   /// `MinimalCounter`: the figure's colour and text style.
   final MinimalStyle? counter;
 
+  /// `MinimalSwap`: the motion.
+  final MinimalStyle? swap;
+
+  /// `MinimalAnimatedRows`: the motion.
+  final MinimalStyle? animatedRows;
+
+  /// `MinimalArrivingText`: the motion.
+  final MinimalStyle? arrivingText;
+
+  /// `MinimalFollowEnd`: the motion.
+  final MinimalStyle? followEnd;
+
+  /// `MinimalSoundBars`: what was heard and the rest.
+  final MinimalStyle? soundBars;
+
   /// `MinimalRating`: the stars' colour, outline and size and the focus outline.
   final MinimalStyle? rating;
 
@@ -583,6 +603,11 @@ class MinimalComponentThemes with Diagnosticable {
     filter,
     filterBar,
     counter,
+    swap,
+    animatedRows,
+    arrivingText,
+    followEnd,
+    soundBars,
     rating,
     actionSheet,
     barChart,
@@ -679,6 +704,11 @@ class MinimalComponentThemes with Diagnosticable {
     'filter',
     'filterBar',
     'counter',
+    'swap',
+    'animatedRows',
+    'arrivingText',
+    'followEnd',
+    'soundBars',
     'rating',
     'actionSheet',
     'barChart',
@@ -779,6 +809,11 @@ class MinimalComponentThemes with Diagnosticable {
     MinimalStyle? filter,
     MinimalStyle? filterBar,
     MinimalStyle? counter,
+    MinimalStyle? swap,
+    MinimalStyle? animatedRows,
+    MinimalStyle? arrivingText,
+    MinimalStyle? followEnd,
+    MinimalStyle? soundBars,
     MinimalStyle? rating,
     MinimalStyle? actionSheet,
     MinimalStyle? barChart,
@@ -873,6 +908,11 @@ class MinimalComponentThemes with Diagnosticable {
     filter: filter ?? this.filter,
     filterBar: filterBar ?? this.filterBar,
     counter: counter ?? this.counter,
+    swap: swap ?? this.swap,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    followEnd: followEnd ?? this.followEnd,
+    soundBars: soundBars ?? this.soundBars,
     rating: rating ?? this.rating,
     actionSheet: actionSheet ?? this.actionSheet,
     barChart: barChart ?? this.barChart,
@@ -978,6 +1018,11 @@ class MinimalComponentThemes with Diagnosticable {
       filter: l(a.filter, b.filter),
       filterBar: l(a.filterBar, b.filterBar),
       counter: l(a.counter, b.counter),
+      swap: l(a.swap, b.swap),
+      animatedRows: l(a.animatedRows, b.animatedRows),
+      arrivingText: l(a.arrivingText, b.arrivingText),
+      followEnd: l(a.followEnd, b.followEnd),
+      soundBars: l(a.soundBars, b.soundBars),
       rating: l(a.rating, b.rating),
       actionSheet: l(a.actionSheet, b.actionSheet),
       barChart: l(a.barChart, b.barChart),

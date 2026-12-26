@@ -515,6 +515,40 @@ final Map<String, DocExample> _examples = {
       actions: [ExpressiveBannerAction(const Text('Retry'), onPressed: retry)],
     );
   },
+  'ExpressiveSwap': (context) {
+    const copied = false;
+    return ExpressiveSwap<bool>(
+      value: copied,
+      builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'),
+    );
+  },
+  'ExpressiveAnimatedRows': (context) {
+    const tasks = ['Water the ferns', 'Order soil'];
+    return ExpressiveAnimatedRows<String>(
+      items: tasks,
+      itemBuilder: (context, task) => Text(task),
+      spacing: 12,
+    );
+  },
+  'ExpressiveArrivingText': (context) =>
+      ExpressiveArrivingText('The first train leaves at ', done: false),
+  'ExpressiveFollowEnd': (context) {
+    final scroll = _own(ScrollController());
+    final messages = [for (var i = 0; i < 30; i++) Text('Message $i')];
+    return ExpressiveFollowEnd(
+      controller: scroll,
+      child: ListView(controller: scroll, children: messages),
+    );
+  },
+  'ExpressiveWorkMark': (context) =>
+      const ExpressiveWorkMark(state: RawWorkState.working),
+  'ExpressiveCodeBlock': (context) =>
+      ExpressiveCodeBlock('flutter pub add ui_core', label: 'Terminal'),
+  'ExpressiveSoundBars': (context) => const ExpressiveSoundBars(
+    levels: [.2, .7, .4],
+    position: Duration(seconds: 4),
+    duration: Duration(seconds: 21),
+  ),
   'ExpressiveSkeleton': (context) => const ExpressiveSkeleton.text(lines: 2),
   'ExpressiveLoadingState': (context) => const ExpressiveScaffold(
     body: ExpressiveLoadingState(message: Text('Loading plants')),

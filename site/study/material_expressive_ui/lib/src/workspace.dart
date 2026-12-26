@@ -5,6 +5,7 @@ const _symbols = [
   ExpressiveSymbols.checklist,
   ExpressiveSymbols.folder,
   ExpressiveSymbols.schedule,
+  ExpressiveSymbols.chatBubble,
   ExpressiveSymbols.settings,
 ];
 
@@ -295,6 +296,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return ExpressiveTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -315,11 +318,11 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: theme.colors.surface,
           child: RawAdaptiveShell(
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_symbols[p.index]),
@@ -417,7 +420,7 @@ class _WorkspaceState extends State<_Workspace> {
                     top: false,
                     child: Row(
                       children: [
-                        for (final p in Place.values)
+                        for (final (i, p) in places.indexed)
                           Expanded(
                             flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
                                 ? (TextPainter.computeWidth(
@@ -437,7 +440,7 @@ class _WorkspaceState extends State<_Workspace> {
                                           18)
                                       .ceil()
                                 : 1,
-                            child: nav.destinations[p.index],
+                            child: nav.destinations[i],
                           ),
                       ],
                     ),
@@ -503,6 +506,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),

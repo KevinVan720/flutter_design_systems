@@ -143,8 +143,8 @@ class FrostedPopover extends StatelessWidget {
 /// it (shadcn's HoverCard): a person's name, a link's page. It opens after
 /// the pointer has rested 0.7 s and closes 0.3 s after it leaves both the
 /// child and the card, so a pointer can travel onto the card; a keyboard
-/// reaches it the same way. Pointers only: on a phone it stays shut, so
-/// what it says must also be reachable by a tap. ui_core's
+/// reaches it the same way. On a phone a long press opens it, and a tap does
+/// when [child]'s press opens the [controller]. ui_core's
 /// [RawPopover] (`trigger: hover`) is the behaviour.
 ///
 /// ```dart
@@ -159,6 +159,7 @@ class FrostedHoverCard extends StatelessWidget {
     // A panel of its own width, whatever the control it opens from.
     this.placement = const RawPopoverPlacement(gap: 8, matchAnchorWidth: false),
     this.semanticLabel,
+    this.controller,
     this.style,
     super.key,
   });
@@ -178,6 +179,10 @@ class FrostedHoverCard extends StatelessWidget {
   /// What a screen reader calls the card.
   final String? semanticLabel;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a
+  /// phone, where no pointer rests; null keeps one of its own.
+  final MenuController? controller;
+
   /// This part's style, over the theme's `components.hoverCard`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
   ///
@@ -195,6 +200,7 @@ class FrostedHoverCard extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = context.frostedTheme;
     return RawPopover(
+      controller: controller,
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
       placement: placement,
@@ -223,6 +229,13 @@ class FrostedHoverCard extends StatelessWidget {
       DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
     );
     properties
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
       ..add(DoubleProperty('width', width, defaultValue: 300))
       ..add(
         DiagnosticsProperty<RawPopoverPlacement>(

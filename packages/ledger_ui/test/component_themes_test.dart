@@ -112,6 +112,19 @@ void main() {
           (c, s) => c.copyWith(fileUpload: s),
           (c) => c.fileUpload,
         ),
+        'animatedRows': (
+          (c, s) => c.copyWith(animatedRows: s),
+          (c) => c.animatedRows,
+        ),
+        'arrivingText': (
+          (c, s) => c.copyWith(arrivingText: s),
+          (c) => c.arrivingText,
+        ),
+        'codeBlock': ((c, s) => c.copyWith(codeBlock: s), (c) => c.codeBlock),
+        'followEnd': ((c, s) => c.copyWith(followEnd: s), (c) => c.followEnd),
+        'soundBars': ((c, s) => c.copyWith(soundBars: s), (c) => c.soundBars),
+        'swap': ((c, s) => c.copyWith(swap: s), (c) => c.swap),
+        'workMark': ((c, s) => c.copyWith(workMark: s), (c) => c.workMark),
       };
 
   test('the list holds every part theme the inspector names', () {

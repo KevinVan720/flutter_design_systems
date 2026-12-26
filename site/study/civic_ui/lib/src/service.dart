@@ -178,8 +178,12 @@ class _ServiceState extends State<_Service> {
         LucideIcons.listChecks,
         LucideIcons.folderKanban,
         LucideIcons.clock3,
+        LucideIcons.messageSquare,
         LucideIcons.settings,
       ];
+      final shown = MediaQuery.sizeOf(ctx).width < CivicLayout.medium
+          ? Place.bar
+          : Place.values;
       return CivicTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -248,14 +252,16 @@ class _ServiceState extends State<_Service> {
                   ),
                   child: CivicAppShell(
                     destinations: [
-                      for (final p in Place.values)
+                      for (final p in shown)
                         CivicNavigationDestination(
                           icon: Icon(places[p.index]),
                           label: w.place(p),
                         ),
                     ],
-                    selectedIndex: c.place.index,
-                    onDestinationSelected: (i) => enter(Place.values[i]),
+                    selectedIndex: shown.indexOf(
+                      shown == Place.bar ? c.place.inBar : c.place,
+                    ),
+                    onDestinationSelected: (i) => enter(shown[i]),
                     showPlaces:
                         (c.draft == null && c.openedProject == null) ||
                         MediaQuery.sizeOf(ctx).width >= CivicLayout.medium,
@@ -268,6 +274,7 @@ class _ServiceState extends State<_Service> {
                           Place.tasks => taskService(),
                           Place.projects => projectsPlace(),
                           Place.time => timePage(),
+                          Place.assistant => assistantPage(),
                           Place.settings => settingsPage(),
                         },
                       ),

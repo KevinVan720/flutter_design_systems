@@ -7,6 +7,7 @@ Built by `tools/expressive_tokens/fonts/build.py` from pinned upstream bytes
 | File | What | Licence |
 | --- | --- | --- |
 | `RobotoFlex.ttf` | Roboto Flex, Latin + Latin-ext, variable `wght` + `opsz`, hinting dropped (≤ 400 KB) | OFL-1.1, `LICENSES/RobotoFlex-OFL-1.1.txt` |
+| `RobotoMono-Regular.ttf` | Roboto Mono 400 for code, Latin + Latin-ext and signs, hinting dropped (≤ 40 KB); not from `build.py` | OFL-1.1, `LICENSES/RobotoMono-OFL-1.1.txt` |
 | `MaterialSymbolsRounded.ttf` | Material Symbols Rounded, the `symbols.txt` subset, variable `FILL` (wght 400, GRAD 0, opsz 24 pinned) | Apache-2.0, `LICENSES/MaterialSymbols-Apache-2.0.txt` |
 
 Notices: `../../THIRD_PARTY_NOTICES/`. Roboto Flex only: never Google Sans,

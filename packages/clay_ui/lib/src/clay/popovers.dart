@@ -382,7 +382,9 @@ class ClayPopover extends StatelessWidget {
 }
 
 /// A hover card: a slab of clay that floats under [child] while the pointer
-/// rests on it (or the keys are on it), holding [content].
+/// rests on it (or the keys are on it, or a finger holds it), holding
+/// [content]. For a tap to open it too, give [child]'s press the
+/// [controller]'s `open`.
 ///
 /// ```dart
 /// ClayHoverCard(content: (context) => const Text('Mia, 41-day streak'), child: ClayLink(const Text('Mia'), onPressed: () {}))
@@ -395,6 +397,7 @@ class ClayHoverCard extends StatelessWidget {
     required this.content,
     this.width = 280,
     this.semanticLabel,
+    this.controller,
     this.style,
   });
 
@@ -410,6 +413,10 @@ class ClayHoverCard extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a
+  /// phone, where no pointer rests; null keeps one of its own.
+  final MenuController? controller;
+
   /// This card's own style, over [ClayThemeData.popoverStyle].
   ///
   /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
@@ -423,6 +430,7 @@ class ClayHoverCard extends StatelessWidget {
       dampingRatio: ClayTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: ClayTheme.of(context).motion.panelSpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -445,7 +453,15 @@ class ClayHoverCard extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(DoubleProperty('width', width));
+    properties
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
+      ..add(DoubleProperty('width', width));
   }
 }
 

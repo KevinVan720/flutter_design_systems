@@ -1,3 +1,21 @@
+## 5.5.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `LedgerSwap` (a word or an icon changes where it stands and its
+  width follows), `LedgerAnimatedRows` (rows come, go and move over), `LedgerArrivingText` (text that comes in pieces,
+  what is there never moving), `LedgerFollowEnd` (a list that stays at its newest row until the reader scrolls away,
+  with a way back), `LedgerWorkMark` (waiting, working, needs you, paused, done, failed), `LedgerCodeBlock` (lines with
+  numbers, additions, removals and copying) and `LedgerSoundBars` (a recording drawn as bars, to move through or as it
+  is made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
+  a slot in the theme.
+- `LedgerTimelineEntry.mark` puts a mark of your own on the rule, such as a `LedgerWorkMark`.
+
+### Fixed
+
+- `LedgerCounter` grows with the reader's text size. It kept its own.
+- `LedgerCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
+
 ## 5.4.3
 
 - The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too

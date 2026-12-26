@@ -1169,7 +1169,12 @@ class FrostedLink extends StatelessWidget {
     assert(at >= 0, 'FrostedLink: the link "$link" is not in "$text".');
     if (at < 0) return Text(text, textAlign: textAlign, style: style);
     final end = at + link.length;
-    return Text.rich(
+    // Set in a sentence (a WidgetSpan of a paragraph), it is a run of its
+    // words: the sentence scales it with the reader's text size, and it stands
+    // no taller than the line, where a touch target would open a gap.
+    final inSentence =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final line = Text.rich(
       TextSpan(
         children: [
           if (at > 0) TextSpan(text: text.substring(0, at)),
@@ -1190,6 +1195,7 @@ class FrostedLink extends StatelessWidget {
                   onPressed: onPressed,
                   semanticLabel: link,
                   role: FrostedPressRole.link,
+                  padded: !inSentence,
                   // The keyboard's plate round the words takes Frosted's
                   // smallest corner (a square plate read as a selection).
                   radius: t.corner(RawCorner.extraSmall, FrostedCorners.r6),
@@ -1237,6 +1243,7 @@ class FrostedLink extends StatelessWidget {
       textAlign: textAlign,
       style: style,
     );
+    return inSentence ? MediaQuery.withNoTextScaling(child: line) : line;
   }
 
   @override

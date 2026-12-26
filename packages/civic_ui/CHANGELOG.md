@@ -1,3 +1,16 @@
+## 5.5.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `CivicSwap` (a word or an icon changes where it stands and its
+  width follows), `CivicAnimatedRows` (rows come, go and move over), `CivicCounter` (a number rolls digit by digit),
+  `CivicArrivingText` (text that comes in pieces, what is there never moving), `CivicFollowEnd` (a list that stays at
+  its newest row until the reader scrolls away, with a way back), `CivicWorkMark` (waiting, working, needs you, paused,
+  done, failed), `CivicCodeBlock` (lines with numbers, additions, removals and copying) and `CivicSoundBars` (a
+  recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
+  Motion, says its own words in the app's language and has a slot in the theme.
+- `CivicTimelineEntry.mark` puts a mark of your own on the line, such as a `CivicWorkMark`.
+
 ## 5.4.2
 
 - `showCivicSideSheet` leaves a phone a strip of the page 56 wide, to press on to close it, as the other sheets do. It

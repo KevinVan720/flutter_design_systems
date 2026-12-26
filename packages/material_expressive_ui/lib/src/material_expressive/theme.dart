@@ -615,6 +615,13 @@ class ExpressiveThemeData with Diagnosticable {
     this.dividerTheme = const ExpressiveComponentThemeData(),
     this.listSectionTheme = const ExpressiveComponentThemeData(),
     this.statTheme = const ExpressiveComponentThemeData(),
+    this.swapTheme = const ExpressiveComponentThemeData(),
+    this.animatedRowsTheme = const ExpressiveComponentThemeData(),
+    this.arrivingTextTheme = const ExpressiveComponentThemeData(),
+    this.followEndTheme = const ExpressiveComponentThemeData(),
+    this.workMarkTheme = const ExpressiveComponentThemeData(),
+    this.codeBlockTheme = const ExpressiveComponentThemeData(),
+    this.soundBarsTheme = const ExpressiveComponentThemeData(),
     this.timelineTheme = const ExpressiveComponentThemeData(),
     this.descriptionListTheme = const ExpressiveComponentThemeData(),
     this.buttonGroupTheme = const ExpressiveComponentThemeData(),
@@ -1226,6 +1233,27 @@ class ExpressiveThemeData with Diagnosticable {
   /// The stat's: its number (textStyle, foregroundColor), padding and background.
   final ExpressiveComponentThemeData statTheme;
 
+  /// The swap's: its motion.
+  final ExpressiveComponentThemeData swapTheme;
+
+  /// The animated rows': their motion.
+  final ExpressiveComponentThemeData animatedRowsTheme;
+
+  /// The arriving text's: its motion.
+  final ExpressiveComponentThemeData arrivingTextTheme;
+
+  /// The followed list's: its button's motion.
+  final ExpressiveComponentThemeData followEndTheme;
+
+  /// The work mark's: its colour (foregroundColor) and motion.
+  final ExpressiveComponentThemeData workMarkTheme;
+
+  /// The code block's: its panel (backgroundColor, side) and its code (textStyle).
+  final ExpressiveComponentThemeData codeBlockTheme;
+
+  /// The sound bars': what was heard (backgroundColor) and the rest (outline).
+  final ExpressiveComponentThemeData soundBarsTheme;
+
   /// The timeline's: titles (textStyle, foregroundColor), line and resting marks (outline), the current mark (backgroundColor).
   final ExpressiveComponentThemeData timelineTheme;
 
@@ -1330,6 +1358,13 @@ class ExpressiveThemeData with Diagnosticable {
         dividerTheme,
         listSectionTheme,
         statTheme,
+        swapTheme,
+        animatedRowsTheme,
+        arrivingTextTheme,
+        followEndTheme,
+        workMarkTheme,
+        codeBlockTheme,
+        soundBarsTheme,
         timelineTheme,
         descriptionListTheme,
         buttonGroupTheme,
@@ -1407,6 +1442,13 @@ class ExpressiveThemeData with Diagnosticable {
         ('dividerTheme', dividerTheme),
         ('listSectionTheme', listSectionTheme),
         ('statTheme', statTheme),
+        ('swapTheme', swapTheme),
+        ('animatedRowsTheme', animatedRowsTheme),
+        ('arrivingTextTheme', arrivingTextTheme),
+        ('followEndTheme', followEndTheme),
+        ('workMarkTheme', workMarkTheme),
+        ('codeBlockTheme', codeBlockTheme),
+        ('soundBarsTheme', soundBarsTheme),
         ('timelineTheme', timelineTheme),
         ('descriptionListTheme', descriptionListTheme),
         ('buttonGroupTheme', buttonGroupTheme),
@@ -1537,6 +1579,13 @@ class ExpressiveThemeData with Diagnosticable {
     ExpressiveComponentThemeData? dividerTheme,
     ExpressiveComponentThemeData? listSectionTheme,
     ExpressiveComponentThemeData? statTheme,
+    ExpressiveComponentThemeData? swapTheme,
+    ExpressiveComponentThemeData? animatedRowsTheme,
+    ExpressiveComponentThemeData? arrivingTextTheme,
+    ExpressiveComponentThemeData? followEndTheme,
+    ExpressiveComponentThemeData? workMarkTheme,
+    ExpressiveComponentThemeData? codeBlockTheme,
+    ExpressiveComponentThemeData? soundBarsTheme,
     ExpressiveComponentThemeData? timelineTheme,
     ExpressiveComponentThemeData? descriptionListTheme,
     ExpressiveComponentThemeData? buttonGroupTheme,
@@ -1635,6 +1684,13 @@ class ExpressiveThemeData with Diagnosticable {
     dividerTheme: dividerTheme ?? this.dividerTheme,
     listSectionTheme: listSectionTheme ?? this.listSectionTheme,
     statTheme: statTheme ?? this.statTheme,
+    swapTheme: swapTheme ?? this.swapTheme,
+    animatedRowsTheme: animatedRowsTheme ?? this.animatedRowsTheme,
+    arrivingTextTheme: arrivingTextTheme ?? this.arrivingTextTheme,
+    followEndTheme: followEndTheme ?? this.followEndTheme,
+    workMarkTheme: workMarkTheme ?? this.workMarkTheme,
+    codeBlockTheme: codeBlockTheme ?? this.codeBlockTheme,
+    soundBarsTheme: soundBarsTheme ?? this.soundBarsTheme,
     timelineTheme: timelineTheme ?? this.timelineTheme,
     descriptionListTheme: descriptionListTheme ?? this.descriptionListTheme,
     buttonGroupTheme: buttonGroupTheme ?? this.buttonGroupTheme,
@@ -1990,6 +2046,37 @@ class ExpressiveThemeData with Diagnosticable {
         t,
       ),
       statTheme: ExpressiveComponentThemeData.lerp(a.statTheme, b.statTheme, t),
+      swapTheme: ExpressiveComponentThemeData.lerp(a.swapTheme, b.swapTheme, t),
+      animatedRowsTheme: ExpressiveComponentThemeData.lerp(
+        a.animatedRowsTheme,
+        b.animatedRowsTheme,
+        t,
+      ),
+      arrivingTextTheme: ExpressiveComponentThemeData.lerp(
+        a.arrivingTextTheme,
+        b.arrivingTextTheme,
+        t,
+      ),
+      followEndTheme: ExpressiveComponentThemeData.lerp(
+        a.followEndTheme,
+        b.followEndTheme,
+        t,
+      ),
+      workMarkTheme: ExpressiveComponentThemeData.lerp(
+        a.workMarkTheme,
+        b.workMarkTheme,
+        t,
+      ),
+      codeBlockTheme: ExpressiveComponentThemeData.lerp(
+        a.codeBlockTheme,
+        b.codeBlockTheme,
+        t,
+      ),
+      soundBarsTheme: ExpressiveComponentThemeData.lerp(
+        a.soundBarsTheme,
+        b.soundBarsTheme,
+        t,
+      ),
       timelineTheme: ExpressiveComponentThemeData.lerp(
         a.timelineTheme,
         b.timelineTheme,

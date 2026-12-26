@@ -111,9 +111,9 @@ const List<GalleryDestination> galleryDestinations = [
   ),
   (
     title: 'Feedback',
-    about: 'Snackbars, progress and loading indicators, status views and the splash.',
+    about: 'Snackbars, progress and loading indicators, status views, the splash and what changes in place.',
     icon: ExpressiveSymbols.notifications,
-    pages: ['feedback', 'toast', 'progress', 'loading', 'splash'],
+    pages: ['feedback', 'toast', 'progress', 'loading', 'splash', 'changes'],
   ),
   (
     title: 'Charts',

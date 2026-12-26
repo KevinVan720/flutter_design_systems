@@ -1,3 +1,21 @@
+## 3.15.0
+
+### Added
+
+- `RawSwap`, `RawAnimatedRows`, `RawCounter`, `RawArrivingText`, `RawFollowEnd`, `RawWorkMark`, `RawCodeBlock` and
+  `RawSoundBars`: the behaviour of eight small parts for what changes in front of the reader, for a design system to
+  draw. A piece that changes where it stands, rows that come, go and move over, a number that rolls, text that comes in
+  pieces without moving what is there, a list that stays at its newest row until the reader scrolls away, a mark for
+  work in six states, lines of code with what was added and removed, and a recording drawn as bars. Each can be turned
+  round half way, and changes at once under Reduce Motion. The digits of a number can change one after the other
+  (`RawCounter.stagger`), and a number with units stands in the order of a sentence in the reader's direction.
+  A long answer can be read from its start (`RawFollowEnd.keepInView`), and the way back can stand at a side
+  (`RawFollowEnd.alignment`). Code lines wider than their block scroll by the arrow keys.
+- Their words in the 30 languages: `RawWidgetsLocalizations.workStateLabel`, `followEndLabel`, `newCountLabel`,
+  `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
+  `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
+  say these in English until it translates them.
+
 ## 3.14.0
 
 ### Added

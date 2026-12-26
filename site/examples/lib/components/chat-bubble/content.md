@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [List row](../list-row/) for a list of conversations.
 - [Timeline](../timeline/) for events that are not messages.
+- [Arriving text](../arriving-text/) for words that are still being written.
 
 ## Read a conversation
 

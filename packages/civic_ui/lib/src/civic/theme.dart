@@ -542,6 +542,14 @@ final class CivicThemeData with Diagnosticable {
     this.tableStyle,
     this.summaryListStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.insetStyle,
     this.panelStyle,
     this.bannerStyle,
@@ -1121,6 +1129,30 @@ final class CivicThemeData with Diagnosticable {
   /// [CivicTimeline]'s component theme.
   final CivicStyle? timelineStyle;
 
+  /// [CivicSwap]'s component theme.
+  final CivicStyle? swapStyle;
+
+  /// [CivicAnimatedRows]'s component theme.
+  final CivicStyle? animatedRowsStyle;
+
+  /// [CivicCounter]'s component theme.
+  final CivicStyle? counterStyle;
+
+  /// [CivicArrivingText]'s component theme.
+  final CivicStyle? arrivingTextStyle;
+
+  /// [CivicFollowEnd]'s component theme.
+  final CivicStyle? followEndStyle;
+
+  /// [CivicWorkMark]'s component theme.
+  final CivicStyle? workMarkStyle;
+
+  /// [CivicCodeBlock]'s component theme.
+  final CivicStyle? codeBlockStyle;
+
+  /// [CivicSoundBars]'s component theme.
+  final CivicStyle? soundBarsStyle;
+
   /// [CivicInset]'s and [CivicWarning]'s component theme.
   final CivicStyle? insetStyle;
 
@@ -1362,6 +1394,14 @@ final class CivicThemeData with Diagnosticable {
     CivicStyle? tableStyle,
     CivicStyle? summaryListStyle,
     CivicStyle? timelineStyle,
+    CivicStyle? swapStyle,
+    CivicStyle? animatedRowsStyle,
+    CivicStyle? counterStyle,
+    CivicStyle? arrivingTextStyle,
+    CivicStyle? followEndStyle,
+    CivicStyle? workMarkStyle,
+    CivicStyle? codeBlockStyle,
+    CivicStyle? soundBarsStyle,
     CivicStyle? insetStyle,
     CivicStyle? panelStyle,
     CivicStyle? bannerStyle,
@@ -1487,6 +1527,14 @@ final class CivicThemeData with Diagnosticable {
       tableStyle: tableStyle ?? this.tableStyle,
       summaryListStyle: summaryListStyle ?? this.summaryListStyle,
       timelineStyle: timelineStyle ?? this.timelineStyle,
+      swapStyle: swapStyle ?? this.swapStyle,
+      animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+      counterStyle: counterStyle ?? this.counterStyle,
+      arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+      followEndStyle: followEndStyle ?? this.followEndStyle,
+      workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+      codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+      soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
       insetStyle: insetStyle ?? this.insetStyle,
       panelStyle: panelStyle ?? this.panelStyle,
       bannerStyle: bannerStyle ?? this.bannerStyle,
@@ -1653,6 +1701,22 @@ final class CivicThemeData with Diagnosticable {
         t,
       ),
       timelineStyle: RawStyle.lerp(a.timelineStyle, b.timelineStyle, t),
+      swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
+      animatedRowsStyle: RawStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      counterStyle: RawStyle.lerp(a.counterStyle, b.counterStyle, t),
+      arrivingTextStyle: RawStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      followEndStyle: RawStyle.lerp(a.followEndStyle, b.followEndStyle, t),
+      workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
+      codeBlockStyle: RawStyle.lerp(a.codeBlockStyle, b.codeBlockStyle, t),
+      soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
       insetStyle: RawStyle.lerp(a.insetStyle, b.insetStyle, t),
       panelStyle: RawStyle.lerp(a.panelStyle, b.panelStyle, t),
       bannerStyle: RawStyle.lerp(a.bannerStyle, b.bannerStyle, t),
@@ -1829,6 +1893,14 @@ final class CivicThemeData with Diagnosticable {
       other.tableStyle == tableStyle &&
       other.summaryListStyle == summaryListStyle &&
       other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
       other.insetStyle == insetStyle &&
       other.panelStyle == panelStyle &&
       other.bannerStyle == bannerStyle &&
@@ -1954,6 +2026,14 @@ final class CivicThemeData with Diagnosticable {
     tableStyle,
     summaryListStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     insetStyle,
     panelStyle,
     bannerStyle,
@@ -2166,6 +2246,14 @@ final class CivicThemeData with Diagnosticable {
       ('tableStyle', tableStyle),
       ('summaryListStyle', summaryListStyle),
       ('timelineStyle', timelineStyle),
+      ('swapStyle', swapStyle),
+      ('animatedRowsStyle', animatedRowsStyle),
+      ('counterStyle', counterStyle),
+      ('arrivingTextStyle', arrivingTextStyle),
+      ('followEndStyle', followEndStyle),
+      ('workMarkStyle', workMarkStyle),
+      ('codeBlockStyle', codeBlockStyle),
+      ('soundBarsStyle', soundBarsStyle),
       ('insetStyle', insetStyle),
       ('panelStyle', panelStyle),
       ('bannerStyle', bannerStyle),

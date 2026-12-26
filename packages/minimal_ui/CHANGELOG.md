@@ -1,3 +1,26 @@
+## 5.4.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `MinimalSwap` (a word or an icon changes where it stands and its
+  width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText` (text that comes in pieces,
+  what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row until the reader scrolls away,
+  with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns
+  round half way, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
+  `MinimalComponentThemes`.
+- `MinimalStatusIcon.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
+  and failed. It turns from one into the next.
+- `MinimalCodeBlock.lines` shows a change: lines with their own numbers and colours, the added and the removed ones on a
+  tint behind their sign. `MinimalCodeBlock.textDirection` is for words that are no code.
+- `MinimalActivity.mark` puts a mark of your own before an event, such as a `MinimalStatusIcon.work`.
+
+### Changed
+
+- `MinimalCodeBlock` with lines too long for it is a stop for Tab: the arrow keys scroll them, Home and End go to their
+  ends.
+- `MinimalCounter` turns round where it is when its value changes on the way. It began the roll again.
+- `MinimalCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
+
 ## 5.3.2
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as

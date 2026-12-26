@@ -32,6 +32,7 @@ import 'kit_gallery/demos/pattern_list_section.dart';
 import 'kit_gallery/demos/badges.dart';
 import 'kit_gallery/demos/message_bar.dart';
 import 'kit_gallery/demos/progress.dart';
+import 'kit_gallery/demos/changes.dart';
 import 'kit_gallery/demos/popover.dart';
 import 'kit_gallery/demos/stats.dart';
 import 'kit_gallery/demos/week.dart';
@@ -102,6 +103,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'badges', title: 'Badges & tags', build: kitBadgesDemo),
   (id: 'message-bar', title: 'Message bar', build: kitMessageBarDemo),
   (id: 'progress', title: 'Progress & skeleton', build: kitProgressDemo),
+  (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
   (id: 'popover', title: 'Tooltip & popover', build: kitPopoverDemo),
   (id: 'stats', title: 'Stats & tiles', build: kitStatsDemo),
   (id: 'week', title: 'Week strip', build: kitWeekDemo),

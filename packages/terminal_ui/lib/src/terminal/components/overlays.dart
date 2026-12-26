@@ -409,7 +409,8 @@ class TermPopover extends StatelessWidget {
 
 /// A raised pane that comes up while a pointer rests on [child] (or the
 /// keyboard is on it, or a finger holds it): more about a person, a commit
-/// or a link, read without leaving the screen.
+/// or a link, read without leaving the screen. For a tap to open it too,
+/// give [child]'s press the [controller]'s `open`.
 ///
 /// ```dart
 /// TermHoverCard(
@@ -425,6 +426,7 @@ class TermHoverCard extends StatelessWidget {
     required this.builder,
     this.title,
     this.cols = 36,
+    this.controller,
     this.style,
   });
 
@@ -439,6 +441,10 @@ class TermHoverCard extends StatelessWidget {
 
   /// The most cells across it takes.
   final int cols;
+
+  /// Opens and closes the card from outside: a tap on [child] opens it on a
+  /// phone, where no pointer rests; null keeps one of its own.
+  final MenuController? controller;
 
   /// Overrides, over the theme's [TermComponentThemes.popover].
   ///
@@ -455,6 +461,7 @@ class TermHoverCard extends StatelessWidget {
       dampingRatio: context.termTheme.motion.reveal.dampingRatio,
       stiffness: context.termTheme.motion.reveal.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: _placement(context),
@@ -472,6 +479,18 @@ class TermHoverCard extends StatelessWidget {
       ),
     ),
   );
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(
+      DiagnosticsProperty<MenuController>(
+        'controller',
+        controller,
+        defaultValue: null,
+      ),
+    );
+  }
 }
 
 /// A line of text on a block of the foreground's colour, shown while a

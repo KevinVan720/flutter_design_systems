@@ -23,6 +23,7 @@ A timeline lists events in the order they happened.
 - `Widget? meta`: A line under it.
 - `Widget? time`: When, at the row's end.
 - `FrostedHue? hue`: The dot's hue.
+- `Widget? mark`: A small mark in the dot's place, 20 across at the reader's normal text size: a `FrostedWorkMark`.
 - `bool current = false`: Whether the record stands here now.
 
 Used with it: [`FrostedButton`](button.md).

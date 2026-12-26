@@ -138,8 +138,10 @@ final List<ExamplePage> examplePages = [
   (
     name: 'Feedback',
     icon: LucideIcons.bell,
-    about: 'Toast, loading, error, empty, success, spinner, skeleton, badge',
-    shows: [_group('states'), _group('feedback')],
+    about:
+        'Toast, loading, error, empty, success, spinner, skeleton, badge, '
+        'and what changes in place',
+    shows: [_group('states'), _group('feedback'), _group('changes')],
   ),
   (
     name: 'Charts',

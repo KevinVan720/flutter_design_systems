@@ -53,3 +53,7 @@ flutter:
       fonts:
         - asset: assets/fonts/DMSans-Variable.ttf
           weight: 400
+    - family: DMMono
+      fonts:
+        - asset: assets/fonts/DMMono-Regular.ttf
+          weight: 400

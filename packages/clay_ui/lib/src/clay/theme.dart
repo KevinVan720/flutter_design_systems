@@ -1402,6 +1402,14 @@ class ClayThemeData with Diagnosticable {
     this.avatarGroupStyle,
     this.mediaStyle,
     this.skeletonStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
     this.formFieldStyle,
     this.spinnerStyle,
     this.grooveStyle,
@@ -1956,6 +1964,30 @@ class ClayThemeData with Diagnosticable {
   /// Every skeleton's style.
   final ClayStyle? skeletonStyle;
 
+  /// Every column of moving rows' style.
+  final ClayStyle? animatedRowsStyle;
+
+  /// Every arriving text's style.
+  final ClayStyle? arrivingTextStyle;
+
+  /// Every code block's style: fill the panel.
+  final ClayStyle? codeBlockStyle;
+
+  /// Every rolling number's style.
+  final ClayStyle? counterStyle;
+
+  /// Every followed list's style.
+  final ClayStyle? followEndStyle;
+
+  /// Every sound's style: fill the pegs, edge the slots.
+  final ClayStyle? soundBarsStyle;
+
+  /// Every changing piece's style.
+  final ClayStyle? swapStyle;
+
+  /// Every work mark's style: fill the ball at work and the pegs, edge the cup.
+  final ClayStyle? workMarkStyle;
+
   /// Every form field's style.
   final ClayStyle? formFieldStyle;
 
@@ -2086,6 +2118,14 @@ class ClayThemeData with Diagnosticable {
     ClayStyle? avatarGroupStyle,
     ClayStyle? mediaStyle,
     ClayStyle? skeletonStyle,
+    ClayStyle? animatedRowsStyle,
+    ClayStyle? arrivingTextStyle,
+    ClayStyle? codeBlockStyle,
+    ClayStyle? counterStyle,
+    ClayStyle? followEndStyle,
+    ClayStyle? soundBarsStyle,
+    ClayStyle? swapStyle,
+    ClayStyle? workMarkStyle,
     ClayStyle? formFieldStyle,
     ClayStyle? spinnerStyle,
     ClayStyle? grooveStyle,
@@ -2195,6 +2235,14 @@ class ClayThemeData with Diagnosticable {
     avatarGroupStyle: avatarGroupStyle ?? this.avatarGroupStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     formFieldStyle: formFieldStyle ?? this.formFieldStyle,
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     grooveStyle: grooveStyle ?? this.grooveStyle,
@@ -2286,6 +2334,14 @@ class ClayThemeData with Diagnosticable {
     avatarGroupStyle,
     mediaStyle,
     skeletonStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
     formFieldStyle,
     spinnerStyle,
     grooveStyle,
@@ -2377,6 +2433,14 @@ class ClayThemeData with Diagnosticable {
     'avatarGroupStyle',
     'mediaStyle',
     'skeletonStyle',
+    'animatedRowsStyle',
+    'arrivingTextStyle',
+    'codeBlockStyle',
+    'counterStyle',
+    'followEndStyle',
+    'soundBarsStyle',
+    'swapStyle',
+    'workMarkStyle',
     'formFieldStyle',
     'spinnerStyle',
     'grooveStyle',

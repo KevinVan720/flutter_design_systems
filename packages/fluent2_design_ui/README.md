@@ -49,9 +49,9 @@ desktop, its words and each language's reading direction, with no other import.
 |---|---|
 | Shell and navigation | app, host, app shell, shell action, navigation bar, navigation rail, navigation drawer, scaffold, app bar, tab list, breadcrumb, pagination, section header, toolbar |
 | Forms | button, icon button, toggle button, compound button, menu button, split button, link, floating action button, form, form field, form section, label, file upload, text field, text form field, text area, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble and more |
+| Lists and data | list item, list group, list section, swipe actions, description list, table, data grid, tree, timeline, card, avatar, avatar group, persona, icon tile, image, kbd, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, menu, popover, teaching popover, tooltip, tour |
-| Feedback | label badge, badge, status glyph, tag, message bar, empty state, error state, loading state, skeleton, progress bar, spinner, step progress |
+| Feedback | label badge, badge, status glyph, tag, message bar, empty state, error state, loading state, skeleton, progress bar, spinner, step progress, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, segment bar, heatmap, gauge, stat |
 
 ## Colour
@@ -151,6 +151,6 @@ Its Windows flavour is drawn from WinUI's theme resources under the MIT License:
 > COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 > OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
-It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License 1.1 and a subset of Fluent UI System Icons under the MIT License.
+It bundles Fluent2 Text, made from Selawik 1.01 with the boxes of its … and „ corrected, under the SIL Open Font License 1.1, Cascadia Mono for code under the same license, and a subset of Fluent UI System Icons under the MIT License.
 The full texts are in `LICENSE` and `THIRD_PARTY_NOTICES/`. Fluent and the names of Microsoft products are trademarks of
 Microsoft Corporation; this package uses the name only to say which design system it implements.

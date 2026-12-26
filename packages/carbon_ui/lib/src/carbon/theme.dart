@@ -1177,6 +1177,14 @@ class CarbonThemeData with Diagnosticable {
     this.statStyle,
     this.spinnerStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.avatarStyle,
     this.badgeStyle,
     this.mediaStyle,
@@ -1537,6 +1545,30 @@ class CarbonThemeData with Diagnosticable {
   /// [CarbonTimeline].
   final CarbonStyle? timelineStyle;
 
+  /// [CarbonSwap]'s.
+  final CarbonStyle? swapStyle;
+
+  /// [CarbonAnimatedRows]'s.
+  final CarbonStyle? animatedRowsStyle;
+
+  /// [CarbonCounter]'s.
+  final CarbonStyle? counterStyle;
+
+  /// [CarbonArrivingText]'s.
+  final CarbonStyle? arrivingTextStyle;
+
+  /// [CarbonFollowEnd]'s.
+  final CarbonStyle? followEndStyle;
+
+  /// [CarbonWorkMark]'s.
+  final CarbonStyle? workMarkStyle;
+
+  /// [CarbonCodeBlock]'s.
+  final CarbonStyle? codeBlockStyle;
+
+  /// [CarbonSoundBars]'s.
+  final CarbonStyle? soundBarsStyle;
+
   /// [CarbonAvatar] and [CarbonAvatarGroup].
   final CarbonStyle? avatarStyle;
 
@@ -1721,6 +1753,14 @@ class CarbonThemeData with Diagnosticable {
     CarbonStyle? statStyle,
     CarbonStyle? spinnerStyle,
     CarbonStyle? timelineStyle,
+    CarbonStyle? swapStyle,
+    CarbonStyle? animatedRowsStyle,
+    CarbonStyle? counterStyle,
+    CarbonStyle? arrivingTextStyle,
+    CarbonStyle? followEndStyle,
+    CarbonStyle? workMarkStyle,
+    CarbonStyle? codeBlockStyle,
+    CarbonStyle? soundBarsStyle,
     CarbonStyle? avatarStyle,
     CarbonStyle? badgeStyle,
     CarbonStyle? mediaStyle,
@@ -1810,6 +1850,14 @@ class CarbonThemeData with Diagnosticable {
     statStyle: statStyle ?? this.statStyle,
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
@@ -1923,6 +1971,14 @@ class CarbonThemeData with Diagnosticable {
     statStyle,
     spinnerStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     avatarStyle,
     badgeStyle,
     mediaStyle,

@@ -37,6 +37,7 @@ import 'kit_gallery/demos/chart.dart';
 import 'kit_gallery/demos/badge.dart';
 import 'kit_gallery/demos/progress.dart';
 import 'kit_gallery/demos/loading.dart';
+import 'kit_gallery/demos/changes.dart';
 import 'kit_gallery/demos/splash.dart';
 import 'kit_gallery/demos/feedback.dart';
 import 'kit_gallery/demos/sheet.dart';
@@ -89,6 +90,7 @@ const List<GalleryPage> galleryPages = [
   (id: 'badge', title: 'Badges', build: kitBadgeDemo),
   (id: 'progress', title: 'Progress', build: kitProgressDemo),
   (id: 'loading', title: 'Loading indicator', build: kitLoadingDemo),
+  (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
   (id: 'splash', title: 'Splash', build: kitSplashDemo),
   (id: 'feedback', title: 'Feedback', build: kitFeedbackDemo),
   (id: 'sheet', title: 'Sheet', build: kitSheetDemo),

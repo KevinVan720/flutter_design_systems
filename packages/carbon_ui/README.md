@@ -58,9 +58,9 @@ modal with Undo in a toast, a form in a `RawForm`, and settings for light or dar
 |---|---|
 | Shell and navigation | app, host, scaffold, screen, UI shell header, side nav, navigation bar, rail, tabs, breadcrumb, pagination, progress indicator, menu bar, command palette, toolbar and more |
 | Forms | button, icon button, button group, split button, link, checkbox, radio group, toggle, content switcher, text input, text area, password, search, number, select, combobox, date picker, time, slider, file uploader, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | contained list, list row, tile, accordion, table, data table, tree, timeline, swipe rows, reorderable list, carousel, avatar, message bubble and more |
+| Lists and data | contained list, list row, tile, accordion, table, data table, tree, timeline, swipe rows, reorderable list, carousel, avatar, message bubble, animated rows, followed list, code block, sound bars and more |
 | Overlays | modal, side and bottom sheets, action sheet, menu, context menu, popover, hover card, tooltip, tour |
-| Feedback | inline and toast notifications, tag, badge, loading, skeleton, meter, progress bar |
+| Feedback | inline and toast notifications, tag, badge, loading, skeleton, meter, progress bar, work mark, swap, counter, arriving text |
 | Charts | bar, line, area and pie charts, sparkline, heatmap, gauge, stat |
 
 Each part carries Carbon's component under its Flutter name: `CarbonButton` is Carbon's Button (`.primary`,
