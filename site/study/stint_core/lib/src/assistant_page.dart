@@ -194,18 +194,94 @@ class AboveKeyboard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
+  Widget build(BuildContext context) => _InPage(
+    builder: (context, keyboard) => Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: child,
+    ),
+  );
+}
+
+/// A page that lifts itself over a phone's keyboard, and stands above what runs
+/// along the window's foot: told only how far the keyboard reaches into it.
+class KeyboardInPage extends StatelessWidget {
+  const KeyboardInPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _InPage(
+    builder: (context, keyboard) {
       final media = MediaQuery.of(context);
-      final foot = media.size.height - box.maxHeight;
-      return Padding(
-        padding: EdgeInsets.only(
-          bottom: (media.viewInsets.bottom - foot).clamp(0, double.infinity),
+      return MediaQuery(
+        data: media.copyWith(
+          viewInsets: media.viewInsets.copyWith(bottom: keyboard),
         ),
         child: child,
       );
     },
   );
+}
+
+// Tells [builder] how far a phone's keyboard reaches into the page. Where the
+// page ends is seen once it is laid out: a look may have a bar over it, too.
+class _InPage extends StatefulWidget {
+  const _InPage({required this.builder});
+
+  final Widget Function(BuildContext context, double keyboard) builder;
+
+  @override
+  State<_InPage> createState() => _InPageState();
+}
+
+class _InPageState extends State<_InPage> {
+  double _window = 0;
+  double? _foot;
+
+  void _measure(Duration _) {
+    if (!mounted) return;
+    final page = context.findRenderObject();
+    if (page is! RenderBox || !page.hasSize) return;
+    final end = page.localToGlobal(Offset(0, page.size.height)).dy;
+    final foot = max(0.0, _window - end);
+    if ((foot - (_foot ?? -1)).abs() > .5) setState(() => _foot = foot);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, page) {
+      final media = MediaQuery.of(context);
+      _window = media.size.height;
+      WidgetsBinding.instance.addPostFrameCallback(_measure);
+      final foot = _foot ?? _window - page.maxHeight;
+      return widget.builder(context, max(0, media.viewInsets.bottom - foot));
+    },
+  );
+}
+
+/// Tells [builder] how far a phone's keyboard reaches into the window, also in
+/// a page that something above it has lifted over the keyboard already.
+class WithKeyboard extends StatelessWidget {
+  const WithKeyboard({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, double keyboard) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = MediaQuery.of(context);
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: Builder(
+        builder: (window) {
+          final keyboard = MediaQuery.viewInsetsOf(window).bottom;
+          return MediaQuery(
+            data: data,
+            child: Builder(builder: (context) => builder(context, keyboard)),
+          );
+        },
+      ),
+    );
+  }
 }
 
 /// A line along the top of [talk] once some of it has gone up past the edge,
@@ -626,15 +702,23 @@ class _AssistantPageState extends State<AssistantPage> {
                   )
                 : _speaking(context, spoken),
           ),
-          SizedBox(height: kit.small / 2),
-          // A line of its own to a screen reader, not a part of the title.
-          Semantics(
-            container: true,
-            child: Text(
-              w.assistantDemo,
-              textAlign: TextAlign.center,
-              style: kit.quiet(context),
-            ),
+          // While a phone's keyboard is up, the talk has the room.
+          WithKeyboard(
+            builder: (context, keyboard) => keyboard > 0
+                ? SizedBox(height: kit.small)
+                : Padding(
+                    padding: EdgeInsets.only(top: kit.small / 2),
+                    // A line of its own to a screen reader, not a part of the
+                    // title.
+                    child: Semantics(
+                      container: true,
+                      child: Text(
+                        w.assistantDemo,
+                        textAlign: TextAlign.center,
+                        style: kit.quiet(context),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),

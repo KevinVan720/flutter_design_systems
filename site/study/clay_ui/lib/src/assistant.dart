@@ -1,35 +1,37 @@
 part of '../stint_clay.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => ClayScreen(
-    topBar: ClayTopBar(
-      title: Text(w.assistant),
-      actions: [
-        ListenableBuilder(
-          listenable: c.assistant,
-          builder: (context, _) => c.assistant.entries.isEmpty
-              ? const SizedBox.shrink()
-              : ClayIconButton(
-                  tooltip: w.newChat,
-                  icon: const Icon(LucideIcons.squarePen),
-                  onPressed: c.assistant.newChat,
-                ),
-        ),
-        command,
-      ],
-    ),
-    scroll: false,
-    // The talk scrolls under the page's margins, so that no slab's shadow is
-    // cut at them.
-    fullBleed: true,
-    body: c.state == DataState.ready
-        ? AssistantPage(model: c, kit: const _ClayAssistant())
-        : Padding(
-            padding: EdgeInsets.all(
-              ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width),
-            ),
-            child: dataBody(() => const SizedBox.shrink()),
+  Widget assistant() => KeyboardInPage(
+    child: ClayScreen(
+      topBar: ClayTopBar(
+        title: Text(w.assistant),
+        actions: [
+          ListenableBuilder(
+            listenable: c.assistant,
+            builder: (context, _) => c.assistant.entries.isEmpty
+                ? const SizedBox.shrink()
+                : ClayIconButton(
+                    tooltip: w.newChat,
+                    icon: const Icon(LucideIcons.squarePen),
+                    onPressed: c.assistant.newChat,
+                  ),
           ),
+          command,
+        ],
+      ),
+      scroll: false,
+      // The talk scrolls under the page's margins, so that no slab's shadow is
+      // cut at them.
+      fullBleed: true,
+      body: c.state == DataState.ready
+          ? AssistantPage(model: c, kit: const _ClayAssistant())
+          : Padding(
+              padding: EdgeInsets.all(
+                ClaySpacing.pageMargin(MediaQuery.sizeOf(context).width),
+              ),
+              child: dataBody(() => const SizedBox.shrink()),
+            ),
+    ),
   );
 }
 
@@ -444,14 +446,9 @@ class _ClayAssistant extends AssistantKit {
     required Widget field,
   }) {
     final ground = context.clayTheme.colors.background;
-    final margin = _margin(context), media = MediaQuery.of(context);
-    // Over the dock, or over the keyboard that covers it.
-    final under = math.max(
-      0.0,
-      RawShellInsets.of(context) +
-          media.padding.bottom -
-          media.viewInsets.bottom,
-    );
+    final margin = _margin(context);
+    final dock =
+        RawShellInsets.of(context) + MediaQuery.paddingOf(context).bottom;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -480,14 +477,17 @@ class _ClayAssistant extends AssistantKit {
             ],
           ),
         ),
-        Padding(
-          padding: EdgeInsets.fromLTRB(
-            margin,
-            0,
-            margin,
-            under + ClaySpacing.medium,
+        WithKeyboard(
+          // Over the dock, or over the keyboard that covers it.
+          builder: (context, keyboard) => Padding(
+            padding: EdgeInsets.fromLTRB(
+              margin,
+              0,
+              margin,
+              math.max(0, dock - keyboard) + ClaySpacing.medium,
+            ),
+            child: field,
           ),
-          child: field,
         ),
       ],
     );

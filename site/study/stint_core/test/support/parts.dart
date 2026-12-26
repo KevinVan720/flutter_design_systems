@@ -454,6 +454,34 @@ void checkParts({
       }
     }
 
+    for (final (name, options, room) in [
+      ('light', '', 110),
+      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2', 165),
+      ('Spanish at 150%', '&lang=es&scale=1.5', 140),
+    ]) {
+      testWidgets('the field stays above the on-screen keyboard, $name', (
+        tester,
+      ) async {
+        // Taller than a phone: the test's letters are twice as wide as a look's.
+        await open(tester, 'page=assistant$options', height: 1100);
+        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final field = find.byType(EditableText);
+        await tester.showKeyboard(field);
+        const keyboard = 336.0;
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: keyboard * tester.view.devicePixelRatio,
+        );
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        final shown = tester.getRect(field);
+        expect(shown.bottom, lessThanOrEqualTo(size.height - keyboard));
+        // At most a button of the page's own stands between, and no gap as tall
+        // as the bar the keyboard covers.
+        expect(shown.bottom, greaterThan(size.height - keyboard - room));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
     testWidgets('what the assistant did is in the app', (tester) async {
       await open(tester, 'page=assistant');
       await ask(tester, askFor(AssistantThing.reminder, w));
