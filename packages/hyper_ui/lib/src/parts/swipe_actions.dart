@@ -9,12 +9,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind an [HyperSwipeActions]' row.
+/// One action behind a [HyperSwipeActions]' row.
 ///
 /// {@category Containers}
 typedef HyperSwipeAction = RawSwipeAction;
 
-/// Opens and closes an [HyperSwipeActions] from outside.
+/// Opens and closes a [HyperSwipeActions] from outside.
 ///
 /// {@category Containers}
 typedef HyperSwipeActionsController = RawSwipeActionsController;

@@ -471,7 +471,7 @@ class HyperThemeData with Diagnosticable {
   /// Every [HyperSelect]'s field.
   final HyperStyle? selectStyle;
 
-  /// Every menu's look: an [HyperMenu]'s and an [HyperSelect]'s.
+  /// Every menu's look: a [HyperMenu]'s and a [HyperSelect]'s.
   final HyperStyle? menuStyle;
 
   /// Every [HyperTabBar]'s look.
@@ -591,8 +591,8 @@ class HyperThemeData with Diagnosticable {
   /// Every [HyperMeter]'s look.
   final HyperStyle? meterStyle;
 
-  /// Every chart's look, and an [HyperGauge]'s, an [HyperHeatmap]'s and
-  /// an [HyperSparkline]'s.
+  /// Every chart's look, and a [HyperGauge]'s, a [HyperHeatmap]'s and
+  /// a [HyperSparkline]'s.
   final HyperStyle? chartStyle;
 
   /// Every [HyperStat]'s look.
@@ -629,7 +629,7 @@ class HyperThemeData with Diagnosticable {
   /// card.
   final HyperStyle? popoverStyle;
 
-  /// Every sheet's look: an [HyperSheet]'s, an [HyperSideSheet]'s and an
+  /// Every sheet's look: a [HyperSheet]'s, a [HyperSideSheet]'s and a
   /// [HyperActionSheet]'s.
   final HyperStyle? sheetStyle;
 

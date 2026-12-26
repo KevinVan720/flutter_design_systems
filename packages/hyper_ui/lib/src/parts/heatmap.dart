@@ -73,10 +73,10 @@ class HyperHeatmap extends StatelessWidget {
   /// shows.
   final String semanticLabel;
 
-  /// The value of the faintest grey; null, the least of the values.
+  /// The value of the faintest cell; null, the least of the values.
   final double? min;
 
-  /// The value of the strongest grey; null, the greatest of the values.
+  /// The value of the strongest cell; null, the greatest of the values.
   final double? max;
 
   /// How high a row is. The columns share the width.

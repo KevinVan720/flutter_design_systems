@@ -9,7 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
 
-/// Where a piece of work stands: what an [HyperWorkMark] shows.
+/// Where a piece of work stands: what a [HyperWorkMark] shows.
 ///
 /// {@category Feedback}
 typedef HyperWorkState = RawWorkState;

@@ -1,4 +1,4 @@
-// What an HyperApp gives every page: the keyboard's focus in view, a thin bar
+// What a HyperApp gives every page: the keyboard's focus in view, a thin bar
 // beside what scrolls, and pictures that fly between pages.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';

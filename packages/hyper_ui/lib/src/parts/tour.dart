@@ -9,7 +9,7 @@ import 'button.dart';
 import 'common.dart';
 import 'popover.dart' show HyperFloating;
 
-/// One stop of an [HyperTour]: a part of the page and words about it.
+/// One stop of a [HyperTour]: a part of the page and words about it.
 ///
 /// {@category Overlays}
 @immutable

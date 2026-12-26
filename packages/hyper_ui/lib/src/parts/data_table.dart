@@ -11,12 +11,12 @@ import 'choices.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// A column of an [HyperDataTable].
+/// A column of a [HyperDataTable].
 ///
 /// {@category Containers}
 typedef HyperDataColumn<R> = RawDataColumn<R>;
 
-/// The rows and columns of an [HyperDataTable], how they are sorted, which
+/// The rows and columns of a [HyperDataTable], how they are sorted, which
 /// page shows and which rows are chosen.
 ///
 /// {@category Containers}

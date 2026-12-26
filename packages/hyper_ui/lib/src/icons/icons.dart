@@ -886,7 +886,7 @@ final RawGlyphs hyperGlyphs = RawGlyphs({
     ),
 });
 
-/// Draws an [HyperIconData] in the [IconTheme]'s size and colour.
+/// Draws a [HyperIconData] in the [IconTheme]'s size and colour.
 ///
 /// {@category Icons}
 class HyperIcon extends StatelessWidget {

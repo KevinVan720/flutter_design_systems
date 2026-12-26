@@ -12,12 +12,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'link.dart';
 
-/// Whose message an [HyperChatBubble] is.
+/// Whose message a [HyperChatBubble] is.
 ///
 /// {@category Containers}
 typedef HyperChatSide = RawChatSide;
 
-/// Where an [HyperChatBubble] falls among the messages one person sent one
+/// Where a [HyperChatBubble] falls among the messages one person sent one
 /// after the other.
 ///
 /// {@category Containers}

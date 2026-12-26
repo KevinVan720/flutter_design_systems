@@ -9,7 +9,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_face.dart';
 
-/// The nodes of an [HyperTree], which of them are open and which are chosen.
+/// The nodes of a [HyperTree], which of them are open and which are chosen.
 ///
 /// {@category Containers}
 typedef HyperTreeController<T extends Object> = RawTreeController<T>;

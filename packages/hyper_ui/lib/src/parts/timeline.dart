@@ -11,7 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far an [HyperTimelineEntry] has come.
+/// How far a [HyperTimelineEntry] has come.
 ///
 /// {@category Containers}
 enum HyperTimelineStatus {
@@ -28,7 +28,7 @@ enum HyperTimelineStatus {
   error,
 }
 
-/// One thing that happens on an [HyperTimeline].
+/// One thing that happens on a [HyperTimeline].
 ///
 /// {@category Containers}
 @immutable
@@ -55,7 +55,7 @@ class HyperTimelineEntry {
   /// How far it has come.
   final HyperTimelineStatus status;
 
-  /// A mark of its own in place of [status]'s, such as an `HyperWorkMark`: the
+  /// A mark of its own in place of [status]'s, such as a `HyperWorkMark`: the
   /// line makes room for it.
   final Widget? mark;
 

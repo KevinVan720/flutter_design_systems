@@ -17,7 +17,7 @@ import 'row_layout.dart';
 
 /// A row that opens what stands under it.
 ///
-/// Alone it keeps its own state, or takes [expanded] from the app. In an
+/// Alone it keeps its own state, or takes [expanded] from the app. In a
 /// `HyperAccordion` it needs a [value], and the accordion says which are
 /// open.
 ///

@@ -93,7 +93,7 @@ Widget _piece(
   );
 }
 
-/// One button of an [HyperButtonGroup].
+/// One button of a [HyperButtonGroup].
 ///
 /// {@category Actions}
 @immutable
@@ -117,8 +117,8 @@ class HyperButtonGroupItem {
 
 /// Buttons that belong together, on one long grey face: cut, copy and paste.
 ///
-/// Each acts at once. For a choice that stays take an [HyperSegmentedButton]
-/// or an [HyperToggleGroup]. Where a row has no room for a whole word, the
+/// Each acts at once. For a choice that stays take a [HyperSegmentedButton]
+/// or a [HyperToggleGroup]. Where a row has no room for a whole word, the
 /// buttons stand under each other.
 ///
 /// ```dart

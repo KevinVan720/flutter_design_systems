@@ -14,7 +14,7 @@ import 'opening.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// One thing an [HyperCommandPalette] can do.
+/// One thing a [HyperCommandPalette] can do.
 ///
 /// {@category Navigation}
 @immutable
@@ -181,7 +181,7 @@ class HyperCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens an [HyperCommandPalette] over the page, above the on-screen
+/// Opens a [HyperCommandPalette] over the page, above the on-screen
 /// keyboard. The command chosen is done once it has closed.
 ///
 /// ```dart

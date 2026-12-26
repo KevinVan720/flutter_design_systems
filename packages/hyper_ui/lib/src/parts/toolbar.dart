@@ -12,7 +12,7 @@ import 'common.dart';
 /// keys go through them, and Tab leaves the row.
 ///
 /// Where the row has no room for all, it scrolls; with an [overflowBuilder]
-/// the last tools leave it and that builds what holds them, such as an
+/// the last tools leave it and that builds what holds them, such as a
 /// [HyperMenu].
 ///
 /// ```dart
@@ -143,7 +143,7 @@ class HyperToolbar extends StatelessWidget {
   }
 }
 
-/// A line between two groups of an [HyperToolbar]'s tools.
+/// A line between two groups of a [HyperToolbar]'s tools.
 ///
 /// {@category Actions}
 class HyperToolbarDivider extends StatelessWidget {

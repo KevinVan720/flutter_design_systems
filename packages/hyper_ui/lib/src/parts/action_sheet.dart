@@ -10,7 +10,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// One choice of an [HyperActionSheet].
+/// One choice of a [HyperActionSheet].
 ///
 /// {@category Overlays}
 @immutable
@@ -39,7 +39,7 @@ class HyperSheetAction {
 /// A short list of things to do with one thing, at the window's foot: a grey
 /// button for each, and Cancel under them. [showHyperActionSheet] shows one.
 ///
-/// It is a phone's: beside a button on a wide window, take an [HyperMenu].
+/// It is a phone's: beside a button on a wide window, take a [HyperMenu].
 ///
 /// {@category Overlays}
 class HyperActionSheet extends StatelessWidget {
@@ -174,7 +174,7 @@ class HyperActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows an [HyperActionSheet] of [actions] at the window's foot. The one
+/// Shows a [HyperActionSheet] of [actions] at the window's foot. The one
 /// chosen is done once the sheet has closed.
 ///
 /// ```dart

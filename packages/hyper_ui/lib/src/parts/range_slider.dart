@@ -10,7 +10,7 @@ import 'common.dart';
 import 'choices.dart' show HyperKnob, hyperKnobOn;
 import 'slider.dart' show HyperValueTrack;
 
-/// Where the two knobs of an [HyperRangeSlider] stand: its `start` and its
+/// Where the two knobs of a [HyperRangeSlider] stand: its `start` and its
 /// `end`.
 ///
 /// {@category Inputs}

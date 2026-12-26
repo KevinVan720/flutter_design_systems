@@ -7,7 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A column of an [HyperTable].
+/// A column of a [HyperTable].
 ///
 /// {@category Containers}
 @immutable
@@ -31,7 +31,7 @@ class HyperTableColumn {
 }
 
 /// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is an `HyperDataTable`.
+/// whose rows are chosen, is a `HyperDataTable`.
 ///
 /// Where the columns have no room, the table goes sideways; no word breaks.
 ///

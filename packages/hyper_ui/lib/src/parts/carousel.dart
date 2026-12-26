@@ -12,7 +12,7 @@ import 'common.dart';
 import 'pagination.dart';
 import 'scroll_area.dart';
 
-/// Turns an [HyperCarousel] from outside.
+/// Turns a [HyperCarousel] from outside.
 ///
 /// {@category Containers}
 typedef HyperCarouselController = RawCarouselController;

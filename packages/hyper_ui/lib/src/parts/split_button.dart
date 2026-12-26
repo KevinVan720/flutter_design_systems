@@ -11,7 +11,7 @@ import 'button.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of an [HyperSplitButton].
+/// One action behind the arrow of a [HyperSplitButton].
 ///
 /// {@category Actions}
 typedef HyperSplitAction = RawSplitAction;

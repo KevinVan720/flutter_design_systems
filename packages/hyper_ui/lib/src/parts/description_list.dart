@@ -7,7 +7,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// One line of an [HyperDescriptionList]: what it is, and what it says.
+/// One line of a [HyperDescriptionList]: what it is, and what it says.
 ///
 /// {@category Containers}
 @immutable

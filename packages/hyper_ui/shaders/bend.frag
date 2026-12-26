@@ -16,19 +16,9 @@ uniform sampler2D uPicture;
 
 out vec4 fragColor;
 
-void main() {
-  vec2 half_ = uBox.zw * 0.5;
-  vec2 middle = uBox.xy + half_;
-  vec2 p = FlutterFragCoord().xy - middle;
-
-  // How far the point is from the side, and which way the side is.
-  vec2 q = abs(p) - half_ + uEdge.x;
-  float inside = uEdge.x - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
-  float x = clamp(inside / uEdge.y, 0.0, 1.0);
-  if (x >= 1.0) {
-    fragColor = vec4(0.0);
-    return;
-  }
+// The picture as the round edge shows it at [p] from the [middle], [inside] the
+// side by [x] of the edge's depth; [q] says which side.
+vec4 bent(vec2 p, vec2 middle, vec2 q, float inside, float x) {
   vec2 to = (q.x > 0.0 && q.y > 0.0)
       ? normalize(q)
       : (q.x > q.y ? vec2(1.0, 0.0) : vec2(0.0, 1.0));
@@ -55,5 +45,24 @@ void main() {
   color = mix(uBefore, color, uFaded);
 
   // Its inner end lies on the same picture: no seam.
-  fragColor = color * uShown * smoothstep(1.0, 0.85, x);
+  return color * uShown * smoothstep(1.0, 0.85, x);
+}
+
+void main() {
+  vec2 half_ = uBox.zw * 0.5;
+  vec2 middle = uBox.xy + half_;
+  vec2 p = FlutterFragCoord().xy - middle;
+
+  // How far the point is from the side, and which way the side is.
+  vec2 q = abs(p) - half_ + uEdge.x;
+  float inside = uEdge.x - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
+  float x = clamp(inside / uEdge.y, 0.0, 1.0);
+  // One way out of main() for every pixel, and no loop to run where the piece
+  // is flat: a shader that reads a picture and returns early may not compile on
+  // Windows (flutter/flutter#190809).
+  vec4 edge = vec4(0.0);
+  if (x < 1.0) {
+    edge = bent(p, middle, q, inside, x);
+  }
+  fragColor = edge;
 }

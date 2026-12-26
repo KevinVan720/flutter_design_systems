@@ -526,7 +526,7 @@ class _DialPainter extends CustomPainter {
       old.value != value;
 }
 
-/// One wheel of an [HyperWheelPicker]: how many rows it has and their words.
+/// One wheel of a [HyperWheelPicker]: how many rows it has and their words.
 ///
 /// {@category Inputs}
 typedef HyperWheelColumn = RawPickerColumn;

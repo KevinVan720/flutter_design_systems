@@ -15,13 +15,13 @@ import 'edge_fade.dart';
 import 'kit.dart';
 import 'swap.dart';
 
-/// One line of an [HyperCodeBlock]: its words, its number, and whether a change
+/// One line of a [HyperCodeBlock]: its words, its number, and whether a change
 /// added it or took it away.
 ///
 /// {@category Display}
 typedef HyperCodeLine = RawCodeLine;
 
-/// What a change did to an [HyperCodeLine].
+/// What a change did to a [HyperCodeLine].
 ///
 /// {@category Display}
 typedef HyperLineChange = RawLineChange;

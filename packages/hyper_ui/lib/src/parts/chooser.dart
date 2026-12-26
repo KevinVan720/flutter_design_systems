@@ -6,7 +6,7 @@ import 'popover.dart';
 import 'select.dart' show hyperOpeningMotion;
 import 'sheet.dart';
 
-/// Builds the field of an [HyperChooser].
+/// Builds the field of a [HyperChooser].
 typedef HyperChooserFieldBuilder = Widget Function(
   BuildContext context, {
   required bool isOpen,
