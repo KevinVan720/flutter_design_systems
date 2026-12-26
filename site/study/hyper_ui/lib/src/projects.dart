@@ -364,8 +364,13 @@ extension _Projects on _WorkspaceState {
                   HyperListTile(
                     leading: face(person.id),
                     title: Text(c.personName(person.id)),
+                    // In large text the hours stand under the words.
                     subtitle: Text(
-                      '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
+                      [
+                        c.roleOf(person.id),
+                        _nowOf(person.id),
+                        if (large) w.duration(c.weekMinutesOf(person.id)),
+                      ].join('\n'),
                     ),
                     trailing: large
                         ? null
