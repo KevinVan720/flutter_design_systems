@@ -57,8 +57,6 @@ class LacquerSwap<T> extends StatelessWidget {
           LacquerCapsScope.piece(context, builder(context, value)),
       alignment: alignment,
       motion: style?.motion ?? theme.swapStyle?.motion ?? theme.motion.panel,
-      // A letter may run a little past its box.
-      clipBehavior: Clip.none,
       transitionBuilder: (context, details, child) =>
           LacquerOpening(presence: details.presence, from: .5, child: child),
     );
