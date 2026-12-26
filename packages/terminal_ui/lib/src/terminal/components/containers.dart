@@ -677,7 +677,7 @@ class TermDataTable<R> extends StatelessWidget {
     );
 
     // A cell longer than its column ends in an ellipsis: it says it is cut.
-    Widget table(double room) => DefaultTextStyle.merge(
+    Widget table({double? width}) => DefaultTextStyle.merge(
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
@@ -686,17 +686,17 @@ class TermDataTable<R> extends StatelessWidget {
         selectable: selectable,
         onActivate: onActivate,
         detailBuilder: detailBuilder,
+        viewportWidth: width,
         motion: RawMotion.timed(
           duration: theme.motion.screen,
           curve: Curves.linear,
         ),
-        // Drawn from its top down, in from a rule as deep as it is, and as wide
-        // as the room the table has, not as the columns that scroll in it.
+        // Drawn from its top down, in from a rule as deep as it is.
         detailRowBuilder: (context, row, detail, animation) => SizeTransition(
           sizeFactor: animation,
           alignment: Alignment.topCenter,
-          child: _DetailRoom(
-            width: room,
+          child: SizedBox(
+            width: double.infinity,
             child: CustomPaint(
               painter: _DetailRule(
                 box: theme.box,
@@ -936,13 +936,13 @@ class TermDataTable<R> extends StatelessWidget {
             }
             final width = grid.cols(cells);
             if (!box.hasBoundedWidth || width <= box.maxWidth) {
-              return table(double.infinity);
+              return table();
             }
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: width),
-                child: IntrinsicWidth(child: table(box.maxWidth)),
+                child: IntrinsicWidth(child: table(width: box.maxWidth)),
               ),
             );
           },
@@ -1006,70 +1006,6 @@ class _RowArrowState extends State<_RowArrow> {
           ),
         ),
       ),
-    );
-  }
-}
-
-// What is inside a row: as wide as the room, however wide the table that scrolls
-// in it, whose columns it says nothing to.
-class _DetailRoom extends SingleChildRenderObjectWidget {
-  const _DetailRoom({required this.width, required Widget super.child});
-
-  final double width;
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderDetailRoom(width, Directionality.of(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    // ignore: library_private_types_in_public_api
-    _RenderDetailRoom renderObject,
-  ) => renderObject
-    ..width = width
-    ..textDirection = Directionality.of(context);
-}
-
-class _RenderDetailRoom extends RenderShiftedBox {
-  _RenderDetailRoom(this._width, this._textDirection) : super(null);
-
-  double _width;
-  set width(double value) {
-    if (value == _width) return;
-    _width = value;
-    markNeedsLayout();
-  }
-
-  TextDirection _textDirection;
-  set textDirection(TextDirection value) {
-    if (value == _textDirection) return;
-    _textDirection = value;
-    markNeedsLayout();
-  }
-
-  @override
-  double computeMinIntrinsicWidth(double height) => 0;
-
-  @override
-  double computeMaxIntrinsicWidth(double height) => 0;
-
-  BoxConstraints _inner(BoxConstraints constraints) =>
-      BoxConstraints.tightFor(width: math.min(_width, constraints.maxWidth));
-
-  @override
-  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
-    Size(constraints.maxWidth, child!.getDryLayout(_inner(constraints)).height),
-  );
-
-  @override
-  void performLayout() {
-    final child = this.child!
-      ..layout(_inner(constraints), parentUsesSize: true);
-    size = constraints.constrain(Size(constraints.maxWidth, child.size.height));
-    (child.parentData! as BoxParentData).offset = Offset(
-      _textDirection == TextDirection.rtl ? size.width - child.size.width : 0,
-      0,
     );
   }
 }

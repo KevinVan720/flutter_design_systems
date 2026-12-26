@@ -256,22 +256,25 @@ class _Heading extends StatelessWidget {
     final column = details.column;
     final target = details.isTarget;
     final ink = target ? theme.accent : theme.foreground;
-    return ConstrainedBox(
+    final name = Semantics(
+      header: true,
+      child: termLabel(
+        context,
+        column.labelWidget ?? Text(column.label),
+        style: theme.boldStyle.copyWith(color: ink),
+      ),
+    );
+    Widget rule({int? nameCols}) => ConstrainedBox(
       constraints: BoxConstraints(minHeight: grid.lineHeight),
       child: Row(
         children: [
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: grid.cols(24)),
-            child: Semantics(
-              header: true,
-              child: termLabel(
-                context,
-                column.labelWidget ?? Text(column.label),
-                style: theme.boldStyle.copyWith(color: ink),
-              ),
+          if (nameCols != null) ...[
+            ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: grid.cols(nameCols)),
+              child: name,
             ),
-          ),
-          SizedBox(width: grid.cellWidth),
+            SizedBox(width: grid.cellWidth),
+          ],
           Expanded(
             child: CustomPaint(
               painter: TermRulePainter(
@@ -298,6 +301,19 @@ class _Heading extends StatelessWidget {
           ],
         ],
       ),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cols = grid.colsIn(box.maxWidth);
+        if (cols >= 18) {
+          return rule(nameCols: cols - (column.trailing == null ? 4 : 8));
+        }
+        // Large text on a phone: the name takes a line of its own.
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [name, rule()],
+        );
+      },
     );
   }
 }
