@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'first_use.dart';
 import 'page_route.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
@@ -202,12 +203,14 @@ class _NothingAppState extends State<NothingApp> {
       data: data,
       child: ColoredBox(
         color: data.colors.page,
-        child: NothingToaster(
-          child: FocusTraversalGroup(
-            policy: _order,
-            child: builder == null
-                ? child ?? const SizedBox()
-                : Builder(builder: (context) => builder(context, child)),
+        child: NothingFirstUse(
+          child: NothingToaster(
+            child: FocusTraversalGroup(
+              policy: _order,
+              child: builder == null
+                  ? child ?? const SizedBox()
+                  : Builder(builder: (context) => builder(context, child)),
+            ),
           ),
         ),
       ),
