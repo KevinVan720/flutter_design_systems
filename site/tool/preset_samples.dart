@@ -17,6 +17,7 @@ final presetSamples = setSamples({
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
   if (id == 'northern_lights') return northernLightsSample(style, palette);
+  if (id == 'nothing') return nothingSample(look, style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -369,6 +370,34 @@ void main() => runApp(
   AuroraApp(
     theme: AuroraThemeData.light$settings,
     darkTheme: AuroraThemeData.dark$settings,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Nothing: a style is the typeface of its titles and figures, or its corners;
+// a site palette is an accent. An app sets each on its own.
+String nothingSample(Json look, String style, String palette) {
+  final options = (look['paletteOptions'] as List).cast<Map>();
+  final chosen = options.where((option) => option['id'] == palette).firstOrNull;
+  final given = [
+    if (chosen != null && chosen != options.first)
+      'accent: const Color(0xFF${((chosen['day'] as List).first as String).substring(1).toUpperCase()})',
+    if (style == 'plain') ...[
+      'titles: NothingTitles.plain',
+      'figures: NothingFigures.plain',
+    ],
+    if (style == 'square') 'corners: const NothingCorners.all(4)',
+  ];
+  final settings = given.isEmpty
+      ? '()'
+      : '(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
+  return '''import 'package:nothing_ui/nothing_ui.dart';
+
+void main() => runApp(
+  NothingApp(
+    theme: NothingThemeData.light$settings,
+    darkTheme: NothingThemeData.dark$settings,
     home: const Center(child: Text('Hello')),
   ),
 );''';

@@ -2018,6 +2018,105 @@
     "parts": {},
     "recipeSources": {}
   },
+  "nothing": {
+    "name": "Nothing",
+    "group": "general",
+    "package": "nothing_ui",
+    "swatch": "#1c1c1c",
+    "fontLoader": "nothingLoadFonts",
+    "theme": "NothingThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Dots and slab",
+      "plain": "Plain",
+      "square": "Square"
+    },
+    "paletteOptions": [
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "day": [
+          "#fec700",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#fec700",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "day": [
+          "#d71921",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#d71921",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#ff7a1a",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#ff7a1a",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#7bc96f",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#7bc96f",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#8fb6f0",
+          "#1c1c1c",
+          "#fcfcfc",
+          "#f2f2f2"
+        ],
+        "night": [
+          "#8fb6f0",
+          "#f2f2f2",
+          "#2e2e2e",
+          "#1c1c1c"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "pixel_art": {
     "name": "Pixel",
     "group": "themed",

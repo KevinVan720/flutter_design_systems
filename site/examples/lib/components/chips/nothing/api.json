@@ -1,0 +1,9 @@
+{
+  "widget": "NothingChip",
+  "parameters": {
+    "label": "The text on the chip.",
+    "selected": "Whether the chip is on. A chip that is on is filled.",
+    "onSelected": "Called with the new value when the chip is pressed.",
+    "icon": "An icon before the text."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "widget": "NothingSelect",
+  "parameters": {
+    "items": "The choices. Each `NothingSelectItem` has a value and a label.",
+    "value": "The chosen value.",
+    "onChanged": "Called with the chosen value. Null disables the field.",
+    "labelText": "The label above the field.",
+    "hintText": "The hint shown until something is chosen.",
+    "errorText": "An error message under the field. The edge turns red."
+  },
+  "keyboardNote": "The list opens below the field, or above it when there is more room. The chosen item has a check."
+}

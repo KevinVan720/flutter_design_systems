@@ -1,0 +1,11 @@
+{
+  "widget": "NothingScaffold",
+  "parameters": {
+    "destinations": "The pages to switch between, each with an icon and a label.",
+    "selectedIndex": "The index of the page shown.",
+    "onDestinationSelected": "Called with the index of the chosen page.",
+    "header": "The app's name, above the rail or the sidebar.",
+    "modeForWidth": "Which navigation shows at a given width: a bar on a phone, then a rail, then a sidebar.",
+    "body": "The content of the chosen page."
+  }
+}
