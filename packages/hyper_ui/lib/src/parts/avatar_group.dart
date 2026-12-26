@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
@@ -43,7 +44,7 @@ class HyperAvatarGroup extends StatelessWidget {
   /// null.
   final int? max;
 
-  /// How wide each is.
+  /// How wide each is; they grow with the reader's text size.
   final double size;
 
   /// How much of each lies under the one before it; a seventh of [size] when
@@ -84,14 +85,15 @@ class HyperAvatarGroup extends StatelessWidget {
           ),
         ),
     ];
-    final step = size - (overlap ?? size / 7);
+    final side = hyperGrown(context, size);
+    final step = side - hyperGrown(context, overlap ?? size / 7);
     return Semantics(
       container: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
       child: SizedBox(
-        height: size,
-        width: size + step * math.max(0, all.length - 1),
+        height: side,
+        width: side + step * math.max(0, all.length - 1),
         child: Stack(
           children: [
             // The first lies over the second.
@@ -99,8 +101,8 @@ class HyperAvatarGroup extends StatelessWidget {
               PositionedDirectional(
                 start: step * i,
                 top: 0,
-                width: size,
-                height: size,
+                width: side,
+                height: side,
                 child: all[i],
               ),
           ],

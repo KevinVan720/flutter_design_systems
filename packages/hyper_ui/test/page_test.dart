@@ -259,4 +259,38 @@ void main() {
       closeTo(tester.getRect(find.text('Sort by')).left, 0.5),
     );
   });
+
+  testWidgets('the button of the list at the side says what it does', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await _page(tester, 1440);
+    await tester.tap(find.bySemanticsLabel('Hide the side list'));
+    await wait(tester);
+    expect(find.bySemanticsLabel('Hide the side list'), findsNothing);
+    await tester.tap(find.bySemanticsLabel('Show the side list'));
+    await wait(tester);
+    expect(find.bySemanticsLabel('Hide the side list'), findsOne);
+    handle.dispose();
+  });
+
+  testWidgets('tags leave no empty line under them', (tester) async {
+    double high() => tester.getSize(find.byType(HyperTagInput<String>)).height;
+    Future<void> tags(List<String> values) => show(
+      tester,
+      width: 300,
+      HyperTagInput<String>(
+        labelText: 'Labels',
+        values: values,
+        onChanged: (_) {},
+      ),
+    );
+    await tags(['Design']);
+    final one = high();
+    // The two fill the line but for less than a word.
+    await tags(['Design', 'Research work']);
+    expect(high(), one);
+    await tags(['Design', 'Research work', 'Writing']);
+    expect(high(), greaterThan(one));
+  });
 }

@@ -311,7 +311,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                 ),
                 icon: const HyperIcon(HyperIcons.sidebar, size: 22),
                 semanticLabel: RawWidgetsLocalizations.of(context)
-                    .showMenuTooltip,
+                    .showSidebarTooltip,
                 onPressed: () => setState(() => _side = true),
               ),
               // Wider than the window, the places scroll.
@@ -435,7 +435,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                       HyperIconButton.plain(
                         icon: const HyperIcon(HyperIcons.sidebar),
                         semanticLabel: RawWidgetsLocalizations.of(context)
-                            .showMenuTooltip,
+                            .hideSidebarTooltip,
                         onPressed: () => setState(() => _side = false),
                       ),
                       const Spacer(),

@@ -246,6 +246,8 @@ class _HyperGroundedState extends State<HyperGrounded> {
                 duration: rawReduceMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 300),
+                // Soon thin: the words of a plain page already stand on it.
+                switchOutCurve: Curves.easeInCubic,
                 transitionBuilder: _fades,
                 layoutBuilder: (now, before) =>
                     Stack(fit: StackFit.expand, children: [...before, ?now]),

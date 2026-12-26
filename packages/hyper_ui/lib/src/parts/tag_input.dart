@@ -207,8 +207,10 @@ class _HyperTagInputState<T extends Object> extends State<HyperTagInput<T>> {
                 ...tags,
                 ConstrainedBox(
                   constraints: BoxConstraints(
-                    // The hint has the whole line while there is no tag.
-                    minWidth: tags.isEmpty ? double.infinity : 96,
+                    // The hint has the whole line while there is no tag;
+                    // after one the caret needs little, and the line grows
+                    // with what is typed.
+                    minWidth: tags.isEmpty ? double.infinity : 24,
                     minHeight:
                         RawTapTargets.of(context).inputOn() == RawInput.touch
                         ? 32

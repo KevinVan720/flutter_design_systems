@@ -325,6 +325,35 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('round pictures grow with the text, up to twice', (tester) async {
+    for (final (scale, side) in [(0.8, 36.0), (1.5, 54.0), (3.0, 72.0)]) {
+      await show(
+        tester,
+        const Column(
+          children: [
+            HyperAvatar(initials: 'MR', size: 36),
+            HyperAvatarGroup(
+              children: [
+                HyperAvatar(initials: 'SO', size: 36),
+                HyperAvatar(initials: 'JT', size: 36),
+              ],
+            ),
+          ],
+        ),
+        scale: scale,
+      );
+      for (final one in tester.widgetList<HyperAvatar>(
+        find.byType(HyperAvatar),
+      )) {
+        expect(tester.getSize(find.byWidget(one)), Size.square(side));
+      }
+      expect(
+        tester.getSize(find.byType(HyperAvatarGroup)).width,
+        moreOrLessEquals(side * (2 - 1 / 7)),
+      );
+    }
+  });
+
   testWidgets('an avatar group counts the rest and says who they are', (
     tester,
   ) async {

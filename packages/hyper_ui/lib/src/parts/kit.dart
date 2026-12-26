@@ -66,7 +66,7 @@ class HyperAvatar extends StatelessWidget {
   /// Their picture, over the letters once it is there.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// How wide it is; it grows with the reader's text size.
   final double size;
 
   /// Whether they are at something now. Say what in words beside it.
@@ -98,17 +98,18 @@ class HyperAvatar extends StatelessWidget {
           part.isStrong ? 0.4 : 0,
         )!;
     final ink = part.look.foregroundColor ?? hyperOn(own);
+    final side = hyperGrown(context, size);
     return Semantics(
       label: semanticLabel,
       image: semanticLabel != null,
       excludeSemantics: true,
       child: SizedBox.square(
-        dimension: size,
+        dimension: side,
         child: Stack(
           fit: StackFit.expand,
           children: [
             part.surface(
-              HyperFace(fill: own, radius: size / 2),
+              HyperFace(fill: own, radius: side / 2),
               child: Center(
                 child: Text(
                   initials,
@@ -116,7 +117,7 @@ class HyperAvatar extends StatelessWidget {
                   style: part
                       .text(
                         part.theme.textTheme.control.copyWith(
-                          fontSize: size * 0.35,
+                          fontSize: side * 0.35,
                           height: 1.2,
                         ),
                         ink,
@@ -141,7 +142,7 @@ class HyperAvatar extends StatelessWidget {
                     color: c.success,
                     border: Border.all(color: c.card, width: 2),
                   ),
-                  child: SizedBox.square(dimension: size * 0.3),
+                  child: SizedBox.square(dimension: side * 0.3),
                 ),
               ),
           ],

@@ -474,6 +474,11 @@ class HyperPressable extends StatelessWidget {
 double hyperFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
+/// How large a round picture [size] wide is at the reader's text size: never
+/// smaller, and at most twice as large.
+double hyperGrown(BuildContext context, double size) =>
+    size * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 2.0);
+
 /// The buttons at the foot of a dialog or a sheet: two of one width side by
 /// side, or each on a line of its own where their words have no room. Null
 /// when there are none.
