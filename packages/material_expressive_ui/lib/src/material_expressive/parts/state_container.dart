@@ -114,16 +114,19 @@ class ExpressiveStateContainer extends StatelessWidget {
           componentStyle: componentStyle,
           child: child,
         );
-        if (!ring) return surface;
+        // The same widgets with the ring and without it, so that what is inside
+        // keeps its state as the focus comes and goes.
         return CustomPaint(
-          foregroundPainter: _Ring(
-            shape: outlined,
-            color: t.colors.secondary,
-            thickness: ExpressiveFocusRing.thickness,
-            inward: focusInward,
-            halo: focusInward ? t.colors.onSecondary : null,
-            textDirection: Directionality.maybeOf(context),
-          ),
+          foregroundPainter: !ring
+              ? null
+              : _Ring(
+                  shape: outlined,
+                  color: t.colors.secondary,
+                  thickness: ExpressiveFocusRing.thickness,
+                  inward: focusInward,
+                  halo: focusInward ? t.colors.onSecondary : null,
+                  textDirection: Directionality.maybeOf(context),
+                ),
           child: surface,
         );
       },

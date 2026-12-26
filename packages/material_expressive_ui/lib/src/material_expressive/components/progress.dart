@@ -27,7 +27,12 @@ import '../parts/child_widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../glyphs.dart';
+import '../parts/change.dart';
 import '../parts/corners.dart';
+import '../parts/part_colors.dart';
+import '../parts/state_container.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 // ---------------------------------------------------------------------------
 // The indeterminate timelines (ProgressIndicator.kt's keyframes)
@@ -438,6 +443,8 @@ class ExpressiveLinearProgressIndicator extends StatefulWidget {
 /// and the figure and the indicator turn `error`. Announced as one node:
 /// the label, the figure of the limit, the note.
 ///
+/// With [ExpressiveMeter.parts] the track holds several amounts.
+///
 /// ```dart
 /// ExpressiveMeter(label: Text('Storage'), value: 148, limit: 200, note: Text('52 GB left'))
 /// ```
@@ -452,7 +459,65 @@ class ExpressiveMeter extends StatelessWidget {
     this.wavy = false,
     this.style,
     super.key,
-  }) : assert(limit > 0, 'a meter measures against a positive limit');
+  }) : assert(limit > 0, 'a meter measures against a positive limit'),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       legend = false,
+       onActivePartChanged = null,
+       valueLabel = null,
+       semanticLabel = null;
+
+  /// A meter of several [parts], one after the other in the bar, each in a chart
+  /// colour, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part, which grows as the others
+  /// fade.
+  ///
+  /// ```dart
+  /// ExpressiveMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', format: (value) => '$value GB')
+  /// ```
+  const ExpressiveMeter.parts(
+    List<RawMeterPart> this.parts, {
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.format,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueLabel,
+    this.semanticLabel,
+    this.note,
+    this.style,
+    super.key,
+  }) : value = 0,
+       limit = 1,
+       wavy = false;
+
+  /// The parts, in order ([ExpressiveMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// Whether each part's name and value stand under the bar.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
+  /// The amount in words at the end of the [label]'s line, for a meter of
+  /// [parts]; null: none.
+  final String? valueLabel;
+
+  /// What a screen reader calls a meter of [parts]; null: [label]'s words.
+  final String? semanticLabel;
 
   /// State-dependent overrides for the frame; foregroundColor colours its data.
   ///
@@ -486,6 +551,7 @@ class ExpressiveMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final t = context.expressiveTheme;
     final over = value > limit;
     final visual = t.meterTheme.layeredUnder(style);
@@ -509,69 +575,23 @@ class ExpressiveMeter extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              LayoutBuilder(
-                builder: (context, constraints) {
-                  final titleStyle = t.type.bodyLarge
-                      .merge(typography)
-                      .copyWith(color: ink ?? t.colors.onSurface);
-                  final valueStyle = t.type.labelLarge
-                      .merge(typography)
-                      .copyWith(
-                        color:
-                            ink ??
-                            (over ? t.colors.error : t.colors.onSurfaceVariant),
-                        fontFeatures: const <FontFeature>[
-                          FontFeature.tabularFigures(),
-                        ],
-                      );
-                  final title = expressiveTextChild(label, style: titleStyle);
-                  final amount = Text(
-                    figure,
-                    style: valueStyle,
-                    textDirection: TextDirection.ltr,
-                  );
-                  TextPainter measure(
-                    String text,
-                    TextStyle style,
-                    TextDirection direction,
-                  ) => TextPainter(
-                    text: TextSpan(text: text, style: style),
-                    textDirection: direction,
-                    textScaler: MediaQuery.textScalerOf(context),
-                  )..layout();
-                  final titleSize = measure(
-                    expressiveChildText(label) ?? ' ',
-                    titleStyle,
-                    Directionality.of(context),
-                  );
-                  final valueSize = measure(
-                    figure,
-                    valueStyle,
-                    TextDirection.ltr,
-                  );
-                  final required =
-                      titleSize.minIntrinsicWidth +
-                      valueSize.width +
-                      ExpressiveSpacing.s12;
-                  titleSize.dispose();
-                  valueSize.dispose();
-                  if (constraints.maxWidth < required) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [title, amount],
-                    );
-                  }
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Expanded(child: title),
-                      const SizedBox(width: ExpressiveSpacing.s12),
-                      amount,
-                    ],
-                  );
-                },
+              _MeterHead(
+                label: label,
+                labelStyle: t.type.bodyLarge
+                    .merge(typography)
+                    .copyWith(color: ink ?? t.colors.onSurface),
+                amount: figure,
+                amountStyle: t.type.labelLarge
+                    .merge(typography)
+                    .copyWith(
+                      color:
+                          ink ??
+                          (over ? t.colors.error : t.colors.onSurfaceVariant),
+                      fontFeatures: const <FontFeature>[
+                        FontFeature.tabularFigures(),
+                      ],
+                    ),
+                amountDirection: TextDirection.ltr,
               ),
               const SizedBox(height: ExpressiveSpacing.s8),
               ExpressiveLinearProgressIndicator(
@@ -617,7 +637,334 @@ class ExpressiveMeter extends StatelessWidget {
           format,
         ),
       )
-      ..add(FlagProperty('wavy', value: wavy, ifTrue: 'wavy'));
+      ..add(FlagProperty('wavy', value: wavy, ifTrue: 'wavy'))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
+      ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+// A meter's name and its amount, on one line where both fit, or one under the
+// other.
+class _MeterHead extends StatelessWidget {
+  const _MeterHead({
+    required this.label,
+    required this.labelStyle,
+    required this.amount,
+    required this.amountStyle,
+    this.amountDirection,
+  });
+
+  final Widget label;
+  final TextStyle labelStyle;
+  final String amount;
+  final TextStyle amountStyle;
+  final TextDirection? amountDirection;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final title = expressiveTextChild(label, style: labelStyle);
+      final said = Text(
+        amount,
+        style: amountStyle,
+        textDirection: amountDirection,
+      );
+      final direction = Directionality.of(context);
+      TextPainter measure(
+        String text,
+        TextStyle style,
+        TextDirection direction,
+      ) => TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: direction,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final titleSize = measure(
+        expressiveChildText(label) ?? ' ',
+        labelStyle,
+        direction,
+      );
+      final amountSize = measure(
+        amount,
+        amountStyle,
+        amountDirection ?? direction,
+      );
+      final required =
+          titleSize.minIntrinsicWidth +
+          amountSize.width +
+          ExpressiveSpacing.s12;
+      titleSize.dispose();
+      amountSize.dispose();
+      if (constraints.maxWidth < required) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [title, said],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(child: title),
+          const SizedBox(width: ExpressiveSpacing.s12),
+          said,
+        ],
+      );
+    },
+  );
+}
+
+// Several amounts in one track, as a slider's two sides: rounded pieces with a
+// gap between them, square where they meet and round at the ends.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final ExpressiveMeter meter;
+
+  // The track, a picked piece, the gap between two, their inner corners, and
+  // the least a part is drawn at.
+  static const double _track = 16,
+      _picked = 24,
+      _gap = 4,
+      _inner = 2,
+      _least = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.expressiveTheme;
+    final c = t.colors;
+    final visual = t.meterTheme.layeredUnder(meter.style);
+    const states = <WidgetState>{};
+    final ink = visual.foregroundColor?.resolve(states);
+    final typography = visual.textStyle?.resolve(states);
+    final cycle = expressivePartColors(c);
+    final given = meter.parts!;
+    final nameStyle = t.type.bodyLarge
+        .merge(typography)
+        .copyWith(color: ink ?? c.onSurface);
+    return ExpressiveSurface(
+      componentStyle: visual,
+      shape: t.shapes.none,
+      color: expressiveTransparent,
+      padding: EdgeInsets.zero,
+      clipBehavior: Clip.none,
+      child: RawPartsMeter(
+        parts: [
+          for (final (i, part) in given.indexed)
+            RawMeterPart(
+              part.label,
+              part.value,
+              color: part.color ?? cycle[i % cycle.length],
+            ),
+        ],
+        total: meter.total,
+        freeLabel: meter.freeLabel,
+        formatValue: meter.format,
+        onActivePartChanged: meter.onActivePartChanged,
+        semanticLabel:
+            meter.semanticLabel ?? expressiveChildText(meter.label) ?? '',
+        motion: expressiveMotionOf(context, ExpressiveMotionKey.fastSpatial),
+        builder: (context, details) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (meter.valueLabel case final said?)
+              _MeterHead(
+                label: meter.label,
+                labelStyle: nameStyle,
+                amount: said,
+                amountStyle: t.type.labelLarge
+                    .merge(typography)
+                    .copyWith(color: ink ?? c.onSurfaceVariant),
+              )
+            else
+              expressiveTextChild(meter.label, style: nameStyle),
+            const SizedBox(height: ExpressiveSpacing.s4),
+            RawPartsMeterBar(
+              child: SizedBox(height: _picked, child: _bar(context, details)),
+            ),
+            if (meter.legend)
+              Wrap(
+                spacing: ExpressiveSpacing.s4,
+                children: [
+                  for (var i = 0; i < details.parts.length; i++)
+                    _entry(context, details, i),
+                  if (details.free != null)
+                    _entry(context, details, details.parts.length),
+                ],
+              ),
+            if (meter.note case final note?) ...[
+              const SizedBox(height: ExpressiveSpacing.s4),
+              expressiveTextChild(
+                note,
+                style: t.type.bodySmall
+                    .merge(typography)
+                    .copyWith(color: ink ?? c.onSurfaceVariant),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bar(BuildContext context, RawPartsMeterDetails details) {
+    final t = context.expressiveTheme;
+    final active = details.active;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth;
+        final pieces = <(int?, double, double, Color)>[];
+        var from = 0.0;
+        for (final (i, part) in details.parts.indexed) {
+          if (part.share <= 0) continue;
+          final start = math.max(from, part.start * width);
+          final end = math.max(
+            start + _least,
+            math.min((part.start + part.share) * width - _gap, width),
+          );
+          from = end + _gap;
+          pieces.add((i, start, end, part.color!));
+        }
+        // What is free, or only empty, is the track after them.
+        if (width - from > _least) {
+          pieces.add((
+            details.free == null ? null : details.parts.length,
+            from,
+            width,
+            t.colors.secondaryContainer,
+          ));
+        }
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            for (final (n, (index, start, end, color)) in pieces.indexed)
+              PositionedDirectional(
+                key: ValueKey(index ?? -1),
+                start: start,
+                width: math.max(0, end - start),
+                top: 0,
+                bottom: 0,
+                child: ExpressiveSpringValue(
+                  value: active != null && active == index ? 1 : 0,
+                  motion: ExpressiveMotionKey.fastSpatial,
+                  builder: (context, up, _) => ExpressiveSpringValue(
+                    value: active == null || active == index ? 1 : .38,
+                    motion: ExpressiveMotionKey.fastEffects,
+                    builder: (context, shown, _) => Center(
+                      child: Opacity(
+                        opacity: shown.clamp(0.0, 1.0),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: color,
+                            borderRadius: BorderRadiusDirectional.horizontal(
+                              start: Radius.circular(
+                                n == 0 ? _track / 2 : _inner,
+                              ),
+                              end: Radius.circular(
+                                n == pieces.length - 1 ? _track / 2 : _inner,
+                              ),
+                            ),
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            height: _track + (_picked - _track) * up,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  // A part's sample, name and amount under the bar: a chip, chosen while the
+  // part is.
+  Widget _entry(BuildContext context, RawPartsMeterDetails details, int i) {
+    final t = context.expressiveTheme;
+    final c = t.colors;
+    final free = i == details.parts.length;
+    final part = free ? details.free! : details.parts[i];
+    final picked = details.active == i;
+    final sample = MediaQuery.textScalerOf(context).scale(12);
+    final ink = picked ? c.onSecondaryContainer : c.onSurface;
+    return RawPartsMeterItem(
+      index: i,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          minHeight: RawTapTargets.of(context).sizeOn().height,
+        ),
+        child: Center(
+          widthFactor: 1,
+          heightFactor: 1,
+          child: ExpressiveStateContainer(
+            states: {
+              if (picked && details.states.contains(WidgetState.focused))
+                WidgetState.focused,
+            },
+            shape: t.shapes.small,
+            color: picked
+                ? c.secondaryContainer
+                : c.secondaryContainer.withAlpha(0),
+            contentColor: ink,
+            padding: const EdgeInsets.symmetric(
+              horizontal: ExpressiveSpacing.s8,
+              vertical: ExpressiveSpacing.s6,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: ExpressiveSpacing.s8,
+              children: [
+                Container(
+                  width: sample,
+                  height: sample,
+                  decoration: ShapeDecoration(
+                    color: free ? c.secondaryContainer : part.color,
+                    shape: CircleBorder(
+                      side: free
+                          ? BorderSide(color: c.outline)
+                          : BorderSide.none,
+                    ),
+                  ),
+                ),
+                Flexible(
+                  child: Wrap(
+                    spacing: ExpressiveSpacing.s8,
+                    children: [
+                      Text(
+                        part.label,
+                        style: t.type.labelLarge.copyWith(color: ink),
+                      ),
+                      Text(
+                        part.valueText,
+                        style: t.type.labelLarge.copyWith(
+                          color: picked ? ink : c.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

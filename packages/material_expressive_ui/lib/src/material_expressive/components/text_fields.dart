@@ -95,6 +95,7 @@ class ExpressiveTextField extends StatefulWidget {
     this.alwaysMinimizeLabel = false,
     this.hintText,
     this.hint,
+    this.suggestion,
     this.leading,
     this.trailing,
     this.prefix,
@@ -144,6 +145,7 @@ class ExpressiveTextField extends StatefulWidget {
     required this.alwaysMinimizeLabel,
     required this.hintText,
     required this.hint,
+    required this.suggestion,
     required this.leading,
     required this.trailing,
     required this.helperText,
@@ -226,6 +228,13 @@ class ExpressiveTextField extends StatefulWidget {
   /// in the hint's style, while the field is empty and its label minimized.
   /// A field takes one or the other.
   final Widget? hint;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// The leading icon (an `Icon` or `ExpressiveIcon`), in the field's icon
   /// colour at 24dp, centred in Compose's 48dp icon box.
@@ -394,6 +403,7 @@ class ExpressiveTextField extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('prefix', prefix, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
@@ -511,6 +521,7 @@ class ExpressiveTextArea extends StatelessWidget {
     this.alwaysMinimizeLabel = false,
     this.hintText,
     this.hint,
+    this.suggestion,
     this.leading,
     this.trailing,
     this.helperText,
@@ -576,6 +587,9 @@ class ExpressiveTextArea extends StatelessWidget {
 
   /// See [ExpressiveTextField.hintText].
   final String? hintText;
+
+  /// See [ExpressiveTextField.suggestion].
+  final String? suggestion;
 
   /// See [ExpressiveTextField.hint].
   final Widget? hint;
@@ -675,6 +689,7 @@ class ExpressiveTextArea extends StatelessWidget {
     alwaysMinimizeLabel: alwaysMinimizeLabel,
     hintText: hintText,
     hint: hint,
+    suggestion: suggestion,
     leading: leading,
     trailing: trailing,
     helperText: helperText,
@@ -751,6 +766,7 @@ class ExpressiveTextArea extends StatelessWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
@@ -1996,6 +2012,9 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
       ),
       magnifierConfiguration: ExpressiveTextMagnifier.configuration,
       keyboardAppearance: ExpressiveTheme.of(context).brightness,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: resolve(colors.placeholder)),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       builder: builder,
     );
     // A read-only one-line value decides its lines from the width it is laid
@@ -2008,7 +2027,7 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
     final decorate = widget.decorate;
     Widget decorated(Widget editable) =>
         decorate == null ? editable : decorate(editable);
-    Widget frame(Widget? editable) {
+    Widget frame(Widget? editable, {bool suggested = false}) {
       final input = _InputNode(
         expanded: ExpressiveFieldNodeHost.expandedOf(context),
         invalid: isError,
@@ -2039,7 +2058,10 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
 
       Widget? placeholder;
       final hint = widget.hint;
-      if ((hint != null || widget.hintText != null) && text.isEmpty) {
+      // Suggested words stand where the hint would.
+      if ((hint != null || widget.hintText != null) &&
+          text.isEmpty &&
+          !suggested) {
         final hintStyle = bodyLarge.copyWith(
           color: resolve(colors.placeholder),
         );
@@ -2327,8 +2349,71 @@ class _ExpressiveTextFieldState extends State<ExpressiveTextField>
         ? frame(null)
         : entry(
             wraps: false,
-            builder: (context, field) => frame(field.editableText),
+            builder: (context, field) =>
+                frame(field.editableText, suggested: field.suggested != null),
           );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's name, or on a phone
+// a small button with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.expressiveTheme;
+    final c = t.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: ExpressiveSpacing.s8,
+          ),
+          // A tonal button, no taller than a line of the text.
+          child: DecoratedBox(
+            decoration: ShapeDecoration(
+              color: c.secondaryContainer,
+              shape: t.shapes.full,
+            ),
+            child: SizedBox(
+              height: 20,
+              width: touch ? 36 : null,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: touch ? 0 : ExpressiveSpacing.s8,
+                ),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? ExpressiveGlyph(
+                          RawGlyph.forward,
+                          size: 16,
+                          color: c.onSecondaryContainer,
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: t.type.labelSmall.copyWith(
+                            color: c.onSecondaryContainer,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

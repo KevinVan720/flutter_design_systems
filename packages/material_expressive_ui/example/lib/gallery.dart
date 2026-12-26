@@ -116,6 +116,12 @@ const List<GalleryDestination> galleryDestinations = [
     pages: ['feedback', 'toast', 'progress', 'loading', 'splash', 'changes'],
   ),
   (
+    title: 'Board, pictures, confirm',
+    about: 'A board of cards, mentions in a comment, an image viewer, and slide or hold to confirm.',
+    icon: ExpressiveSymbols.checklist,
+    pages: ['work'],
+  ),
+  (
     title: 'Charts',
     about: 'Line, area, bar and pie charts, and sparklines.',
     icon: ExpressiveSymbols.barChart,

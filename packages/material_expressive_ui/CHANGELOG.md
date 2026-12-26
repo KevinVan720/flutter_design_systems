@@ -1,3 +1,28 @@
+## 5.5.0
+
+### Added
+
+- `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm`, for a step that should not happen by accident. `onConfirm`
+  may take its time and may fail: the part shows both.
+- `ExpressiveMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `ExpressiveThumbnail` and `showExpressiveImageViewer`: a picture opens out of its small one, to turn, zoom and pull
+  away.
+- `ExpressiveBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `ExpressiveTextField` and `ExpressiveTextArea`: how the text could go on, quieter than what is typed.
+- `ExpressiveDataTable.detailBuilder`: rows that open.
+- `ExpressiveMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the
+  arrow keys.
+
+### Changed
+
+- The fifth part of a donut has a colour of its own, `inverseSurface`; it had the first part's.
+
+### Fixed
+
+- A control keeps the state of what is inside it when it gets or loses the keyboard focus.
+- A data table's words go on to the next line in large text and its numbers and headings stay whole; they were cut after
+  a few letters.
+
 ## 5.4.0
 
 ### Added

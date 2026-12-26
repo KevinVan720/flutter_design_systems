@@ -29,6 +29,7 @@ import '../strings.dart';
 import '../theme.dart';
 import '../internal/tokens/shape_tokens.g.dart';
 import '../parts/focus_ring.dart';
+import '../parts/part_colors.dart';
 import '../internal/tokens/keys.g.dart';
 import '../internal/tokens/list_tokens.g.dart';
 import 'lists.dart' show ExpressiveDisclosure;
@@ -814,18 +815,12 @@ class ExpressiveChart extends StatelessWidget {
   }
 
   /// The donut's parts in turn: `primary`, `tertiary`, `secondary`,
-  /// `outline`, or each point's own colour.
+  /// `outline`, `inverseSurface`, or each point's own colour.
   static List<Color> _partColors(
     ExpressiveThemeData theme,
     List<ExpressiveChartPoint> points,
   ) {
-    final colors = theme.colors;
-    final cycle = <Color>[
-      colors.primary,
-      colors.tertiary,
-      colors.secondary,
-      colors.outline,
-    ];
+    final cycle = expressivePartColors(theme.colors);
     return <Color>[
       for (var i = 0; i < points.length; i++)
         points[i].color ?? cycle[i % cycle.length],

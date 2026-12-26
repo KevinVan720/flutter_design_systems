@@ -622,6 +622,10 @@ class ExpressiveThemeData with Diagnosticable {
     this.workMarkTheme = const ExpressiveComponentThemeData(),
     this.codeBlockTheme = const ExpressiveComponentThemeData(),
     this.soundBarsTheme = const ExpressiveComponentThemeData(),
+    this.confirmTheme = const ExpressiveComponentThemeData(),
+    this.mentionsTheme = const ExpressiveComponentThemeData(),
+    this.boardTheme = const ExpressiveComponentThemeData(),
+    this.imageViewerTheme = const ExpressiveComponentThemeData(),
     this.timelineTheme = const ExpressiveComponentThemeData(),
     this.descriptionListTheme = const ExpressiveComponentThemeData(),
     this.buttonGroupTheme = const ExpressiveComponentThemeData(),
@@ -1254,6 +1258,18 @@ class ExpressiveThemeData with Diagnosticable {
   /// The sound bars': what was heard (backgroundColor) and the rest (outline).
   final ExpressiveComponentThemeData soundBarsTheme;
 
+  /// The slide and hold confirmations': what fills (backgroundColor), the words (foregroundColor, textStyle) and the shape.
+  final ExpressiveComponentThemeData confirmTheme;
+
+  /// The mentions' list's, over the menu's: fill (backgroundColor), words (foregroundColor, textStyle) and shape.
+  final ExpressiveComponentThemeData mentionsTheme;
+
+  /// The board's cards': fill (backgroundColor), words (foregroundColor, textStyle), outline, shape, padding and elevation.
+  final ExpressiveComponentThemeData boardTheme;
+
+  /// The image viewer's app bar's: fill (backgroundColor) and words (foregroundColor, textStyle).
+  final ExpressiveComponentThemeData imageViewerTheme;
+
   /// The timeline's: titles (textStyle, foregroundColor), line and resting marks (outline), the current mark (backgroundColor).
   final ExpressiveComponentThemeData timelineTheme;
 
@@ -1365,6 +1381,10 @@ class ExpressiveThemeData with Diagnosticable {
         workMarkTheme,
         codeBlockTheme,
         soundBarsTheme,
+        confirmTheme,
+        mentionsTheme,
+        boardTheme,
+        imageViewerTheme,
         timelineTheme,
         descriptionListTheme,
         buttonGroupTheme,
@@ -1449,6 +1469,10 @@ class ExpressiveThemeData with Diagnosticable {
         ('workMarkTheme', workMarkTheme),
         ('codeBlockTheme', codeBlockTheme),
         ('soundBarsTheme', soundBarsTheme),
+        ('confirmTheme', confirmTheme),
+        ('mentionsTheme', mentionsTheme),
+        ('boardTheme', boardTheme),
+        ('imageViewerTheme', imageViewerTheme),
         ('timelineTheme', timelineTheme),
         ('descriptionListTheme', descriptionListTheme),
         ('buttonGroupTheme', buttonGroupTheme),
@@ -1586,6 +1610,10 @@ class ExpressiveThemeData with Diagnosticable {
     ExpressiveComponentThemeData? workMarkTheme,
     ExpressiveComponentThemeData? codeBlockTheme,
     ExpressiveComponentThemeData? soundBarsTheme,
+    ExpressiveComponentThemeData? confirmTheme,
+    ExpressiveComponentThemeData? mentionsTheme,
+    ExpressiveComponentThemeData? boardTheme,
+    ExpressiveComponentThemeData? imageViewerTheme,
     ExpressiveComponentThemeData? timelineTheme,
     ExpressiveComponentThemeData? descriptionListTheme,
     ExpressiveComponentThemeData? buttonGroupTheme,
@@ -1691,6 +1719,10 @@ class ExpressiveThemeData with Diagnosticable {
     workMarkTheme: workMarkTheme ?? this.workMarkTheme,
     codeBlockTheme: codeBlockTheme ?? this.codeBlockTheme,
     soundBarsTheme: soundBarsTheme ?? this.soundBarsTheme,
+    confirmTheme: confirmTheme ?? this.confirmTheme,
+    mentionsTheme: mentionsTheme ?? this.mentionsTheme,
+    boardTheme: boardTheme ?? this.boardTheme,
+    imageViewerTheme: imageViewerTheme ?? this.imageViewerTheme,
     timelineTheme: timelineTheme ?? this.timelineTheme,
     descriptionListTheme: descriptionListTheme ?? this.descriptionListTheme,
     buttonGroupTheme: buttonGroupTheme ?? this.buttonGroupTheme,
@@ -2075,6 +2107,26 @@ class ExpressiveThemeData with Diagnosticable {
       soundBarsTheme: ExpressiveComponentThemeData.lerp(
         a.soundBarsTheme,
         b.soundBarsTheme,
+        t,
+      ),
+      confirmTheme: ExpressiveComponentThemeData.lerp(
+        a.confirmTheme,
+        b.confirmTheme,
+        t,
+      ),
+      mentionsTheme: ExpressiveComponentThemeData.lerp(
+        a.mentionsTheme,
+        b.mentionsTheme,
+        t,
+      ),
+      boardTheme: ExpressiveComponentThemeData.lerp(
+        a.boardTheme,
+        b.boardTheme,
+        t,
+      ),
+      imageViewerTheme: ExpressiveComponentThemeData.lerp(
+        a.imageViewerTheme,
+        b.imageViewerTheme,
         t,
       ),
       timelineTheme: ExpressiveComponentThemeData.lerp(

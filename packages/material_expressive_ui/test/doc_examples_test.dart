@@ -871,6 +871,83 @@ final Map<String, DocExample> _examples = {
     limit: 200,
     note: Text('52 GB left'),
   ),
+  'ExpressiveMeter.parts': (context) => ExpressiveMeter.parts(
+    const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)],
+    label: const Text('Storage'),
+    total: 256,
+    freeLabel: 'Free',
+    format: (value) => '$value GB',
+  ),
+  'ExpressiveSlideToConfirm': (context) => ExpressiveSlideToConfirm(
+    label: r'Slide to pay $48.00',
+    doneLabel: r'Paid $48.00',
+    onConfirm: () {},
+  ),
+  'ExpressiveHoldToConfirm': (context) => ExpressiveHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: () {},
+  ),
+  'ExpressiveBoard': (context) => SizedBox(
+    height: 400,
+    child: ExpressiveBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+        RawBoardColumn(id: 'done', label: 'Done', items: []),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+      onMove: (move) {},
+    ),
+  ),
+  'ExpressiveMentions': (context) {
+    final comment = _own(RawMentionsController());
+    return ExpressiveMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ada Lovelace')],
+        ),
+      ],
+      child: ExpressiveTextArea(semanticLabel: 'Comment', controller: comment),
+    );
+  },
+  'ExpressiveThumbnail': (context) => const AspectRatio(
+    aspectRatio: 3 / 2,
+    child: ExpressiveThumbnail(
+      images: [
+        RawViewerImage(
+          AssetImage('images/walk.jpg'),
+          title: 'A path through birch trees',
+        ),
+      ],
+      index: 0,
+    ),
+  ),
+  'showExpressiveImageViewer': (context) {
+    final photos = [
+      RawViewerImage.builder(
+        (context) => const ColoredBox(color: Color(0xFF406080)),
+        size: const Size(300, 200),
+        title: 'Lake',
+      ),
+    ];
+    return _later(
+      context,
+      () => showExpressiveImageViewer(
+        context,
+        images: photos,
+        actionsBuilder: (context, index) => [
+          ExpressiveIconButton(
+            const Icon(ExpressiveSymbols.share),
+            semanticLabel: 'Share',
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  },
   'ExpressiveCircularProgressIndicator': (context) =>
       const ExpressiveCircularProgressIndicator(semanticLabel: 'Syncing'),
   'ExpressiveStepProgress': (context) => const ExpressiveStepProgress(

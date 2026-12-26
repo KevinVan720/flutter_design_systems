@@ -46,9 +46,9 @@ and `lib/gallery.dart` shows every part.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, adaptive shell, scaffold, app bar, navigation bar, rail and drawer, tabs, menu bar, search bar, toolbars, pagination, breadcrumb, steps, splash screen, floating toolbar, docked toolbar |
-| Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers, checkbox group, date-time picker, ruler picker, dial picker |
-| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble, animated rows, followed list, code block, sound bars |
-| Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks, tour |
+| Forms | buttons of every kind, floating action button and menu, text fields, one-time code, selects, comboboxes, file upload, checkboxes, radios, switches, segmented buttons, chips, sliders, rating, colour picker, date and time pickers, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions |
+| Lists and data | list sections and tiles, swipe actions, reorderable lists, disclosure, grid, cards, carousel, timeline, data tables, stats, avatars, media, message bubbles, accordion, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail |
+| Overlays | dialogs, bottom and side sheets, menus, popovers, tooltips, coach marks, tour, image viewer |
 | Feedback | snackbars, banners, status views, tags, badges, skeletons, progress indicators, meters, pull to refresh, work mark, swap, counter, arriving text |
 | Charts | line, area, bar and pie charts, sparklines, scatter chart, heatmap, gauge, stat |
 
@@ -114,7 +114,7 @@ Each of these is a theme value, set with `copyWith`.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0
 and material_color_utilities alone. An app that puts Material or Cupertino widgets under the look gives them their words
 itself (`GlobalMaterialLocalizations.delegates` in `ExpressiveApp(localizationsDelegates:)`).
 

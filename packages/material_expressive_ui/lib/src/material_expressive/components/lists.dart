@@ -13,6 +13,7 @@ import '../component_themes.dart';
 import '../parts/cap_label.dart';
 import '../parts/part_style.dart';
 import '../parts/corners.dart';
+import '../parts/expand_glyph.dart';
 import '../parts/state_container.dart' show ExpressiveFocusRingBox;
 import '../parts/style_side.dart';
 import '../parts/styled_content.dart';
@@ -26,7 +27,6 @@ import '../internal/tokens/list_tokens.g.dart';
 import '../internal/tokens/reorder_list_tokens.g.dart';
 import '../internal/tokens/reveal_list_tokens.g.dart';
 import '../internal/tokens/small_icon_button_tokens.g.dart';
-import '../internal/tokens/x_small_icon_button_tokens.g.dart';
 import '../motion.dart';
 import '../shape.dart';
 import '../spacing.dart';
@@ -2829,7 +2829,7 @@ class _ExpressiveDisclosureState extends State<ExpressiveDisclosure> {
           overline: widget.overline,
           subtitle: widget.subtitle,
           leading: widget.leading,
-          trailing: _ExpandGlyph(expanded: details.isExpanded),
+          trailing: ExpressiveExpandGlyph(expanded: details.isExpanded),
           enabled: widget.enabled,
           focusNode: widget.focusNode,
           autofocus: widget.autofocus,
@@ -3018,57 +3018,6 @@ class _ExpressiveAccordionScope extends InheritedWidget {
   @override
   bool updateShouldNotify(_ExpressiveAccordionScope old) =>
       headingLevel != old.headingLevel;
-}
-
-/// The accordion's chevron: `expand_more` in a round container that turns
-/// a half turn open, its container `surface` → `surfaceContainer`.
-class _ExpandGlyph extends StatelessWidget {
-  const _ExpandGlyph({required this.expanded});
-
-  final bool expanded;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.expressiveTheme;
-    final c = t.colors;
-    return ExpressiveSpringColor(
-      value: c.role(
-        expanded
-            ? ExpressiveExpandedListTokens
-                  .expandedItemTrailingIconContainerColor
-            : ExpressiveExpandedListTokens
-                  .collapsedItemTrailingIconContainerColor,
-      ),
-      motion: ExpressiveListItemBehavior.colorMotion,
-      builder: (context, fill, _) => DecoratedBox(
-        decoration: ShapeDecoration(
-          shape: t.shapes.of(ExpressiveExpandedListTokens.trailingIconShape),
-          color: fill,
-        ),
-        child: SizedBox.square(
-          dimension: ExpressiveXSmallIconButtonTokens.containerHeight,
-          child: ExpressiveSpringValue(
-            value: expanded ? 0.5 : 0,
-            motion: ExpressiveMotionKey.defaultSpatial,
-            builder: (context, turns, _) => Transform.rotate(
-              angle: turns * math.pi * 2,
-              child: ExpressiveGlyph(
-                RawGlyph.expand,
-                size: ExpressiveListTokens.itemTrailingIconExpressiveSize,
-                color: c.role(
-                  expanded
-                      ? ExpressiveExpandedListTokens
-                            .expandedItemTrailingIconIconColor
-                      : ExpressiveExpandedListTokens
-                            .collapsedItemTrailingIconIconColor,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 // ---------------------------------------------------------------------------

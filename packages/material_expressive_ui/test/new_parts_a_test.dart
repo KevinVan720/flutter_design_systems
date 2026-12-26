@@ -257,7 +257,7 @@ void main() {
         final chevron = tester.getRect(
           find
               .byWidgetPredicate(
-                (w) => w.runtimeType.toString() == '_ExpandGlyph',
+                (w) => w.runtimeType.toString() == 'ExpressiveExpandGlyph',
               )
               .at(1),
         );

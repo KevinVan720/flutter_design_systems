@@ -838,6 +838,51 @@ final _parts = <String, _Part>{
     pressable: false,
     disables: false,
   ),
+  'ExpressiveMeter': _Part(
+    (hit) => ExpressiveMeter.parts(
+      const [RawMeterPart('Photos', 84), RawMeterPart('Videos', 61)],
+      label: const Text('Storage'),
+      onActivePartChanged: _on(hit),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  'ExpressiveBoard': _Part(
+    (hit) => SizedBox(
+      height: 240,
+      child: ExpressiveBoard<String>(
+        columns: const [
+          RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+          RawBoardColumn(id: 'done', label: 'Done', items: []),
+        ],
+        labelOf: (card) => card,
+        itemBuilder: (context, card) => Text(card),
+        onMove: _on(hit),
+      ),
+    ),
+    keys: false,
+    pressable: false,
+    disables: false,
+  ),
+  'ExpressiveThumbnail': _Part(
+    (hit) => SizedBox.square(
+      dimension: 96,
+      child: ExpressiveThumbnail(
+        images: [
+          RawViewerImage.builder(
+            (context) => const SizedBox.expand(),
+            size: const Size(1200, 800),
+            title: 'Bridge',
+          ),
+        ],
+        index: 0,
+        onPressed: hit,
+      ),
+    ),
+    pressable: false,
+    disables: false,
+  ),
   'ExpressiveResizable': _Part(
     (hit) => SizedBox(
       height: 200,
@@ -1138,6 +1183,8 @@ void main() {
       'app_bar.dart': 1,
       'carousel.dart': 2,
       'chips.dart': 1,
+      // The arrow of a row that opens: the row is the pressable.
+      'data_table.dart': 1,
       'fab.dart': 1,
       'lists.dart': 2,
       'menus.dart': 2,
@@ -1148,7 +1195,8 @@ void main() {
       'split_button.dart': 1,
       'sheet.dart': 2,
       'sliders.dart': 2,
-      'text_fields.dart': 1,
+      // The second takes a suggestion, inside the field's own text.
+      'text_fields.dart': 2,
       // The ripple's InkResponse: Flutter's own, under the pressable.
       'ink.dart': 1,
     };

@@ -191,6 +191,10 @@ void main() {
               .rootSemanticsNode!;
           final wrong = <String>[];
           final mouse = await _mouse(tester);
+          final meters = [
+            for (final element in find.byType(ExpressiveMeter).evaluate())
+              tester.getRect(find.byElementPredicate((e) => e == element)),
+          ];
           for (final (node, rect) in _placed(
             root,
             Matrix4.identity(),
@@ -200,6 +204,8 @@ void main() {
             if (wanted == null || rect.shortestSide < 4) continue;
             final at = rect.center;
             if (!view.contains(at)) continue;
+            // A meter's parts are read under the pointer; a click does no more.
+            if (meters.any((meter) => meter.contains(at))) continue;
             await _cursorAt(tester, mouse, at);
             final shown = _onTheWeb(tester, at);
             final what = '${page.id} | ${_role(d)} | ${_name(d)}';
