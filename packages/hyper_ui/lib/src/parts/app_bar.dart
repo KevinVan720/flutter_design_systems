@@ -1,3 +1,6 @@
+/// @docImport 'page.dart';
+library;
+
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
@@ -19,6 +22,17 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 const double hyperWideWidth = 760;
+
+/// How wide what a page holds is at most, unless the page asks for another
+/// width: in a wider window it stands in the middle, and the bar's buttons at
+/// its edges.
+///
+/// {@category Navigation}
+const double hyperPageWidth = 1200;
+
+/// The room between a page's sides and what it holds. Not exported.
+double hyperPageMargin(BuildContext context) =>
+    MediaQuery.sizeOf(context).width >= hyperWideWidth ? 24 : 12;
 
 /// The bar at the top of a page: a way back, the page's name in the middle and
 /// its actions.
@@ -50,6 +64,7 @@ class HyperAppBar extends StatelessWidget {
     this.automaticallyImplyLeading = true,
     this.centerTitle = true,
     this.isOverPage = false,
+    this.maxWidth = hyperPageWidth,
     this.style,
   });
 
@@ -72,6 +87,10 @@ class HyperAppBar extends StatelessWidget {
   /// Whether the page has scrolled under it: its buttons get a face then.
   final bool isOverPage;
 
+  /// How wide the page's content is at most: the bar's buttons stand at its
+  /// edges.
+  final double maxWidth;
+
   /// Its look over [HyperThemeData.appBarStyle]: the face, none unless it is
   /// given, the title's words and the padding.
   final HyperStyle? style;
@@ -85,6 +104,7 @@ class HyperAppBar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('actions', actions.length, defaultValue: 0))
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: hyperPageWidth))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
@@ -143,67 +163,85 @@ class _Bar extends StatelessWidget {
           ),
           SafeArea(
             bottom: false,
-            child: Padding(
-              padding: part.padding(
-                wide
-                    ? EdgeInsetsDirectional.fromSTEB(
-                        back == null ? 24 : 18,
-                        14,
-                        bar.centerTitle ? 18 : 12,
-                        14,
-                      )
-                    : EdgeInsetsDirectional.fromSTEB(
-                        back == null && !bar.centerTitle ? 28 : 12,
-                        6,
-                        12,
-                        6,
-                      ),
-              ),
-              child: SizedBox(
-                height: math.max(44, line),
-                child: NavigationToolbar(
-                  middleSpacing: 8,
-                  centerMiddle: bar.centerTitle,
-                  leading: back == null
-                      ? null
-                      : Center(widthFactor: 1, child: back),
-                  middle: name == null
-                      ? null
-                      : ExcludeSemantics(
-                          excluding: !titleShows,
-                          child: HyperSprung(
-                            value: titleShows ? 1 : 0,
-                            motion: titleShows
-                                ? HyperMotion.titleIn
-                                : HyperMotion.titleOut,
-                            effects: true,
-                            builder: (context, t, child) => Opacity(
-                              opacity: t.clamp(0.0, 1.0),
-                              child: Transform.translate(
-                                offset: Offset(0, moves ? 6 * (1 - t) : 0),
-                                child: child,
-                              ),
-                            ),
-                            child: Semantics(
-                              header: true,
-                              child: hyperWords(
-                                name,
-                                style: part.text(
-                                  style,
-                                  part.ink(part.colors.ink),
+            child: _column(
+              context,
+              bar.maxWidth,
+              Padding(
+                padding: part.padding(
+                  wide
+                      ? EdgeInsetsDirectional.fromSTEB(
+                          back == null && !bar.centerTitle ? 24 : 18,
+                          14,
+                          bar.centerTitle ? 18 : 12,
+                          14,
+                        )
+                      : EdgeInsetsDirectional.fromSTEB(
+                          back == null && !bar.centerTitle ? 28 : 12,
+                          6,
+                          12,
+                          6,
+                        ),
+                ),
+                child: SizedBox(
+                  height: math.max(44, line),
+                  child: NavigationToolbar(
+                    middleSpacing: 8,
+                    centerMiddle: bar.centerTitle,
+                    leading: back == null
+                        ? null
+                        : Center(widthFactor: 1, child: back),
+                    middle: name == null
+                        ? null
+                        : ExcludeSemantics(
+                            excluding: !titleShows,
+                            child: HyperSprung(
+                              value: titleShows ? 1 : 0,
+                              motion: titleShows
+                                  ? HyperMotion.titleIn
+                                  : HyperMotion.titleOut,
+                              effects: true,
+                              builder: (context, t, child) => Opacity(
+                                opacity: t.clamp(0.0, 1.0),
+                                child: Transform.translate(
+                                  offset: Offset(0, moves ? 6 * (1 - t) : 0),
+                                  child: child,
                                 ),
-                                maxLines: 1,
+                              ),
+                              child: Semantics(
+                                header: true,
+                                child: hyperWords(
+                                  name,
+                                  style: part.text(
+                                    style,
+                                    part.ink(part.colors.ink),
+                                  ),
+                                  maxLines: 1,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                  trailing: bar.actions.isEmpty
-                      ? null
-                      : Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 6,
-                          children: bar.actions,
-                        ),
+                    trailing: bar.actions.isEmpty
+                        ? null
+                        : Padding(
+                            // An icon stands in the room of its button; a
+                            // button with words ends where the page does.
+                            padding: EdgeInsetsDirectional.only(
+                              end: wide && bar.actions.last is HyperButton
+                                  ? (bar.centerTitle ? 6 : 12)
+                                  : 0,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              spacing: 6,
+                              children: [
+                                for (final action in bar.actions)
+                                  action is HyperButton
+                                      ? Flexible(child: action)
+                                      : action,
+                              ],
+                            ),
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -213,6 +251,16 @@ class _Bar extends StatelessWidget {
     );
   }
 }
+
+// [child] over a page's content of at most [width], in the middle.
+Widget _column(BuildContext context, double width, Widget child) => Align(
+  alignment: Alignment.topCenter,
+  heightFactor: 1,
+  child: ConstrainedBox(
+    constraints: BoxConstraints(maxWidth: width + 2 * hyperPageMargin(context)),
+    child: child,
+  ),
+);
 
 /// The bar of a page that scrolls: its name stands large at the head of the
 /// page, and gets small in the bar as the page goes up.
@@ -228,7 +276,7 @@ class _Bar extends StatelessWidget {
 ///       largeTitle: Text('Good morning, Maya'),
 ///       subtitle: Text('Friday, November 20'),
 ///     ),
-///     SliverList.list(children: tasks),
+///     HyperSliverPage(sliver: SliverList.list(children: tasks)),
 ///   ],
 /// )
 /// ```
@@ -246,6 +294,7 @@ class HyperSliverAppBar extends StatefulWidget {
     this.automaticallyImplyLeading = true,
     this.centerTitle = true,
     this.isLarge,
+    this.maxWidth = hyperPageWidth,
     this.style,
   });
 
@@ -275,6 +324,9 @@ class HyperSliverAppBar extends StatefulWidget {
   /// wide window.
   final bool? isLarge;
 
+  /// As [HyperAppBar.maxWidth]; a [HyperSliverPage] under it is as wide.
+  final double maxWidth;
+
   /// Its look over [HyperThemeData.appBarStyle]: the face, the title's words
   /// and the padding.
   final HyperStyle? style;
@@ -295,6 +347,7 @@ class HyperSliverAppBar extends StatefulWidget {
           ifFalse: 'small',
         ),
       )
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: hyperPageWidth))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
@@ -366,6 +419,7 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
       actions: widget.actions,
       automaticallyImplyLeading: widget.automaticallyImplyLeading,
       centerTitle: widget.centerTitle,
+      maxWidth: widget.maxWidth,
       style: widget.style,
     );
     return _PinnedTitle(
@@ -384,24 +438,31 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
       child: SafeArea(
         top: false,
         bottom: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(28, 9, 28, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Semantics(
-                header: true,
-                child: DefaultTextStyle(
-                  style: type.largeTitle,
-                  child: widget.largeTitle ?? widget.title,
+        child: _column(
+          context,
+          widget.maxWidth,
+          Padding(
+            padding: const EdgeInsets.fromLTRB(28, 9, 28, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: type.largeTitle,
+                    child: widget.largeTitle ?? widget.title,
+                  ),
                 ),
-              ),
-              if (under != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 1, bottom: 7),
-                  child: DefaultTextStyle(style: type.secondary, child: under),
-                ),
-            ],
+                if (under != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 1, bottom: 7),
+                    child: DefaultTextStyle(
+                      style: type.secondary,
+                      child: under,
+                    ),
+                  ),
+              ],
+            ),
           ),
         ),
       ),

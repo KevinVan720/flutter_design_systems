@@ -547,7 +547,7 @@ class HyperRadioGroup<T> extends StatelessWidget {
         container: true,
         explicitChildNodes: true,
         label: semanticLabel,
-        child: group,
+        child: hyperUnderName(legendText, group),
       ),
     );
   }

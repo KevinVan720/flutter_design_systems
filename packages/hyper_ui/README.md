@@ -23,8 +23,7 @@ void main() => runApp(
     home: CustomScrollView(
       slivers: [
         const HyperSliverAppBar(title: Text('Today')),
-        SliverPadding(
-          padding: const EdgeInsets.all(12),
+        HyperSliverPage(
           sliver: SliverToBoxAdapter(
             child: HyperCard(
               onTap: () {},

@@ -107,25 +107,28 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
           ],
         );
         final all = selectAllLabel;
-        if (all == null) return boxes;
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            HyperCheckbox(
-              value: group.allChecked,
-              tristate: true,
-              onChanged: group.onAllChanged,
-              isError: group.isError,
-              label: Text(all),
-              style: style,
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 33),
-              child: boxes,
-            ),
-          ],
+        if (all == null) return hyperUnderName(legendText, boxes);
+        return hyperUnderName(
+          legendText,
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              HyperCheckbox(
+                value: group.allChecked,
+                tristate: true,
+                onChanged: group.onAllChanged,
+                isError: group.isError,
+                label: Text(all),
+                style: style,
+              ),
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 33),
+                child: boxes,
+              ),
+            ],
+          ),
         );
       },
     ),

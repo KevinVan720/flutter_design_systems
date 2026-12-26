@@ -76,6 +76,15 @@ class HyperField extends StatelessWidget {
   }
 }
 
+/// Marks under a group's [name], in one line with it; at the start when it has
+/// none.
+Widget hyperUnderName(String? name, Widget marks) => name == null
+    ? marks
+    : Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: marks,
+      );
+
 /// [child] with a field's words, drawn as [layers] say.
 Widget hyperField({
   String? labelText,

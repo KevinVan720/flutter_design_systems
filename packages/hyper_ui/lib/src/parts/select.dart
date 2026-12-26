@@ -374,6 +374,7 @@ class HyperMenu extends StatelessWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.align = RawPopoverAlign.end,
     this.semanticLabel,
     this.style,
   });
@@ -383,6 +384,10 @@ class HyperMenu extends StatelessWidget {
 
   /// Draws what opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
+
+  /// Which edge the menu shares with what opens it: the end, as under a button
+  /// at a bar's end, or the start, as under a button with words.
+  final RawPopoverAlign align;
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
@@ -403,10 +408,10 @@ class HyperMenu extends StatelessWidget {
       motion: hyperOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
         gap: 6,
         margin: 12,
-        align: RawPopoverAlign.end,
+        align: align,
         matchAnchorWidth: false,
         maxWidth: 288,
       ),
@@ -448,6 +453,13 @@ class HyperMenu extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('entries', entries.length))
+      ..add(
+        EnumProperty<RawPopoverAlign>(
+          'align',
+          align,
+          defaultValue: RawPopoverAlign.end,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),

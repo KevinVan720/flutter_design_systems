@@ -40,25 +40,17 @@ class _ExampleState extends State<Example> {
     ),
   );
 
-  Widget page(String title, List<Widget> children) => Builder(
-    builder: (context) => CustomScrollView(
-      slivers: [
-        HyperSliverAppBar(title: Text(title)),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            12,
-            0,
-            12,
-            MediaQuery.paddingOf(context).bottom + 16,
-          ),
-          sliver: SliverList.separated(
-            itemCount: children.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 12),
-            itemBuilder: (_, index) => children[index],
-          ),
+  Widget page(String title, List<Widget> children) => CustomScrollView(
+    slivers: [
+      HyperSliverAppBar(title: Text(title)),
+      HyperSliverPage(
+        sliver: SliverList.separated(
+          itemCount: children.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 12),
+          itemBuilder: (_, index) => children[index],
         ),
-      ],
-    ),
+      ),
+    ],
   );
 
   Widget today() => page('Today', [
