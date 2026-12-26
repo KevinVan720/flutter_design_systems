@@ -356,7 +356,7 @@ extension _Queue on _ConsoleState {
     final deleted = c.deleteTasks(ids);
     showTermToast(
       notices.forList(context),
-      message: w.deleted,
+      message: w.deleted(deleted.length),
       actionLabel: w.undo,
       onAction: () => c.undoDelete(deleted),
       duration: const Duration(seconds: 8),

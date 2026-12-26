@@ -178,7 +178,7 @@ extension _Tasks on _Desk {
         if (removed.isNotEmpty)
           SliverToBoxAdapter(
             child: _RowTile(
-              title: Text(w.deleted),
+              title: Text(w.deleted(removed.length)),
               trailing: CupertinoButton(
                 onPressed: () {
                   c.undoDelete(removed);

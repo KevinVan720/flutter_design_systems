@@ -400,9 +400,24 @@ extension _Timesheet on _WorkspaceState {
     );
     final about = FrostedSettingsGroup(
       title: Text(w.about),
-      children: [Text(w.aboutDetail, style: glass.textTheme.bodyMedium)],
+      children: [
+        Text(w.aboutDetail, style: glass.textTheme.bodyMedium),
+        Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FrostedButton.glass(
+              icon: const Icon(LucideIcons.signpost),
+              onPressed: takeTour,
+              child: Text(w.takeTour),
+            ),
+          ),
+        ),
+      ],
     );
-    return page(
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final settings = page(
       w.settings,
       LayoutBuilder(
         builder: (_, b) => b.maxWidth >= 750
@@ -426,6 +441,24 @@ extension _Timesheet on _WorkspaceState {
                 spacing: 16,
                 children: [account, preferences, target, about],
               ),
+      ),
+      leading: phone
+          ? _IconAct(
+              icon: LucideIcons.chevronLeftDir,
+              label: w.back,
+              act: () => go(Place.today),
+            )
+          : null,
+    );
+    if (!phone) return settings;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: settings,
       ),
     );
   }

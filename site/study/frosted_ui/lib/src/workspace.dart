@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings,
 ];
 const _projectIcons = [
@@ -179,6 +180,7 @@ class _WorkspaceState extends State<_Workspace> {
           : RawNavigationMode.sidebar;
       final bar = mode == RawNavigationMode.bar,
           rail = mode == RawNavigationMode.rail;
+      final places = bar ? Place.bar : Place.values;
       final theme = glass, colors = theme.colorScheme;
       final pane = StintPane.body(
         child: switch (c.place) {
@@ -186,6 +188,7 @@ class _WorkspaceState extends State<_Workspace> {
           Place.tasks => tasks(),
           Place.projects => projectsPlace(),
           Place.time => time(),
+          Place.assistant => assistant(),
           Place.settings => settings(),
         },
       );
@@ -212,11 +215,11 @@ class _WorkspaceState extends State<_Workspace> {
             const FrostedBackdropView(),
             RawAdaptiveShell(
               mode: mode,
-              selectedIndex: c.place.index,
+              selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
               showNavigation: !bar || c.draft == null,
-              onDestinationSelected: (i) => go(Place.values[i]),
+              onDestinationSelected: (i) => go(places[i]),
               destinations: [
-                for (final p in Place.values)
+                for (final p in places)
                   RawNavigationDestination(
                     label: w.place(p),
                     icon: Icon(_places[p.index]),
@@ -249,7 +252,7 @@ class _WorkspaceState extends State<_Workspace> {
                           ),
                 );
                 final face = Container(
-                  key: ValueKey(Place.values[state.index]),
+                  key: ValueKey(places[state.index]),
                   constraints: BoxConstraints(minHeight: bar ? 52 : 46),
                   padding: EdgeInsets.symmetric(
                     horizontal: bar
@@ -321,7 +324,7 @@ class _WorkspaceState extends State<_Workspace> {
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               spacing: 2,
                               children: [
-                                for (final p in Place.values)
+                                for (final (i, p) in places.indexed)
                                   Expanded(
                                     flex:
                                         (TextPainter.computeWidth(
@@ -344,7 +347,7 @@ class _WorkspaceState extends State<_Workspace> {
                                                 ) +
                                                 16)
                                             .ceil(),
-                                    child: n.destinations[p.index],
+                                    child: n.destinations[i],
                                   ),
                               ],
                             ),
@@ -410,6 +413,7 @@ class _WorkspaceState extends State<_Workspace> {
     String title,
     Widget body, {
     String? caption,
+    Widget? leading,
     List<Widget>? actions,
     Widget? footer,
   }) => FrostedScaffold(
@@ -424,6 +428,7 @@ class _WorkspaceState extends State<_Workspace> {
           )
         : FrostedAppBar(
             title: Text(title),
+            leading: leading,
             caption: stintText(caption),
             actions: actions ?? [command],
           ),
