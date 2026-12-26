@@ -23,6 +23,10 @@
   round it.
 - The faces of a `KeycapAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
   The count at its end reads "+2" from right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
+- In a `KeycapStepProgress` with its names under the keys, every name stands in the middle under its key, the first
+  and the last too.
 
 ## 5.4.1
 
