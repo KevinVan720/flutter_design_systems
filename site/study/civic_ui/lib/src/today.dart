@@ -252,13 +252,15 @@ extension _TodayService on _ServiceState {
                   ),
                 );
                 return sections([
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: CivicLink(
-                      onPressed: takeTour,
-                      child: Text(w.takeTour),
+                  // A phone's bar has no place for Settings.
+                  if (MediaQuery.sizeOf(ctx).width < CivicLayout.medium)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: CivicLink(
+                        onPressed: () => enter(Place.settings),
+                        child: Text(w.settings),
+                      ),
                     ),
-                  ),
                   CivicCard(
                     key: const ValueKey('today-timer-card'),
                     child: LayoutBuilder(
