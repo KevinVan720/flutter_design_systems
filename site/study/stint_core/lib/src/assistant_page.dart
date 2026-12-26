@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -1112,6 +1114,15 @@ class _ComingRowsState extends State<_ComingRows>
   Widget build(BuildContext context) {
     final kit = widget.kit, w = widget.w, card = widget.card;
     final rows = card.rows.take(_come).toList();
+    final leads = kit
+        .quiet(context)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    // As wide as the widest of them, which a typeface of one width makes wide.
+    final room = [
+      MediaQuery.textScalerOf(context).scale(98),
+      for (final row in card.rows)
+        textWidth(context, row.lead(w), leads).ceilToDouble() + 16,
+    ].reduce(max);
     final list = kit.rows<AssistantRow>(
       rows,
       keyOf: (row) => row.id,
@@ -1120,12 +1131,7 @@ class _ComingRowsState extends State<_ComingRows>
           Text(row.title(w), style: kit.body(context)),
           Text(row.note(w), style: kit.quiet(context)),
         ];
-        final lead = Text(
-          row.lead(w),
-          style: kit
-              .quiet(context)
-              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-        );
+        final lead = Text(row.lead(w), style: leads);
         return kit.row(
           context,
           first: card.rows.firstOrNull?.id == row.id,
@@ -1145,11 +1151,7 @@ class _ComingRowsState extends State<_ComingRows>
                             )
                           : Row(
                               children: [
-                                SizedBox(
-                                  width: MediaQuery.textScalerOf(context)
-                                      .scale(98),
-                                  child: lead,
-                                ),
+                                SizedBox(width: room, child: lead),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:
