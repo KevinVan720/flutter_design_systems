@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 // Not exported.
 
@@ -115,4 +116,73 @@ class _FadeBox extends RenderProxyBox {
       ..blendMode = BlendMode.dstIn;
     context.pushLayer(mask, super.paint, offset);
   }
+}
+
+/// Keeps the chosen one of [child]'s in the middle of a row that is wider than
+/// its place, as far as the row's ends let it.
+class HyperInView extends StatefulWidget {
+  /// Brings the chosen one into view when [index] changes.
+  const HyperInView({
+    super.key,
+    required this.index,
+    required this.isChosen,
+    required this.child,
+  });
+
+  /// Which is chosen.
+  final int index;
+
+  /// Whether a widget in [child] is the chosen one.
+  final bool Function(Widget widget) isChosen;
+
+  /// The row, in a scroll view.
+  final Widget child;
+
+  @override
+  State<HyperInView> createState() => _HyperInViewState();
+}
+
+class _HyperInViewState extends State<HyperInView> {
+  @override
+  void initState() {
+    super.initState();
+    _bring(Duration.zero);
+  }
+
+  @override
+  void didUpdateWidget(HyperInView old) {
+    super.didUpdateWidget(old);
+    if (old.index == widget.index) return;
+    _bring(
+      RawMotionScope.of(context) == RawMotionMode.full
+          ? const Duration(milliseconds: 350)
+          : Duration.zero,
+    );
+  }
+
+  void _bring(Duration duration) =>
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Element? chosen;
+        void find(Element element) {
+          if (widget.isChosen(element.widget)) {
+            chosen = element;
+          } else {
+            element.visitChildren(find);
+          }
+        }
+
+        context.visitChildElements(find);
+        final tab = chosen?.findRenderObject();
+        if (tab == null) return;
+        Scrollable.of(context).position.ensureVisible(
+          tab,
+          alignment: 0.5,
+          duration: duration,
+          curve: Curves.easeOutCubic,
+        );
+      });
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

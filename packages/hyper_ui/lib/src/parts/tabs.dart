@@ -7,6 +7,7 @@ import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'edge_fade.dart';
 
 /// One tab of a [HyperTabBar].
 ///
@@ -111,7 +112,11 @@ class HyperTabBar extends StatelessWidget {
                   .copyWith(scrollbars: false),
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                child: _InView(index: selectedIndex, child: row),
+                child: HyperInView(
+                  index: selectedIndex,
+                  isChosen: (widget) => widget is _Tab && widget.chosen,
+                  child: row,
+                ),
               ),
             ),
     );
@@ -128,63 +133,6 @@ class HyperTabBar extends StatelessWidget {
         DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
       );
   }
-}
-
-// Keeps the chosen tab in the middle of a row that is wider than its place, as
-// far as the row's ends let it.
-class _InView extends StatefulWidget {
-  const _InView({required this.index, required this.child});
-
-  final int index;
-  final Widget child;
-
-  @override
-  State<_InView> createState() => _InViewState();
-}
-
-class _InViewState extends State<_InView> {
-  @override
-  void initState() {
-    super.initState();
-    _bring(Duration.zero);
-  }
-
-  @override
-  void didUpdateWidget(_InView old) {
-    super.didUpdateWidget(old);
-    if (old.index == widget.index) return;
-    _bring(
-      RawMotionScope.of(context) == RawMotionMode.full
-          ? const Duration(milliseconds: 350)
-          : Duration.zero,
-    );
-  }
-
-  void _bring(Duration duration) =>
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!mounted) return;
-        Element? chosen;
-        void find(Element element) {
-          if (element.widget case _Tab(chosen: true)) {
-            chosen = element;
-          } else {
-            element.visitChildren(find);
-          }
-        }
-
-        context.visitChildElements(find);
-        final tab = chosen?.findRenderObject();
-        if (tab == null) return;
-        Scrollable.of(context).position.ensureVisible(
-          tab,
-          alignment: 0.5,
-          duration: duration,
-          curve: Curves.easeOutCubic,
-        );
-      });
-
-  @override
-  Widget build(BuildContext context) => widget.child;
 }
 
 class _Tab extends StatelessWidget {

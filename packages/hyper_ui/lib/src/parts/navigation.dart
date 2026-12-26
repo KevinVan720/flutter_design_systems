@@ -14,6 +14,7 @@ import '../theme/theme.dart';
 import 'app_bar.dart' show hyperWideWidth;
 import 'button.dart';
 import 'common.dart';
+import 'edge_fade.dart';
 import 'kit.dart';
 import 'pill_row.dart';
 
@@ -243,7 +244,10 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                         offset: Offset(0, -14 * t),
                         child: Transform.scale(
                           scale: 1 - 0.2 * t,
-                          child: Center(child: _small(context, layers)),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            child: Center(child: _small(context, layers)),
+                          ),
                         ),
                       ),
                     ),
@@ -282,53 +286,32 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                     .showMenuTooltip,
                 onPressed: () => setState(() => _side = true),
               ),
-              HyperPillRow(
-                index: widget.selectedIndex,
-                pill: (context, held) => _pill(part, layers, held: held),
-                children: [
-                  for (final (index, d) in widget.destinations.indexed)
-                    RawButton(
-                      onPressed: () => widget.onDestinationSelected(index),
-                      selected: index == widget.selectedIndex,
-                      semanticSelected: index == widget.selectedIndex,
-                      mouseCursor: HyperPart.cursor(layers),
-                      builder: (context, states, _) {
-                        final own = HyperPart(context, layers, states);
-                        return HyperSurface(
-                          states: states,
-                          feel: own.feel,
-                          washes: index != widget.selectedIndex,
-                          face: HyperFace(
-                            fill: own.colors.bar.withValues(alpha: 0),
-                            radius: 100,
-                            line: own.isFocused ? 1 : 0,
-                          ),
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(minHeight: 38),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Center(
-                                widthFactor: 1,
-                                heightFactor: 1,
-                                child: Text(
-                                  d.label,
-                                  maxLines: 1,
-                                  style: own.text(
-                                    own.theme.textTheme.control.copyWith(
-                                      fontSize: 15.3,
-                                    ),
-                                    own.ink(own.colors.ink),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      },
+              // Wider than the window, the places scroll.
+              Flexible(
+                child: HyperEdgeFade(
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(context)
+                        .copyWith(scrollbars: false),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: HyperInView(
+                        index: widget.selectedIndex,
+                        isChosen: (place) =>
+                            place is RawButton && place.selected,
+                        child: HyperPillRow(
+                          index: widget.selectedIndex,
+                          pill: (context, held) =>
+                              _pill(part, layers, held: held),
+                          children: [
+                            for (final (index, d)
+                                in widget.destinations.indexed)
+                              _smallPlace(d, index, layers),
+                          ],
+                        ),
+                      ),
                     ),
-                ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -336,6 +319,51 @@ class _HyperScaffoldState extends State<HyperScaffold> {
       ),
     );
   }
+
+  Widget _smallPlace(
+    HyperDestination place,
+    int index,
+    List<HyperStyle?> layers,
+  ) => RawButton(
+    onPressed: () => widget.onDestinationSelected(index),
+    selected: index == widget.selectedIndex,
+    semanticSelected: index == widget.selectedIndex,
+    mouseCursor: HyperPart.cursor(layers),
+    builder: (context, states, _) {
+      final part = HyperPart(context, layers, states);
+      return HyperSurface(
+        states: states,
+        feel: part.feel,
+        washes: index != widget.selectedIndex,
+        face: HyperFace(
+          fill: part.colors.bar.withValues(alpha: 0),
+          radius: 100,
+          line: part.isFocused ? 1 : 0,
+        ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 38),
+          child: Padding(
+            // On a small tablet the names stand closer.
+            padding: EdgeInsets.symmetric(
+              horizontal: MediaQuery.sizeOf(context).width < 900 ? 10 : 16,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Text(
+                place.label,
+                maxLines: 1,
+                style: part.text(
+                  part.theme.textTheme.control.copyWith(fontSize: 15.3),
+                  part.ink(part.colors.ink),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 
   // The list at the side: a card of its own, clear of the window's edges.
   Widget _list(
