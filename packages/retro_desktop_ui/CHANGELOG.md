@@ -12,6 +12,8 @@
   single line fills the width, and the last of several is 60% wide; both were 65%.
 - `RetroDesktopDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
   `RetroDesktopDivider.etched` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
+- In light mode the focus ring has a thin light line round it, so it shows on the blue desktop, where it was lost. A
+  ring colour of your own is drawn as given.
 
 ## 5.5.2
 
