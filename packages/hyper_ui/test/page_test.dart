@@ -152,7 +152,7 @@ void main() {
   testWidgets('a short name keeps its room beside long ones', (tester) async {
     await show(
       tester,
-      width: 340,
+      width: 220,
       HyperNavigationBar(
         destinations: [
           for (final name in const [
