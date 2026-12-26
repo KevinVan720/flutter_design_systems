@@ -1,7 +1,7 @@
 part of '../stint_minimal.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => AboveKeyboard(
+  Widget assistant() => KeyboardInPage(
     child: MinimalScaffold(
       scroll: c.state != DataState.ready,
       topBar: MinimalAppBar(

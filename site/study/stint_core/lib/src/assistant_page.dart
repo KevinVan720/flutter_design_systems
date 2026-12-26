@@ -195,10 +195,20 @@ class AboveKeyboard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => _InPage(
-    builder: (context, keyboard) => Padding(
-      padding: EdgeInsets.only(bottom: keyboard),
-      child: child,
-    ),
+    builder: (context, keyboard) {
+      final media = MediaQuery.of(context), clear = media.padding;
+      return Padding(
+        padding: EdgeInsets.only(bottom: keyboard),
+        // What a page keeps clear along its foot, for a dock over it, is under
+        // the keyboard then.
+        child: MediaQuery(
+          data: media.copyWith(
+            padding: clear.copyWith(bottom: max(0, clear.bottom - keyboard)),
+          ),
+          child: child,
+        ),
+      );
+    },
   );
 }
 

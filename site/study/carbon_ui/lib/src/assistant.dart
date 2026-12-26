@@ -1,7 +1,7 @@
 part of '../stint_carbon.dart';
 
 extension _Assistant on _WorkspaceState {
-  Widget assistant() => AboveKeyboard(
+  Widget assistant() => KeyboardInPage(
     child: CarbonScreen(
       scroll: c.state != DataState.ready,
       maxWidth: _measure,
