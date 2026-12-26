@@ -99,9 +99,12 @@ class HyperStatusView extends StatelessWidget {
               Semantics(
                 header: true,
                 child: DefaultTextStyle(
+                  // Alone it is quiet; with more under it, it leads.
                   style: part.text(
-                    compact ? type.bodyStrong : type.heading,
-                    part.ink(c.ink),
+                    compact
+                        ? type.bodyStrong
+                        : type.body.copyWith(fontSize: 19, height: 24 / 19),
+                    part.ink(more == null && !compact ? c.inkMuted : c.ink),
                   ),
                   textAlign: TextAlign.center,
                   child: title,

@@ -14,7 +14,8 @@ import 'button.dart';
 import 'common.dart';
 import 'toast.dart';
 
-// The grip at a bottom sheet's top: it grows a little while it is held.
+// The grip at a bottom sheet's top: it grows a little while it is held. It
+// takes a touch further down than it is drawn.
 class _Grip extends StatelessWidget {
   const _Grip({required this.layers});
 
@@ -25,9 +26,10 @@ class _Grip extends StatelessWidget {
     builder: (context, states) {
       final part = HyperPart(context, layers, states);
       final c = part.colors;
-      return SizedBox(
-        height: 14,
+      return Padding(
+        padding: const EdgeInsets.only(top: 5.5, bottom: 31.5),
         child: Center(
+          heightFactor: 1,
           child: HyperSprung(
             value: states.contains(WidgetState.dragged) || part.isPressed
                 ? 1.15
@@ -67,7 +69,7 @@ Widget? _head(
         : Align(alignment: at, widthFactor: 1, heightFactor: 1, child: child),
   );
   return Padding(
-    padding: const EdgeInsets.only(top: 1, bottom: 15),
+    padding: const EdgeInsets.only(bottom: 18),
     child: Row(
       children: [
         side(
@@ -75,7 +77,7 @@ Widget? _head(
               ? null
               : Builder(
                   builder: (context) => HyperIconButton.plain(
-                    icon: const HyperIcon(HyperIcons.close, size: 21),
+                    icon: const HyperIcon(HyperIcons.close, size: 23),
                     semanticLabel: RawWidgetsLocalizations.of(context)
                         .closeButtonLabel,
                     onPressed: onClose,
@@ -189,12 +191,21 @@ class HyperSheet extends StatelessWidget {
         child: SafeArea(
           top: false,
           minimum: EdgeInsets.only(bottom: padding.bottom),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          child: Stack(
+            fit: StackFit.passthrough,
             children: [
-              _Grip(layers: layers),
-              Flexible(
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: Center(child: _Grip(layers: layers)),
+              ),
+              Padding(
+                padding: EdgeInsets.only(
+                  top: title == null && onClose == null && trailing == null
+                      ? 22
+                      : 12,
+                ),
                 child: _body(
                   context,
                   part,

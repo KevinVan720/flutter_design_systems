@@ -612,16 +612,23 @@ class HyperWheelPicker extends StatelessWidget {
       diameterRatio: 100,
       perspective: 0.0001,
       squeeze: 1,
-      itemBuilder: (context, item) => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            item.label,
-            maxLines: 1,
-            textScaler: scaler,
-            style: rest.text(
-              text.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
+      itemBuilder: (context, item) => _WheelRow(
+        index: item.index,
+        row: row,
+        loop: columns[item.column].looping
+            ? columns[item.column].itemCount
+            : null,
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              item.label,
+              maxLines: 1,
+              textScaler: scaler,
+              style: rest.text(
+                text,
+                rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
+              ),
             ),
           ),
         ),
@@ -690,6 +697,40 @@ class HyperWheelPicker extends StatelessWidget {
   }
 }
 
+// A row of a wheel: full size in the middle, smaller the further it is away.
+class _WheelRow extends StatelessWidget {
+  const _WheelRow({
+    required this.index,
+    required this.row,
+    required this.loop,
+    required this.child,
+  });
+
+  final int index;
+  final double row;
+
+  // How many rows go round, null when the wheel has ends.
+  final int? loop;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final position = Scrollable.of(context).position;
+    return AnimatedBuilder(
+      animation: position,
+      builder: (context, child) {
+        var away = position.hasPixels ? position.pixels / row - index : 0.0;
+        if (loop case final rows?) away -= (away / rows).round() * rows;
+        return Transform.scale(
+          scale: math.max(1 - 0.175 * away.abs(), 0.6),
+          child: child,
+        );
+      },
+      child: child,
+    );
+  }
+}
+
 // Only the row in the middle is in full ink; its neighbours are faint and the
 // ones after them almost gone. A row changes on its way through.
 class _WheelFade extends StatelessWidget {
@@ -708,7 +749,7 @@ class _WheelFade extends StatelessWidget {
         double at(double rows) => (0.5 + rows * share).clamp(0.0, 1.0);
         Color dim(double opacity) =>
             const Color(0xFF000000).withValues(alpha: opacity);
-        final next = strong ? 0.7 : 0.26, far = strong ? 0.55 : 0.07;
+        final next = strong ? 0.7 : 0.2, far = strong ? 0.55 : 0.06;
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
