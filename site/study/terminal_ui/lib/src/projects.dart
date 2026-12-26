@@ -122,12 +122,15 @@ extension _Projects on _ConsoleState {
                                 _projectLine(plan),
                                 w.peopleOn(c.peopleOn(plan.project)),
                               ]),
+                              // Large text gives the name the whole line: the
+                              // project itself shows who is on it.
                               title: Row(
                                 children: [
                                   Expanded(
                                     child: Text(c.projectName(plan.project)),
                                   ),
-                                  _people(plan, most: 3),
+                                  if (!largeText(context))
+                                    _people(plan, most: 3),
                                 ],
                               ),
                               subtitle: Text(_projectLine(plan)),
