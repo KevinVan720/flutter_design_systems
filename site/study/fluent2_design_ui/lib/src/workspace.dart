@@ -672,21 +672,17 @@ class _Page extends StatelessWidget {
   const _Page({
     this.topBar,
     this.scroll = true,
-    this.narrower,
     this.footer,
     required this.body,
   });
   final Widget? topBar;
   final bool scroll;
 
-  /// The most it takes in a wide window, its margins and all.
-  final double? narrower;
   final Widget? footer;
   final Widget body;
 
   @override
   Widget build(BuildContext context) => WidePage(
-    narrower: narrower,
     builder: (context, beside, _) => Fluent2Scaffold(
       topBar: topBar,
       scroll: scroll,

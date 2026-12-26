@@ -242,7 +242,6 @@ extension _TimeAndPreferences on _WorkspaceState {
     // Not in a phone's bar: it opens from Today, and goes back there.
     final phone = MediaQuery.sizeOf(context).width < 600;
     final settings = _Page(
-      narrower: 620 + 2 * MinimalChromeMetrics.gutter,
       topBar: MinimalAppBar(
         title: w.settings,
         leading: phone
@@ -250,125 +249,117 @@ extension _TimeAndPreferences on _WorkspaceState {
             : null,
         actions: [commandKey],
       ),
-      // On the page's start line, as the task form stands.
-      body: Align(
-        alignment: AlignmentDirectional.topStart,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 620),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 22,
+      body: SettingsColumns(
+        spacing: 22,
+        measure: 620,
+        account: MinimalSection(
+          title: w.account,
+          child: MinimalListSection(
+            gutter: false,
             children: [
-              MinimalListSection(
-                gutter: false,
-                children: [
-                  MinimalListTile(
-                    leading: MinimalAvatar(c.personName('maya'), size: 36),
-                    title: Text(c.personName('maya')),
-                    subtitle: Text(w.teamName),
-                  ),
-                ],
-              ),
-              MinimalSection(
-                title: w.preferences,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 12,
-                  children: [
-                    MinimalSelect(
-                      labelText: w.appearance,
-                      value: prefs.appearance,
-                      options: [
-                        for (final a in Appearance.values)
-                          MinimalSelectOption(a, w.appearanceName(a)),
-                      ],
-                      onChanged: (v) =>
-                          prefs.update(() => prefs.appearance = v),
-                    ),
-                    MinimalSelect<double>(
-                      labelText: w.textSize,
-                      value: prefs.scale ?? 0,
-                      options: [
-                        MinimalSelectOption(0, w.system),
-                        for (final n in [1.0, 1.5, 2.0])
-                          MinimalSelectOption(n, w.percent(n)),
-                      ],
-                      onChanged: (v) =>
-                          prefs.update(() => prefs.scale = v == 0 ? null : v),
-                    ),
-                    // A select, as every other preference in the group.
-                    MinimalSelect(
-                      labelText: w.languageLabel,
-                      value: prefs.language,
-                      options: [
-                        for (final l in StintLanguage.values)
-                          MinimalSelectOption(l, l.nativeName),
-                      ],
-                      onChanged: (v) => prefs.update(() => prefs.language = v),
-                    ),
-                    MinimalSelect(
-                      labelText: w.density,
-                      value: prefs.compact,
-                      options: [
-                        MinimalSelectOption(false, w.standard),
-                        MinimalSelectOption(true, w.compact),
-                      ],
-                      onChanged: (v) => prefs.update(() => prefs.compact = v),
-                    ),
-                  ],
-                ),
-              ),
-              MinimalSection(
-                title: w.weekTarget,
-                child: MinimalRulerPicker(
-                  value: prefs.weekTarget / 60,
-                  min: 5,
-                  max: 60,
-                  majorEvery: 5,
-                  valueFormat: w.hoursFormat,
-                  semanticLabel: w.weekTarget,
-                  onChanged: (hours) => prefs.update(
-                    () => prefs.weekTarget = (hours * 60).round(),
-                  ),
-                ),
-              ),
-              MinimalSection(
-                title: w.about,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 12,
-                  children: [
-                    Text(w.aboutDetail, style: t.body),
-                    MinimalButton(
-                      icon: const Icon(LucideIcons.circleQuestionMark),
-                      variant: MinimalButtonVariant.secondary,
-                      onPressed: takeTour,
-                      child: Text(w.takeTour),
-                    ),
-                  ],
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: MinimalButton(
-                  icon: Icon(LucideIcons.logOutDir),
-                  variant: MinimalButtonVariant.secondary,
-                  onPressed: () async {
-                    final yes = await showMinimalDialog<bool>(
-                      context,
-                      builder: (_) => MinimalDialog(
-                        title: Text(w.signOutMessage),
-                        confirmLabel: Text(w.signOut),
-                        cancelLabel: Text(w.cancel),
-                        destructive: true,
-                      ),
-                    );
-                    if (yes == true && mounted) c.signIn(false);
-                  },
-                  child: Text(w.signOut),
-                ),
+              MinimalListTile(
+                leading: MinimalAvatar(c.personName('maya'), size: 36),
+                title: Text(c.personName('maya')),
+                subtitle: Text(w.teamName),
               ),
             ],
+          ),
+        ),
+        preferences: MinimalSection(
+          title: w.preferences,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              MinimalSelect(
+                labelText: w.appearance,
+                value: prefs.appearance,
+                options: [
+                  for (final a in Appearance.values)
+                    MinimalSelectOption(a, w.appearanceName(a)),
+                ],
+                onChanged: (v) => prefs.update(() => prefs.appearance = v),
+              ),
+              MinimalSelect<double>(
+                labelText: w.textSize,
+                value: prefs.scale ?? 0,
+                options: [
+                  MinimalSelectOption(0, w.system),
+                  for (final n in [1.0, 1.5, 2.0])
+                    MinimalSelectOption(n, w.percent(n)),
+                ],
+                onChanged: (v) =>
+                    prefs.update(() => prefs.scale = v == 0 ? null : v),
+              ),
+              // A select, as every other preference in the group.
+              MinimalSelect(
+                labelText: w.languageLabel,
+                value: prefs.language,
+                options: [
+                  for (final l in StintLanguage.values)
+                    MinimalSelectOption(l, l.nativeName),
+                ],
+                onChanged: (v) => prefs.update(() => prefs.language = v),
+              ),
+              MinimalSelect(
+                labelText: w.density,
+                value: prefs.compact,
+                options: [
+                  MinimalSelectOption(false, w.standard),
+                  MinimalSelectOption(true, w.compact),
+                ],
+                onChanged: (v) => prefs.update(() => prefs.compact = v),
+              ),
+            ],
+          ),
+        ),
+        target: MinimalSection(
+          title: w.weekTarget,
+          child: MinimalRulerPicker(
+            value: prefs.weekTarget / 60,
+            min: 5,
+            max: 60,
+            majorEvery: 5,
+            valueFormat: w.hoursFormat,
+            semanticLabel: w.weekTarget,
+            onChanged: (hours) =>
+                prefs.update(() => prefs.weekTarget = (hours * 60).round()),
+          ),
+        ),
+        about: MinimalSection(
+          title: w.about,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Text(w.aboutDetail, style: t.body),
+              MinimalButton(
+                icon: const Icon(LucideIcons.circleQuestionMark),
+                variant: MinimalButtonVariant.secondary,
+                onPressed: takeTour,
+                child: Text(w.takeTour),
+              ),
+            ],
+          ),
+        ),
+        signOut: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: MinimalButton(
+            icon: Icon(LucideIcons.logOutDir),
+            variant: MinimalButtonVariant.secondary,
+            onPressed: () async {
+              final yes = await showMinimalDialog<bool>(
+                context,
+                builder: (_) => MinimalDialog(
+                  title: Text(w.signOutMessage),
+                  confirmLabel: Text(w.signOut),
+                  cancelLabel: Text(w.cancel),
+                  destructive: true,
+                ),
+              );
+              if (yes == true && mounted) c.signIn(false);
+            },
+            child: Text(w.signOut),
           ),
         ),
       ),
