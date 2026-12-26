@@ -137,6 +137,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(details.isArmed, isFalse);
       await tester.tapAt(knob(tester));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       expect(details.isArmed, isTrue);
       expect(details.progress, closeTo(.1, .01));
@@ -150,6 +151,7 @@ void main() {
         'it', (tester) async {
       await tester.pumpWidget(slide());
       await tester.tapAt(knob(tester));
+      await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
       await tester.tapAt(knob(tester) + const Offset(20, 0));
       await tester.pumpAndSettle();
@@ -247,6 +249,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(details.progress, 1);
       work.complete();
+      await tester.pump();
       await tester.pump();
       expect(details.state, RawWorkState.done);
     });

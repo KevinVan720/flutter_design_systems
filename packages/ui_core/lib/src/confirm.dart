@@ -279,7 +279,9 @@ mixin _Confirming<W extends StatefulWidget> on State<W> {
         canRequestFocus: enabled || work != RawWorkState.waiting,
         onFocusChange: (on) {
           _focusWatch.onFocusChange(on);
-          if (!on && waiting && !armed) goBack();
+          if (on || !waiting || armed) return;
+          if (work == RawWorkState.waiting) setState(begin);
+          goBack();
         },
         onKeyEvent: (_, event) => waits ? onKey(event) : KeyEventResult.ignored,
         child: MouseRegion(
