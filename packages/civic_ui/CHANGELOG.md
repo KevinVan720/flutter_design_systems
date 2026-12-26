@@ -12,6 +12,21 @@
   the theme.
 - `CivicTimelineEntry.mark` puts a mark of your own on the line, such as a `CivicWorkMark`.
 
+### Changed
+
+- **A checkbox and a radio are 24 instead of 40**, GOV.UK's smaller size for screens people come back to. The whole row
+  still takes the press, 48 high, and a box alone 40 around it. For GOV.UK's bigger one, as on a form that asks one
+  question a page, give `checkboxStyle` and `radioStyle` (or one part's `style:`)
+  `CivicStyle.from(fixedSize: const Size.square(40))`. `CivicThemeData.density` takes the box 4 smaller or bigger a
+  step, 16 at the least.
+- The Portal preset's boxes are 20.
+
+### Fixed
+
+- One line of words beside a checkbox or a radio stands on the middle of its row, where the row is higher than the box.
+- The word between two radios (`CivicRadioDivider`) stands under the circles whatever their size, and a longer one
+  keeps to one line where there is room.
+
 ## 5.4.2
 
 - `showCivicSideSheet` leaves a phone a strip of the page 56 wide, to press on to close it, as the other sheets do. It

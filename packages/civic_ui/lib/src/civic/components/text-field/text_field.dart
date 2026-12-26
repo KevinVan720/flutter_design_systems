@@ -692,10 +692,7 @@ class _CivicTextFieldState extends State<CivicTextField> {
     Widget box(Widget child, {required bool margin}) => ExcludeSemantics(
       child: Container(
         margin: margin ? EdgeInsets.symmetric(vertical: ew) : null,
-        constraints: BoxConstraints(
-          minWidth: CivicMetrics.box,
-          minHeight: inner,
-        ),
+        constraints: BoxConstraints(minWidth: 40, minHeight: inner),
         padding: const EdgeInsets.symmetric(horizontal: CivicSpacing.s12),
         alignment: Alignment.center,
         color: t.surface,
