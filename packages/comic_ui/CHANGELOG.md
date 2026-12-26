@@ -31,6 +31,9 @@
   round it.
 - What a `ComicPanelSwitcher` holds goes on once its panel stands: it began again, a field in it losing its text and its
   focus. A row's trailing widget of the app's own keeps its state too.
+- The faces of a `ComicAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. A
+  small group's count keeps its figure: it was cut to "+". The count at its end reads "+2" from right to left too; it
+  read "2+".
 
 ## 5.6.0
 
