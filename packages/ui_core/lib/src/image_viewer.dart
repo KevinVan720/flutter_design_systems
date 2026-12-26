@@ -271,6 +271,10 @@ class _RawThumbnailState extends State<RawThumbnail> {
         autofocus: widget.autofocus,
         enabled: widget.onPressed != null,
         onPressed: widget.onPressed,
+        // Space held on as it closes the viewer does not open it again.
+        onKeyEvent: (_, event) => event is KeyRepeatEvent
+            ? KeyEventResult.handled
+            : KeyEventResult.ignored,
         semanticLabel:
             widget.semanticLabel ??
             image.semanticLabel ??
@@ -434,8 +438,9 @@ const Duration _loadingAfter = Duration(milliseconds: 300);
 /// has the focus. A click beside the picture closes it as well. A finger's tap
 /// hides the bar and the buttons, and so does its double tap as it zooms in.
 ///
-/// The picture shown and the ones beside it are loaded, no others. As it closes
-/// the focus goes to the small picture of the one shown last, or where it was.
+/// The picture shown is loaded, and the ones beside it once it stands, no
+/// others. As it closes the focus goes to the small picture of the one shown
+/// last, or where it was.
 ///
 /// The design system lays it out ([layoutBuilder]) and says how much room the
 /// bar and the buttons take round a whole picture ([paddingOf]).
@@ -767,7 +772,9 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   Size _screen = Size.zero;
   EdgeInsets _padding = EdgeInsets.zero;
 
-  bool _started = false;
+  // The ones beside the picture shown load once it stands: they would hold its
+  // opening up.
+  bool _started = false, _stands = false;
   bool _closing = false;
   _Flight? _flight;
   _RawThumbnailState? _hidden;
@@ -803,6 +810,8 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // With motion off the route has opened before it is first built.
+    if (!_started) _stands = _route.animation!.isCompleted;
     _load();
     if (_started) return;
     _started = true;
@@ -849,12 +858,21 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         if (_flight == null) _hide(null);
         setState(() => _busy = true);
       case AnimationStatus.completed:
-        setState(() => _flight = null);
+        _stand();
       case AnimationStatus.dismissed:
         _hide(null);
       case AnimationStatus.forward:
         break;
     }
+  }
+
+  // The picture has come out of its small one.
+  void _stand() {
+    setState(() {
+      _flight = null;
+      _stands = true;
+    });
+    _load();
   }
 
   // Leaves the place of [thumbnail] empty, and no other.
@@ -881,9 +899,10 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
 
   // Loads the picture shown and the ones beside it, and lets go of the others.
   void _load() {
+    final beside = _stands ? 1 : 0;
     final configuration = createLocalImageConfiguration(context);
     final stays = {
-      for (final i in [_index, _index + 1, _index - 1])
+      for (final i in {_index, _index + beside, _index - beside})
         if (i >= 0 && i < _images.length) i,
       if (_standIn case (_, final from)) from,
     };
@@ -1174,7 +1193,7 @@ class _ViewerState extends State<_Viewer> with TickerProviderStateMixin {
         // On its way back from a pinch or a pull.
         details.pointerCount == 1 && _scale.isAnimating && _scale.value < .99;
     if (_ignores) return;
-    if (_flight != null) setState(() => _flight = null);
+    if (!_stands) _stand();
     _stop();
     _from = details.localFocalPoint;
     _start = _now;

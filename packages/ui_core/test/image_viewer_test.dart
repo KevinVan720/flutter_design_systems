@@ -214,6 +214,7 @@ void main() {
     await tester.pumpAndSettle();
     details.close();
     await tester.pump();
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
     expect(picture(tester).center.dx, closeTo(200, 60));
     await tester.pumpAndSettle();
@@ -717,8 +718,9 @@ void main() {
     await tester.pumpWidget(page());
     await tester.tap(find.byKey(const ValueKey(1)));
     await tester.pump();
+    // The ones beside it wait until it has opened.
+    expect([for (final image in loaded) image.loads], [0, 1, 0, 0, 0]);
     await tester.pump(const Duration(milliseconds: 250));
-    expect([for (final image in loaded) image.loads], [1, 1, 1, 0, 0]);
     // The small one stands in until the large one is there.
     expect(find.text('loading null'), findsNothing);
     await tester.pump(const Duration(milliseconds: 100));
@@ -726,6 +728,7 @@ void main() {
     loaded[1].finish(wide);
     await tester.pump();
     await tester.pumpAndSettle();
+    expect([for (final image in loaded) image.loads], [1, 1, 1, 0, 0]);
     details.next!();
     await tester.pump();
     expect([for (final image in loaded) image.loads], [1, 1, 1, 1, 0]);
@@ -788,7 +791,7 @@ void main() {
     final semantics = tester.ensureSemantics();
     await tester.pumpWidget(page());
     expect(
-      tester.getSemantics(find.byKey(const ValueKey(1))),
+      tester.getSemantics(find.bySemanticsLabel('Picture 1')),
       isSemantics(isButton: true, label: 'Picture 1', hasTapAction: true),
     );
     await open(tester, 1);
