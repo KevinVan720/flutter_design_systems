@@ -252,6 +252,7 @@ extension _TimeAndSettings on _WorkspaceState {
           series: [
             HologramChartSeries(w.logged, [for (final m in minutes) m / 60]),
           ],
+          valueFormat: w.hoursFormat,
           semanticLabel: w.logged,
           height: 180.0 * scale.clamp(1.0, 1.6),
         ),
