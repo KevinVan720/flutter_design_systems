@@ -550,6 +550,10 @@ final class CivicThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.boardStyle,
+    this.imageViewerStyle,
     this.insetStyle,
     this.panelStyle,
     this.bannerStyle,
@@ -1153,6 +1157,18 @@ final class CivicThemeData with Diagnosticable {
   /// [CivicSoundBars]'s component theme.
   final CivicStyle? soundBarsStyle;
 
+  /// [CivicSlideToConfirm]'s and [CivicHoldToConfirm]'s component theme.
+  final CivicStyle? confirmStyle;
+
+  /// [CivicMentions]'s component theme: its list, over [menuStyle].
+  final CivicStyle? mentionsStyle;
+
+  /// [CivicBoard]'s component theme: a card, by its state.
+  final CivicStyle? boardStyle;
+
+  /// [showCivicImageViewer]'s component theme: its bars and their words.
+  final CivicStyle? imageViewerStyle;
+
   /// [CivicInset]'s and [CivicWarning]'s component theme.
   final CivicStyle? insetStyle;
 
@@ -1402,6 +1418,10 @@ final class CivicThemeData with Diagnosticable {
     CivicStyle? workMarkStyle,
     CivicStyle? codeBlockStyle,
     CivicStyle? soundBarsStyle,
+    CivicStyle? confirmStyle,
+    CivicStyle? mentionsStyle,
+    CivicStyle? boardStyle,
+    CivicStyle? imageViewerStyle,
     CivicStyle? insetStyle,
     CivicStyle? panelStyle,
     CivicStyle? bannerStyle,
@@ -1535,6 +1555,10 @@ final class CivicThemeData with Diagnosticable {
       workMarkStyle: workMarkStyle ?? this.workMarkStyle,
       codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
       soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+      confirmStyle: confirmStyle ?? this.confirmStyle,
+      mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+      boardStyle: boardStyle ?? this.boardStyle,
+      imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
       insetStyle: insetStyle ?? this.insetStyle,
       panelStyle: panelStyle ?? this.panelStyle,
       bannerStyle: bannerStyle ?? this.bannerStyle,
@@ -1717,6 +1741,14 @@ final class CivicThemeData with Diagnosticable {
       workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
       codeBlockStyle: RawStyle.lerp(a.codeBlockStyle, b.codeBlockStyle, t),
       soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
+      confirmStyle: RawStyle.lerp(a.confirmStyle, b.confirmStyle, t),
+      mentionsStyle: RawStyle.lerp(a.mentionsStyle, b.mentionsStyle, t),
+      boardStyle: RawStyle.lerp(a.boardStyle, b.boardStyle, t),
+      imageViewerStyle: RawStyle.lerp(
+        a.imageViewerStyle,
+        b.imageViewerStyle,
+        t,
+      ),
       insetStyle: RawStyle.lerp(a.insetStyle, b.insetStyle, t),
       panelStyle: RawStyle.lerp(a.panelStyle, b.panelStyle, t),
       bannerStyle: RawStyle.lerp(a.bannerStyle, b.bannerStyle, t),
@@ -1901,6 +1933,10 @@ final class CivicThemeData with Diagnosticable {
       other.workMarkStyle == workMarkStyle &&
       other.codeBlockStyle == codeBlockStyle &&
       other.soundBarsStyle == soundBarsStyle &&
+      other.confirmStyle == confirmStyle &&
+      other.mentionsStyle == mentionsStyle &&
+      other.boardStyle == boardStyle &&
+      other.imageViewerStyle == imageViewerStyle &&
       other.insetStyle == insetStyle &&
       other.panelStyle == panelStyle &&
       other.bannerStyle == bannerStyle &&
@@ -2034,6 +2070,10 @@ final class CivicThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    boardStyle,
+    imageViewerStyle,
     insetStyle,
     panelStyle,
     bannerStyle,
@@ -2254,6 +2294,10 @@ final class CivicThemeData with Diagnosticable {
       ('workMarkStyle', workMarkStyle),
       ('codeBlockStyle', codeBlockStyle),
       ('soundBarsStyle', soundBarsStyle),
+      ('confirmStyle', confirmStyle),
+      ('mentionsStyle', mentionsStyle),
+      ('boardStyle', boardStyle),
+      ('imageViewerStyle', imageViewerStyle),
       ('insetStyle', insetStyle),
       ('panelStyle', panelStyle),
       ('bannerStyle', bannerStyle),

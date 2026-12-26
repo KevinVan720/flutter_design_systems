@@ -46,6 +46,7 @@ class CivicTextArea extends StatefulWidget {
     this.error,
     this.hint,
     this.hintText,
+    this.suggestion,
     this.maxLength,
     this.countMessage,
     this.minLines = 5,
@@ -90,6 +91,13 @@ class CivicTextArea extends StatefulWidget {
 
   /// Shown while the area is empty.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// What stands in the empty box as a widget, in place of [hintText].
   final Widget? hint;
@@ -152,6 +160,7 @@ class CivicTextArea extends StatefulWidget {
       ..add(DiagnosticsProperty<Widget>('helper', helper, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 5))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 12))
@@ -224,6 +233,7 @@ class _CivicTextAreaState extends State<CivicTextArea> {
       helperText: widget.helperText,
       errorText: widget.errorText,
       hintText: widget.hintText,
+      suggestion: widget.suggestion,
       label: widget.label,
       helper: widget.helper,
       error: widget.error,

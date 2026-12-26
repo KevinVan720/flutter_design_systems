@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -8,6 +6,7 @@ import '../../parts/content.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
+import '../../parts/triangle.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
 import '../inset/inset.dart';
@@ -109,7 +108,6 @@ class _CivicDetailsState extends State<CivicDetails> {
   Widget build(BuildContext context) {
     final t = context.civicTheme;
     final text = context.civicText;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final summary = RawTapTargetPadding(
       minSize: civicTapTarget(
         context,
@@ -165,21 +163,7 @@ class _CivicDetailsState extends State<CivicDetails> {
                   mainAxisSize: MainAxisSize.min,
                   spacing: CivicSpacing.s8,
                   children: [
-                    CivicSpringValue(
-                      value: _open ? 1 : 0,
-                      role: CivicMotionRole.state,
-                      builder: (context, turn, _) => Transform.rotate(
-                        // Closed it points the reading way; open, down.
-                        angle: (rtl ? -1 : 1) * turn * math.pi / 2,
-                        // It grows with the title's words.
-                        child: CustomPaint(
-                          size: Size.square(
-                            MediaQuery.textScalerOf(context).scale(_triangle),
-                          ),
-                          painter: _Triangle(color: ink, rtl: rtl),
-                        ),
-                      ),
-                    ),
+                    CivicTriangle(isOpen: _open, color: ink),
                     Flexible(
                       child: CivicUnderlined(
                         style: text.body
@@ -243,32 +227,4 @@ class _CivicDetailsState extends State<CivicDetails> {
       ],
     );
   }
-
-  static const double _triangle = 12;
-}
-
-class _Triangle extends CustomPainter {
-  const _Triangle({required this.color, required this.rtl});
-
-  final Color color;
-  final bool rtl;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final path = rtl
-        ? (Path()
-            ..moveTo(w, 0)
-            ..lineTo(0, h / 2)
-            ..lineTo(w, h))
-        : (Path()
-            ..moveTo(0, 0)
-            ..lineTo(w, h / 2)
-            ..lineTo(0, h));
-    canvas.drawPath(path..close(), Paint()..color = color);
-  }
-
-  @override
-  bool shouldRepaint(_Triangle old) => old.color != color || old.rtl != rtl;
 }

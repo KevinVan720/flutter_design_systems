@@ -9,8 +9,10 @@ import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
+import '../../parts/triangle.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
+import '../inset/inset.dart';
 import '../pagination/pagination.dart';
 
 // A table's caller builds its controller and columns, and reads its sort
@@ -31,6 +33,9 @@ export 'package:ui_core/ui_core.dart'
 /// lies on the yellow plate. With [selectable] a press or Space ticks a row
 /// (a square tick at its start); with the controller's page size the pages
 /// follow under it as a [CivicPagination].
+///
+/// With [detailBuilder] a row has something inside: a triangle at its start, or
+/// the right and left arrow keys, open it under the row.
 ///
 /// A column is at least as wide as its longest word: its name's, and each
 /// shown row's where the cell is words (a [Text]), so no word breaks
@@ -60,6 +65,7 @@ class CivicTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cellBuilder,
+    this.detailBuilder,
     this.caption,
     this.selectable = false,
     this.onActivate,
@@ -72,6 +78,11 @@ class CivicTable<R> extends StatelessWidget {
   /// A cell's content; the table sets its text's style.
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)
   cellBuilder;
+
+  /// What is inside a row; null for a row with nothing inside. A triangle at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What the table shows, over it.
   final Widget? caption;
@@ -116,7 +127,11 @@ class CivicTable<R> extends StatelessWidget {
           ),
       ];
       final sum = minimum.fold<double>(0, (a, b) => a + b);
-      final tickWidth = selectable ? _tick + CivicSpacing.s16 : 0.0;
+      final openWidth = detailBuilder == null
+          ? 0.0
+          : scaler.scale(CivicTriangle.size) + CivicSpacing.s12;
+      final tickWidth =
+          openWidth + (selectable ? _tick + CivicSpacing.s16 : 0.0);
       final stacked =
           constraints.hasBoundedWidth &&
           sum + tickWidth > constraints.maxWidth + 0.01;
@@ -163,17 +178,62 @@ class CivicTable<R> extends StatelessWidget {
           ),
         ),
       );
+      // The triangle a press opens the row by; a row with nothing inside keeps
+      // its room. The row itself says whether it is open.
+      Widget opener(RawDataRowDetails<R> row, Color ink) => SizedBox(
+        width: openWidth,
+        child: switch (row.toggleExpanded) {
+          null => null,
+          final toggle => ExcludeSemantics(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: toggle,
+              child: MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: t.controlHeight),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: CivicTriangle(
+                      isOpen: row.isExpanded,
+                      color: row.states.contains(WidgetState.focused)
+                          ? ink
+                          : t.action,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        },
+      );
       // A row as a block: its first cell in bold, then each column's name
       // and its cell, the cell at the end where both fit on a line, under
       // the name where not.
-      Widget block(List<Widget> cells, bool on, Color ink, double focus) {
+      Widget block(
+        RawDataRowDetails<R> row,
+        List<Widget> cells,
+        Color ink,
+        double focus,
+      ) {
         final name = Color.lerp(t.textSecondary, t.onFocus, focus)!;
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s12),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (selectable) tick(on, ink),
+              if (openWidth > 0)
+                SizedBox(
+                  height:
+                      scaler.scale(text.label.fontSize ?? 16) *
+                      (text.label.height ?? 1.3),
+                  child: OverflowBox(
+                    maxHeight: t.controlHeight,
+                    maxWidth: openWidth,
+                    child: opener(row, ink),
+                  ),
+                ),
+              if (selectable) tick(row.selected, ink),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,6 +269,30 @@ class CivicTable<R> extends StatelessWidget {
         controller: controller,
         selectable: selectable,
         onActivate: onActivate,
+        detailBuilder: detailBuilder,
+        motion: t.motion.panel,
+        // Beside the inset rule, as what a CivicDetails opens.
+        detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+          sizeFactor: animation,
+          alignment: Alignment.topCenter,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              border: Border(bottom: own.side ?? BorderSide(color: t.rule)),
+            ),
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: stacked ? 0 : openWidth,
+                end: stacked ? 0 : CivicSpacing.s16,
+                top: CivicSpacing.s4,
+                bottom: CivicSpacing.s16,
+              ),
+              child: SizedBox(
+                width: double.infinity,
+                child: CivicInset(child: detail),
+              ),
+            ),
+          ),
+        ),
         headerRowBuilder: (context, cells) => DecoratedBox(
           decoration: BoxDecoration(
             border: Border(
@@ -236,8 +320,7 @@ class CivicTable<R> extends StatelessWidget {
               : Row(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    if (selectable)
-                      const SizedBox(width: _tick + CivicSpacing.s16),
+                    if (tickWidth > 0) SizedBox(width: tickWidth),
                     for (final (i, c) in cells.indexed) cell(i, c),
                   ],
                 ),
@@ -371,7 +454,7 @@ class CivicTable<R> extends StatelessWidget {
                             so.sideColor ?? so.side?.color ?? t.rule,
                             (so.sideColor ?? so.side?.color ?? t.rule)
                                 .withValues(alpha: 0),
-                            focus,
+                            row.isExpanded ? 1 : focus,
                           )!,
                           width: so.side?.width ?? 1,
                         ),
@@ -382,9 +465,10 @@ class CivicTable<R> extends StatelessWidget {
                       child: IconTheme.merge(
                         data: IconThemeData(color: ink),
                         child: stacked
-                            ? block(cells, row.selected, ink, focus)
+                            ? block(row, cells, ink, focus)
                             : Row(
                                 children: [
+                                  if (openWidth > 0) opener(row, ink),
                                   if (selectable) tick(row.selected, ink),
                                   for (final (i, c) in cells.indexed)
                                     cell(i, c),
@@ -499,6 +583,12 @@ class CivicTable<R> extends StatelessWidget {
       ..add(DiagnosticsProperty<Widget>('caption', caption, defaultValue: null))
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      )
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );

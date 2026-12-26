@@ -43,5 +43,6 @@ export 'src/civic/parts/spinner_arc.dart';
 export 'src/civic/parts/spring.dart';
 export 'src/civic/parts/style_slots.dart';
 export 'src/civic/parts/tip_hold.dart';
+export 'src/civic/parts/triangle.dart';
 export 'src/civic/parts/underline.dart';
 export 'src/civic/parts/words.dart';

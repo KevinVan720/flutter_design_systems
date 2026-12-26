@@ -1,3 +1,17 @@
+## 5.6.0
+
+### Added
+
+- `CivicSlideToConfirm` and `CivicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `CivicMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `CivicThumbnail` and `showCivicImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CivicBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `CivicTextField` and `CivicTextArea`: how the text could go on, quieter than what is typed.
+- `CivicTable.detailBuilder`: rows that open.
+- `CivicMeter.parts`: a meter of several parts, each in a colour and a hatching of its own, picked by a pointer, a tap
+  or the arrow keys.
+
 ## 5.5.0
 
 ### Added

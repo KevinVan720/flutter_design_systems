@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/glyph_slot.dart';
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
 import '../../parts/field_frame.dart';
@@ -81,6 +82,7 @@ class CivicTextField extends StatefulWidget {
     this.error,
     this.hint,
     this.hintText,
+    this.suggestion,
     this.prefix,
     this.suffix,
     this.suffixIcon,
@@ -143,6 +145,13 @@ class CivicTextField extends StatefulWidget {
   /// [helperText]: a hint goes as they start writing. A screen reader hears
   /// it as the field's hint only where there is no help or error to hear.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// What stands in the empty box as a widget, in place of [hintText].
   final Widget? hint;
@@ -268,6 +277,7 @@ class CivicTextField extends StatefulWidget {
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('hint', hint, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('prefix', prefix, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('suffix', suffix, defaultValue: null))
       ..add(
@@ -427,16 +437,19 @@ class _CivicTextFieldState extends State<CivicTextField> {
       onEditingComplete: widget.onEditingComplete,
       selectionColor: t.action.withValues(alpha: 0.28),
       keyboardAppearance: t.brightness,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: t.textSecondary),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       contextMenuBuilder: CivicTextSelectionMenu.editable,
       selectionControls: CivicTextSelectionControls.forPlatform(
         RawPlatformScope.of(context),
       ),
       magnifierConfiguration: CivicTextMagnifier.configuration,
-      builder: (context, field) => _decorated(context, field.editableText),
+      builder: (context, field) => _decorated(context, field),
     );
   }
 
-  Widget _decorated(BuildContext context, Widget editableText) {
+  Widget _decorated(BuildContext context, RawTextFieldDetails field) {
     final t = context.civicTheme;
     final text = context.civicText;
     final enabled = widget.enabled;
@@ -574,11 +587,19 @@ class _CivicTextFieldState extends State<CivicTextField> {
           control: civicWidthOf(so, well),
         );
       },
-      child: _editable(context, editableText),
+      child: _editable(
+        context,
+        field.editableText,
+        suggested: field.suggested != null,
+      ),
     );
   }
 
-  Widget _editable(BuildContext context, Widget input) {
+  Widget _editable(
+    BuildContext context,
+    Widget input, {
+    required bool suggested,
+  }) {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf(
@@ -605,12 +626,14 @@ class _CivicTextFieldState extends State<CivicTextField> {
       child: input,
     );
     final hint = widget.hintText ?? civicTextOf(widget.hint);
-    final shown =
-        widget.hint ??
-        switch (widget.hintText) {
-          final words? => Text(words),
-          null => null,
-        };
+    // Suggested words stand where the placeholder would.
+    final shown = suggested
+        ? null
+        : widget.hint ??
+              switch (widget.hintText) {
+                final words? => Text(words),
+                null => null,
+              };
     final ew = civicFieldEdgeOf(t, so);
     final box = RawTextEntryBox(
       minHeight: civicGrownControlHeightOf(context, so) - 2 * ew,
@@ -792,4 +815,73 @@ class _CivicTextFieldState extends State<CivicTextField> {
       child: ColoredBox(color: color),
     ),
   );
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small button with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: CivicSpacing.s8),
+          child: DecoratedBox(
+            // A small key on its edge, no taller than a line of the text.
+            decoration: ShapeDecoration(
+              color: t.secondaryFill,
+              shape: t.shapeScheme.corners.border(RawCorner.extraSmall),
+              shadows: [
+                BoxShadow(
+                  color: t.secondaryEdge,
+                  offset: const Offset(0, CivicMetrics.edge),
+                ),
+              ],
+            ),
+            child: SizedBox(
+              height: 18,
+              width: touch ? 32 : null,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: touch ? 0 : CivicSpacing.s4 + CivicSpacing.s2,
+                ),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? CivicGlyph(
+                          RawGlyph.forward,
+                          size: 14,
+                          color: t.onSecondary,
+                          applyTextScaling: false,
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: context.civicText.caption.copyWith(
+                            fontSize: 13,
+                            height: 1,
+                            fontWeight: FontWeight.w700,
+                            color: t.onSecondary,
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

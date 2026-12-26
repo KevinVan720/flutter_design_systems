@@ -1,12 +1,18 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../../parts/chart_look.dart';
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
+import '../../parts/paint.dart';
 import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// An amount against its limit, said in words first: its [label] over a
 /// bar ("Visitor days used this year"), the bar filled to [value] between
@@ -20,6 +26,8 @@ import '../../theme.dart';
 /// It measures a quantity that is not under way (an allowance, a store);
 /// for a task the reader is waiting on, [CivicProgressBar]. A screen
 /// reader hears [label] and the amount in words.
+///
+/// With [CivicMeter.parts] the bar holds several amounts, one after the other.
 ///
 /// Reads [CivicStyle]'s fill (the track), foreground (the bar), edge (the
 /// high mark), textStyle (the label) and corners (or shape, the track's):
@@ -47,7 +55,64 @@ class CivicMeter extends StatelessWidget {
     this.valueLabel,
     this.highLabel,
     this.style,
-  }) : assert(max > min);
+  }) : assert(max > min),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       semanticLabel = null;
+
+  /// A meter of several [parts], one after the other in the bar, each in a chart
+  /// colour and with its own hatching, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  ///
+  /// ```dart
+  /// CivicMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const CivicMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueLabel,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       min = 0,
+       max = 1,
+       high = null,
+       highLabel = null;
+
+  /// The parts, in order ([CivicMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the bar.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
+  /// What a screen reader calls a meter of [parts]; null: [label]'s words.
+  final String? semanticLabel;
 
   /// What it measures, over the bar.
   final Widget label;
@@ -65,7 +130,7 @@ class CivicMeter extends StatelessWidget {
   final double? high;
 
   /// The amount in words, under the bar; null: "[value] of [max]" in the
-  /// reader's numbers.
+  /// reader's numbers, or of [parts] nothing.
   final String? valueLabel;
 
   /// Said under the amount once it is past [high]; null: nothing more.
@@ -79,6 +144,7 @@ class CivicMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.meterStyle], const {});
@@ -168,6 +234,23 @@ class CivicMeter extends StatelessWidget {
       ..add(DoubleProperty('high', high, defaultValue: null))
       ..add(StringProperty('valueLabel', valueLabel, defaultValue: null))
       ..add(StringProperty('highLabel', highLabel, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(
         DiagnosticsProperty<CivicStyle>('style', style, defaultValue: null),
       );
@@ -240,4 +323,274 @@ class _Gauge extends CustomPainter {
       old.rule != rule ||
       old.outline != outline ||
       old.rtl != rtl;
+}
+
+// Several amounts in one bar, told apart by their hatching as well as their
+// colour, with a gap of the page between them.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final CivicMeter meter;
+
+  // Between two parts, and the least a part is drawn at.
+  static const double _gap = 2, _least = 4;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.civicTheme;
+    final text = context.civicText;
+    final so = RawStyleOf([meter.style, t.meterStyle], const {});
+    final height = civicAsksSize(so)
+        ? civicAskedSize(so, const Size(0, _height)).height
+        : _height;
+    return civicWidthOf(
+      so,
+      RawPartsMeter(
+        parts: meter.parts!,
+        total: meter.total,
+        freeLabel: meter.freeLabel,
+        formatValue: meter.formatValue,
+        onActivePartChanged: meter.onActivePartChanged,
+        semanticLabel: meter.semanticLabel ?? civicTextOf(meter.label) ?? '',
+        motion: t.motion.state,
+        builder: (context, details) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            civicText(
+              meter.label,
+              text.label.copyWith(color: t.textPrimary).merge(so.textStyle),
+            ),
+            if (meter.valueLabel case final said?)
+              Text(said, style: text.body.copyWith(color: t.textSecondary)),
+            RawPartsMeterBar(
+              child: Padding(
+                // More to point at than the bar itself.
+                padding: const EdgeInsets.symmetric(vertical: CivicSpacing.s8),
+                child: SizedBox(
+                  height: height,
+                  child: _bar(context, details, so),
+                ),
+              ),
+            ),
+            if (meter.legend)
+              Wrap(
+                spacing: CivicSpacing.s8,
+                children: [
+                  for (var i = 0; i < details.parts.length; i++)
+                    _entry(context, details, i),
+                  if (details.free != null)
+                    _entry(context, details, details.parts.length),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const double _height = 20;
+
+  static CivicSeriesLook _lookOf(
+    CivicThemeData t,
+    RawPartsMeterDetails details,
+    int i,
+  ) {
+    final own = CivicSeriesLook.of(t, i);
+    return CivicSeriesLook(
+      color: details.parts[i].color ?? own.color,
+      dash: own.dash,
+      mark: own.mark,
+      // From the fifth on a colour comes again, with another hatching.
+      hatch: CivicSeriesLook.of(t, i + i ~/ 4).hatch,
+    );
+  }
+
+  Widget _bar(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf so,
+  ) {
+    final t = context.civicTheme;
+    final active = details.active;
+    final track = so.backgroundColor ?? t.secondaryFill;
+    final shape = civicShape(t, so, RawCorner.extraSmall);
+    return LayoutBuilder(
+      builder: (context, box) {
+        final width = box.maxWidth;
+        final pieces = <Widget>[];
+        void add(int? index, double start, double end, Widget child) =>
+            pieces.add(
+              PositionedDirectional(
+                start: start,
+                width: math.max(0, end - start),
+                top: 0,
+                bottom: 0,
+                child: CivicSpringValue(
+                  value: active == null || active == index ? 1 : .3,
+                  effects: true,
+                  child: child,
+                  builder: (context, shown, child) =>
+                      Opacity(opacity: shown.clamp(0.0, 1.0), child: child),
+                ),
+              ),
+            );
+        var from = 0.0;
+        for (final (i, part) in details.parts.indexed) {
+          if (part.share <= 0) continue;
+          final start = math.max(from, part.start * width);
+          final end = math.max(
+            start + _least,
+            math.min((part.start + part.share) * width - _gap, width),
+          );
+          from = end + _gap;
+          add(
+            i,
+            start,
+            end,
+            CustomPaint(
+              painter: _PartFill(_lookOf(t, details, i), t.background),
+            ),
+          );
+        }
+        // What is free, or only empty, is the track after them.
+        if (from < width) {
+          add(
+            details.free == null ? null : details.parts.length,
+            from,
+            width,
+            DecoratedBox(
+              decoration: BoxDecoration(
+                color: track,
+                border: Border.fromBorderSide(
+                  so.side ?? BorderSide(color: t.rule),
+                ),
+              ),
+            ),
+          );
+        }
+        return ClipPath(
+          clipper: ShapeBorderClipper(
+            shape: shape,
+            textDirection: Directionality.of(context),
+          ),
+          child: Stack(children: pieces),
+        );
+      },
+    );
+  }
+
+  Widget _entry(BuildContext context, RawPartsMeterDetails details, int i) {
+    final t = context.civicTheme;
+    final text = context.civicText;
+    final free = i == details.parts.length;
+    final part = free ? details.free! : details.parts[i];
+    final picked = details.active == i;
+    return RawPartsMeterItem(
+      index: i,
+      child: CivicSpringValue(
+        value: picked && details.states.contains(WidgetState.focused) ? 1 : 0,
+        role: CivicMotionRole.focus,
+        effects: true,
+        // The keyboard's part lies on the yellow plate, as a link does.
+        builder: (context, focus, _) => CustomPaint(
+          painter: CivicSurfacePainter(
+            fill: t.focus.withValues(alpha: 0),
+            edgeColor: t.onFocus,
+            edgeHeight: 0,
+            press: 0,
+            focus: focus,
+            focusColor: t.focus,
+            barColor: t.focusBar,
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: RawTapTargets.of(context).sizeOn().height,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: CivicSpacing.s4,
+                vertical: CivicSpacing.s4,
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: CivicSpacing.s8,
+                children: [
+                  if (free)
+                    Container(
+                      width: _sample(context),
+                      height: _sample(context),
+                      decoration: BoxDecoration(
+                        color: t.secondaryFill,
+                        border: Border.all(color: t.textSecondary),
+                      ),
+                    )
+                  else
+                    SizedBox.square(
+                      dimension: _sample(context),
+                      child: CustomPaint(
+                        painter: _PartFill(
+                          _lookOf(t, details, i),
+                          t.background,
+                        ),
+                      ),
+                    ),
+                  Flexible(
+                    child: DefaultTextStyle.merge(
+                      style: text.bodySmall.copyWith(
+                        color: Color.lerp(t.textPrimary, t.onFocus, focus),
+                      ),
+                      child: Wrap(
+                        spacing: CivicSpacing.s8,
+                        children: [
+                          Text(part.label),
+                          Text(
+                            part.valueText,
+                            style: TextStyle(
+                              fontWeight: picked ? FontWeight.w700 : null,
+                              color: Color.lerp(
+                                picked ? t.textPrimary : t.textSecondary,
+                                t.onFocus,
+                                focus,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static double _sample(BuildContext context) =>
+      MediaQuery.textScalerOf(context).scale(16);
+}
+
+// A part's fill, in the bar or as its sample.
+class _PartFill extends CustomPainter {
+  const _PartFill(this.look, this.background);
+
+  final CivicSeriesLook look;
+  final Color background;
+
+  @override
+  void paint(Canvas canvas, Size size) => civicFillHatched(
+    canvas,
+    Path()..addRect(Offset.zero & size),
+    look.color,
+    look.hatch,
+    background,
+  );
+
+  @override
+  bool shouldRepaint(_PartFill old) =>
+      old.look.color != look.color ||
+      old.look.hatch != look.hatch ||
+      old.background != background;
 }

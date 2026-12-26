@@ -51,9 +51,9 @@ a date, a dialog answered, and settings with Civic's palette and two of the app'
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, app shell, screen, top bar, page heading, navigation bar, side navigation, scaffold, page body, page route, tab bar, breadcrumbs, back link, pagination, step indicator, toolbar and more |
-| Forms | button, icon button, button group, split button, link, action bar, text field, text area, number field, password field, search field, code field, amount, select, combobox, multi select, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list row, swipe actions, reorderable list, summary list, summary card, table, tree, timeline, key figure, card, grid, accordion, details, section break, scroll area, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | dialog, menu, popover, tooltip, tour |
+| Forms | button, icon button, button group, split button, link, action bar, text field, text area, number field, password field, search field, code field, amount, select, combobox, multi select, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | list group, list row, swipe actions, reorderable list, summary list, summary card, table, tree, timeline, key figure, card, grid, accordion, details, section break, scroll area, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, menu, popover, tooltip, tour, image viewer |
 | Feedback | error summary, notification banner, confirmation panel, inset, warning, toast, empty state, tag, badge, meter, progress bar, spinner, skeleton, work mark, swap, counter, arriving text |
 | Charts | bar chart, line chart, area chart, pie chart, sparkline, heatmap, gauge |
 
@@ -127,7 +127,7 @@ final app = CivicApp(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0,
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0,
 lucide_icons_flutter and url_launcher.
 
 ## Licence and notices
