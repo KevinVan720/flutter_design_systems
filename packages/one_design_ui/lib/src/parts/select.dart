@@ -383,12 +383,17 @@ class OneMenu extends StatelessWidget {
     super.key,
     required this.entries,
     required this.builder,
+    this.align = RawPopoverAlign.end,
     this.semanticLabel,
     this.style,
   });
 
   /// The rows, in order.
   final List<OneMenuEntry> entries;
+
+  /// The edge of what opens it that it lines up with: its end, where a page's
+  /// menu button stands, or its start, under a row's words.
+  final RawPopoverAlign align;
 
   /// Draws what opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
@@ -412,10 +417,10 @@ class OneMenu extends StatelessWidget {
       motion: oneOpeningMotion,
       arrowKeyNavigation: true,
       semanticLabel: semanticLabel,
-      placement: const RawPopoverPlacement(
+      placement: RawPopoverPlacement(
         gap: 6,
         margin: 12,
-        align: RawPopoverAlign.end,
+        align: align,
         matchAnchorWidth: false,
         maxWidth: 300,
       ),
@@ -457,6 +462,7 @@ class OneMenu extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('entries', entries.length))
+      ..add(EnumProperty('align', align, defaultValue: RawPopoverAlign.end))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }

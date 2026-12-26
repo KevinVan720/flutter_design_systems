@@ -51,6 +51,7 @@ class OneHeatmap extends StatelessWidget {
     this.cellHeight = 28,
     this.valueFormat,
     this.highlighted,
+    this.showLegend = true,
     this.semanticSummary,
     this.interaction = OneChartInteraction.tapAndDrag,
     this.onActiveCellChanged,
@@ -87,6 +88,9 @@ class OneHeatmap extends StatelessWidget {
 
   /// The cell with the line while none is picked: this hour, today.
   final OneHeatmapCell? highlighted;
+
+  /// Whether a line under it says what faint and strong stand for.
+  final bool showLegend;
 
   /// What a screen reader hears of the data; null, a sentence made from it.
   final String? semanticSummary;
@@ -130,7 +134,7 @@ class OneHeatmap extends StatelessWidget {
       textScaler: scaler,
       textDirection: rest.direction,
     );
-    return SizedBox(
+    final cells = SizedBox(
       height: values.length * row + line + 8,
       child: LayoutBuilder(
         builder: (context, box) {
@@ -163,6 +167,54 @@ class OneHeatmap extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+    if (!showLegend) return cells;
+    var least = min ?? double.infinity, most = max ?? double.negativeInfinity;
+    for (final value in values.expand((row) => row).nonNulls) {
+      if (min == null) least = math.min(least, value);
+      if (max == null) most = math.max(most, value);
+    }
+    if (least > most) return cells;
+    Widget end(double value) =>
+        Text(valueFormat?.format(value, l) ?? l.formatDecimal(value));
+    return RawChartBounds(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          cells,
+          ExcludeSemantics(
+            child: DefaultTextStyle(
+              style: labels,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    end(least),
+                    const SizedBox(width: 2),
+                    for (var i = 0; i < 5; i++)
+                      DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: _shadeOf(rest, i / 4),
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(4),
+                          ),
+                        ),
+                        child: const SizedBox.square(dimension: 14),
+                      ),
+                    const SizedBox(width: 2),
+                    end(most),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -246,6 +298,7 @@ class OneHeatmap extends StatelessWidget {
       ..add(DoubleProperty('min', min, defaultValue: null))
       ..add(DoubleProperty('max', max, defaultValue: null))
       ..add(DoubleProperty('cellHeight', cellHeight, defaultValue: 28.0))
+      ..add(FlagProperty('showLegend', value: showLegend, ifFalse: 'no legend'))
       ..add(
         DiagnosticsProperty<OneHeatmapCell>(
           'highlighted',

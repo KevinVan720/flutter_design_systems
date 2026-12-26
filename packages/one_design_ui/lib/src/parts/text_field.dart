@@ -60,6 +60,7 @@ class OneTextField extends StatefulWidget {
     this.autofocus = false,
     this.maxLines = 1,
     this.minLines,
+    this.textAlign = TextAlign.start,
     this.maxLength,
     this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
     this.statesController,
@@ -148,6 +149,9 @@ class OneTextField extends StatefulWidget {
 
   /// The least lines it shows.
   final int? minLines;
+
+  /// Where the text stands: at the end for a figure at the end of a row.
+  final TextAlign textAlign;
 
   /// The most characters it takes.
   final int? maxLength;
@@ -284,6 +288,7 @@ class _OneTextFieldState extends State<OneTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      textAlign: widget.textAlign,
       onChanged: onChanged,
       onSubmitted: widget.onSubmitted,
       onEditingComplete: widget.onEditingComplete,

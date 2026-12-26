@@ -236,16 +236,18 @@ class _Row extends StatelessWidget {
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                       textAlign: TextAlign.end,
-                      child: tile.split
-                          ? Row(
-                              mainAxisSize: MainAxisSize.min,
-                              spacing: 13,
-                              children: [
-                                const OneSplit(),
-                                Flexible(child: end),
-                              ],
-                            )
-                          : end,
+                      child: OneInRow(
+                        child: tile.split
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                spacing: 13,
+                                children: [
+                                  const OneSplit(),
+                                  Flexible(child: end),
+                                ],
+                              )
+                            : end,
+                      ),
                     ),
             ),
           ),

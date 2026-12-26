@@ -753,6 +753,13 @@ abstract final class OneIcons {
     'a2.122 2.122 0 0 0 1.597-1.16z',
   );
 
+  /// A flag in outline.
+  static const flagOutline = OneIconData(
+    'M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2'
+    'c1.333 0 2.356-.267 3.067-.8A1 1 0 0 1 20 4v10'
+    'a1 1 0 0 1-.4 .8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528',
+  );
+
   /// A bell in outline.
   static const bellOutline = OneIconData(
     'M10.268 21a2 2 0 0 0 3.464 0M3.262 15.326A1 1 0 0 0 4 17h16'
