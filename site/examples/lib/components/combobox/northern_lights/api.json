@@ -2,6 +2,8 @@
   "widget": "AuroraCombobox",
   "parameters": {
     "options": "The choices. Typing filters them.",
+    "search": "Finds the choices for the typed text itself, for example on a server. The list says while they load, and offers \"Try again\" if they do not come.",
+    "debounceDuration": "How long typing pauses before `search` runs. By default it runs at every letter.",
     "displayStringForOption": "The text of an option.",
     "onSelected": "Called with the chosen option.",
     "value": "The chosen option, with a check in the list.",
