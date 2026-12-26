@@ -185,7 +185,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   double get _bar => nothingBarHeight(part, back: back != null);
 
   // How far a phone's name stands under the middle of the bar.
-  double get _down => (back == null ? 49 : 43) + _tall;
+  double get _down => (back == null ? 47.5 : 42) + _tall;
 
   // Half of what a name in large text is higher than one in the usual size.
   double get _tall => switch (below) {
@@ -196,10 +196,10 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   // How much the name takes under the bar.
   double get _extra => switch (below) {
     null => 10,
-    // The content begins 52 under the middle of the name, 55 where the page has
-    // a way back.
+    // The content begins 53.5 under the middle of the name, 56 where the page
+    // has a way back.
     final height when wraps => height + 34,
-    _ => _down + _tall + (back == null ? 52 : 55) - _bar / 2,
+    _ => _down + _tall + (back == null ? 53.5 : 56) - _bar / 2,
   };
 
   @override
@@ -223,7 +223,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
           PositionedDirectional(
             start: 0,
             end: 0,
-            top: top + _bar - 2 - shrinkOffset,
+            top: top + _bar - 3 - shrinkOffset,
             child: Padding(
               padding: padding + EdgeInsets.symmetric(horizontal: indent),
               child: Semantics(header: true, child: Text(title, style: large)),

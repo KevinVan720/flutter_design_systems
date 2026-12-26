@@ -282,6 +282,7 @@ class NothingSelect<T extends Object> extends StatelessWidget {
                   child: NothingIcon(
                     NothingIcons.chevronDown,
                     size: 20,
+                    weight: 2.2,
                     color: part.iconInk(c.ink),
                   ),
                 ),
@@ -348,7 +349,8 @@ class NothingMenuPanel extends StatelessWidget {
       face: NothingFace(
         fill: choices ? part.colors.page : part.colors.menu,
         radius: part.corners.menu,
-        lift: 32,
+        // A choice lies close to what it opened from.
+        lift: choices ? 6 : 32,
       ),
       child: child,
     );
@@ -514,8 +516,12 @@ class NothingChoiceRow extends StatelessWidget {
               Row(
                 children: [
                   if (chosen) ...[
-                    NothingIcon(NothingIcons.tick, size: small ? 16 : 18),
-                    SizedBox(width: small ? 13 : 12),
+                    NothingIcon(
+                      NothingIcons.tick,
+                      size: small ? 18 : 20,
+                      weight: 2.2,
+                    ),
+                    SizedBox(width: small ? 11 : 10),
                   ],
                   Expanded(child: label),
                 ],

@@ -125,6 +125,8 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
+    final isCompact =
+        NothingTheme.of(context).textTheme.density == NothingDensity.compact;
     return NothingTextField(
       controller: _text,
       focusNode: widget.focusNode,
@@ -143,7 +145,11 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
         NothingTheme.of(context).textFieldStyle,
         _pill(NothingTheme.of(context)),
       ]),
-      leading: NothingTheme.glyph(context, RawGlyph.search),
+      // The sign is a little larger than one in a form.
+      leading: IconTheme.merge(
+        data: IconThemeData(size: isCompact ? 25 : 27),
+        child: NothingTheme.glyph(context, RawGlyph.search),
+      ),
       trailing: _empty || !widget.enabled
           ? null
           : NothingFieldButton(
@@ -163,6 +169,12 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
           ? BorderRadius.circular(theme.corners.control)
           : BorderRadius.circular(999),
     ),
+    // Halfway between the words and the hint.
+    iconColor: WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.disabled)
+          ? null
+          : Color.lerp(theme.colors.inkMuted, theme.colors.ink, 0.53),
+    ),
     sideColor: WidgetStateProperty.resolveWith(
       (states) => states.contains(WidgetState.focused)
           ? theme.colors.rim
@@ -170,7 +182,7 @@ class _NothingSearchFieldState extends State<NothingSearchField> {
     ),
     padding: WidgetStatePropertyAll(
       EdgeInsetsDirectional.fromSTEB(
-        theme.textTheme.density == NothingDensity.compact ? 16 : 20,
+        theme.textTheme.density == NothingDensity.compact ? 14 : 18,
         8,
         8,
         8,

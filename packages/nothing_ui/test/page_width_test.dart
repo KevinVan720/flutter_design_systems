@@ -106,7 +106,7 @@ void main() {
     );
     final name = tester.getRect(find.text('Settings'));
     final content = tester.getRect(find.byKey(const Key('content')));
-    expect(content.top - name.center.dy, moreOrLessEquals(52, epsilon: 1));
+    expect(content.top - name.center.dy, moreOrLessEquals(53.5, epsilon: 1));
     // With a way back the bar is lower.
     await tester.pumpWidget(
       NothingApp(
