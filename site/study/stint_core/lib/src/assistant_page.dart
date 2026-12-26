@@ -208,6 +208,52 @@ class AboveKeyboard extends StatelessWidget {
   );
 }
 
+/// A line along the top of [talk] once some of it has gone up past the edge,
+/// for a page whose title draws no line of its own there.
+class TalkRule extends StatefulWidget {
+  const TalkRule({super.key, required this.color, required this.talk});
+
+  final Color color;
+  final Widget talk;
+
+  @override
+  State<TalkRule> createState() => _TalkRuleState();
+}
+
+class _TalkRuleState extends State<TalkRule> {
+  bool _under = false;
+
+  bool _saw(ScrollMetrics metrics) {
+    final under = metrics.axis == Axis.vertical && metrics.extentBefore > 0;
+    if (metrics.axis == Axis.vertical && under != _under) {
+      setState(() => _under = under);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (note) => _saw(note.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (note) => _saw(note.metrics),
+          child: widget.talk,
+        ),
+      ),
+      if (_under)
+        Positioned(
+          left: 0,
+          top: 0,
+          right: 0,
+          height: 1,
+          child: IgnorePointer(child: ColoredBox(color: widget.color)),
+        ),
+    ],
+  );
+}
+
 /// The Assistant page under its bar: the talk, the four things to pick, and
 /// the field. One column, [maxWidth] at most.
 class AssistantPage extends StatefulWidget {
