@@ -144,6 +144,52 @@ void main() {
     }
   });
 
+  testWidgets('a surface going on a closeMotion of its own lets a tap beside '
+      'it through; the tap that closed it stays consumed', (tester) async {
+    var behind = 0;
+    await tester.pumpWidget(
+      harness(
+        Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => behind++,
+              ),
+            ),
+            Center(
+              child: RawPopover(
+                closeMotion: const RawMotion.spring(
+                  dampingRatio: 1,
+                  stiffness: 100,
+                ),
+                consumeOutsideTaps: true,
+                semanticLabel: 'Options',
+                anchorBuilder: (context, anchor) => RawButton(
+                  onPressed: anchor.toggle,
+                  builder: (context, states, _) => plainFace('Open'),
+                ),
+                overlayBuilder: (context, info) =>
+                    _drawn(info.animation, info.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(behind, 0);
+    expect(find.byKey(_surface), findsOneWidget, reason: 'on its way out');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(behind, 1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_surface), findsNothing);
+  });
+
   testWidgets('a dialog', (tester) async {
     await tester.pumpWidget(
       _opener(

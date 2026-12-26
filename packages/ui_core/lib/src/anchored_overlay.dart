@@ -756,6 +756,9 @@ class RawPopover extends StatefulWidget {
 
   /// How the surface goes, for a design system whose menus close on a motion of
   /// their own; null: [motion].
+  ///
+  /// A surface that goes on a motion of its own is out of the way at once: a
+  /// tap beside it meanwhile reaches the page, [consumeOutsideTaps] or not.
   final RawMotion? closeMotion;
 
   /// The presence spring's damping ratio (ζ).
@@ -1353,6 +1356,9 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     super.dispose();
   }
 
+  bool get _consumesTaps =>
+      widget.consumeOutsideTaps && !(_closing && widget.closeMotion != null);
+
   SpringDescription _springOf(RawMotion token) =>
       RawMotionPolicy.of(context).springOf(token);
 
@@ -1806,7 +1812,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     surface = TapRegion(
       groupId: raw.tapRegionGroupId,
-      consumeOutsideTaps: widget.consumeOutsideTaps,
+      consumeOutsideTaps: _consumesTaps,
       // Under a route a widget in it pushed, a press is the route's.
       onTapOutside: (_) {
         if (!_heldUnder) _closeFor(RawOpenChangeReason.outsidePress);
@@ -1868,7 +1874,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   Widget build(BuildContext context) {
     return RawMenuAnchor(
       controller: _controller,
-      consumeOutsideTaps: widget.consumeOutsideTaps,
+      consumeOutsideTaps: _consumesTaps,
       useRootOverlay: widget.useRootOverlay,
       onOpenRequested: _onOpenRequested,
       onCloseRequested: _onCloseRequested,
