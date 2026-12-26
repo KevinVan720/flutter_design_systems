@@ -362,7 +362,8 @@ void main() {
     );
     expect(list.right - button.right, 40);
     expect(list.bottom - button.bottom, 20);
-  });
+    // With a mouse: a finger gets more room round the button.
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('A long line of code fades where it goes on', (tester) async {
     Iterable<ShaderMaskLayer> fades() =>
