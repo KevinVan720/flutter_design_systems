@@ -90,7 +90,8 @@ class _OneProgressBarState extends State<OneProgressBar>
         widget.style,
         OneTheme.of(context).progressStyle,
       ], const {});
-      final height = part.look.minimumSize?.height ?? 11;
+      final height =
+          part.look.minimumSize?.height ?? (widget.value == null ? 2.2 : 3.9);
       return ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? 40,
@@ -113,6 +114,7 @@ class _OneProgressBarState extends State<OneProgressBar>
       start: start,
       fraction: end,
       thickness: height,
+      roundEnd: true,
     );
     final still = rawReduceMotionOf(context);
     if (fraction != null) {
@@ -198,7 +200,7 @@ class _RunsPainter extends CustomPainter {
 ///
 /// {@category Feedback}
 class OneSpinner extends StatelessWidget {
-  /// Dots in a place [size] across.
+  /// Dots in a place [size] across at their widest.
   const OneSpinner({super.key, this.size = 20, this.semanticLabel, this.style});
 
   /// How wide the place is they go round in.

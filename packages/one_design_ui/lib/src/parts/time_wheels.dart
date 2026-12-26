@@ -134,9 +134,12 @@ class _OneTimeWheelsState extends State<OneTimeWheels> {
             textDirection: TextDirection.ltr,
             child: OneWheelPicker(
               semanticLabel: words.timePickerDialHelpText,
-              // A window that lies on its side has no room for more.
-              visibleItemCount: MediaQuery.sizeOf(context).height < 560 ? 3 : 5,
-              isLarge: true,
+              visibleItemCount: 3,
+              separator: (column) {
+                final first = halves && periodFirst ? 1 : 0;
+                final last = first + (widget.showSeconds ? 2 : 1);
+                return column >= first && column < last ? ':' : null;
+              },
               autofocus: true,
               columns: [for (final (column, _, _) in wheels) column],
               selection: [for (final (_, row, _) in wheels) row],

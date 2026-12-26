@@ -66,6 +66,7 @@ class OneCalendar extends StatefulWidget {
     this.currentDate,
     this.selectableDayPredicate,
     this.autofocus = false,
+    this.cells = true,
     this.style,
   }) : selectedRange = null,
        onRangeChanged = null,
@@ -84,6 +85,7 @@ class OneCalendar extends StatefulWidget {
     this.selectableDayPredicate,
     this.months = 1,
     this.autofocus = false,
+    this.cells = true,
     this.style,
   }) : selectedDate = null,
        onDateChanged = null,
@@ -119,6 +121,11 @@ class OneCalendar extends StatefulWidget {
 
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
+
+  /// Whether each day has a cell, as in a calendar on a page. Without them it
+  /// is the month of a dialog: its name in the middle, and the accent under
+  /// the day that is chosen.
+  final bool cells;
 
   /// Its look over [OneThemeData.calendarStyle]: the levers, the chosen
   /// day's face and the figures.
@@ -215,6 +222,7 @@ class _OneCalendarState extends State<OneCalendar> {
     controller: _controller,
     months: widget.months,
     autofocus: widget.autofocus,
+    cells: widget.cells,
     onChanged: _changed,
     style: widget.style,
   );
@@ -228,6 +236,7 @@ class OneMonths extends StatelessWidget {
     required this.controller,
     this.months = 1,
     this.autofocus = false,
+    this.cells = true,
     this.onChanged,
     this.style,
   });
@@ -240,6 +249,9 @@ class OneMonths extends StatelessWidget {
 
   /// Whether a day takes the focus when it opens.
   final bool autofocus;
+
+  /// Whether each day has a cell.
+  final bool cells;
 
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
@@ -264,10 +276,20 @@ class OneMonths extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
-    maxScaleFactor: 1.3,
-    child: Builder(builder: _build),
-  );
+  Widget build(BuildContext context) {
+    final targets = RawTapTargets.of(context);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: RawTapTargetScope(
+        // The weeks of a dialog's month stand close: a day's target is as high
+        // as its row.
+        targets: cells
+            ? targets
+            : targets.copyWith(touch: Size(targets.touch.width, _row)),
+        child: Builder(builder: _build),
+      ),
+    );
+  }
 
   int _placeOf(DateTime month) {
     final first = controller.month;
@@ -294,52 +316,68 @@ class OneMonths extends StatelessWidget {
         minDayWidth: math.min(day, 44),
         headerBuilder: (context, header) {
           final place = _placeOf(header.month);
+          // Months side by side share one pair of arrows: back over the
+          // first, on over the last.
+          final back = place > 0
+              ? null
+              : OneFieldButton(
+                  icon: const OneIcon(OneIcons.chevronStart),
+                  semanticLabel: words.previousMonthTooltip,
+                  onPressed: header.previous,
+                );
+          final on = place < months - 1
+              ? null
+              : OneFieldButton(
+                  icon: const OneIcon(OneIcons.chevronEnd),
+                  semanticLabel: words.nextMonthTooltip,
+                  onPressed: header.next,
+                );
+          final name = Text(
+            cells ? header.label.toUpperCase() : header.label,
+            textAlign: cells ? null : TextAlign.center,
+            style: part.text(
+              cells
+                  ? oneWeight(text.bodyStrong, 700).copyWith(fontSize: 17.5)
+                  : text.body.copyWith(fontSize: 17),
+              part.ink(cells ? c.ink : c.inkSoft),
+            ),
+          );
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               children: [
+                if (!cells) back ?? const SizedBox(width: 40),
                 Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 10),
-                    child: Text(
-                      header.label.toUpperCase(),
-                      style: part.text(
-                        oneWeight(
-                          text.bodyStrong,
-                          700,
-                        ).copyWith(fontSize: 17.5),
-                        part.ink(c.ink),
-                      ),
-                    ),
-                  ),
+                  child: cells
+                      ? Padding(
+                          padding: const EdgeInsetsDirectional.only(start: 10),
+                          child: name,
+                        )
+                      : name,
                 ),
-                // Months side by side share one pair of arrows: back over the
-                // first, on over the last.
-                if (place <= 0)
-                  OneFieldButton(
-                    icon: const OneIcon(OneIcons.chevronStart),
-                    semanticLabel: words.previousMonthTooltip,
-                    onPressed: header.previous,
-                  ),
-                if (place >= months - 1)
-                  OneFieldButton(
-                    icon: const OneIcon(OneIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
-                  ),
+                if (cells) ?back,
+                on ?? SizedBox(width: cells ? 0 : 40),
               ],
             ),
           );
         },
         weekdayBuilder: (context, weekday, label) => SizedBox(
-          height: 28,
+          height: cells ? 28 : 36,
           child: Center(
-            child: Text(
-              label,
-              style: oneWeight(text.caption, 600).copyWith(
-                color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
-              ),
-            ),
+            child: cells
+                ? Text(
+                    label,
+                    style: oneWeight(text.caption, 600).copyWith(
+                      color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
+                    ),
+                  )
+                : Text(
+                    label.toUpperCase(),
+                    style: text.caption.copyWith(
+                      fontSize: 11.3,
+                      color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
+                    ),
+                  ),
           ),
         ),
         monthsBuilder: (context, list) => Row(
@@ -347,14 +385,13 @@ class OneMonths extends StatelessWidget {
           spacing: _gap,
           children: [for (final month in list) Expanded(child: month)],
         ),
-        dayBuilder: (context, details, states) => _day(
-          OnePart(context, layers, {
+        dayBuilder: (context, details, states) {
+          final own = OnePart(context, layers, {
             ...states,
             if (!details.enabled) WidgetState.disabled,
-          }),
-          details,
-          day,
-        ),
+          });
+          return cells ? _day(own, details, day) : _figure(own, details);
+        },
       ),
     );
   }
@@ -422,4 +459,79 @@ class OneMonths extends StatelessWidget {
       ),
     );
   }
+
+  // A day without a cell: a figure, and a disc in the accent under the one
+  // that is chosen. A span is a band from one disc to the other.
+  Widget _figure(OnePart part, RawCalendarDayDetails day) {
+    final c = part.colors;
+    final first = day.selected || day.isRangeStart;
+    final last = day.isRangeEnd || day.isPreviewEnd;
+    final chosen = first || last;
+    final between = day.inRange || day.inPreview;
+    final off = part.isDisabled || !day.inMonth;
+    final ink = chosen
+        ? part.onAccent
+        : off
+        ? (part.isStrong && !part.isDisabled ? c.hint : c.inkOff)
+        : day.date.weekday == DateTime.sunday
+        ? c.sunday
+        : day.isToday
+        ? part.accentInk
+        : c.ink;
+    return SizedBox(
+      height: _row,
+      child: OnePressable(
+        minSize: Size.zero,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (between && !(first && last))
+              Positioned.fill(
+                child: Align(
+                  alignment: first
+                      ? AlignmentDirectional.centerEnd
+                      : last
+                      ? AlignmentDirectional.centerStart
+                      : Alignment.center,
+                  child: FractionallySizedBox(
+                    widthFactor: chosen ? 0.5 : 1,
+                    child: SizedBox(
+                      height: _disc,
+                      child: ColoredBox(
+                        color: part.accent.withValues(alpha: 0.16),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            part.surface(
+              OneFace(
+                fill: chosen
+                    ? (off ? c.fade(part.accent) : part.accent)
+                    : c.card.withValues(alpha: 0),
+                radius: _disc / 2,
+              ),
+              child: SizedBox.square(
+                dimension: _disc,
+                child: Center(
+                  child: Text(
+                    '${day.date.day}',
+                    style: part.text(
+                      oneWeight(part.theme.textTheme.control, 400).copyWith(
+                        fontSize: 15,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                      ink,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static const double _row = 32, _disc = 28;
 }

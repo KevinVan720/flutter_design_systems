@@ -165,7 +165,7 @@ class OneColors with Diagnosticable {
     onToast: Color(0xFFFFFFFF),
     cell: Color(0xFFF6F6F8),
     off: Color(0xFFA3A2A7),
-    track: Color(0xFFDCDCE0),
+    track: Color(0xFFE5E5E8),
     knob: Color(0xFFFFFFFF),
     thumb: Color(0xFFFCFCFE),
     ink: Color(0xFF000000),

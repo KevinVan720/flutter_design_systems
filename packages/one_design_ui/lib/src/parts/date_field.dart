@@ -93,6 +93,7 @@ class OneDateField extends StatelessWidget {
       child: OneChooser(
         title: labelText ?? semanticLabel ?? words.datePickerHelpText,
         builder: (context, close) => OneCalendar(
+          cells: false,
           firstDate: firstDate ?? DateTime(1900),
           lastDate: lastDate ?? DateTime(2100, 12, 31),
           selectedDate: value,

@@ -7,6 +7,7 @@ import '../face/outline.dart';
 import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'choices.dart' show OneCheckbox, OneRadio;
 import 'common.dart';
 import 'kit.dart' show OneDivider;
 import 'row_layout.dart';
@@ -147,6 +148,16 @@ class _Row extends StatelessWidget {
     final second = tile.value ?? tile.subtitle;
     final end = tile.trailing;
     final lead = tile.leading;
+    final inner = part
+        .padding(
+          EdgeInsetsDirectional.fromSTEB(
+            lead == null ? 18 : 17,
+            11.5,
+            18,
+            11.5,
+          ),
+        )
+        .resolve(part.direction);
     final face = part
         .face(
           OneFace(
@@ -171,14 +182,7 @@ class _Row extends StatelessWidget {
           minHeight: least?.height ?? part.height(second == null ? 52 : 67),
         ),
         child: Padding(
-          padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(
-              lead == null ? 18 : 17,
-              11.5,
-              18,
-              11.5,
-            ),
-          ),
+          padding: EdgeInsets.only(left: inner.left, right: inner.right),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(c.ink), size: 21),
             child: OneRowLayout(
@@ -193,6 +197,9 @@ class _Row extends StatelessWidget {
                       ),
                     ),
               gap: 14.5,
+              room: inner.vertical / 2,
+              // A box or a ring stands where an icon does.
+              leadWidth: lead is OneCheckbox || lead is OneRadio ? 31 : null,
               words: OneInRow(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

@@ -16,14 +16,14 @@ enum _Kind { neutral, primary, text }
 ///
 /// {@category Actions}
 enum OneButtonSize {
-  /// 48 high: the one button at the foot of a page.
-  large(48, 24, 160, 20, 16.8),
+  /// 52 high: the one button at the foot of a page.
+  large(52, 24, 160, 20, 17),
 
   /// 40 high: a button on a page or a card.
   medium(40, 20, 92, 18, 15.2),
 
-  /// 34 high: a button in a row.
-  small(34, 16, 0, 16, 14);
+  /// 36 high: a button in a row.
+  small(36, 16, 0, 16, 14.6);
 
   const OneButtonSize(
     this.height,
@@ -42,7 +42,7 @@ enum OneButtonSize {
 /// A button: a grey pill with its words in the middle.
 ///
 /// [OneButton.primary] is the page's main action, in the accent.
-/// [OneButton.text] is words in the accent without a face. At the foot of a
+/// [OneButton.text] is its words without a face. At the foot of a
 /// dialog every button is words alone, with a short line between two of them.
 /// While [loading] is true a ring turns in it, the button keeps its width and
 /// its focus, and a press does nothing.
@@ -178,13 +178,7 @@ class OneButton extends StatelessWidget {
                 ? part.onAccent.withValues(alpha: c.isDark ? 0.4 : 0.85)
                 : part.look.foregroundColor ?? part.onAccent,
           _Kind.neutral => part.ink(red ? c.danger : c.ink),
-          _Kind.text => part.ink(
-            red
-                ? c.danger
-                : foot
-                ? c.ink
-                : part.accentInk,
-          ),
+          _Kind.text => part.ink(red ? c.danger : c.ink),
         };
         final least = part.look.minimumSize;
         final height = part.height(
@@ -610,17 +604,22 @@ class _DotsPainter extends CustomPainter {
   final Animation<double> turn;
   final Color color, lead;
 
+  static const Curve _way = Cubic(0.36, 0.05, 0.3, 1);
+
   @override
   void paint(Canvas canvas, Size size) {
     final middle = size.center(Offset.zero);
     final way = turn.value * 2 * math.pi;
-    // Nearest to the middle while the first is at the left.
-    final far = size.width * (0.261 - 0.105 * math.cos(way));
+    // Nearest to the middle while the first is at the left; out and back in,
+    // each on the same curve.
+    final half = _way.transform(turn.value * 2 % 1);
+    final far =
+        size.width * (0.17 + 0.228 * (turn.value < 0.5 ? half : 1 - half));
     for (var i = 3; i >= 0; i--) {
       final at = math.pi + way - i * math.pi / 2;
       canvas.drawCircle(
         middle + Offset(math.cos(at), math.sin(at)) * far,
-        size.width * 0.0855,
+        size.width * 0.101,
         Paint()..color = i == 0 ? lead : color,
       );
     }

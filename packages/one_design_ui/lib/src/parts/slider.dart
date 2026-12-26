@@ -122,7 +122,7 @@ class OneSlider extends StatelessWidget {
               part: part,
               fraction: details.fraction,
               inset: details.inset,
-              thickness: stepped ? 2 + (at - 3) * held : at * (1 + 0.45 * held),
+              thickness: at * (1 + 0.32 * held),
               steps: stepped ? divisions : null,
               warnFrom: warnFrom == null
                   ? null
@@ -271,6 +271,7 @@ class OneValueTrack extends StatelessWidget {
     this.thickness = 11,
     this.steps,
     this.warnFrom,
+    this.roundEnd = false,
   });
 
   /// The part it belongs to.
@@ -294,6 +295,9 @@ class OneValueTrack extends StatelessWidget {
 
   /// From where on the empty bar is red, 0 to 1; null for none.
   final double? warnFrom;
+
+  /// Whether the value ends round; straight where a knob covers its end.
+  final bool roundEnd;
 
   @override
   Widget build(BuildContext context) {
@@ -321,9 +325,7 @@ class OneValueTrack extends StatelessWidget {
                   child: FractionallySizedBox(
                     alignment: AlignmentDirectional.centerEnd,
                     widthFactor: 1 - from,
-                    child: ColoredBox(
-                      color: Color.lerp(c.track, c.danger, 0.3)!,
-                    ),
+                    child: const ColoredBox(color: Color(0xFFF7C0BD)),
                   ),
                 ),
               // The value ends straight: a knob covers it, or the bar shows it
@@ -337,8 +339,13 @@ class OneValueTrack extends StatelessWidget {
                     inset: inset,
                     direction: part.direction,
                   ),
-                  child: ColoredBox(
-                    color: part.isDisabled ? c.fade(fill) : fill,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: part.isDisabled ? c.fade(fill) : fill,
+                      borderRadius: roundEnd
+                          ? BorderRadius.circular(radius)
+                          : null,
+                    ),
                   ),
                 ),
               ),
@@ -348,8 +355,8 @@ class OneValueTrack extends StatelessWidget {
                     steps: own,
                     inset: inset,
                     reached: fraction,
-                    on: part.isDisabled ? c.fade(fill) : fill,
-                    off: c.track,
+                    on: part.onAccent.withValues(alpha: 0.5),
+                    off: Color.lerp(c.track, c.ink, c.isDark ? 0.16 : 0.27)!,
                     direction: part.direction,
                   ),
                 ),
@@ -387,7 +394,7 @@ class _Dots extends CustomPainter {
           direction == TextDirection.ltr ? x : size.width - x,
           size.height / 2,
         ),
-        3,
+        size.height * 0.3,
         Paint()..color = share <= reached + 0.001 ? on : off,
       );
     }

@@ -544,6 +544,7 @@ class OneWheelPicker extends StatelessWidget {
     this.semanticLabel,
     this.visibleItemCount = 5,
     this.isLarge = false,
+    this.separator,
     this.autofocus = false,
     this.style,
   });
@@ -563,8 +564,12 @@ class OneWheelPicker extends StatelessWidget {
   /// How many rows a wheel shows.
   final int visibleItemCount;
 
-  /// Whether the figures are as large as an alarm's, for a time.
+  /// Whether the figures are as large as an alarm's, on a page of their own.
   final bool isLarge;
+
+  /// What stands between two wheels, such as ":" between hours and minutes,
+  /// for the place after each wheel but the last; null for nothing.
+  final String? Function(int column)? separator;
 
   /// Whether the first wheel takes the focus when it opens.
   final bool autofocus;
@@ -580,12 +585,12 @@ class OneWheelPicker extends StatelessWidget {
     });
     final c = rest.colors;
     final text = isLarge
-        ? rest.theme.textTheme.display
-        : rest.theme.textTheme.largeTitle.copyWith(fontSize: 28, height: 1.2);
+        ? rest.theme.textTheme.display.copyWith(fontSize: 43, height: 1.2)
+        : rest.theme.textTheme.largeTitle.copyWith(fontSize: 30, height: 1.2);
     // A wheel keeps its rows whole, so past 130 % its figures stay as they are.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final row = math.max(
-      isLarge ? 58.0 : 48.0,
+      isLarge ? 72.0 : 54.7,
       scaler.scale(text.fontSize!) * 1.2 + 6,
     );
     return RawPicker(
@@ -600,21 +605,30 @@ class OneWheelPicker extends StatelessWidget {
       diameterRatio: 100,
       perspective: 0.0001,
       squeeze: 1,
-      itemBuilder: (context, item) => Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            item.label,
-            maxLines: 1,
-            textScaler: scaler,
-            // The wheel gives the colour: here only how much of it.
-            style: rest.text(
-              text.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              c.ink.withValues(alpha: item.enabled ? 1 : 0.4),
+      itemBuilder: (context, item) {
+        final face = oneWeight(text, item.selected ? 600 : 400);
+        return Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              item.label,
+              maxLines: 1,
+              textScaler: scaler,
+              // The wheel gives the colour: here only how much of it.
+              style: rest.text(
+                face.copyWith(
+                  // Words beside figures are smaller than they are.
+                  fontSize: !isLarge && !_figure.hasMatch(item.label)
+                      ? text.fontSize! * 0.8
+                      : null,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                ),
+                c.ink.withValues(alpha: item.enabled ? 1 : 0.4),
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
       columnBuilder: (context, details, wheel) => _wheel(
         OnePart(context, layers, {
           ...details.states,
@@ -627,17 +641,31 @@ class OneWheelPicker extends StatelessWidget {
         children: [
           for (final (i, wheel) in list.indexed) ...[
             if (i > 0)
-              SizedBox(
-                width: rest.isStrong ? 1 : 0.5,
-                height: row * 2.4,
-                child: ColoredBox(color: c.rule),
-              ),
+              if (separator?.call(i - 1) case final between?)
+                ExcludeSemantics(
+                  child: SizedBox(
+                    width: 0,
+                    height: row,
+                    child: OverflowBox(
+                      maxWidth: row,
+                      child: Center(
+                        child: Text(
+                          between,
+                          textScaler: scaler,
+                          style: rest.text(text, rest.ink(c.ink)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             Expanded(child: wheel),
           ],
         ],
       ),
     );
   }
+
+  static final RegExp _figure = RegExp(r'\p{N}', unicode: true);
 
   Widget _wheel(OnePart part, Widget wheel, double row) => Stack(
     alignment: Alignment.center,

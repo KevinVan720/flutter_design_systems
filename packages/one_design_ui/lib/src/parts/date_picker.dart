@@ -157,6 +157,7 @@ class OneDatePicker extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             OneCalendar(
+              cells: false,
               firstDate: firstDate,
               lastDate: lastDate,
               selectedDate: day,
@@ -296,6 +297,7 @@ class OneDateRangePicker extends StatelessWidget {
           focusNode: focusNode,
         ),
         builder: (context, close) => OneCalendar.range(
+          cells: false,
           firstDate: firstDate,
           lastDate: lastDate,
           selectedRange: span,
@@ -454,6 +456,7 @@ class OneDateTimePicker extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 OneMonths(
+                  cells: false,
                   controller: picker.calendar,
                   autofocus: true,
                   style: calendarStyle,

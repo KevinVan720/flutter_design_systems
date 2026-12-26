@@ -64,20 +64,32 @@ class OneLink extends StatelessWidget {
         final part = OnePart(context, layers, states);
         final ink = part.ink(part.accent);
         return OnePressable(
-          child: part.surface(
-            oneLinkFace(part),
-            child: Padding(
-              padding: part.padding(
-                const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-              ),
-              child: DefaultTextStyle.merge(
-                style: part.text(
-                  const TextStyle(decoration: TextDecoration.none),
-                  ink,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // The words line up with others; what a press lays under them
+              // is a little wider.
+              Positioned(
+                left: -3,
+                right: -3,
+                top: 0,
+                bottom: 0,
+                child: part.surface(
+                  oneLinkFace(part),
+                  child: const SizedBox.expand(),
                 ),
-                child: child,
               ),
-            ),
+              Padding(
+                padding: part.padding(const EdgeInsets.symmetric(vertical: 2)),
+                child: DefaultTextStyle.merge(
+                  style: part.text(
+                    const TextStyle(decoration: TextDecoration.none),
+                    ink,
+                  ),
+                  child: child,
+                ),
+              ),
+            ],
           ),
         );
       },

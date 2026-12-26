@@ -17,6 +17,8 @@ class OneRowLayout
     required this.words,
     this.end,
     this.gap = 16,
+    this.room = 0,
+    this.leadWidth,
   });
 
   /// What leads the row.
@@ -31,6 +33,14 @@ class OneRowLayout
   /// The room after [lead].
   final double gap;
 
+  /// The room over and under the words. A control beside them has a target
+  /// higher than what it shows and may reach into it.
+  final double room;
+
+  /// How wide [lead] counts as, in the middle of a wider one: a control's
+  /// target reaches past what it shows. As wide as it is when null.
+  final double? leadWidth;
+
   @override
   Iterable<Enum> get slots => _Slot.values;
 
@@ -44,21 +54,26 @@ class OneRowLayout
   @override
   SlottedContainerRenderObjectMixin<Enum, RenderBox> createRenderObject(
     BuildContext context,
-  ) => _RenderRow(Directionality.of(context), gap);
+  ) => _RenderRow(Directionality.of(context), gap, room, leadWidth);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderRow)
         ..direction = Directionality.of(context)
-        ..gap = gap;
+        ..gap = gap
+        ..room = room
+        ..leadWidth = leadWidth;
 }
 
 class _RenderRow extends RenderBox
     with SlottedContainerRenderObjectMixin<Enum, RenderBox> {
-  _RenderRow(this._direction, this._leadGap);
+  _RenderRow(this._direction, this._leadGap, this._room, this._leadWidth);
 
   static const double _gap = 12;
   static const double _under = 4;
+
+  // The least room over and under what is not words.
+  static const double _least = 2;
 
   TextDirection _direction;
   set direction(TextDirection value) {
@@ -73,6 +88,23 @@ class _RenderRow extends RenderBox
     _leadGap = value;
     markNeedsLayout();
   }
+
+  double _room;
+  set room(double value) {
+    if (value == _room) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
+  double? _leadWidth;
+  set leadWidth(double? value) {
+    if (value == _leadWidth) return;
+    _leadWidth = value;
+    markNeedsLayout();
+  }
+
+  // How far a lead of [width] reaches past its place on each side.
+  double _past(double width) => math.max(0, width - (_leadWidth ?? width)) / 2;
 
   RenderBox? get _lead => childForSlot(_Slot.lead);
   RenderBox get _words => childForSlot(_Slot.words)!;
@@ -99,7 +131,9 @@ class _RenderRow extends RenderBox
     final lead = _lead, end = _end;
     final loose = BoxConstraints(maxWidth: constraints.maxWidth);
     final leadSize = lead == null ? Size.zero : lay(lead, loose);
-    final from = lead == null ? 0.0 : leadSize.width + _leadGap;
+    final past = _past(leadSize.width);
+    final from = lead == null ? 0.0 : leadSize.width - 2 * past + _leadGap;
+    final least = math.min(_room, _least);
     final bounded = constraints.maxWidth.isFinite;
     final room = math.max(constraints.maxWidth - from, 0.0);
     final endSize = end == null
@@ -116,7 +150,10 @@ class _RenderRow extends RenderBox
         ? wordsSize.height + _under + endSize.height
         : wordsSize.height;
     final height = constraints.constrainHeight(
-      math.max(leadSize.height, math.max(column, endSize.height)),
+      math.max(
+        column + 2 * _room,
+        math.max(leadSize.height, endSize.height) + 2 * least,
+      ),
     );
     final width = bounded
         ? constraints.maxWidth
@@ -130,7 +167,7 @@ class _RenderRow extends RenderBox
         final top = stacked
             ? middle(column) + (wordsSize.height - leadSize.height) / 2
             : middle(leadSize.height);
-        place(lead, Offset(x(0, leadSize.width), math.max(top, 0)));
+        place(lead, Offset(x(-past, leadSize.width), math.max(top, 0)));
       }
       place(_words, Offset(x(from, wordsSize.width), middle(column)));
       if (end != null) {
@@ -176,7 +213,7 @@ class _RenderRow extends RenderBox
   double _across(double Function(RenderBox box) of) {
     final lead = _lead, end = _end;
     return of(_words) +
-        (lead == null ? 0 : of(lead) + _leadGap) +
+        (lead == null ? 0 : of(lead) - 2 * _past(of(lead)) + _leadGap) +
         (end == null ? 0 : of(end) + _gap);
   }
 
@@ -204,6 +241,21 @@ class _RenderRow extends RenderBox
         offset + (child.parentData! as BoxParentData).offset,
       );
     }
+  }
+
+  // The lead's target reaches past the row's own start.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (super.hitTest(result, position: position)) return true;
+    final lead = _lead;
+    if (lead == null || _past(lead.size.width) == 0) return false;
+    final at = position - (lead.parentData! as BoxParentData).offset;
+    if (!lead.size.contains(at) ||
+        !hitTestChildren(result, position: position)) {
+      return false;
+    }
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 
   @override

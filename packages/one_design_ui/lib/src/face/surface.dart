@@ -493,7 +493,9 @@ class RenderOneSurface extends RenderProxyBox {
     }
     final canvas = context.canvas;
     if (lifted && face.edge == null) {
-      _paintLight(canvas, outline, shown * glass.edge!);
+      // A button on the page has hardly any.
+      final least = face.lift == OneLift.slight ? 0.3 : 1.0;
+      _paintLight(canvas, outline, shown * glass.edge! * least);
     }
     final edge = face.edge;
     if (edge != null && n.edge.x > 0.05) {

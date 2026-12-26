@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -132,7 +134,10 @@ class OneSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: oneOpeningMotion,
-        placement: const RawPopoverPlacement(gap: 8),
+        // The list opens over its field.
+        placement: RawPopoverPlacement(
+          gap: 4 - math.max(36, RawTapTargets.of(context).sizeOn().height),
+        ),
         surfaceBuilder: (context, info, menu) => OneMenuPanel(
           info: info,
           style: menuStyle,
@@ -156,6 +161,7 @@ class OneSelect<T extends Object> extends StatelessWidget {
           states,
           shown: field.label,
           hintText: hintText,
+          isCovered: field.isOpen,
         ),
       ),
       optionBuilder: (context, option, states) => OneMenuRow(
@@ -514,8 +520,9 @@ class OneMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon]. Not
-/// exported.
+/// The closed field of a select or a date: what is chosen, and [icon]. While
+/// it [isCovered] by its list nothing of its words looks out at the list's
+/// corners. Not exported.
 Widget oneChoiceField(
   BuildContext context,
   List<OneStyle?> layers,
@@ -523,6 +530,7 @@ Widget oneChoiceField(
   required String? shown,
   required String? hintText,
   OneIconData icon = OneIcons.chevronDown,
+  bool isCovered = false,
 }) {
   final part = OnePart(context, layers, states);
   final c = part.colors;
@@ -547,14 +555,19 @@ Widget oneChoiceField(
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    shown ?? hintText ?? '',
-                    // What is chosen is read whole.
-                    maxLines: shown == null ? 1 : null,
-                    overflow: shown == null ? TextOverflow.ellipsis : null,
-                    style: part.text(
-                      part.theme.textTheme.body,
-                      part.ink(shown == null ? c.hint : c.ink),
+                  child: AnimatedOpacity(
+                    opacity: isCovered ? 0 : 1,
+                    alwaysIncludeSemantics: true,
+                    duration: const Duration(milliseconds: 140),
+                    child: Text(
+                      shown ?? hintText ?? '',
+                      // What is chosen is read whole.
+                      maxLines: shown == null ? 1 : null,
+                      overflow: shown == null ? TextOverflow.ellipsis : null,
+                      style: part.text(
+                        part.theme.textTheme.body,
+                        part.ink(shown == null ? c.hint : c.ink),
+                      ),
                     ),
                   ),
                 ),
