@@ -192,7 +192,8 @@ class _CarbonDisclosureState extends State<CarbonDisclosure> {
       headerBuilder: (context, details) => RawButton(
         onPressed: details.toggle,
         semanticLabel: name,
-        excludeSemantics: true,
+        // A title that is more than words says itself.
+        excludeSemantics: name != null,
         mouseCursor: carbonCursor(layers),
         builder: (context, states, _) {
           final layered = RawStyleOf(layers, states);
