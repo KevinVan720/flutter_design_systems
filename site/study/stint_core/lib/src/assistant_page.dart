@@ -968,9 +968,14 @@ class _CardState extends State<_Card> {
       outcome.onAction,
       focusNode: _outcome,
     );
+    final action =
+        textWidth(context, outcome.action(w), kit.body(context)) +
+        2 * kit.quietInset;
     return LayoutBuilder(
       builder: (context, box) =>
-          box.maxWidth < MediaQuery.textScalerOf(context).scale(290)
+          box.maxWidth < MediaQuery.textScalerOf(context).scale(290) ||
+              // Large letters, as Pixel's: half of the line is the words'.
+              action > box.maxWidth / 2
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [words, button],

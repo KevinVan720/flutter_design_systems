@@ -503,7 +503,14 @@ void checkParts({
       await tap(tester, w.newChat);
       await ask(tester, askFor(AssistantThing.reminder, w));
       expect(nodes().map((node) => node.id).where(scrolled.contains), isEmpty);
-      // Its buttons are heard where they are drawn.
+      // Its buttons are heard where they are drawn. A look may draw its words
+      // in capitals, and a button half out of view is heard as far as it shows.
+      final label = find.textContaining(
+        RegExp(RegExp.escape(w.byComment), caseSensitive: false),
+        findRichText: true,
+      );
+      await Scrollable.ensureVisible(tester.element(label.last), alignment: .5);
+      await tester.pumpAndSettle();
       final button = control(w.byComment).evaluate().last;
       var place = button.rect;
       for (SemanticsNode? node = button; node != null; node = node.parent) {
@@ -511,9 +518,7 @@ void checkParts({
           place = MatrixUtils.transformRect(own, place);
         }
       }
-      final drawn = tester.getCenter(
-        find.textContaining(w.byComment, findRichText: true).last,
-      );
+      final drawn = tester.getCenter(label.last);
       expect(place.contains(drawn), isTrue, reason: '$drawn in $place');
     });
 

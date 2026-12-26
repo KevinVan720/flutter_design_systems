@@ -525,6 +525,34 @@ final _parts = <String, _Build>{
   ),
   'NeumorphicGauge': (hit) =>
       NeumorphicGauge(value: 40, figure: '40', name: 'Level', onPressed: hit),
+  'NeumorphicCodeBlock': (hit) =>
+      NeumorphicCodeBlock('dart run', label: 'Terminal', onCopy: hit),
+  'NeumorphicSoundBars': (hit) => NeumorphicSoundBars(
+    levels: const [.2, .8, .4, .6],
+    position: const Duration(seconds: 4),
+    duration: const Duration(seconds: 20),
+    onSeek: hit == null ? null : (_) => hit(),
+  ),
+  // The way back stands there once the reader has left the end.
+  'NeumorphicFollowEnd': (hit) {
+    final scroll = _own(ScrollController());
+    return SizedBox(
+      height: 240,
+      child: NeumorphicFollowEnd(
+        controller: scroll,
+        onFollowingChanged: (following) {
+          if (following) hit?.call();
+        },
+        child: ListView(
+          controller: scroll,
+          children: [
+            for (var i = 0; i < 40; i++)
+              SizedBox(height: 40, child: Text('Row $i')),
+          ],
+        ),
+      ),
+    );
+  },
 };
 
 /// Parts whose keyboard path is ui_core's own rather than a pressable's Enter and Space: after the first Tab, each drive
@@ -654,6 +682,31 @@ final _drives = <String, _Drive>{
   // A row: Enter opens it (Space chooses it).
   'NeumorphicDataTable': _tabUntil(LogicalKeyboardKey.enter),
   'NeumorphicTreeView': _tabUntil(LogicalKeyboardKey.enter),
+  // It copies with no listener too: onCopy only reports it.
+  'NeumorphicCodeBlock': (tester, count) async {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async => null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    await _tabUntil(LogicalKeyboardKey.enter)(tester, count);
+  },
+  // The arrows go a second back or on.
+  'NeumorphicSoundBars': _tabUntil(LogicalKeyboardKey.arrowRight),
+  // Tab reaches the way back, and Enter goes to the newest row.
+  'NeumorphicFollowEnd': (tester, count) async {
+    await tester.drag(find.byType(ListView), const Offset(0, 160));
+    await tester.pumpAndSettle();
+    final before = count();
+    for (var i = 0; i < 4 && count() == before; i++) {
+      await _key(tester, LogicalKeyboardKey.tab);
+      await _key(tester, LogicalKeyboardKey.enter);
+    }
+    expect(count(), before + 1);
+  },
 };
 
 /// Parts with no pressable target of their own: a handle, a wheel, a groove between panes.
@@ -669,6 +722,9 @@ const _noPressable = {
   'NeumorphicKnob',
   'NeumorphicHeatmap',
   'NeumorphicScatterChart',
+  'NeumorphicSoundBars',
+  // The way back comes only once the reader has left the end.
+  'NeumorphicFollowEnd',
   // Its card's buttons are the look's buttons, held to the floor as they are.
   'NeumorphicTour',
 };

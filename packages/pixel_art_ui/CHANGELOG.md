@@ -1,3 +1,20 @@
+## 5.4.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `PixelSwap` (a word or an icon changes where it stands and its
+  width follows), `PixelAnimatedRows` (rows come, go and move over), `PixelCounter` (a number that moves on digit by
+  digit), `PixelArrivingText` (text that comes in pieces, what is there never moving), `PixelFollowEnd` (a list that
+  stays at its newest row until the reader scrolls away, with a way back), `PixelWorkMark` (waiting, working, needs
+  you, paused, done, failed), `PixelCodeBlock` (lines with numbers, additions, removals and copying) and
+  `PixelSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `PixelWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Pixel Art Mono 10 along, the look's small letters all as wide, for `PixelCodeBlock`: a browser
+  has none. An app's own still wins, in the theme and at the block.
+- `PixelTheme.textScaleOf`: the reader's text size, for what an app draws itself and wants to grow with the text.
+
 ## 5.3.0
 
 ### Added

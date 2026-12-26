@@ -52,9 +52,9 @@ date and a switch row, and settings with Laque noire and a lacquer of the app's 
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, screen, app bar, navigation bar, navigation rail, navigation drawer, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar and more |
 | Forms | button, icon button, button group, toggle group, split button, link, kbd, text field, text area, search field, password field, input group, otp field, number field, select, combobox, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble and more |
+| Lists and data | card, list tile, list group, section header, disclosure, disclosure group, table, data table, divider, scroll area, split view, carousel, reorderable list, swipe row, pull to refresh, tree, accordion, message bubble, animated rows, followed list, code block, sound bars and more |
 | Overlays | dialog, panel, sheet, popover, hover card, tooltip, menu, context menu, tour |
-| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter |
+| Feedback | toaster, banner, badge, tag, progress bar, spinner, skeleton, status view, meter, work mark, swap, counter, arriving text |
 | Theme | theme, animated lacquer theme, theme data, colors, text theme, ornament |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
 
@@ -150,6 +150,6 @@ changelog shows.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Marcellus, Jost and Amiri use the SIL Open Font License 1.1. Lucide icons
-use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+The package uses the BSD 3-Clause License. Marcellus, Jost, Courier Prime and Amiri use the SIL Open Font License 1.1.
+Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
 `THIRD_PARTY_NOTICES/`.

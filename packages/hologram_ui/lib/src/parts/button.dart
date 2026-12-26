@@ -168,6 +168,7 @@ class HologramButton extends StatelessWidget {
             color: look.sideColor,
             effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
+            raised: RaisedKeys.of(context),
             child: ConstrainedBox(
               constraints: BoxConstraints(minWidth: min?.width ?? 64),
               child: RawControlBox(
@@ -290,6 +291,7 @@ class HologramIconButton extends StatelessWidget {
             color: look.sideColor,
             effects: look.effects,
             radius: hologramRadiusOf(look, side / 2),
+            raised: RaisedKeys.of(context),
             child: SizedBox.square(
               dimension: side,
               child: Center(

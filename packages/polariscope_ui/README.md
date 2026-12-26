@@ -24,7 +24,7 @@ reference](https://pub.dev/documentation/polariscope_ui/latest/)
 flutter pub add polariscope_ui
 ```
 
-The material's shader, its typeface (Archivo) and its icons come with the package.
+The material's shader, its typefaces (Archivo, and Azeret Mono for code) and its icons come with the package.
 
 ## A first app
 
@@ -203,10 +203,10 @@ RawTapTargetScope(
 | Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload |
 | Choices | checkbox, checkbox group, radio group, switch |
 | Dates and times | calendar, date field, date picker, date range picker, date and time picker, time field, dial picker, wheel picker, ruler picker |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure, animated rows, followed list, code block, sound bars |
 | Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat |
 | Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu |
-| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble |
+| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble, work mark, swap, counter, arriving text |
 | Charts | line, area, bar, scatter and donut charts, heatmap, sparkline |
 
 ## Platforms and requirements
@@ -215,5 +215,5 @@ Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Li
 
 ## Licence
 
-BSD 3-Clause. The typeface (SIL Open Font License 1.1) carries its own licence; see
+BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
 [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

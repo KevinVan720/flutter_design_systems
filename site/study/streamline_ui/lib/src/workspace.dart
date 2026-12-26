@@ -5,6 +5,7 @@ const _places = [
   StreamlineIcons.list,
   StreamlineIcons.folder,
   StreamlineIcons.clock,
+  _Glyphs.spark,
   StreamlineIcons.settings,
 ];
 
@@ -183,18 +184,23 @@ class _WorkspaceState extends State<_Workspace> {
         );
 
   /// A place: its bar over [body].
-  Widget screen(String title, Widget body, {List<Widget> actions = const []}) =>
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          StreamlineAppBar(
-            title: Text(title),
-            titleSpacing: margin,
-            actions: actions,
-          ),
-          Expanded(child: SafeArea(top: false, child: body)),
-        ],
-      );
+  Widget screen(
+    String title,
+    Widget body, {
+    Widget? leading,
+    List<Widget> actions = const [],
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      StreamlineAppBar(
+        title: Text(title),
+        leading: leading,
+        titleSpacing: margin,
+        actions: actions,
+      ),
+      Expanded(child: SafeArea(top: false, child: body)),
+    ],
+  );
 
   /// A page's own margins: 16 on a phone, 24 past it.
   double get margin => phone ? 16 : 24;
@@ -302,11 +308,11 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
-      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
-      // 'الضبط'.
+      // A phone's bar has room for five: Settings opens from Today there.
       final bar =
           StreamlineScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      final places = bar ? Place.bar : Place.values;
       return StreamlineTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -326,17 +332,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: StreamlineScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               StreamlineDestination(
                 icon: StreamlineIcon(_places[p.index]),
-                label: switch (p) {
-                  Place.settings when bar => w.settingsShort,
-                  _ => w.place(p),
-                },
+                label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge: their rows' padding past the head's.
           header: Builder(
@@ -390,6 +393,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

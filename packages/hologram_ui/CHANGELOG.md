@@ -1,3 +1,23 @@
+## 5.3.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `HologramSwap` (a word or an icon changes where it stands and
+  its width follows), `HologramAnimatedRows` (rows come, go and move over), `HologramCounter` (a number that moves on
+  digit by digit), `HologramArrivingText` (text that comes in pieces, what is there never moving), `HologramFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `HologramWorkMark` (waiting,
+  working, needs you, paused, done, failed), `HologramCodeBlock` (lines with numbers, additions, removals and copying)
+  and `HologramSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way,
+  keeps still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `HologramWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Azeret Mono along, a typeface with letters all as wide, for `HologramCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A place's name longer than its place in a bar or a rail is set a little smaller, not cut: "Proyectos" in the rail.
+
 ## 5.2.0
 
 ### Added

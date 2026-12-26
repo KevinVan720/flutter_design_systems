@@ -1,3 +1,24 @@
+## 5.4.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `SketchSwap` (a word or an icon changes where it stands and its
+  width follows), `SketchAnimatedRows` (rows come, go and move over), `SketchCounter` (a number that moves on digit by
+  digit), `SketchArrivingText` (text that comes in pieces, what is there never moving), `SketchFollowEnd` (a list that
+  stays at its newest row until the reader scrolls away, with a way back), `SketchWorkMark` (waiting, working, needs
+  you, paused, done, failed), `SketchCodeBlock` (lines with numbers, additions, removals and copying) and
+  `SketchSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `SketchWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Fantasque Sans Mono along, a typeface with letters all as wide, for `SketchCodeBlock`: a browser
+  has none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A disclosure's title keeps clear of its chevron where it fills the row, as in large text on a phone. One that is no
+  plain text (a mark and words) says its own words to a screen reader; it was a button without a name.
+
 ## 5.3.3
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as

@@ -3929,6 +3929,7 @@ class NeumorphicTextField extends StatefulWidget {
     this.leading,
     this.trailing,
     this.maxLines = 1,
+    this.minLines,
     this.counter,
     this.counterText,
     this.minHeight,
@@ -3945,6 +3946,7 @@ class NeumorphicTextField extends StatefulWidget {
     this.revealLabels,
     this.style,
   }) : assert(maxLines > 0),
+       assert(minLines == null || minLines > 0 && minLines <= maxLines),
        assert(!obscureText || maxLines == 1);
 
   /// Visual shell and editable text slots, before textFieldStyle.
@@ -4010,6 +4012,10 @@ class NeumorphicTextField extends StatefulWidget {
 
   /// The number of visible input lines; values above one use the multiline role.
   final int maxLines;
+
+  /// The lines an empty field shows; a field of more [maxLines] grows to them as it is written, as a chat's does.
+  /// Null: always [maxLines].
+  final int? minLines;
 
   /// The maximum number of input characters, when specified.
   final int? maxLength;
@@ -4095,6 +4101,7 @@ class NeumorphicTextField extends StatefulWidget {
         ),
       )
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(IntProperty('minLines', minLines, defaultValue: null))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(DoubleProperty('minHeight', minHeight, defaultValue: null))
       ..add(
@@ -4267,7 +4274,7 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
         if (widget.maxLength != null)
           LengthLimitingTextInputFormatter(widget.maxLength),
       ],
-      minLines: widget.maxLines,
+      minLines: widget.minLines ?? widget.maxLines,
       maxLines: widget.maxLines,
       cursorColor: t.colors.text,
       cursorWidth: 1.5,
@@ -4370,7 +4377,9 @@ class _NeumorphicTextFieldState extends State<NeumorphicTextField> {
           states: states,
           multiline: multi,
           shape: shape,
-          minHeight: widget.minHeight ?? (multi ? 92 : 48),
+          minHeight:
+              widget.minHeight ??
+              ((widget.minLines ?? widget.maxLines) > 1 ? 92 : 48),
           // The key's end floor is the floor above and below it after the density's step, which the box takes off its
           // padding: given as is, a compact groove would set the key 5 from its end against 8 above it, jammed into the
           // end. A send key at the end of one line stands as the eye key does, as far from the end as from the top and

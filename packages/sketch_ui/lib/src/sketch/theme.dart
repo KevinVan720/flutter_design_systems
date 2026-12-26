@@ -1215,6 +1215,14 @@ class SketchThemeData with Diagnosticable {
     this.statStyle,
     this.spinnerStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.avatarStyle,
     this.badgeStyle,
     this.mediaStyle,
@@ -1499,6 +1507,30 @@ class SketchThemeData with Diagnosticable {
   /// [SketchTimeline].
   final SketchStyle? timelineStyle;
 
+  /// [SketchSwap].
+  final SketchStyle? swapStyle;
+
+  /// [SketchAnimatedRows].
+  final SketchStyle? animatedRowsStyle;
+
+  /// [SketchCounter].
+  final SketchStyle? counterStyle;
+
+  /// [SketchArrivingText].
+  final SketchStyle? arrivingTextStyle;
+
+  /// [SketchFollowEnd].
+  final SketchStyle? followEndStyle;
+
+  /// [SketchWorkMark].
+  final SketchStyle? workMarkStyle;
+
+  /// [SketchCodeBlock].
+  final SketchStyle? codeBlockStyle;
+
+  /// [SketchSoundBars].
+  final SketchStyle? soundBarsStyle;
+
   /// [SketchAvatar] and [SketchAvatarGroup].
   final SketchStyle? avatarStyle;
 
@@ -1684,6 +1716,14 @@ class SketchThemeData with Diagnosticable {
     SketchStyle? statStyle,
     SketchStyle? spinnerStyle,
     SketchStyle? timelineStyle,
+    SketchStyle? swapStyle,
+    SketchStyle? animatedRowsStyle,
+    SketchStyle? counterStyle,
+    SketchStyle? arrivingTextStyle,
+    SketchStyle? followEndStyle,
+    SketchStyle? workMarkStyle,
+    SketchStyle? codeBlockStyle,
+    SketchStyle? soundBarsStyle,
     SketchStyle? avatarStyle,
     SketchStyle? badgeStyle,
     SketchStyle? mediaStyle,
@@ -1774,6 +1814,14 @@ class SketchThemeData with Diagnosticable {
     statStyle: statStyle ?? this.statStyle,
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
@@ -1887,6 +1935,14 @@ class SketchThemeData with Diagnosticable {
     statStyle,
     spinnerStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     avatarStyle,
     badgeStyle,
     mediaStyle,

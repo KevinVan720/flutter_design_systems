@@ -442,6 +442,11 @@ extension _TimeAndSettings on _WorkspaceState {
             ],
           ),
         ),
+        PixelListTile(
+          leading: const _Lead(child: PixelIcon(PixelIcons.flag)),
+          title: Text(w.takeTour),
+          onTap: takeTour,
+        ),
       ],
     );
     Widget column(List<Widget> groups) => Column(
@@ -453,8 +458,18 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ],
     );
-    return screen(
+    final page = screen(
       w.settings,
+      // Not in a phone's bar: it opens from Today, and goes back there.
+      leading: phone
+          ? PixelIconButton(
+              flat: true,
+              icon: const PixelIcon(PixelIcons.back),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .backButtonTooltip,
+              onPressed: () => go(Place.today),
+            )
+          : null,
       actions: [command],
       scrolled(
         (width) => grid.art(width) >= 760
@@ -468,6 +483,17 @@ extension _TimeAndSettings on _WorkspaceState {
               )
             // A phone has no keyboard to press the shortcuts on.
             : column([account, prefs, target, if (!phone) shortcuts, about]),
+      ),
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: page,
       ),
     );
   }

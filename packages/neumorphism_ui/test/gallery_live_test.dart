@@ -39,7 +39,12 @@ Set<String> builtWidgets(WidgetTester tester) => {
 
 /// Every public widget class the package declares, as shape_family_test reads them.
 Set<String> exportedWidgets() {
-  final hidden = {'NeumorphicFill', 'NeumorphicMark', 'NeumorphicEngraved'};
+  final hidden = {
+    'NeumorphicFill',
+    'NeumorphicMark',
+    'NeumorphicEngraved',
+    'NeumorphicComing',
+  };
   final declaration = RegExp(
     r'class\s+((?:Neumorphic|AnimatedNeumorphic)\w+)\s*(?:<[^\n]*?>)?\s+extends\s+(\w+)',
   );

@@ -34,6 +34,29 @@ void main() {
       'Saved locally',
     );
   });
+  testWidgets('a disclosure whose title is a row is heard by its words', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(
+      neumorphicApp(
+        const Center(
+          child: NeumorphicDisclosure(
+            title: Row(
+              children: [Expanded(child: Text('Looked at 10 entries'))],
+            ),
+            child: Text('Timesheet'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.text('Looked at 10 entries')),
+      isSemantics(label: 'Looked at 10 entries', isButton: true),
+    );
+    semantics.dispose();
+  });
   testWidgets('controlled disclosure returns focus when content closes', (
     tester,
   ) async {

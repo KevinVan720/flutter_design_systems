@@ -24,7 +24,7 @@ reference](https://pub.dev/documentation/hologram_ui/latest/)
 flutter pub add hologram_ui
 ```
 
-Sora and Lucide's icons come with the package.
+Sora, Azeret Mono for code, and Lucide's icons come with the package.
 
 ## A first app
 

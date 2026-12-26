@@ -1,5 +1,6 @@
 import 'package:hologram_ui/hologram_ui.dart';
 
+import 'sheets/changes.dart';
 import 'sheets/charts.dart';
 import 'sheets/core.dart';
 import 'sheets/data.dart';
@@ -77,6 +78,7 @@ class _HologramGalleryAppState extends State<HologramGalleryApp> {
               'dates' => const DatesSheet(),
               'data' => const DataSheet(),
               'pickers' => const PickersSheet(),
+              'changes' => const ChangesSheet(),
               _ => CoreSheet(
                 night: _night,
                 effects: _effects,

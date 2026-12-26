@@ -1,3 +1,27 @@
+## 5.7.0
+
+### Added
+
+- Small parts for what changes in front of the reader: `NeumorphicSwap` (a word or an icon changes where it stands and
+  its width follows), `NeumorphicAnimatedRows` (rows come, go and move over), `NeumorphicCounter` (a number that moves
+  on digit by digit), `NeumorphicArrivingText` (text that comes in pieces, what is there never moving),
+  `NeumorphicFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `NeumorphicWorkMark` (waiting, working, needs you, paused, done, failed), `NeumorphicCodeBlock` (lines with numbers,
+  additions, removals and copying) and `NeumorphicSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
+  a slot in the theme.
+- A timeline's entry takes a `mark`, a `NeumorphicWorkMark` for one, in place of its dot. The line makes room for it,
+  at any text size.
+- `NeumorphicTextField.minLines`: a field of several lines starts at as many and grows to `maxLines` as it is written, as a
+  chat's does.
+- The package brings Red Hat Mono along, a typeface with letters all as wide, for `NeumorphicCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
+  without a name.
+
 ## 5.6.0
 
 ### Added

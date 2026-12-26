@@ -7,9 +7,11 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons.dart';
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
+import '../theme/bands.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -544,6 +546,32 @@ class _SideThumb extends StatelessWidget {
           );
         },
       ),
+    ),
+  );
+}
+
+/// A plate's plastic round [child]: a card's, a code block's, tinted while
+/// [focused].
+Widget plateFace(
+  BuildContext context, {
+  required Object kind,
+  required Widget child,
+  PolariscopeBands? bands,
+  bool focused = false,
+}) {
+  final theme = PolariscopeTheme.of(context);
+  return Moulding(
+    kind: kind,
+    mould: Mould(
+      ground: theme.colors.plate,
+      radius: theme.shapes.plate,
+      plate: true,
+      bands: bands,
+    ),
+    focused: focused,
+    child: DefaultTextStyle.merge(
+      style: TextStyle(color: theme.colors.ink),
+      child: AppContent(child: child),
     ),
   );
 }

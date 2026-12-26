@@ -735,4 +735,36 @@ void main() {
       expect(color('Here'), want);
     }
   });
+
+  testWidgets('a name longer than its place in a rail is whole, only smaller', (
+    tester,
+  ) async {
+    await pumpHost(
+      tester,
+      SizedBox(
+        height: 420,
+        child: HologramNavigationRail(
+          destinations: const [
+            HologramDestination(icon: Text('◇'), label: 'Hoy'),
+            HologramDestination(icon: Text('▢'), label: 'Correspondencia'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    final rail = tester.getRect(find.byType(HologramNavigationRail));
+    final long = tester.getRect(find.text('Correspondencia'));
+    expect(long.left, greaterThan(rail.left + 8));
+    expect(long.right, lessThan(rail.right - 8));
+    final words = tester.renderObject<RenderParagraph>(
+      find.text('Correspondencia'),
+    );
+    expect(words.didExceedMaxLines, isFalse);
+    expect(words.size.width, greaterThan(long.width));
+    // One that fits keeps its size.
+    final short = tester.renderObject<RenderParagraph>(find.text('Hoy'));
+    expect(short.size.width, tester.getSize(find.text('Hoy')).width);
+    expect(tester.getRect(find.text('Hoy')).width, short.size.width);
+  });
 }

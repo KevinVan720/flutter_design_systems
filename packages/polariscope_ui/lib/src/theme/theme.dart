@@ -14,6 +14,10 @@ import 'style.dart';
 /// package.
 const String polariscopeFontFamily = 'Archivo';
 
+/// The typeface of code, its letters all as wide: Azeret Mono (OFL), in one
+/// weight, with Latin letters and signs. A browser has none of its own to give.
+const String polariscopeCodeFontFamily = 'Azeret Mono';
+
 /// The package Archivo comes from.
 const String polariscopeFontPackage = 'polariscope_ui';
 
@@ -226,6 +230,14 @@ class PolariscopeThemeData with Diagnosticable {
     this.kbdStyle,
     this.descriptionListStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.mediaStyle,
     this.statStyle,
     this.chatBubbleStyle,
@@ -500,6 +512,30 @@ class PolariscopeThemeData with Diagnosticable {
   /// The style of every [PolariscopeTimeline], under its own.
   final PolariscopeStyle? timelineStyle;
 
+  /// [PolariscopeSwap].
+  final PolariscopeStyle? swapStyle;
+
+  /// [PolariscopeAnimatedRows].
+  final PolariscopeStyle? animatedRowsStyle;
+
+  /// [PolariscopeCounter].
+  final PolariscopeStyle? counterStyle;
+
+  /// [PolariscopeArrivingText].
+  final PolariscopeStyle? arrivingTextStyle;
+
+  /// [PolariscopeFollowEnd].
+  final PolariscopeStyle? followEndStyle;
+
+  /// [PolariscopeWorkMark].
+  final PolariscopeStyle? workMarkStyle;
+
+  /// [PolariscopeCodeBlock].
+  final PolariscopeStyle? codeBlockStyle;
+
+  /// [PolariscopeSoundBars].
+  final PolariscopeStyle? soundBarsStyle;
+
   /// The style of every [PolariscopeMedia], under its own.
   final PolariscopeStyle? mediaStyle;
 
@@ -720,6 +756,14 @@ class PolariscopeThemeData with Diagnosticable {
     PolariscopeStyle? kbdStyle,
     PolariscopeStyle? descriptionListStyle,
     PolariscopeStyle? timelineStyle,
+    PolariscopeStyle? swapStyle,
+    PolariscopeStyle? animatedRowsStyle,
+    PolariscopeStyle? counterStyle,
+    PolariscopeStyle? arrivingTextStyle,
+    PolariscopeStyle? followEndStyle,
+    PolariscopeStyle? workMarkStyle,
+    PolariscopeStyle? codeBlockStyle,
+    PolariscopeStyle? soundBarsStyle,
     PolariscopeStyle? mediaStyle,
     PolariscopeStyle? statStyle,
     PolariscopeStyle? chatBubbleStyle,
@@ -825,6 +869,14 @@ class PolariscopeThemeData with Diagnosticable {
       kbdStyle: kbdStyle ?? this.kbdStyle,
       descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
       timelineStyle: timelineStyle ?? this.timelineStyle,
+      swapStyle: swapStyle ?? this.swapStyle,
+      animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+      counterStyle: counterStyle ?? this.counterStyle,
+      arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+      followEndStyle: followEndStyle ?? this.followEndStyle,
+      workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+      codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+      soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
       mediaStyle: mediaStyle ?? this.mediaStyle,
       statStyle: statStyle ?? this.statStyle,
       chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
@@ -957,6 +1009,14 @@ class PolariscopeThemeData with Diagnosticable {
     kbdStyle,
     descriptionListStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     mediaStyle,
     statStyle,
     chatBubbleStyle,

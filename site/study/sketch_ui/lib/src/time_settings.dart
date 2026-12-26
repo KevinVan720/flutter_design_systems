@@ -446,9 +446,20 @@ extension _TimeAndSettings on _WorkspaceState {
         title: Text(w.aboutDetail, maxLines: 8),
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
+      (rule) => SketchListTile(
+        leading: const _Lead(child: Icon(LucideIcons.signpost)),
+        title: Text(w.takeTour),
+        onTap: takeTour,
+      ),
     ]);
-    return SketchScreen(
-      topBar: SketchAppBar(title: Text(w.settings), actions: [command]),
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < _tabletWidth;
+    final page = SketchScreen(
+      topBar: SketchAppBar(
+        title: Text(w.settings),
+        onBack: phone ? () => go(Place.today) : null,
+        actions: [command],
+      ),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -480,10 +491,21 @@ extension _TimeAndSettings on _WorkspaceState {
                   prefs,
                   target,
                   // A phone has no keyboard to press them on.
-                  if (MediaQuery.sizeOf(context).width >= 600) shortcuts,
+                  if (!phone) shortcuts,
                   about,
                 ],
               ),
+      ),
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: page,
       ),
     );
   }

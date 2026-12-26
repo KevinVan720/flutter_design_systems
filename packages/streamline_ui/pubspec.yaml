@@ -64,3 +64,8 @@ flutter:
           weight: 500
         - asset: assets/fonts/NotoKufiArabic-600.ttf
           weight: 600
+
+    - family: Courier Prime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+          weight: 400
