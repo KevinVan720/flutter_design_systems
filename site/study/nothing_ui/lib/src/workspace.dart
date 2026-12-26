@@ -329,11 +329,14 @@ class _WorkspaceState extends State<_Workspace> {
             initialData: c.repository.now(),
             builder: (_, time) {
               final value = w.elapsed(time.data!.difference(timer.start));
-              return Text(
-                value,
-                textDirection: TextDirection.ltr,
-                semanticsLabel: w.elapsedLabel(value),
-                style: NothingTextTheme.sized(type.figure, 28),
+              return FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  value,
+                  textDirection: TextDirection.ltr,
+                  semanticsLabel: w.elapsedLabel(value),
+                  style: NothingTextTheme.sized(type.figure, 28),
+                ),
               );
             },
           ),

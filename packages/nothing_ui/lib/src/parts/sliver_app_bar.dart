@@ -136,6 +136,8 @@ class NothingSliverAppBar extends StatelessWidget {
                 ? null
                 : one,
             wraps: one < 0,
+            // Large text in a desktop's bar makes it higher.
+            least: compact && one >= 0 ? one + 8 : 0,
           ),
         );
       },
@@ -171,6 +173,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
     required this.large,
     required this.below,
     required this.wraps,
+    required this.least,
   });
 
   final NothingPart part;
@@ -186,8 +189,10 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
   final TextStyle large;
   final double? below;
   final bool wraps;
+  final double least;
 
-  double get _bar => nothingBarHeight(part, back: back != null);
+  double get _bar =>
+      math.max(nothingBarHeight(part, back: back != null), least);
 
   // How far a phone's name stands under the middle of the bar.
   double get _down => (back == null ? 47.5 : 42) + _tall;

@@ -521,6 +521,7 @@ class _Widget extends StatelessWidget {
       semanticsLabel: over,
       maxLines: 2,
       textAlign: under == null ? TextAlign.center : null,
+      textWidthBasis: TextWidthBasis.longestLine,
       style: type.caps,
     );
     final foot = under;
@@ -564,7 +565,12 @@ class _Widget extends StatelessWidget {
                     children: [
                       // Inside the circle's curve.
                       ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 130),
+                        constraints: BoxConstraints(
+                          maxWidth: math.max(
+                            130,
+                            MediaQuery.textScalerOf(context).scale(86),
+                          ),
+                        ),
                         child: name,
                       ),
                       middle,

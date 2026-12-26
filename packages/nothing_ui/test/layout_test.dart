@@ -113,6 +113,30 @@ void main() {
     });
   }
 
+  testWidgets("large text makes a desktop's bar higher", (tester) async {
+    window(tester, const Size(1440, 900), scale: 2);
+    await tester.pumpWidget(
+      const NothingApp(
+        home: CustomScrollView(
+          slivers: [
+            NothingSliverAppBar(title: 'Projects'),
+            NothingSliverPage(
+              sliver: SliverToBoxAdapter(child: Text('Workshops')),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final name = tester.getRect(find.text('Projects'));
+    expect(name.top, greaterThanOrEqualTo(0));
+    expect(
+      tester.getRect(find.text('Workshops')).top,
+      greaterThan(name.bottom),
+    );
+    await tester.pumpWidget(const SizedBox());
+  });
+
   for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
     testWidgets('page dots stand evenly round the open one', (tester) async {
       for (final page in [0, 2, 4]) {

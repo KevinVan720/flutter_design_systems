@@ -33,6 +33,7 @@ extension _Settings on _WorkspaceState {
         for (final l in StintLanguage.values)
           NothingMenuEntry(
             label: l.nativeName,
+            checked: l == p.language,
             onPressed: () => p.update(() => p.language = l),
           ),
       ],

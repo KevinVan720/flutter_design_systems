@@ -614,7 +614,11 @@ class _Choice extends StatelessWidget {
     semanticLabel: title,
     entries: [
       for (final (label, choose) in entries)
-        NothingMenuEntry(label: label, onPressed: choose),
+        NothingMenuEntry(
+          label: label,
+          checked: label == value,
+          onPressed: choose,
+        ),
     ],
     builder: (context, anchor) => NothingListTile(
       leading: NothingIcon(icon),
