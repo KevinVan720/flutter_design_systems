@@ -172,7 +172,8 @@ class NothingSlider extends StatelessWidget {
       final to = way > 0 ? (at + 0.001).floor() + 1 : (at - 0.001).ceil() - 1;
       final next = min + to.clamp(0, steps) * step;
       return _StepButton(
-        layers: layers,
+        way: way,
+        isLast: to == 0 || to == steps,
         icon: way > 0 ? _more : _less,
         semanticLabel: way > 0
             ? increaseLabel ?? [?semanticLabel, '+'].join(' ')
@@ -298,23 +299,49 @@ class NothingSlider extends StatelessWidget {
 const _less = NothingIconData('M2.8 12h18.4');
 const _more = NothingIconData('M2.8 12h18.4M12 2.8v18.4');
 
-class _StepButton extends StatelessWidget {
+class _StepButton extends StatefulWidget {
   const _StepButton({
-    required this.layers,
+    required this.way,
+    required this.isLast,
     required this.icon,
     required this.semanticLabel,
     required this.onPressed,
   });
 
-  final List<NothingStyle?> layers;
+  final int way;
+
+  // Whether there is no step after the next one.
+  final bool isLast;
   final NothingIconData icon;
   final String semanticLabel;
   final VoidCallback? onPressed;
 
   @override
+  State<_StepButton> createState() => _StepButtonState();
+}
+
+class _StepButtonState extends State<_StepButton> {
+  final FocusNode _node = FocusNode();
+
+  @override
+  void dispose() {
+    _node.dispose();
+    super.dispose();
+  }
+
+  void _press() {
+    // At the last step it goes off, and the keyboard stays with the slider.
+    if (widget.isLast && _node.hasPrimaryFocus) {
+      widget.way > 0 ? _node.previousFocus() : _node.nextFocus();
+    }
+    widget.onPressed?.call();
+  }
+
+  @override
   Widget build(BuildContext context) => RawButton(
-    onPressed: onPressed,
-    semanticLabel: semanticLabel,
+    focusNode: _node,
+    onPressed: widget.onPressed == null ? null : _press,
+    semanticLabel: widget.semanticLabel,
     builder: (context, states, _) {
       final part = NothingPart(context, const [], states);
       final size = part.isCompact ? 32.0 : 40.0;
@@ -325,7 +352,7 @@ class _StepButton extends StatelessWidget {
             dimension: size,
             child: Center(
               child: NothingIcon(
-                icon,
+                widget.icon,
                 size: part.isCompact ? 20 : 24,
                 color: part.iconInk(part.colors.main),
               ),

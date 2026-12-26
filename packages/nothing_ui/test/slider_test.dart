@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 import 'package:nothing_ui/src/parts/slider.dart' show NothingValueTrack;
@@ -90,6 +91,40 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Size +'));
     await tester.tap(find.bySemanticsLabel('Size −'));
     expect(asked, [2, 1]);
+  });
+
+  testWidgets('the keyboard stays with the slider at the last step', (
+    tester,
+  ) async {
+    var value = 2.0;
+    await show(
+      tester,
+      StatefulBuilder(
+        builder: (context, setState) => Column(
+          children: [
+            NothingButton(onPressed: () {}, child: const Text('Before')),
+            NothingSlider(
+              value: value,
+              max: 3,
+              divisions: 3,
+              semanticLabel: 'Size',
+              onChanged: (next) => setState(() => value = next),
+            ),
+          ],
+        ),
+      ),
+    );
+    // Past the button before it, the minus and the slider, to the plus.
+    for (var i = 0; i < 4; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(value, 3);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
+    await tester.pump();
+    expect(value, 2);
   });
 
   testWidgets('the minus and the plus can be left out', (tester) async {
