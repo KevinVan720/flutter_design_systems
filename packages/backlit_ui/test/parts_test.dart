@@ -578,6 +578,29 @@ void main() {
     });
   }
 
+  testWidgets('a tooltip is not said twice', (tester) async {
+    final semantics = tester.ensureSemantics();
+    for (final (message, tip) in [
+      ('Delete', ''),
+      ('Delete for all', 'Delete for all'),
+    ]) {
+      await show(
+        tester,
+        BacklitTooltip(
+          message: message,
+          child: BacklitIconButton(
+            icon: const BacklitIcon(BacklitIcons.trash),
+            semanticLabel: 'Delete',
+            onPressed: () {},
+          ),
+        ),
+      );
+      final node = tester.getSemantics(find.byType(BacklitTooltip));
+      expect(node.getSemanticsData().label, 'Delete');
+      expect(node.getSemanticsData().tooltip, tip);
+    }
+    semantics.dispose();
+  });
   testWidgets('a toast comes, answers and goes', (tester) async {
     late BuildContext page;
     var undone = 0;

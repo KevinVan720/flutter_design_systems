@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../light/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart';
 import 'common.dart';
 import 'float.dart';
 import 'select.dart' show backlitPlainEdge;
@@ -14,7 +15,8 @@ import 'select.dart' show backlitPlainEdge;
 /// focus.
 ///
 /// A [BacklitIconButton] says what it does to a screen reader by itself; a
-/// tooltip says it to everybody else.
+/// tooltip says it to everybody else. Where both have the same words, a screen
+/// reader hears them once.
 ///
 /// ```dart
 /// BacklitTooltip(
@@ -41,7 +43,8 @@ class BacklitTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too.
+  /// The words; a screen reader reads them too, unless they are the
+  /// [BacklitIconButton.semanticLabel] of [child].
   final String? message;
 
   /// What is shown in place of [message]: words in several styles, a key.
@@ -53,6 +56,13 @@ class BacklitTooltip extends StatelessWidget {
 
   /// What it is about.
   final Widget child;
+
+  // The web joins a control's name and its tooltip: the same words would be
+  // read twice.
+  bool get _repeatsName => switch (child) {
+    BacklitIconButton(:final semanticLabel) => semanticLabel == message,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -66,7 +76,7 @@ class BacklitTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: _repeatsName ? null : message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
         tooltipBuilder: _build,
