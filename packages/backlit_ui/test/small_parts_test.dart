@@ -69,6 +69,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => BacklitFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => BacklitWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           BacklitCodeBlock.lines(lines, label: label, lineNumbers: true),
@@ -283,6 +288,86 @@ void main() {
     await tester.pumpAndSettle();
     expect(scroll.position.extentAfter, 0);
     expect(find.byType(RawButton), findsNothing);
+  });
+
+  testWidgets('A long answer is read from its start', (tester) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    final question = GlobalKey();
+    final key = GlobalKey<_TurnsState<int>>();
+    await show(
+      tester,
+      _Turns<int>(
+        key: key,
+        first: 0,
+        builder: (context, lines) => SizedBox(
+          height: 200,
+          child: BacklitFollowEnd(
+            controller: scroll,
+            keepInView: question,
+            child: SingleChildScrollView(
+              controller: scroll,
+              child: Column(
+                children: [
+                  for (var i = 0; i < 20; i++) Text('Row $i'),
+                  Text('How long is the route?', key: question),
+                  for (var i = 0; i < lines; i++) Text('Line $i'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final list = tester.getRect(find.byType(BacklitFollowEnd));
+    for (final lines in const [3, 12, 40]) {
+      key.currentState!.turn(lines);
+      await tester.pumpAndSettle();
+    }
+    final asked = tester.getRect(find.byKey(question));
+    expect(asked.top, greaterThanOrEqualTo(list.top - 0.5));
+    expect(asked.bottom, lessThan(list.center.dy));
+  });
+
+  testWidgets('Words that are no code run the way their reader reads', (
+    tester,
+  ) async {
+    for (final direction in [null, TextDirection.rtl]) {
+      await show(
+        tester,
+        BacklitCodeBlock('الممر', copyable: false, textDirection: direction),
+        direction: TextDirection.rtl,
+      );
+      final block = tester.getRect(find.byType(BacklitCodeBlock));
+      final word = tester.getRect(find.textContaining('الممر').last);
+      expect(
+        word.center.dx < block.center.dx,
+        direction == null,
+        reason: '$direction',
+      );
+    }
+  });
+
+  testWidgets('Lines too long for the block are a stop for Tab', (
+    tester,
+  ) async {
+    BacklitFace face() => tester
+        .widgetList<BacklitSurface>(
+          find.descendant(
+            of: find.byType(BacklitCodeBlock),
+            matching: find.byType(BacklitSurface),
+          ),
+        )
+        .first
+        .face;
+    await show(
+      tester,
+      BacklitCodeBlock('final route = ' * 12, copyable: false),
+    );
+    expect(face().line, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    expect(face().line, 1);
   });
 
   testWidgets('Only work under way is lit', (tester) async {
