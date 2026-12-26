@@ -25,6 +25,8 @@
   keeps it.
 - `ComicSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
 - `ComicDivider` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
+- A button that stands on its print jumps twice as far off it under the keyboard (4 px at the default depth). The step
+  was hard to see beside a button without the focus.
 
 ## 5.4.1
 
