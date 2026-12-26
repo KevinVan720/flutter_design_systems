@@ -310,6 +310,22 @@ void main() {
     expect(_inset, 20);
   });
 
+  testWidgets("one that covers the bar stands on the screen's foot, the "
+      'bottom inset its own, and the keyboard still lifts it', (tester) async {
+    await _pump(
+      tester,
+      open: () => RawBottomSheetRoute<void>(
+        coversNavigationBar: true,
+        builder: (context, details) => _floating(context),
+      ),
+    );
+    expect(tester.getRect(find.byKey(_card)).bottom, 844 - 16);
+    expect(_inset, 20);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    expect(tester.getRect(find.byKey(_card)).bottom, 844 - 300 - 16);
+  });
+
   testWidgets("a sheet on the place's own navigator ends above the bar, "
       'as before', (tester) async {
     await _pump(tester, open: _sheet, onPlace: true);
