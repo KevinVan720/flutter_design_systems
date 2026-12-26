@@ -25,6 +25,7 @@ const pages = [
   'comments',
   'time',
   'report',
+  'assistant',
   'settings',
   'projects',
   'project',

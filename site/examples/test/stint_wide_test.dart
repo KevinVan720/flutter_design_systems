@@ -27,6 +27,7 @@ const pages = {
   'the team': 'page=team',
   'the timesheet': 'page=time',
   'the report': 'page=report',
+  'the assistant': 'page=assistant',
   'settings': 'page=settings',
 };
 

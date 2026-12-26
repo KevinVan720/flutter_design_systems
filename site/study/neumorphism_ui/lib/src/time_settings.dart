@@ -370,11 +370,22 @@ extension _Timesheet on _WorkspaceState {
     );
     final about = NeumorphicCard(
       title: Text(w.about),
-      children: [Text(w.aboutDetail, style: plaster.textTheme.body)],
+      children: [
+        Text(w.aboutDetail, style: plaster.textTheme.body),
+        NeumorphicButton(
+          icon: const Icon(LucideIcons.signpost),
+          onPressed: takeTour,
+          child: Text(w.takeTour),
+        ),
+      ],
     );
-    return _Page(
+    final page = _Page(
       topBar: NeumorphicAppBar(
         title: StintTitle(w.settings),
+        // Not in a phone's bar: it opens from Today, and goes back there.
+        leading: onBar
+            ? NeumorphicBackButton(onPressed: () => go(Place.today))
+            : null,
         actions: [command],
       ),
       body: LayoutBuilder(
@@ -394,6 +405,14 @@ extension _Timesheet on _WorkspaceState {
               )
             : NeumorphicSections(children: [profile, prefs, target, about]),
       ),
+    );
+    if (!onBar) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
     );
   }
 }

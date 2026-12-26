@@ -43,6 +43,9 @@ enum Without {
   /// A menu key on a task's row: a swipe and a long press hold a task's
   /// commands.
   rowMenu,
+
+  /// The Assistant's page: the edition keeps Settings in a phone's bar.
+  assistant,
 }
 
 /// Walks what an edition does with its look's parts: the week's target, the
@@ -54,6 +57,8 @@ enum Without {
 /// place on a wide window, as an iPad pushes it: no other task shows beside
 /// it there.
 ///
+/// [tourPage] has the edition's key for the tour.
+///
 /// [loadFonts] loads the edition's own faces before a page is measured. The
 /// test font draws every letter an em wide: a figure and its Chinese unit that
 /// fit a phone's tile in the edition's face overflow it in the test font.
@@ -61,6 +66,7 @@ void checkParts({
   required Widget Function(StintLaunch launch, StintRepository repository) app,
   Set<Without> without = const {},
   bool detailReplacesList = false,
+  String tourPage = 'settings',
   Future<void> Function()? loadFonts,
 }) {
   const w = StintWords();
@@ -137,6 +143,25 @@ void checkParts({
     return data.hasAction(action) &&
         (label is String ? said == label : said.contains(label));
   }, describeMatch: (_) => 'control "$label"');
+
+  /// Where a screen reader finds [control], in the window.
+  Rect placeOf(SemanticsNode control) {
+    var place = control.rect;
+    for (SemanticsNode? node = control; node != null; node = node.parent) {
+      if (node.transform case final own?) {
+        place = MatrixUtils.transformRect(own, place);
+      }
+    }
+    return place;
+  }
+
+  // Words as they are drawn, which a look may set in capitals.
+  Finder drawn(String words) => find.byWidgetPredicate(
+    (widget) =>
+        widget is RichText &&
+        widget.text.toPlainText().toLowerCase().contains(words.toLowerCase()),
+    description: 'the words "$words"',
+  );
 
   Future<void> tap(WidgetTester tester, Pattern label) async {
     final found = control(label);
@@ -223,10 +248,36 @@ void checkParts({
     }
   }
 
+  /// Presses [label] in the assistant's talk and lets it run: its marks turn
+  /// for as long as it works, so nothing ever settles.
+  Future<void> ask(WidgetTester tester, String label) async {
+    final found = control(label);
+    expect(found, findsAtLeast(1), reason: label);
+    tester.semantics.tap(found.last);
+    for (var i = 0; i < 70; i++) {
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+  }
+
+  // The four things, and what each ends in.
+  List<(AssistantThing, String card, String press, String outcome)> talkIn(
+    StintWords w,
+  ) => [
+    (AssistantThing.monday, w.addToMonday, w.addToMonday, w.blocksAdded(4)),
+    (AssistantThing.brief, w.keep, w.keep, w.undo),
+    (AssistantThing.reminder, w.emailNotConnected, w.byComment, w.openTheTask),
+    (AssistantThing.week, w.openTheReport, w.copy, w.openTheReport),
+  ];
+  String askFor(AssistantThing thing, StintWords w) => w.askFor(
+    thing,
+    project: w.text(everyProject.firstWhere((p) => p.id == 'workshops').name),
+    person: w.firstName(w.text(team.firstWhere((p) => p.id == 'sam').name)),
+  );
+
   for (final width in [390.0, 820.0, 1440.0]) {
     for (final (name, options) in [
       ('day', ''),
-      ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
+      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
       ('Spanish at 150%', '&lang=es&scale=1.5'),
       ('Chinese, compact', '&lang=zh&density=compact'),
     ]) {
@@ -236,6 +287,7 @@ void checkParts({
           'time',
           'detail',
           'comments',
+          if (has(Without.assistant)) 'assistant',
           'settings',
           'tasks&layout=table&status=done',
           'projects',
@@ -255,7 +307,7 @@ void checkParts({
           ('tasks', own.newTask),
           // The viewer, on a picture.
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('today', own.takeTour),
+          if (has(Without.tour)) (tourPage, own.takeTour),
         ]) {
           await open(tester, 'page=$page$options', width: width);
           // A key the bar has no room for is in its More menu, as iPadOS
@@ -315,6 +367,7 @@ void checkParts({
           'comments',
           'time',
           if (has(Without.report)) 'report',
+          if (has(Without.assistant)) 'assistant',
           'settings',
           'projects',
           'project',
@@ -329,7 +382,7 @@ void checkParts({
           ('tasks', own.select),
           ('tasks', own.newTask),
           ('detail', own.text(seedAttachments()[1].name)),
-          if (has(Without.tour)) ('today', own.takeTour),
+          if (has(Without.tour)) (tourPage, own.takeTour),
         ]) {
           await open(tester, 'page=$page&lang=$language', width: width);
           await tap(tester, starting(label));
@@ -346,8 +399,341 @@ void checkParts({
         expect(words(tester), contains(own.takeTour));
         hear();
       }
+      if (has(Without.assistant)) {
+        // The assistant's talk.
+        await open(tester, 'page=assistant&lang=$language');
+        for (final (thing, _, press, _) in talkIn(own)) {
+          await ask(tester, askFor(thing, own));
+          hear();
+          await ask(tester, press);
+          hear();
+        }
+        await ask(tester, own.newChat);
+        await tap(tester, own.speak);
+        hear();
+        await tester.pump(const Duration(seconds: 25));
+        hear();
+      }
       FlutterError.onError = report;
       expect(english, isEmpty);
+    });
+  }
+
+  if (!has(Without.assistant)) {
+    testWidgets('a link to the assistant opens Today', (tester) async {
+      await open(tester, 'page=today', width: 1440);
+      final today = words(tester);
+      await open(tester, 'page=assistant', width: 1440);
+      expect(words(tester), today);
+      expect(control(w.place(Place.assistant)), findsNothing);
+    });
+  }
+
+  if (has(Without.assistant)) {
+    for (final width in [390.0, 820.0, 1440.0]) {
+      for (final (name, options) in [
+        ('day', ''),
+        ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
+        ('Spanish at 150%', '&lang=es&scale=1.5'),
+        ('Chinese, compact', '&lang=zh&density=compact'),
+      ]) {
+        testWidgets('the assistant\'s answers fit ${width.round()}, $name', (
+          tester,
+        ) async {
+          await open(tester, 'page=assistant$options', width: width);
+          final own = StintWords(
+            StintLaunch.fromUri(Uri.parse('?x$options')).language,
+          );
+          expect(words(tester), contains(own.assistantGreeting));
+          for (final (thing, card, press, outcome) in talkIn(own)) {
+            await ask(tester, askFor(thing, own));
+            fits(tester, thing.name);
+            expect(words(tester), contains(card), reason: thing.name);
+            await ask(tester, press);
+            fits(tester, '${thing.name}, $press');
+            expect(words(tester), contains(outcome), reason: thing.name);
+          }
+        });
+      }
+    }
+
+    for (final (name, options, room) in [
+      ('light', '', 110),
+      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2', 165),
+      ('Spanish at 150%', '&lang=es&scale=1.5', 140),
+    ]) {
+      testWidgets('the field stays above the on-screen keyboard, $name', (
+        tester,
+      ) async {
+        // Taller than a phone: the test's letters are twice as wide as a look's.
+        await open(tester, 'page=assistant$options', height: 1100);
+        final size = tester.view.physicalSize / tester.view.devicePixelRatio;
+        final field = find.byType(EditableText);
+        await tester.showKeyboard(field);
+        const keyboard = 336.0;
+        tester.view.viewInsets = FakeViewPadding(
+          bottom: keyboard * tester.view.devicePixelRatio,
+        );
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pumpAndSettle();
+        final shown = tester.getRect(field);
+        expect(shown.bottom, lessThanOrEqualTo(size.height - keyboard));
+        // At most a button of the page's own stands between, and no gap as tall
+        // as the bar the keyboard covers.
+        expect(shown.bottom, greaterThan(size.height - keyboard - room));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('what the assistant did is in the app', (tester) async {
+      await open(tester, 'page=assistant');
+      await ask(tester, askFor(AssistantThing.reminder, w));
+      await ask(tester, w.byComment);
+      await ask(tester, w.openTheTask);
+      expect(
+        words(tester),
+        contains(w.signsComment('Sam', DateTime(2026, 11, 22))),
+      );
+    });
+
+    testWidgets('an answer stops, and goes on', (tester) async {
+      await open(tester, 'page=assistant');
+      tester.semantics.tap(control(askFor(AssistantThing.week, w)).last);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1500));
+      await tester.pump();
+      await ask(tester, w.stopTimer);
+      expect(words(tester), contains(w.stopped));
+      expect(words(tester), isNot(contains(w.openTheReport)));
+      await ask(tester, w.goOn);
+      expect(words(tester), contains(w.openTheReport));
+      await tap(tester, w.newChat);
+      expect(words(tester), contains(w.assistantGreeting));
+      expect(words(tester), isNot(contains(w.openTheReport)));
+    });
+
+    testWidgets('a long answer is read from its question on', (tester) async {
+      await open(tester, 'page=assistant', height: 700);
+      for (final thing in [AssistantThing.week, AssistantThing.brief]) {
+        final asked = askFor(thing, w);
+        await ask(tester, asked);
+        final question = drawn(asked).first;
+        final top = tester.getTopLeft(question).dy;
+        expect(top, inInclusiveRange(0, 250), reason: asked);
+        final position = Scrollable.of(tester.element(question)).position;
+        expect(position.extentAfter, greaterThan(24), reason: asked);
+      }
+    });
+
+    testWidgets('a new chat is a list of its own to a screen reader', (
+      tester,
+    ) async {
+      List<SemanticsNode> nodes() {
+        final all = <SemanticsNode>[];
+        void visit(SemanticsNode node) {
+          all.add(node);
+          node.visitChildren((child) {
+            visit(child);
+            return true;
+          });
+        }
+
+        visit(
+          tester
+              .binding
+              .renderViews
+              .first
+              .owner!
+              .semanticsOwner!
+              .rootSemanticsNode!,
+        );
+        return all;
+      }
+
+      await open(tester, 'page=assistant', height: 700);
+      for (final thing in [AssistantThing.week, AssistantThing.brief]) {
+        await ask(tester, askFor(thing, w));
+      }
+      // A browser keeps the offset of a node for as long as there is one.
+      final scrolled = {
+        for (final node in nodes())
+          if ((node.getSemanticsData().scrollPosition ?? 0) > 0) node.id,
+      };
+      expect(scrolled, isNotEmpty);
+      await tap(tester, w.newChat);
+      await ask(tester, askFor(AssistantThing.reminder, w));
+      expect(nodes().map((node) => node.id).where(scrolled.contains), isEmpty);
+      // Its buttons are heard where they are drawn. A look may draw its words
+      // in capitals, and a button half out of view is heard as far as it shows.
+      final label = find.textContaining(
+        RegExp(RegExp.escape(w.byComment), caseSensitive: false),
+        findRichText: true,
+      );
+      await Scrollable.ensureVisible(tester.element(label.last), alignment: .5);
+      await tester.pumpAndSettle();
+      final place = placeOf(control(w.byComment).evaluate().last);
+      final seen = tester.getCenter(label.last);
+      expect(place.contains(seen), isTrue, reason: '$seen in $place');
+    });
+
+    for (final width in [1440.0, 1920.0, 2560.0]) {
+      testWidgets('the way to the newest covers no words at ${width.round()}', (
+        tester,
+      ) async {
+        await open(tester, 'page=assistant', width: width, height: 560);
+        await ask(tester, askFor(AssistantThing.week, w));
+        final question = drawn(askFor(AssistantThing.week, w)).first;
+        final talk = Scrollable.of(tester.element(question));
+        talk.position.jumpTo(0);
+        await tester.pumpAndSettle();
+        // Terminal writes it in small letters.
+        final way = placeOf(
+          [
+            for (final name in ['Go to the newest', 'go to the newest'])
+              ...control(name).evaluate(),
+          ].last,
+        );
+        final lines = find.descendant(
+          of: find.byWidget(talk.widget),
+          matching: find.byType(RichText),
+        );
+        for (final line in lines.evaluate()) {
+          final words = tester.getRect(find.byWidget(line.widget).first);
+          // Beside the talk, so that it covers none however far that is.
+          expect(
+            words.right <= way.left || words.left >= way.right,
+            isTrue,
+            reason: '$way over ${line.widget}',
+          );
+        }
+      });
+    }
+
+    for (final (width, scale) in [(820.0, 1.0), (1440.0, 1.0), (1440.0, 1.5)]) {
+      testWidgets('a planned time stands in one line at ${width.round()}, '
+          '$scale', (tester) async {
+        await open(tester, 'page=assistant&scale=$scale', width: width);
+        await ask(tester, askFor(AssistantThing.monday, w));
+        final times = find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText &&
+              RegExp(r'^\d\d:\d\d.\d\d:\d\d$')
+                  .hasMatch(widget.text.toPlainText()),
+        );
+        expect(times, findsAtLeast(4));
+        for (final time in tester.renderObjectList<RenderParagraph>(times)) {
+          expect(
+            time.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(time.size.width + 0.5),
+          );
+        }
+      });
+    }
+
+    testWidgets('a greeting higher than the screen starts at its top', (
+      tester,
+    ) async {
+      await open(tester, 'page=assistant&lang=es&scale=2', height: 600);
+      final own = StintWords(StintLanguage.es);
+      final greeting = find.textContaining(
+        own.assistantGreeting,
+        findRichText: true,
+      );
+      final position = Scrollable.of(tester.element(greeting.first)).position;
+      expect(position.maxScrollExtent, greaterThan(0));
+      expect(position.pixels, 0);
+    });
+
+    // Where Tab goes from [from] on, until it is there again: what each stop is
+    // called, none of them unseen.
+    Future<List<String>> walk(
+      WidgetTester tester,
+      String from, {
+      bool back = false,
+    }) async {
+      final stops = <String>[];
+      var walked = 0;
+      do {
+        if (back) await tester.sendKeyDownEvent(LogicalKeyboardKey.shift);
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        if (back) await tester.sendKeyUpEvent(LogicalKeyboardKey.shift);
+        await tester.pumpAndSettle();
+        final focused = heard(tester)
+            .where((data) => data.flagsCollection.isFocused == Tristate.isTrue)
+            .map(
+              (data) => [
+                data.label,
+                data.tooltip,
+                data.hint,
+              ].firstWhere((s) => s.isNotEmpty, orElse: () => ''),
+            )
+            .where((s) => s.isNotEmpty);
+        expect(
+          focused,
+          isNotEmpty,
+          reason:
+              'after $stops, at '
+              '${FocusManager.instance.primaryFocus?.context?.widget}',
+        );
+        if (stops.isNotEmpty || focused.last == from) stops.add(focused.last);
+        expect(++walked, lessThan(80), reason: 'round in $stops');
+      } while (stops.length < 2 || stops.last != from);
+      return stops..removeLast();
+    }
+
+    for (final (thing, _, press, _) in talkIn(w)) {
+      testWidgets('Tab walks through the card and on, ${thing.name}', (
+        tester,
+      ) async {
+        // High enough for the whole talk: scrolled, it has one more button.
+        await open(tester, 'page=assistant', width: 1440, height: 1600);
+        await ask(tester, askFor(thing, w));
+        final next = AssistantThing.values.firstWhere((t) => t != thing);
+        Future<void> through(String own) async {
+          final on = await walk(tester, own);
+          expect(on, containsAllInOrder([own, w.copy, askFor(next, w)]));
+          expect(on, contains(contains(w.assistantHint)));
+          expect(on.toSet(), hasLength(on.length));
+          expect(await walk(tester, own, back: true), [
+            own,
+            ...on.skip(1).toList().reversed,
+          ]);
+        }
+
+        await through(thing == AssistantThing.week ? w.openTheReport : press);
+        if (thing == AssistantThing.week) return;
+        await ask(tester, press);
+        await through(
+          thing == AssistantThing.reminder ? w.openTheTask : w.undo,
+        );
+      });
+    }
+
+    testWidgets('on a phone Settings opens from Today, and goes back there', (
+      tester,
+    ) async {
+      await open(tester, 'page=tasks');
+      expect(control(w.settings), findsNothing);
+      for (final back in [
+        // Ledger says where back goes.
+        () => tap(
+          tester,
+          control(w.back).evaluate().isEmpty ? w.backTo(w.today) : w.back,
+        ),
+        () async {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        },
+      ]) {
+        await open(tester, 'page=today');
+        await tap(tester, w.settings);
+        expect(words(tester), contains(w.aboutDetail));
+        await back();
+        expect(words(tester), contains(w.greeting));
+      }
+      await open(tester, 'page=today', width: 1440);
+      await tap(tester, starting(w.settings));
+      expect(words(tester), contains(w.aboutDetail));
     });
   }
 
@@ -830,9 +1216,9 @@ void checkParts({
   });
 
   if (has(Without.tour)) {
-    testWidgets('the tour starts from a key on Today or the command palette, '
-        'and Escape ends it', (tester) async {
-      await open(tester, 'page=today');
+    testWidgets('the tour starts from its key or the command palette, and '
+        'Escape ends it', (tester) async {
+      await open(tester, 'page=$tourPage');
       await tap(tester, w.takeTour);
       expect(words(tester), contains(w.tour.first.$1));
       await tester.sendKeyEvent(LogicalKeyboardKey.escape);

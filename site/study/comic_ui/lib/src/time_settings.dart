@@ -225,8 +225,14 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    return _Page(
-      topBar: ComicAppBar(title: Text(w.settings), actions: [commands]),
+    final settings = _Page(
+      topBar: ComicAppBar(
+        title: Text(w.settings),
+        leading: onPhone
+            ? icon(ComicGlyphs.back, w.back, () => go(Place.today))
+            : null,
+        actions: [commands],
+      ),
       body: ComicSections(
         children: [
           ComicPanel(
@@ -331,6 +337,11 @@ extension _TimeAndSettings on _WorkspaceState {
                     children: [
                       Text(w.aboutDetail, style: t.type.body),
                       ComicButton(
+                        icon: Icon(ComicGlyphs.info),
+                        onPressed: takeTour,
+                        child: Text(w.takeTour),
+                      ),
+                      ComicButton(
                         icon: Icon(ComicGlyphs.signOut),
                         onPressed: () async {
                           final yes = await showComicDialog<bool>(
@@ -363,6 +374,19 @@ extension _TimeAndSettings on _WorkspaceState {
         ],
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart' show RawTreeController;
 import 'controller.dart';
 import 'fixtures.dart';
 import 'models.dart';
+import 'words.dart';
 
 /// Whom the studio does its work for; the studio's own work is under its
 /// own name.
@@ -38,6 +39,7 @@ class ProjectPlan {
     required this.budget,
     required this.members,
     required this.logged,
+    required this.brief,
   });
 
   /// The project, by ID.
@@ -61,6 +63,9 @@ class ProjectPlan {
   /// ([StintProjectFacts.weeksOf] adds them).
   final List<int> logged;
 
+  /// What it is about, a sentence to a line.
+  final TeamText brief;
+
   /// Whether it is over: delivered.
   bool get delivered => stage == ProjectStage.delivered;
 
@@ -69,6 +74,7 @@ class ProjectPlan {
     DateTime? start,
     DateTime? end,
     int? budget,
+    TeamText? brief,
   }) => ProjectPlan(
     project: project,
     client: client,
@@ -78,6 +84,7 @@ class ProjectPlan {
     budget: budget ?? this.budget,
     members: members,
     logged: logged,
+    brief: brief ?? this.brief,
   );
 }
 
@@ -90,6 +97,11 @@ typedef ProjectWeek = ({DateTime monday, int minutes, int toDate});
 extension StintProjectFacts on StintController {
   /// The plan of [project].
   ProjectPlan planOf(String project) => data.plans[project]!;
+
+  /// What [project] is about, as one paragraph.
+  String briefOf(String project) => words
+      .text(planOf(project).brief)
+      .replaceAll('\n', words.language == StintLanguage.zh ? '' : ' ');
 
   String clientName(String id) =>
       words.text(clients.firstWhere((c) => c.id == id).name);

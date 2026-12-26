@@ -183,8 +183,18 @@ extension _TimesAndPreferences on _BookState {
 
   Widget preferences() {
     final p = c.settings;
-    return _Page(
-      topBar: bar(w.settings),
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final settings = _Page(
+      topBar: phone
+          ? LedgerTopBar(
+              title: Text(w.settings),
+              leading: LedgerBack(
+                label: Text(w.today),
+                onPressed: () => go(Place.today),
+              ),
+            )
+          : bar(w.settings),
       body: _Spread(
         main: _FormColumn(
           children: [
@@ -294,11 +304,31 @@ extension _TimesAndPreferences on _BookState {
                 children: [
                   LedgerHead(Text(w.about)),
                   Text(w.aboutDetail, style: ink.body),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: LedgerButton(
+                      Text(w.takeTour),
+                      icon: const Icon(LucideIcons.circleQuestionMark),
+                      size: LedgerButtonSize.medium,
+                      onPressed: takeTour,
+                    ),
+                  ),
                 ],
               ),
             ),
           ],
         ),
+      ),
+    );
+    if (!phone) return settings;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: settings,
       ),
     );
   }

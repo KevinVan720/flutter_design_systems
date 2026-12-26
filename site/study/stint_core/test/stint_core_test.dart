@@ -135,6 +135,17 @@ void main() {
     c.undoDelete(deleted);
     expect(c.data.tasks.length, 100);
   });
+  test('one deleted task is said as one', () {
+    for (final (language, one, several) in [
+      (StintLanguage.en, 'Task deleted', 'Tasks deleted'),
+      (StintLanguage.ar, 'حُذفت المهمة', 'حُذفت المهام'),
+      (StintLanguage.zh, '任务已删除', '任务已删除'),
+      (StintLanguage.es, 'Tarea eliminada', 'Tareas eliminadas'),
+    ]) {
+      final w = StintWords(language);
+      expect([w.deleted(1), w.deleted(2)], [one, several]);
+    }
+  });
   test('drafts validate in both languages, reverting clears dirty, material edits survive a refresh', () async {
     await c.refresh();
     final task = c.data.tasks.first;

@@ -299,7 +299,7 @@ extension _Jobs on _WorkspaceState {
           final removed = c.deleteTasks(ids);
           showApplianceToast(
             notices.forList(context),
-            w.deleted,
+            w.deleted(removed.length),
             actionLabel: w.undo,
             onAction: () => c.undoDelete(removed),
           );

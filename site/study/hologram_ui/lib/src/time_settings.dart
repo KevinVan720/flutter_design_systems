@@ -426,9 +426,25 @@ extension _TimeAndSettings on _WorkspaceState {
         title: Text(w.aboutDetail, maxLines: 8),
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
+      HologramListRow(
+        title: Text(w.takeTour),
+        leading: const _Lead(child: Icon(LucideIcons.signpost)),
+        onTap: takeTour,
+      ),
     ]);
-    return _Screen(
-      topBar: HologramAppBar(title: Text(w.settings), actions: [command]),
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final page = _Screen(
+      topBar: HologramAppBar(
+        title: Text(w.settings),
+        leading: phone
+            ? glyphKey(
+                LucideIcons.arrowLeft,
+                RawWidgetsLocalizations.of(context).backButtonTooltip,
+                () => go(Place.today),
+              )
+            : null,
+        actions: [command],
+      ),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -465,6 +481,14 @@ extension _TimeAndSettings on _WorkspaceState {
                 ],
               ),
       ),
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
     );
   }
 }
