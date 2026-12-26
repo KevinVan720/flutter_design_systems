@@ -333,7 +333,7 @@ class HyperColors with Diagnosticable {
   HyperColors get onPicture {
     final own = isDark ? dark : light;
     final (over, foot, thin) = isDark
-        ? const (Color(0xAD303030), Color(0x70181818), Color(0x23FFFFFF))
+        ? const (Color(0x8A323232), Color(0x8C262626), Color(0x23FFFFFF))
         : const (Color(0xAEFFFFFF), Color(0x84FFFFFF), Color(0x11000000));
     return copyWith(
       float: float == own.float ? over : null,

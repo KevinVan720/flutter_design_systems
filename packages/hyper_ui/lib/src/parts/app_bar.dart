@@ -157,14 +157,14 @@ class _Bar extends StatelessWidget {
               left: 0,
               right: 0,
               top: 0,
-              bottom: -_BarVeil.past,
+              bottom: -HyperBarVeil.past,
               child: IgnorePointer(
                 child: HyperSprung(
                   value: face,
                   motion: HyperMotion.pressOut,
                   effects: true,
                   builder: (context, t, _) =>
-                      _BarVeil(part: part, shown: t.clamp(0.0, 1.0)),
+                      HyperBarVeil(part: part, shown: t.clamp(0.0, 1.0)),
                 ),
               ),
             ),
@@ -259,15 +259,19 @@ class _Bar extends StatelessWidget {
   }
 }
 
-// What a page that has scrolled goes under at its bar: it gets fainter step by
-// step, up to a little past the bar, and no edge is seen.
-class _BarVeil extends StatelessWidget {
-  const _BarVeil({required this.part, required this.shown});
+/// What a page that has scrolled goes under at its bar: it gets fainter step by
+/// step, up to a little past the bar, and no edge is seen. Not exported.
+class HyperBarVeil extends StatelessWidget {
+  /// The veil of the bar that is [part], [shown] from 0 to 1.
+  const HyperBarVeil({super.key, required this.part, required this.shown});
 
+  /// The bar.
   final HyperPart part;
+
+  /// How much of it is there.
   final double shown;
 
-  // How far it reaches past the bar's foot.
+  /// How far it reaches past the bar's foot.
   static const double past = 40;
 
   @override
@@ -307,12 +311,12 @@ class _BarVeil extends StatelessWidget {
           ClipRect(
             child: BackdropFilter(
               filter: ImageFilter.blur(
-                sigmaX: sigma * blur * shown,
-                sigmaY: sigma * blur * shown,
+                sigmaX: sigma * blur,
+                sigmaY: sigma * blur,
                 tileMode: TileMode.mirror,
               ),
               child: CustomPaint(
-                painter: _Melt(none, all),
+                painter: _Melt(none, all, shown),
                 child: const SizedBox.expand(),
               ),
             ),
@@ -336,11 +340,12 @@ class _BarVeil extends StatelessWidget {
 }
 
 // Inside a blurred layer: takes the blur out again towards the foot, so that
-// it has no edge there. [none] and [all] are shares of the height.
+// it has no edge there. [none] and [all] are shares of the height; [shown] is
+// how much of it is there over them.
 class _Melt extends CustomPainter {
-  const _Melt(this.none, this.all);
+  const _Melt(this.none, this.all, this.shown);
 
-  final double none, all;
+  final double none, all, shown;
 
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRect(
@@ -350,13 +355,14 @@ class _Melt extends CustomPainter {
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: const [Color(0xFF000000), Color(0x00000000)],
+        colors: [Color.fromRGBO(0, 0, 0, shown), const Color(0x00000000)],
         stops: [all, none],
       ).createShader(Offset.zero & size),
   );
 
   @override
-  bool shouldRepaint(_Melt old) => none != old.none || all != old.all;
+  bool shouldRepaint(_Melt old) =>
+      none != old.none || all != old.all || shown != old.shown;
 }
 
 // [child] over a page's content of at most [width], in the middle.

@@ -16,7 +16,7 @@ export 'src/page_route.dart';
 export 'src/parts/accordion.dart';
 export 'src/parts/action_sheet.dart';
 export 'src/parts/animated_rows.dart';
-export 'src/parts/app_bar.dart' hide hyperPageMargin;
+export 'src/parts/app_bar.dart' hide HyperBarVeil, hyperPageMargin;
 export 'src/parts/arriving_text.dart';
 export 'src/parts/avatar_group.dart';
 export 'src/parts/badge.dart';

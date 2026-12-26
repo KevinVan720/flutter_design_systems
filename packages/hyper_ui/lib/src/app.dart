@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'face/light.dart';
+import 'first_use.dart';
 import 'page_route.dart';
 import 'parts/scroll_behavior.dart';
 import 'parts/toast.dart';
@@ -210,15 +211,17 @@ class _HyperAppState extends State<HyperApp> {
     final builder = widget.builder;
     return HyperTheme(
       data: data,
-      child: ColoredBox(
-        color: data.colors.page,
-        child: HyperLightScope(
-          child: HyperToaster(
-            child: FocusTraversalGroup(
-              policy: _order,
-              child: builder == null
-                  ? child ?? const SizedBox()
-                  : Builder(builder: (context) => builder(context, child)),
+      child: HyperFirstUse(
+        child: ColoredBox(
+          color: data.colors.page,
+          child: HyperLightScope(
+            child: HyperToaster(
+              child: FocusTraversalGroup(
+                policy: _order,
+                child: builder == null
+                    ? child ?? const SizedBox()
+                    : Builder(builder: (context) => builder(context, child)),
+              ),
             ),
           ),
         ),

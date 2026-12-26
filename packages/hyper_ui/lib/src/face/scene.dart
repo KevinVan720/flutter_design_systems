@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../first_use.dart';
 import '../theme/theme.dart';
 import 'bend.dart';
 
@@ -190,9 +191,23 @@ class _HyperGroundedState extends State<HyperGrounded> {
     super.dispose();
   }
 
+  void _tell() {
+    final backdrop = widget.backdrop;
+    if (backdrop != null && widget.paints) {
+      HyperFirstUse.sceneIn(context, backdrop);
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _tell();
+  }
+
   @override
   void didUpdateWidget(HyperGrounded old) {
     super.didUpdateWidget(old);
+    _tell();
     if (old.backdrop != null && old.backdrop != widget.backdrop) _before = null;
   }
 

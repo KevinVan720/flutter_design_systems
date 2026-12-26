@@ -169,7 +169,9 @@ class _SlideState extends State<_Slide> {
           final left = ((1 - inside.value) / 0.06).clamp(0.0, 1.0);
           return ClipRRect(
             borderRadius: BorderRadius.circular(48 * left),
-            clipBehavior: left > 0 ? Clip.antiAlias : Clip.none,
+            // As one picture: cut piece by piece, everything on the page would
+            // need a second program from the graphics card.
+            clipBehavior: left > 0 ? Clip.antiAliasWithSaveLayer : Clip.none,
             child: child,
           );
         },

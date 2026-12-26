@@ -718,7 +718,7 @@ class RenderHyperSurface extends RenderProxyBox {
     }
     var bent = 0.0;
     if (_piece.blurs && shows) {
-      _paintBehind(context, outline, color, shown);
+      _paintBehind(context, outline, color.withValues(alpha: cover), shown);
     } else {
       _dropGlass();
       if (glass != null && shows) {
@@ -826,11 +826,13 @@ class RenderHyperSurface extends RenderProxyBox {
     Color tint,
     double shown,
   ) {
-    final sigma = (_isHigh ? 24.0 : 16.0) * _piece.glass!.blur! * shown;
+    // The blur is whole from the start and fades in with the rest: one that
+    // grows costs the graphics card a new program at every few steps.
+    final sigma = (_isHigh ? 24.0 : 16.0) * _piece.glass!.blur!;
     final box = outline.rect;
-    // A dark bar takes more from the middle tones than from the light ones,
+    // A dark piece takes more from the middle tones than from the light ones,
     // and only then comes the tint.
-    final deepens = _piece.isDark && !_piece.isScene && !_isHigh;
+    final deepens = _piece.isDark && !_piece.isScene;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
       layer
@@ -839,13 +841,12 @@ class RenderHyperSurface extends RenderProxyBox {
             _under(
               deepens ? const Color(0x00000000) : tint,
               _piece.glass!.vividness! *
-                  (_piece.isScene
+                  (deepens
+                      ? (_isHigh ? 2.05 : 1.9)
+                      : _piece.isScene
                       ? 1.3
-                      : !_piece.isDark
-                      ? 1.15
-                      : _isHigh
-                      ? 2.4
-                      : 1.43),
+                      : 1.15),
+              deepens ? (0.34, 0.66, 0) : (0.2126, 0.7152, 0.0722),
             ),
           ),
           inner: ui.ImageFilter.blur(
@@ -857,18 +858,22 @@ class RenderHyperSurface extends RenderProxyBox {
         ..backdropKey = _piece.group;
       context.pushLayer(layer, (context, _) {
         final canvas = context.canvas, all = box.inflate(1);
-        if (!deepens) {
-          canvas.drawRect(all, Paint()..color = const Color(0x00000000));
-          return;
+        if (deepens) {
+          canvas
+            ..drawRect(
+              all,
+              Paint()
+                ..blendMode = BlendMode.softLight
+                ..color = const Color(0xFF474747),
+            )
+            ..drawRect(all, Paint()..color = tint);
         }
-        canvas
-          ..drawRect(
-            all,
-            Paint()
-              ..blendMode = BlendMode.softLight
-              ..color = const Color(0xFF474747).withValues(alpha: shown),
-          )
-          ..drawRect(all, Paint()..color = tint);
+        canvas.drawRect(
+          all,
+          Paint()
+            ..blendMode = BlendMode.dstIn
+            ..color = Color.fromRGBO(0, 0, 0, shown),
+        );
       }, Offset.zero);
     }
 
@@ -895,13 +900,17 @@ class RenderHyperSurface extends RenderProxyBox {
     }
   }
 
-  // Colours [by] times as far from their grey, with [tint] over them. Both in
+  // Colours [by] times as far from their [grey], with [tint] over them. Both in
   // one step: a strong colour is not cut off before the tint calms it.
-  static List<double> _under(Color tint, double by) {
+  static List<double> _under(
+    Color tint,
+    double by,
+    (double, double, double) grey,
+  ) {
     final through = 1 - tint.a;
-    final r = 0.2126 * (1 - by) * through;
-    final g = 0.7152 * (1 - by) * through;
-    final b = 0.0722 * (1 - by) * through;
+    final r = grey.$1 * (1 - by) * through;
+    final g = grey.$2 * (1 - by) * through;
+    final b = grey.$3 * (1 - by) * through;
     final own = by * through;
     final over = tint.a * 255;
     return [
