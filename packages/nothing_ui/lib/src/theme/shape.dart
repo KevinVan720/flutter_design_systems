@@ -20,7 +20,7 @@ class NothingCorners with Diagnosticable {
     this.group = 16,
     this.inner = 4,
     this.card = 24,
-    this.dialog = 20,
+    this.dialog = 28,
     this.menu = 16,
     this.sheet = 24,
   });

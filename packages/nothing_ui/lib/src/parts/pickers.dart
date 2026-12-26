@@ -378,6 +378,8 @@ class NothingDialPicker extends StatelessWidget {
                   child: Text(
                     details.label,
                     maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.visible,
                     textScaler: scaler,
                     style: part.text(
                       NothingTextTheme.sized(part.type.clock, size * 0.16),

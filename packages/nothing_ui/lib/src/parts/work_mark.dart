@@ -138,7 +138,7 @@ class _SignPainter extends CustomPainter {
     Paint pen(Color color, double share) => Paint()
       ..color = color.withValues(alpha: color.a * math.min(1, share * 2))
       ..style = PaintingStyle.stroke
-      ..strokeWidth = s * 0.085
+      ..strokeWidth = s * 0.1
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -154,8 +154,8 @@ class _SignPainter extends CustomPainter {
     if (paused > 0) {
       for (final x in const [0.4, 0.6]) {
         canvas.drawLine(
-          at(x, 0.5 - 0.15 * paused),
-          at(x, 0.5 + 0.15 * paused),
+          at(x, 0.5 - 0.16 * paused),
+          at(x, 0.5 + 0.16 * paused),
           pen(quiet, paused),
         );
       }

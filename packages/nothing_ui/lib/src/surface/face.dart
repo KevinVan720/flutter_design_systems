@@ -14,6 +14,7 @@ class NothingFace with Diagnosticable {
     required this.fill,
     this.line,
     this.lineWidth = 1,
+    this.underline,
     this.radius = 16,
     this.corners,
     this.opacity = 1,
@@ -30,6 +31,9 @@ class NothingFace with Diagnosticable {
 
   /// How wide that line is.
   final double lineWidth;
+
+  /// The colour of a line of 2 along its foot; none when null.
+  final Color? underline;
 
   /// The radius of all four corners, half the shorter side at most:
   /// [double.infinity] for round ends.
@@ -57,6 +61,7 @@ class NothingFace with Diagnosticable {
     Color? fill,
     Color? line,
     double? lineWidth,
+    Color? underline,
     double? radius,
     BorderRadius? corners,
     double? opacity,
@@ -67,6 +72,7 @@ class NothingFace with Diagnosticable {
     fill: fill ?? this.fill,
     line: line ?? this.line,
     lineWidth: lineWidth ?? this.lineWidth,
+    underline: underline ?? this.underline,
     radius: radius ?? this.radius,
     corners: corners ?? this.corners,
     opacity: opacity ?? this.opacity,
@@ -96,6 +102,7 @@ class NothingFace with Diagnosticable {
       fill: Color.lerp(a.fill, b.fill, t)!,
       line: Color.lerp(a.line, b.line, t),
       lineWidth: lerpDouble(a.lineWidth, b.lineWidth, t)!,
+      underline: Color.lerp(a.underline, b.underline, t),
       radius: a.radius.isFinite && b.radius.isFinite
           ? lerpDouble(a.radius, b.radius, t)!
           : b.radius,
@@ -115,6 +122,7 @@ class NothingFace with Diagnosticable {
       other.fill == fill &&
       other.line == line &&
       other.lineWidth == lineWidth &&
+      other.underline == underline &&
       other.radius == radius &&
       other.corners == corners &&
       other.opacity == opacity &&
@@ -127,6 +135,7 @@ class NothingFace with Diagnosticable {
     fill,
     line,
     lineWidth,
+    underline,
     radius,
     corners,
     opacity,
@@ -141,6 +150,7 @@ class NothingFace with Diagnosticable {
     properties
       ..add(ColorProperty('fill', fill))
       ..add(ColorProperty('line', line, defaultValue: null))
+      ..add(ColorProperty('underline', underline, defaultValue: null))
       ..add(DoubleProperty('radius', radius))
       ..add(
         DiagnosticsProperty<BorderRadius>(

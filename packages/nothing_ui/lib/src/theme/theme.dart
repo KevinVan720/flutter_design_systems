@@ -919,15 +919,15 @@ class NothingTheme extends StatelessWidget {
   /// What wears it.
   final Widget child;
 
-  /// The least targets of Nothing's parts: 44 by 44 for a finger, 24
-  /// by 24 for a pointer. A part drawn smaller takes a tap over that much round
+  /// The least targets of Nothing's parts: 40 by 36 for a finger, as large as
+  /// its buttons and its segments are drawn, and 24 by 24 for a pointer. A part drawn smaller takes a tap over that much round
   /// it. [NothingTheme] declares them unless a `RawTapTargetScope` over it
   /// declares the app's own:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: NothingApp(...))
   /// ```
-  static const RawTapTargets tapTargets = RawTapTargets.cupertino;
+  static const RawTapTargets tapTargets = RawTapTargets(touch: Size(40, 36));
 
   static final NothingThemeData _fallback = NothingThemeData.light();
 

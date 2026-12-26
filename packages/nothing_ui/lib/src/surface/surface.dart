@@ -246,6 +246,14 @@ class RenderNothingSurface extends RenderProxyBox {
             ..color = line.withValues(alpha: line.a * alpha),
         );
       }
+      final under = f.underline;
+      if (under != null && under.a > 0) {
+        final all = box.outerRect;
+        canvas.drawRect(
+          Rect.fromLTRB(all.left, all.bottom - 2, all.right, all.bottom),
+          Paint()..color = under.withValues(alpha: under.a * alpha),
+        );
+      }
     }
     super.paint(context, offset);
     if (f.focus > 0 && !size.isEmpty) {
