@@ -14,7 +14,10 @@ void main() {
   late TextEditingController text;
   late ValueNotifier<String?> guess;
   late List<String> changes;
+  // The words the field told its drawing about.
+  String? told;
   setUp(() {
+    told = null;
     text = TextEditingController();
     guess = ValueNotifier(null);
     changes = [];
@@ -56,8 +59,13 @@ void main() {
                       ),
                     )
                   : null,
-              builder: (context, field) =>
-                  RawTextFieldHint(field: field, hint: Text(field.hintText!)),
+              builder: (context, field) {
+                told = field.suggested;
+                return RawTextFieldHint(
+                  field: field,
+                  hint: Text(field.hintText!),
+                );
+              },
             ),
           ),
         ),
@@ -98,6 +106,23 @@ void main() {
     await type(tester, 'See yes', then: 'See you on Monday');
     expect(grey(tester), '');
     expect(text.text, 'See yes');
+  });
+
+  testWidgets('tells the drawing the words that stand there', (tester) async {
+    await tester.pumpWidget(field());
+    expect(told, isNull);
+    await type(tester, 'See', then: 'See you on Monday');
+    await tester.pump();
+    expect(told, ' you on Monday');
+    text.selection = const TextSelection.collapsed(offset: 1);
+    await tester.pump();
+    expect(told, isNull);
+    text.selection = const TextSelection.collapsed(offset: 3);
+    await tester.pump();
+    expect(told, ' you on Monday');
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump();
+    expect(told, isNull);
   });
 
   testWidgets('shows only with the caret at the end of a field in use', (

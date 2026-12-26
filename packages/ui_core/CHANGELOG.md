@@ -27,7 +27,8 @@
   lists and may refuse a move; long columns are built as they come into view. In a design system on a grid the cards
   move in whole steps (`moveStep`).
 - `RawTextField.suggestion`: how the text could go on, in grey after the caret. Tab takes it, Option or Ctrl with the
-  arrow key takes a word, Escape hides it.
+  arrow key takes a word, Escape hides it. `RawTextFieldDetails.suggested` gives the words to a caret that covers a
+  letter.
 - `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.
   `RawDataTableController` keeps which are open through sorting and pages.
 - `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.

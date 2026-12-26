@@ -39,6 +39,7 @@ class RawTextFieldDetails {
     this.errorText,
     this.semanticCounterText,
     this.obscureText = false,
+    this.suggested,
   });
 
   /// The text being edited, with its caret and selection. Lay it out where
@@ -108,6 +109,11 @@ class RawTextFieldDetails {
 
   /// Whether the text is hidden (a password's reveal button reads it).
   final bool obscureText;
+
+  /// The suggested words that stand after the text now
+  /// ([RawTextField.suggestion]); null: none. For a caret that covers a
+  /// character, which draws the first of them over itself.
+  final String? suggested;
 }
 
 /// A [RawTextField]'s typed text with its [hint] under it, laid as
@@ -2344,6 +2350,7 @@ class _RawTextFieldState extends State<RawTextField>
               errorText: widget.errorText,
               semanticCounterText: _semanticCounterText,
               obscureText: widget.obscureText,
+              suggested: _suggested,
             ),
           ),
         ),
