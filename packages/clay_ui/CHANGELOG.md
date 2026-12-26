@@ -12,6 +12,8 @@
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
 - `ClaySkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- An empty checkbox and a radio button glow round their rim under the keyboard, as a button does, and their middle stays
+  empty. The light filled the middle and hardly showed.
 
 ## 5.4.2
 
