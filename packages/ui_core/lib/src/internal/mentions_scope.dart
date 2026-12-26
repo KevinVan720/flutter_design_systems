@@ -203,12 +203,20 @@ class _RenderPiecesBehind extends RenderProxyBox {
     canvas.restore();
   }
 
-  // A box for each line [range] stands on.
+  // A box for each line [range] stands on, without the space at a line's end.
   static List<Rect> _lines(RenderEditable editable, TextRange range) {
     final lines = <Rect>[];
-    for (final box in editable.getBoxesForSelection(
-      TextSelection(baseOffset: range.start, extentOffset: range.end),
-    )) {
+    final words = RegExp(r'\S+')
+        .allMatches(range.textInside(editable.plainText));
+    for (final box in [
+      for (final word in words)
+        ...editable.getBoxesForSelection(
+          TextSelection(
+            baseOffset: range.start + word.start,
+            extentOffset: range.start + word.end,
+          ),
+        ),
+    ]) {
       final rect = box.toRect();
       if (lines.isNotEmpty &&
           lines.last.center.dy > rect.top &&

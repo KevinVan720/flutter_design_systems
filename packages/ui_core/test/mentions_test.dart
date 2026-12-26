@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'behaviour_harness.dart';
+import 'flutter_test_config.dart' show longWalkLeakTesting;
 
 const _people = [
   RawMentionOption('@Ada Lovelace', title: 'Ada Lovelace', value: 1),
@@ -39,38 +40,42 @@ void main() {
     ValueChanged<String>? onChanged,
     TextDirection direction = TextDirection.ltr,
     String? suggestion,
+    VoidCallback? onEnter,
   }) => harness(
     textDirection: direction,
     Align(
       alignment: alignment,
       child: SizedBox(
         width: 300,
-        child: RawMentions(
-          triggers: triggers,
-          optionBuilder: (context, option, states) => SizedBox(
-            height: 30,
-            child: Text(
-              states.contains(WidgetState.focused)
-                  ? '> ${option.title}'
-                  : option.title,
+        child: CallbackShortcuts(
+          bindings: {const SingleActivator(LogicalKeyboardKey.enter): ?onEnter},
+          child: RawMentions(
+            triggers: triggers,
+            optionBuilder: (context, option, states) => SizedBox(
+              height: 30,
+              child: Text(
+                states.contains(WidgetState.focused)
+                    ? '> ${option.title}'
+                    : option.title,
+              ),
             ),
-          ),
-          headerBuilder: (context, label) => Text('[$label]'),
-          surfaceBuilder: (context, list) =>
-              SizedBox(key: const ValueKey('list'), width: 200, child: list),
-          loadingBuilder: states ? (context) => const Text('Loading') : null,
-          errorBuilder: states
-              ? (context, error) =>
-                    Text(error.focused ? '> Try again' : 'Try again')
-              : null,
-          pieceStyle: (mention) =>
-              const TextStyle(color: Color(0xFF0000FF), fontSize: 14),
-          child: RawTextField(
-            controller: controller ?? text,
-            focusNode: focus,
-            maxLines: maxLines,
-            onChanged: onChanged,
-            suggestion: suggestion,
+            headerBuilder: (context, label) => Text('[$label]'),
+            surfaceBuilder: (context, list) =>
+                SizedBox(key: const ValueKey('list'), width: 200, child: list),
+            loadingBuilder: states ? (context) => const Text('Loading') : null,
+            errorBuilder: states
+                ? (context, error) =>
+                      Text(error.focused ? '> Try again' : 'Try again')
+                : null,
+            pieceStyle: (mention) =>
+                const TextStyle(color: Color(0xFF0000FF), fontSize: 14),
+            child: RawTextField(
+              controller: controller ?? text,
+              focusNode: focus,
+              maxLines: maxLines,
+              onChanged: onChanged,
+              suggestion: suggestion,
+            ),
           ),
         ),
       ),
@@ -298,14 +303,7 @@ void main() {
       tester,
     ) async {
       var sent = 0;
-      await tester.pumpWidget(
-        CallbackShortcuts(
-          bindings: {
-            const SingleActivator(LogicalKeyboardKey.enter): () => sent++,
-          },
-          child: page(),
-        ),
-      );
+      await tester.pumpWidget(page(onEnter: () => sent++));
       await type(tester, '@a');
       await press(tester, LogicalKeyboardKey.enter);
       expect(sent, 0);
@@ -467,11 +465,11 @@ void main() {
     // "Ask @Ada Lovelace now", its piece from 4 to 17.
     const ada = RawMention(start: 4, text: '@Ada Lovelace', value: 1);
     void hold() {
+      text.dispose();
       text = RawMentionsController(
         text: 'Ask @Ada Lovelace now',
         mentions: const [ada],
       );
-      addTearDown(text.dispose);
     }
 
     void edit(String to, int caret) => text.value = TextEditingValue(
@@ -707,7 +705,8 @@ void main() {
         contains('RawMentionsController'),
       ),
     );
-  });
+    // The field that stopped is never taken down.
+  }, experimentalLeakTesting: longWalkLeakTesting);
 }
 
 extension on RawMention {

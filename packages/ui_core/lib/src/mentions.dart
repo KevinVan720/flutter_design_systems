@@ -221,7 +221,7 @@ class RawMentionsController extends TextEditingController {
     final base = round(to.baseOffset);
     final extent = round(to.extentOffset);
     if (base == null && extent == null) return to;
-    final old = from != null && from.isValid ? from.extentOffset : null;
+    var old = from != null && from.isValid ? from.extentOffset : null;
     if (to.isCollapsed) {
       final piece = base!;
       final nearer = to.extentOffset - piece.start < piece.end - to.extentOffset
@@ -239,6 +239,8 @@ class RawMentionsController extends TextEditingController {
     var baseOffset = to.baseOffset;
     var extentOffset = to.extentOffset;
     if (base != null) baseOffset = forward ? base.start : base.end;
+    // Another selection, not the old one with its end moved.
+    if (from?.baseOffset != baseOffset) old = null;
     if (extent != null) {
       // Growing or shrinking, whichever way the end moves.
       final onwards = old == null || old == to.extentOffset || base == extent
