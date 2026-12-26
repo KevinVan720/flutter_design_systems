@@ -210,14 +210,17 @@ class _StackedPlace extends StatelessWidget {
                 child: place.icon,
               ),
               const SizedBox(height: 3),
-              Text(
-                place.label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.labelSmall
-                    .copyWith(color: ink)
-                    .merge(look.textStyle),
+              // A name longer than its place is set smaller, not cut.
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  place.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: theme.textTheme.labelSmall
+                      .copyWith(color: ink)
+                      .merge(look.textStyle),
+                ),
               ),
             ],
           ),

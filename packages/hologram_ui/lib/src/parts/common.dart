@@ -14,6 +14,20 @@ double hologramRadiusOf(RawStyleOf look, double fallback) {
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
 
+/// Round a button that lies over what scrolls under it: its key is raised
+/// ([HologramSurface.raised]), so the rows never show through its words.
+class RaisedKeys extends InheritedWidget {
+  /// The buttons in [child] are raised.
+  const RaisedKeys({super.key, required super.child});
+
+  /// Whether the button at [context] is raised.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RaisedKeys>() != null;
+
+  @override
+  bool updateShouldNotify(RaisedKeys old) => false;
+}
+
 /// The part [build] draws again under its own effects, when its style's
 /// [layers] give it other ones than the theme's: for a part whose light is
 /// drawn with a pen of the theme, or by several surfaces. Null when it

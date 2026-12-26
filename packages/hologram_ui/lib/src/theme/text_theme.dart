@@ -10,6 +10,10 @@ const String hologramFontPackage = 'hologram_ui';
 /// Sora's family name.
 const String hologramFontFamily = 'Sora';
 
+/// The typeface of code, its letters all as wide: Azeret Mono (OFL), in one
+/// weight, with Latin letters and signs. A browser has none of its own to give.
+const String hologramCodeFontFamily = 'Azeret Mono';
+
 /// Loads Sora, the typeface Hologram bundles, under the family the text
 /// theme names, and the Lucide icon font its parts draw their glyphs from
 /// ([HologramThemeData.lucide]).
@@ -28,6 +32,9 @@ const String hologramFontFamily = 'Sora';
 Future<void> hologramLoadFonts() => rawLoadFonts({
   'packages/$hologramFontPackage/$hologramFontFamily': [
     'packages/$hologramFontPackage/assets/fonts/Sora.ttf',
+  ],
+  'packages/$hologramFontPackage/$hologramCodeFontFamily': [
+    'packages/$hologramFontPackage/assets/fonts/AzeretMono-Regular.ttf',
   ],
   // The family Lucide's icons name, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

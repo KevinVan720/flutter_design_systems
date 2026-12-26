@@ -844,6 +844,7 @@ class HologramTimelineEntry {
     this.status = HologramTimelineStatus.done,
     this.tone,
     this.child,
+    this.mark,
   });
 
   /// Its words.
@@ -864,6 +865,10 @@ class HologramTimelineEntry {
 
   /// More under its words (a card, a picture).
   final Widget? child;
+
+  /// A small mark in the point's place, 20 across at the reader's normal text
+  /// size: a `HologramWorkMark`. [status] draws no point then.
+  final Widget? mark;
 }
 
 /// Events down a beam of light: a node for each, the beam whole between
@@ -904,7 +909,10 @@ class HologramTimeline extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(title.fontSize ?? 15) *
         (title.height ?? 1.3);
     final nodeY = line / 2 + 2;
-    const rail = 28.0;
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(28.0, mark + 8)
+        : 28.0;
     return Semantics(
       role: SemanticsRole.list,
       explicitChildNodes: true,
@@ -927,6 +935,7 @@ class HologramTimeline extends StatelessWidget {
                       painter: (canvas, rect, pen) {
                         final x = rect.center.dx;
                         final node = Offset(x, rect.top + nodeY);
+                        final clear = entry.mark == null ? 9 : mark / 2 + 3;
                         void run(double from, double to, bool whole) {
                           if (to - from < 1) return;
                           if (whole) {
@@ -961,18 +970,19 @@ class HologramTimeline extends StatelessWidget {
                         if (i > 0) {
                           run(
                             rect.top,
-                            node.dy - 9,
+                            node.dy - clear,
                             entry.status != HologramTimelineStatus.upcoming,
                           );
                         }
                         if (i < entries.length - 1) {
                           run(
-                            node.dy + 9,
+                            node.dy + clear,
                             rect.bottom,
                             entries[i + 1].status !=
                                 HologramTimelineStatus.upcoming,
                           );
                         }
+                        if (entry.mark != null) return;
                         final ink = entry.tone == null
                             ? beam
                             : c.toneLight(entry.tone);
@@ -1004,6 +1014,12 @@ class HologramTimeline extends StatelessWidget {
                       },
                     ),
                   ),
+                  if (entry.mark case final own?)
+                    PositionedDirectional(
+                      start: (rail - mark) / 2,
+                      top: math.max(0, nodeY - mark / 2),
+                      child: own,
+                    ),
                   Padding(
                     padding: EdgeInsetsDirectional.only(
                       start: rail + 10,

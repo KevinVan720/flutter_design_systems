@@ -51,3 +51,8 @@ flutter:
     - family: Sora
       fonts:
         - asset: assets/fonts/Sora.ttf
+
+    - family: Azeret Mono
+      fonts:
+        - asset: assets/fonts/AzeretMono-Regular.ttf
+          weight: 400

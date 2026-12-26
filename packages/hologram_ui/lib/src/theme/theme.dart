@@ -224,6 +224,14 @@ class HologramThemeData with Diagnosticable {
     this.dataTableStyle,
     this.treeViewStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.reorderableListStyle,
     this.swipeActionsStyle,
   });
@@ -624,6 +632,30 @@ class HologramThemeData with Diagnosticable {
   /// A timeline's overrides (HologramTimeline.style).
   final RawStyle? timelineStyle;
 
+  /// [HologramSwap].
+  final RawStyle? swapStyle;
+
+  /// [HologramAnimatedRows].
+  final RawStyle? animatedRowsStyle;
+
+  /// [HologramCounter].
+  final RawStyle? counterStyle;
+
+  /// [HologramArrivingText].
+  final RawStyle? arrivingTextStyle;
+
+  /// [HologramFollowEnd].
+  final RawStyle? followEndStyle;
+
+  /// [HologramWorkMark].
+  final RawStyle? workMarkStyle;
+
+  /// [HologramCodeBlock].
+  final RawStyle? codeBlockStyle;
+
+  /// [HologramSoundBars].
+  final RawStyle? soundBarsStyle;
+
   /// A reorderable list's overrides (HologramReorderableList.style).
   final RawStyle? reorderableListStyle;
 
@@ -733,6 +765,14 @@ class HologramThemeData with Diagnosticable {
     RawStyle? dataTableStyle,
     RawStyle? treeViewStyle,
     RawStyle? timelineStyle,
+    RawStyle? swapStyle,
+    RawStyle? animatedRowsStyle,
+    RawStyle? counterStyle,
+    RawStyle? arrivingTextStyle,
+    RawStyle? followEndStyle,
+    RawStyle? workMarkStyle,
+    RawStyle? codeBlockStyle,
+    RawStyle? soundBarsStyle,
     RawStyle? reorderableListStyle,
     RawStyle? swipeActionsStyle,
   }) => HologramThemeData(
@@ -834,6 +874,14 @@ class HologramThemeData with Diagnosticable {
     dataTableStyle: dataTableStyle ?? this.dataTableStyle,
     treeViewStyle: treeViewStyle ?? this.treeViewStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     reorderableListStyle: reorderableListStyle ?? this.reorderableListStyle,
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
   );
@@ -948,6 +996,14 @@ class HologramThemeData with Diagnosticable {
       dataTableStyle: s(a.dataTableStyle, b.dataTableStyle),
       treeViewStyle: s(a.treeViewStyle, b.treeViewStyle),
       timelineStyle: s(a.timelineStyle, b.timelineStyle),
+      swapStyle: s(a.swapStyle, b.swapStyle),
+      animatedRowsStyle: s(a.animatedRowsStyle, b.animatedRowsStyle),
+      counterStyle: s(a.counterStyle, b.counterStyle),
+      arrivingTextStyle: s(a.arrivingTextStyle, b.arrivingTextStyle),
+      followEndStyle: s(a.followEndStyle, b.followEndStyle),
+      workMarkStyle: s(a.workMarkStyle, b.workMarkStyle),
+      codeBlockStyle: s(a.codeBlockStyle, b.codeBlockStyle),
+      soundBarsStyle: s(a.soundBarsStyle, b.soundBarsStyle),
       reorderableListStyle: s(a.reorderableListStyle, b.reorderableListStyle),
       swipeActionsStyle: s(a.swipeActionsStyle, b.swipeActionsStyle),
     );
@@ -1054,6 +1110,14 @@ class HologramThemeData with Diagnosticable {
       other.dataTableStyle == dataTableStyle &&
       other.treeViewStyle == treeViewStyle &&
       other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
       other.reorderableListStyle == reorderableListStyle &&
       other.swipeActionsStyle == swipeActionsStyle;
 
@@ -1157,6 +1221,14 @@ class HologramThemeData with Diagnosticable {
     dataTableStyle,
     treeViewStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     reorderableListStyle,
     swipeActionsStyle,
   ]);
