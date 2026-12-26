@@ -384,6 +384,49 @@ void main() {
       expect(focused(), 'b');
     });
 
+    testWidgets('Tab goes through one column, then the next', (tester) async {
+      final nodes = [
+        for (final name in ['todo', 'done']) FocusNode(debugLabel: name),
+      ];
+      for (final node in nodes) {
+        addTearDown(node.dispose);
+      }
+      await tester.pumpWidget(
+        harness(
+          SizedBox(
+            height: 300,
+            child: RawBoard<String>(
+              columns: const [
+                RawBoardColumn(id: 0, label: 'todo', items: ['a', 'b']),
+                RawBoardColumn(id: 1, label: 'done', items: ['c']),
+              ],
+              labelOf: (item) => item,
+              slotBuilder: (context) => const SizedBox(),
+              columnBuilder: (context, column, cards) => Column(
+                children: [
+                  RawButton(
+                    focusNode: nodes[column.index],
+                    onPressed: () {},
+                    semanticLabel: 'Add',
+                    builder: (context, _, _) => const Text('+'),
+                  ),
+                  Expanded(child: cards),
+                ],
+              ),
+              itemBuilder: (context, item, details) => Text(item),
+            ),
+          ),
+        ),
+      );
+      final card = tester.widget<RawButton>(
+        find.ancestor(of: find.text('a'), matching: find.byType(RawButton)),
+      );
+      for (final node in [nodes[0], card.focusNode!, nodes[1]]) {
+        await key(tester, LogicalKeyboardKey.tab);
+        expect(node.hasPrimaryFocus, isTrue);
+      }
+    });
+
     testWidgets('Space picks a card up, the arrow keys move it, Space puts it '
         'down', (tester) async {
       await tester.pumpWidget(board());

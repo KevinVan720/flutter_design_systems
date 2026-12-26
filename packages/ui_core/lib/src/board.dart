@@ -1385,22 +1385,25 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
               SizedBox(
                 key: _lane(column.id).box,
                 width: math.max(0, _width),
-                child: Semantics(
-                  container: true,
-                  explicitChildNodes: true,
-                  label: column.label,
-                  child: widget.columnBuilder(
-                    context,
-                    RawBoardColumnDetails(
-                      column: column,
-                      index: i,
-                      count: _shown(column).length,
-                      isTarget:
-                          held != null &&
-                          !held.landing &&
-                          held.to?.column == column.id,
+                // Tab goes through one column, then the next.
+                child: FocusTraversalGroup(
+                  child: Semantics(
+                    container: true,
+                    explicitChildNodes: true,
+                    label: column.label,
+                    child: widget.columnBuilder(
+                      context,
+                      RawBoardColumnDetails(
+                        column: column,
+                        index: i,
+                        count: _shown(column).length,
+                        isTarget:
+                            held != null &&
+                            !held.landing &&
+                            held.to?.column == column.id,
+                      ),
+                      _cards(context, column),
                     ),
-                    _cards(context, column),
                   ),
                 ),
               ),
