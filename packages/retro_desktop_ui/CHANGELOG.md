@@ -3,6 +3,8 @@
 - The on-screen keyboard no longer covers part of a side sheet or a popover. Asks for ui_core ^3.13.0.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.
+- What stands in a choice or a row keeps its state as it is pressed and chosen. It began again: a field in it lost its
+  text and its focus.
 
 ## 5.5.3
 

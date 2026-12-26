@@ -1179,6 +1179,8 @@ class _TrailingSort extends StatefulWidget {
 }
 
 class _TrailingSortState extends State<_TrailingSort> {
+  // The part keeps its state as it moves from among the words to beside them.
+  final GlobalKey _held = GlobalKey();
   bool _control = false;
   BuildContext? _part;
 
@@ -1186,6 +1188,7 @@ class _TrailingSortState extends State<_TrailingSort> {
   Widget build(BuildContext context) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _sort());
     final part = Builder(
+      key: _held,
       builder: (context) {
         _part = context;
         return widget.tile.trailing!;

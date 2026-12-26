@@ -8,6 +8,8 @@
   that sets a traversal policy of its own in its `builder` keeps it.
 - An app's own fonts work inside Appliance: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
   a part's `textStyle` or a part's theme. They were looked for in `appliance_ui` and drawn in another font.
+- What stands on a key, a panel or a row keeps its state as it springs back from a press. It began again, more than
+  once: a field on a pressed panel lost its text and its focus.
 
 ## 5.5.1
 

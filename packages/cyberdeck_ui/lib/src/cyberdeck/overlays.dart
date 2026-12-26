@@ -407,10 +407,12 @@ class _CutDown extends StatelessWidget {
     child: child,
     builder: (context, child) {
       final t = animation.value.clamp(0.0, 1.0);
-      if (t >= 1) return child!;
+      // The same boxes while it opens and once it is open, so what the panel
+      // holds keeps its state; open, they clip nothing.
       return FractionalTranslation(
         translation: Offset(0, (1 - t) / 2),
         child: ClipRect(
+          clipBehavior: t < 1 ? Clip.hardEdge : Clip.none,
           clipper: _CutTo(t),
           child: Transform.translate(
             offset: Offset(0, -8 * (1 - t)),

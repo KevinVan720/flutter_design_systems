@@ -2519,18 +2519,43 @@ class RetroDesktopOnHighlight extends StatelessWidget {
   /// The widget displayed inside this part.
   final Widget child;
   @override
+  Widget build(BuildContext context) =>
+      RetroDesktopLitRow(lit: true, child: child);
+}
+
+/// Internal, not exported: [child] on the highlight while [lit], and in the theme round it while not, in the same boxes,
+/// so what stands in a row keeps its state as the row is chosen.
+class RetroDesktopLitRow extends StatelessWidget {
+  /// Puts [child] on the highlight while [lit].
+  const RetroDesktopLitRow({super.key, required this.lit, required this.child});
+
+  /// Whether the row is chosen.
+  final bool lit;
+
+  /// The row's words and controls.
+  final Widget child;
+
+  @override
   Widget build(BuildContext context) {
-    final t = RetroDesktopTheme.of(context).onHighlight;
+    final here = RetroDesktopTheme.of(context);
+    final t = lit ? here.onHighlight : here;
+    final ink = lit ? t.colors.text : null;
     return _RetroDesktopScope(
       data: t,
       child: DefaultTextStyle.merge(
-        style: TextStyle(color: t.colors.text),
+        style: TextStyle(color: ink),
         child: IconTheme.merge(
-          data: IconThemeData(color: t.colors.text),
+          data: IconThemeData(color: ink),
           child: child,
         ),
       ),
     );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(FlagProperty('lit', value: lit, ifTrue: 'lit'));
   }
 }
 

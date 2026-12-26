@@ -31,6 +31,7 @@ export 'retro_desktop/signatures/lists.dart';
 export 'retro_desktop/signatures/objects.dart';
 export 'retro_desktop/theme.dart'
     hide
+        RetroDesktopLitRow,
         RetroDesktopOffHighlight,
         RetroDesktopOnHighlight,
         retroDesktopDeskWidth,

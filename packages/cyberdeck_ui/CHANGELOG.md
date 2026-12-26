@@ -17,6 +17,8 @@
 - An app's own fonts work inside Cyberdeck: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
   a part's `textStyle` or a part's theme. They were looked for in `cyberdeck_ui` and drawn in another font. To name one
   of Cyberdeck's own fonts, write it in full: `packages/cyberdeck_ui/Share Tech Mono`.
+- What a dialog holds keeps its state once the dialog is open. It began again: a field in it lost its text and its
+  focus.
 
 ## 5.5.0
 

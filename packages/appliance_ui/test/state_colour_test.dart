@@ -561,7 +561,9 @@ void main() {
           final target = find
               .descendant(
                 of: find.byType(ApplianceSurface),
-                matching: find.byType(CustomPaint),
+                matching: find.byWidgetPredicate(
+                  (widget) => widget is CustomPaint && widget.painter != null,
+                ),
               )
               .first;
           final canvas = TestRecordingCanvas();

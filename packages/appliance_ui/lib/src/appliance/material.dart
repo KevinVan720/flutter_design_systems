@@ -556,6 +556,7 @@ class ApplianceSurface extends StatelessWidget {
       decoration.resolveCorners(theme, direction),
       theme,
     );
+    final ground = ApplianceGroundScope.of(context);
     // On a panel a key sits in a recess moulded into it, up or pressed: the
     // recess's walls round it, no shade of its own on the panel. An app's
     // own shadows are kept.
@@ -563,7 +564,7 @@ class ApplianceSurface extends StatelessWidget {
         (face.lift > 0 || face.travel > 0) &&
         face.shadows == null &&
         !face.circle &&
-        ApplianceGroundScope.of(context) == ApplianceGround.panel &&
+        ground == ApplianceGround.panel &&
         ApplianceMerge.resolve(context, own: merge, kind: ApplianceSurface) ==
             ApplianceMerge.merge;
     if (seated && face.lift > 0) {
@@ -589,25 +590,21 @@ class ApplianceSurface extends StatelessWidget {
                 data: IconThemeData(color: face.foreground),
                 child: DefaultTextStyle.merge(
                   style: TextStyle(color: face.foreground),
-                  // What stands in a sunken part rests on its floor.
-                  child: face.lift < 0
-                      ? ApplianceGroundScope(
-                          ground: ApplianceGround.well,
-                          child: child!,
-                        )
-                      : child!,
+                  // What stands in a sunken part rests on its floor; on any
+                  // other it stands on what the part does. In the same boxes
+                  // either way, so it keeps its state as the part moves.
+                  child: ApplianceGroundScope(
+                    ground: face.lift < 0 ? ApplianceGround.well : ground,
+                    child: child!,
+                  ),
                 ),
               ),
             ),
     );
-    if (!seated) return painted;
     return CustomPaint(
-      painter: _SocketPainter(
-        face,
-        theme.colors,
-        direction,
-        theme.moulding.light,
-      ),
+      painter: seated
+          ? _SocketPainter(face, theme.colors, direction, theme.moulding.light)
+          : null,
       child: painted,
     );
   }

@@ -118,15 +118,16 @@ class _RowFrame extends StatelessWidget {
                     ),
                   ),
           ),
-          child: selected ? RetroDesktopOnHighlight(child: child) : child,
+          child: RetroDesktopLitRow(lit: selected, child: child),
         ),
       );
-      if (!held || !t.chisel) return face;
+      if (!t.chisel) return face;
+      // The same box held and at rest, so what stands in the row keeps its
+      // state under the press.
       return CustomPaint(
-        foregroundPainter: _SunkenRow(
-          c,
-          Directionality.of(context) == TextDirection.rtl,
-        ),
+        foregroundPainter: held
+            ? _SunkenRow(c, Directionality.of(context) == TextDirection.rtl)
+            : null,
         child: face,
       );
     }
@@ -821,9 +822,8 @@ class RetroDesktopTaskRow extends StatelessWidget {
                 );
                 return Row(
                   children: [
-                    selected
-                        ? RetroDesktopOffHighlight(data: outer, child: box)
-                        : box,
+                    // In the same boxes chosen or not: the box keeps its state.
+                    RetroDesktopOffHighlight(data: outer, child: box),
                     SizedBox(width: reach ? 0 : 12),
                     Expanded(
                       child: narrow
