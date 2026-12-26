@@ -31,7 +31,7 @@ export 'package:ui_core/ui_core.dart'
 /// their places in the text.
 ///
 /// ```dart
-/// ClayMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: const ClayTextArea(labelText: 'Comment'))
+/// ClayMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: ClayTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class ClayMentions extends StatelessWidget {
   /// Mentions for the field in [child].
