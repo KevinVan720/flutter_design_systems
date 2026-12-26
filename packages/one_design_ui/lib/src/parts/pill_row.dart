@@ -83,7 +83,10 @@ class _OnePillRowState extends State<OnePillRow> with TickerProviderStateMixin {
 
   static const _follow = RawMotion.spring(dampingRatio: 1, stiffness: 900);
 
-  _RenderPillRow? get _row => context.findRenderObject() as _RenderPillRow?;
+  final GlobalKey _key = GlobalKey();
+
+  _RenderPillRow? get _row =>
+      _key.currentContext?.findRenderObject() as _RenderPillRow?;
 
   bool get _hasPill =>
       widget.index >= 0 && widget.index < widget.children.length;
@@ -93,7 +96,10 @@ class _OnePillRowState extends State<OnePillRow> with TickerProviderStateMixin {
     super.didUpdateWidget(old);
     if (old.index == widget.index) return;
     // Let go by a finger it is there already, or nearly.
-    if (_hasPill && (_at.value - widget.index).abs() < 0.5) return _go();
+    if (_hasPill && (_at.value - widget.index).abs() < 0.5) {
+      _go();
+      return;
+    }
     _at.value = widget.index.toDouble();
     if (RawMotionScope.of(context) != RawMotionMode.full) return;
     _grown.value = 0;
@@ -153,6 +159,7 @@ class _OnePillRowState extends State<OnePillRow> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final row = _PillRow(
+      key: _key,
       at: _at,
       shows: _hasPill,
       spread: widget.spread,
@@ -190,6 +197,7 @@ class _OnePillRowState extends State<OnePillRow> with TickerProviderStateMixin {
 
 class _PillRow extends MultiChildRenderObjectWidget {
   const _PillRow({
+    super.key,
     required this.at,
     required this.shows,
     required this.spread,

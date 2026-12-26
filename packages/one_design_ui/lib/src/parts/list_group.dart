@@ -89,11 +89,17 @@ class OneListGroup extends StatelessWidget {
     );
   }
 
+  // No line touches a chosen row that has a face of its own.
+  bool _plain(int index) => switch (children[index]) {
+    OneListTile(selected: true) => framed,
+    _ => true,
+  };
+
   List<Widget> _rows(bool lines) => [
     for (final (i, row) in children.indexed)
       OneRowPlace(
         corners: framed ? _corners(i, children.length) : OneCorners.all,
-        ruled: lines && i > 0,
+        ruled: lines && i > 0 && _plain(i) && _plain(i - 1),
         apart: !framed,
         child: row,
       ),

@@ -251,7 +251,13 @@ Future<T?> showOneBottomSheet<T>({
             constraints: BoxConstraints(maxWidth: maxWidth),
             child: SafeArea(
               top: false,
-              minimum: const EdgeInsets.fromLTRB(10, 0, 10, 22),
+              // A low window has no room to spare.
+              minimum: EdgeInsets.fromLTRB(
+                10,
+                0,
+                10,
+                MediaQuery.sizeOf(context).height < 480 ? 10 : 22,
+              ),
               child: OneSheet(
                 title: title,
                 actions: actions,

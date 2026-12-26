@@ -366,7 +366,7 @@ class OneMonths extends StatelessWidget {
     final between = day.inRange || day.inPreview;
     final off = part.isDisabled || !day.inMonth;
     final ink = off
-        ? c.inkOff
+        ? (part.isStrong && !part.isDisabled ? c.hint : c.inkOff)
         : day.date.weekday == DateTime.sunday
         ? c.sunday
         : c.ink;

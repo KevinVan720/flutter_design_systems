@@ -112,7 +112,7 @@ void main() {
         ),
         soundBarsStyle: const OneStyle(
           backgroundColor: WidgetStatePropertyAll(ink),
-          sideColor: WidgetStatePropertyAll(pale),
+          foregroundColor: WidgetStatePropertyAll(pale),
         ),
       ),
       home: SingleChildScrollView(

@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
 import 'app_bar.dart' show OneSliverAppBar, oneWideWidth;
+import 'common.dart' show oneFootFade;
 
 /// A page of an app: its bar, what is on it, and what floats at its foot.
 ///
@@ -156,9 +157,12 @@ class _OnePageState extends State<OnePage> {
     final foot = widget.foot;
     final color = OneTheme.of(context).colors.page;
     final under = math.max(22.0, media.padding.bottom);
-    // Over a bar with an app's places the page fades already.
-    final fades = foot != null || media.padding.bottom < 60;
-    final fade = foot == null ? 104.0 : under + _height + 30;
+    // Over a bar with an app's places the page fades already, and a wide window
+    // with nothing at its foot shows all of it.
+    final fades =
+        foot != null ||
+        media.padding.bottom < 60 && media.size.width < oneWideWidth;
+    final fade = foot == null ? 104.0 : under + _height + 90;
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -180,19 +184,7 @@ class _OnePageState extends State<OnePage> {
             bottom: 0,
             height: fade,
             child: IgnorePointer(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      color.withValues(alpha: 0),
-                      color.withValues(alpha: 0.92),
-                    ],
-                    stops: const [0, 0.92],
-                  ),
-                ),
-              ),
+              child: DecoratedBox(decoration: oneFootFade(color)),
             ),
           ),
         if (foot != null)

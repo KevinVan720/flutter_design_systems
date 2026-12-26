@@ -57,13 +57,16 @@ class _Toast extends StatelessWidget {
         (toast.actionLabel == null ? null : Text(toast.actionLabel!));
     final run = details.runAction;
     final piece = part.surface(
-      OneFace(fill: c.toast, radius: 22),
+      OneFace(fill: c.toast, radius: 24),
       washes: false,
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 36.7),
         child: Padding(
+          // A button's target is as high as the whole note.
           padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+            action == null || run == null
+                ? const EdgeInsets.symmetric(horizontal: 20, vertical: 9)
+                : const EdgeInsetsDirectional.only(start: 20, end: 12),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -113,7 +116,10 @@ class _Toast extends StatelessWidget {
     return Semantics(
       // It is swiped away or goes by itself; a screen reader closes it so.
       onDismiss: details.dismiss,
-      child: OneFading(opacity: details.animation, child: piece),
+      child: OneFading(
+        opacity: details.animation,
+        child: Center(heightFactor: 1, child: piece),
+      ),
     );
   }
 }

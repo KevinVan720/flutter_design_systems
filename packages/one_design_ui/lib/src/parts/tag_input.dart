@@ -191,12 +191,7 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             enabled: enabled,
             isError: widget.errorText != null,
             onTap: _focus.requestFocus,
-            padding: EdgeInsetsDirectional.fromSTEB(
-              tags.isEmpty ? 16 : 10,
-              10,
-              16,
-              10,
-            ),
+            padding: EdgeInsets.symmetric(vertical: tags.isEmpty ? 3 : 6),
             child: Wrap(
               spacing: 6,
               runSpacing: 6,

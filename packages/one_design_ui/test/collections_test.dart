@@ -4,7 +4,6 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:one_design_ui/one_design_ui.dart';
-import 'package:one_design_ui/src/parts/scroll_area.dart';
 
 import 'support.dart';
 
@@ -531,22 +530,13 @@ void main() {
     ) async {
       late ScrollController scroll;
       await show(tester, _Scroll(onController: (value) => scroll = value));
-      BoxBorder? line() =>
-          (tester
-                      .widget<DecoratedBox>(
-                        find
-                            .descendant(
-                              of: find.byType(OneFocusFrame),
-                              matching: find.byType(DecoratedBox),
-                            )
-                            .first,
-                      )
-                      .decoration
-                  as BoxDecoration)
-              .border;
-      expect(line(), isNull);
+      final before = await seen(tester);
+      final area = tester.getRect(find.byType(OneScrollArea));
       await _keys(tester, const [LogicalKeyboardKey.tab]);
-      expect(line(), isNotNull);
+      expect(
+        changed(tester, before, await seen(tester), area),
+        greaterThan(200),
+      );
       await _keys(tester, const [LogicalKeyboardKey.arrowDown]);
       expect(scroll.offset, greaterThan(0));
       await _keys(tester, const [LogicalKeyboardKey.end]);

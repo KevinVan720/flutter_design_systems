@@ -66,7 +66,15 @@ void main() {
   });
 
   testWidgets('how close the parts stand', (tester) async {
-    double height() => tester.getSize(find.byType(OneButton)).height;
+    // What is drawn: the place to hit stays as it is.
+    double height() => tester
+        .getSize(
+          find.descendant(
+            of: find.byType(OneButton),
+            matching: find.byType(OneSurface),
+          ),
+        )
+        .height;
     const button = OneButton(onPressed: null, child: Text('Move'));
     await show(tester, button);
     final usual = height();

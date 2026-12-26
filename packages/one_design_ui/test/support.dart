@@ -24,6 +24,10 @@ Future<void> show(
     ..devicePixelRatio = 1
     ..physicalSize = size;
   addTearDown(tester.view.reset);
+  // Asked of the system: the theme answers over every page.
+  tester.platformDispatcher.accessibilityFeaturesTestValue =
+      FakeAccessibilityFeatures(highContrast: strong);
+  addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   final data = theme ?? OneThemeData.light();
   await tester.pumpWidget(
     OneApp(
@@ -36,7 +40,6 @@ Future<void> show(
         data: MediaQuery.of(context).copyWith(
           textScaler: TextScaler.linear(scale),
           disableAnimations: still,
-          highContrast: strong,
         ),
         child: Directionality(textDirection: direction, child: page!),
       ),

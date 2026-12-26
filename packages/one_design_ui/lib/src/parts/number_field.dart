@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -5,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'field.dart';
 import 'well.dart';
 
@@ -110,6 +113,15 @@ class OneNumberField extends StatelessWidget {
     final theme = OneTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
+    final part = OnePart(context, layers, const {});
+    // Up to the buttons and as high as the field, so that a press anywhere in
+    // it writes.
+    final line = theme.textTheme.body;
+    final over = math.max(
+      0.0,
+      (part.height(36) - line.fontSize! * line.height!) / 2,
+    );
+    final ownRoom = part.look.padding(Directionality.of(context));
     return oneField(
       labelText: labelText,
       helperText: helperText,
@@ -139,6 +151,19 @@ class OneNumberField extends StatelessWidget {
           hintText: hintText,
           enabled: enabled,
           layers: layers,
+          padding: ownRoom == null
+              ? EdgeInsetsDirectional.fromSTEB(0, over, 6, over)
+              : const EdgeInsetsDirectional.only(end: 6),
+          suffix: suffixText == null
+              ? null
+              : Text(
+                  suffixText!,
+                  style: theme.textTheme.body.copyWith(
+                    color: enabled
+                        ? theme.colors.inkMuted
+                        : theme.colors.inkOff,
+                  ),
+                ),
         ),
         buttonBuilder: (context, button) => oneFieldKey(
           context,
@@ -152,22 +177,10 @@ class OneNumberField extends StatelessWidget {
           layers: layers,
           enabled: enabled,
           isError: errorText != null,
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 11, 5),
+          padding: EdgeInsets.zero,
           child: Row(
             children: [
               Expanded(child: field),
-              if (suffixText case final words?) ...[
-                const SizedBox(width: 8),
-                Text(
-                  words,
-                  style: theme.textTheme.body.copyWith(
-                    color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkOff,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
               less,
               const SizedBox(width: 2),
               more,

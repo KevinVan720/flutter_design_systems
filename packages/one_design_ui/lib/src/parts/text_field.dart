@@ -330,50 +330,70 @@ class _OneTextFieldState extends State<OneTextField> {
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
         oneLine ? child : Padding(padding: tall, child: child);
-    final row = Padding(
-      padding: EdgeInsets.only(left: room.left, right: room.right),
-      child: Row(
-        crossAxisAlignment: oneLine
-            ? CrossAxisAlignment.center
-            : CrossAxisAlignment.start,
-        children: [
-          if (widget.leading case final lead?) ...[
-            beside(IconTheme.merge(data: glyphs, child: lead)),
-            SizedBox(width: shape == null ? 10 : 9),
-          ],
-          if (widget.prefixText case final before?) ...[
-            beside(Text(_apart(before), style: quiet)),
-            const SizedBox(width: 6),
-          ],
-          Expanded(
-            child: Padding(
-              padding: tall,
-              child: oneEntry(
-                details,
-                part,
-                words,
-                hintText: widget.hintText,
-                oneLine: oneLine,
-              ),
-            ),
-          ),
-          if (widget.suffixText case final after?) ...[
-            const SizedBox(width: 6),
-            beside(Text(_apart(after), style: quiet)),
-          ],
-          if (widget.trailing case final end?) ...[
-            SizedBox(width: end is OneFieldButton ? 4 : 10),
-            if (end is OneFieldButton)
-              end
-            else
-              beside(IconTheme.merge(data: glyphs, child: end)),
-          ],
-        ],
-      ),
-    );
     final size = BoxConstraints(
       minWidth: least?.width ?? 0,
       minHeight: least?.height ?? part.height(shape?.height ?? 36),
+    );
+    final row = Padding(
+      padding: EdgeInsets.only(left: room.left, right: room.right),
+      child: Row(
+        // A small button stands at the last of several lines.
+        crossAxisAlignment: oneLine
+            ? CrossAxisAlignment.center
+            : CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: oneLine
+                  ? CrossAxisAlignment.center
+                  : CrossAxisAlignment.start,
+              children: [
+                if (widget.leading case final lead?) ...[
+                  beside(IconTheme.merge(data: glyphs, child: lead)),
+                  SizedBox(width: shape == null ? 10 : 9),
+                ],
+                if (widget.prefixText case final before?) ...[
+                  beside(Text(_apart(before), style: quiet)),
+                  const SizedBox(width: 6),
+                ],
+                Expanded(
+                  child: Padding(
+                    padding: tall,
+                    child: oneEntry(
+                      details,
+                      part,
+                      words,
+                      hintText: widget.hintText,
+                      oneLine: oneLine,
+                    ),
+                  ),
+                ),
+                if (widget.suffixText case final after?) ...[
+                  const SizedBox(width: 6),
+                  beside(Text(_apart(after), style: quiet)),
+                ],
+                if (widget.trailing case final end? when !button) ...[
+                  const SizedBox(width: 10),
+                  beside(IconTheme.merge(data: glyphs, child: end)),
+                ],
+              ],
+            ),
+          ),
+          if (button) ...[
+            const SizedBox(width: 4),
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: oneLine ? 0 : size.minHeight,
+              ),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: widget.trailing,
+              ),
+            ),
+          ],
+        ],
+      ),
     );
     // Several lines begin at the top of a field an app makes taller; a first
     // line alone stands in the middle, as in a field for one line.

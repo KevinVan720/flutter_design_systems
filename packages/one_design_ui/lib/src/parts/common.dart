@@ -50,6 +50,13 @@ class OnePart {
   /// Its levers.
   late final OneFeel feel;
 
+  /// A grey [fill] of a part that can't be used: half gone into its ground.
+  Color faded(Color fill) => Color.lerp(
+    fill,
+    ground == OneGroundKind.page ? colors.page : ground.cardColor(colors),
+    0.5,
+  )!;
+
   /// The look's colours.
   OneColors get colors => theme.colors;
 
@@ -116,8 +123,14 @@ class OnePart {
       : look.iconColor ?? look.foregroundColor ?? own;
 
   /// The words' style: [own] with the style's over it, in [ink].
-  TextStyle text(TextStyle own, Color ink) =>
-      own.merge(look.textStyle).copyWith(color: ink);
+  TextStyle text(TextStyle own, Color ink) {
+    final given = look.textStyle;
+    // A colour in the style's words counts where it sets none for the part.
+    final color = isDisabled || look.foregroundColor != null
+        ? ink
+        : given?.color ?? ink;
+    return own.merge(given).copyWith(color: color);
+  }
 
   /// The room inside: the style's, or [own] at the theme's density.
   EdgeInsets padding(EdgeInsetsGeometry own) =>
@@ -144,6 +157,20 @@ class OnePart {
     child: child,
   );
 }
+
+/// How a page goes out under what floats at its foot: it begins well over it,
+/// and hardly to be seen.
+Decoration oneFootFade(Color page) => BoxDecoration(
+  gradient: LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [
+      for (final share in const [0.0, 0.1, 0.38, 0.78, 0.95])
+        page.withValues(alpha: share),
+    ],
+    stops: const [0, 0.25, 0.5, 0.75, 1],
+  ),
+);
 
 /// White or black, whichever shows better on [color].
 Color oneOn(Color color) => color.computeLuminance() > 0.42

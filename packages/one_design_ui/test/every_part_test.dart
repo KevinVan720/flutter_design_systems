@@ -50,10 +50,18 @@ void main() {
         await wait(tester);
         final focus = FocusManager.instance.primaryFocus!;
         if (focus is FocusScopeNode || !been.add(focus)) break;
-        final now = await seen(tester);
+        var now = await seen(tester);
+        // The line stands a little way from the part.
+        final place = focus.rect.inflate(16);
+        var marks = changed(tester, before, now, place, least: 60);
+        if (marks <= 12) {
+          // A caret blinks.
+          await wait(tester, 5);
+          now = await seen(tester);
+          marks = changed(tester, before, now, place, least: 60);
+        }
         expect(
-          // The line stands a little way from the part.
-          changed(tester, before, now, focus.rect.inflate(16), least: 60),
+          marks,
           greaterThan(12),
           reason: '$name: stop ${been.length} at ${focus.rect}',
         );

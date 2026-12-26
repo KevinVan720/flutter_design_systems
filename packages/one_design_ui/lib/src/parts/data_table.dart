@@ -270,8 +270,8 @@ class OneDataTable<R> extends StatelessWidget {
         iconSize: 14,
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    final cell = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Align(
         alignment: column.numeric
             ? AlignmentDirectional.centerEnd
@@ -281,6 +281,10 @@ class OneDataTable<R> extends StatelessWidget {
             ? part.surface(oneRowFace(part, radius: 10), child: words)
             : words,
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: column.sortable ? OnePressable(child: cell) : cell,
     );
   }
 

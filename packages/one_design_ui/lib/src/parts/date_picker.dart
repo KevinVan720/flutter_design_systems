@@ -465,12 +465,8 @@ class OneDateTimePicker extends StatelessWidget {
                   onEditingComplete: picker.commit,
                   alwaysUse24HourFormat: long,
                   semanticLabel: words.timePickerInputHelpText,
-                  frameBuilder: (context, states, segments) => oneSegmentWell(
-                    context,
-                    [theme.textFieldStyle],
-                    segments,
-                    first: oneFirstOfTime(words, picker.time, long: long),
-                  ),
+                  frameBuilder: (context, states, segments) =>
+                      oneSegmentWell(context, [theme.textFieldStyle], segments),
                   literalBuilder: (context, literal) =>
                       oneDateLiteral(context, [theme.textFieldStyle], literal),
                   segmentBuilder: (context, segment) =>

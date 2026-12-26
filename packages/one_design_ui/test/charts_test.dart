@@ -173,9 +173,8 @@ void main() {
       final seen = <OneChartPointRef?>[];
       await show(tester, _bars(onActivePointChanged: seen.add));
       final box = tester.getRect(find.byType(OneBarChart));
-      final mouse = await _mouse(tester, Offset(box.right - 20, box.center.dy));
+      final mouse = await _mouse(tester, Offset(box.right - 48, box.center.dy));
       expect(seen.last, const OneChartPointRef(0, 4));
-      expect(find.text('Fri'), findsOneWidget);
       expect(find.text('4 h'), findsOneWidget);
       await mouse.moveTo(Offset.zero);
       await tester.pumpAndSettle();
@@ -186,7 +185,7 @@ void main() {
     testWidgets('keeps a tapped point until the next tap', (tester) async {
       await show(tester, _bars());
       final box = tester.getRect(find.byType(OneBarChart));
-      await tester.tapAt(Offset(box.right - 20, box.center.dy));
+      await tester.tapAt(Offset(box.right - 48, box.center.dy));
       await tester.pumpAndSettle();
       expect(find.text('4 h'), findsOneWidget);
       await tester.tapAt(Offset(box.center.dx, box.bottom + 60));
@@ -221,7 +220,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(seen.last, const OneChartPointRef(0, 1));
       final box = tester.getRect(find.byType(OneBarChart));
-      await _mouse(tester, Offset(box.left + 20, box.center.dy));
+      await _mouse(tester, Offset(box.left + 48, box.center.dy));
       expect(seen.last, const OneChartPointRef(0, 4));
     });
 

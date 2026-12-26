@@ -288,7 +288,7 @@ class OneButton extends StatelessWidget {
       fill: kind == _Kind.text
           ? fill.withValues(alpha: 0)
           : part.isDisabled
-          ? c.fade(fill)
+          ? part.faded(fill)
           : fill,
       radius: 100,
       lift: kind == _Kind.text ? OneLift.none : lift,
@@ -456,7 +456,7 @@ class OneIconButton extends StatelessWidget {
             fill: _kind == _Kind.text
                 ? fill.withValues(alpha: 0)
                 : part.isDisabled
-                ? c.fade(fill)
+                ? part.faded(fill)
                 : fill,
             radius: 100,
             lineGap: _kind == _Kind.text ? -1 : 2,

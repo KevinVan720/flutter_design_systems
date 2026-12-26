@@ -62,6 +62,66 @@ Future<void> _app(
 }
 
 void main() {
+  testWidgets('a button in the bar answers while the page still glides', (
+    tester,
+  ) async {
+    var pressed = 0;
+    var opened = 0;
+    await _app(
+      tester,
+      CustomScrollView(
+        slivers: [
+          OneSliverAppBar(
+            title: const Text('Tasks'),
+            actions: [
+              OneIconButton.plain(
+                icon: const OneIcon(OneIcons.search),
+                semanticLabel: 'Search',
+                onPressed: () => pressed++,
+              ),
+            ],
+          ),
+          SliverList.builder(
+            itemCount: 200,
+            itemBuilder: (context, i) =>
+                OneListTile(title: Text('Row $i'), onTap: () => opened++),
+          ),
+        ],
+      ),
+    );
+    final page = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    Future<void> swipe() async {
+      await tester.fling(
+        find.byType(CustomScrollView),
+        const Offset(0, -300),
+        3000,
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(page.isScrollingNotifier.value, isTrue);
+    }
+
+    await swipe();
+    await tester.tap(find.byType(OneIconButton), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(pressed, 1);
+    await wait(tester);
+    final at = page.pixels;
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(page.pixels, at, reason: 'the tap stops the page too');
+    // At rest a tap counts once.
+    await tester.tap(find.byType(OneIconButton));
+    await wait(tester);
+    expect(pressed, 2);
+    // A tap on a row only stops the page.
+    await swipe();
+    await tester.tapAt(const Offset(200, 500));
+    await wait(tester);
+    expect(opened, 0);
+    await clear(tester);
+  });
+
   testWidgets('a switch follows the finger and stays where it is let go', (
     tester,
   ) async {
@@ -177,22 +237,27 @@ void main() {
     final finger = await tester.startGesture(
       tester.getCenter(find.text('Row 3')),
     );
+    // The page stays where it is, and what is on it gets a little taller.
+    final row = find.text('Row 5');
+    final rest = tester.getCenter(row).dy;
     await finger.moveBy(const Offset(0, 40));
-    var last = page.pixels;
+    await tester.pump();
+    var last = tester.getCenter(row).dy;
     final steps = <double>[];
     for (var i = 0; i < 5; i++) {
       await finger.moveBy(const Offset(0, 60));
       await tester.pump();
-      steps.add(last - page.pixels);
-      last = page.pixels;
+      steps.add(tester.getCenter(row).dy - last);
+      last = tester.getCenter(row).dy;
     }
-    expect(page.pixels, lessThan(-100));
+    expect(page.pixels, 0);
+    expect(last, greaterThan(rest + 10));
     for (var i = 1; i < steps.length; i++) {
       expect(steps[i], lessThan(steps[i - 1]));
     }
     await finger.up();
     await wait(tester);
-    expect(page.pixels, closeTo(0, 0.5));
+    expect(tester.getCenter(row).dy, closeTo(rest, 0.5));
     await clear(tester);
   });
 
@@ -221,16 +286,16 @@ void main() {
         await finger.moveBy(Offset(by / 10, 0));
         await tester.pump(const Duration(milliseconds: 60));
       }
-      expect(
-        tester.getTopLeft(find.byType(CustomScrollView)).dx,
-        closeTo(by, by * 0.25),
-      );
+      // It gets smaller under the finger, a little to its side.
+      final page = find.byType(CustomScrollView);
+      expect(tester.getTopLeft(page).dx, greaterThan(by * 0.2));
+      expect(tester.getRect(page).width, lessThan(402 * 0.98));
       await tester.pump(const Duration(milliseconds: 300));
       await finger.up();
       await wait(tester);
     }
 
-    await pull(120);
+    await pull(70);
     expect(find.text('Row 1'), findsOneWidget);
     expect(tester.getTopLeft(find.byType(CustomScrollView)).dx, 0);
     await pull(260);
@@ -239,8 +304,8 @@ void main() {
     await clear(tester);
   }, variant: TargetPlatformVariant.mobile());
 
-  testWidgets('a dialog stands at a phone\'s foot and in the middle of a wide '
-      'window', (tester) async {
+  testWidgets('a dialog stands at a phone\'s foot, and in a wide window under '
+      'what opened it', (tester) async {
     Widget home() => Builder(
       builder: (context) => Center(
         child: OneButton(
@@ -284,7 +349,9 @@ void main() {
     await tester.tap(find.text('Open'));
     await wait(tester);
     box = tester.getRect(find.byType(OneDialog));
-    expect(box.center.dy, closeTo(450, 30));
+    final opened = tester.getRect(find.byType(OneButton).first);
+    expect(box.top, closeTo(opened.bottom + 10, 8));
+    expect(box.center.dx, closeTo(opened.center.dx, 1));
     await clear(tester);
   });
 
@@ -352,15 +419,7 @@ void main() {
       await tester.tap(find.text('Tasks'));
       await wait(tester);
       expect(_value<int>(tester), 1);
-      final finger = await tester.startGesture(
-        tester.getCenter(find.text('Tasks')),
-      );
-      for (var i = 0; i < 8; i++) {
-        await finger.moveBy(const Offset(9, 0));
-        await tester.pump(const Duration(milliseconds: 16));
-      }
-      await wait(tester, 3);
-      await finger.up();
+      await tester.tap(find.text('More'));
       await wait(tester);
       expect(_value<int>(tester), 2);
       await _app(tester, app(bar: OneBarPlace.fixed));
@@ -369,23 +428,27 @@ void main() {
       await clear(tester);
     });
 
-    testWidgets('stand at a wide window\'s side, and go to its top', (
+    testWidgets('stand at a wide window\'s side, with or without their names', (
       tester,
     ) async {
       await _app(tester, app(), size: const Size(1440, 900));
       Rect body() => tester.getRect(find.byKey(const ValueKey('body')));
-      expect(body().left, 280);
+      expect(body().left, 296);
       expect(find.text('Tasks').hitTestable(), findsOneWidget);
       await tester.tap(find.byType(OneIconButton).first);
       await wait(tester);
-      expect(body().left, closeTo(0, 0.5));
-      final top = find.text('Tasks').hitTestable();
-      expect(tester.getCenter(top).dy, lessThan(80));
-      await tester.tap(top);
+      expect(body().left, closeTo(76, 0.5));
+      await tester.tap(
+        find
+            .byWidgetPredicate(
+              (v) => v is OneIcon && v.icon == OneIcons.checklist,
+            )
+            .hitTestable(),
+      );
       await wait(tester);
       expect(_value<int>(tester), 1);
       await _app(tester, app(), size: const Size(900, 700));
-      expect(body().left, closeTo(0, 0.5));
+      expect(body().left, closeTo(76, 0.5));
       await clear(tester);
     });
   });

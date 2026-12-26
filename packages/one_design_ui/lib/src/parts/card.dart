@@ -75,7 +75,9 @@ class OneCard extends StatelessWidget {
         smooth: OneFace.running,
       ),
       child: Padding(
-        padding: part.padding(const EdgeInsets.fromLTRB(18, 16, 18, 18)),
+        padding: part.padding(
+          const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+        ),
         child: child,
       ),
     ),

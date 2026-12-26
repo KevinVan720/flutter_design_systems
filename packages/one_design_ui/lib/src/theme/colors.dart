@@ -377,10 +377,11 @@ class OneColors with Diagnosticable {
   /// words, lines and empty parts come close to the [ink].
   OneColors get strong {
     Color toInk(double share) => Color.lerp(card, ink, share)!;
+    Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.62 : 0.48)!;
     return copyWith(
       inkSoft: toInk(0.9),
       inkMuted: toInk(0.88),
-      hint: toInk(0.8),
+      hint: toInk(0.84),
       inkOff: toInk(0.6),
       off: toInk(0.62),
       track: toInk(0.42),
@@ -388,11 +389,16 @@ class OneColors with Diagnosticable {
       split: toInk(0.6),
       dots: toInk(0.6),
       outline: toInk(0.6),
-      accentInk: Color.lerp(accentInk, ink, 0.3),
-      danger: Color.lerp(danger, ink, 0.28),
-      success: Color.lerp(success, ink, 0.28),
-      warning: Color.lerp(warning, ink, 0.28),
-      sunday: Color.lerp(sunday, ink, 0.28),
+      // In the dark a pale accent takes black words.
+      accent: isDark ? Color.lerp(accent, ink, 0.76) : vivid(accent),
+      onAccent: isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+      accentInk: vivid(accentInk),
+      danger: vivid(danger),
+      success: vivid(success),
+      warning: vivid(warning),
+      sunday: vivid(sunday),
+      // White words stand on it in both looks.
+      badge: Color.lerp(badge, const Color(0xFF000000), 0.42),
     );
   }
 

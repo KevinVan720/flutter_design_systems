@@ -209,6 +209,8 @@ class OneEntry extends StatefulWidget {
     this.onEditingComplete,
     this.onSubmitted,
     this.enabled = true,
+    this.padding = EdgeInsets.zero,
+    this.suffix,
   });
 
   /// Its text.
@@ -237,6 +239,12 @@ class OneEntry extends StatefulWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// The room round it that is pressed to write in it.
+  final EdgeInsetsGeometry padding;
+
+  /// What stands after the text; a press on it writes in the line too.
+  final Widget? suffix;
 
   @override
   State<OneEntry> createState() => _OneEntryState();
@@ -273,12 +281,25 @@ class _OneEntryState extends State<OneEntry> {
       style: words,
       cursorColor: part.accent,
       cursorWidth: 2,
-      builder: (context, details) => oneEntry(
-        details,
-        part,
-        words,
-        hintText: widget.hintText,
-        oneLine: true,
+      builder: (context, details) => Padding(
+        padding: widget.padding,
+        child: Row(
+          children: [
+            Expanded(
+              child: oneEntry(
+                details,
+                part,
+                words,
+                hintText: widget.hintText,
+                oneLine: true,
+              ),
+            ),
+            if (widget.suffix case final after?) ...[
+              const SizedBox(width: 8),
+              after,
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -302,7 +323,7 @@ class OneWellSpot extends StatelessWidget {
     return OneSurface(
       washes: false,
       face: OneFace(
-        fill: part.accent.withValues(alpha: active ? 0.18 : 0),
+        fill: part.accent.withValues(alpha: active ? 0.26 : 0),
         radius: 6,
       ),
       child: child,

@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -120,7 +118,6 @@ class OneDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
               ),
               literalBuilder: (context, literal) =>
                   oneDateLiteral(context, layers, literal, enabled: enabled),
@@ -243,7 +240,6 @@ class OneTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: oneFirstOfTime(words, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   oneDateLiteral(context, layers, literal, enabled: enabled),
@@ -265,24 +261,7 @@ class OneTimeField extends StatelessWidget {
   }
 }
 
-/// What the first part of a time field that shows [value] is as wide as. Not
-/// exported.
-String oneFirstOfTime(
-  RawWidgetsLocalizations words,
-  OneTimeOfDay? value, {
-  required bool long,
-}) {
-  final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
-  if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
-  if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
-    return '00';
-  }
-  final hour = long ? value.hour : (value.hour + 11) % 12 + 1;
-  return hour < 10 ? '0' : '00';
-}
-
-/// The box round the parts of a date or a time, the first of which is as wide
-/// as [first]. Not exported.
+/// The field round the parts of a date or a time. Not exported.
 Widget oneSegmentWell(
   BuildContext context,
   List<OneStyle?> layers,
@@ -292,42 +271,12 @@ Widget oneSegmentWell(
   VoidCallback? onOpen,
   bool enabled = true,
   bool wrong = false,
-  String first = '00',
 }) {
-  final part = OnePart(context, layers, {if (!enabled) WidgetState.disabled});
-  // The first part's words stand where a field's do, whatever room to hit the
-  // part has round it.
-  final painter = TextPainter(
-    text: TextSpan(
-      text: first,
-      style: DefaultTextStyle.of(context).style
-          .merge(_segmentText(part, part.colors.ink)),
-    ),
-    textDirection: TextDirection.ltr,
-    textScaler: MediaQuery.textScalerOf(context),
-  )..layout();
-  final box = painter.width + 6;
-  final line = painter.height;
-  painter.dispose();
-  final targets = RawTapTargets.of(context);
-  final isTouch = targets.inputOn() == RawInput.touch;
-  final Size(width: target, height: reach) = targets.sizeOn();
-  final room = first.length == 1 && !isTouch
-      ? target - box
-      : (math.max(target, box) - box) / 2;
-  final double start = math.max(1, 13 - math.max(0, room));
-  // As tall as a field with a line of text, in large text too.
-  final above = math.max(4.0, (line + 30 - math.max(reach, line + 4)) / 2);
   return OneWell(
     layers: layers,
     enabled: enabled,
     isError: wrong,
-    padding: EdgeInsetsDirectional.fromSTEB(
-      start,
-      above,
-      icon == null ? 16 : (isTouch ? 5 : 11),
-      above,
-    ),
+    padding: EdgeInsets.zero,
     child: Row(
       children: [
         Expanded(
@@ -387,18 +336,22 @@ Widget oneDateSegment(
       RawTapTargets.of(context).inputOn() != RawInput.touch &&
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
-  return RawTapTargetPadding(
-    alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
-    child: OneWellSpot(
-      active: here,
-      child: ConstrainedBox(
-        // One figure is as wide to hit as two.
-        constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
-          child: Center(
-            widthFactor: 1,
-            heightFactor: 1,
+  // The parts stand close, as in a written date, and are as high to hit as the
+  // field. The first one's words begin where a text field's do.
+  return ConstrainedBox(
+    constraints: BoxConstraints(
+      minWidth: narrow ? 0 : 24,
+      minHeight: part.height(36),
+    ),
+    child: Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: OneWellSpot(
+          active: here,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
             child: Text(
               segment.text,
               style: _segmentText(part, segment.isPlaceholder ? c.hint : c.ink),

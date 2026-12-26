@@ -361,8 +361,8 @@ void main() {
   testWidgets('a long value goes under its name', (tester) async {
     await show(tester, _quiet['description list']!());
     expect(
-      tester.getTopLeft(find.text('Studio B')).dy,
-      tester.getTopLeft(find.text('Room')).dy,
+      tester.getCenter(find.text('Studio B')).dy,
+      closeTo(tester.getCenter(find.text('Room')).dy, 2),
     );
     expect(
       tester

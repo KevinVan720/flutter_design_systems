@@ -610,7 +610,7 @@ class OneWheelPicker extends StatelessWidget {
             // The wheel gives the colour: here only how much of it.
             style: rest.text(
               text.copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-              Color.fromRGBO(0, 0, 0, item.enabled ? 1 : 0.4),
+              c.ink.withValues(alpha: item.enabled ? 1 : 0.4),
             ),
           ),
         ),

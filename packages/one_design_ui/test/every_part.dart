@@ -687,8 +687,8 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
   'dialog': (context) => showOneDialog<void>(
     context: context,
     builder: (context) => OneDialog(
-      title: const Text('Delete this task?'),
-      content: const Text('Its time entries stay in the timesheet.'),
+      title: const Text('Rename'),
+      content: const OneTextField(labelText: 'Name'),
       actions: [
         OneButton(
           onPressed: () => Navigator.pop(context),
@@ -696,27 +696,21 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
         ),
         OneButton.primary(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Delete'),
+          child: const Text('Save'),
         ),
       ],
     ),
   ),
   'sheet': (context) => showOneBottomSheet<void>(
     context: context,
-    title: const Text('Sort'),
-    builder: (context) => const OneListGroup(
-      children: [
-        OneListTile(title: Text('By day'), onTap: _none),
-        OneListTile(title: Text('By name'), onTap: _none),
-      ],
-    ),
+    title: const Text('New task'),
+    actions: const [OneButton.primary(onPressed: _none, child: Text('Add'))],
+    builder: (context) => const OneTextField(labelText: 'Name'),
   ),
   'side sheet': (context) => showOneSideSheet<void>(
     context: context,
     title: const Text('Filters'),
-    builder: (context) => const OneListGroup(
-      children: [OneListTile(title: Text('Open studio'), onTap: _none)],
-    ),
+    builder: (context) => const OneTextField(labelText: 'Name'),
   ),
   'command palette': (context) => showOneCommandPalette(
     context,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show lerpDouble;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -139,6 +140,10 @@ class OneScaffold extends StatefulWidget {
   }
 }
 
+// How much wider an icon among the places gets with the size of the text.
+double _larger(BuildContext context) =>
+    math.max(0, MediaQuery.textScalerOf(context).scale(21) - 21);
+
 class _OneScaffoldState extends State<OneScaffold> {
   // Whether the list at the side shows its names: null until someone said.
   bool? _named;
@@ -200,7 +205,7 @@ class _OneScaffoldState extends State<OneScaffold> {
       final side = 12.0 + 8 * names;
       return SafeArea(
         child: SizedBox(
-          width: _narrow + (_wide - _narrow) * names,
+          width: lerpDouble(_narrow + _larger(context), _wide, names),
           child: OneSideScope(
             names: names,
             child: Column(
@@ -319,23 +324,10 @@ class _OneScaffoldState extends State<OneScaffold> {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        // It begins well over the bar, and hardly to be seen.
         Positioned.fill(
           top: -64,
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    for (final share in const [0.0, 0.1, 0.38, 0.78, 0.95])
-                      c.page.withValues(alpha: share),
-                  ],
-                  stops: const [0, 0.25, 0.5, 0.75, 1],
-                ),
-              ),
-            ),
+            child: DecoratedBox(decoration: oneFootFade(c.page)),
           ),
         ),
         Padding(
@@ -572,7 +564,7 @@ class OneNavigationRail extends StatelessWidget {
       explicitChildNodes: true,
       label: semanticLabel,
       child: SizedBox(
-        width: extended ? null : 76,
+        width: extended ? null : 76 + _larger(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
