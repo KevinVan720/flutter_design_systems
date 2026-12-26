@@ -6,6 +6,7 @@ import '../face/face.dart';
 import '../face/ground.dart';
 import '../face/outline.dart';
 import '../face/surface.dart';
+import '../face/touch.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -162,17 +163,24 @@ class HyperListTile extends StatelessWidget {
         ),
       );
     }
+    // A control in the row keeps a node of its own, which a screen reader
+    // reaches apart: a press there isn't a press on the row.
+    final alone = leading == null && trailing == null;
     return RawButton(
       onPressed: enabled ? onTap ?? () {} : null,
       onLongPress: enabled ? onLongPress : null,
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
+      mergeSemantics: alone,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: HyperPart.cursor(layers, enabled: enabled),
-      builder: (context, states, _) =>
-          HyperPressable(child: _row(HyperPart(context, layers, states))),
+      builder: (context, states, _) {
+        final row = _row(HyperPart(context, layers, states));
+        // The room round a target makes one node of all that is in it.
+        return alone ? HyperPressable(child: row) : HyperTouch(child: row);
+      },
     );
   }
 
