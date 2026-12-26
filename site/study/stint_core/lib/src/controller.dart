@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show MemoryImage;
 import 'package:ui_core/ui_core.dart' show RawChatMessage, RawTapTargets;
 
+import 'assistant.dart';
 import 'files.dart';
 import 'fixtures.dart';
 import 'forms.dart';
@@ -281,14 +282,16 @@ class TaskFilters {
 
 class StintController extends ChangeNotifier {
   /// [palettes] are the edition's, the look's own first: they go to
-  /// [settings] for a host's menu.
+  /// [settings] for a host's menu. A link to a place that isn't among
+  /// [places] opens Today.
   StintController(
     this.repository, {
     StintLaunch launch = const StintLaunch(),
     List<StintPalette> palettes = const [],
+    this.places = Place.values,
   }) : settings = launch.settings ?? StintSettings(launch),
        _ownsSettings = launch.settings == null,
-       place = launch.place,
+       place = places.contains(launch.place) ? launch.place : Place.today,
        timeView = launch.timeView,
        taskView = launch.taskView,
        taskLayout = launch.taskLayout,
@@ -305,6 +308,9 @@ class StintController extends ChangeNotifier {
   final _selected = <String>{};
   Set<String> get selected => Set.unmodifiable(_selected);
   bool selecting = false, signedIn = true;
+
+  /// The edition's places, in their order.
+  final List<Place> places;
   Place place;
   TimeView timeView;
   TaskView taskView;
@@ -622,6 +628,24 @@ class StintController extends ChangeNotifier {
     (plan) => plan.copyWith(start: calendarDay(start), end: calendarDay(end)),
   );
 
+  /// Gives [project] a new brief.
+  void setBrief(String project, TeamText brief) =>
+      _replan(project, (plan) => plan.copyWith(brief: brief));
+
+  /// Saves [tasks] as they are given, as a plan for a day or its undoing
+  /// does; one deleted meanwhile stays deleted.
+  void saveTasks(Iterable<Task> tasks) {
+    final known = {for (final task in data.tasks) task.id};
+    for (final task in tasks.where((t) => known.contains(t.id))) {
+      repository.put(task);
+    }
+    _sync();
+  }
+
+  /// The assistant's talk, made on first use and kept until the app closes.
+  StintAssistant get assistant => _assistant ??= StintAssistant(this);
+  StintAssistant? _assistant;
+
   /// Moves [project] on to its next stage.
   void advanceStage(String project) => _replan(project, (plan) {
     final next = plan.stage.next;
@@ -935,6 +959,7 @@ class StintController extends ChangeNotifier {
     }
     _setDraft(null);
     _table?.dispose();
+    _assistant?.dispose();
     if (_ownsSettings) settings.dispose();
     super.dispose();
   }

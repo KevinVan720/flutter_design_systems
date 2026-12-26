@@ -3,6 +3,9 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+export 'src/assistant.dart';
+export 'src/assistant_page.dart';
+export 'src/assistant_words.dart';
 export 'src/attachments.dart';
 export 'src/controller.dart';
 export 'src/files.dart';
