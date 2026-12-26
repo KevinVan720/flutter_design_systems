@@ -263,6 +263,29 @@ void main() {
       expect(moves, isEmpty);
     });
 
+    testWidgets('a press alone picks nothing up, and what is in a card keeps '
+        'its state in the hand', (tester) async {
+      await tester.pumpWidget(board());
+      final button = tester.state(card('b'));
+      final gesture = await tester.startGesture(
+        tester.getCenter(find.text('b')),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      await gesture.moveBy(const Offset(2, 0));
+      await tester.pumpAndSettle();
+      expect(slot, findsNothing);
+      await gesture.moveBy(const Offset(4, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(slot, findsOneWidget);
+      expect(tester.state(card('b').first), same(button));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.state(card('b')), same(button));
+      expect(moves, isEmpty);
+    });
+
     testWidgets('a finger rests first; a quick one scrolls', (tester) async {
       lists['todo'] = [for (var i = 0; i < 30; i++) 'n$i'];
       await tester.pumpWidget(board());

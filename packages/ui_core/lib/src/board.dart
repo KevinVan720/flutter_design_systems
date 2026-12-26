@@ -1221,15 +1221,19 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       step: widget.moveStep?.height,
       child: Listener(
         onPointerDown: (event) => _pointerDown(item, event),
-        child: isSlot
-            ? Stack(
-                fit: StackFit.passthrough,
-                children: [
-                  if (slot != null) Positioned.fill(child: slot(context)),
-                  Visibility.maintain(visible: false, child: card),
-                ],
-              )
-            : card,
+        // The same tree with the card and without: what is in it keeps its
+        // state while it is in the hand.
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            if (isSlot && slot != null) Positioned.fill(child: slot(context)),
+            Visibility.maintain(
+              key: const ValueKey('card'),
+              visible: !isSlot,
+              child: card,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1666,16 +1670,26 @@ class _SlopDragRecognizer extends MultiDragGestureRecognizer {
 class _SlopPointer extends MultiDragPointerState {
   _SlopPointer(super.initialPosition, super.kind, super.gestureSettings);
 
+  // The press is the board's as soon as nothing else wants it; the drag still
+  // waits for the hand to move.
+  GestureMultiDragStartCallback? _starter;
+
+  bool get _moved => pendingDelta!.distance > _slop;
+
   @override
   void checkForResolutionAfterMove() {
-    if (pendingDelta!.distance > _slop) {
+    if (!_moved) return;
+    if (_starter case final start?) {
+      _starter = null;
+      start(initialPosition);
+    } else {
       resolve(GestureDisposition.accepted);
     }
   }
 
   @override
   void accepted(GestureMultiDragStartCallback starter) =>
-      starter(initialPosition);
+      _moved ? starter(initialPosition) : _starter = starter;
 }
 
 class _BoardDrag extends Drag {
