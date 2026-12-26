@@ -94,7 +94,8 @@ class RawPartsMeterDetails {
   final double total;
 
   /// The part picked, by its place in [parts], or [parts]' length for [free];
-  /// null: none.
+  /// null: none. While the keyboard's focus is on the meter and nothing is
+  /// picked yet, the first: the one an arrow key picks.
   final int? active;
 
   /// The part picked; null: none.
@@ -482,7 +483,9 @@ class _RawPartsMeterState extends State<RawPartsMeter>
               share: total <= 0 ? 0 : math.max(0, 1 - start),
             ),
       total: _total(widget),
-      active: _active,
+      active:
+          _active ??
+          (pickingStates.contains(WidgetState.focused) ? _step(-1, 1) : null),
       activeBy: _activeBy,
       states: pickingStates,
     );

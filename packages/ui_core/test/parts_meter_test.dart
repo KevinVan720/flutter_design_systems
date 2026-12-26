@@ -152,6 +152,22 @@ void main() {
     }
   });
 
+  testWidgets(
+    'the keyboard on it shows the first part before a key picks one',
+    (tester) async {
+      await tester.pumpWidget(meter());
+      expect(details.active, isNull);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(details.active, 0);
+      expect(heard, isNull, reason: 'shown, not picked');
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      expect(details.active, 0);
+      expect(heard, 0);
+    },
+  );
+
   testWidgets('right to left the first part is at the right', (tester) async {
     await tester.pumpWidget(meter(direction: TextDirection.rtl));
     await tester.tapAt(bar(tester, .9));
