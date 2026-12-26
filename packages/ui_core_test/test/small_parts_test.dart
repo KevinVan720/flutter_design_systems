@@ -204,6 +204,8 @@ void main() => testSmallParts(
     followEnd: _followed,
     followEndAt: (controller, alignment, child) =>
         _followed(controller, 0, child, alignment: alignment),
+    followEndInset: (controller, alignment, inset, child) =>
+        _followed(controller, 0, child, alignment: alignment, inset: inset),
     surfaces: {
       'plain box': (child) =>
           Padding(padding: const EdgeInsets.all(8), child: child),
@@ -259,6 +261,7 @@ Widget _followed(
   int newCount,
   Widget child, {
   AlignmentGeometry alignment = Alignment.bottomCenter,
+  EdgeInsetsGeometry inset = const EdgeInsets.all(8),
 }) => RawFollowEnd(
   controller: controller,
   alignment: alignment,
@@ -271,7 +274,7 @@ Widget _followed(
         if (!details.isFollowing)
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(8),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawButton(
