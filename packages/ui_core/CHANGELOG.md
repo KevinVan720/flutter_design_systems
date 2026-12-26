@@ -15,6 +15,22 @@
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
+- `RawSlideToConfirm` and `RawHoldToConfirm`: a step that should not happen by accident. The knob goes with the finger
+  and back when let go too early; the button fills while it is held. `onConfirm` may return a future: working, then done,
+  or back again where it fails. Who can't drag presses the knob and then the end; the arrow keys move the knob, and Enter
+  or Space confirms at the end.
+- `RawMentions` and `RawMentionsController`: people after @ and commands after / in any text field. A list at the line
+  finds them, a `Future` too, and what is chosen is one piece of the text, which the controller gives with its place.
+- `RawImageViewerRoute` and `RawThumbnail`: a picture opens out of its small one and goes back into it, to turn, zoom
+  and pull away. Pictures come as an `ImageProvider` or from a builder, and only the neighbours are loaded.
+- `RawBoard`: columns of cards that move with a mouse, a finger, the keyboard or a screen reader. The app holds the
+  lists and may refuse a move; long columns are built as they come into view.
+- `RawTextField.suggestion`: how the text could go on, in grey after the caret. Tab takes it, Option or Ctrl with the
+  arrow key takes a word, Escape hides it.
+- `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.
+  `RawDataTableController` keeps which are open through sorting and pages.
+- `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
+- The words of these in the 30 languages.
 
 ## 3.12.0
 

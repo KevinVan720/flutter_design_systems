@@ -143,6 +143,11 @@ Flutter's widgets' words in 30 languages. [Start an app](doc/app_setup.md) build
 | A mark for work: waiting, working, needs you, paused, done, failed | `RawWorkMark`, `RawWorkState` | (none) |
 | Lines of code: numbers, additions, removals, copying | `RawCodeBlock`, `RawCodeLine` | (none) |
 | A recording as bars, played or made | `RawSoundBars` | (none) |
+| A step that takes a slide or a hold | `RawSlideToConfirm`, `RawHoldToConfirm` | (none) |
+| Mentions and commands in a text field | `RawMentions`, `RawMentionsController` | (none) |
+| A picture that opens out of its small one | `RawThumbnail`, `RawImageViewerRoute` | `Hero`, `InteractiveViewer` |
+| A board of cards in columns | `RawBoard` | `Draggable`, `DragTarget` |
+| A meter with several colours | `RawPartsMeter` | (none) |
 | Chips and tags under the minimum tap target | `RawChipGroup` | `Wrap` |
 | A palette's colours (readable tones, a filled control's colour and foreground, tinted backgrounds) | `RawPalette`, `RawAccentRule`, `RawNeutralTones`, `RawHct` | `ColorScheme.fromSeed` |
 | A design system's named palettes, for an app's palette picker | `RawNamedPalette` | (none) |
