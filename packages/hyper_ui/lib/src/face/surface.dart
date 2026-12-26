@@ -845,7 +845,7 @@ class RenderHyperSurface extends RenderProxyBox {
                       ? 1.15
                       : _isHigh
                       ? 2.4
-                      : 1.47),
+                      : 1.43),
             ),
           ),
           inner: ui.ImageFilter.blur(
