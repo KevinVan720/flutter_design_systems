@@ -62,30 +62,40 @@ void main() {
     await tester.pump();
   }
 
-  // For a screen reader the browser keeps a scrolled element of its own.
-  testWidgets('the browser moving its own element to a shorter end is no '
-      'reader', (tester) async {
-    await tester.pumpWidget(list(10));
-    await tester.pumpAndSettle();
-    // Two rows go, more come, and only then the browser reports the short end.
-    await tester.pumpWidget(list(8));
-    await tester.pump();
-    final short = scroll.position.maxScrollExtent;
-    await tester.pumpWidget(list(14));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 60));
-    expect(scroll.offset, greaterThan(short));
-    scroll.jumpTo(short);
-    await tester.pump();
-    await tester.pumpAndSettle();
-    expect(left(), 0);
-    expect(told, isEmpty);
-    // The same place again is the reader's own scroll.
-    scroll.jumpTo(short);
-    await tester.pumpAndSettle();
-    expect(scroll.offset, short);
-    expect(told, [false]);
-  });
+  // For a screen reader the browser scrolls an element of its own.
+  testWidgets(
+    'the browser moving its own element to a shorter end is no reader',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(list(10));
+      await tester.pumpAndSettle();
+      // A row goes. The browser reports the new end a frame later, in whole
+      // pixels, and more comes in.
+      await tester.pumpWidget(list(9));
+      await tester.pump(const Duration(milliseconds: 16));
+      final short = scroll.position.maxScrollExtent;
+      scroll.jumpTo(short + 1);
+      await tester.pump(const Duration(milliseconds: 16));
+      await tester.pumpWidget(list(14));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(scroll.offset, greaterThan(short));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      expect(told, isEmpty);
+      // The same place again is the reader's own scroll.
+      scroll.jumpTo(short);
+      await tester.pumpAndSettle();
+      expect(scroll.offset, short);
+      expect(told, [false]);
+      semantics.dispose();
+    },
+    variant: const TargetPlatformVariant({
+      TargetPlatform.iOS,
+      TargetPlatform.android,
+    }),
+  );
 
   testWidgets('it starts at its end and follows what comes', (tester) async {
     await tester.pumpWidget(list(10));

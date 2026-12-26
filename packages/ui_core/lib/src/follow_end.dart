@@ -198,10 +198,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
   Offset? _pressedAt;
   bool _dragged = false;
 
-  // How far the list scrolls now, and how far it did when it last became
-  // shorter ([_isEcho]).
+  // How far the list scrolls, and, for a few frames after it became shorter,
+  // from where to where ([_isEcho]).
   double? _extent;
-  double? _shrunkTo;
+  (double from, double to)? _shrunk;
+  int _shrunkFrames = 0;
 
   // Close enough to the end to follow it again.
   static const double _near = 24;
@@ -240,7 +241,6 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   void _setFollowing(bool following) {
     _held = false;
-    if (!following) _shrunkTo = null;
     if (following == _following) return;
     setState(() => _following = following);
     // The app may build again: not in the middle of a scroll or a layout.
@@ -393,9 +393,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
-      final extent = notification.metrics.maxScrollExtent;
-      if (_following && extent < (_extent ?? extent)) _shrunkTo = extent;
-      _extent = extent;
+      _measure(notification.metrics.maxScrollExtent);
       // What was below is gone: the reader is at the end again.
       if (_held && _hiddenBelow(notification.metrics) < _near) {
         _setFollowing(true);
@@ -405,15 +403,35 @@ class _RawFollowEndState extends State<RawFollowEnd>
     return false;
   }
 
-  // For a screen reader the browser scrolls an element of its own. When the
-  // list becomes shorter it moves that to the new end and reports it as a
-  // scroll, late: rows may have come in since, and nobody scrolled.
+  // Notes from where to where the list became shorter.
+  void _measure(double extent) {
+    final before = _extent;
+    _extent = extent;
+    if (before == null || extent >= before) return;
+    final waiting = _shrunk != null;
+    _shrunk = (_shrunk?.$1 ?? before, extent);
+    _shrunkFrames = 4;
+    if (!waiting) WidgetsBinding.instance.addPostFrameCallback(_forget);
+  }
+
+  void _forget(Duration _) {
+    if (--_shrunkFrames > 0) {
+      WidgetsBinding.instance.addPostFrameCallback(_forget);
+    } else {
+      _shrunk = null;
+    }
+  }
+
+  // For a screen reader the browser scrolls an element of its own, in whole
+  // pixels. When the list becomes shorter the browser moves that element to
+  // the new end and reports it as a scroll, a frame late: the end is
+  // elsewhere by then, and nobody scrolled.
   bool _isEcho(ScrollMetrics metrics) {
-    final end = _shrunkTo;
-    if (!_following || end == null || _pointers.isNotEmpty) return false;
-    if ((metrics.pixels - end).abs() > 1.5) return false;
-    _shrunkTo = null;
-    return true;
+    final shrunk = _shrunk;
+    if (shrunk == null || !_following || _pointers.isNotEmpty) return false;
+    if (!SemanticsBinding.instance.semanticsEnabled) return false;
+    final (from, to) = shrunk;
+    return metrics.pixels > to - 1.5 && metrics.pixels < from + 1.5;
   }
 
   bool _onScroll(ScrollNotification notification) {
@@ -424,7 +442,18 @@ class _RawFollowEndState extends State<RawFollowEnd>
     }
     if (notification is ScrollUpdateNotification) {
       if (_isEcho(notification.metrics)) {
-        WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+        // Nor does it spring back from past its end.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_following) return;
+          final position = _position;
+          if (position != null && !_ticker.isActive) {
+            _jump(
+              position,
+              math.min(position.pixels, position.maxScrollExtent),
+            );
+          }
+          _follow();
+        });
         return false;
       }
       _stop();
