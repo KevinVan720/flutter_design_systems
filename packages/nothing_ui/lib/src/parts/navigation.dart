@@ -278,11 +278,16 @@ class _Floating extends StatelessWidget {
                 excluding: !shown,
                 child: ExcludeSemantics(
                   excluding: !shown,
+                  // It goes out of the window whole: fading, it would show a
+                  // page that is not blurred.
                   child: AnimatedOpacity(
-                    opacity: shown ? 1 : 0,
+                    opacity: shown || !calm ? 1 : 0,
                     duration: const Duration(milliseconds: 200),
                     child: AnimatedSlide(
-                      offset: Offset(0, shown || calm ? 0 : 1.4),
+                      offset: Offset(
+                        0,
+                        shown || calm ? 0 : 1.1 + foot / _barHeight,
+                      ),
                       duration: const Duration(milliseconds: 300),
                       curve: nothingEase,
                       child: Center(
@@ -342,6 +347,9 @@ Widget _overFoot(Widget places, Widget? foot) => foot == null
 
 const double _barHeight = 63;
 
+/// What the page is like behind the bar at the foot. Not exported.
+final ImageFilter nothingBarBlur = ImageFilter.blur(sigmaX: 24, sigmaY: 24);
+
 // Places as discs in a pill that the page shows through, with one that glides
 // under the open one.
 Widget _discs(
@@ -381,10 +389,7 @@ Widget _discs(
   if (c.glass.a == 1) return pill;
   return ClipRRect(
     borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
-    child: BackdropFilter(
-      filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-      child: pill,
-    ),
+    child: BackdropFilter(filter: nothingBarBlur, child: pill),
   );
 }
 

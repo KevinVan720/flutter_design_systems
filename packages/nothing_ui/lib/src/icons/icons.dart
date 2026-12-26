@@ -1017,13 +1017,13 @@ abstract final class NothingIcons {
 
   /// An arrow back.
   static const back = NothingIconData(
-    'M19.9 12H4.3m7.2-7.1L4.1 12l7.4 7.1',
+    'M20.7 12H3.6m7.8-7.7L3.3 12l8.1 7.7',
     directional: true,
   );
 
   /// An arrow on.
   static const forward = NothingIconData(
-    'M4.1 12h15.6m-7.2-7.1 7.4 7.1-7.4 7.1',
+    'M3.3 12h17.1m-7.8-7.7 8.1 7.7-8.1 7.7',
     directional: true,
   );
 

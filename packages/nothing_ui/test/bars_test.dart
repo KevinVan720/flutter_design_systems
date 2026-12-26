@@ -74,6 +74,37 @@ void main() {
     expect(large.letterSpacing, figure.letterSpacing! * 2);
     expect(large.wordSpacing, figure.wordSpacing! * 2);
   });
+
+  testWidgets('the bar at the foot leaves the window without fading', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(402, 874)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Widget app({required bool shown}) => NothingApp(
+      home: NothingScaffold(
+        destinations: const [
+          NothingDestination(label: 'Today', icon: SizedBox()),
+          NothingDestination(label: 'Tasks', icon: SizedBox()),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (_) {},
+        showNavigation: shown,
+        body: const SizedBox.expand(),
+      ),
+    );
+    final bar = find.byType(NothingNavigationBar);
+    await tester.pumpWidget(app(shown: true));
+    expect(tester.getBottomLeft(bar).dy, lessThan(874));
+    await tester.pumpWidget(app(shown: false));
+    await tester.pump(const Duration(milliseconds: 100));
+    final fade = find.ancestor(of: bar, matching: find.byType(FadeTransition));
+    expect(tester.widget<FadeTransition>(fade.first).opacity.value, 1);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(bar).dy, greaterThanOrEqualTo(874));
+    await tester.pumpWidget(const SizedBox());
+  });
 }
 
 void _none() {}

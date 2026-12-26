@@ -2,12 +2,12 @@ import 'package:flutter/services.dart' show PredictiveBackEvent, SwipeEdge;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import 'parts/common.dart';
 import 'surface/sight.dart';
+import 'theme/colors.dart';
 import 'theme/theme.dart';
 
-/// A page of a [NothingApp]: it fades in as it slides a little way from the
-/// end of the line.
+/// A page of a [NothingApp]: it fades in at once as what is on it slides in from
+/// the end of the line, and what is on the page before slides away with it.
 ///
 /// On iOS a swipe from the edge takes it back, and it follows the finger. On
 /// Android it follows the system's back gesture.
@@ -35,10 +35,10 @@ class NothingPageTransitionsBuilder extends PageTransitionsBuilder {
   const NothingPageTransitionsBuilder();
 
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 360);
+  Duration get transitionDuration => const Duration(milliseconds: _time);
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 260);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: _time);
 
   @override
   Widget buildTransitions<T>(
@@ -49,79 +49,124 @@ class NothingPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) => _BackGesture<T>(
     route: route,
-    builder: (context, held) => _Travel(
+    builder: (context, held, letGo) => _Travel(
+      route: route,
       animation: animation,
       secondaryAnimation: secondaryAnimation,
       held: held,
+      letGo: letGo,
       child: child,
     ),
   );
 }
 
-// How far a page slides as it fades in.
-const double _way = 64;
+// How long a page takes, and how far what is on it slides.
+const int _time = 450;
+const double _way = 96;
+const Curve _slide = Curves.easeInOutCubicEmphasized;
+
+// How far a page has faded [after] so many milliseconds: in 83 of them.
+double _fade(double way, int after) =>
+    ((way * _time - after) / 83).clamp(0.0, 1.0);
 
 class _Travel extends StatelessWidget {
   const _Travel({
+    required this.route,
     required this.animation,
     required this.secondaryAnimation,
     required this.held,
+    required this.letGo,
     required this.child,
   });
 
+  final PageRoute<Object?> route;
   final Animation<double> animation, secondaryAnimation;
 
-  // The side a finger pulls the page back from; null while none does.
+  // The side a finger pulls the page back from on Android; null while none
+  // does.
   final SwipeEdge? held;
+
+  // How far in the page was when the finger let it go for good.
+  final double? letGo;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final page = ColoredBox(
-      color: NothingTheme.of(context).colors.page,
-      child: child,
-    );
+    final colors = NothingTheme.of(context).colors;
     final ahead = Directionality.of(context) == TextDirection.ltr ? 1 : -1;
+    // The ground stays where it is, so that no edge shows as things slide.
+    Widget page(double dx, Widget? child) => ColoredBox(
+      color: colors.page,
+      child: Transform.translate(offset: Offset(dx, 0), child: child),
+    );
     return AnimatedBuilder(
       animation: Listenable.merge([animation, secondaryAnimation]),
-      child: page,
+      child: child,
       builder: (context, child) {
-        final under = nothingEase.transform(secondaryAnimation.value);
-        final edge = held;
-        if (edge != null) {
-          // By hand it moves as far as the finger asks, a card of its own.
-          final gone = 1 - animation.value;
-          final width = MediaQuery.sizeOf(context).width;
-          return Transform.translate(
-            offset: Offset(
-              gone * width * 0.5 * (edge == SwipeEdge.left ? 1 : -1),
-              0,
-            ),
-            child: Transform.scale(
-              scale: 1 - 0.08 * gone,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(
-                  24 * (gone * 8).clamp(0, 1),
-                ),
-                child: child,
-              ),
-            ),
+        final pulled = route.navigator?.userGestureInProgress ?? false;
+        final over = secondaryAnimation.value;
+        final under = pulled
+            ? over
+            : secondaryAnimation.status == AnimationStatus.reverse
+            ? 1 - _slide.transform(1 - over)
+            : _slide.transform(over);
+        if (held case final edge?) {
+          return _card(context, edge, colors, page(0, child));
+        }
+        if (pulled && !animation.isCompleted) {
+          return FractionalTranslation(
+            translation: Offset(ahead * (1 - animation.value), 0),
+            child: page(0, child),
           );
         }
         final leaving = animation.status == AnimationStatus.reverse;
-        final here = leaving
-            ? Curves.easeInCubic.transform(animation.value)
-            : nothingEase.transform(animation.value);
+        final gone = 1 - animation.value;
+        final off = leaving
+            ? _slide.transform(gone)
+            : 1 - _slide.transform(animation.value);
         return Opacity(
-          opacity: leaving
-              ? animation.value
-              : (animation.value * 1.6).clamp(0, 1),
-          child: Transform.translate(
-            offset: Offset(ahead * _way * ((1 - here) - under), 0),
-            child: child,
-          ),
+          opacity: leaving ? 1 - _fade(gone, 35) : _fade(animation.value, 50),
+          child: page(ahead * _way * (off - under), child),
         );
       },
+    );
+  }
+
+  // The page as a card that a finger pulls back, over the darkened one before
+  // it. Let go, it fades as it slides on.
+  Widget _card(
+    BuildContext context,
+    SwipeEdge edge,
+    NothingColors colors,
+    Widget page,
+  ) {
+    final way = edge == SwipeEdge.left ? 1 : -1;
+    final start = letGo;
+    final pull = const Cubic(
+      0.1,
+      0.1,
+      0,
+      1,
+    ).transform(1 - (start ?? animation.value));
+    final on = start == null || start == 0 ? 0.0 : 1 - animation.value / start;
+    final room = MediaQuery.sizeOf(context).width * 0.05 - 8;
+    return ColoredBox(
+      color: const Color(0xFF000000).withValues(
+        alpha: (colors.isDark ? 0.8 : 0.2) * (pull * 4).clamp(0, 1) * (1 - on),
+      ),
+      child: Opacity(
+        opacity: (1 - on * 2.5).clamp(0, 1),
+        child: Transform.translate(
+          offset: Offset(way * (room * pull + _way * on), 0),
+          child: Transform.scale(
+            scale: 1 - 0.1 * pull,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28 * (pull * 4).clamp(0, 1)),
+              child: page,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -131,7 +176,8 @@ class _BackGesture<T> extends StatefulWidget {
   const _BackGesture({required this.route, required this.builder});
 
   final PageRoute<T> route;
-  final Widget Function(BuildContext context, SwipeEdge? held) builder;
+  final Widget Function(BuildContext context, SwipeEdge? held, double? letGo)
+  builder;
 
   @override
   State<_BackGesture<T>> createState() => _BackGestureState<T>();
@@ -140,6 +186,7 @@ class _BackGesture<T> extends StatefulWidget {
 class _BackGestureState<T> extends State<_BackGesture<T>>
     with WidgetsBindingObserver {
   SwipeEdge? _held;
+  double? _letGo;
 
   @override
   void initState() {
@@ -163,7 +210,10 @@ class _BackGestureState<T> extends State<_BackGesture<T>>
       return false;
     }
     route.handleStartBackGesture(progress: 1 - backEvent.progress);
-    setState(() => _held = backEvent.swipeEdge);
+    setState(() {
+      _held = backEvent.swipeEdge;
+      _letGo = null;
+    });
     return true;
   }
 
@@ -180,6 +230,7 @@ class _BackGestureState<T> extends State<_BackGesture<T>>
 
   @override
   void handleCommitBackGesture() {
+    setState(() => _letGo = widget.route.animation?.value);
     widget.route.handleCommitBackGesture();
     _let();
   }
@@ -201,5 +252,5 @@ class _BackGestureState<T> extends State<_BackGesture<T>>
   }
 
   @override
-  Widget build(BuildContext context) => widget.builder(context, _held);
+  Widget build(BuildContext context) => widget.builder(context, _held, _letGo);
 }
