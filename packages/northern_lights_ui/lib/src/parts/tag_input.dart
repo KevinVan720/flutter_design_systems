@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -9,6 +11,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'option_views.dart';
 import 'select.dart';
 import 'well.dart';
 
@@ -35,6 +38,8 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
     required this.values,
     required this.onChanged,
     this.options = const [],
+    this.search,
+    this.debounceDuration,
     this.displayStringForOption = _words,
     this.onCreate,
     this.maxTags,
@@ -60,6 +65,14 @@ class AuroraTagInput<T extends Object> extends StatefulWidget {
 
   /// What typing suggests.
   final Iterable<T> options;
+
+  /// Finds the suggestions for what is typed, in place of matching [options]. The
+  /// list says that they are on their way, or that they did not come.
+  final FutureOr<Iterable<T>> Function(String query)? search;
+
+  /// How long typing has to rest before [search] runs; at every letter when
+  /// null.
+  final Duration? debounceDuration;
 
   /// The words of a choice; typing is matched with them.
   final String Function(T value) displayStringForOption;
@@ -156,6 +169,11 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
           values: widget.values,
           onChanged: widget.onChanged,
           options: widget.options,
+          search: widget.search,
+          debounceDuration: widget.debounceDuration,
+          loadingBuilder: auroraOptionsLoading,
+          errorBuilder: (context, error) =>
+              auroraOptionsFailed(context, error, style: widget.menuStyle),
           displayStringForOption: widget.displayStringForOption,
           onCreate: widget.onCreate,
           maxTags: widget.maxTags,

@@ -210,12 +210,7 @@ extension _Today on _WorkspaceState {
       running: active,
       style: AuroraStyle(
         padding: WidgetStatePropertyAll(
-          EdgeInsets.fromLTRB(
-            wide ? 20 : 18,
-            wide ? 22 : 18,
-            wide ? 20 : 18,
-            18,
-          ),
+          EdgeInsets.fromLTRB(20, wide ? 22 : 18, 20, 18),
         ),
       ),
       child: Column(

@@ -75,6 +75,8 @@ class AuroraCard extends StatelessWidget {
     return RawButton(
       onPressed: tap,
       semanticLabel: semanticLabel,
+      // A control on the card is reached apart from it.
+      mergeSemantics: false,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: AuroraPart.cursor(layers),

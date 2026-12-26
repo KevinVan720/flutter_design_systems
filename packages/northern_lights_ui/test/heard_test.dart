@@ -1,0 +1,291 @@
+// What a screen reader hears and does.
+import 'dart:async';
+
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+import 'support.dart';
+
+void _none() {}
+
+void main() {
+  loadTheLight();
+
+  testWidgets("a control at a pressing row's end is reached apart from it", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var row = 0, menu = 0;
+    await show(
+      tester,
+      AuroraListTile(
+        title: const Text('Proof the map'),
+        subtitle: const Text('Open studio'),
+        selected: true,
+        onTap: () => row++,
+        trailing: AuroraIconButton.plain(
+          icon: const AuroraIcon(AuroraIcons.more),
+          semanticLabel: 'Actions',
+          onPressed: () => menu++,
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Proof the map')),
+      isSemantics(
+        label: 'Proof the map\nOpen studio',
+        isButton: true,
+        isSelected: true,
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Actions'));
+    await tester.pumpAndSettle();
+    expect((row, menu), (0, 1));
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a control on a pressing card is reached apart from it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var card = 0, button = 0;
+    await show(
+      tester,
+      AuroraCard(
+        onTap: () => card++,
+        child: Column(
+          children: [
+            const Text('Studio map'),
+            AuroraButton(onPressed: () => button++, child: const Text('Share')),
+          ],
+        ),
+      ),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Share'));
+    tester.semantics.tap(find.semantics.byLabel('Studio map'));
+    await tester.pumpAndSettle();
+    expect((card, button), (1, 1));
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a chosen row is heard as chosen, another is not', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      const Column(
+        children: [
+          AuroraListTile(title: Text('Chosen'), selected: true, onTap: _none),
+          AuroraListTile(title: Text('Other'), onTap: _none),
+        ],
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Chosen')),
+      isSemantics(label: 'Chosen', isButton: true, isSelected: true),
+    );
+    expect(
+      tester.getSemantics(find.text('Other')),
+      isSemantics(label: 'Other', isButton: true, isSelected: false),
+    );
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets("a row offers what a swipe shows on the row's own node", (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      const AuroraSwipeActions(
+        endActions: [AuroraSwipeAction(label: 'Delete', onPressed: _none)],
+        child: AuroraListTile(title: Text('Proof'), onTap: _none),
+      ),
+    );
+    final row = tester.getSemantics(find.text('Proof')).getSemanticsData();
+    expect(row.label, 'Proof');
+    expect(row.hasAction(SemanticsAction.tap), isTrue);
+    expect(row.hasAction(SemanticsAction.customAction), isTrue);
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a chip chooses, acts, says something and is taken away', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    var on = false, acted = 0, gone = 0;
+    await show(
+      tester,
+      StatefulBuilder(
+        builder: (context, set) => Wrap(
+          children: [
+            AuroraChip(
+              label: const Text('Billable'),
+              selected: on,
+              onSelected: (next) => set(() => on = next),
+            ),
+            AuroraChip(label: const Text('Share'), onPressed: () => acted++),
+            const AuroraChip(label: Text('Lisbon')),
+            AuroraChip(
+              label: const Text('Design'),
+              onPressed: () => acted += 10,
+              onDeleted: () => gone++,
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(
+      tester.getSemantics(find.text('Billable')),
+      isSemantics(label: 'Billable', isButton: true, isSelected: false),
+    );
+    expect(
+      tester.getSemantics(find.text('Lisbon')),
+      isSemantics(label: 'Lisbon', isButton: false, hasEnabledState: false),
+    );
+    tester.semantics.tap(find.semantics.byLabel('Billable'));
+    tester.semantics.tap(find.semantics.byLabel('Share'));
+    tester.semantics.tap(find.semantics.byLabel('Delete Design'));
+    await tester.pumpAndSettle();
+    expect((on, acted, gone), (true, 1, 1));
+    // Under a pointer too the cross is not the chip.
+    final chip = tester.getRect(find.widgetWithText(AuroraChip, 'Design'));
+    await tester.tapAt(chip.centerRight - const Offset(18, 0));
+    await tester.tapAt(chip.centerLeft + const Offset(24, 0));
+    await tester.pumpAndSettle();
+    expect((acted, gone), (11, 2));
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a slider says its value in the words of the app', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      AuroraSlider(
+        value: 20,
+        max: 40,
+        divisions: 40,
+        semanticLabel: 'Week',
+        semanticFormatterCallback: (value) => '${value.round()} hours',
+        onChanged: (_) {},
+      ),
+    );
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('Week')),
+      isSemantics(
+        label: 'Week',
+        value: '20 hours',
+        increasedValue: '21 hours',
+        decreasedValue: '19 hours',
+      ),
+    );
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a row that opens is a heading of the level asked for', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await show(
+      tester,
+      const AuroraDisclosure(
+        headingLevel: 3,
+        title: Text('Where to pick it up'),
+        child: Text('At the desk.'),
+      ),
+    );
+    final levels = <int>[];
+    void visit(SemanticsNode node) {
+      levels.add(node.getSemanticsData().headingLevel);
+      node.visitChildren((child) {
+        visit(child);
+        return true;
+      });
+    }
+
+    visit(
+      tester
+          .binding
+          .renderViews
+          .first
+          .owner!
+          .semanticsOwner!
+          .rootSemanticsNode!,
+    );
+    expect(levels, contains(3));
+    semantics.dispose();
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  group('choices that are searched for', () {
+    Future<void> type(WidgetTester tester, String words) async {
+      await tester.tap(find.byType(EditableText));
+      await tester.pump();
+      await tester.enterText(find.byType(EditableText), words);
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    testWidgets('say that they are on their way, then come', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final found = Completer<List<String>>();
+      String? taken;
+      await show(
+        tester,
+        AuroraCombobox<String>(
+          labelText: 'City',
+          search: (query) => found.future,
+          displayStringForOption: (city) => city,
+          onSelected: (city) => taken = city,
+        ),
+      );
+      await type(tester, 'Li');
+      expect(find.text('Loading'), findsOneWidget);
+      found.complete(['Lisbon', 'Lima']);
+      await tester.pumpAndSettle();
+      expect(find.text('Loading'), findsNothing);
+      await tester.tap(find.text('Lisbon'));
+      await tester.pumpAndSettle();
+      expect(taken, 'Lisbon');
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('say that they did not come, and try again', (tester) async {
+      var tries = 0;
+      await show(
+        tester,
+        AuroraTagInput<String>(
+          labelText: 'Labels',
+          values: const [],
+          search: (query) {
+            tries++;
+            if (tries == 1) throw StateError('offline');
+            return ['Design'];
+          },
+          onChanged: (_) {},
+        ),
+      );
+      await type(tester, 'De');
+      await tester.pumpAndSettle();
+      expect(find.text('Try again'), findsOneWidget);
+      // The arrow goes to it from the field, and Enter runs it.
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(tries, greaterThan(1));
+      expect(find.text('Design'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+}

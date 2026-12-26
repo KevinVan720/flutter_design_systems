@@ -130,7 +130,7 @@ class AuroraFollowEnd extends StatelessWidget {
                   ),
                   builder: (context, following) => following
                       ? const SizedBox.shrink()
-                      : _button(context, layers, details.toEnd, name, count),
+                      : _button(context, layers, details, name, count),
                 ),
               ),
             ),
@@ -144,11 +144,11 @@ class AuroraFollowEnd extends StatelessWidget {
   Widget _button(
     BuildContext context,
     List<AuroraStyle?> layers,
-    VoidCallback toEnd,
+    RawFollowEndDetails details,
     String name,
     String? count,
   ) => RawButton(
-    onPressed: toEnd,
+    onPressed: details.toEnd,
     semanticLabel: count == null ? name : '$count, $name',
     mouseCursor: AuroraPart.cursor(layers),
     builder: (context, states, _) {
@@ -157,6 +157,8 @@ class AuroraFollowEnd extends StatelessWidget {
       final ink = part.ink(c.ink);
       final least = part.look.minimumSize;
       return AuroraPressable(
+        // What is drawn stands at the edge, not the room for a finger.
+        alignment: details.alignment,
         child: part.surface(
           AuroraFace(
             fill: part.isOver ? part.raisedOver : c.float,
