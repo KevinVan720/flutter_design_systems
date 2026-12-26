@@ -610,9 +610,18 @@ class RawButtonState extends State<RawButton> {
   void initState() {
     super.initState();
     _focus = RawFocusShown((shown) => _set(WidgetState.focused, shown));
-    _focusNode.addListener(_focusMoved);
+    _hearFocus();
     _controller.addListener(_changed);
     _sync();
+  }
+
+  // A node that has the focus already does not say so: it is read once the
+  // frame is built.
+  void _hearFocus() {
+    _focusNode.addListener(_focusMoved);
+    if (_focusNode.hasPrimaryFocus != _focus.value) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _focusMoved());
+    }
   }
 
   void _focusMoved() {
@@ -629,7 +638,7 @@ class RawButtonState extends State<RawButton> {
         _ownFocus?.dispose();
         _ownFocus = null;
       }
-      _focusNode.addListener(_focusMoved);
+      _hearFocus();
     }
     if (oldWidget.statesController != widget.statesController) {
       (oldWidget.statesController ?? _own)?.removeListener(_changed);

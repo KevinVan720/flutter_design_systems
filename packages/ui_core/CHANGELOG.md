@@ -32,6 +32,10 @@
 - `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
 - The words of these in the 30 languages.
 
+### Fixed
+
+- A `RawButton` built with a `focusNode` that has the focus already shows it.
+
 ## 3.12.0
 
 ### Added
