@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -126,11 +128,23 @@ class NothingSegmentedButton<T> extends StatelessWidget {
       if (off) WidgetState.disabled,
     });
     final c = part.colors;
+    final words = part.text(part.type.label, c.ink);
+    final line =
+        MediaQuery.textScalerOf(context).scale(words.fontSize!) *
+            (words.height ?? 1.2) +
+        part.padding(EdgeInsets.zero).vertical;
+    // Half of one segment: segments under one another don't make one tall pill.
+    final round =
+        math.max(
+          RawTapTargets.of(context).sizeOn().height,
+          math.max(part.chipHeight, line + 4),
+        ) /
+        2;
     return NothingSurface(
       face: NothingFace(
         // On a card the pill is the darker grey, on the page the card's white.
         fill: NothingGround.isCard(context) ? c.disc : c.card,
-        radius: part.corners.control,
+        radius: math.min(part.corners.control, round),
         opacity: off ? 0.38 : 1,
       ),
       child: Padding(

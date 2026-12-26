@@ -71,7 +71,7 @@ class NothingMedia extends StatelessWidget {
               child: NothingIcon(
                 placeholderIcon,
                 size: part.look.iconSize ?? 26,
-                color: part.iconInk(c.inkFaint),
+                color: part.iconInk(c.inkMuted),
                 applyTextScaling: false,
               ),
             ),

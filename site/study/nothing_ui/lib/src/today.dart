@@ -213,6 +213,7 @@ extension _Today on _WorkspaceState {
         if (now == null) return const SizedBox.shrink();
         return Text(
           w.spentOfEstimate(now.spent, now.estimate),
+          textAlign: wide ? null : TextAlign.center,
           style: type.secondary.copyWith(
             color: now.spent > now.estimate ? colors.danger : null,
           ),
@@ -281,9 +282,10 @@ extension _Today on _WorkspaceState {
               children: [
                 if (active) ...[
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     spacing: 12,
                     children: [
-                      Expanded(
+                      Flexible(
                         child: Text(
                           c.projectName(task.project),
                           style: type.caps.copyWith(fontSize: 13),
@@ -559,7 +561,15 @@ class _Widget extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     spacing: 10,
-                    children: [name, middle, const SizedBox(height: 14)],
+                    children: [
+                      // Inside the circle's curve.
+                      ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 130),
+                        child: name,
+                      ),
+                      middle,
+                      const SizedBox(height: 14),
+                    ],
                   ),
                 ),
               )

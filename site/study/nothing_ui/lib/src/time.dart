@@ -157,10 +157,19 @@ extension _Time on _WorkspaceState {
           NothingDisclosure(
             value: day,
             // Large text gives a day's length its own line.
-            title: Text(
-              large
-                  ? '${w.dayHeading(day)}\n${logged(day)}'
-                  : w.dayHeading(day),
+            title: Text.rich(
+              TextSpan(
+                text: w.dayHeading(day),
+                children: [
+                  if (large)
+                    TextSpan(
+                      text: '\n${logged(day)}',
+                      style: theme.textTheme.secondary.copyWith(
+                        color: theme.colors.inkMuted,
+                      ),
+                    ),
+                ],
+              ),
             ),
             trailing: large
                 ? null

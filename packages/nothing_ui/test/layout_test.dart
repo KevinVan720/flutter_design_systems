@@ -7,6 +7,7 @@ import 'package:ui_core_test/ui_core_test.dart';
 import 'support.dart';
 
 void _none() {}
+void _pick(int _) {}
 
 void main() {
   setUpAll(nothingLoadFonts);
@@ -76,6 +77,40 @@ void main() {
       final colon = tester.getRect(find.text(':'));
       expect(colon.left - hour.right, lessThan(5));
     }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('segments keep the corner of one, also under one another, '
+        'at $scale', (tester) async {
+      await show(
+        tester,
+        const NothingSegmentedButton<int>(
+          semanticLabel: 'Text size',
+          segments: [
+            NothingSegment(value: 0, label: 'System'),
+            NothingSegment(value: 1, label: '100%'),
+            NothingSegment(value: 2, label: '150%'),
+            NothingSegment(value: 3, label: '200%'),
+          ],
+          value: 3,
+          onChanged: _pick,
+        ),
+        scale: scale,
+        width: 280,
+      );
+      final control = find.byType(NothingSegmentedButton<int>);
+      final well = find.descendant(
+        of: control,
+        matching: find.byType(NothingSurface),
+      );
+      final first = tester.getRect(find.text('System'));
+      final last = tester.getRect(find.text('200%'));
+      final stacked = last.top > first.bottom;
+      expect(stacked, scale == 2);
+      final round = tester.widget<NothingSurface>(well.first).face.radius;
+      final height = tester.getSize(well.first).height;
+      expect(round, closeTo(height / (stacked ? 4 : 1) / 2, 1));
+    });
   }
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.macOS]) {
