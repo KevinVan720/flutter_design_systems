@@ -453,7 +453,7 @@ class _ComicAssistant extends AssistantKit {
         decoration: BoxDecoration(
           border: Border(
             top: BorderSide(
-              color: _t(context).colors.nightLine,
+              color: _t(context).colors.darkModeLine,
               width: _t(context).borderWidth(3),
             ),
           ),

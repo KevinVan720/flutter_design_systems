@@ -85,7 +85,7 @@ class ComicSoundBars extends StatelessWidget {
             heard: look.backgroundColor ?? c.primary,
             ahead: c.card,
             newest: level == null ? null : look.iconColor ?? c.drama,
-            line: look.side?.color ?? look.sideColor ?? c.nightLine,
+            line: look.side?.color ?? look.sideColor ?? c.darkModeLine,
             weight: look.side?.width ?? t.borderWidth(1.75),
             focus: t.focus,
             ringed: t.focusForm == ComicFocusForm.ring,

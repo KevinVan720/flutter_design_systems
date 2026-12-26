@@ -14,7 +14,7 @@
 # 1. Strict analysis of the Stint editions and the site examples.
 # 2. Every Stint test suite: stint_core and each edition, which runs the shared Today check in English and Arabic,
 #    then every edition's places in Chinese and Spanish at phone and desktop width, and every edition in each
-#    accent the Stint page offers, by day and night, and every edition's words whole at large text and at each line's
+#    accent the Stint page offers, light and dark, and every edition's words whole at large text and at each line's
 #    end, notices in their pane, tabs the same ones as their page changes, nothing at a page's foot behind the bar,
 #    nothing running off at the sizes the docs page gives Stint, and the keyboard: Tab's way through the panes and
 #    back, the shortcuts and what is heard (all of site/examples/test).

@@ -2258,7 +2258,7 @@ class _ComicInstall extends StatelessWidget {
         cursorColor: data.colors.onPaper,
         selectionColor: data.colors.shade.withValues(alpha: .35),
         child: ScrollConfiguration(
-          behavior: ComicScrollBehavior(data.colors.nightLine),
+          behavior: ComicScrollBehavior(data.colors.darkModeLine),
           child: IconTheme.merge(
             data: IconThemeData(color: scoped.colors.text),
             child: DefaultTextStyle.merge(

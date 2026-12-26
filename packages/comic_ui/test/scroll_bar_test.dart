@@ -30,7 +30,7 @@ void main() {
           matching: find.byType(RawScrollbar),
         ),
       );
-      expect(bar.thumbColor, theme.colors.nightLine);
+      expect(bar.thumbColor, theme.colors.darkModeLine);
     }, variant: TargetPlatformVariant.desktop());
   }
 }

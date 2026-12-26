@@ -30,7 +30,7 @@ void main() {
   for (final width in [390.0, 1440.0]) {
     for (final ar in [false, true]) {
       testWidgets(
-        'All the places at $width, ${ar ? "Arabic night 2x" : "English day"}',
+        'All the places at $width, ${ar ? "Arabic dark 2x" : "English light"}',
         (tester) async {
           window(tester, width);
           for (final page in [
