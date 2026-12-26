@@ -462,7 +462,9 @@ class ClaySurface extends StatelessWidget {
     final travel =
         (sinks ? decoration.travel : decoration.copyWith(press: 0).travel) *
         depth;
-    if (content != null && travel != 0) {
+    // Under a transform at rest too: what it holds keeps its state through a
+    // press.
+    if (content != null) {
       content = Transform.translate(offset: Offset(0, travel), child: content);
     }
     final direction = Directionality.maybeOf(context);
@@ -490,12 +492,12 @@ class ClaySurface extends StatelessWidget {
       ),
       child: content,
     );
-    if (press == ClayPress.squash &&
-        decoration.elevation > 0 &&
-        decoration.press > 0) {
+    if (press == ClayPress.squash) {
       // A squash: the part shrinks a little where it stands.
       painted = Transform.scale(
-        scale: 1 - 0.04 * decoration.press.clamp(0.0, 1.0),
+        scale: decoration.elevation > 0
+            ? 1 - 0.04 * decoration.press.clamp(0.0, 1.0)
+            : 1,
         child: painted,
       );
     }

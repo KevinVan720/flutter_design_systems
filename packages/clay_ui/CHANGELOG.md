@@ -16,6 +16,8 @@
 
 ### Fixed
 
+- What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu
+  in it closed the menu as the mouse moved.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 
