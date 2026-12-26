@@ -2,9 +2,14 @@ import 'package:flutter/widgets.dart';
 
 import '../scroll_physics.dart';
 import '../theme/theme.dart';
+import 'still.dart';
 
 /// How the scroll views of a [HyperApp] scroll: their ends give way like a
-/// spring, and a thin grey bar shows while the page moves.
+/// spring, a thin grey bar shows while the page moves, and the title bar of a
+/// page answers a tap while the page still glides.
+///
+/// An app with a [ScrollBehavior] of its own extends this one and calls
+/// `super`.
 ///
 /// {@category App}
 class HyperScrollBehavior extends ScrollBehavior {
@@ -41,11 +46,14 @@ class HyperScrollBehavior extends ScrollBehavior {
     );
   }
 
-  // The list itself gives way.
+  // The list itself gives way. The bar of a page is pressed through this while
+  // the page glides.
   @override
   Widget buildOverscrollIndicator(
     BuildContext context,
     Widget child,
     ScrollableDetails details,
-  ) => child;
+  ) => axisDirectionToAxis(details.direction) == Axis.vertical
+      ? HyperStillReach(child: child)
+      : child;
 }

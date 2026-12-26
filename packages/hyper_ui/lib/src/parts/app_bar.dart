@@ -18,6 +18,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'still.dart';
 
 /// The width from which Hyper lays an app out for a tablet or a desktop: a
 /// list of places at the side in place of a bar at the foot, and no large
@@ -778,7 +779,8 @@ class _PinnedTitle
 class _RenderPinnedTitle extends RenderSliver
     with
         RenderSliverHelpers,
-        SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
+        SlottedContainerRenderObjectMixin<_Slot, RenderBox>,
+        HyperStill {
   late ValueChanged<double> onField;
 
   RenderBox get _bar => childForSlot(_Slot.bar)!;
