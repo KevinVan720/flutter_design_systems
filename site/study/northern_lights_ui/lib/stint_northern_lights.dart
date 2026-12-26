@@ -13,6 +13,7 @@ part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
+part 'src/assistant.dart';
 part 'src/report.dart';
 part 'src/detail.dart';
 part 'src/viewer.dart';

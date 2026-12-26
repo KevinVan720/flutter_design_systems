@@ -382,7 +382,14 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    expect((await _colour(tester)).at, greaterThan(before.at + 40));
+    final after = await _colour(tester);
+    expect(after.at, greaterThan(before.at + 40));
+    // It goes out where it was.
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    await tester.pump(const Duration(milliseconds: 60));
+    expect((await _colour(tester)).at, moreOrLessEquals(after.at, epsilon: 12));
     // The field lets go of its caret before the page goes.
     await tester.pumpWidget(const SizedBox());
   });
