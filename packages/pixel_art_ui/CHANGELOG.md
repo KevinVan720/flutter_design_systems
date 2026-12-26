@@ -26,6 +26,8 @@
   neighbours. The count at the end of a `PixelAvatarGroup` and a picture grow with the reader's text size as they do.
 - The faces of a `PixelAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
   count at its end reads "+2" from right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.3.0
 
