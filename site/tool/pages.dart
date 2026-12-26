@@ -396,6 +396,9 @@ String lookFacts(String id, Json look) {
       : presets
       ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
+  // The page of Stint that shows the styles apart, where Today doesn't.
+  final page = look['presetPage'] as String?;
+  final opensOn = page == null ? '' : ' data-page="$page"';
   // A picture of every style side by side, in light and dark mode, where a look has one.
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
@@ -410,7 +413,7 @@ $stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'S
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app" aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
+<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
 <p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates

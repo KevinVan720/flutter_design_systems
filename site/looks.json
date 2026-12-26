@@ -1197,6 +1197,7 @@
     "theme": "HyperThemeData",
     "sheetOnBar": true,
     "version": "0.1.0",
+    "presetPage": "tasks",
     "styles": {
       "default": "Default",
       "compact": "Compact",
