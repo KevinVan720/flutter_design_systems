@@ -444,6 +444,71 @@ void main() {
       }
     });
 
+    testWidgets('Tab goes to a card, then to what is in it, also where that '
+        'stands before it; the keys there are its own', (tester) async {
+      final checks = {
+        for (final name in ['a', 'b', 'c']) name: FocusNode(debugLabel: name),
+      };
+      for (final node in checks.values) {
+        addTearDown(node.dispose);
+      }
+      var pressed = 0;
+      final moves = <RawBoardMove<String>>[];
+      await tester.pumpWidget(
+        harness(
+          SizedBox(
+            height: 300,
+            child: RawBoard<String>(
+              columns: const [
+                RawBoardColumn(id: 0, label: 'todo', items: ['a', 'b']),
+                RawBoardColumn(id: 1, label: 'done', items: ['c']),
+              ],
+              labelOf: (item) => item,
+              onMove: moves.add,
+              slotBuilder: (context) => const SizedBox(),
+              columnBuilder: (context, column, cards) => cards,
+              itemBuilder: (context, item, details) => Row(
+                children: [
+                  RawButton(
+                    focusNode: checks[item],
+                    onPressed: () => pressed++,
+                    semanticLabel: 'Done',
+                    builder: (context, _, _) =>
+                        const SizedBox.square(dimension: 40),
+                  ),
+                  Text(item),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      final b = tester
+          .widget<RawButton>(
+            find
+                .ancestor(of: find.text('b'), matching: find.byType(RawButton))
+                .first,
+          )
+          .focusNode!;
+      b.requestFocus();
+      await tester.pumpAndSettle();
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      await key(tester, LogicalKeyboardKey.arrowDown);
+      expect(b.hasPrimaryFocus, isTrue);
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(checks['b']!.hasPrimaryFocus, isTrue);
+      await key(tester, LogicalKeyboardKey.space);
+      await key(tester, LogicalKeyboardKey.arrowUp);
+      expect(pressed, 1);
+      expect(moves, isEmpty);
+      checks['b']!.requestFocus();
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await key(tester, LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      expect(b.hasPrimaryFocus, isTrue);
+    });
+
     testWidgets('Space picks a card up, the arrow keys move it, Space puts it '
         'down', (tester) async {
       await tester.pumpWidget(board());

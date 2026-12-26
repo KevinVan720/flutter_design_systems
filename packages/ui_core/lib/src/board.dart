@@ -420,7 +420,7 @@ class _Lane {
 class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     with TickerProviderStateMixin {
   final Map<Object, _Lane> _lanes = {};
-  final Map<Object, _CardNode> _nodes = {};
+  final Map<Object, FocusNode> _nodes = {};
   final OverlayPortalController _overlay = OverlayPortalController();
   ScrollController? _ownController;
 
@@ -465,9 +465,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   _Lane _lane(Object column) => _lanes.putIfAbsent(column, _Lane.new);
 
-  _CardNode _node(Object key) => _nodes.putIfAbsent(
+  FocusNode _node(Object key) => _nodes.putIfAbsent(
     key,
-    () => _CardNode()..addListener(() => _focusChanged(key)),
+    () =>
+        FocusNode(debugLabel: 'RawBoard card')
+          ..addListener(() => _focusChanged(key)),
   );
 
   RawBoardColumn<T>? _column(Object id) {
@@ -973,6 +975,8 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       return KeyEventResult.ignored;
     }
     final key = _keyOf(item);
+    // Not a key for something in the card.
+    if (!_node(key).hasPrimaryFocus) return KeyEventResult.ignored;
     final held = _held;
     final holds = held != null && held.byKeys && held.key == key;
     if (held != null && !holds) return KeyEventResult.ignored;
@@ -1143,34 +1147,30 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final isSlot = isHeld && !held.byKeys;
     final place = RawBoardPlace(column.id, i);
     final stop = key == _current;
-    final node = _node(key)..skipTraversal = !stop;
+    final node = _node(key);
     final slot = widget.slotBuilder;
-    final card = RawButton(
-      focusNode: node,
-      enabled: true,
-      onPressed: widget.onActivate == null
-          ? null
-          : () => widget.onActivate!(item),
-      role: widget.onActivate == null
-          ? RawButtonRole.none
-          : RawButtonRole.button,
-      mergeSemantics: false,
-      mouseCursor: widget.onMove != null && widget.onActivate == null
-          ? SystemMouseCursors.grab
-          : null,
-      semanticValue: _words.positionLabel(i + 1, _shown(column).length),
-      semanticHint: widget.onMove == null
-          ? null
-          : _words.boardItemHint(_words.keyboardKeySpace),
-      onKeyEvent: (_, event) => _onKey(item, event),
-      builder: (context, states, _) => Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        includeSemantics: false,
-        // What stands in the other cards is no tab stop: the board has one.
-        descendantsAreTraversable: stop,
-        // Inside the button, so that they are the card's own node's.
-        child: Semantics(
+    final card = FocusTraversalGroup(
+      policy: _CardOrder(node, isStop: stop),
+      child: RawButton(
+        focusNode: node,
+        enabled: true,
+        onPressed: widget.onActivate == null
+            ? null
+            : () => widget.onActivate!(item),
+        role: widget.onActivate == null
+            ? RawButtonRole.none
+            : RawButtonRole.button,
+        mergeSemantics: false,
+        mouseCursor: widget.onMove != null && widget.onActivate == null
+            ? SystemMouseCursors.grab
+            : null,
+        semanticValue: _words.positionLabel(i + 1, _shown(column).length),
+        semanticHint: widget.onMove == null
+            ? null
+            : _words.boardItemHint(_words.keyboardKeySpace),
+        onKeyEvent: (_, event) => _onKey(item, event),
+        // The actions inside the button, so that they are the card's own node's.
+        builder: (context, states, _) => Semantics(
           customSemanticsActions: _actions(item),
           child: widget.itemBuilder(
             context,
@@ -1193,7 +1193,6 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       key: ValueKey<Object>(key),
       lane: _lane(column.id),
       itemKey: key,
-      node: node,
       order: _order,
       // Not a slot, which opens where the card is.
       motion: isSlot ? null : widget.motion,
@@ -1423,12 +1422,29 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   }
 }
 
-// A card's focus. A card that changes its column with the focus is built anew
-// there, and is told that it has it.
-class _CardNode extends FocusNode {
-  _CardNode() : super(debugLabel: 'RawBoard card');
+// Tab goes to a card first, then through what is in it, wherever that stands,
+// and into no card but the board's stop. (Not by
+// `Focus.descendantsAreTraversable`: a button built anew under a false one is
+// left out for good.)
+class _CardOrder extends ReadingOrderTraversalPolicy {
+  _CardOrder(this.card, {required this.isStop});
 
-  void tell() => notifyListeners();
+  final FocusNode card;
+  final bool isStop;
+
+  @override
+  Iterable<FocusNode> sortDescendants(
+    Iterable<FocusNode> descendants,
+    FocusNode currentNode,
+  ) {
+    if (!isStop) {
+      return descendants.where(
+        (node) => node == currentNode || currentNode.ancestors.contains(node),
+      );
+    }
+    final sorted = super.sortDescendants(descendants, currentNode).toList();
+    return sorted.remove(card) ? [card, ...sorted] : sorted;
+  }
 }
 
 // One card in its column: known to the column by its key, and gliding to its
@@ -1438,7 +1454,6 @@ class _BoardItem extends StatefulWidget {
     super.key,
     required this.lane,
     required this.itemKey,
-    required this.node,
     required this.order,
     required this.motion,
     required this.child,
@@ -1446,7 +1461,6 @@ class _BoardItem extends StatefulWidget {
 
   final _Lane lane;
   final Object itemKey;
-  final _CardNode node;
   final int order;
   final RawMotion? motion;
   final Widget child;
@@ -1466,11 +1480,6 @@ class _BoardItemState extends State<_BoardItem>
   void initState() {
     super.initState();
     widget.lane.items[widget.itemKey] = this;
-    if (widget.node.hasPrimaryFocus) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) widget.node.tell();
-      });
-    }
   }
 
   @override
