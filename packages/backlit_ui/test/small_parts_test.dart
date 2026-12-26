@@ -280,6 +280,13 @@ void main() {
     await tester.drag(find.byType(ListView), const Offset(0, 300));
     await tester.pumpAndSettle();
     final kept = scroll.offset;
+    final way = tester.getSize(
+      find.descendant(
+        of: find.byType(RawButton),
+        matching: find.byType(BacklitSurface),
+      ),
+    );
+    expect(way.width, way.height);
     key.currentState!.turn(33);
     await tester.pumpAndSettle();
     expect(scroll.offset, kept);

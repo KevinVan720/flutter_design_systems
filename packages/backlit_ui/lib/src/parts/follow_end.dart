@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'rise.dart';
-import 'select.dart' show backlitPlainEdge, backlitQuietLamp;
+import 'select.dart' show backlitPlainEdge;
 import 'swap.dart';
 
 /// Keeps a list at its end while rows come in there (a chat, a log, a live
@@ -156,7 +156,10 @@ class BacklitFollowEnd extends StatelessWidget {
               fill: part.raised,
               radius: backlitRound,
               gap: 16,
-              lamp: part.isPlain ? null : backlitQuietLamp,
+              // Close to the list, so that its light leaves the rows' words.
+              lamp: part.isPlain
+                  ? null
+                  : const BacklitLamp(power: 0.16, gap: 7),
               edge: part.isPlain ? backlitPlainEdge(part) : null,
             ),
             over: c.wall,
@@ -167,10 +170,10 @@ class BacklitFollowEnd extends StatelessWidget {
               ),
               child: Padding(
                 padding: part.padding(
-                  EdgeInsets.symmetric(
-                    horizontal: count == null ? 13 : 16,
-                    vertical: 8,
-                  ),
+                  // Round with its arrow alone.
+                  count == null
+                      ? const EdgeInsets.all(10)
+                      : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 ),
                 child: Center(
                   widthFactor: 1,
