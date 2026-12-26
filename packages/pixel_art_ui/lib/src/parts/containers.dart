@@ -433,26 +433,8 @@ class PixelAvatar extends StatelessWidget {
     final look = PixelStyleOf([this.style, theme.avatarStyle], const {});
     final r = look.ramp(ramps[tone % ramps.length]);
     final style = look.text(theme.textTheme.label).copyWith(color: r.onFace);
-    var letters = initials ?? '';
     final n = pixelAvatarDisc(grid, size, style);
-    if (letters.isNotEmpty) {
-      double widthOf(String s) {
-        final painter = TextPainter(
-          text: TextSpan(text: s, style: style),
-          textDirection: TextDirection.ltr,
-          textScaler: TextScaler.noScaling,
-        )..layout();
-        final w = painter.width;
-        painter.dispose();
-        return w;
-      }
-
-      // At the letters' height the disc's stepped edge stands 2 pixels in;
-      // letters that would touch it show as one.
-      if (grid.ceil(widthOf(letters)) + 4 > n) {
-        letters = letters.characters.first;
-      }
-    }
+    final (letters, _) = pixelAvatarLetters(grid, n, initials ?? '', style);
     final corner = PixelCorners.circle(n);
     final inside = child;
     return Semantics(

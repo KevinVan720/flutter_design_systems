@@ -15,6 +15,8 @@
 - The package brings Pixel Art Mono 10 along, the look's small letters all as wide, for `PixelCodeBlock`: a browser
   has none. An app's own still wins, in the theme and at the block.
 - `PixelTheme.textScaleOf`: the reader's text size, for what an app draws itself and wants to grow with the text.
+- `PixelHeatmap` shows its scale's key under the cells: the steps, with the least and the greatest value at their
+  ends. `showLegend: false` leaves it out.
 
 ### Fixed
 
@@ -22,6 +24,8 @@
   together: the longest are cut with three dots, and a screen reader still says them whole.
 - Avatars of one `size` are one size, whatever their letters: wide ones as in "MR" made theirs a little bigger than its
   neighbours. The count at the end of a `PixelAvatarGroup` and a picture grow with the reader's text size as they do.
+- The faces of a `PixelAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size. The
+  count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.3.0
 

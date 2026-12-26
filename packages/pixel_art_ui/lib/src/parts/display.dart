@@ -839,6 +839,35 @@ class PixelAvatarGroup extends StatelessWidget {
       size,
       PixelStyleOf([theme.avatarStyle], const {}).text(theme.textTheme.label),
     );
+    // The disc on top ends a pixel short of the letters under it.
+    var over = overlap;
+    void clear(int disc, double width) => over = math.max(
+      0,
+      math.min(over, grid.floor((grid.art(disc) - width) / 2) - 1),
+    );
+    for (final item in shown.skip(1)) {
+      if (item is! PixelAvatar || item.child != null) continue;
+      final style = PixelStyleOf([
+        item.style,
+        theme.avatarStyle,
+      ], const {}).text(theme.textTheme.label);
+      final disc = pixelAvatarDisc(grid, item.size, style);
+      clear(
+        disc,
+        pixelAvatarLetters(grid, disc, item.initials ?? '', style).$2,
+      );
+    }
+    if (rest > 0) {
+      clear(
+        n,
+        pixelAvatarLetters(
+          grid,
+          n,
+          '+$rest',
+          look.text(theme.textTheme.caption),
+        ).$2,
+      );
+    }
     final items = <Widget>[
       ...shown,
       if (rest > 0)
@@ -852,7 +881,8 @@ class PixelAvatarGroup extends StatelessWidget {
           },
           child: Center(
             child: pixelLabel(
-              Text('+$rest'),
+              // "+2" in either direction.
+              Text('+$rest', textDirection: TextDirection.ltr),
               style: look.text(theme.textTheme.caption),
               color: look.words(ramp.onFace),
               alignment: Alignment.center,
@@ -873,10 +903,7 @@ class PixelAvatarGroup extends StatelessWidget {
               : TextDirection.rtl,
           children: [
             for (final (i, item) in items.reversed.indexed)
-              if (i == 0)
-                item
-              else
-                _Overlap(by: grid.art(overlap), child: item),
+              if (i == 0) item else _Overlap(by: grid.art(over), child: item),
           ],
         ),
       ),

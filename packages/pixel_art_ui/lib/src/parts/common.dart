@@ -139,6 +139,33 @@ class PixelGapY extends StatelessWidget {
       SizedBox(height: PixelGrid.of(context).art(n));
 }
 
+/// What an avatar whose disc is [disc] shows of its [initials] in [style], and
+/// how wide that is: letters that would touch the disc's edge show as one.
+(String, double) pixelAvatarLetters(
+  PixelGrid grid,
+  int disc,
+  String initials,
+  TextStyle style,
+) {
+  double widthOf(String s) {
+    final painter = TextPainter(
+      text: TextSpan(text: s, style: style),
+      textDirection: TextDirection.ltr,
+      textScaler: TextScaler.noScaling,
+    )..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  if (initials.isEmpty) return ('', 0);
+  final width = widthOf(initials);
+  // At the letters' height the disc's stepped edge stands 2 pixels in.
+  if (grid.ceil(width) + 4 <= disc) return (initials, width);
+  final first = initials.characters.first;
+  return (first, widthOf(first));
+}
+
 /// The disc of an avatar of [size], and of the count after a row of them:
 /// one size for one [size], whatever the letters. Up to 20 it is twice as
 /// wide as its type, so it grows as [style], the letters', does at a reader's
