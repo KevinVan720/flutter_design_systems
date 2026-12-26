@@ -38,6 +38,8 @@ popover is there again, focus and all, when the route goes.
 | A bottom sheet as a page of a `Navigator.pages` list | `RawBottomSheetPage` | |
 | A sheet from the start or the end edge | `RawSideSheetRoute` | |
 | A sheet that covers the screen | `RawSheetRoute` | `PageRoute` |
+| A route's surface kept above the on-screen keyboard | `RawAboveKeyboard` | |
+| A title, content that scrolls and buttons, in a dialog, a sheet or a popover | `RawScrollingBody` | `AlertDialog.scrollable` |
 | A row of dialog or sheet actions that stacks when it runs out of room | `RawActionBar` | `OverflowBar` |
 
 Each route traps focus while it stands, gives it back to what had it when it closes, and tells a screen reader it

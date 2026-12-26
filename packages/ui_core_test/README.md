@@ -177,6 +177,9 @@ What is drawn wrong, from the painted pixels where only they show it (each check
   design system's widget) against the background it is drawn on, as the colour of its drawing that stands out most, and
   fails under 3:1, WCAG 2's level for the graphics a control needs (1.4.11): a dot that isn't the current page shows no
   mark of its state, so only its own drawing tells a page is there.
+- `DesignKeyboardCheck` raises an on-screen keyboard (`height`) under each text field of an open dialog, sheet, popover
+  or command palette, and names a line being typed that isn't whole over it, a field that loses the focus as it comes
+  up, and a control that can't be scrolled to.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much

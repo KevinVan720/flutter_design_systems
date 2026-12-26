@@ -180,6 +180,18 @@ Future<void> _pageDotsCheck(WidgetTester tester) async {
   report.verify();
 }
 
+/// [DesignKeyboardCheck]'s example: it raises a keyboard, so
+/// keyboard_check_test.dart runs it in its shape.
+Future<void> _keyboardCheck(WidgetTester tester) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(320, 568);
+  expect(
+    await tester.runDesignCheck(const DesignKeyboardCheck(height: 260)),
+    hasNoDesignProblems,
+  );
+}
+
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
 /// runs it in its shape.
 Future<void> _fieldNodesCheck(WidgetTester tester) async {
@@ -474,6 +486,7 @@ void main() {
     expect(_nodeChecks, isNotNull);
     expect(_toneCheck, isNotNull);
     expect(_pageDotsCheck, isNotNull);
+    expect(_keyboardCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_smallParts, isNotNull);
