@@ -13,3 +13,8 @@ The first release of Northern Lights: controls in neutral greys, with coloured l
   chats and agents. The README lists them; each has a page with an example in the docs.
 - Every part works by finger, pointer, keyboard and screen reader, from right to left and at 200 % text, and follows
   Reduce Motion and Increase Contrast.
+
+### Fixed
+
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
