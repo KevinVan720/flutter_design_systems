@@ -36,11 +36,9 @@ void main() {
     bool selectable = false,
     ValueChanged<_Bill>? onActivate,
     TextDirection direction = TextDirection.ltr,
-    bool still = false,
     Widget Function(_Bill bill)? inside,
   }) => harness(
     textDirection: direction,
-    reduceMotion: still,
     Column(
       children: [
         RawDataTable<_Bill>(
@@ -112,8 +110,10 @@ void main() {
     expect(tester.getTopLeft(rowOf('Bo')).dy, next);
   });
 
-  testWidgets('with Reduce Motion it is open at once', (tester) async {
-    await tester.pumpWidget(view(still: true));
+  testWidgets('with motion off it is open at once', (tester) async {
+    await tester.pumpWidget(
+      RawMotionScope(mode: RawMotionMode.off, child: view()),
+    );
     final next = tester.getTopLeft(rowOf('Bo')).dy;
     table.toggleExpanded(_bills[0]);
     await tester.pump();

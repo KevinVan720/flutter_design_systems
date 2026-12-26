@@ -227,6 +227,7 @@ const Map<String, Set<String>> _latinInRtl = {
   },
 };
 const _filled = {
+  'key': 'Enter',
   'position': 2,
   'count': 5,
   'slide': 2,

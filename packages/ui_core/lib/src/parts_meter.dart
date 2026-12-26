@@ -154,7 +154,9 @@ typedef RawPartsMeterBuilder = Widget Function(
 ///           for (final part in details.parts)
 ///             Expanded(
 ///               flex: (part.share * 1000).round(),
-///               child: ColoredBox(color: part.color ?? const Color(0xFF7C3AED)),
+///               child: ColoredBox(
+///                 color: part.color ?? const Color(0xFF7C3AED),
+///               ),
 ///             ),
 ///         ],
 ///       ),

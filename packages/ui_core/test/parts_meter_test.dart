@@ -93,7 +93,7 @@ void main() {
     expect(details.activePart!.label, 'Videos');
     expect(heard, 1);
     // A little over a thin bar still counts.
-    await mouse.moveTo(bar(tester, .9) - const Offset(0, 12));
+    await mouse.moveTo(bar(tester, .9) + const Offset(0, 12));
     await tester.pump();
     expect(details.activePart!.label, 'Free');
     expect(heard, 3);
