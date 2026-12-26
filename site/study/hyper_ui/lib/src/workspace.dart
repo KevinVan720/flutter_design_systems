@@ -3,11 +3,11 @@ part of '../stint_hyper.dart';
 // The places, their icon in the bar and in the list at the side.
 const _places = [
   (Place.today, HyperIcons.home, HyperIcons.homeOutline),
-  (Place.tasks, HyperIcons.checklist, HyperIcons.success),
+  (Place.tasks, HyperIcons.checklist, HyperIcons.checklistOutline),
   (Place.projects, HyperIcons.folder, HyperIcons.folderOutline),
   (Place.time, HyperIcons.clockFilled, HyperIcons.clock),
   (Place.assistant, HyperIcons.chat, HyperIcons.chatOutline),
-  (Place.settings, HyperIcons.settings, HyperIcons.settings),
+  (Place.settings, HyperIcons.settings, HyperIcons.settingsOutline),
 ];
 
 // The projects' own colours, as tiles.

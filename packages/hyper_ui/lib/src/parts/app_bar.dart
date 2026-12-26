@@ -433,7 +433,7 @@ class _RenderPinnedTitle extends RenderSliver
 
   // The bar is painted last and hit first.
   @override
-  Iterable<RenderBox> get children => [?_large, _bar];
+  Iterable<RenderBox> get children => [?_large, ?childForSlot(_Slot.bar)];
 
   @override
   void setupParentData(RenderObject child) {

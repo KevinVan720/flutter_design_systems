@@ -11,7 +11,7 @@ extension _Today on _WorkspaceState {
         HyperTooltip(
           message: w.settings,
           child: HyperIconButton.plain(
-            icon: const HyperIcon(HyperIcons.settings),
+            icon: const HyperIcon(HyperIcons.settingsOutline),
             semanticLabel: w.settings,
             onPressed: () => go(Place.settings),
           ),

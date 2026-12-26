@@ -68,17 +68,19 @@ abstract final class HyperIcons {
     'a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z',
   );
 
-  /// Lines with ticks: tasks.
+  /// A ticked box: tasks.
   static const checklist = HyperIconData(
     'M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208'
-    'a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM117.66,149.66l-32,32'
-    'a8,8,0,0,1-11.32,0l-16-16a8,8,0,0,1,11.32-11.32L80,164.69'
-    'l26.34-26.35a8,8,0,0,1,11.32,11.32Zm0-64-32,32a8,8,0,0,1-11.32,0'
-    'l-16-16A8,8,0,0,1,69.66,90.34L80,100.69l26.34-26.35'
-    'a8,8,0,0,1,11.32,11.32ZM192,168H144a8,8,0,0,1,0-16h48'
-    'a8,8,0,0,1,0,16Zm0-64H144a8,8,0,0,1,0-16h48a8,8,0,0,1,0,16Z',
+    'a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm-34.34,77.66-56,56'
+    'a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69'
+    'l50.34-50.35a8,8,0,0,1,11.32,11.32Z',
     box: Size(256, 256),
     filled: true,
+  );
+
+  /// Lines with ticks, in outline.
+  static const checklistOutline = HyperIconData(
+    'M13 5h8M13 12h8M13 19h8M3 17l2 2 4-4M3 7l2 2 4-4',
   );
 
   /// Columns.
@@ -90,23 +92,23 @@ abstract final class HyperIcons {
     filled: true,
   );
 
-  /// A gear.
+  /// A nut.
   static const settings = HyperIconData(
-    'M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62'
-    'a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,'
-    '0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6'
-    'A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07'
-    'l-.15,33.65-29.83,17'
-    'a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4'
-    'l29.83,17,.12,33.63'
-    'a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,'
-    '6.46-.59L128,214.15,158.12,231'
-    'a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,'
-    '36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17'
-    'a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168'
-    'a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z',
+    'M223.68,66.15,135.68,18a15.88,15.88,0,0,0-15.36,0l-88,48.17'
+    'a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17'
+    'a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18'
+    'A16,16,0,0,0,223.68,66.15ZM128,168a40,40,0,1,1,40-40'
+    'A40,40,0,0,1,128,168Z',
     box: Size(256, 256),
     filled: true,
+  );
+
+  /// A nut in outline.
+  static const settingsOutline = HyperIconData(
+    'M11 3a2 2 0 0 1 2 0l6 3.460a2 2 0 0 1 1 1.730v7.620'
+    'a2 2 0 0 1-1 1.730L13 21a2 2 0 0 1-2 0l-6-3.460a2 2 0 0 1-1-1.730'
+    'V8.190a2 2 0 0 1 1-1.730zM8.8 12a3.2 3.2 0 1 0 6.4 0'
+    'a3.2 3.2 0 1 0 -6.4 0',
   );
 
   /// A stopwatch, filled.
@@ -462,7 +464,7 @@ abstract final class HyperIcons {
 
   /// A magnifying glass.
   static const search = HyperIconData(
-    'm21 21-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0',
+    'M21 21l-4.34-4.34M3 11a8 8 0 1 0 16 0a8 8 0 1 0 -16 0',
   );
 
   /// Two sliders.
@@ -516,56 +518,56 @@ abstract final class HyperIcons {
   );
 
   /// A chevron down.
-  static const chevronDown = HyperIconData('m6 9 6 6 6-6');
+  static const chevronDown = HyperIconData('M6 9l6 6 6-6');
 
   /// A chevron up.
-  static const chevronUp = HyperIconData('m18 15-6-6-6 6');
+  static const chevronUp = HyperIconData('M18 15l-6-6-6 6');
 
   /// A chevron toward the end of a line.
-  static const chevronEnd = HyperIconData('m9 18 6-6-6-6', directional: true);
+  static const chevronEnd = HyperIconData('M9 18l6-6-6-6', directional: true);
 
   /// A chevron toward the start of a line.
   static const chevronStart = HyperIconData(
-    'm15 18-6-6 6-6',
+    'M15 18l-6-6 6-6',
     directional: true,
   );
 
   /// Two chevrons apart: a column that can be sorted.
-  static const sortable = HyperIconData('m7 15 5 5 5-5m7 9 5-5 5 5');
+  static const sortable = HyperIconData('M7 15l5 5 5-5M7 9l5-5 5 5');
 
   /// An arrow beside lines that get shorter.
   static const sort = HyperIconData(
-    'm3 16 4 4 4-4M7 20V4M11 4h10M11 8h7M11 12h4',
+    'M3 16l4 4 4-4M7 20V4M11 4h10M11 8h7M11 12h4',
   );
 
   /// Two arrows that pass each other.
   static const swap = HyperIconData(
-    'M8 3 4 7l4 4M4 7h16m16 21 4-4-4-4M20 17H4',
+    'M8 3 4 7l4 4M4 7h16M16 21l4-4-4-4M20 17H4',
   );
 
   /// An arrow back.
   static const arrowBack = HyperIconData(
-    'm12 19-7-7 7-7M19 12H5',
+    'M12 19l-7-7 7-7M19 12H5',
     directional: true,
   );
 
   /// An arrow on.
   static const arrowForward = HyperIconData(
-    'M5 12h14m12 5 7 7-7 7',
+    'M5 12h14M12 5l7 7-7 7',
     directional: true,
   );
 
   /// An arrow up.
-  static const arrowUp = HyperIconData('m5 12 7-7 7 7M12 19V5');
+  static const arrowUp = HyperIconData('M5 12l7-7 7 7M12 19V5');
 
   /// An arrow down.
-  static const arrowDown = HyperIconData('M12 5v14m19 12-7 7-7-7');
+  static const arrowDown = HyperIconData('M12 5v14M19 12l-7 7-7-7');
 
   /// A pencil.
   static const edit = HyperIconData(
     'M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83'
     'l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z'
-    'm15 5 4 4',
+    'M15 5l4 4',
   );
 
   /// A bin.
@@ -590,12 +592,12 @@ abstract final class HyperIcons {
 
   /// An arrow out of a tray.
   static const upload = HyperIconData(
-    'M12 3v12m17 8-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
+    'M12 3v12M17 8l-5-5-5 5M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4',
   );
 
   /// Two arrows in a round: again and again.
   static const repeat = HyperIconData(
-    'm17 2 4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14m7 22-4-4 4-4M21 13v1'
+    'M17 2l4 4-4 4M3 11v-1a4 4 0 0 1 4-4h14M7 22l-4-4 4-4M21 13v1'
     'a4 4 0 0 1-4 4H3',
   );
 
@@ -606,7 +608,7 @@ abstract final class HyperIcons {
 
   /// A paper clip, for a file with a message.
   static const attach = HyperIconData(
-    'm16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586'
+    'M16 6l-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586'
     'a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485'
     'l8.379-8.551',
   );
@@ -620,16 +622,16 @@ abstract final class HyperIcons {
   /// A picture.
   static const picture = HyperIconData(
     'M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14'
-    'a2 2 0 0 1 2 -2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0'
-    'm21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
+    'a2 2 0 0 1 2 -2zM7 9a2 2 0 1 0 4 0a2 2 0 1 0 -4 0M21 15'
+    'l-3.086-3.086a2 2 0 0 0-2.828 0L6 21',
   );
 
   /// A pipette, to take a colour from the screen.
   static const pipette = HyperIconData(
-    'm12 9-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414'
-    'A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12m18 9 .4.4'
+    'M12 9l-8.414 8.414A2 2 0 0 0 3 18.828v1.344a2 2 0 0 1-.586 1.414'
+    'A2 2 0 0 1 3.828 21h1.344a2 2 0 0 0 1.414-.586L15 12M18 9l.4.4'
     'a1 1 0 1 1-3 3l-3.8-3.8a1 1 0 1 1 3-3l.4.4 3.4-3.4a1 1 0 1 1 3 3z'
-    'm2 22 .414-.414',
+    'M2 22l.414-.414',
   );
 
   /// A written sheet, in outline.
@@ -649,7 +651,7 @@ abstract final class HyperIcons {
 
   /// An arrow out of a door.
   static const logOut = HyperIconData(
-    'm16 17 5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
+    'M16 17l5-5-5-5M21 12H9M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4',
   );
 
   /// A calendar page.
@@ -681,7 +683,7 @@ abstract final class HyperIcons {
     'a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 '
     '0 0 1-1.444 2.49M14.084 14.158a3 3 0 0 1-4.242-4.242M17.479 17.499'
     'a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 '
-    '1 4.446-5.143m2 2 20 20',
+    '1 4.446-5.143M2 2l20 20',
   );
 
   /// An i in a ring.
@@ -691,12 +693,12 @@ abstract final class HyperIcons {
 
   /// A tick in a ring.
   static const success = HyperIconData(
-    'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0m9 12 2 2 4-4',
+    'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M9 12l2 2 4-4',
   );
 
   /// An exclamation mark in a triangle.
   static const warning = HyperIconData(
-    'm21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16'
+    'M21.73 18l-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16'
     'a2 2 0 0 0 1.73-3M12 9v4M12 17h.01',
   );
 
@@ -707,7 +709,7 @@ abstract final class HyperIcons {
 
   /// A cross in a ring.
   static const clear = HyperIconData(
-    'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0m15 9-6 6m9 9 6 6',
+    'M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M15 9l-6 6M9 9l6 6',
   );
 
   /// Six dots: a row that can be moved.

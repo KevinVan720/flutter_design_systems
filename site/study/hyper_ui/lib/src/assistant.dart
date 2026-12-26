@@ -25,13 +25,15 @@ extension _Assistant on _WorkspaceState {
           ),
         ),
         Expanded(
-          child: MediaQuery.removePadding(
-            context: context,
-            removeTop: true,
-            child: dataBody(
-              () => AssistantPage(
-                model: c,
-                kit: _HyperAssistant(margin: margin),
+          child: Builder(
+            builder: (context) => MediaQuery.removePadding(
+              context: context,
+              removeTop: true,
+              child: dataBody(
+                () => AssistantPage(
+                  model: c,
+                  kit: _HyperAssistant(margin: margin),
+                ),
               ),
             ),
           ),

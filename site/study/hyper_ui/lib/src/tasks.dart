@@ -105,7 +105,7 @@ extension _Tasks on _WorkspaceState {
               HyperTooltip(
                 message: w.selectAll,
                 child: HyperIconButton.plain(
-                  icon: const HyperIcon(HyperIcons.checklist),
+                  icon: const HyperIcon(HyperIcons.checklistOutline),
                   semanticLabel: w.selectAll,
                   onPressed: c.selectResults,
                 ),

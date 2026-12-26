@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -110,6 +112,8 @@ class HyperNumberField extends StatelessWidget {
     final theme = HyperTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
+    final line = MediaQuery.textScalerOf(context).scale(24);
+    final above = (line + 30 - math.max(44, line)) / 2;
     return hyperField(
       labelText: labelText,
       helperText: helperText,
@@ -152,7 +156,8 @@ class HyperNumberField extends StatelessWidget {
           layers: layers,
           enabled: enabled,
           isError: errorText != null,
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 5, 11, 5),
+          // As tall as a field with a line of text, in large text too.
+          padding: EdgeInsetsDirectional.fromSTEB(16, above, 11, above),
           child: Row(
             children: [
               Expanded(child: field),

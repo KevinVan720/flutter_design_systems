@@ -12,8 +12,6 @@ nor endorsed by Xiaomi, and has none of its artwork, icons or typefaces.
 flutter pub add hyper_ui
 ```
 
-The typefaces come with the package: Reddit Sans, and Geist Mono for code.
-
 ## A first app
 
 ```dart
@@ -66,16 +64,31 @@ HyperCard(
 The theme has three more settings: `bar` puts a phone's bar at its foot in place of floating (`HyperBarPlace.fixed`),
 `density` brings the parts closer together, and `typeface` sets your own typeface.
 
-## Phones and wide windows
+## Components
+
+| Group | Components |
+|---|---|
+| Shell and navigation | app, scaffold, page route, app bar with a large title, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
+| Actions | button, icon button, floating action button, button group, toggle group, split button, link |
+| Forms | text field, search, password, number, one-time code and tag fields, select, combobox, checkbox, checkbox group, radio group, switch, slider, range slider, ruler, dial, rating, segmented button, chip, file upload, colour picker, wheels, and pickers for a date, a range of dates and a time |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
+| Overlays | dialog, sheets, action sheet, popover, hover card, tooltip, tour, menu, context menu, command palette, toast |
+| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Chats and work | arriving text, code block, sound bars, work mark, follow end, animated rows, counter, swap |
+| Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
 `HyperScaffold` holds an app's places. On a phone they are a floating bar with the main action beside it. From 760
 wide they are a list at the side, which can be put away; a small bar at the top takes its place then.
 
-## Platforms and requirements
+## Documentation
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+- [Hyper's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/hyper/): when to use it and what can be turned.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/hyper_ui/latest/)
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The typefaces (SIL Open Font License 1.1) and the icons (Lucide, ISC; Phosphor, MIT) carry their own
-licences; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The typefaces, Reddit Sans and Geist Mono, come with the package under the SIL Open Font License 1.1, the
+icons are from Lucide (ISC) and Phosphor (MIT); see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

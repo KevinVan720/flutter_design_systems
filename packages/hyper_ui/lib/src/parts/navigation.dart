@@ -911,7 +911,7 @@ class _Place extends StatelessWidget {
   Widget _row(HyperPart part, Color ink) => ConstrainedBox(
     constraints: BoxConstraints(minHeight: part.height(46)),
     child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 14, 6),
       child: HyperWords(
         style: part.text(
           part.theme.textTheme.bodyStrong.copyWith(
@@ -923,8 +923,16 @@ class _Place extends StatelessWidget {
         iconSize: 24,
         child: Row(
           children: [
-            destination.sideIcon ?? destination.icon,
-            const SizedBox(width: 14),
+            // The words begin at one place after an icon and after a tile.
+            ConstrainedBox(
+              constraints: const BoxConstraints(minWidth: 28),
+              child: Center(
+                widthFactor: 1,
+                heightFactor: 1,
+                child: destination.sideIcon ?? destination.icon,
+              ),
+            ),
+            const SizedBox(width: 12),
             Expanded(child: Text(destination.label)),
             if (destination.badge case final badge?)
               Text(

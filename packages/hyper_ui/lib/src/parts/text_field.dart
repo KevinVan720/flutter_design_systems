@@ -317,6 +317,10 @@ class _HyperTextFieldState extends State<HyperTextField> {
       size: 20,
     );
     final least = part.look.minimumSize;
+    final size = BoxConstraints(
+      minWidth: least?.width ?? 0,
+      minHeight: least?.height ?? part.height(shape?.height ?? 54),
+    );
     final button = widget.trailing is HyperFieldButton;
     final room = part.padding(
       shape == null
@@ -361,16 +365,18 @@ class _HyperTextFieldState extends State<HyperTextField> {
           if (widget.trailing case final end?) ...[
             SizedBox(width: end is HyperFieldButton ? 4 : 10),
             if (end is HyperFieldButton)
-              end
+              // Beside several lines it stands at the first one.
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: oneLine ? 0 : size.minHeight,
+                ),
+                child: Center(widthFactor: 1, heightFactor: 1, child: end),
+              )
             else
               beside(IconTheme.merge(data: glyphs, child: end)),
           ],
         ],
       ),
-    );
-    final size = BoxConstraints(
-      minWidth: least?.width ?? 0,
-      minHeight: least?.height ?? part.height(shape?.height ?? 54),
     );
     return HyperSurface(
       states: states,
