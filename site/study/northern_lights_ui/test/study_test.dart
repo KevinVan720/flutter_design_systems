@@ -52,6 +52,7 @@ void main() {
             'team',
             'time',
             'report',
+            'assistant',
             'settings',
           ]) {
             await launch(
@@ -176,7 +177,7 @@ void main() {
     await rest(tester);
     final before = at();
     expect(before, greaterThan(200));
-    await tester.tap(find.text(w.settings).last);
+    await tester.tap(find.text(w.projects).last);
     await rest(tester);
     expect(at(), 0);
     await tester.tap(find.text(w.today).last);

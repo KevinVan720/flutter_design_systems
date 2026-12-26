@@ -155,24 +155,45 @@ extension _Settings on _WorkspaceState {
         ],
       ),
     );
-    return screen(w.settings, actions: [command], (width) {
-      Widget column(List<Widget> sections) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _gap,
-        children: sections,
-      );
-      // A phone has no keyboard to press the shortcuts on.
-      if (width < 760 * em) {
-        return column([prefs, target, account, if (!phone) shortcuts, about]);
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: _gap,
-        children: [
-          Expanded(child: column([prefs, target])),
-          Expanded(child: column([account, shortcuts, about])),
-        ],
-      );
-    });
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final page = screen(
+      w.settings,
+      actions: [command],
+      head: phone
+          ? _PageHead(
+              title: w.settings,
+              pushed: true,
+              onClose: () => go(Place.today),
+              end: command,
+            )
+          : null,
+      (width) {
+        Widget column(List<Widget> sections) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: _gap,
+          children: sections,
+        );
+        // A phone has no keyboard to press the shortcuts on.
+        if (width < 760 * em) {
+          return column([prefs, target, account, if (!phone) shortcuts, about]);
+        }
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: _gap,
+          children: [
+            Expanded(child: column([prefs, target])),
+            Expanded(child: column([account, shortcuts, about])),
+          ],
+        );
+      },
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
+    );
   }
 }
