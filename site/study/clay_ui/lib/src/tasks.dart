@@ -338,15 +338,7 @@ extension _Tasks on _WorkspaceState {
           ? ExcludeSemantics(
               child: ClayCheckMark(value: selected, states: const {}),
             )
-          : ExcludeSemantics(
-              child: ClayAvatar(
-                name: c.personName(t.assignee),
-                size: 36,
-                tint:
-                    _tints[team.indexWhere((p) => p.id == t.assignee) %
-                        _tints.length],
-              ),
-            ),
+          : ExcludeSemantics(child: _avatar(t.assignee)),
       title: Text(w.text(t.title)),
       subtitle: Text(
         '${c.projectName(t.project)}${w.dot}${w.shortDate(t.due)}',

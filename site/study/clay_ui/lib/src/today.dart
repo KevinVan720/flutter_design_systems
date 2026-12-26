@@ -119,14 +119,12 @@ extension _Today on _WorkspaceState {
               key: const ValueKey('today-team'),
               header: w.teamActivity,
               rows: [
-                for (final (i, p) in team.indexed)
+                for (final p in team)
                   ClayListTile(
                     leading: ExcludeSemantics(
-                      child: ClayAvatar(
+                      child: _avatar(
+                        p.id,
                         key: ValueKey('today-team-lead-${p.id}'),
-                        name: w.text(p.name),
-                        size: 36,
-                        tint: _tints[i % _tints.length],
                       ),
                     ),
                     title: Text(w.text(p.name)),

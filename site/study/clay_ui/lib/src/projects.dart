@@ -136,10 +136,7 @@ extension _Projects on _WorkspaceState {
     child: ExcludeSemantics(
       child: ClayAvatarGroup(
         max: most,
-        avatars: [
-          for (final person in plan.members)
-            ClayAvatar(name: c.personName(person), size: 32),
-        ],
+        avatars: [for (final person in plan.members) _avatar(person, size: 32)],
       ),
     ),
   );
@@ -366,10 +363,7 @@ extension _Projects on _WorkspaceState {
                             spacing: ClaySpacing.small,
                             children: [
                               ExcludeSemantics(
-                                child: ClayAvatar(
-                                  name: c.personName(person),
-                                  size: 32,
-                                ),
+                                child: _avatar(person, size: 32),
                               ),
                               Flexible(
                                 child: Text(
@@ -424,9 +418,7 @@ extension _Projects on _WorkspaceState {
           children: [
             for (final person in team)
               ClayListTile(
-                leading: ExcludeSemantics(
-                  child: ClayAvatar(name: c.personName(person.id), size: 36),
-                ),
+                leading: ExcludeSemantics(child: _avatar(person.id)),
                 title: Text(c.personName(person.id)),
                 subtitle: Text(
                   [
