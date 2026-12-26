@@ -405,12 +405,14 @@ async function run(browser, edition, width) {
   // through the value of the node the platform sees.
   async function nudge(c) {
     await page.evaluate(({x, y, w, h}) => {
-      // The slider's own node: the one at its place, not a field drawn over it (a stepper's figure).
-      const e = [...document.querySelectorAll('[role=slider]')].find(n => {
+      // The slider's own node: the one nearest its place, not a field drawn over it (a stepper's figure). Its field may
+      // have risen a little as it took the focus.
+      const off = n => {
         const r = n.getBoundingClientRect();
-        return Math.abs(r.x - x) < 2 && Math.abs(r.y - y) < 2 && Math.abs(r.width - w) < 2 && Math.abs(r.height - h) < 2;
-      });
-      if (!e) return;
+        return Math.abs(r.x - x) + Math.abs(r.y - y) + Math.abs(r.width - w) + Math.abs(r.height - h);
+      };
+      const e = [...document.querySelectorAll('[role=slider]')].sort((a, b) => off(a) - off(b))[0];
+      if (!e || off(e) > 10) return;
       if (e.localName === 'input') {
         e.value = String(Math.min(Number(e.max || 100), Number(e.value) + 1));
         e.dispatchEvent(new Event('input', {bubbles: true}));
