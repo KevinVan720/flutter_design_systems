@@ -12,7 +12,12 @@ extension _Report on _WorkspaceState {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: gap,
       children: [
-        StintColumns(minWidth: 160, spacing: gap, children: _weekStats()),
+        StintColumns(
+          minWidth: 160,
+          pairWidth: 150,
+          spacing: phone ? 20 : gap,
+          children: _weekStats(),
+        ),
         if (wide)
           StintColumns(
             minWidth: 0,
