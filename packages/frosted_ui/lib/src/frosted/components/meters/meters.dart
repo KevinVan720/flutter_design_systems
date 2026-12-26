@@ -908,13 +908,7 @@ class FrostedTrack extends StatelessWidget {
       onActivePartChanged: onActiveBandChanged,
       builder: (context, details) {
         final shares = [for (final part in details.parts) part.share];
-        // Before their first arrow the keys stand on the first band.
-        final first = shares.indexWhere((share) => share > 0);
-        final picked =
-            details.active ??
-            (details.states.contains(WidgetState.focused) && first >= 0
-                ? first
-                : null);
+        final picked = details.active;
         final track = drawn(
           [
             ...shares,
