@@ -1172,7 +1172,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final node = _node(key);
     final slot = widget.slotBuilder;
     final card = FocusTraversalGroup(
-      policy: _CardOrder(node, isStop: stop),
+      policy: _CardOrder(
+        node,
+        isStop: stop,
+        requestFocusCallback: _requestFocus,
+      ),
       child: RawButton(
         focusNode: node,
         enabled: true,
@@ -1329,6 +1333,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     );
   }
 
+  // How the app brings what Tab reaches into view.
+  TraversalRequestFocusCallback? get _requestFocus =>
+      FocusTraversalGroup.maybeOf(context)?.requestFocusCallback;
+
   @override
   Widget build(BuildContext context) {
     _forget();
@@ -1418,6 +1426,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
                 width: math.max(0, _width),
                 // Tab goes through one column, then the next.
                 child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(
+                    requestFocusCallback: _requestFocus,
+                  ),
                   child: Semantics(
                     container: true,
                     explicitChildNodes: true,
@@ -1455,7 +1466,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 // `Focus.descendantsAreTraversable`: a button built anew under a false one is
 // left out for good.)
 class _CardOrder extends ReadingOrderTraversalPolicy {
-  _CardOrder(this.card, {required this.isStop});
+  _CardOrder(this.card, {required this.isStop, super.requestFocusCallback});
 
   final FocusNode card;
   final bool isStop;
