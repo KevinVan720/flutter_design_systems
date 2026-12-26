@@ -47,7 +47,7 @@ class StreamlineReadout extends StatelessWidget {
   final EdgeInsetsGeometry padding;
 
   /// Its style over [StreamlineThemeData.readoutStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

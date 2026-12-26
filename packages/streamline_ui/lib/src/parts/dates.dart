@@ -135,8 +135,8 @@ class StreamlineCalendar extends StatefulWidget {
 
   /// Its style over [StreamlineThemeData.calendarStyle]: `backgroundColor` (the
   /// catalin of the chosen day), `foregroundColor` and `textStyle` (its words),
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

@@ -43,8 +43,8 @@ class StreamlineCard extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.cardStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -117,8 +117,8 @@ class StreamlineDialog extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.dialogStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -333,7 +333,7 @@ class StreamlineProgressBar extends StatefulWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.progressStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

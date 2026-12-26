@@ -53,8 +53,8 @@ class StreamlineMenuSurface extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.menuStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -306,8 +306,8 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.selectStyle]: `backgroundColor` (its
   /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   /// The list's style over [StreamlineThemeData.menuStyle].
@@ -741,8 +741,8 @@ class StreamlineMenuBar extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.menuBarStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

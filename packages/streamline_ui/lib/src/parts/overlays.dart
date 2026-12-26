@@ -143,8 +143,8 @@ class StreamlineTooltip extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.tooltipStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -242,8 +242,8 @@ class StreamlinePopover extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.popoverStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -541,8 +541,8 @@ class StreamlineSheet extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.sheetStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -808,8 +808,8 @@ class StreamlineActionSheet extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.actionSheetStyle]: `backgroundColor`
   /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1068,8 +1068,8 @@ class StreamlineCommandPalette extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.commandPaletteStyle]:
   /// `backgroundColor` (its enamel), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// words), `borderRadius`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1293,8 +1293,8 @@ class StreamlineTour extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.tourStyle]: `backgroundColor` (its
   /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `padding`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

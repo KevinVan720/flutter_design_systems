@@ -99,8 +99,8 @@ class StreamlineRangeSlider extends StatelessWidget {
   static const double _thumb = 2 * _knob + 3;
 
   /// Its style over [StreamlineThemeData.rangeSliderStyle]: `backgroundColor`
-  /// (the glass of its run), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// (the glass of its run), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -320,7 +320,8 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.tagInputStyle]: `backgroundColor` (its
   /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -615,8 +616,8 @@ class StreamlineFileUpload extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.fileUploadStyle]: `backgroundColor`
   /// (its well), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

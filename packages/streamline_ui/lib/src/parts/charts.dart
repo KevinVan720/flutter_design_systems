@@ -941,8 +941,8 @@ class StreamlineLineChart extends StatelessWidget {
   final String? emptyLabel;
 
   /// Its style over [StreamlineThemeData.chartStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1319,7 +1319,7 @@ class StreamlineSparkline extends StatelessWidget {
   final double height;
 
   /// Its style over [StreamlineThemeData.chartStyle]: its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

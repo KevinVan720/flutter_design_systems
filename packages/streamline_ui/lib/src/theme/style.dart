@@ -16,8 +16,8 @@ import 'effects.dart';
 /// * `borderRadius` is one radius for all four corners, its top start one.
 /// * `padding` and `minimumSize` are taken as they are;
 ///   [StreamlineThemeData.density] does not change them.
-/// * The part's own light: [StreamlineFinish.asStyle] for how its chrome is
-///   polished, [StreamlineEffects.asStyle] for all of it.
+/// * The part's own light: [StreamlineFinishStyle.asStyle] for how its chrome
+///   is polished, [StreamlineEffects.asStyle] for all of it.
 ///
 /// ```dart
 /// StreamlineButton(

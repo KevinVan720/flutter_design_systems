@@ -102,7 +102,7 @@ class StreamlineDialPicker extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.dialPickerStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -580,7 +580,7 @@ class StreamlineRulerPicker extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.rulerPickerStyle]: `backgroundColor`
   /// (its needle), `foregroundColor` and `textStyle` (its words), and its own
-  /// light ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -906,7 +906,7 @@ class StreamlineWheelPicker extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.wheelPickerStyle]: `foregroundColor`
   /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

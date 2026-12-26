@@ -70,7 +70,7 @@ class StreamlineToolbar extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.toolbarStyle]: `backgroundColor` (its
   /// enamel), `borderRadius`, `padding`, and its own light
-  /// ([StreamlineFinish.asStyle], [StreamlineEffects.asStyle]).
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -268,8 +268,8 @@ class StreamlineFloatingActionButton extends StatelessWidget {
 
   /// Its style over [StreamlineThemeData.fabStyle]: `backgroundColor` (the
   /// catalin of its face), `foregroundColor` and `textStyle` (its words),
-  /// `mouseCursor`, and its own light ([StreamlineFinish.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// `mouseCursor`, and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
