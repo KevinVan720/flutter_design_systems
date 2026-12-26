@@ -215,6 +215,7 @@ class HyperEntry extends StatefulWidget {
     this.onSubmitted,
     this.enabled = true,
     this.padding = EdgeInsets.zero,
+    this.suffix,
   });
 
   /// Its text.
@@ -246,6 +247,9 @@ class HyperEntry extends StatefulWidget {
 
   /// The room round it that is pressed to write in it.
   final EdgeInsetsGeometry padding;
+
+  /// What stands after the text; a press on it writes in the line too.
+  final Widget? suffix;
 
   @override
   State<HyperEntry> createState() => _HyperEntryState();
@@ -284,12 +288,22 @@ class _HyperEntryState extends State<HyperEntry> {
       cursorWidth: 2,
       builder: (context, details) => Padding(
         padding: widget.padding,
-        child: hyperEntry(
-          details,
-          part,
-          words,
-          hintText: widget.hintText,
-          oneLine: true,
+        child: Row(
+          children: [
+            Expanded(
+              child: hyperEntry(
+                details,
+                part,
+                words,
+                hintText: widget.hintText,
+                oneLine: true,
+              ),
+            ),
+            if (widget.suffix case final after?) ...[
+              const SizedBox(width: 8),
+              after,
+            ],
+          ],
         ),
       ),
     );

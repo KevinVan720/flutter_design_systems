@@ -262,7 +262,7 @@ class HyperColors with Diagnosticable {
   HyperColors get strong {
     Color toInk(double share) =>
         Color.lerp(card, ink.withValues(alpha: 1), share)!;
-    Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.6 : 0.48)!;
+    Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.6 : 0.54)!;
     return copyWith(
       inkMuted: toInk(0.9),
       inkFaint: toInk(0.84),
@@ -281,6 +281,8 @@ class HyperColors with Diagnosticable {
       success: vivid(success),
       warning: vivid(warning),
       buttonOnCard: isDark ? fillOnSheet : null,
+      // The words on it are lighter, so what is chosen gets darker.
+      chosen: isDark ? Color.lerp(chosen, const Color(0xFF000000), 0.26) : null,
     );
   }
 

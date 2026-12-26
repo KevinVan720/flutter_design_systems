@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -111,11 +113,15 @@ class HyperNumberField extends StatelessWidget {
     final theme = HyperTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
-    final ownRoom = HyperPart(
-      context,
-      layers,
-      const {},
-    ).look.padding(Directionality.of(context));
+    final part = HyperPart(context, layers, const {});
+    // Up to the buttons and as high as the box, so that a press anywhere in it
+    // writes.
+    final line = theme.textTheme.body;
+    final over = math.max(
+      0.0,
+      (part.height(54) - line.fontSize! * line.height!) / 2,
+    );
+    final ownRoom = part.look.padding(Directionality.of(context));
     return hyperField(
       labelText: labelText,
       helperText: helperText,
@@ -147,8 +153,18 @@ class HyperNumberField extends StatelessWidget {
           layers: layers,
           // The whole field is pressed to write in it.
           padding: ownRoom == null
-              ? const EdgeInsetsDirectional.fromSTEB(16, 15, 0, 15)
-              : EdgeInsets.zero,
+              ? EdgeInsetsDirectional.fromSTEB(16, over, 6, over)
+              : const EdgeInsetsDirectional.only(end: 6),
+          suffix: suffixText == null
+              ? null
+              : Text(
+                  suffixText!,
+                  style: theme.textTheme.body.copyWith(
+                    color: enabled
+                        ? theme.colors.inkMuted
+                        : theme.colors.inkOff,
+                  ),
+                ),
         ),
         buttonBuilder: (context, button) => hyperFieldKey(
           context,
@@ -166,18 +182,6 @@ class HyperNumberField extends StatelessWidget {
           child: Row(
             children: [
               Expanded(child: field),
-              if (suffixText case final words?) ...[
-                const SizedBox(width: 8),
-                Text(
-                  words,
-                  style: theme.textTheme.body.copyWith(
-                    color: enabled
-                        ? theme.colors.inkMuted
-                        : theme.colors.inkOff,
-                  ),
-                ),
-              ],
-              const SizedBox(width: 6),
               less,
               const SizedBox(width: 2),
               more,

@@ -273,22 +273,21 @@ class HyperDataTable<R> extends StatelessWidget {
         iconSize: 14,
       ),
     );
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+    final cell = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
       child: Align(
         alignment: column.numeric
             ? AlignmentDirectional.centerEnd
             : AlignmentDirectional.centerStart,
         heightFactor: 1,
         child: column.sortable
-            ? HyperTouch(
-                child: part.surface(
-                  hyperRowFace(part, radius: 10),
-                  child: words,
-                ),
-              )
+            ? part.surface(hyperRowFace(part, radius: 10), child: words)
             : words,
       ),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: column.sortable ? HyperPressable(child: cell) : cell,
     );
   }
 

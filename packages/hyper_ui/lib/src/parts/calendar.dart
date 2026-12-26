@@ -364,6 +364,8 @@ class HyperMonths extends StatelessWidget {
         ? part.onAccent
         : day.inMonth
         ? c.ink
+        : part.isStrong
+        ? c.inkFaint
         : c.inkOff;
     final face = HyperFace(
       fill: part.accent.withValues(alpha: chosen ? 1 : 0),
@@ -427,8 +429,8 @@ class HyperMonths extends StatelessWidget {
   }
 }
 
-// A day's share of the band behind a span of days. It reaches half a pixel
-// into the next day, so that no seam shows between two.
+// A day's share of the band behind a span of days. Its ends are hard, so that
+// no seam shows between two.
 class _BandPainter extends CustomPainter {
   const _BandPainter({
     required this.color,
@@ -442,12 +444,14 @@ class _BandPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) => canvas.drawRect(
     Rect.fromLTRB(
-      left ? -0.5 : size.width / 2,
+      left ? 0 : size.width / 2,
       0,
-      right ? size.width + 0.5 : size.width / 2,
+      right ? size.width : size.width / 2,
       size.height,
     ),
-    Paint()..color = color,
+    Paint()
+      ..color = color
+      ..isAntiAlias = false,
   );
 
   @override

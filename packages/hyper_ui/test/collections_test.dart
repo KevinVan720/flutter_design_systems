@@ -505,7 +505,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 16));
     }
     await finger.up();
-    await tester.pump(const Duration(milliseconds: 500));
+    await wait(tester);
     expect(refreshed, 1);
     done.complete();
     await tester.pumpAndSettle();

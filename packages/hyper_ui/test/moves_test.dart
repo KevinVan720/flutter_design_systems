@@ -328,6 +328,38 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('a sheet\'s head: the grip at 7, the title at 34', (
+    tester,
+  ) async {
+    await _app(
+      tester,
+      Builder(
+        builder: (context) => Center(
+          child: HyperButton(
+            onPressed: () => showHyperBottomSheet<void>(
+              context: context,
+              title: const Text('Edit folder'),
+              builder: (_) => const SizedBox(height: 200),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await wait(tester);
+    final top = tester.getRect(find.byType(HyperSheet)).top;
+    expect(
+      tester.getCenter(find.text('Edit folder')).dy - top,
+      closeTo(34, 0.5),
+    );
+    final grip = find.byWidgetPredicate(
+      (v) => v is SizedBox && v.width == 56 && v.height == 3,
+    );
+    expect(tester.getCenter(grip).dy - top, closeTo(7, 0.5));
+    await clear(tester);
+  });
+
   testWidgets('a sheet goes down with the finger', (tester) async {
     await _app(
       tester,
@@ -409,6 +441,27 @@ void main() {
       await _app(tester, app(bar: HyperBarPlace.fixed));
       expect(tester.takeException(), isNull);
       expect(find.text('Today').hitTestable(), findsOneWidget);
+      await clear(tester);
+    });
+
+    testWidgets('answer every tap, and a finger that isn\'t quite still', (
+      tester,
+    ) async {
+      await _app(tester, app());
+      for (final (i, name) in ['Tasks', 'More', 'Today', 'Today'].indexed) {
+        for (final shake in [Offset.zero, const Offset(4, 2)]) {
+          final finger = await tester.startGesture(
+            tester.getCenter(find.text(name)),
+          );
+          await tester.pump(const Duration(milliseconds: 60));
+          await finger.moveBy(shake);
+          await tester.pump(const Duration(milliseconds: 60));
+          await finger.up();
+          await wait(tester);
+          expect(tester.takeException(), isNull, reason: name);
+          expect(_value<int>(tester), const [1, 2, 0, 0][i], reason: name);
+        }
+      }
       await clear(tester);
     });
 
