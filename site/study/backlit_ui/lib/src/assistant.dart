@@ -71,7 +71,14 @@ class _BacklitAssistant extends AssistantKit {
   @override
   TextStyle strong(BuildContext context) => _type(context).heading;
   @override
-  TextStyle greeting(BuildContext context) => _type(context).headline;
+  TextStyle greeting(BuildContext context) {
+    final style = _type(context).headline;
+    // On a phone the question stays on one line, with no word left alone.
+    return MediaQuery.sizeOf(context).width < 600
+        ? style.copyWith(fontSize: 26)
+        : style;
+  }
+
   @override
   TextStyle figureStyle(BuildContext context) => _type(context).title;
 
