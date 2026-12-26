@@ -16,7 +16,12 @@ import 'parts/glyph.dart';
 import 'parts/style_guard.dart';
 import 'parts/track.dart' show comicFieldTextStartAt;
 import 'pickers.dart'
-    show ComicDatePicker, ComicTime, comicMonthDialogStyleOf, comicMonthWidthOf;
+    show
+        ComicDatePicker,
+        ComicTime,
+        comicMonthDialogStyleOf,
+        comicMonthDialogWidthOf,
+        comicMonthWidthOf;
 import 'press.dart';
 import 'raised.dart';
 import 'rows.dart' show ComicFormField;
@@ -109,7 +114,7 @@ class ComicDateTimePicker extends StatelessWidget {
         // the dialog can't ask its content for an intrinsic width.
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            maxWidth: comicMonthWidthOf(context) + _dialogRoom,
+            maxWidth: comicMonthDialogWidthOf(context),
           ),
           child: RawDateTimePicker(
             initialValue: value,
@@ -259,9 +264,6 @@ class ComicDateTimePicker extends StatelessWidget {
       );
   }
 }
-
-// Beside the month: the dialog's margins and padding, its rim and its print.
-const double _dialogRoom = 4 * ComicSpace.gap + 12;
 
 // The calendar button's side, inside the field.
 const double _button = 36;

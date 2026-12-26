@@ -15,8 +15,17 @@
 - The package brings Recursive Mono in its casual cut along, a typeface with letters all as wide, for
   `ComicCodeBlock`: a browser has none. An app's own still wins, in the theme and at the block.
 
+### Changed
+
+- `ComicDatePicker`, `ComicCalendar` and `ComicDateRangePicker` begin their weeks on the day the reader's language
+  begins them on, a Sunday in American English. They always began on a Monday; `firstWeekday: DateTime.monday` keeps
+  that, and an app that gives a day keeps its own.
+- `showComicDateRangePicker` shows two months side by side where the window has the room for them.
+
 ### Fixed
 
+- The date range dialog is as wide as its months: the month stood at the start of a wider dialog, with empty room beside
+  it. Of several months only the first has the arrow back and only the last the one on.
 - A scroll view's bar in dark mode is drawn in the light contour: it was black on black.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
