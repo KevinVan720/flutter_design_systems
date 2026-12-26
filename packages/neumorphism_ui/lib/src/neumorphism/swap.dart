@@ -61,7 +61,6 @@ class NeumorphicSwap<T> extends StatelessWidget {
             duration: theme.motion.travel,
             curve: theme.motion.standard,
           ),
-      clipBehavior: Clip.none,
       transitionBuilder: (context, details, child) =>
           NeumorphicComing(presence: details.presence, from: .5, child: child),
     );
