@@ -165,6 +165,10 @@ class StintSettings extends ChangeNotifier {
   /// The visual style selected in the running edition.
   String? preset;
 
+  /// The page open in the app, as a launch link names it (`page`), for a host
+  /// that opens another look on it; null while no app has opened.
+  final page = ValueNotifier<String?>(null);
+
   /// The palettes the running edition offers, the look's own first. The
   /// edition hands them over as it opens ([StintController.new]); a host
   /// lists them.
@@ -233,6 +237,12 @@ class StintSettings extends ChangeNotifier {
     apply();
     notifyListeners();
   }
+
+  @override
+  void dispose() {
+    page.dispose();
+    super.dispose();
+  }
 }
 
 class TaskFilters {
@@ -297,6 +307,7 @@ class StintController extends ChangeNotifier {
        _initialDetail = launch.detail {
     settings.palettes = palettes;
     if (launch.status case final status?) filters.status = status;
+    settings.page.value = page;
   }
 
   final StintRepository repository;
@@ -320,6 +331,23 @@ class StintController extends ChangeNotifier {
   /// The project open in Projects, by ID: its page, pushed over the list on
   /// a phone and beside it on a wide window. Null while none is open.
   String? openedProject;
+
+  /// The page open now, as a launch link names it. A new task has no page of
+  /// its own: it is Tasks.
+  String get page => switch (place) {
+    Place.tasks when _initialDetail || (draft != null && !draft!.isNew) =>
+      taskView == TaskView.comments ? 'comments' : 'detail',
+    Place.projects when openedProject != null => 'project',
+    Place.projects when projectView == ProjectView.team => 'team',
+    Place.time when timeView == TimeView.report => 'report',
+    _ => place.name,
+  };
+
+  @override
+  void notifyListeners() {
+    settings.page.value = page;
+    super.notifyListeners();
+  }
 
   /// The Tasks table's model, made on first use.
   TaskTable get table => _table ??= TaskTable(this);
