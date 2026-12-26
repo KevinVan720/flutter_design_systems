@@ -124,6 +124,7 @@ class _HyperAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -139,11 +140,8 @@ class _HyperAssistant extends AssistantKit {
       controller: controller,
       newCount: newCount,
       onFollowingChanged: onFollowing,
-      // On the column's edge.
       style: HyperStyle(
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: margin, vertical: 12),
-        ),
+        padding: WidgetStatePropertyAll(wayIn.copyWith(bottom: 12)),
       ),
       child: child,
     ),
