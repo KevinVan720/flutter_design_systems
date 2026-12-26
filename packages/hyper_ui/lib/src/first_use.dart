@@ -2,8 +2,6 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -23,11 +21,7 @@ import 'theme/theme.dart';
 // Not exported.
 
 /// Draws each kind of glass once, too faint to be seen, after the first
-/// picture stands.
-///
-/// On the web the graphics card is given the program for a blur, a rim or a
-/// shadow when one is first drawn, and that takes longer than a frame. Without
-/// this it would fall into the first swipe.
+/// picture stands, so that the first swipe doesn't wait for it.
 class HyperFirstUse extends StatefulWidget {
   /// Draws them over [child].
   const HyperFirstUse({super.key, required this.child});
@@ -35,115 +29,20 @@ class HyperFirstUse extends StatefulWidget {
   /// The app.
   final Widget child;
 
-  /// Whether it does: on the web, and not in a debug build. Elsewhere the
-  /// programs are ready when the app starts.
+  /// Whether it does, as [RawDrawAhead.enabled].
   static bool isOn = kIsWeb && !kDebugMode;
 
   /// Says that there is a page on [backdrop]: its glass is drawn too.
   static void sceneIn(BuildContext context, HyperBackdrop backdrop) =>
-      context.findAncestorStateOfType<_HyperFirstUseState>()?._scene(backdrop);
-
-  @override
-  State<HyperFirstUse> createState() => _HyperFirstUseState();
-}
-
-class _HyperFirstUseState extends State<HyperFirstUse> {
-  final bool _isOn = HyperFirstUse.isOn;
-
-  // What is still to be drawn, and what is drawn now.
-  final List<Widget> _left = [..._plain];
-  Widget? _now;
-  bool _hasScene = false;
-
-  // It waits until the page itself is drawn: until frames come quickly.
-  Duration _last = Duration.zero;
-  int _quick = 0, _waited = 0;
-
-  // Each stays for two frames: the web leaves one out when it is late.
-  bool _again = false;
-
-  // Frames it still leaves to a finger and to what that has set going.
-  int _busy = 0;
-
-  // A picture from outside, as an app's own are.
-  ui.Image? _image;
-  bool _isLoaded = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (!_isOn) return;
-    GestureBinding.instance.pointerRouter.addGlobalRoute(_touched);
-    _next();
-  }
-
-  @override
-  void dispose() {
-    if (_isOn) {
-      GestureBinding.instance.pointerRouter.removeGlobalRoute(_touched);
-    }
-    _image?.dispose();
-    super.dispose();
-  }
-
-  void _touched(PointerEvent event) {
-    if (event is! PointerHoverEvent) _busy = 40;
-  }
-
-  void _load() => ui.decodeImageFromPixels(
-    Uint8List.fromList(List.filled(64 * 64 * 4, 1)),
-    64,
-    64,
-    ui.PixelFormat.rgba8888,
-    (image) => mounted ? _image = image : image.dispose(),
-  );
-
-  void _scene(HyperBackdrop backdrop) {
-    if (_hasScene || !_isOn) return;
-    _hasScene = true;
-    final idle = _left.isEmpty && _now == null;
-    _left.insertAll(0, [
-      for (final piece in _onScene)
-        piece is _OnScreen
-            ? _OnScreen(_Scene(backdrop: backdrop, child: piece.child))
-            : _Scene(backdrop: backdrop, child: piece),
-    ]);
-    if (idle) _next();
-  }
-
-  void _next() => SchedulerBinding.instance
-    ..addPostFrameCallback((_) {
-      if (mounted) _step();
-    })
-    ..scheduleFrame();
-
-  void _step() {
-    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
-    _quick = now - _last < const Duration(milliseconds: 40) ? _quick + 1 : 0;
-    _last = now;
-    if (_busy > 0) {
-      _busy--;
-      if (_now case final now?) {
-        _left.insert(0, now);
-        setState(() => _now = null);
-      }
-      return _next();
-    }
-    if (_now == null && _quick < 4 && _waited++ < 60) return _next();
-    if (_now != null && !_again) {
-      _again = true;
-      return _next();
-    }
-    _again = false;
-    if (!_isLoaded) {
-      _isLoaded = true;
-      _load();
-    }
-    setState(() => _now = _left.isEmpty ? null : _left.removeAt(0));
-    if (_now != null) return _next();
-    _image?.dispose();
-    _image = null;
-  }
+      RawDrawAhead.add(
+        context,
+        HyperFirstUse,
+        pieces: [
+          for (final piece in _onScene)
+            (_) => _Scene(backdrop: backdrop, child: piece),
+        ],
+        windowPieces: [(_) => _Scene(backdrop: backdrop, child: const _Top())],
+      );
 
   // The dearest first by themselves, so that no frame has more than a few.
   static const List<Widget> _onScene = [
@@ -154,7 +53,6 @@ class _HyperFirstUseState extends State<HyperFirstUse> {
     _Glass(_Kind.button, bare: true),
     _Glass(_Kind.button, bare: true, shown: 0.5),
     _Glass(_Kind.button, shown: 0.5),
-    _OnScreen(_Top()),
     _Glass(_Kind.button, lit: true),
     _Glass(_Kind.button, cut: true),
     _Glass(_Kind.card, lit: true),
@@ -175,7 +73,6 @@ class _HyperFirstUseState extends State<HyperFirstUse> {
     _Veil(0.5),
     _Glass(_Kind.button, bare: true),
     _Glass(_Kind.button, shown: 0.5),
-    _OnScreen(_Top()),
     _Glass(_Kind.button, lit: true),
     _Glass(_Kind.button, cut: true),
     _Glass(_Kind.bar, shown: 0.5),
@@ -189,39 +86,54 @@ class _HyperFirstUseState extends State<HyperFirstUse> {
     _Glass(_Kind.dialog, shown: 0.5),
     _Glass(_Kind.sheet),
     _Words(),
-    _OnScreen(_Page(0.5)),
-    _OnScreen(_Page(0.03)),
-    _OnScreen(_Page(0.01)),
-    _OnScreen(_Pictures()),
+  ];
+
+  // Drawn right on the window: too faint by themselves.
+  static const List<Widget> _onWindow = [
+    _Top(),
+    _Page(0.5),
+    _Page(0.03),
+    _Page(0.01),
+    _Pictures(),
   ];
 
   @override
-  Widget build(BuildContext context) => Stack(
-    alignment: Alignment.topLeft,
-    fit: StackFit.expand,
-    children: [
-      widget.child,
-      if (_now case final now?)
-        IgnorePointer(
-          child: ExcludeSemantics(
-            child: now is _OnScreen
-                ? now
-                : Opacity(opacity: 1 / 255, child: now),
-          ),
-        ),
-    ],
-  );
+  State<HyperFirstUse> createState() => _HyperFirstUseState();
 }
 
-// What is drawn right on the window and not in a layer: the graphics card has
-// another program for the last step. It is too faint by itself.
-class _OnScreen extends StatelessWidget {
-  const _OnScreen(this.child);
-
-  final Widget child;
+class _HyperFirstUseState extends State<HyperFirstUse> {
+  // A picture from outside, as an app's own are.
+  ui.Image? _image;
 
   @override
-  Widget build(BuildContext context) => child;
+  void initState() {
+    super.initState();
+    if (HyperFirstUse.isOn) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    }
+  }
+
+  @override
+  void dispose() {
+    _image?.dispose();
+    super.dispose();
+  }
+
+  void _load() => ui.decodeImageFromPixels(
+    Uint8List.fromList(List.filled(64 * 64 * 4, 1)),
+    64,
+    64,
+    ui.PixelFormat.rgba8888,
+    (image) => mounted ? _image = image : image.dispose(),
+  );
+
+  @override
+  Widget build(BuildContext context) => RawDrawAhead(
+    enabled: HyperFirstUse.isOn,
+    pieces: [for (final piece in HyperFirstUse._plain) (_) => piece],
+    windowPieces: [for (final piece in HyperFirstUse._onWindow) (_) => piece],
+    child: widget.child,
+  );
 }
 
 // The bar of a page that has just begun to scroll, and the one at its foot.
