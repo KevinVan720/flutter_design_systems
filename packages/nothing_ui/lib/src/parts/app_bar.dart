@@ -70,7 +70,14 @@ class NothingAppBar extends StatelessWidget {
         bottom: false,
         child: Padding(
           padding: part.padding(
-            EdgeInsetsDirectional.fromSTEB(back == null ? 20 : 16, 12, 16, 12),
+            // As high as the bar whose title shrinks into it.
+            EdgeInsetsDirectional.symmetric(vertical: part.isCompact ? 18 : 12)
+                .add(
+                  EdgeInsetsDirectional.only(
+                    start: back == null ? 20 : 16,
+                    end: 16,
+                  ),
+                ),
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: part.height),

@@ -6,7 +6,7 @@ extension _Assistant on _WorkspaceState {
       builder: (ctx, box) => Padding(
         padding: EdgeInsets.fromLTRB(
           margin,
-          MediaQuery.paddingOf(ctx).top + (phone ? 4 : 12),
+          MediaQuery.paddingOf(ctx).top,
           margin,
           MediaQuery.paddingOf(ctx).bottom,
         ),
@@ -29,8 +29,17 @@ extension _Assistant on _WorkspaceState {
                 ),
                 command,
               ],
-              style: const NothingStyle(
-                padding: WidgetStatePropertyAll(EdgeInsets.zero),
+              // Its name and buttons stand where the other pages have them. A
+              // phone keeps the name small, for the talk under it.
+              style: NothingStyle(
+                padding: WidgetStatePropertyAll(
+                  phone
+                      ? const EdgeInsetsDirectional.fromSTEB(8, 12, 4, 12)
+                      : const EdgeInsetsDirectional.fromSTEB(4, 18, 0, 18),
+                ),
+                textStyle: phone
+                    ? null
+                    : WidgetStatePropertyAll(theme.textTheme.display),
               ),
             ),
             Expanded(
@@ -352,24 +361,25 @@ class _NothingAssistant extends AssistantKit {
               ),
             ),
           ),
-          if (busy)
-            NothingIconButton.primary(
-              icon: const NothingIcon(NothingIcons.stop),
-              semanticLabel: w.stopTimer,
-              onPressed: onStop,
-            )
-          else if (empty)
-            NothingIconButton(
-              icon: const NothingIcon(NothingIcons.microphone),
-              semanticLabel: w.speak,
-              onPressed: onVoice,
-            )
-          else
-            NothingIconButton.primary(
-              icon: const NothingIcon(NothingIcons.arrowUp),
-              semanticLabel: w.send,
-              onPressed: send,
-            ),
+          _ByField(
+            busy
+                ? NothingIconButton.primary(
+                    icon: const NothingIcon(NothingIcons.stop),
+                    semanticLabel: w.stopTimer,
+                    onPressed: onStop,
+                  )
+                : empty
+                ? NothingIconButton(
+                    icon: const NothingIcon(NothingIcons.microphone),
+                    semanticLabel: w.speak,
+                    onPressed: onVoice,
+                  )
+                : NothingIconButton.primary(
+                    icon: const NothingIcon(NothingIcons.arrowUp),
+                    semanticLabel: w.send,
+                    onPressed: send,
+                  ),
+          ),
         ],
       ),
     );

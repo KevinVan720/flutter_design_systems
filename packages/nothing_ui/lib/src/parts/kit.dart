@@ -111,15 +111,16 @@ class NothingAvatar extends StatelessWidget {
                   ),
                 ),
               if (active)
-                Align(
-                  alignment: AlignmentDirectional.bottomEnd,
+                PositionedDirectional(
+                  end: -1,
+                  bottom: -1,
                   child: Container(
-                    width: size / 4,
-                    height: size / 4,
+                    width: size * 0.25 + 4,
+                    height: size * 0.25 + 4,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: c.success,
-                      border: Border.all(color: c.card, width: 1.5),
+                      border: Border.all(color: c.card, width: 2),
                     ),
                   ),
                 ),

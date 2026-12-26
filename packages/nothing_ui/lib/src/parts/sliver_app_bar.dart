@@ -274,6 +274,7 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
       child: IgnorePointer(
         child: OverflowBox(
           alignment: AlignmentDirectional.centerStart,
+          minHeight: 0,
           maxHeight: double.infinity,
           child: Transform.translate(
             offset: Offset(rtl ? -across : across, down),

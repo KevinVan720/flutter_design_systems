@@ -80,7 +80,7 @@ class NothingTree<T extends Object> extends StatelessWidget {
     final c = part.colors;
     final type = part.type;
     final icon = iconOf?.call(item.row.node, expanded: item.expanded);
-    final quiet = part.iconInk(item.selected ? c.ink : c.inkMuted);
+    final quiet = part.iconInk(item.selected ? c.onMain : c.inkMuted);
     return Padding(
       padding: const EdgeInsets.only(bottom: 2),
       child: part.surface(
@@ -116,8 +116,8 @@ class NothingTree<T extends Object> extends StatelessWidget {
                   child: Text(
                     labelOf(item.row.node),
                     style: part.text(
-                      item.selected ? type.body : type.body,
-                      part.ink(c.ink),
+                      type.body,
+                      part.ink(item.selected ? c.onMain : c.ink),
                     ),
                   ),
                 ),

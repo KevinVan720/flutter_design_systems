@@ -153,24 +153,24 @@ class _StarPainter extends CustomPainter {
   final Color color, outline;
   final bool mirrored;
 
+  // The icon is a line round a star, on a square of 960 over its foot; its
+  // longest edge is the star's own.
+  static final Path _line = nothingIconPath(NothingIcons.star);
+  static final Path _star = () {
+    final edges = _line.computeMetrics().toList()
+      ..sort((a, b) => b.length.compareTo(a.length));
+    return edges.first.extractPath(0, edges.first.length)..close();
+  }();
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas
       ..save()
-      ..scale(size.width / 24, size.height / 24);
-    final star = nothingIconPath(NothingIcons.star);
-    if (fill < 1) {
-      canvas.drawPath(
-        star,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.4
-          ..strokeJoin = StrokeJoin.round
-          ..color = outline,
-      );
-    }
+      ..scale(size.width / 960, size.height / 960)
+      ..translate(0, 960);
+    if (fill < 1) canvas.drawPath(_line, Paint()..color = outline);
     if (fill > 0) {
-      final box = star.getBounds().inflate(1);
+      final box = _star.getBounds();
       final wide = box.width * fill;
       if (fill < 1) {
         canvas.clipRect(
@@ -182,16 +182,7 @@ class _StarPainter extends CustomPainter {
           ),
         );
       }
-      canvas
-        ..drawPath(star, Paint()..color = color)
-        ..drawPath(
-          star,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.4
-            ..strokeJoin = StrokeJoin.round
-            ..color = color,
-        );
+      canvas.drawPath(_star, Paint()..color = color);
     }
     canvas.restore();
   }

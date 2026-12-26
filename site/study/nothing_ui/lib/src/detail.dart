@@ -67,13 +67,18 @@ class _EditorState extends State<_Editor> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(
               side,
-              pad.top + (phone ? 4 : 12),
+              pad.top + (phone ? 12 : 18),
               side,
               24,
             ),
             children: [
               _PageHead(
-                title: d.isNew ? w.newTask : w.taskDetail,
+                // On a phone the task's own name stands large under it.
+                title: d.isNew
+                    ? w.newTask
+                    : phone
+                    ? null
+                    : w.taskDetail,
                 pushed: phone,
                 onClose: close,
                 end: d.isNew
@@ -96,7 +101,7 @@ class _EditorState extends State<_Editor> {
               ],
               if (!d.isNew) ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 4, 4, 14),
+                  padding: EdgeInsets.fromLTRB(4, phone ? 10 : 4, 4, 14),
                   child: Semantics(
                     header: true,
                     child: Text(
@@ -180,7 +185,7 @@ class _EditorState extends State<_Editor> {
             maxLines: 4,
           ),
         ),
-        NothingButton.primary(onPressed: send, child: Text(w.send)),
+        _ByField(NothingButton.primary(onPressed: send, child: Text(w.send))),
       ],
     ),
   );

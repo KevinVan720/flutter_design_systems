@@ -162,7 +162,15 @@ extension _Settings on _WorkspaceState {
         ),
       ],
     );
-    return screen(w.settings, actions: [command], (width) {
+    final way = _settingsOver
+        ? NothingIconButton.plain(
+            icon: const NothingIcon(NothingIcons.back),
+            semanticLabel: RawWidgetsLocalizations.of(context)
+                .backButtonTooltip,
+            onPressed: () => go(_behind),
+          )
+        : null;
+    final page = screen(w.settings, leading: way, actions: [command], (width) {
       Widget column(List<Widget> sections) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _gap,
@@ -181,5 +189,12 @@ extension _Settings on _WorkspaceState {
         ],
       );
     });
+    return PopScope<Object?>(
+      canPop: !_settingsOver,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(_behind);
+      },
+      child: page,
+    );
   }
 }

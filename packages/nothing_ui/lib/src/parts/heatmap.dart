@@ -197,11 +197,11 @@ class NothingHeatmap extends StatelessWidget {
         ),
         if (shown != null)
           Positioned.fromRect(
-            rect: d.cellRect(shown).inflate(1.5),
+            rect: _dotIn(d.cellRect(shown)).inflate(3.5),
             child: IgnorePointer(
               child: DecoratedBox(
                 decoration: ShapeDecoration(
-                  shape: StadiumBorder(
+                  shape: CircleBorder(
                     side: BorderSide(color: c.accent, width: 2),
                   ),
                 ),
@@ -256,6 +256,13 @@ class NothingHeatmap extends StatelessWidget {
 
 const double _gap = 4;
 
+// The dot in the middle of [cell]: round however wide the cell is.
+Rect _dotIn(Rect cell) => Rect.fromCenter(
+  center: cell.center,
+  width: cell.shortestSide - _gap,
+  height: cell.shortestSide - _gap,
+);
+
 Color _greyOf(NothingColors c, double share) =>
     Color.lerp(c.dotOff, c.ink, share)!;
 
@@ -284,22 +291,18 @@ class _CellPainter extends CustomPainter {
       for (var column = 0; column < d.columns; column++) {
         final cell = NothingHeatmapCell(row, column);
         final value = d.valueAt(cell);
-        final piece = d.cellRect(cell).deflate(_gap / 2);
-        final box = RRect.fromRectAndRadius(
-          piece,
-          Radius.circular(piece.shortestSide / 2),
-        );
+        final dot = _dotIn(d.cellRect(cell));
         if (value == null) {
-          canvas.drawRRect(
-            box.deflate(0.5),
+          canvas.drawOval(
+            dot.deflate(0.5),
             Paint()
               ..style = PaintingStyle.stroke
               ..color = colors.line,
           );
           continue;
         }
-        canvas.drawRRect(
-          box,
+        canvas.drawOval(
+          dot,
           Paint()..color = _greyOf(colors, d.fractionOf(value)),
         );
       }

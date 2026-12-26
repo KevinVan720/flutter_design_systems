@@ -5,11 +5,13 @@ extension _Time on _WorkspaceState {
     w.time,
     actions: [
       command,
-      NothingIconButton.primary(
-        icon: const NothingIcon(NothingIcons.add),
-        semanticLabel: w.addEntry,
-        onPressed: addTime,
-      ),
+      // A phone has it beside its bar.
+      if (!bar)
+        NothingIconButton.primary(
+          icon: const NothingIcon(NothingIcons.add),
+          semanticLabel: w.addEntry,
+          onPressed: addTime,
+        ),
     ],
     (width) {
       final wide = width >= 760 * em;

@@ -18,9 +18,7 @@ extension _Today on _WorkspaceState {
   );
 
   // A phone has it beside its bar.
-  Widget? get _addOnPage =>
-      NothingScaffold.modeFor(MediaQuery.sizeOf(context).width) ==
-          RawNavigationMode.bar
+  Widget? get _addOnPage => bar
       ? null
       : NothingIconButton.primary(
           icon: const NothingIcon(NothingIcons.add),
@@ -220,7 +218,7 @@ extension _Today on _WorkspaceState {
         Text(
           active ? w.text(task.title) : w.noTimerTasks,
           textAlign: wide ? null : TextAlign.center,
-          style: type.headline,
+          style: wide ? type.headline : type.title,
         ),
         if (active) ...[const SizedBox(height: 4), spent],
         const SizedBox(height: 18),

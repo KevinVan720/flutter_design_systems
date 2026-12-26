@@ -361,7 +361,8 @@ class _TrackPainter extends CustomPainter {
     piece(from == null ? 0 : at(from) + gap, at(end) - gap, full);
     piece(at(end) + gap, w, empty);
     final steps = divisions;
-    if (steps != null && steps > 0 && (w - 2 * inset) / steps > 8) {
+    // Stops that lie close would read as a pattern, not as places to go to.
+    if (steps != null && steps > 0 && (w - 2 * inset) / steps >= 24) {
       for (var i = 0; i <= steps; i++) {
         final share = i / steps;
         final x = at(share);

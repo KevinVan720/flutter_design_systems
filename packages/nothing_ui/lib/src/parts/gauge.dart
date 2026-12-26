@@ -163,7 +163,7 @@ class NothingGauge extends StatelessWidget {
             if (_isDial)
               Positioned.fill(
                 child: Center(
-                  child: SizedBox(width: size * 0.5, child: child),
+                  child: SizedBox(width: size * 0.46, child: child),
                 ),
               )
             else

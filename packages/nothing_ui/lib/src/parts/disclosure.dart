@@ -121,9 +121,9 @@ class NothingDisclosure extends StatelessWidget {
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             // Under the row's words.
-            leading == null ? 10 : 40,
+            leading == null ? 16 : 46,
             2,
-            10,
+            16,
             14,
           ),
           child: DefaultTextStyle(
@@ -149,7 +149,7 @@ class NothingDisclosure extends StatelessWidget {
         ),
         child: Padding(
           padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
           ),
           child: IconTheme.merge(
             data: IconThemeData(color: part.iconInk(quiet), size: 18),

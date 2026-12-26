@@ -52,6 +52,16 @@ class _WorkspaceState extends State<_Workspace> {
   bool get large => em >= 1.2;
   bool get phone => MediaQuery.sizeOf(context).width < 600;
 
+  /// Whether the places stand in a bar at the page's foot.
+  bool get bar =>
+      NothingScaffold.modeFor(MediaQuery.sizeOf(context).width) ==
+      RawNavigationMode.bar;
+
+  // Settings has no place in that bar: it opens over the page it was called
+  // from, and goes back to it.
+  Place _behind = Place.today;
+  bool get _settingsOver => bar && c.place == Place.settings;
+
   @override
   void dispose() {
     search.dispose();
@@ -234,6 +244,7 @@ class _WorkspaceState extends State<_Workspace> {
     String title,
     Widget Function(double width) body, {
     String? count,
+    Widget? leading,
     List<Widget> actions = const [],
     double measure = _measure,
     Widget? rows,
@@ -251,6 +262,7 @@ class _WorkspaceState extends State<_Workspace> {
         slivers: [
           NothingSliverAppBar(
             title: count == null ? title : '$title  $count',
+            leading: leading,
             actions: actions,
             automaticallyImplyLeading: false,
             style: NothingStyle(
@@ -355,14 +367,12 @@ class _WorkspaceState extends State<_Workspace> {
       }
       if (c.place != _shown) {
         _under = c.draft != null && _shown == Place.today ? _shown : null;
+        if (c.place == Place.settings) _behind = _shown;
         _shown = c.place;
       } else if (c.draft == null) {
         _under = null;
       }
       final me = c.personName('maya');
-      final bar =
-          NothingScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
-          RawNavigationMode.bar;
       final places = bar ? Place.bar : Place.values;
       return NothingTour(
         steps: [
@@ -391,15 +401,19 @@ class _WorkspaceState extends State<_Workspace> {
           ],
           selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
           onDestinationSelected: (i) => go(places[i]),
-          showNavigation: c.draft == null && c.openedProject == null,
+          showNavigation:
+              c.draft == null && c.openedProject == null && !_settingsOver,
           action: NothingFloatingActionButton(
             icon: const NothingIcon(NothingIcons.add),
-            semanticLabel: w.newTask,
-            onPressed: create,
+            semanticLabel: c.place == Place.time ? w.addEntry : w.newTask,
+            onPressed: c.place == Place.time ? addTime : create,
           ),
           header: Padding(
             padding: const EdgeInsetsDirectional.only(start: 9),
-            child: Text('Stint', style: theme.textTheme.headline),
+            child: Text(
+              'Stint',
+              style: theme.textTheme.headline.copyWith(fontSize: 26),
+            ),
           ),
           footer: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -497,6 +511,27 @@ Widget _centred(Widget child) => LayoutBuilder(
   ),
 );
 
+// A button beside a field that grows: on the middle of the field's last line.
+class _ByField extends StatelessWidget {
+  const _ByField(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final type = NothingTheme.of(context).textTheme, words = type.body;
+    final line = MediaQuery.textScalerOf(context).scale(words.fontSize!);
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: math.max(
+          type.density == NothingDensity.compact ? 44 : 56,
+          line * (words.height ?? 1.4) + 16,
+        ),
+      ),
+      child: Center(widthFactor: 1, heightFactor: 1, child: child),
+    );
+  }
+}
+
 // The head of a page opened from a list: the way back, its name and what
 // stands at its end.
 class _PageHead extends StatelessWidget {
@@ -506,7 +541,7 @@ class _PageHead extends StatelessWidget {
     required this.onClose,
     this.end,
   });
-  final String title;
+  final String? title;
 
   /// Whether it covers its list, with an arrow back, rather than stand beside
   /// it, with a cross.
@@ -522,7 +557,7 @@ class _PageHead extends StatelessWidget {
       semanticLabel: RawWidgetsLocalizations.of(context).backButtonTooltip,
       onPressed: onClose,
     ),
-    title: Text(title),
+    title: title == null ? null : Text(title!),
     actions: [?end],
     style: const NothingStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
   );
