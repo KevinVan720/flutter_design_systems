@@ -234,6 +234,50 @@ void main() {
     expect(find.byType(HyperListTile), findsWidgets);
   });
 
+  Rect focused(WidgetTester tester) {
+    final node = FocusManager.instance.primaryFocus!;
+    final box = node.context!.findRenderObject()! as RenderBox;
+    return box.localToGlobal(Offset.zero) & box.size;
+  }
+
+  testWidgets('Tab stops at no task behind the floating bar', (tester) async {
+    window(tester, 390);
+    await launch(tester, const StintLaunch(place: Place.tasks));
+    final bar = tester.getRect(find.text('Assistant')).top;
+    var lowest = 0.0;
+    for (var i = 0; i < 26; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await rest(tester);
+      final rect = focused(tester);
+      expect(rect.bottom, lessThan(bar), reason: 'stop $i');
+      if (rect.bottom > lowest) lowest = rect.bottom;
+    }
+    // It has come to the rows under the bar, and scrolled.
+    expect(lowest, greaterThan(bar - 90));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Tab goes down one column of Today, then the next', (
+    tester,
+  ) async {
+    window(tester, 1440);
+    await launch(tester, const StintLaunch());
+    // The second column begins with the day's plan.
+    final second = tester.getRect(find.text(w.todaysPlan)).left - 24;
+    final cards = tester.getRect(find.text('Stop')).bottom;
+    final columns = <int>[];
+    for (var i = 0; i < 40 && columns.length < 14; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await rest(tester);
+      final rect = focused(tester);
+      if (columns.isEmpty && (rect.left < 280 || rect.top < cards)) continue;
+      columns.add(rect.left < second ? 1 : 2);
+    }
+    expect(columns, containsAll([1, 2]));
+    expect(columns, [...columns]..sort());
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the rows of a compact Stint stand closer', (tester) async {
     window(tester, 390);
     final heights = <double>[];

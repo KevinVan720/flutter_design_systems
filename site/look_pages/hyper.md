@@ -139,7 +139,7 @@ HyperThemeData.light().copyWith(
 )
 ```
 
-People who ask their system for more contrast or less transparency get solid parts, whatever the app sets. With Reduce Motion nothing grows, tilts or shines.
+People who ask their system for more contrast get solid parts with an outline, whatever the app sets. Flutter does not pass on a system's wish for less transparency, so an app that offers that choice sets `glass: HyperGlass.off` for it. With Reduce Motion nothing grows, tilts or shines.
 
 ## Rows belong on a card
 

@@ -84,7 +84,19 @@ extension _Today on _WorkspaceState {
     Widget columns(List<List<Widget>> all) => Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: _gap,
-      children: [for (final cards in all) Expanded(child: stack(cards))],
+      children: [
+        for (final cards in all)
+          Expanded(
+            // Tab goes down one column, then down the next.
+            child: FocusTraversalGroup(
+              policy: ReadingOrderTraversalPolicy(
+                requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                    ?.requestFocusCallback,
+              ),
+              child: stack(cards),
+            ),
+          ),
+      ],
     );
     // The timer stands on the sky itself, over the cards.
     Widget under(Widget cards) => Column(

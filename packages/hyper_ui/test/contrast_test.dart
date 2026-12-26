@@ -1,7 +1,6 @@
 // What someone who asks the system for more contrast sees beside the words.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
-import 'package:hyper_ui/src/face/surface.dart';
 import 'package:hyper_ui/src/parts/choices.dart' show HyperKnob;
 
 import 'support.dart';
