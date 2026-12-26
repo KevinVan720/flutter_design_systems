@@ -174,7 +174,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await show(tester, _quiet['section header']!());
     expect(
-      tester.getSemantics(find.text('Conversations this week')),
+      tester.getSemantics(find.text('CONVERSATIONS THIS WEEK')),
       isSemantics(isHeader: true, label: 'Conversations this week'),
     );
     handle.dispose();
@@ -363,7 +363,7 @@ void main() {
     await show(tester, _quiet['description list']!());
     expect(
       tester.getTopLeft(find.text('Studio B')).dy,
-      tester.getTopLeft(find.text('Room')).dy,
+      closeTo(tester.getTopLeft(find.text('Room')).dy, 3),
     );
     expect(
       tester

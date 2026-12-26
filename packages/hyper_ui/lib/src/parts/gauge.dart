@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../theme/colors.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
@@ -120,7 +119,7 @@ class HyperGauge extends StatelessWidget {
                         : d.startAngle,
                     sweep: d.sweepAngle.abs(),
                     mirrored: d.sweepAngle < 0,
-                    colors: c,
+                    track: part.ground.trackColor(c),
                     value: hyperZoneInk(part, d.zone),
                   ),
                 ),
@@ -216,15 +215,14 @@ class _ArcPainter extends CustomPainter {
     required this.start,
     required this.sweep,
     required this.mirrored,
-    required this.colors,
+    required this.track,
     required this.value,
   });
 
   final double fraction, start, sweep;
   final double? low, high;
   final bool mirrored;
-  final HyperColors colors;
-  final Color value;
+  final Color track, value;
 
   static const double _wide = 14;
 
@@ -268,7 +266,7 @@ class _ArcPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeWidth = _wide;
-    canvas.drawArc(box, start, sweep, false, pen..color = colors.track);
+    canvas.drawArc(box, start, sweep, false, pen..color = track);
     if (fraction <= 0) return;
     final full = sweep * fraction.clamp(0.0, 1.0);
     canvas.drawArc(box, start, full, false, pen..color = value);
@@ -282,6 +280,6 @@ class _ArcPainter extends CustomPainter {
       old.start != start ||
       old.sweep != sweep ||
       old.mirrored != mirrored ||
-      old.colors != colors ||
+      old.track != track ||
       old.value != value;
 }

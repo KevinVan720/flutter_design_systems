@@ -75,8 +75,7 @@ extension _Today on _WorkspaceState {
         identifier: 'stint-elapsed',
         label: w.elapsedLabel(value),
         excludeSemantics: true,
-        child: Align(
-          alignment: AlignmentDirectional.centerStart,
+        child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
             // The digits read left to right in every language.
@@ -109,12 +108,10 @@ extension _Today on _WorkspaceState {
       ],
       builder: (context, anchor) => main
           ? HyperButton.primary(
-              size: HyperButtonSize.medium,
               onPressed: choices.isEmpty ? null : anchor.toggle,
               child: Text(w.startTimer),
             )
           : HyperButton(
-              size: HyperButtonSize.medium,
               onPressed: choices.isEmpty ? null : anchor.toggle,
               child: Text(w.switchTask),
             ),
@@ -127,6 +124,7 @@ extension _Today on _WorkspaceState {
         children: [
           Text(
             active ? w.since(timer.start) : w.stoppedTimer,
+            textAlign: TextAlign.center,
             style: type.secondary,
           ),
           const SizedBox(height: 2),
@@ -138,10 +136,15 @@ extension _Today on _WorkspaceState {
               initialData: c.repository.now(),
               builder: (_, time) => clock(time.data!),
             ),
-          const SizedBox(height: 10),
-          Text(active ? w.text(task.title) : w.chooseTask, style: type.title),
+          const SizedBox(height: 2),
+          Text(
+            active ? w.text(task.title) : w.chooseTask,
+            textAlign: TextAlign.center,
+            style: type.title,
+          ),
           Text(
             active ? c.projectName(task.project) : '',
+            textAlign: TextAlign.center,
             style: type.secondary,
           ),
           const SizedBox(height: 16),
@@ -149,11 +152,10 @@ extension _Today on _WorkspaceState {
               ? StintPair(
                   first: pick(main: false),
                   second: HyperButton.primary(
-                    size: HyperButtonSize.medium,
                     onPressed: c.stopTimer,
                     child: Text(w.stopTimer),
                   ),
-                  spacing: 10,
+                  spacing: 12,
                   runSpacing: 10,
                 )
               : pick(main: true),
@@ -170,53 +172,69 @@ extension _Today on _WorkspaceState {
         .where((t) => !t.done && t.id != c.data.timer?.taskId)
         .firstOrNull;
     final type = theme.textTheme;
-    return StintPair(
-      spacing: _gap,
-      runSpacing: _gap,
-      first: HyperCard(
-        onTap: () => go(Place.time),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const HyperTile(
-                  icon: HyperIcon(HyperIcons.clockFilled),
-                  color: Color(0xFF7667F8),
-                ),
-                _Ring(minutes / target),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(w.duration(minutes), style: type.headline),
-            Text(w.ofTarget(minutes, target), style: type.secondary),
-          ],
-        ),
+    final week = HyperCard(
+      onTap: () => go(Place.time),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const HyperTile(
+                icon: HyperIcon(HyperIcons.clockFilled),
+                color: Color(0xFF7667F8),
+              ),
+              _Ring(minutes / target),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Text(w.duration(minutes), style: type.headline),
+          Text(w.ofTarget(minutes, target), style: type.secondary),
+        ],
       ),
-      second: HyperCard(
-        onTap: next == null ? null : () => open(next),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const HyperTile(
-              icon: HyperIcon(HyperIcons.flag),
-              color: Color(0xFFFF6700),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              next == null ? w.allClear : w.text(next.title),
-              style: type.bodyStrong,
-            ),
-            Text(
-              next == null
-                  ? w.upNext
-                  : '${w.upNext}${w.dot}${w.duration(next.estimate)}',
-              style: type.secondary,
-            ),
-          ],
-        ),
+    );
+    final after = HyperCard(
+      onTap: next == null ? null : () => open(next),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const HyperTile(
+            icon: HyperIcon(HyperIcons.flag),
+            color: Color(0xFFFF6700),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            next == null ? w.allClear : w.text(next.title),
+            style: type.bodyStrong,
+          ),
+          Text(
+            next == null
+                ? w.upNext
+                : '${w.upNext}${w.dot}${w.duration(next.estimate)}',
+            style: type.secondary,
+          ),
+        ],
       ),
+    );
+    // Side by side, both as high as the higher one; one over the other where
+    // half the width is too little for their words.
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth < 320 * em
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: _gap,
+              children: [week, after],
+            )
+          : IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: _gap,
+                children: [
+                  Expanded(child: week),
+                  Expanded(child: after),
+                ],
+              ),
+            ),
     );
   }
 
@@ -446,32 +464,31 @@ class _Bars extends StatelessWidget {
                     child: Column(
                       children: [
                         Expanded(
-                          child: Align(
-                            alignment: Alignment.bottomCenter,
-                            child: TweenAnimationBuilder<double>(
-                              tween: Tween(
-                                begin: grows ? 0 : null,
-                                end: math.max(bar.value / most, 0.03),
-                              ),
-                              duration: rawReduceMotionOf(context)
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 500),
-                              curve: Curves.easeOutCubic,
-                              builder: (_, share, column) =>
-                                  FractionallySizedBox(
-                                    heightFactor: share,
-                                    child: column,
-                                  ),
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: bar.now
-                                      ? theme.feel.accent ?? c.accent
-                                      : c.fill,
-                                  borderRadius: BorderRadius.circular(6),
+                          child: LayoutBuilder(
+                            builder: (context, box) => Align(
+                              alignment: Alignment.bottomCenter,
+                              child: TweenAnimationBuilder<double>(
+                                tween: Tween(
+                                  begin: grows ? 0 : null,
+                                  end: bar.value / most,
                                 ),
-                                child: const SizedBox(
-                                  width: 22,
-                                  height: double.infinity,
+                                duration: rawReduceMotionOf(context)
+                                    ? Duration.zero
+                                    : const Duration(milliseconds: 500),
+                                curve: Curves.easeOutCubic,
+                                builder: (_, share, face) => SizedBox(
+                                  width: 18,
+                                  // A day without work is a dash.
+                                  height: 6 + (box.maxHeight - 6) * share,
+                                  child: face,
+                                ),
+                                child: DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    color: bar.now
+                                        ? theme.feel.accent ?? c.accent
+                                        : c.bars,
+                                    borderRadius: BorderRadius.circular(9),
+                                  ),
                                 ),
                               ),
                             ),
@@ -483,7 +500,9 @@ class _Bars extends StatelessWidget {
                           maxLines: 1,
                           softWrap: false,
                           style: style.copyWith(
-                            color: bar.now ? c.ink : c.inkFaint,
+                            color: bar.now
+                                ? theme.feel.accent ?? c.accent
+                                : c.inkFaint,
                           ),
                         ),
                       ],

@@ -129,46 +129,48 @@ class HyperSegmentedButton<T> extends StatelessWidget {
     final onPage = part.ground == HyperGroundKind.page;
     final radius = part.look.borderRadius?.resolve(part.direction).topLeft.x;
     final corner = radius ?? (part.feel.corners == 0 ? 0.0 : 100.0);
-    return HyperSurface(
-      feel: part.feel,
-      face: HyperFace(
-        fill: onPage ? c.card : c.cardOnSheet,
-        radius: corner,
-        // White on white needs a line round it.
-        edge: c.rule,
-        edgeWidth: part.isStrong ? 1 : 0.5,
-      ),
-      child: Padding(
-        // Above and below, the bar's edge belongs to the segments' taps.
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: HyperPillRow(
-          index: chosen,
-          equal: true,
-          expand: expanded,
-          stacks: true,
-          onCarried: off
-              ? null
-              : (index) {
-                  final to = segments[index];
-                  to.enabled ? onChanged?.call(to.value) : null;
-                },
-          pill: (context, held) => Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: HyperSurface(
-              feel: part.feel,
-              face: HyperFace(
-                fill:
-                    part.look.backgroundColor ??
-                    (held
-                        ? c.held
-                        : off
-                        ? c.chosen.withValues(alpha: 0.5)
-                        : c.chosen),
-                radius: corner,
+    return HyperReach(
+      child: HyperSurface(
+        feel: part.feel,
+        face: HyperFace(
+          fill: onPage ? c.card : c.cardOnSheet,
+          radius: corner,
+          // White on white needs a line round it.
+          edge: c.rule,
+          edgeWidth: part.isStrong ? 1 : 0.5,
+        ),
+        child: Padding(
+          // Above and below, the bar's edge belongs to the segments' taps.
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: HyperPillRow(
+            index: chosen,
+            equal: true,
+            expand: expanded,
+            stacks: true,
+            onCarried: off
+                ? null
+                : (index) {
+                    final to = segments[index];
+                    to.enabled ? onChanged?.call(to.value) : null;
+                  },
+            pill: (context, held) => Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: HyperSurface(
+                feel: part.feel,
+                face: HyperFace(
+                  fill:
+                      part.look.backgroundColor ??
+                      (held
+                          ? c.held
+                          : off
+                          ? c.chosen.withValues(alpha: 0.5)
+                          : c.chosen),
+                  radius: corner,
+                ),
               ),
             ),
+            children: items,
           ),
-          children: items,
         ),
       ),
     );

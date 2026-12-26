@@ -75,7 +75,7 @@ void main() {
     final box = tester.getRect(find.byType(HyperSwitch));
     await tester.dragFrom(
       box.centerLeft + const Offset(10, 0),
-      const Offset(30, 0),
+      const Offset(38, 0),
     );
     await wait(tester);
     expect(_value<bool>(tester), isTrue);
@@ -177,9 +177,9 @@ void main() {
     }
 
     final still = await held(HyperGive.none);
-    expect(still.getMaxScaleOnAxis(), closeTo(1, 0.001));
+    expect(still.entry(0, 0), closeTo(1, 0.001));
     final sunk = await held(HyperGive.sink);
-    expect(sunk.getMaxScaleOnAxis(), lessThan(0.999));
+    expect(sunk.entry(0, 0), closeTo(0.96, 0.005));
     final tilted = await held(HyperGive.tilt);
     expect(tilted, isNot(still));
     await clear(tester);

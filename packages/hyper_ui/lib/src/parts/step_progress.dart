@@ -110,38 +110,47 @@ class HyperStepProgress extends StatelessWidget {
             ],
           );
         }
-        Widget beside({required bool shown, required bool done}) => Expanded(
-          child: shown
-              ? SizedBox(height: 2, child: line(done: done))
-              : const SizedBox.shrink(),
-        );
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (var i = 0; i < n; i++)
-              Expanded(
-                child: step(
-                  i,
-                  Column(
-                    children: [
-                      Row(
-                        children: [
-                          beside(shown: i > 0, done: i <= current),
-                          const SizedBox(width: 6),
-                          mark(i),
-                          const SizedBox(width: 6),
-                          beside(shown: i < n - 1, done: i < current),
-                        ],
+        // The marks and their lines, each mark over the middle of its name.
+        final marks = Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: (constraints.maxWidth / n - _size) / 2,
+          ),
+          child: Row(
+            children: [
+              for (var i = 0; i < n; i++) ...[
+                if (i > 0)
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: SizedBox(
+                        height: 2,
+                        child: line(done: i <= current),
                       ),
-                      const SizedBox(height: 7),
+                    ),
+                  ),
+                mark(i),
+              ],
+            ],
+          ),
+        );
+        return Stack(
+          children: [
+            ExcludeSemantics(child: marks),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: step(
+                      i,
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        padding: const EdgeInsets.fromLTRB(4, _size + 7, 4, 0),
                         child: name(i, TextAlign.center),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
         );
       },

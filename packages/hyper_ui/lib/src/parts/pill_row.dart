@@ -75,7 +75,10 @@ class _HyperPillRowState extends State<HyperPillRow>
 
   static const _follow = RawMotion.spring(dampingRatio: 0.9, stiffness: 900);
 
-  _RenderPillRow? get _row => context.findRenderObject() as _RenderPillRow?;
+  final GlobalKey _rowKey = GlobalKey();
+
+  _RenderPillRow? get _row =>
+      _rowKey.currentContext?.findRenderObject() as _RenderPillRow?;
 
   bool get _hasPill =>
       widget.index >= 0 && widget.index < widget.children.length;
@@ -143,6 +146,7 @@ class _HyperPillRowState extends State<HyperPillRow>
   @override
   Widget build(BuildContext context) {
     final row = _PillRow(
+      key: _rowKey,
       at: _at,
       shows: _hasPill,
       spread: widget.spread,
@@ -177,6 +181,7 @@ class _HyperPillRowState extends State<HyperPillRow>
 
 class _PillRow extends MultiChildRenderObjectWidget {
   const _PillRow({
+    super.key,
     required this.at,
     required this.shows,
     required this.spread,

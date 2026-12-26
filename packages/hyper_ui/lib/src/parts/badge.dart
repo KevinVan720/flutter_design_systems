@@ -9,15 +9,14 @@ import 'common.dart';
 
 /// A small count or a dot, alone or on the corner of [child].
 ///
+/// On a button it stands on the icon, and the button's own words say the
+/// count:
+///
 /// ```dart
-/// HyperBadge(
-///   label: '3',
-///   semanticLabel: '3 unread messages',
-///   child: HyperIconButton(
-///     icon: const HyperIcon(HyperIcons.bell),
-///     semanticLabel: 'Messages',
-///     onPressed: openMessages,
-///   ),
+/// HyperIconButton(
+///   icon: const HyperBadge(label: '3', child: HyperIcon(HyperIcons.bell)),
+///   semanticLabel: 'Messages, 3 unread',
+///   onPressed: openMessages,
 /// )
 /// ```
 ///
@@ -221,7 +220,8 @@ class _RenderOnCorner extends RenderBox
     size = _child.size;
     _badge.layout(const BoxConstraints(), parentUsesSize: true);
     final badge = _badge.size;
-    final inset = _isDot ? 5.0 : 3.0;
+    // On an icon it stands nearer the corner than on a picture.
+    final inset = _isDot && size.shortestSide > 32 ? 5.0 : 3.0;
     // A round badge has its middle there; the rest of a long one goes out.
     final start = size.width - inset - badge.height / 2;
     (_badge.parentData! as BoxParentData).offset = Offset(

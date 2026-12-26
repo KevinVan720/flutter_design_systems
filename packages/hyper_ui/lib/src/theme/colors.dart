@@ -258,10 +258,11 @@ class HyperColors with Diagnosticable {
   Color fade(Color color) => Color.lerp(color, card, 0.7)!;
 
   /// These colours for someone who asks their system for more contrast: quiet
-  /// words, lines and empty parts come close to the [ink].
+  /// words, lines, empty parts and the colours come close to the [ink].
   HyperColors get strong {
     Color toInk(double share) =>
         Color.lerp(card, ink.withValues(alpha: 1), share)!;
+    Color vivid(Color color) => Color.lerp(color, ink, isDark ? 0.6 : 0.48)!;
     return copyWith(
       inkMuted: toInk(0.9),
       inkFaint: toInk(0.84),
@@ -273,9 +274,13 @@ class HyperColors with Diagnosticable {
       track: toInk(0.42),
       rule: toInk(0.5),
       bars: toInk(0.5),
-      danger: Color.lerp(danger, ink, 0.28),
-      success: Color.lerp(success, ink, 0.28),
-      warning: Color.lerp(warning, ink, 0.28),
+      // In the dark a pale accent takes dark words.
+      accent: vivid(accent),
+      onAccent: isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
+      danger: vivid(danger),
+      success: vivid(success),
+      warning: vivid(warning),
+      buttonOnCard: isDark ? fillOnSheet : null,
     );
   }
 

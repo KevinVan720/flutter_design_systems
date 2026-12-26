@@ -118,15 +118,15 @@ extension _Tasks on _WorkspaceState {
                   semanticLabel: w.newTask,
                   onPressed: create,
                 ),
-              HyperBadge(
-                label: filters == 0 ? null : w.number(filters),
-                child: HyperIconButton.plain(
-                  icon: const HyperIcon(HyperIcons.filter),
-                  semanticLabel: filters == 0
-                      ? w.filters
-                      : w.filtersKey(filters),
-                  onPressed: _filterTasks,
-                ),
+              HyperIconButton.plain(
+                icon: filters == 0
+                    ? const HyperIcon(HyperIcons.filter)
+                    : HyperBadge(
+                        label: w.number(filters),
+                        child: const HyperIcon(HyperIcons.filter),
+                      ),
+                semanticLabel: filters == 0 ? w.filters : w.filtersKey(filters),
+                onPressed: _filterTasks,
               ),
               _listMenu(room: room),
             ],
@@ -188,18 +188,25 @@ extension _Tasks on _WorkspaceState {
           )
         else if (table)
           SliverToBoxAdapter(child: _taskTable())
+        else if (f.sort == TaskSort.due)
+          for (final (i, (day, tasks)) in _byDay(result).indexed) ...[
+            SliverToBoxAdapter(
+              child: HyperSectionHeader(
+                title: Text(day == studyToday ? w.today : w.shortDate(day)),
+                // The chips above leave room enough over the first.
+                style: i > 0
+                    ? null
+                    : const HyperStyle(
+                        padding: WidgetStatePropertyAll(
+                          EdgeInsets.fromLTRB(16, 4, 16, 11.5),
+                        ),
+                      ),
+              ),
+            ),
+            _taskGroup(tasks, (t) => w.duration(t.estimate)),
+          ]
         else
-          HyperSliverListGroup(
-            itemCount: result.length,
-            findChildIndexCallback: (key) {
-              final at = result.indexWhere(
-                (t) => ValueKey('task-row-${t.id}') == key,
-              );
-              return at < 0 ? null : at;
-            },
-            itemBuilder: (_, i) =>
-                _taskRow(result[i], end: w.shortDate(result[i].due)),
-          ),
+          _taskGroup(result, (t) => w.shortDate(t.due)),
         // The bar at the foot covers no row.
         if (selecting) const SliverToBoxAdapter(child: SizedBox(height: 76)),
       ],
@@ -223,6 +230,29 @@ extension _Tasks on _WorkspaceState {
       ),
     );
   }
+
+  // [tasks], which stand in the order of their days, as one list for each day.
+  List<(DateTime, List<Task>)> _byDay(List<Task> tasks) {
+    final days = <(DateTime, List<Task>)>[];
+    for (final task in tasks) {
+      if (days.isEmpty || days.last.$1 != task.due) days.add((task.due, []));
+      days.last.$2.add(task);
+    }
+    return days;
+  }
+
+  // One card of tasks, with what [end] says at the end of each row.
+  Widget _taskGroup(List<Task> tasks, String Function(Task) end) =>
+      HyperSliverListGroup(
+        itemCount: tasks.length,
+        findChildIndexCallback: (key) {
+          final at = tasks.indexWhere(
+            (t) => ValueKey('task-row-${t.id}') == key,
+          );
+          return at < 0 ? null : at;
+        },
+        itemBuilder: (_, i) => _taskRow(tasks[i], end: end(tasks[i])),
+      );
 
   /// What can be done with the chosen tasks, in a bar where a phone's places
   /// stand.

@@ -415,12 +415,23 @@ class _WorkspaceState extends State<_Workspace> {
           semanticLabel: w.newTask,
           onPressed: create,
         ),
+        // The same on every page; a page has its own at its top.
         sideActions: [
-          command,
-          HyperIconButton.plain(
-            icon: const HyperIcon(HyperIcons.add),
-            semanticLabel: w.newTask,
-            onPressed: create,
+          HyperMenu(
+            semanticLabel: w.actions,
+            entries: [
+              HyperMenuEntry(label: w.newTask, onPressed: create),
+              HyperMenuEntry(
+                label: w.commands,
+                shortcut: stintShortcut(context, LogicalKeyboardKey.keyK),
+                onPressed: palette,
+              ),
+            ],
+            builder: (_, anchor) => HyperIconButton.plain(
+              icon: const HyperIcon(HyperIcons.more),
+              semanticLabel: w.actions,
+              onPressed: anchor.toggle,
+            ),
           ),
         ],
         sideChildren: [
@@ -429,6 +440,12 @@ class _WorkspaceState extends State<_Workspace> {
             HyperSideItem(
               icon: _projectTile(project.id),
               label: c.projectName(project.id),
+              badge: switch (c.openTasks
+                  .where((t) => t.project == project.id)
+                  .length) {
+                0 => null,
+                final open => w.number(open),
+              },
               selected:
                   c.place == Place.projects && c.openedProject == project.id,
               onPressed: () async {

@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/face.dart';
+import '../face/surface.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -83,13 +85,14 @@ class HyperRangeSlider extends StatelessWidget {
   /// the knobs' colours.
   final HyperStyle? style;
 
-  static const double _knob = 20;
+  // A knob with the colour round it, as thick as the bar.
+  static const double _knob = 28;
 
   @override
   Widget build(BuildContext context) {
     final layers = [style, HyperTheme.of(context).sliderStyle];
     return SizedBox(
-      height: 28,
+      height: _knob,
       child: RawRangeSlider(
         values: values,
         onChanged: onChanged,
@@ -102,14 +105,14 @@ class HyperRangeSlider extends StatelessWidget {
         semanticFormatterCallback: semanticFormatterCallback,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
-        thumbSize: const Size(_knob, 28),
+        thumbSize: const Size.square(_knob),
         trackBuilder: (context, track) => LayoutBuilder(
           builder: (context, box) {
             // The track's box ends at the knobs' middles; the bar goes on to
             // their edges.
             final wide = box.maxWidth + _knob;
             return SizedBox(
-              height: 28,
+              height: _knob,
               child: OverflowBox(
                 minWidth: wide,
                 maxWidth: wide,
@@ -120,6 +123,8 @@ class HyperRangeSlider extends StatelessWidget {
                   start: track.start,
                   fraction: track.end,
                   inset: _knob / 2,
+                  thickness: _knob,
+                  steps: divisions,
                 ),
               ),
             );
@@ -130,13 +135,22 @@ class HyperRangeSlider extends StatelessWidget {
             ...states,
             if (onChanged == null) WidgetState.disabled,
           });
-          return Center(
-            child: HyperKnob(
-              grown:
-                  !part.isDisabled &&
-                  (part.isOver || states.contains(WidgetState.dragged)),
-              color: (part.look.iconColor ?? part.colors.knob).withValues(
-                alpha: part.isDisabled ? 0.8 : 1,
+          return HyperSurface(
+            feel: part.feel,
+            washes: false,
+            face: HyperFace(
+              fill: part.colors.knob.withValues(alpha: 0),
+              radius: _knob / 2,
+              line: part.isFocused ? 1 : 0,
+            ),
+            child: Center(
+              child: HyperKnob(
+                grown:
+                    !part.isDisabled &&
+                    (part.isOver || states.contains(WidgetState.dragged)),
+                color: (part.look.iconColor ?? part.colors.knob).withValues(
+                  alpha: part.isDisabled ? 0.8 : 1,
+                ),
               ),
             ),
           );

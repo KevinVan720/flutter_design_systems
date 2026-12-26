@@ -533,22 +533,13 @@ void main() {
     ) async {
       late ScrollController scroll;
       await show(tester, _Scroll(onController: (value) => scroll = value));
-      BoxBorder? line() =>
-          (tester
-                      .widget<DecoratedBox>(
-                        find
-                            .descendant(
-                              of: find.byType(HyperFocusFrame),
-                              matching: find.byType(DecoratedBox),
-                            )
-                            .first,
-                      )
-                      .decoration
-                  as BoxDecoration)
-              .border;
-      expect(line(), isNull);
+      bool line() => tester
+          .widget<HyperFocusFrame>(find.byType(HyperFocusFrame).first)
+          .part
+          .isFocused;
+      expect(line(), isFalse);
       await _keys(tester, const [LogicalKeyboardKey.tab]);
-      expect(line(), isNotNull);
+      expect(line(), isTrue);
       await _keys(tester, const [LogicalKeyboardKey.arrowDown]);
       expect(scroll.offset, greaterThan(0));
       await _keys(tester, const [LogicalKeyboardKey.end]);

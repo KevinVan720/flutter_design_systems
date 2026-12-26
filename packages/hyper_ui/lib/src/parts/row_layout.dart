@@ -2,12 +2,16 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 enum _Slot { lead, words, end }
 
 /// A row of what leads it, its words and what stands at its end; where the
 /// words and the end have no room side by side (large text, a narrow list),
 /// the end goes under the words. Not exported.
+///
+/// A checkbox, a switch and a key stand in it as they are drawn: the rest of
+/// the area a finger reaches lies over the row's padding and its gaps.
 class HyperRowLayout
     extends SlottedMultiChildRenderObjectWidget<Enum, RenderBox> {
   /// [words] between [lead] and [end].
@@ -67,6 +71,26 @@ class _RenderRow extends RenderBox
     ?childForSlot(_Slot.words),
     ?_end,
   ];
+
+  // What is drawn of [box], in its own coordinates: a small control is laid
+  // out as large as a finger needs.
+  static Rect _drawn(RenderBox box) {
+    final drawn = RenderTapTargetPadding.visibleRectOf(box);
+    return drawn.isEmpty ? Offset.zero & box.size : drawn;
+  }
+
+  // The same size before anything is laid out.
+  static Size _drawnDry(RenderBox box, BoxConstraints constraints) {
+    RenderObject? node = box;
+    while (node is RenderObjectWithChildMixin<RenderBox>) {
+      final child = node.child;
+      if (node is RenderTapTargetPadding && child != null) {
+        return child.getDryLayout(constraints);
+      }
+      node = child;
+    }
+    return box.getDryLayout(constraints);
+  }
 
   // Whether the end stands under the words in a row where both have [room].
   bool _stacks(double room, double end) =>
@@ -134,14 +158,19 @@ class _RenderRow extends RenderBox
   }
 
   @override
-  void performLayout() => size = _lay(constraints, (box, constraints) {
-    box.layout(constraints, parentUsesSize: true);
-    return box.size;
-  }, place: (box, at) => (box.parentData! as BoxParentData).offset = at);
+  void performLayout() => size = _lay(
+    constraints,
+    (box, constraints) {
+      box.layout(constraints, parentUsesSize: true);
+      return _drawn(box).size;
+    },
+    place: (box, at) =>
+        (box.parentData! as BoxParentData).offset = at - _drawn(box).topLeft,
+  );
 
   @override
   Size computeDryLayout(BoxConstraints constraints) =>
-      _lay(constraints, (box, constraints) => box.getDryLayout(constraints));
+      _lay(constraints, _drawnDry);
 
   @override
   double computeMinIntrinsicHeight(double width) =>
@@ -186,6 +215,14 @@ class _RenderRow extends RenderBox
         offset + (child.parentData! as BoxParentData).offset,
       );
     }
+  }
+
+  // The area of a small control goes past the row into the padding round it.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!hitTestChildren(result, position: position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    return true;
   }
 
   @override

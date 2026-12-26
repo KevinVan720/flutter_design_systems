@@ -74,7 +74,20 @@ class HyperRefreshIndicator extends StatelessWidget {
         ),
       ),
     ),
-    child: child,
+    // A list that fits its page is pulled too.
+    child: Builder(
+      builder: (context) {
+        final lists = ScrollConfiguration.of(context);
+        return ScrollConfiguration(
+          behavior: lists.copyWith(
+            physics: AlwaysScrollableScrollPhysics(
+              parent: lists.getScrollPhysics(context),
+            ),
+          ),
+          child: child,
+        );
+      },
+    ),
   );
 
   Widget _piece(HyperPart part, RawRefreshIndicatorDetails details) {

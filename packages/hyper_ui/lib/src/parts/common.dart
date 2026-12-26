@@ -1,3 +1,6 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -107,8 +110,14 @@ class HyperPart {
       : look.iconColor ?? look.foregroundColor ?? own;
 
   /// The words' style: [own] with the style's over it, in [ink].
-  TextStyle text(TextStyle own, Color ink) =>
-      own.merge(look.textStyle).copyWith(color: ink);
+  TextStyle text(TextStyle own, Color ink) {
+    final given = look.textStyle;
+    // A colour in the style's words counts where it sets none for the part.
+    final color = isDisabled || look.foregroundColor != null
+        ? ink
+        : given?.color ?? ink;
+    return own.merge(given).copyWith(color: color);
+  }
 
   /// The room inside: the style's, or [own] at the theme's density.
   EdgeInsets padding(EdgeInsetsGeometry own) =>
@@ -136,6 +145,72 @@ class HyperPart {
     wash: wash,
     child: child,
   );
+}
+
+/// Choices side by side in a bar that is lower than a finger needs: the bar is
+/// drawn as high as it is, and the room above and below it is theirs too. Not
+/// exported.
+class HyperReach extends SingleChildRenderObjectWidget {
+  /// [child] with that room.
+  const HyperReach({super.key, required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderReach(RawTapTargets.of(context).sizeOn().height);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderReach).least = RawTapTargets.of(context)
+          .sizeOn()
+          .height;
+}
+
+class _RenderReach extends RenderShiftedBox {
+  _RenderReach(this._least) : super(null);
+
+  double _least;
+  set least(double value) {
+    if (value == _least) return;
+    _least = value;
+    markNeedsLayout();
+  }
+
+  Size _with(Size child, BoxConstraints constraints) =>
+      constraints.constrain(Size(child.width, math.max(child.height, _least)));
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      math.max(super.computeMinIntrinsicHeight(width), _least);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      math.max(super.computeMaxIntrinsicHeight(width), _least);
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      _with(child!.getDryLayout(constraints), constraints);
+
+  @override
+  void performLayout() {
+    final child = this.child!..layout(constraints, parentUsesSize: true);
+    size = _with(child.size, constraints);
+    (child.parentData! as BoxParentData).offset = Offset(
+      0,
+      ((size.height - child.size.height) / 2).floorToDouble(),
+    );
+  }
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) {
+    final child = this.child!;
+    final at = (child.parentData! as BoxParentData).offset;
+    final y = (position.dy - at.dy).clamp(0.0, child.size.height - 0.01);
+    return result.addWithPaintOffset(
+      offset: Offset(at.dx, position.dy - y),
+      position: position,
+      hitTest: (result, at) => child.hitTest(result, position: at),
+    );
+  }
 }
 
 /// White or black, whichever shows better on [color].

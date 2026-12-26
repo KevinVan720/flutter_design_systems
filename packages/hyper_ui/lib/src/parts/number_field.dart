@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -7,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'field.dart';
 import 'well.dart';
 
@@ -112,8 +111,11 @@ class HyperNumberField extends StatelessWidget {
     final theme = HyperTheme.of(context);
     final layers = [style, theme.textFieldStyle];
     final enabled = onChanged != null;
-    final line = MediaQuery.textScalerOf(context).scale(24);
-    final above = (line + 30 - math.max(44, line)) / 2;
+    final ownRoom = HyperPart(
+      context,
+      layers,
+      const {},
+    ).look.padding(Directionality.of(context));
     return hyperField(
       labelText: labelText,
       helperText: helperText,
@@ -143,6 +145,10 @@ class HyperNumberField extends StatelessWidget {
           hintText: hintText,
           enabled: enabled,
           layers: layers,
+          // The whole field is pressed to write in it.
+          padding: ownRoom == null
+              ? const EdgeInsetsDirectional.fromSTEB(16, 15, 0, 15)
+              : EdgeInsets.zero,
         ),
         buttonBuilder: (context, button) => hyperFieldKey(
           context,
@@ -156,8 +162,7 @@ class HyperNumberField extends StatelessWidget {
           layers: layers,
           enabled: enabled,
           isError: errorText != null,
-          // As tall as a field with a line of text, in large text too.
-          padding: EdgeInsetsDirectional.fromSTEB(16, above, 11, above),
+          padding: const EdgeInsetsDirectional.only(end: 11),
           child: Row(
             children: [
               Expanded(child: field),

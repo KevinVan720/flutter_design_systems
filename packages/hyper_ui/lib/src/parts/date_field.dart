@@ -310,16 +310,17 @@ Widget hyperSegmentWell(
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
   )..layout();
-  final box = painter.width + 6;
-  final line = painter.height;
-  painter.dispose();
   final targets = RawTapTargets.of(context);
   final isTouch = targets.inputOn() == RawInput.touch;
+  final pad = _segmentPad(isTouch);
+  final box = painter.width + 2 * pad;
+  final line = painter.height;
+  painter.dispose();
   final Size(width: target, height: reach) = targets.sizeOn();
   final room = first.length == 1 && !isTouch
       ? target - box
       : (math.max(target, box) - box) / 2;
-  final double start = math.max(1, 13 - math.max(0, room));
+  final double start = math.max(1, 16 - pad - math.max(0, room));
   // As tall as a field with a line of text, in large text too.
   final above = math.max(4.0, (line + 30 - math.max(reach, line + 4)) / 2);
   return HyperWell(
@@ -354,6 +355,10 @@ Widget hyperSegmentWell(
   );
 }
 
+// The room at both sides of a part of a date: under a finger the year has as
+// much of it as the day.
+double _segmentPad(bool isTouch) => isTouch ? 8 : 3;
+
 TextStyle _segmentText(HyperPart part, Color ink) => part.text(
   part.theme.textTheme.body.copyWith(
     fontFeatures: const [FontFeature.tabularFigures()],
@@ -387,8 +392,9 @@ Widget hyperDateSegment(
   final here = segment.states.contains(WidgetState.focused);
   // An hour of one figure stands at the colon after it, not in the middle of
   // the room for two. Under a finger that room is wide, and it stays.
+  final isTouch = RawTapTargets.of(context).inputOn() == RawInput.touch;
   final narrow =
-      RawTapTargets.of(context).inputOn() != RawInput.touch &&
+      !isTouch &&
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
   return RawTapTargetPadding(
@@ -399,7 +405,10 @@ Widget hyperDateSegment(
         // One figure is as wide to hit as two.
         constraints: BoxConstraints(minWidth: narrow ? 0 : 24),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 2),
+          padding: EdgeInsets.symmetric(
+            horizontal: _segmentPad(isTouch),
+            vertical: 2,
+          ),
           child: Center(
             widthFactor: 1,
             heightFactor: 1,

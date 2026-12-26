@@ -371,7 +371,7 @@ class HyperDialPicker extends StatelessWidget {
                     sweep: details.sweepAngle,
                     at: at,
                     radius: ring,
-                    track: c.track,
+                    track: part.ground.trackColor(c),
                     value: off ? c.fade(part.accent) : part.accent,
                   ),
                 ),

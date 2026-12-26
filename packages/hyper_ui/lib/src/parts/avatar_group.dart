@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../face/ground.dart';
 import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
@@ -56,6 +58,7 @@ class HyperAvatarGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = HyperTheme.of(context).colors;
     final most = max;
     final shown = most == null || children.length <= most
         ? children
@@ -70,7 +73,15 @@ class HyperAvatarGroup extends StatelessWidget {
           initials: others,
           semanticLabel: others,
           size: size,
-          style: style,
+          // Not a person: grey, unless the app gives them all a colour.
+          style: (style ?? const HyperStyle()).merge(
+            HyperStyle(
+              backgroundColor: WidgetStatePropertyAll(
+                HyperGround.of(context).fillColor(c),
+              ),
+              foregroundColor: WidgetStatePropertyAll(c.inkMuted),
+            ),
+          ),
         ),
     ];
     final step = size - (overlap ?? size / 7);

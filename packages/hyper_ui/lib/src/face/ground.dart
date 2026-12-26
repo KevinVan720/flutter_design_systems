@@ -27,6 +27,14 @@ enum HyperGroundKind {
     sheet => colors.fillOnSheet,
   };
 
+  /// The empty part of a slider or a progress bar on this ground, among
+  /// [colors].
+  Color trackColor(HyperColors colors) => switch (this) {
+    page => colors.fill,
+    card => colors.track,
+    sheet => colors.fillOnSheet,
+  };
+
   /// A grey button's on this ground, among [colors].
   Color buttonColor(HyperColors colors) => switch (this) {
     page => colors.button,

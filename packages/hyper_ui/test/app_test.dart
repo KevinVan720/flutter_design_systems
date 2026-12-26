@@ -68,7 +68,7 @@ void main() {
     );
     final bar = tester.widget<RawScrollbar>(find.byType(RawScrollbar));
     expect(bar.thickness, 5);
-    expect(bar.thumbColor, HyperColors.light.ink.withValues(alpha: 0.24));
+    expect(bar.thumbColor, HyperColors.light.wash.withValues(alpha: 0.2));
     await tester.pumpWidget(const SizedBox());
   }, variant: TargetPlatformVariant.desktop());
 

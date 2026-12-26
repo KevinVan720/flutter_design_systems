@@ -17,20 +17,22 @@ Widget _tray(
   HyperFace face, {
   required List<Widget> children,
   required bool expanded,
-}) => HyperSurface(
-  feel: part.feel,
-  face: face,
-  child: Padding(
-    // Over and under a piece the face's rim is part of it, so that a finger
-    // finds it.
-    padding: const EdgeInsets.symmetric(horizontal: 3),
-    child: HyperPillRow(
-      index: -1,
-      pill: (context, held) => const SizedBox.shrink(),
-      equal: true,
-      expand: expanded,
-      stacks: true,
-      children: children,
+}) => HyperReach(
+  child: HyperSurface(
+    feel: part.feel,
+    face: face,
+    child: Padding(
+      // Over and under a piece the face's rim is part of it, so that a finger
+      // finds it.
+      padding: const EdgeInsets.symmetric(horizontal: 3),
+      child: HyperPillRow(
+        index: -1,
+        pill: (context, held) => const SizedBox.shrink(),
+        equal: true,
+        expand: expanded,
+        stacks: true,
+        children: children,
+      ),
     ),
   ),
 );

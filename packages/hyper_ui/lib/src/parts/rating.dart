@@ -173,11 +173,14 @@ class _StarPainter extends CustomPainter {
   final Color color, empty;
   final bool mirrored;
 
+  // The square the star is drawn in.
+  static final double _box = HyperIcons.star.box.width;
+
   @override
   void paint(Canvas canvas, Size size) {
     canvas
       ..save()
-      ..scale(size.width / 24, size.height / 24);
+      ..scale(size.width / _box, size.height / _box);
     final star = hyperIconPath(HyperIcons.star);
     // The line round it makes its points round.
     void draw(Color color) => canvas
@@ -186,14 +189,14 @@ class _StarPainter extends CustomPainter {
         star,
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
+          ..strokeWidth = _box / 15
           ..strokeJoin = StrokeJoin.round
           ..color = color,
       );
     if (fill < 1) draw(empty);
     if (fill > 0) {
       if (fill < 1) {
-        final box = star.getBounds().inflate(1);
+        final box = star.getBounds().inflate(_box / 24);
         final wide = box.width * fill;
         canvas.clipRect(
           Rect.fromLTWH(

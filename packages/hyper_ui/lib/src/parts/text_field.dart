@@ -474,5 +474,10 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
   // The line inside the box says that it has the caret: no outline round it.
   return edge == null
       ? face.copyWith(line: 0)
-      : face.copyWith(line: 0, edge: edge, edgeWidth: 2);
+      : face.copyWith(
+          line: 0,
+          edge: edge,
+          // A wrong one is red already: the caret makes its line thicker.
+          edgeWidth: part.isError && part.isFocused ? 3 : 2,
+        );
 }

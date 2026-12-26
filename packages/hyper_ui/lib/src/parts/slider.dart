@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -234,7 +236,7 @@ class HyperValueTrack extends StatelessWidget {
           feel: part.feel,
           washes: false,
           face: HyperFace(
-            fill: c.track,
+            fill: part.ground.trackColor(c),
             radius: radius,
             line: part.isFocused ? 1 : 0,
             edge: part.isStrong ? c.rule : null,
@@ -304,7 +306,9 @@ class _ValueLayout extends SingleChildLayoutDelegate {
 
   double _at(double share, double width) => inset + (width - 2 * inset) * share;
 
-  double _from(double width) => start <= 0 ? 0 : _at(start, width);
+  // As far before the first value as past the second.
+  double _from(double width) =>
+      start <= 0 ? 0 : math.max(0, _at(start, width) - inset);
 
   @override
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {

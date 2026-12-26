@@ -1018,28 +1018,29 @@ class _Count extends StatelessWidget {
   final HyperColors colors;
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      color: const Color(0xFFF5222D),
-      borderRadius: BorderRadius.circular(9),
-    ),
-    child: ConstrainedBox(
-      constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 4),
-        child: Center(
-          widthFactor: 1,
-          heightFactor: 1,
-          child: Text(
-            words,
-            style: HyperTheme.of(context).textTheme.caption.copyWith(
-              fontSize: 11,
-              height: 1.2,
-              color: const Color(0xFFFFFFFF),
+  Widget build(BuildContext context) {
+    final strong = MediaQuery.maybeHighContrastOf(context) ?? false;
+    final fill = strong ? colors.danger : const Color(0xFFF5222D);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(9),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Center(
+            widthFactor: 1,
+            heightFactor: 1,
+            child: Text(
+              words,
+              style: HyperTheme.of(context).textTheme.caption
+                  .copyWith(fontSize: 11, height: 1.2, color: hyperOn(fill)),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }

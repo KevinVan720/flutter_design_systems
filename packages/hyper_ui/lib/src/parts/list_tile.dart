@@ -145,6 +145,16 @@ class _Row extends StatelessWidget {
     final arrow = tile.showArrow;
     final end = tile.trailing;
     final value = part.isDisabled ? c.inkOff : c.inkFaint;
+    final words = end == null
+        ? null
+        : DefaultTextStyle(
+            style: type.secondary.copyWith(
+              color: value,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+            textAlign: TextAlign.end,
+            child: end,
+          );
     return HyperSurface(
       states: part.states,
       feel: part.feel,
@@ -199,28 +209,16 @@ class _Row extends StatelessWidget {
                     ),
                 ],
               ),
-              end: end == null && !arrow
-                  ? null
+              end: !arrow
+                  ? words
+                  : words == null
+                  ? const HyperRowArrow()
                   : Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (end != null)
-                          Flexible(
-                            child: DefaultTextStyle(
-                              style: type.secondary.copyWith(
-                                color: value,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                              textAlign: TextAlign.end,
-                              child: end,
-                            ),
-                          ),
-                        if (arrow) ...[
-                          SizedBox(width: end == null ? 0 : 8),
-                          const HyperRowArrow(),
-                        ],
+                        Flexible(child: words),
+                        const SizedBox(width: 8),
+                        const HyperRowArrow(),
                       ],
                     ),
             ),

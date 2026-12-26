@@ -82,8 +82,12 @@ class HyperAvatar extends StatelessWidget {
     // The same person has the same colour wherever they stand.
     final own =
         part.look.backgroundColor ??
-        _colors[initials.codeUnits.fold(0, (a, b) => (a * 31 + b) % 97) %
-            _colors.length];
+        Color.lerp(
+          _colors[initials.codeUnits.fold(0, (a, b) => (a * 31 + b) % 97) %
+              _colors.length],
+          const Color(0xFF000000),
+          part.isStrong ? 0.4 : 0,
+        )!;
     final ink = part.look.foregroundColor ?? hyperOn(own);
     return Semantics(
       label: semanticLabel,

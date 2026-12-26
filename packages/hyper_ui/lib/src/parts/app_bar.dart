@@ -307,6 +307,10 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
   bool _over = false;
   bool _small = false;
 
+  // How far a page has gone where the bar gets its ground, and where the
+  // title stands in it.
+  static const double _groundFrom = 3, _titleFrom = 40;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -314,6 +318,12 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
     if (page == _page) return;
     _page?.removeListener(_scrolled);
     _page = page?..addListener(_scrolled);
+    // A page may come in already scrolled.
+    if (page != null && page.hasPixels) {
+      _gone.value = page.pixels;
+      _over = page.pixels > _groundFrom;
+      _small = page.pixels > _titleFrom;
+    }
   }
 
   @override
@@ -327,7 +337,7 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
     final page = _page;
     if (page == null || !page.hasPixels) return;
     _gone.value = page.pixels;
-    final over = page.pixels > 3, small = page.pixels > 40;
+    final over = page.pixels > _groundFrom, small = page.pixels > _titleFrom;
     if (over == _over && small == _small) return;
     void change() {
       if (!mounted) return;

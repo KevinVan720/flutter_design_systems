@@ -214,6 +214,7 @@ class HyperEntry extends StatefulWidget {
     this.onEditingComplete,
     this.onSubmitted,
     this.enabled = true,
+    this.padding = EdgeInsets.zero,
   });
 
   /// Its text.
@@ -242,6 +243,9 @@ class HyperEntry extends StatefulWidget {
 
   /// Whether it can be used.
   final bool enabled;
+
+  /// The room round it that is pressed to write in it.
+  final EdgeInsetsGeometry padding;
 
   @override
   State<HyperEntry> createState() => _HyperEntryState();
@@ -278,12 +282,15 @@ class _HyperEntryState extends State<HyperEntry> {
       style: words,
       cursorColor: part.accent,
       cursorWidth: 2,
-      builder: (context, details) => hyperEntry(
-        details,
-        part,
-        words,
-        hintText: widget.hintText,
-        oneLine: true,
+      builder: (context, details) => Padding(
+        padding: widget.padding,
+        child: hyperEntry(
+          details,
+          part,
+          words,
+          hintText: widget.hintText,
+          oneLine: true,
+        ),
       ),
     );
   }
@@ -307,7 +314,7 @@ class HyperWellSpot extends StatelessWidget {
     return HyperSurface(
       washes: false,
       face: HyperFace(
-        fill: part.accent.withValues(alpha: active ? 0.18 : 0),
+        fill: part.accent.withValues(alpha: active ? 0.4 : 0),
         radius: 6,
       ),
       child: child,
