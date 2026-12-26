@@ -119,7 +119,7 @@ void main() {
     tester,
   ) async {
     // Tall enough for every row, so that the buttons over them stay in view.
-    final repo = await launch(tester, 1440, 'page=tasks', height: 2400);
+    final repo = await launch(tester, 1440, 'page=tasks', height: 3200);
     final before = repo.snapshot.tasks.length;
     await press(tester, find.bySemanticsLabel(w.select).last);
     for (final title in ['Proof the studio map', 'Edit the walking route']) {
