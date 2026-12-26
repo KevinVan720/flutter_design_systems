@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 import '../face/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart' show HyperIconButton;
 import 'common.dart';
 import 'opening.dart';
 
@@ -40,7 +41,8 @@ class HyperTooltip extends StatelessWidget {
          'A tooltip needs a message or a richMessage.',
        );
 
-  /// The words; a screen reader reads them too.
+  /// The words; a screen reader reads them too, unless they are the name that
+  /// a [HyperIconButton] in it has already.
   final String? message;
 
   /// What is shown in place of [message]: words in several styles, a key.
@@ -52,6 +54,12 @@ class HyperTooltip extends StatelessWidget {
 
   /// What it is about.
   final Widget child;
+
+  // Whether the message only says the button's name again.
+  bool get _repeatsName => switch (child) {
+    HyperIconButton(:final semanticLabel) => semanticLabel == message,
+    _ => false,
+  };
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
@@ -65,7 +73,7 @@ class HyperTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, position) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: _repeatsName ? '' : message ?? '',
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: position,
         tooltipBuilder: _build,

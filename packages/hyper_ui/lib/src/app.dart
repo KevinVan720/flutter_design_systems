@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -162,8 +166,8 @@ class _HyperAppState extends State<HyperApp> {
     requestFocusCallback: _focusInView,
   );
 
-  // Flutter scrolls only the way the keyboard goes, so Tab would leave the
-  // focus out of sight on what a scrolled page holds above its view.
+  // Brings the control Tab goes to into view, clear of the bar that floats over
+  // the page's foot.
   static void _focusInView(
     FocusNode node, {
     ScrollPositionAlignmentPolicy? alignmentPolicy,
@@ -171,23 +175,40 @@ class _HyperAppState extends State<HyperApp> {
     Duration? duration,
     Curve? curve,
   }) {
-    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+    rawFocusInView(
       node,
       alignmentPolicy: alignmentPolicy,
       alignment: alignment,
       duration: duration,
       curve: curve,
     );
-    final other = switch (alignmentPolicy) {
-      ScrollPositionAlignmentPolicy.keepVisibleAtEnd =>
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ScrollPositionAlignmentPolicy.keepVisibleAtStart =>
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      _ => null,
-    };
-    if (other != null) {
-      Scrollable.ensureVisible(node.context!, alignmentPolicy: other);
+    final box = node.context?.findRenderObject();
+    final scrollable = Scrollable.maybeOf(node.context!, axis: Axis.vertical);
+    final view = scrollable?.context.findRenderObject();
+    final viewport = RenderAbstractViewport.maybeOf(box);
+    if (box == null ||
+        viewport == null ||
+        view is! RenderBox ||
+        !scrollable!.position.hasContentDimensions) {
+      return;
     }
+    final window = MediaQuery.of(scrollable.context);
+    final covered =
+        view.localToGlobal(Offset(0, view.size.height)).dy -
+        (window.size.height - window.padding.bottom);
+    if (window.padding.bottom == 0 || covered <= 0) return;
+    double toReveal(double alignment) =>
+        viewport.getOffsetToReveal(box, alignment, axis: Axis.vertical).offset;
+    final position = scrollable.position;
+    final to = math.min(toReveal(1) + covered + 12, toReveal(0) - 12);
+    if (position.pixels >= to) return;
+    unawaited(
+      position.moveTo(
+        to.clamp(position.minScrollExtent, position.maxScrollExtent),
+        duration: duration,
+        curve: curve ?? Curves.ease,
+      ),
+    );
   }
 
   @override
