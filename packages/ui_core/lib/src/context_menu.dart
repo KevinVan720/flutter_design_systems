@@ -90,6 +90,7 @@ class RawContextMenu extends StatefulWidget {
     this.highlightFollowsPointer = true,
     this.enableFeedback = true,
     this.useRootOverlay = false,
+    this.consumeOutsideTaps = false,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -181,6 +182,11 @@ class RawContextMenu extends StatefulWidget {
   /// Whether it opens in the root overlay, over every navigator; false by
   /// default: the nearest overlay.
   final bool useRootOverlay;
+
+  /// Whether a tap that closes the menu goes no further: one outside it, and
+  /// one on [child], whose controls take no press while the menu is open.
+  /// False by default ([RawPopover.consumeOutsideTaps]).
+  final bool consumeOutsideTaps;
 
   /// The cursor over the menu's rows; a [WidgetStateMouseCursor] resolves per state.
   /// Null: a click cursor over a row that presses, the one under it over one that does not.
@@ -297,6 +303,13 @@ class RawContextMenu extends StatefulWidget {
           'useRootOverlay',
           value: useRootOverlay,
           ifTrue: 'root overlay',
+        ),
+      )
+      ..add(
+        FlagProperty(
+          'consumeOutsideTaps',
+          value: consumeOutsideTaps,
+          ifTrue: 'consumes outside taps',
         ),
       )
       ..add(
@@ -482,6 +495,8 @@ class _RawContextMenuState extends State<RawContextMenu> {
   void _openChanged(bool open) {
     if (_open && !open) _holdThroughPress();
     _open = open;
+    // What is under the menu takes no press while it is open.
+    if (widget.consumeOutsideTaps && mounted) setState(() {});
     _holdBrowser();
     widget.onOpenChanged?.call(open);
   }
@@ -493,7 +508,10 @@ class _RawContextMenuState extends State<RawContextMenu> {
       excludeFromSemantics: true,
       supportedDevices: _touchKinds,
       onLongPressStart: enabled ? _longPress : null,
-      child: widget.child,
+      child: AbsorbPointer(
+        absorbing: _open && widget.consumeOutsideTaps,
+        child: widget.child,
+      ),
     );
     region = GestureDetector(
       key: _region,
@@ -581,6 +599,7 @@ class _RawContextMenuState extends State<RawContextMenu> {
       onOpenChanged: _openChanged,
       onOpenChangeRequested: widget.onOpenChangeRequested,
       useRootOverlay: widget.useRootOverlay,
+      consumeOutsideTaps: widget.consumeOutsideTaps,
       motion: widget._token,
       closeMotion: widget.closeMotion,
       anchorBuilder: (context, anchor) => _regionOf(context),

@@ -17,6 +17,8 @@
   say these in English until it translates them.
 - `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
   sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
+- `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
+  to the region it belongs to. Off unless given.
 
 ## 3.14.0
 
