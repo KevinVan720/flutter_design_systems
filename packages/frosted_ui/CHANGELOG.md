@@ -24,6 +24,9 @@
 - `FrostedSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
 - `FrostedSparkline` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew
   nothing in a `Column` that lines its children up at the start, and in a `Row`.
+- Keyboard focus shows at a glance on the main button and every other filled part: its glass lets more light through (in
+  dark mode the white glass gets a little darker), and in light mode a focused part stands higher off the page. Only a
+  thin lit edge told it from its neighbour.
 
 ## 5.5.2
 

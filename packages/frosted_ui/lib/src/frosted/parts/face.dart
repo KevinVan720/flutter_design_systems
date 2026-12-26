@@ -388,7 +388,10 @@ List<BoxShadow> frostedLift(FrostedThemeData t, double lit) {
       ? const Color(0x2E2A2464)
       : raised.first.color.withValues(alpha: 1);
   final strength = raised.isEmpty ? .16 : raised.first.color.a;
-  // One close shadow: raised a little, its edge soft but near the part.
+  // One close shadow: raised a little, its edge soft but near the part. Under
+  // the keyboard a second, deeper one, so the part stands clear of its
+  // neighbours at a glance.
+  final keys = _keysOf(lit);
   return [
     BoxShadow(
       color: shade.withValues(alpha: math.min(.16, strength) * lit),
@@ -396,8 +399,22 @@ List<BoxShadow> frostedLift(FrostedThemeData t, double lit) {
       blurRadius: 10 * lit,
       spreadRadius: -2,
     ),
+    if (keys > 0)
+      BoxShadow(
+        color: shade.withValues(alpha: _keysShade * keys),
+        offset: const Offset(0, 4),
+        blurRadius: 12,
+        spreadRadius: -1,
+      ),
   ];
 }
+
+// How deep the keyboard's shadow is in light mode.
+const double _keysShade = .4;
+
+// How far a rim's light [lit] is past a pointer's half: the keyboard's share.
+double _keysOf(double lit) =>
+    ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
 
 // [shadows] cast by [outline], drawn only outside it: glass never shows its
 // own shadow through itself.
@@ -515,6 +532,17 @@ class _RenderRise extends RenderBox {
 bool frostedRimIsBoundary(Color rim) =>
     rim.a >= .5 && rim.withValues(alpha: 1).computeLuminance() < .3;
 
+// How much light the ink's face lets through under the keyboard, in light
+// and in dark mode.
+const double _inkDay = .24, _inkNight = .1;
+
+/// What the keyboard's focus lays over ink (the main button, a check or a
+/// switch that is on), whose rim is lit to [lit]: a share of white in light
+/// mode, of black in dark mode, and nothing up to a pointer's half light.
+Color frostedInkLight(FrostedThemeData t, double lit) => t.isDark
+    ? const Color(0xFF000000).withValues(alpha: _inkNight * _keysOf(lit))
+    : const Color(0xFFFFFFFF).withValues(alpha: _inkDay * _keysOf(lit));
+
 // How strongly lit paint glass glows on the dark behind it.
 const double _litGlow = 0.45;
 
@@ -524,7 +552,7 @@ const double _pointerLit = 0.5;
 // By night the light a part lit by the keyboard casts on the dark behind it:
 // white, soft, outside its outline; none under a pointer's half light.
 List<BoxShadow> _nightGlow(double lit) {
-  final keys = ((lit - _pointerLit) / (1 - _pointerLit)).clamp(0.0, 1.0);
+  final keys = _keysOf(lit);
   if (keys <= 0) return const [];
   return [
     BoxShadow(
@@ -974,6 +1002,14 @@ class FrostedGlass extends StatelessWidget {
     );
   }
 
+  // Whether the face is ink: solid paint, dark in light mode and light in
+  // dark mode.
+  bool _isInk(FrostedThemeData t) {
+    final fills = [?color, for (final g in gradients) ...g.colors];
+    return fills.isNotEmpty &&
+        fills.every((c) => c.a > .5 && (c.computeLuminance() > .5) == t.isDark);
+  }
+
   Widget _drawn(BuildContext context, OutlinedBorder cut) {
     final direction = Directionality.maybeOf(context);
     final corners = cut is RoundedRectangleBorder
@@ -1060,6 +1096,7 @@ class FrostedGlass extends StatelessWidget {
     var (ringLit, edgeLit) = (rim, edge);
     var sheenLit = sheen ?? recipe?.sheen;
     var glow = const <BoxShadow>[];
+    var wash = overlayColor;
     if (lit > 0) {
       if (rim != null) {
         if (!frostedRimIsBoundary(rim)) ringLit = frostedRimLight(t, rim, lit);
@@ -1072,9 +1109,15 @@ class FrostedGlass extends StatelessWidget {
         // pointer's half light leaves it be): the light it catches along its
         // top brightens, and by night the lit glass glows on what is behind
         // it.
-        final keys = (lit - _pointerLit) / (1 - _pointerLit);
-        sheenLit = frostedRimLight(t, sheenLit, keys);
+        sheenLit = frostedRimLight(t, sheenLit, _keysOf(lit));
         if (t.isDark) glow = _nightGlow(lit);
+      }
+      // Ink (the main button, a check that is on) is too solid to clear:
+      // under the keyboard its face lets more of the light through instead,
+      // dark ink lighter, light ink a little darker.
+      if (lit > _pointerLit && recipe == null && _isInk(t)) {
+        final through = frostedInkLight(t, lit);
+        wash = wash == null ? through : Color.alphaBlend(wash, through);
       }
     }
     final motion = FrostedMotion.of(context);
@@ -1087,7 +1130,7 @@ class FrostedGlass extends StatelessWidget {
         base: base,
         color: color,
         gradients: gradients,
-        wash: overlayColor,
+        wash: wash,
         edge: edgeLit,
         sheen: caught(sheenLit),
         shade: recipe?.shade,

@@ -1009,6 +1009,13 @@ class FrostedSwitch extends StatelessWidget {
     final room = math.max(0.0, size.width - knobSide - inset.horizontal);
     // The act's tint lies on the glass inside the rim, so the lit hairline
     // round the track is the same on and off.
+    final tintShape =
+        FrostedStyleLayers.around(cut, -FrostedChromeMetrics.outline) ??
+        RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(
+            math.max(0, radius - FrostedChromeMetrics.outline),
+          ),
+        );
     final tint = s.overlay == null
         ? Positioned.fill(
             child: Padding(
@@ -1023,17 +1030,23 @@ class FrostedSwitch extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: inked ? null : onWash,
                     gradient: inked ? t.colorScheme.buttonFill : null,
-                    shape:
-                        FrostedStyleLayers.around(
-                          cut,
-                          -FrostedChromeMetrics.outline,
-                        ) ??
-                        RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            math.max(0, radius - FrostedChromeMetrics.outline),
-                          ),
-                        ),
+                    shape: tintShape,
                   ),
+                  // Under the keyboard the ink grows a little lighter, as
+                  // the main button does.
+                  child: inked
+                      ? Builder(
+                          builder: (context) => FrostedFade(
+                            opacity: _KnobClearing.keysOf(context) ? 1 : 0,
+                            child: DecoratedBox(
+                              decoration: ShapeDecoration(
+                                color: frostedInkLight(t, 1),
+                                shape: tintShape,
+                              ),
+                            ),
+                          ),
+                        )
+                      : null,
                 ),
               ),
             ),
@@ -1149,6 +1162,7 @@ class FrostedSwitch extends StatelessWidget {
                             final level when level < 1 => level,
                             _ => 0,
                           },
+                          keys: FrostedClearing.litOf(context) >= 1,
                           child: control,
                         ),
                       ),
@@ -1848,15 +1862,26 @@ class _RenderCells extends RenderBox
       defaultPaint(context, offset);
 }
 
-// How far a switch's knob clears: the pointer's clearing round its track.
+// How far a switch's knob clears: the pointer's clearing round its track;
+// and whether the keyboard holds the switch, for the ink on its track.
 class _KnobClearing extends InheritedWidget {
-  const _KnobClearing({required this.level, required super.child});
+  const _KnobClearing({
+    required this.level,
+    required this.keys,
+    required super.child,
+  });
 
   final double level;
+  final bool keys;
+
+  static bool keysOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.keys ??
+      false;
 
   static double of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_KnobClearing>()?.level ?? 0;
 
   @override
-  bool updateShouldNotify(_KnobClearing old) => old.level != level;
+  bool updateShouldNotify(_KnobClearing old) =>
+      old.level != level || old.keys != keys;
 }
