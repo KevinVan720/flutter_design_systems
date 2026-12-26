@@ -38,7 +38,7 @@ extension _Assistant on _WorkspaceState {
               child: c.state == DataState.ready
                   ? AssistantPage(
                       model: c,
-                      kit: _BacklitAssistant(margin: margin),
+                      kit: _BacklitAssistant(chat: c.assistant, margin: margin),
                     )
                   : SingleChildScrollView(
                       padding: EdgeInsets.fromLTRB(side, 28, side, 56),
@@ -54,7 +54,9 @@ extension _Assistant on _WorkspaceState {
 
 /// The Assistant page in Backlit's parts.
 class _BacklitAssistant extends AssistantKit {
-  const _BacklitAssistant({required this.margin});
+  const _BacklitAssistant({required this.chat, required this.margin});
+
+  final StintAssistant chat;
 
   /// What a page leaves free at its sides.
   final double margin;
@@ -135,7 +137,8 @@ class _BacklitAssistant extends AssistantKit {
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,
-    child: child,
+    // Under the way back, whose light lies over the field too.
+    child: _Faded(top: true, child: child),
   );
 
   @override
@@ -432,29 +435,35 @@ class _BacklitAssistant extends AssistantKit {
     BuildContext context, {
     required Widget talk,
     required Widget field,
-  }) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Expanded(child: _Faded(top: true, child: talk)),
-      // The button's light lies over the talk that goes out above it.
-      BacklitWall.clear(
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            margin,
-            12,
-            margin,
-            math.max(
-                  0,
-                  MediaQuery.paddingOf(context).bottom -
-                      MediaQuery.viewInsetsOf(context).bottom,
-                ) +
-                14,
-          ),
-          child: field,
+  }) {
+    // The talk fades in [follow]; the greeting stands over it, and fades here.
+    final isEmpty = chat.entries.isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: _Faded(top: isEmpty, foot: isEmpty, child: talk),
         ),
-      ),
-    ],
-  );
+        // The button's light lies over the talk that goes out above it.
+        BacklitWall.clear(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              margin,
+              12,
+              margin,
+              math.max(
+                    0,
+                    MediaQuery.paddingOf(context).bottom -
+                        MediaQuery.viewInsetsOf(context).bottom,
+                  ) +
+                  14,
+            ),
+            child: field,
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 /// The bars of an answer's card, which fill as the card comes.

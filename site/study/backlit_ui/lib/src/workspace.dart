@@ -397,11 +397,11 @@ String _initials(String name) => name
     .map((part) => part.characters.first.toUpperCase())
     .join();
 
-// A page that goes out softly into the wall over the buttons at its foot, and
+// A page that goes out softly into the wall over the buttons at its [foot], and
 // at its [top] under a head that stays.
 class _Faded extends StatelessWidget {
-  const _Faded({this.top = false, required this.child});
-  final bool top;
+  const _Faded({this.top = false, this.foot = true, required this.child});
+  final bool top, foot;
   final Widget child;
 
   @override
@@ -412,7 +412,7 @@ class _Faded extends StatelessWidget {
       children: [
         child,
         for (final edge in [
-          Alignment.bottomCenter,
+          if (foot) Alignment.bottomCenter,
           if (top) Alignment.topCenter,
         ])
           Align(
