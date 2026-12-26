@@ -1,4 +1,4 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
@@ -64,11 +64,12 @@ abstract class AssistantKit {
 
   /// The talk: it follows its end, but no further than [question] stays in
   /// view, so that a long answer is read from its start. The way to the newest
-  /// message stands [wayAt].
+  /// message stands [wayAt] in the margins [wayIn].
   Widget follow(
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -355,18 +356,32 @@ class AssistantPage extends StatefulWidget {
   static bool onPhone(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 600;
 
-  /// Where the way to the newest message stands over a talk [width] wide: past
-  /// the column's end, where it covers no word, or at the talk's own end where
-  /// there is no room for it beside the column.
-  static AlignmentGeometry wayAt(BuildContext context, double width) {
-    // The pages' margin, the space to the column, and the way with a count.
-    const margin = 24.0, gap = 12.0;
+  /// Where the way to the newest message stands over a talk [width] wide with
+  /// [talk] free round it, and in what margins: past the column's end, where it
+  /// covers no word, or at the column's own end where there is no room for it
+  /// beside the column.
+  static ({AlignmentGeometry at, EdgeInsetsDirectional within}) wayOver(
+    BuildContext context,
+    double width,
+    EdgeInsets talk,
+  ) {
+    const gap = 12.0;
+    final (start, end) = Directionality.of(context) == TextDirection.rtl
+        ? (talk.right, talk.left)
+        : (talk.left, talk.right);
+    final room = width - start - end;
+    final beside = start + (room + min(room, maxWidth)) / 2 + gap;
+    // The way with a count in it.
     final way = MediaQuery.textScalerOf(context).scale(120);
-    final start = (width + maxWidth) / 2 + gap - margin;
-    final room = width - 2 * margin - way;
-    return start < room
-        ? AlignmentDirectional(2 * start / room - 1, 1)
-        : AlignmentDirectional.bottomEnd;
+    return beside + way + gap <= width
+        ? (
+            at: AlignmentDirectional.bottomStart,
+            within: EdgeInsetsDirectional.only(start: beside),
+          )
+        : (
+            at: AlignmentDirectional.bottomEnd,
+            within: EdgeInsetsDirectional.only(start: start, end: end),
+          );
   }
 
   /// [child] in the page's column, in the middle of its width.
@@ -460,23 +475,31 @@ class _AssistantPageState extends State<AssistantPage> {
         fit: StackFit.expand,
         children: [
           LayoutBuilder(
-            builder: (context, box) => kit.follow(
-              w,
-              question: switch (talk.entries
-                  .whereType<AssistantSaid>()
-                  .lastOrNull) {
-                null => null,
-                final last => GlobalObjectKey(last),
-              },
-              wayAt: AssistantPage.wayAt(context, box.maxWidth),
-              controller: _scroll,
-              newCount: _following ? 0 : talk.entries.length - _seen,
-              onFollowing: (now) => setState(() {
-                _following = now;
-                _seen = talk.entries.length;
-              }),
-              child: _talk(context),
-            ),
+            builder: (context, box) {
+              final way = AssistantPage.wayOver(
+                context,
+                box.maxWidth,
+                kit.talkPadding(context),
+              );
+              return kit.follow(
+                w,
+                question: switch (talk.entries
+                    .whereType<AssistantSaid>()
+                    .lastOrNull) {
+                  null => null,
+                  final last => GlobalObjectKey(last),
+                },
+                wayAt: way.at,
+                wayIn: way.within,
+                controller: _scroll,
+                newCount: _following ? 0 : talk.entries.length - _seen,
+                onFollowing: (now) => setState(() {
+                  _following = now;
+                  _seen = talk.entries.length;
+                }),
+                child: _talk(context),
+              );
+            },
           ),
           _greeting(context),
         ],

@@ -22,7 +22,9 @@ flutter test tool/package_skills                     # what CI runs
 ```
 
 The test fails when a skill is older than its sources, when its code doesn't compile, and when its text names a class,
-constructor, parameter, text style or colour the package doesn't have.
+constructor, parameter, text style or colour the package doesn't have. In the commit of a release the site is still on
+the packages before it; there only the code and the names are checked, and the rest with the commit that brings the
+site.
 
 ## A skill for another look
 

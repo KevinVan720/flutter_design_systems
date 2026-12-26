@@ -93,27 +93,23 @@ class _ClayAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => ClayFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: ClayStyle(
-        padding: WidgetStatePropertyAll(
-          EdgeInsets.symmetric(
-            horizontal: _margin(context),
-            vertical: ClaySpacing.medium,
-          ),
-        ),
+  }) => ClayFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: ClayStyle(
+      padding: WidgetStatePropertyAll(
+        wayIn.copyWith(bottom: ClaySpacing.medium),
       ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
     ),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override

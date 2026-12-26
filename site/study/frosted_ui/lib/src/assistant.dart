@@ -96,25 +96,23 @@ class _FrostedAssistant extends AssistantKit {
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => Builder(
-    builder: (context) => FrostedFollowEnd(
-      keepInView: question,
-      alignment: wayAt,
-      style: FrostedStyle(
-        padding: WidgetStatePropertyAll(
-          _bleed(context) +
-              const EdgeInsets.symmetric(vertical: FrostedSpacing.s12),
-        ),
+  }) => FrostedFollowEnd(
+    keepInView: question,
+    alignment: wayAt,
+    style: FrostedStyle(
+      padding: WidgetStatePropertyAll(
+        wayIn.copyWith(bottom: FrostedSpacing.s12),
       ),
-      controller: controller,
-      newCount: newCount,
-      onFollowingChanged: onFollowing,
-      child: child,
     ),
+    controller: controller,
+    newCount: newCount,
+    onFollowingChanged: onFollowing,
+    child: child,
   );
 
   @override
