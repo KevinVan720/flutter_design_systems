@@ -409,15 +409,18 @@ void writeSkill(Directory folder, Map<String, String> files) {
   }
 }
 
+/// The files of the skill in [folder], by their path inside it.
+Map<String, String> readSkill(Directory folder) => {
+  if (folder.existsSync())
+    for (final file in folder.listSync(recursive: true))
+      if (file is File)
+        p.split(p.relative(file.path, from: folder.path)).join('/'): file
+            .readAsStringSync(),
+};
+
 /// The paths where [folder] differs from [files].
 List<String> staleFiles(Directory folder, Map<String, String> files) {
-  final there = {
-    if (folder.existsSync())
-      for (final file in folder.listSync(recursive: true))
-        if (file is File)
-          p.split(p.relative(file.path, from: folder.path)).join('/'): file
-              .readAsStringSync(),
-  };
+  final there = readSkill(folder);
   return [
     for (final path in {...files.keys, ...there.keys})
       if (files[path] != there[path]) path,

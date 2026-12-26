@@ -7,14 +7,24 @@ void main() {
   for (final look in workspace.written) {
     group(look, () {
       final page = LookPage.read(workspace, look);
+      final behind = workspace.docsBehind(page.package);
       late final PackageLibrary library;
       late final Map<String, String> files;
       setUpAll(() async {
         library = await PackageLibrary.open(workspace, page.package);
-        files = await buildSkill(workspace, page, library);
+        // Without the documentation of its release, the skill as it stands.
+        files = behind
+            ? readSkill(skillFolder(workspace, page))
+            : await buildSkill(workspace, page, library);
       });
 
       test('the skill is up to date', () {
+        if (behind) {
+          return markTestSkipped(
+            'The documentation of this release of ${page.package} comes with '
+            'the site.',
+          );
+        }
         expect(
           staleFiles(skillFolder(workspace, page), files),
           isEmpty,
