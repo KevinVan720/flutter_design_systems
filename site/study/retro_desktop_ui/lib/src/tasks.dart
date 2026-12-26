@@ -30,7 +30,8 @@ extension _TaskDesk on _WorkspaceState {
                   onSelectedItemChanged: (id) {
                     if (id == null) c.openTask(null);
                   },
-                  listWidth: 456,
+                  // The open task takes its form's width, the list the rest.
+                  listWidth: math.max(456, panes.maxWidth - 588),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
                     child: taskList(wide: wide, table: table),
@@ -688,11 +689,26 @@ Widget _centred(Widget child) => LayoutBuilder(
 /// A page of windows on the desk: in a wide window in the middle of its room,
 /// the desk running on to the window's edges.
 class _Desk extends RetroDesktopDesktop {
-  const _Desk({required super.tiles, super.active, super.phoneOrder});
+  const _Desk({
+    required super.tiles,
+    super.active,
+    super.phoneOrder,
+    this.fits = false,
+  });
+
+  /// Whether the windows stay as high as what they hold, rather than reach the
+  /// screen's foot where they come near it.
+  final bool fits;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: WideWindow.padding(context, EdgeInsets.zero),
-    child: super.build(context),
+    child: fits
+        ? Align(
+            alignment: Alignment.topCenter,
+            heightFactor: 1,
+            child: super.build(context),
+          )
+        : super.build(context),
   );
 }
