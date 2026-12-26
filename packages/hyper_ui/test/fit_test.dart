@@ -1,5 +1,6 @@
 // Every part at the widths, text sizes and directions an app meets, read by the
 // checks of ui_core_test, and every part that opens on small windows.
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
@@ -401,6 +402,59 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('the names in a bar are whole beside a button, in large text', (
+    tester,
+  ) async {
+    // Its own letters: what fits depends on them.
+    await tester.runAsync(hyperLoadFonts);
+    const names = ['Hoy', 'Tareas', 'Proyectos', 'Horas', 'Asistente'];
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final tall = <double>[];
+    for (final scale in [1.0, 2.0]) {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      await tester.pumpWidget(
+        HyperApp(
+          home: HyperScaffold(
+            destinations: [
+              for (final name in names)
+                HyperDestination(
+                  icon: const HyperIcon(HyperIcons.home),
+                  label: name,
+                ),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: _any,
+            floatingAction: HyperFloatingActionButton(
+              icon: const HyperIcon(HyperIcons.add),
+              semanticLabel: 'Nueva tarea',
+              onPressed: () {},
+            ),
+            body: const SizedBox(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final name in names) {
+        final words = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text(name), matching: find.byType(RichText)),
+        );
+        expect(words.didExceedMaxLines, isFalse, reason: '$name at $scale');
+        expect(
+          words.getMaxIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(words.size.width + 0.1),
+          reason: '$name at $scale',
+        );
+      }
+      tall.add(tester.getSize(find.text('Hoy')).height);
+    }
+    // Larger all the same.
+    expect(tall.last, greaterThan(tall.first));
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('the field of an open command list stays where it opened', (
     tester,

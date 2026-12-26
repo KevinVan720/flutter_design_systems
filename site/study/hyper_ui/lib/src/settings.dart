@@ -63,18 +63,15 @@ extension _Settings on _WorkspaceState {
               HyperListGroup(
                 header: Text(w.appearance),
                 children: [
-                  _Pictures(
-                    label: w.appearance,
-                    value: p.appearance,
-                    names: {
-                      for (final a in const [
-                        Appearance.light,
-                        Appearance.dark,
-                        Appearance.system,
-                      ])
-                        a: w.appearanceName(a),
-                    },
-                    onChanged: (a) => p.update(() => p.appearance = a),
+                  StintFit(
+                    names: [for (final a in _looks) w.appearanceName(a)],
+                    letters: 5,
+                    child: _Pictures(
+                      label: w.appearance,
+                      value: p.appearance,
+                      names: {for (final a in _looks) a: w.appearanceName(a)},
+                      onChanged: (a) => p.update(() => p.appearance = a),
+                    ),
                   ),
                 ],
               ),
@@ -193,6 +190,8 @@ extension _Settings on _WorkspaceState {
 }
 
 // Light, dark or as the device: a small picture of each to choose from.
+const _looks = [Appearance.light, Appearance.dark, Appearance.system];
+
 class _Pictures extends StatelessWidget {
   const _Pictures({
     required this.label,

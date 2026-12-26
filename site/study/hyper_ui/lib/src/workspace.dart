@@ -323,8 +323,8 @@ class _WorkspaceState extends State<_Workspace> {
         key: pageKey ?? PageStorageKey(_under ?? c.place),
         slivers: [
           HyperSliverAppBar(
-            title: Text(title),
-            largeTitle: largeTitle == null ? null : Text(largeTitle),
+            title: StintTitle(title),
+            largeTitle: Text(largeTitle ?? title),
             subtitle: subtitle == null ? null : Text(subtitle),
             searchField: searchField,
             leading: leading,

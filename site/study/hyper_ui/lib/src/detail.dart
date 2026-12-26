@@ -210,20 +210,24 @@ class _EditorState extends State<_Editor> {
                 const SizedBox(height: 6),
               ],
               if (!d.isNew) ...[
-                HyperTabBar(
-                  semanticLabel: w.taskDetail,
-                  expand: true,
-                  tabs: [
-                    HyperTab(label: w.details),
-                    HyperTab(
-                      label: w.comments,
-                      badge: c.unread(t.id) == 0
-                          ? null
-                          : w.number(c.unread(t.id)),
-                    ),
-                  ],
-                  selectedIndex: c.taskView.index,
-                  onChanged: (i) => c.showTask(TaskView.values[i]),
+                StintFit(
+                  names: [w.details, '${w.comments} 2'],
+                  letters: 9,
+                  child: HyperTabBar(
+                    semanticLabel: w.taskDetail,
+                    expand: true,
+                    tabs: [
+                      HyperTab(label: w.details),
+                      HyperTab(
+                        label: w.comments,
+                        badge: c.unread(t.id) == 0
+                            ? null
+                            : w.number(c.unread(t.id)),
+                      ),
+                    ],
+                    selectedIndex: c.taskView.index,
+                    onChanged: (i) => c.showTask(TaskView.values[i]),
+                  ),
                 ),
                 const SizedBox(height: _gap),
               ],
@@ -315,7 +319,9 @@ class _EditorState extends State<_Editor> {
               spacing: 12,
               children: [
                 SizedBox(
-                  width: 36,
+                  width: MediaQuery.textScalerOf(context)
+                      .clamp(maxScaleFactor: 2)
+                      .scale(36),
                   child: opens
                       ? widget.studio.face(item.comment.person, size: 36)
                       : null,

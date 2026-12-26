@@ -516,7 +516,10 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     final action = widget.floatingAction;
     final bar = _BarPiece(
       layers: layers,
+      names: [for (final place in widget.destinations) place.label],
       places: details.destinations,
+      // A round button and its gap.
+      beside: action == null ? 0 : 12 + 55,
       selected: widget.selectedIndex,
       fixed: place == HyperBarPlace.fixed,
       onSelected: widget.onDestinationSelected,
@@ -610,19 +613,57 @@ Widget _pill(HyperPart part, List<HyperStyle?> layers, {required bool held}) {
 class _BarPiece extends StatelessWidget {
   const _BarPiece({
     required this.layers,
+    required this.names,
     required this.places,
     required this.selected,
     required this.onSelected,
     this.fixed = false,
+    this.beside = 0,
     this.group,
   });
 
   final List<HyperStyle?> layers;
+  final List<String> names;
   final List<Widget> places;
   final int selected;
   final ValueChanged<int>? onSelected;
   final bool fixed;
+
+  /// The room the main action takes beside it.
+  final double beside;
   final Widget Function(Widget child)? group;
+
+  // How far the names may grow with the reader's text: by a third at most, all
+  // to one size, and no further than the longest has room for.
+  double _most(BuildContext context, HyperPart part) {
+    const most = 1.3;
+    final reader = MediaQuery.textScalerOf(context);
+    if (reader.scale(10) <= 10) return most;
+    final window =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal;
+    final room = fixed
+        ? window
+        : math.min(window - 24 - beside - 15, 82.0 * places.length);
+    final style = part.text(part.theme.textTheme.caption, part.colors.ink);
+    final icon = reader.scale(part.look.iconSize ?? 23);
+    for (var size = most; size > 1; size -= 0.05) {
+      var wide = 0.0;
+      for (final name in names) {
+        final words = TextPainter(
+          text: TextSpan(text: name, style: style),
+          textDirection: Directionality.of(context),
+          textScaler: reader.clamp(maxScaleFactor: size),
+          maxLines: 1,
+        )..layout();
+        // Never narrower than its icon, with a little air at both sides.
+        wide += math.max(icon, words.width) + 5;
+        words.dispose();
+      }
+      if (wide <= room) return size;
+    }
+    return 1;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -637,7 +678,10 @@ class _BarPiece extends StatelessWidget {
       pill: (context, held) => _pill(part, layers, held: held),
       children: places,
     );
-    final whole = group == null ? row : group!(row);
+    final whole = _NameSize(
+      most: _most(context, part),
+      child: group == null ? row : group!(row),
+    );
     if (fixed) return SizedBox(width: double.infinity, child: whole);
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: 82.0 * places.length + 15),
@@ -650,6 +694,19 @@ class _BarPiece extends StatelessWidget {
       ),
     );
   }
+}
+
+// How far the names under a bar's icons may grow with the reader's text.
+class _NameSize extends InheritedWidget {
+  const _NameSize({required this.most, required super.child});
+
+  final double most;
+
+  static double of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_NameSize>()?.most ?? 1.3;
+
+  @override
+  bool updateShouldNotify(_NameSize old) => most != old.most;
 }
 
 // The ground of a bar that stands at the foot from side to side: solid on a
@@ -768,6 +825,7 @@ class HyperNavigationBar extends StatelessWidget {
           layers: layers,
           selected: selectedIndex,
           onSelected: choose,
+          names: [for (final place in destinations) place.label],
           places: [
             for (final (index, destination) in destinations.indexed)
               RawButton(
@@ -1104,12 +1162,14 @@ class _Place extends StatelessWidget {
             const SizedBox(height: 2.5),
             // Small words in a small place: they grow by a third at most, and
             // end in dots where they have no room.
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: 1.3,
-              child: Text(
-                destination.label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+            Builder(
+              builder: (context) => MediaQuery.withClampedTextScaling(
+                maxScaleFactor: _NameSize.of(context),
+                child: Text(
+                  destination.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
             ),
           ],
