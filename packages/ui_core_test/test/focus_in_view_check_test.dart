@@ -10,6 +10,7 @@ void main() {
     WidgetTester tester, {
     TraversalRequestFocusCallback? callback,
     Widget? middle,
+    Widget? beside,
   }) async {
     tester.view
       ..devicePixelRatio = 2
@@ -21,14 +22,21 @@ void main() {
         home: FocusTraversalGroup(
           policy: ReadingOrderTraversalPolicy(requestFocusCallback: callback),
           child: Scaffold(
-            body: SingleChildScrollView(
-              child: Column(
-                children: [
-                  for (var i = 1; i <= 15; i++) button(i),
-                  ?middle,
-                  for (var i = 16; i <= 30; i++) button(i),
-                ],
-              ),
+            body: Row(
+              children: [
+                ?beside,
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        for (var i = 1; i <= 15; i++) button(i),
+                        ?middle,
+                        for (var i = 16; i <= 30; i++) button(i),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -66,6 +74,37 @@ void main() {
     );
     expect(report.problems, isNotEmpty);
     expect(report.problems.first, contains('"Row 16" leaves it out of view'));
+  });
+
+  testWidgets('a rail beside the page, however many it holds, is named', (
+    tester,
+  ) async {
+    for (final many in [1, 2, 3]) {
+      Widget rail({TraversalRequestFocusCallback? callback}) =>
+          FocusTraversalGroup(
+            policy: ReadingOrderTraversalPolicy(requestFocusCallback: callback),
+            child: Column(
+              children: [
+                for (var i = 1; i <= many; i++)
+                  TextButton(onPressed: () {}, child: Text('Place $i')),
+              ],
+            ),
+          );
+      final alone = await read(
+        tester,
+        callback: rawFocusInView,
+        beside: rail(),
+      );
+      expect(alone.problems.first, contains('leaves it out of view'));
+      expect(
+        await read(
+          tester,
+          callback: rawFocusInView,
+          beside: rail(callback: rawFocusInView),
+        ),
+        hasNoDesignProblems,
+      );
+    }
   });
 
   testWidgets('a page that always moves is named', (tester) async {

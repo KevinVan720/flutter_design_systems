@@ -2,6 +2,7 @@
 // page has been scrolled.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_expressive_ui/material_expressive_ui.dart';
+import 'package:ui_core/ui_core.dart' show rawFocusInView;
 import 'package:ui_core_test/ui_core_test.dart';
 
 Widget _app(Widget home) =>
@@ -57,7 +58,16 @@ void main() {
               selectedIndex: 0,
               onDestinationSelected: (_) {},
             ),
-            Expanded(child: page),
+            // A group of its own, as a shell gives its page: Tab goes from the
+            // rail to the page's first control.
+            Expanded(
+              child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: rawFocusInView,
+                ),
+                child: page,
+              ),
+            ),
           ],
         ),
       ),
