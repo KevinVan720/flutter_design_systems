@@ -1,6 +1,8 @@
 /// Flutter controls in neutral greys with coloured light at their edges.
 library;
 
+export 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputType;
 export 'package:flutter/widgets.dart';
 
 export 'src/app.dart';
