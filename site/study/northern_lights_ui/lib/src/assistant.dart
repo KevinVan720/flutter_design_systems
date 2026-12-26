@@ -139,6 +139,12 @@ class _AuroraAssistant extends AssistantKit {
     controller: controller,
     newCount: newCount,
     onFollowingChanged: onFollowing,
+    // On the column's edge.
+    style: AuroraStyle(
+      padding: WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: margin, vertical: 12),
+      ),
+    ),
     child: child,
   );
 
