@@ -2,7 +2,7 @@
 
 What people press is a panel that stands a little in front of a wall, with a lamp behind it, so that its light falls on the wall round it. What they fill, such as a field, a slider or a checkbox, is an opening in the wall with light inside. A press pushes the panel to the wall, and its light gets narrow and bright.
 
-Most of a page stays dark. What glows is the place someone is at, the main action and what is running.
+Most of a page stays dark. What glows is the chosen place, the main action and what is running.
 
 ## When to use it
 
