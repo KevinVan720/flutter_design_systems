@@ -327,6 +327,7 @@ extension _Projects on _WorkspaceState {
                     height: 220,
                     categories: chart.labels,
                     semanticLabel: w.hoursToDate,
+                    formatY: (hours) => w.wholeHours((hours * 60).round()),
                     series: [
                       // The budget behind, the hours to date in front of it.
                       RawChartSeries(
