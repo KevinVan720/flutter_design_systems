@@ -615,7 +615,8 @@ void main() {
         final page = tester.getRect(find.byType(HyperChatBubble));
         final mine = tester.getRect(find.byType(HyperSurface));
         expect(ltr ? mine.right : mine.left, ltr ? page.right : page.left);
-        expect(mine.width, lessThanOrEqualTo(page.width * 0.8 + 0.5));
+        // On a phone nearly as wide as the page, and never quite.
+        expect(mine.width, lessThanOrEqualTo(page.width * 0.93 + 0.5));
         await show(
           tester,
           _bubble(side: HyperChatSide.incoming),

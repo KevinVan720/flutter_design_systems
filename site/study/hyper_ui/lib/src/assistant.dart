@@ -208,14 +208,23 @@ class _HyperAssistant extends AssistantKit {
     required Widget title,
     required Widget mark,
     required Widget child,
-  }) => HyperDisclosure(
-    title: title,
-    leading: mark,
-    // Its mark stands on the edge of the answer's words.
-    style: const HyperStyle(
-      padding: WidgetStatePropertyAll(EdgeInsets.symmetric(vertical: 8)),
+  }) => Builder(
+    builder: (context) => HyperDisclosure(
+      title: title,
+      leading: mark,
+      // Its mark stands on the edge of the answer's words, and it is quieter
+      // than the answer.
+      style: HyperStyle(
+        padding: const WidgetStatePropertyAll(
+          EdgeInsets.symmetric(vertical: 8),
+        ),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 44)),
+        textStyle: WidgetStatePropertyAll(
+          quiet(context).copyWith(fontSize: 15),
+        ),
+      ),
+      child: child,
     ),
-    child: child,
   );
 
   @override
@@ -420,14 +429,15 @@ class _HyperAssistant extends AssistantKit {
       semanticLabel: w.assistantHint,
       minLines: 1,
       maxLines: 6,
-      // As high and as round as the bar with the app's places.
+      // A card with the corners of one.
       style: HyperStyle(
+        backgroundColor: WidgetStatePropertyAll(theme.colors.card),
         minimumSize: const WidgetStatePropertyAll(Size(0, _fieldHeight)),
         borderRadius: const WidgetStatePropertyAll(
-          BorderRadius.all(Radius.circular(_fieldHeight / 2)),
+          BorderRadius.all(Radius.circular(20)),
         ),
         padding: const WidgetStatePropertyAll(
-          EdgeInsetsDirectional.fromSTEB(20, 14, 8, 14),
+          EdgeInsetsDirectional.fromSTEB(17, 16, 10, 16),
         ),
         textStyle: WidgetStatePropertyAll(_type(context).reading),
       ),
@@ -450,7 +460,7 @@ class _HyperAssistant extends AssistantKit {
     );
   }
 
-  static const double _fieldHeight = 54;
+  static const double _fieldHeight = 58;
 
   @override
   Widget speaking(
@@ -465,9 +475,9 @@ class _HyperAssistant extends AssistantKit {
     child: HyperCard(
       style: const HyperStyle(
         borderRadius: WidgetStatePropertyAll(
-          BorderRadius.all(Radius.circular(_fieldHeight / 2)),
+          BorderRadius.all(Radius.circular(20)),
         ),
-        padding: WidgetStatePropertyAll(EdgeInsets.all(5)),
+        padding: WidgetStatePropertyAll(EdgeInsets.all(7)),
       ),
       child: Row(
         spacing: 12,

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -26,7 +28,7 @@ typedef HyperChatRunPosition = RawChatRunPosition;
 /// {@category Containers}
 typedef HyperChatStatus = RawChatStatus;
 
-/// One message of a conversation: yours at the reading end and in the
+/// One message of a conversation: yours at the reading end and in a pale
 /// accent.
 ///
 /// While yours is on its way it is paler; one that was not sent says how to
@@ -106,7 +108,13 @@ class HyperChatBubble extends StatelessWidget {
           heightFactor: 1,
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              maxWidth: box.hasBoundedWidth ? box.maxWidth * 0.8 : 480,
+              // On a phone it may be nearly as wide as the page.
+              maxWidth: box.hasBoundedWidth
+                  ? math.max(
+                      box.maxWidth * 0.8,
+                      math.min(box.maxWidth * 0.93, 328),
+                    )
+                  : 480,
             ),
             child: _message(context, details),
           ),
@@ -128,6 +136,18 @@ class HyperChatBubble extends StatelessWidget {
     final about = [?details.timeLabel, ?details.statusLabel].join(' · ');
     final retry = details.retry;
     const beside = EdgeInsets.symmetric(horizontal: _inset);
+    final theirs = part.ground == HyperGroundKind.page
+        ? c.card
+        : part.ground.fillColor(c);
+    // Yours is a card with a breath of the accent, less while it is on its way
+    // and where the words need more contrast.
+    final tint =
+        (!c.isDark
+            ? 0.19
+            : part.isStrong
+            ? 0.16
+            : 0.34) *
+        (status == HyperChatStatus.sending ? 0.5 : 1);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: mine
@@ -141,31 +161,17 @@ class HyperChatBubble extends StatelessWidget {
           ),
         part.surface(
           HyperFace(
-            fill: !mine
-                ? (part.ground == HyperGroundKind.page
-                      ? c.card
-                      : part.ground.fillColor(c))
-                : status == HyperChatStatus.sending
-                ? c.fade(part.accent)
-                : part.accent,
-            radius: 20,
+            fill: mine
+                ? Color.alphaBlend(part.accent.withValues(alpha: tint), theirs)
+                : theirs,
+            radius: 16,
           ),
           washes: false,
           child: Padding(
             padding: part.padding(
               const EdgeInsets.symmetric(horizontal: _inset, vertical: 11),
             ),
-            child: Text(
-              text,
-              style: part.text(
-                type.reading,
-                part.ink(
-                  !mine || status == HyperChatStatus.sending
-                      ? c.ink
-                      : part.onAccent,
-                ),
-              ),
-            ),
+            child: Text(text, style: part.text(type.reading, part.ink(c.ink))),
           ),
         ),
         if (details.closesRun && (about.isNotEmpty || retry != null))
