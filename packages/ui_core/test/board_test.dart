@@ -384,6 +384,23 @@ void main() {
       expect(focused(), 'b');
     });
 
+    testWidgets('a card shows its focus in the column it was moved to', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board());
+      await key(tester, LogicalKeyboardKey.tab);
+      expect(cards['a']!.states, contains(WidgetState.focused));
+      for (final pressed in [
+        LogicalKeyboardKey.space,
+        LogicalKeyboardKey.arrowRight,
+        LogicalKeyboardKey.space,
+      ]) {
+        await key(tester, pressed);
+        expect(cards['a']!.states, contains(WidgetState.focused));
+      }
+      expect(lists['doing'], contains('a'));
+    });
+
     testWidgets('Tab goes through one column, then the next', (tester) async {
       final nodes = [
         for (final name in ['todo', 'done']) FocusNode(debugLabel: name),

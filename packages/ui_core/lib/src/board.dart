@@ -415,7 +415,7 @@ class _Lane {
 class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     with TickerProviderStateMixin {
   final Map<Object, _Lane> _lanes = {};
-  final Map<Object, FocusNode> _nodes = {};
+  final Map<Object, _CardNode> _nodes = {};
   final OverlayPortalController _overlay = OverlayPortalController();
   ScrollController? _ownController;
 
@@ -460,11 +460,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   _Lane _lane(Object column) => _lanes.putIfAbsent(column, _Lane.new);
 
-  FocusNode _node(Object key) => _nodes.putIfAbsent(
+  _CardNode _node(Object key) => _nodes.putIfAbsent(
     key,
-    () =>
-        FocusNode(debugLabel: 'RawBoard card')
-          ..addListener(() => _focusChanged(key)),
+    () => _CardNode()..addListener(() => _focusChanged(key)),
   );
 
   RawBoardColumn<T>? _column(Object id) {
@@ -1190,6 +1188,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       key: ValueKey<Object>(key),
       lane: _lane(column.id),
       itemKey: key,
+      node: node,
       order: _order,
       // Not a slot, which opens where the card is.
       motion: isSlot ? null : widget.motion,
@@ -1419,6 +1418,14 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   }
 }
 
+// A card's focus. A card that changes its column with the focus is built anew
+// there, and is told that it has it.
+class _CardNode extends FocusNode {
+  _CardNode() : super(debugLabel: 'RawBoard card');
+
+  void tell() => notifyListeners();
+}
+
 // One card in its column: known to the column by its key, and gliding to its
 // new place as the order changes.
 class _BoardItem extends StatefulWidget {
@@ -1426,6 +1433,7 @@ class _BoardItem extends StatefulWidget {
     super.key,
     required this.lane,
     required this.itemKey,
+    required this.node,
     required this.order,
     required this.motion,
     required this.child,
@@ -1433,6 +1441,7 @@ class _BoardItem extends StatefulWidget {
 
   final _Lane lane;
   final Object itemKey;
+  final _CardNode node;
   final int order;
   final RawMotion? motion;
   final Widget child;
@@ -1452,6 +1461,11 @@ class _BoardItemState extends State<_BoardItem>
   void initState() {
     super.initState();
     widget.lane.items[widget.itemKey] = this;
+    if (widget.node.hasPrimaryFocus) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.node.tell();
+      });
+    }
   }
 
   @override
