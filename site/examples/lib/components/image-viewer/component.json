@@ -6,6 +6,7 @@
     "open-photos": "Open a photo"
   },
   "opens": "click",
+  "align": "center",
   "previewHeight": 560,
   "phonePreviewHeight": 560
 }

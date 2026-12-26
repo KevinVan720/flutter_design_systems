@@ -225,6 +225,7 @@ class Component {
             phonePreviewHeight: value['phonePreviewHeight'] as int?,
           ),
       },
+      align = data['align'] as String?,
       opens = data['opens'] as String?,
       openText = data['openText'] as String?,
       examples = (data['examples'] as Json).cast<String, String>(),
@@ -258,6 +259,10 @@ class Component {
   /// look.
   final Map<String, ({int? previewHeight, int? phonePreviewHeight})>
   examplePreviewHeights;
+
+  /// 'center' for an example that stands in the middle of a frame of a set height; null: at its top, over the room for
+  /// what opens.
+  final String? align;
 
   /// How the part opens, for a part that does ('click' or 'hover'): its frame holds it open too, which
   /// site/tool/preview_fit_test.mjs checks.
@@ -320,6 +325,9 @@ Map<String, Component> discoverComponents() {
     }
     if (component.phonePreviewHeight case final height? when height <= 0) {
       throw StateError('$slug needs a positive phonePreviewHeight');
+    }
+    if (component.align case final align? when align != 'center') {
+      throw StateError('$slug: align is center or nothing: $align');
     }
     if (component.opens case final opens?
         when opens != 'click' && opens != 'hover') {
@@ -746,7 +754,7 @@ String bodyFor(
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"${component.previewHeightIn(id, example) == null ? '' : ' data-height="${component.previewHeightIn(id, example)}"'}${component.phonePreviewHeightIn(id, example) == null ? '' : ' data-phone-height="${component.phonePreviewHeightIn(id, example)}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport"${component.previewHeightIn(id, example) == null ? '' : ' data-height="${component.previewHeightIn(id, example)}"'}${component.phonePreviewHeightIn(id, example) == null ? '' : ' data-phone-height="${component.phonePreviewHeightIn(id, example)}"'}${component.align == null ? '' : ' data-align="${component.align}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="$example-code" aria-labelledby="$example-code-tab" hidden>

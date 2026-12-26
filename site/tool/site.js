@@ -46,7 +46,7 @@ function renderSettings() {
     // it does on a phone.
     const height = Math.max(Number(viewport.dataset.height ?? 0), phone ? Number(viewport.dataset.phoneHeight ?? 0) : 0);
     const query = new URLSearchParams(state);
-    if (height) query.set('align', 'top');
+    if (height && viewport.dataset.align !== 'center') query.set('align', 'top');
     if (readerMode) target.searchParams.set('a11y', '1');
     target.hash = '/' + [select.value, page.page, example.dataset.example].join('/') + '?' + query;
     viewport.classList.toggle('phone-frame', phone);

@@ -104,8 +104,9 @@ async function readFrames(page, width, look, from = look) {
       .map(example => {
         const viewport = example.querySelector('.viewport');
         const frame = viewport.getBoundingClientRect();
-        // A frame of a set height shows its example at the top (site.js).
-        return [example.dataset.example, [Math.round(frame.width), Math.round(frame.height), viewport.style.height !== '']];
+        // A frame of a set height shows its example at the top, unless the page asks for the middle (site.js).
+        return [example.dataset.example, [Math.round(frame.width), Math.round(frame.height),
+          viewport.style.height !== '' && viewport.dataset.align !== 'center']];
       })));
   } finally {
     await tab.close();
