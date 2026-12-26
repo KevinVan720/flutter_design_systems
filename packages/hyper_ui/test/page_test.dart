@@ -67,13 +67,13 @@ void main() {
     tester,
   ) async {
     await _page(tester, 1440);
-    expect(held(tester).left, 280 + 24);
+    expect(held(tester).left, 272 + 24);
     expect(held(tester).right, 1440 - 24);
     final edge = inside(tester);
     for (final width in [1920.0, 2560.0]) {
       await _page(tester, width);
       expect(held(tester).width, hyperPageWidth);
-      expect(held(tester).center.dx, 280 + (width - 280) / 2);
+      expect(held(tester).center.dx, 272 + (width - 272) / 2);
       expect(inside(tester), edge, reason: 'the bar at $width');
     }
   });
@@ -85,7 +85,7 @@ void main() {
     expect(held(tester).width, 640);
     final edge = inside(tester);
     await _page(tester, 1920, maxWidth: double.infinity);
-    expect(held(tester).left, 280 + 24);
+    expect(held(tester).left, 272 + 24);
     expect(held(tester).right, 1920 - 24);
     expect(inside(tester), edge);
     await _page(tester, 1920, padding: const EdgeInsets.all(40));

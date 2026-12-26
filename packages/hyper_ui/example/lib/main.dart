@@ -24,11 +24,7 @@ class _ExampleState extends State<Example> {
     feel: HyperFeel(give: give),
     home: HyperScaffold(
       destinations: const [
-        HyperDestination(
-          icon: HyperIcon(HyperIcons.home),
-          sideIcon: HyperIcon(HyperIcons.homeOutline),
-          label: 'Today',
-        ),
+        HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Today'),
         HyperDestination(
           icon: HyperIcon(HyperIcons.settings),
           label: 'Settings',

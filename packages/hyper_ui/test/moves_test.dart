@@ -470,7 +470,7 @@ void main() {
     ) async {
       await _app(tester, app(), size: const Size(1440, 900));
       Rect body() => tester.getRect(find.byKey(const ValueKey('body')));
-      expect(body().left, 280);
+      expect(body().left, 272);
       expect(find.text('Tasks').hitTestable(), findsOneWidget);
       await tester.tap(find.byType(HyperIconButton).first);
       await wait(tester);

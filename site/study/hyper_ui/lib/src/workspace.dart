@@ -1,13 +1,13 @@
 part of '../stint_hyper.dart';
 
-// The places, their icon in the bar and in the list at the side.
+// The places and their icons.
 const _places = [
-  (Place.today, HyperIcons.home, HyperIcons.homeOutline),
-  (Place.tasks, HyperIcons.checklist, HyperIcons.checklistOutline),
-  (Place.projects, HyperIcons.folder, HyperIcons.folderOutline),
-  (Place.time, HyperIcons.clockFilled, HyperIcons.clock),
-  (Place.assistant, HyperIcons.chat, HyperIcons.chatOutline),
-  (Place.settings, HyperIcons.settings, HyperIcons.settingsOutline),
+  (Place.today, HyperIcons.home),
+  (Place.tasks, HyperIcons.checklist),
+  (Place.projects, HyperIcons.folder),
+  (Place.time, HyperIcons.clockFilled),
+  (Place.assistant, HyperIcons.chat),
+  (Place.settings, HyperIcons.settings),
 ];
 
 // The projects' own colours, as tiles.
@@ -155,7 +155,7 @@ class _WorkspaceState extends State<_Workspace> {
       page.currentContext ?? context,
       hintText: w.findCommand,
       commands: [
-        for (final (place, _, icon) in _places)
+        for (final (place, icon) in _places)
           HyperCommand(
             label: w.place(place),
             icon: HyperIcon(icon),
@@ -414,10 +414,9 @@ class _WorkspaceState extends State<_Workspace> {
       final here = wide ? open : open.inBar;
       final shell = HyperScaffold(
         destinations: [
-          for (final (place, icon, sideIcon) in places)
+          for (final (place, icon) in places)
             HyperDestination(
               icon: HyperIcon(icon),
-              sideIcon: HyperIcon(sideIcon),
               label: wide ? w.place(place) : w.placeShort(place),
             ),
         ],

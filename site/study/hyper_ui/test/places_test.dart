@@ -154,11 +154,11 @@ void main() {
           for (final element in all.evaluate())
             tester.getRect(find.byElementPredicate((e) => e == element)),
         ].reduce((a, b) => a.expandToInclude(b));
-        final room = math.min(1200, width - 280 - 48);
+        final room = math.min(1200, width - 272 - 48);
         expect(cards.width, closeTo(room, 0.01), reason: page);
         expect(
           cards.center.dx,
-          closeTo(280 + (width - 280) / 2, 0.01),
+          closeTo(272 + (width - 272) / 2, 0.01),
           reason: page,
         );
         final button = tester.getCenter(

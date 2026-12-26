@@ -28,22 +28,13 @@ import 'places.dart';
 @immutable
 class HyperDestination {
   /// A place shown as [icon] and [label].
-  const HyperDestination({
-    required this.icon,
-    required this.label,
-    this.sideIcon,
-    this.badge,
-  });
+  const HyperDestination({required this.icon, required this.label, this.badge});
 
-  /// Its icon in the bar: a filled one.
+  /// Its icon: a filled one.
   final Widget icon;
 
   /// Its name.
   final String label;
-
-  /// Its icon in the list at a wide window's side, one in outline; [icon] when
-  /// null.
-  final Widget? sideIcon;
 
   /// A short count: on the icon in the bar, after the name in the list.
   final String? badge;
@@ -165,7 +156,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   // How much of the window the list takes: more for large words, so that a long
   // one isn't broken.
   static double _widthOf(BuildContext context) =>
-      280 * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.35);
+      272 * (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(1.0, 1.35);
 
   void _choose(int index, {required bool over}) {
     if (over && (_side ?? false)) setState(() => _side = false);
@@ -188,7 +179,7 @@ class _HyperScaffoldState extends State<HyperScaffold> {
       paints: wide,
       child: Builder(
         builder: (context) {
-          final beside = box.maxWidth >= _beside + _widthOf(context) - 280;
+          final beside = box.maxWidth >= _beside + _widthOf(context) - 272;
           final open = wide && (_side ?? beside);
           return RawAdaptiveShell(
             mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
@@ -305,6 +296,10 @@ class _HyperScaffoldState extends State<HyperScaffold> {
     return RawToasterKeepClear(
       child: _GlassBar(
         part: part,
+        // Over whatever a wide page shows it covers more than a phone's bar.
+        fill: part.colors.isDark || part.colors.isScene
+            ? null
+            : part.colors.bar.withValues(alpha: 0.78),
         child: Padding(
           padding: const EdgeInsets.all(3),
           child: Row(
@@ -414,14 +409,18 @@ class _HyperScaffoldState extends State<HyperScaffold> {
       child: SizedBox(
         width: width,
         child: Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 12, 0, 12),
+          padding: const EdgeInsets.all(12),
           child: HyperSurface(
             feel: part.feel,
             face: HyperFace(
               // Beside the page nothing goes on behind it that could be seen.
               fill: beside && !c.isScene
-                  ? Color.alphaBlend(c.raised, c.page)
+                  ? Color.lerp(c.page, c.card, 0.45)!
                   : c.raised,
+              edge: c.isScene
+                  ? null
+                  : Color(c.isDark ? 0x14FFFFFF : 0xFFFFFFFF),
+              edgeWidth: c.isScene ? 0 : 1,
               material: beside ? HyperMaterial.card : HyperMaterial.glass,
               radius: 20 * part.feel.corners!,
               lift: HyperLift.low,
@@ -657,10 +656,13 @@ class _BarPiece extends StatelessWidget {
 
 // The pill of glass an app's places stand on.
 class _GlassBar extends StatelessWidget {
-  const _GlassBar({required this.part, required this.child});
+  const _GlassBar({required this.part, required this.child, this.fill});
 
   final HyperPart part;
   final Widget child;
+
+  /// Its colour; the bar's own when null.
+  final Color? fill;
 
   @override
   Widget build(BuildContext context) => HyperGround(
@@ -668,7 +670,7 @@ class _GlassBar extends StatelessWidget {
     child: HyperSurface(
       feel: part.feel,
       face: HyperFace(
-        fill: part.colors.bar,
+        fill: fill ?? part.colors.bar,
         material: HyperMaterial.glass,
         radius: part.feel.corners == 0 ? 0 : 100,
         lift: HyperLift.low,
@@ -1004,7 +1006,7 @@ class _Place extends StatelessWidget {
   }
 
   Widget _row(HyperPart part, Color ink) => ConstrainedBox(
-    constraints: BoxConstraints(minHeight: part.height(46)),
+    constraints: BoxConstraints(minHeight: part.height(44)),
     child: Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 14, 6),
       child: HyperWords(
@@ -1015,7 +1017,7 @@ class _Place extends StatelessWidget {
           ),
           ink,
         ),
-        iconSize: 24,
+        iconSize: 22,
         child: Row(
           children: [
             // The words begin at one place after an icon and after a tile.
@@ -1024,7 +1026,7 @@ class _Place extends StatelessWidget {
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
-                child: destination.sideIcon ?? destination.icon,
+                child: destination.icon,
               ),
             ),
             const SizedBox(width: 12),
