@@ -69,6 +69,14 @@ class StudioComponentThemes with Diagnosticable {
     this.lampRing,
     this.spinner,
     this.skeleton,
+    this.animatedRows,
+    this.arrivingText,
+    this.codeBlock,
+    this.counter,
+    this.followEnd,
+    this.soundBars,
+    this.swap,
+    this.workMark,
     this.statusView,
     this.banner,
     this.menu,
@@ -248,6 +256,30 @@ class StudioComponentThemes with Diagnosticable {
   /// The style of [StudioSkeleton].
   final StudioStyle? skeleton;
 
+  /// `StudioAnimatedRows`'s.
+  final StudioStyle? animatedRows;
+
+  /// `StudioArrivingText`'s.
+  final StudioStyle? arrivingText;
+
+  /// `StudioCodeBlock`'s.
+  final StudioStyle? codeBlock;
+
+  /// `StudioCounter`'s.
+  final StudioStyle? counter;
+
+  /// `StudioFollowEnd`'s.
+  final StudioStyle? followEnd;
+
+  /// `StudioSoundBars`'s.
+  final StudioStyle? soundBars;
+
+  /// `StudioSwap`'s.
+  final StudioStyle? swap;
+
+  /// `StudioWorkMark`'s.
+  final StudioStyle? workMark;
+
   /// The style of [StudioStatusView].
   final StudioStyle? statusView;
 
@@ -405,6 +437,14 @@ class StudioComponentThemes with Diagnosticable {
     StudioStyle? lampRing,
     StudioStyle? spinner,
     StudioStyle? skeleton,
+    StudioStyle? animatedRows,
+    StudioStyle? arrivingText,
+    StudioStyle? codeBlock,
+    StudioStyle? counter,
+    StudioStyle? followEnd,
+    StudioStyle? soundBars,
+    StudioStyle? swap,
+    StudioStyle? workMark,
     StudioStyle? statusView,
     StudioStyle? banner,
     StudioStyle? menu,
@@ -489,6 +529,14 @@ class StudioComponentThemes with Diagnosticable {
     lampRing: lampRing ?? this.lampRing,
     spinner: spinner ?? this.spinner,
     skeleton: skeleton ?? this.skeleton,
+    animatedRows: animatedRows ?? this.animatedRows,
+    arrivingText: arrivingText ?? this.arrivingText,
+    codeBlock: codeBlock ?? this.codeBlock,
+    counter: counter ?? this.counter,
+    followEnd: followEnd ?? this.followEnd,
+    soundBars: soundBars ?? this.soundBars,
+    swap: swap ?? this.swap,
+    workMark: workMark ?? this.workMark,
     statusView: statusView ?? this.statusView,
     banner: banner ?? this.banner,
     menu: menu ?? this.menu,
@@ -578,6 +626,14 @@ class StudioComponentThemes with Diagnosticable {
       lampRing: other.lampRing ?? lampRing,
       spinner: other.spinner ?? spinner,
       skeleton: other.skeleton ?? skeleton,
+      animatedRows: other.animatedRows ?? animatedRows,
+      arrivingText: other.arrivingText ?? arrivingText,
+      codeBlock: other.codeBlock ?? codeBlock,
+      counter: other.counter ?? counter,
+      followEnd: other.followEnd ?? followEnd,
+      soundBars: other.soundBars ?? soundBars,
+      swap: other.swap ?? swap,
+      workMark: other.workMark ?? workMark,
       statusView: other.statusView ?? statusView,
       banner: other.banner ?? banner,
       menu: other.menu ?? menu,
@@ -673,6 +729,14 @@ class StudioComponentThemes with Diagnosticable {
       lampRing: s(a.lampRing, b.lampRing),
       spinner: s(a.spinner, b.spinner),
       skeleton: s(a.skeleton, b.skeleton),
+      animatedRows: s(a.animatedRows, b.animatedRows),
+      arrivingText: s(a.arrivingText, b.arrivingText),
+      codeBlock: s(a.codeBlock, b.codeBlock),
+      counter: s(a.counter, b.counter),
+      followEnd: s(a.followEnd, b.followEnd),
+      soundBars: s(a.soundBars, b.soundBars),
+      swap: s(a.swap, b.swap),
+      workMark: s(a.workMark, b.workMark),
       statusView: s(a.statusView, b.statusView),
       banner: s(a.banner, b.banner),
       menu: s(a.menu, b.menu),
@@ -760,6 +824,14 @@ class StudioComponentThemes with Diagnosticable {
     lampRing,
     spinner,
     skeleton,
+    animatedRows,
+    arrivingText,
+    codeBlock,
+    counter,
+    followEnd,
+    soundBars,
+    swap,
+    workMark,
     statusView,
     banner,
     menu,
@@ -856,6 +928,14 @@ class StudioComponentThemes with Diagnosticable {
       ('lampRing', lampRing),
       ('spinner', spinner),
       ('skeleton', skeleton),
+      ('animatedRows', animatedRows),
+      ('arrivingText', arrivingText),
+      ('codeBlock', codeBlock),
+      ('counter', counter),
+      ('followEnd', followEnd),
+      ('soundBars', soundBars),
+      ('swap', swap),
+      ('workMark', workMark),
       ('statusView', statusView),
       ('banner', banner),
       ('menu', menu),

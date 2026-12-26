@@ -2591,6 +2591,7 @@ class StudioGroove extends StatelessWidget {
       child: SizedBox(
         height: 2,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(child: ColoredBox(color: colors.groove)),
             Expanded(child: ColoredBox(color: colors.edgeLight)),

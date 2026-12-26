@@ -975,6 +975,14 @@ class GlossThemeData with Diagnosticable {
     this.sectionHeaderStyle,
     this.timelineStyle,
     this.skeletonStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
     this.ratingStyle,
     this.fileDropStyle,
     this.datePickerStyle,
@@ -1395,6 +1403,30 @@ class GlossThemeData with Diagnosticable {
   /// Style for [GlossSkeleton].
   final GlossStyle? skeletonStyle;
 
+  /// Style for `GlossAnimatedRows`.
+  final GlossStyle? animatedRowsStyle;
+
+  /// Style for `GlossArrivingText`.
+  final GlossStyle? arrivingTextStyle;
+
+  /// Style for `GlossCodeBlock`.
+  final GlossStyle? codeBlockStyle;
+
+  /// Style for `GlossCounter`.
+  final GlossStyle? counterStyle;
+
+  /// Style for `GlossFollowEnd`.
+  final GlossStyle? followEndStyle;
+
+  /// Style for `GlossSoundBars`.
+  final GlossStyle? soundBarsStyle;
+
+  /// Style for `GlossSwap`.
+  final GlossStyle? swapStyle;
+
+  /// Style for `GlossWorkMark`.
+  final GlossStyle? workMarkStyle;
+
   /// Style for [GlossRating].
   final GlossStyle? ratingStyle;
 
@@ -1586,6 +1618,14 @@ class GlossThemeData with Diagnosticable {
     GlossStyle? sectionHeaderStyle,
     GlossStyle? timelineStyle,
     GlossStyle? skeletonStyle,
+    GlossStyle? animatedRowsStyle,
+    GlossStyle? arrivingTextStyle,
+    GlossStyle? codeBlockStyle,
+    GlossStyle? counterStyle,
+    GlossStyle? followEndStyle,
+    GlossStyle? soundBarsStyle,
+    GlossStyle? swapStyle,
+    GlossStyle? workMarkStyle,
     GlossStyle? ratingStyle,
     GlossStyle? fileDropStyle,
     GlossStyle? datePickerStyle,
@@ -1712,6 +1752,14 @@ class GlossThemeData with Diagnosticable {
     sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     ratingStyle: ratingStyle ?? this.ratingStyle,
     fileDropStyle: fileDropStyle ?? this.fileDropStyle,
     datePickerStyle: datePickerStyle ?? this.datePickerStyle,
@@ -1820,6 +1868,14 @@ class GlossThemeData with Diagnosticable {
     sectionHeaderStyle,
     timelineStyle,
     skeletonStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
     ratingStyle,
     fileDropStyle,
     datePickerStyle,
@@ -1928,6 +1984,14 @@ class GlossThemeData with Diagnosticable {
     'sectionHeaderStyle',
     'timelineStyle',
     'skeletonStyle',
+    'animatedRowsStyle',
+    'arrivingTextStyle',
+    'codeBlockStyle',
+    'counterStyle',
+    'followEndStyle',
+    'soundBarsStyle',
+    'swapStyle',
+    'workMarkStyle',
     'ratingStyle',
     'fileDropStyle',
     'datePickerStyle',
@@ -2130,6 +2194,22 @@ class GlossThemeData with Diagnosticable {
       ),
       timelineStyle: RawStyle.lerp(a.timelineStyle, b.timelineStyle, t),
       skeletonStyle: RawStyle.lerp(a.skeletonStyle, b.skeletonStyle, t),
+      animatedRowsStyle: RawStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      arrivingTextStyle: RawStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      codeBlockStyle: RawStyle.lerp(a.codeBlockStyle, b.codeBlockStyle, t),
+      counterStyle: RawStyle.lerp(a.counterStyle, b.counterStyle, t),
+      followEndStyle: RawStyle.lerp(a.followEndStyle, b.followEndStyle, t),
+      soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
+      swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
+      workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
       ratingStyle: RawStyle.lerp(a.ratingStyle, b.ratingStyle, t),
       fileDropStyle: RawStyle.lerp(a.fileDropStyle, b.fileDropStyle, t),
       datePickerStyle: RawStyle.lerp(a.datePickerStyle, b.datePickerStyle, t),

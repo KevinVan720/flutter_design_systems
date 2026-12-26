@@ -10,7 +10,9 @@ extension _Today on _WorkspaceState {
       topBar: ComicAppBar(
         title: Text(w.today),
         actions: [
-          icon(ComicGlyphs.info, w.takeTour, takeTour),
+          // A phone's bar has no place for Settings.
+          if (onPhone)
+            icon(ComicGlyphs.settings, w.settings, () => go(Place.settings)),
           KeyedSubtree(key: commandSpot, child: commands),
         ],
       ),

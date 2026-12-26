@@ -1925,6 +1925,14 @@ class RetroDesktopThemeData with Diagnosticable {
     RetroDesktopStyle? paginationTheme,
     RetroDesktopStyle? colorPickerTheme,
     RetroDesktopStyle? desktopTheme,
+    RetroDesktopStyle? animatedRowsTheme,
+    RetroDesktopStyle? arrivingTextTheme,
+    RetroDesktopStyle? codeBlockTheme,
+    RetroDesktopStyle? counterTheme,
+    RetroDesktopStyle? followEndTheme,
+    RetroDesktopStyle? soundBarsTheme,
+    RetroDesktopStyle? swapTheme,
+    RetroDesktopStyle? workMarkTheme,
   }) => RetroDesktopThemeData._(
     id,
     _palette,
@@ -2003,6 +2011,14 @@ class RetroDesktopThemeData with Diagnosticable {
         pagination: paginationTheme,
         colorPicker: colorPickerTheme,
         desktop: desktopTheme,
+        animatedRows: animatedRowsTheme,
+        arrivingText: arrivingTextTheme,
+        codeBlock: codeBlockTheme,
+        counter: counterTheme,
+        followEnd: followEndTheme,
+        soundBars: soundBarsTheme,
+        swap: swapTheme,
+        workMark: workMarkTheme,
       ),
     ),
   );
@@ -2239,6 +2255,30 @@ class RetroDesktopThemeData with Diagnosticable {
 
   /// The desktop's background appearance.
   RetroDesktopStyle get desktopTheme => _components.desktop;
+
+  /// A `RetroDesktopAnimatedRows`'s appearance.
+  RetroDesktopStyle get animatedRowsTheme => _components.animatedRows;
+
+  /// A `RetroDesktopArrivingText`'s appearance.
+  RetroDesktopStyle get arrivingTextTheme => _components.arrivingText;
+
+  /// A `RetroDesktopCodeBlock`'s appearance.
+  RetroDesktopStyle get codeBlockTheme => _components.codeBlock;
+
+  /// A `RetroDesktopCounter`'s appearance.
+  RetroDesktopStyle get counterTheme => _components.counter;
+
+  /// A `RetroDesktopFollowEnd`'s appearance.
+  RetroDesktopStyle get followEndTheme => _components.followEnd;
+
+  /// A `RetroDesktopSoundBars`'s appearance.
+  RetroDesktopStyle get soundBarsTheme => _components.soundBars;
+
+  /// A `RetroDesktopSwap`'s appearance.
+  RetroDesktopStyle get swapTheme => _components.swap;
+
+  /// A `RetroDesktopWorkMark`'s appearance.
+  RetroDesktopStyle get workMarkTheme => _components.workMark;
 }
 
 /// [theme] with [motion]: Retro Desktop's own tests time its parts in motions an app does not set (the look is

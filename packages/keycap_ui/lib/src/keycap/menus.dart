@@ -803,6 +803,7 @@ class KeycapHoverCard extends StatelessWidget {
     required this.card,
     this.width = 280,
     this.style,
+    this.controller,
   });
 
   /// What a pointer rests on.
@@ -820,12 +821,17 @@ class KeycapHoverCard extends StatelessWidget {
   /// and `textStyle`.
   final KeycapStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
       dampingRatio: KeycapTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: KeycapTheme.of(context).motion.panelSpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: RawPopoverPlacement(

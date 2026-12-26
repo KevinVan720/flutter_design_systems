@@ -5,6 +5,7 @@ const _channels = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.slidersHorizontal,
 ];
 
@@ -244,6 +245,10 @@ class _WorkspaceState extends State<_Workspace> {
     ),
   };
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < StudioMetrics.tablet;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -263,27 +268,28 @@ class _WorkspaceState extends State<_Workspace> {
           Place.tasks => tasks(),
           Place.projects => projectsPlace(),
           Place.time => time(),
+          Place.assistant => assistant(),
           Place.settings => settings(),
         },
       );
+      final places = onPhone ? Place.bar : Place.values;
+      final chosen = places.indexOf(onPhone ? c.place.inBar : c.place);
       // The shell's keys have no room for large words on a phone: there the
       // keys are Stint's own, each as wide as its word asks.
-      final large =
-          MediaQuery.sizeOf(ctx).width < StudioMetrics.tablet &&
-          MediaQuery.textScalerOf(ctx).scale(1) > 1.5;
+      final large = onPhone && MediaQuery.textScalerOf(ctx).scale(1) > 1.5;
       final shell = large
           ? RawAdaptiveShell(
               mode: RawNavigationMode.bar,
-              selectedIndex: c.place.index,
+              selectedIndex: chosen,
               showNavigation: c.draft == null && c.openedProject == null,
               destinations: [
-                for (final p in Place.values)
+                for (final p in places)
                   RawNavigationDestination(
                     label: w.place(p),
                     icon: Icon(_channels[p.index]),
                   ),
               ],
-              onDestinationSelected: (i) => go(Place.values[i]),
+              onDestinationSelected: (i) => go(places[i]),
               destinationBuilder: (ctx, d, s) {
                 final colors = rack.colors,
                     selected = s.states.contains(WidgetState.selected);
@@ -299,7 +305,7 @@ class _WorkspaceState extends State<_Workspace> {
                     )
                     .backlitIf(colors, selected);
                 return AnimatedStudioSurface(
-                  key: ValueKey(Place.values[s.index]),
+                  key: ValueKey(places[s.index]),
                   decoration: face,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
@@ -337,7 +343,7 @@ class _WorkspaceState extends State<_Workspace> {
                   child: Row(
                     spacing: 2,
                     children: [
-                      for (final p in Place.values)
+                      for (final (i, p) in places.indexed)
                         Expanded(
                           flex:
                               (TextPainter.computeWidth(
@@ -352,7 +358,7 @@ class _WorkspaceState extends State<_Workspace> {
                                       ) +
                                       12)
                                   .ceil(),
-                          child: n.destinations[p.index],
+                          child: n.destinations[i],
                         ),
                     ],
                   ),
@@ -363,15 +369,15 @@ class _WorkspaceState extends State<_Workspace> {
           : StudioAppShell(
               brand: Text('Stint'),
               destinations: [
-                for (final p in Place.values)
+                for (final p in places)
                   StudioDestination(
                     icon: Icon(_channels[p.index]),
                     label: Text(w.place(p)),
                     key: ValueKey(p),
                   ),
               ],
-              selectedIndex: c.place.index,
-              onSelected: (i) => go(Place.values[i]),
+              selectedIndex: chosen,
+              onSelected: (i) => go(places[i]),
               showPlaces: c.draft == null,
               child: body,
             );
@@ -406,10 +412,12 @@ class _WorkspaceState extends State<_Workspace> {
     String title,
     Widget body, {
     double maxWidth = 1200,
+    Widget? leading,
     List<Widget>? actions,
   }) => StudioScreen(
     topBar: StudioAppBar(
       title: Text(title),
+      leading: leading,
       automaticallyImplyLeading: false,
       actions: actions ?? [command],
     ),

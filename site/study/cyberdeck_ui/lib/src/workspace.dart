@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -129,6 +130,10 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
+
   /// A square key with [glyph] on it, named by [label].
   Widget glyphKey(IconData glyph, String label, VoidCallback? action) =>
       CyberdeckTooltip(
@@ -193,6 +198,7 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final places = onPhone ? Place.bar : Place.values;
       return CyberdeckTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -212,13 +218,13 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: CyberdeckScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               CyberdeckDestination(
                 icon: Icon(_places[p.index]),
-                // In capitals as the look sets a plain text's, and all five
+                // In capitals as the look sets a plain text's, and all
                 // names of one size: in a bar or a rail the longest decides.
                 label: StintFit(
-                  names: [for (final p in Place.values) w.place(p)],
+                  names: [for (final p in places) w.place(p)],
                   letters:
                       MediaQuery.sizeOf(ctx).width <
                           CyberdeckMetrics.desktopWidth
@@ -236,8 +242,8 @@ class _WorkspaceState extends State<_Workspace> {
                 semanticLabel: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // Cyberdeck's one main action is its fill key: a new time entry,
@@ -293,6 +299,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

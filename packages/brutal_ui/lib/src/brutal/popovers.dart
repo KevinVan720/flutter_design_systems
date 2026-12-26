@@ -145,7 +145,8 @@ class BrutalPopover extends StatelessWidget {
 /// A raised box shown while the pointer rests on [child] (or the keyboard
 /// is on it, or after a long press): a preview of a person or a place.
 /// Focus stays on [child]; what it shows must also be reachable another
-/// way, as a screen reader never opens it.
+/// way, as a screen reader never opens it. For a tap to open it too, give
+/// [child]'s press the [controller]'s `open`.
 ///
 /// Its box reads [style] as [BrutalPopover]'s does, then
 /// [BrutalThemeData.popoverStyle]'s.
@@ -160,6 +161,7 @@ class BrutalHoverCard extends StatelessWidget {
     required this.child,
     required this.content,
     this.width = 300,
+    this.controller,
     this.style,
   });
 
@@ -171,6 +173,10 @@ class BrutalHoverCard extends StatelessWidget {
 
   /// The widest it goes.
   final double width;
+
+  /// Opens and closes the card from outside: a tap on [child] opens it on a
+  /// phone, where no pointer rests; null keeps one of its own.
+  final MenuController? controller;
 
   /// Its box's style, over [BrutalThemeData.popoverStyle].
   ///
@@ -186,6 +192,7 @@ class BrutalHoverCard extends StatelessWidget {
       dampingRatio: BrutalTheme.of(context).motion.overlaySpring.dampingRatio,
       stiffness: BrutalTheme.of(context).motion.overlaySpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: const RawPopoverPlacement(
@@ -211,6 +218,13 @@ class BrutalHoverCard extends StatelessWidget {
     properties
       ..add(ObjectFlagProperty<WidgetBuilder>.has('content', content))
       ..add(DoubleProperty('width', width))
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      )
       ..add(
         DiagnosticsProperty<BrutalStyle>('style', style, defaultValue: null),
       );

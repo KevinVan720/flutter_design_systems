@@ -1836,6 +1836,7 @@ class ApplianceTimelineEntry {
     this.detail,
     this.time,
     this.state = ApplianceTimelineState.done,
+    this.mark,
   });
 
   /// Its heading: a [Text] in Appliance's print, or any widget as given.
@@ -1849,6 +1850,10 @@ class ApplianceTimelineEntry {
 
   /// Where it stands.
   final ApplianceTimelineState state;
+
+  /// A small mark on the rail in the ring's place, 20 across at the reader's normal text size: an `ApplianceWorkMark`.
+  /// Its words say how far it is then, in place of [state]'s; [state] still colours the rail.
+  final Widget? mark;
 }
 
 /// A timeline: lamps down one seam, an entry beside each: the entries done
@@ -1895,13 +1900,17 @@ class ApplianceTimeline extends StatelessWidget {
     final t = theme.textTheme;
     final headingStrut = StrutStyle.fromTextStyle(look.text(t.body));
     final words = ApplianceLocalizations.of(context);
+    final marked = MediaQuery.textScalerOf(context).scale(20);
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(_rail, marked + 8)
+        : _rail;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, e) in entries.indexed)
-          Semantics(
-            container: true,
-            label: [
+          _entrySemantics(
+            e,
+            [
               ?applianceTextOf(e.title),
               ?applianceTextOf(e.detail),
               ?applianceTextOf(e.time),
@@ -1911,41 +1920,47 @@ class ApplianceTimeline extends StatelessWidget {
                 ApplianceTimelineState.upcoming => words.toComeLabel,
               },
             ].join(', '),
-            child: ExcludeSemantics(
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: _rail,
-                      child: Stack(
-                        alignment: Alignment.topCenter,
-                        children: [
-                          if (i < entries.length - 1)
-                            Positioned(
-                              top: 11,
-                              bottom: 0,
-                              child: Container(
-                                width: 2,
-                                color:
-                                    entries[i + 1].state ==
-                                        ApplianceTimelineState.upcoming
-                                    ? c.seamShade
-                                    : c.signal,
-                              ),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: rail,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        if (i < entries.length - 1)
+                          Positioned(
+                            top: e.mark == null ? 11 : marked + 3,
+                            bottom: 0,
+                            child: Container(
+                              width: 2,
+                              color:
+                                  entries[i + 1].state ==
+                                      ApplianceTimelineState.upcoming
+                                  ? c.seamShade
+                                  : c.signal,
                             ),
-                          if (i > 0)
-                            Positioned(
-                              top: 0,
-                              height: 11,
-                              child: Container(
-                                width: 2,
-                                color:
-                                    e.state == ApplianceTimelineState.upcoming
-                                    ? c.seamShade
-                                    : c.signal,
-                              ),
+                          ),
+                        if (i > 0)
+                          Positioned(
+                            top: 0,
+                            height: e.mark == null ? 11 : 0,
+                            child: Container(
+                              width: 2,
+                              color: e.state == ApplianceTimelineState.upcoming
+                                  ? c.seamShade
+                                  : c.signal,
                             ),
+                          ),
+                        if (e.mark case final mark?)
+                          Padding(
+                            padding: const EdgeInsets.only(
+                              top: ApplianceSpacing.hair,
+                            ),
+                            child: mark,
+                          )
+                        else
                           Container(
                             width: ring,
                             height: ring,
@@ -1973,83 +1988,94 @@ class ApplianceTimeline extends StatelessWidget {
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                      ],
                     ),
-                    const SizedBox(width: ApplianceSpacing.medium),
-                    Expanded(
-                      child: Padding(
-                        padding:
-                            look.padding(Directionality.of(context)) ??
-                            EdgeInsets.only(
-                              bottom: i == entries.length - 1
-                                  ? 0
-                                  : ApplianceSpacing.large,
-                            ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: double.infinity,
-                              child: Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                spacing: ApplianceSpacing.small,
-                                children: [
+                  ),
+                  const SizedBox(width: ApplianceSpacing.medium),
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          look.padding(Directionality.of(context)) ??
+                          EdgeInsets.only(
+                            bottom: i == entries.length - 1
+                                ? 0
+                                : ApplianceSpacing.large,
+                          ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(
+                            width: double.infinity,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              crossAxisAlignment: WrapCrossAlignment.center,
+                              spacing: ApplianceSpacing.small,
+                              children: [
+                                applianceSlot(
+                                  e.title,
+                                  look
+                                      .text(t.body)
+                                      .copyWith(
+                                        color:
+                                            e.state ==
+                                                ApplianceTimelineState.upcoming
+                                            ? c.textMuted
+                                            : c.text,
+                                        fontWeight:
+                                            e.state ==
+                                                ApplianceTimelineState.current
+                                            ? FontWeight.w600
+                                            : FontWeight.w400,
+                                      ),
+                                  (words, style) => Text(
+                                    words,
+                                    strutStyle: headingStrut,
+                                    style: style,
+                                  ),
+                                ),
+                                if (e.time case final time?)
                                   applianceSlot(
-                                    e.title,
-                                    look
-                                        .text(t.body)
-                                        .copyWith(
-                                          color:
-                                              e.state ==
-                                                  ApplianceTimelineState
-                                                      .upcoming
-                                              ? c.textMuted
-                                              : c.text,
-                                          fontWeight:
-                                              e.state ==
-                                                  ApplianceTimelineState.current
-                                              ? FontWeight.w600
-                                              : FontWeight.w400,
-                                        ),
+                                    time,
+                                    t.secondary.copyWith(color: c.textMuted),
                                     (words, style) => Text(
                                       words,
                                       strutStyle: headingStrut,
                                       style: style,
                                     ),
                                   ),
-                                  if (e.time case final time?)
-                                    applianceSlot(
-                                      time,
-                                      t.secondary.copyWith(color: c.textMuted),
-                                      (words, style) => Text(
-                                        words,
-                                        strutStyle: headingStrut,
-                                        style: style,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
-                            if (e.detail case final detail?)
-                              applianceSlot(
-                                detail,
-                                t.secondary.copyWith(color: c.textMuted),
-                                (words, style) => Text(words, style: style),
-                              ),
-                          ],
-                        ),
+                          ),
+                          if (e.detail case final detail?)
+                            applianceSlot(
+                              detail,
+                              t.secondary.copyWith(color: c.textMuted),
+                              (words, style) => Text(words, style: style),
+                            ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
       ],
     );
   }
+
+  // One entry's words: composed for it, or its own with its mark's.
+  static Widget _entrySemantics(
+    ApplianceTimelineEntry entry,
+    String words,
+    Widget child,
+  ) => entry.mark == null
+      ? Semantics(
+          container: true,
+          label: words,
+          child: ExcludeSemantics(child: child),
+        )
+      : MergeSemantics(child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

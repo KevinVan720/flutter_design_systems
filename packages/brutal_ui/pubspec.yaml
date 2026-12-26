@@ -52,3 +52,7 @@ flutter:
       fonts:
         - asset: assets/fonts/SpaceGrotesk.ttf
           weight: 400
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
+          weight: 400

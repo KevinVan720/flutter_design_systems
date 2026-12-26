@@ -52,3 +52,7 @@ flutter:
       fonts:
         - asset: assets/fonts/PlusJakartaSans.ttf
           weight: 400
+    - family: RedHatMono
+      fonts:
+        - asset: assets/fonts/RedHatMono-Regular.ttf
+          weight: 400

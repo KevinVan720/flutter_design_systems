@@ -18,6 +18,10 @@ const String brutalFontFamily = 'SpaceGrotesk';
 /// 700, over its 1000 units per em): what `RawCapCenter` centres a label by.
 const double brutalCapHeightFactor = 0.7;
 
+/// The typeface of code, every letter as wide as the next: Space Mono, Space Grotesk's own fixed-width sister, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Brutal text.
+const String brutalCodeFontFamily = 'SpaceMono';
+
 /// [family] under the name Flutter registers it by: `SpaceGrotesk` when the
 /// app bundles it, `packages/brutal_ui/SpaceGrotesk` from the package. A test
 /// that loads the typeface itself loads it under this name.
@@ -45,6 +49,11 @@ Future<void> brutalLoadFonts() => rawLoadFonts({
     brutalFontPackage == null
         ? 'assets/fonts/SpaceGrotesk.ttf'
         : 'packages/$brutalFontPackage/assets/fonts/SpaceGrotesk.ttf',
+  ],
+  brutalRegisteredFamily(brutalCodeFontFamily): const [
+    brutalFontPackage == null
+        ? 'assets/fonts/SpaceMono-Regular.ttf'
+        : 'packages/$brutalFontPackage/assets/fonts/SpaceMono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

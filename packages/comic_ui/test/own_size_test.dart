@@ -106,6 +106,10 @@ final _fixed = <String, _Fixed>{
     () => const ComicPerson(initials: 'AC'),
     wordsCentred: true,
   ),
+  'ComicWorkMark': _Fixed(
+    const Size(20, 20),
+    () => const ComicWorkMark(state: RawWorkState.done),
+  ),
   'ComicMark': _Fixed(
     const Size(104, 104),
     () => const ComicMark(ComicMarks.mug),
@@ -142,6 +146,8 @@ final _fills = <String, _Fill>{
 /// Parts that paint to the size they are given, so a stretching parent only makes them wider, or that hold their fixed
 /// pieces inside a row of their own. `support.dart`'s `check` holds these at both widths in the other tests.
 const _flows = <String, String>{
+  'ComicSoundBars': 'as many teeth as its width holds, at its own height',
+  'ComicFollowEnd': 'the size of its list, the button over it',
   'ComicChart': 'the plot fills width; axis labels and legend stand outside its own height',
   'ComicHeatmap': 'the grid fills width, its cells square; the names and the legend stand outside it',
   'ComicRulerPicker': 'the scale fills width; it stands as tall as its readout, its ticks and their figures',

@@ -16,6 +16,10 @@ const String studioFontFamily = 'Barlow';
 /// over its 1000 units per em): what `RawCapCenter` centres a label by.
 const double studioCapHeightFactor = 0.7;
 
+/// The typeface of code, every letter as wide as the next: Overpass Mono, from road signs, as Barlow is, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Studio text.
+const String studioCodeFontFamily = 'OverpassMono';
+
 /// [family] under the name Flutter registers it by: `Barlow` when the app
 /// bundles it, `packages/studio_ui/Barlow` from the package. A test that
 /// loads the typeface itself loads it under this name.

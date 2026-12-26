@@ -9,6 +9,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1035,7 +1036,11 @@ class StudioLink extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    // Set in a paragraph (a WidgetSpan), it is a run of its words: the paragraph scales it with the reader's text size,
+    // and it stands no taller than the line, where a target of its own would open a gap.
+    final inLine =
+        context.findAncestorRenderObjectOfType<RenderParagraph>() != null;
+    final link = RawButton(
       onPressed: onPressed,
       semanticLabel: studioPlainText(label),
       excludeSemantics: true,
@@ -1053,30 +1058,36 @@ class StudioLink extends StatelessWidget {
               decorationColor: disabled ? c.disabled : c.legendMuted,
             )
             .merge(layered.textStyle);
-        return RawTapTargetPadding(
-          minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
-          child: AnimatedStudioSurface(
-            style: layered,
-            states: states,
-            // An app's outline, line, relief and shadows on the recess a
-            // press shows.
-            decoration: layered.frameOn(
-              c.recessDecoration.copyWith(
-                radius: theme.radiusSmall,
-                presence: states.contains(WidgetState.pressed) ? 1 : 0,
-                focus: _ring(c, states),
-              ),
-            ),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.symmetric(horizontal: StudioSpacing.hair),
-              child: StudioSlotText(label, style: text),
+        final words = AnimatedStudioSurface(
+          style: layered,
+          states: states,
+          // An app's outline, line, relief and shadows on the recess a
+          // press shows.
+          decoration: layered.frameOn(
+            c.recessDecoration.copyWith(
+              radius: theme.radiusSmall,
+              presence: states.contains(WidgetState.pressed) ? 1 : 0,
+              focus: _ring(c, states),
             ),
           ),
+          child: Padding(
+            padding:
+                layered.padding(Directionality.of(context)) ??
+                EdgeInsets.symmetric(
+                  horizontal: inLine ? 0 : StudioSpacing.hair,
+                ),
+            child: StudioSlotText(label, style: text),
+          ),
         );
+        return inLine
+            ? words
+            : RawTapTargetPadding(
+                minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
+                child: words,
+              );
       },
     );
+    return inLine ? MediaQuery.withNoTextScaling(child: link) : link;
   }
 
   @override

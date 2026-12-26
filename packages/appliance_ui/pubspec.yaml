@@ -55,3 +55,7 @@ flutter:
           weight: 500
         - asset: assets/fonts/Barlow-SemiBold.ttf
           weight: 600
+    - family: OverpassMono
+      fonts:
+        - asset: assets/fonts/OverpassMono-Regular.ttf
+          weight: 400

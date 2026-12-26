@@ -2258,7 +2258,7 @@ class _ComicInstall extends StatelessWidget {
         cursorColor: data.colors.onPaper,
         selectionColor: data.colors.shade.withValues(alpha: .35),
         child: ScrollConfiguration(
-          behavior: ComicScrollBehavior(data.colors.outline),
+          behavior: ComicScrollBehavior(data.colors.nightLine),
           child: IconTheme.merge(
             data: IconThemeData(color: scoped.colors.text),
             child: DefaultTextStyle.merge(
@@ -2605,7 +2605,7 @@ class _AnimatedComicThemeState
       ComicTheme(data: _data!.evaluate(animation), child: widget.child);
 }
 
-/// How a scroll looks under Comic: a thin bar in the contour's colour on a desktop, the stretch on Android, and nothing of
+/// How a scroll looks under Comic: a thin bar in the contour's colour (the light one in dark mode) on a desktop, the stretch on Android, and nothing of
 /// Material's. `ComicTheme` installs it.
 class ComicScrollBehavior extends ScrollBehavior {
   /// A behaviour whose bar is drawn in [thumb].

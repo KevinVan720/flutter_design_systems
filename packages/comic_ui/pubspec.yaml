@@ -61,3 +61,7 @@ flutter:
           weight: 700
         - asset: assets/fonts/ShantellSans-800.ttf
           weight: 800
+    - family: RecursiveMono
+      fonts:
+        - asset: assets/fonts/RecursiveMono-Regular.ttf
+          weight: 400

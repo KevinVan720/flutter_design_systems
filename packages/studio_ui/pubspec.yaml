@@ -61,3 +61,7 @@ flutter:
       fonts:
         - asset: assets/fonts/NotoSansArabic-400.ttf
           weight: 400
+    - family: OverpassMono
+      fonts:
+        - asset: assets/fonts/OverpassMono-Regular.ttf
+          weight: 400

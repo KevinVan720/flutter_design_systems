@@ -1398,6 +1398,7 @@ class CyberdeckHoverCard extends StatelessWidget {
       maxWidth: 280,
     ),
     this.style,
+    this.controller,
   });
 
   /// The trigger widget.
@@ -1415,6 +1416,10 @@ class CyberdeckHoverCard extends StatelessWidget {
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
+
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
 
   @override
   Widget build(BuildContext context) {
@@ -1435,6 +1440,7 @@ class CyberdeckHoverCard extends StatelessWidget {
     );
     final least = layered.minimumSize?.width ?? 120;
     return RawPopover(
+      controller: controller,
       trigger: RawPopoverTrigger.hover,
       focusOnOpen: false,
       placement: placement,

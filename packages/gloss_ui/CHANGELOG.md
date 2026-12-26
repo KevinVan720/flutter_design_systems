@@ -1,3 +1,26 @@
+## 5.4.0
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `GlossSwap` (a word or an icon changes where it stands),
+  `GlossAnimatedRows` (rows come, go and move over), `GlossCounter` (a number moves to its new value digit by digit),
+  `GlossArrivingText` (text that comes in pieces, what is there never moving), `GlossFollowEnd` (a list that stays at
+  its newest row until the reader scrolls away, with a way back), `GlossWorkMark` (waiting, working, needs you,
+  paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and copying) and `GlossSoundBars`
+  (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
+  Motion, says its own words in the app's language and has a slot in the theme.
+- `GlossTimelineEntry.mark` puts a mark of your own, such as a `GlossWorkMark`, on the line.
+  `GlossHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Red Hat Mono along, a typeface with letters all as wide, for `GlossCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- Under `GlossApp` a scroll view's bar on a desktop is drawn in the theme's ink, and a list's end stretches on Android:
+  Flutter's pale grey bar was lost in a light well.
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
 ## 5.3.4
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as

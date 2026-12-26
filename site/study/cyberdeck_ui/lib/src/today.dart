@@ -21,7 +21,9 @@ extension _Today on _WorkspaceState {
     topBar: CyberdeckAppBar(
       title: Text(w.today),
       actions: [
-        glyphKey(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        // A phone's bar has no place for Settings.
+        if (onPhone)
+          glyphKey(LucideIcons.settings2, w.settings, () => go(Place.settings)),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),

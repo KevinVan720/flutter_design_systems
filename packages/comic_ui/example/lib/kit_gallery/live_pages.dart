@@ -16,6 +16,7 @@ import 'demos/cover.dart';
 import 'demos/foundations.dart';
 import 'demos/frames.dart';
 import 'demos/inventory.dart';
+import 'demos/live.dart';
 import 'demos/panels.dart';
 import 'demos/people.dart';
 import 'demos/print.dart';
@@ -449,6 +450,21 @@ final List<LivePage> livePages = [
       kitSection('The burst, one a screen', children: [kitSpecimenBurst()]),
       kitSection('A pop', children: [kitSpecimenPop()]),
       kitSection('A stamp', children: [kitSpecimenStamp()]),
+    ],
+  ),
+  (
+    id: 'live',
+    title: 'Work and code',
+    icon: LucideIcons.sparkles,
+    summary: 'Work under way, words as they come, code and sound.',
+    sections: () => [
+      kitSection('Work under way', children: [kitSpecimenWork()]),
+      kitSection('Changes in place', children: [kitSpecimenChanges()]),
+      kitSection('Words as they come', children: [kitSpecimenArriving()]),
+      kitSection('Rows that move', children: [kitSpecimenMovingRows()]),
+      kitSection('The newest line', children: [kitSpecimenNewest()]),
+      kitSection('Code', children: [kitSpecimenCodeBlock()]),
+      kitSection('A voice message', children: [kitSpecimenSound()]),
     ],
   ),
   (

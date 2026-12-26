@@ -19,6 +19,10 @@ const String glossFontFamily = 'PlusJakartaSans';
 /// label by.
 const double glossCapHeightFactor = 0.745;
 
+/// The typeface of code, every letter as wide as the next: Red Hat Mono, as round and open as Plus Jakarta Sans, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Gloss text.
+const String glossCodeFontFamily = 'RedHatMono';
+
 /// [family] under the name Flutter registers it by: `PlusJakartaSans` when
 /// the app bundles it, `packages/gloss_ui/PlusJakartaSans` from the package.
 /// A test that loads the typeface itself loads it under this name.
@@ -47,6 +51,11 @@ Future<void> glossLoadFonts() => rawLoadFonts({
     glossFontPackage == null
         ? 'assets/fonts/PlusJakartaSans.ttf'
         : 'packages/$glossFontPackage/assets/fonts/PlusJakartaSans.ttf',
+  ],
+  glossRegisteredFamily(glossCodeFontFamily): const [
+    glossFontPackage == null
+        ? 'assets/fonts/RedHatMono-Regular.ttf'
+        : 'packages/$glossFontPackage/assets/fonts/RedHatMono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

@@ -1734,6 +1734,7 @@ class KeycapTimelineEntry {
     this.time,
     this.state = KeycapTimelineState.done,
     this.semanticLabel,
+    this.mark,
   });
 
   /// What happened.
@@ -1751,6 +1752,10 @@ class KeycapTimelineEntry {
 
   /// Where it stands.
   final KeycapTimelineState state;
+
+  /// A small mark on the rail in the tab's place, 20 across at the reader's normal text size: a `KeycapWorkMark`. Its
+  /// words say how far it is then, in place of [state]'s; [state] still colours the rail.
+  final Widget? mark;
 }
 
 /// What happened, in order (a note's history, a sync's steps): each entry
@@ -1786,7 +1791,11 @@ class KeycapTimeline extends StatelessWidget {
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
     final tab = layered.backgroundColor ?? c.accent.top;
     final mark = keycapControlSize(layered, const Size.square(22));
-    final rail = math.max(_rail, mark.width + 6);
+    final marked = MediaQuery.textScalerOf(context).scale(20);
+    final rail = math.max(
+      math.max(_rail, mark.width + 6),
+      entries.any((e) => e.mark != null) ? marked + 8 : 0.0,
+    );
     final outline = keycapStyledOutline(theme, layered, RawCorner.extraSmall);
     final well = keycapWellStyle(layered);
     Color lane(KeycapTimelineState s) =>
@@ -1795,56 +1804,64 @@ class KeycapTimeline extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         for (final (i, e) in entries.indexed)
-          Semantics(
-            container: true,
-            label: [
+          _entrySemantics(
+            e,
+            [
               ?(e.semanticLabel ?? keycapTextOf(e.title)),
               if (e.semanticLabel == null) ...[
                 ?keycapTextOf(e.detail),
                 ?keycapTextOf(e.time),
               ],
-              switch (e.state) {
-                KeycapTimelineState.done => KeycapLocalizations.of(
-                  context,
-                ).doneLabel,
-                KeycapTimelineState.current => KeycapLocalizations.of(
-                  context,
-                ).underWayLabel,
-                KeycapTimelineState.upcoming => KeycapLocalizations.of(
-                  context,
-                ).toComeLabel,
-              },
+              if (e.mark == null)
+                switch (e.state) {
+                  KeycapTimelineState.done => KeycapLocalizations.of(
+                    context,
+                  ).doneLabel,
+                  KeycapTimelineState.current => KeycapLocalizations.of(
+                    context,
+                  ).underWayLabel,
+                  KeycapTimelineState.upcoming => KeycapLocalizations.of(
+                    context,
+                  ).toComeLabel,
+                },
             ].join(', '),
-            child: ExcludeSemantics(
-              child: IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(
-                      width: rail,
-                      child: Stack(
-                        alignment: Alignment.topCenter,
-                        children: [
-                          if (i < entries.length - 1)
-                            Positioned(
-                              top: mark.height / 2 + 1,
-                              bottom: 0,
-                              child: SizedBox(
-                                width: 4,
-                                child: ColoredBox(
-                                  color: lane(entries[i + 1].state),
-                                ),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    width: rail,
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        if (i < entries.length - 1)
+                          Positioned(
+                            top: e.mark == null
+                                ? mark.height / 2 + 1
+                                : marked + 2,
+                            bottom: 0,
+                            child: SizedBox(
+                              width: 4,
+                              child: ColoredBox(
+                                color: lane(entries[i + 1].state),
                               ),
                             ),
-                          if (i > 0)
-                            Positioned(
-                              top: 0,
-                              height: mark.height / 2 + 1,
-                              child: SizedBox(
-                                width: 4,
-                                child: ColoredBox(color: lane(e.state)),
-                              ),
+                          ),
+                        if (i > 0)
+                          Positioned(
+                            top: 0,
+                            height: e.mark == null ? mark.height / 2 + 1 : 0,
+                            child: SizedBox(
+                              width: 4,
+                              child: ColoredBox(color: lane(e.state)),
                             ),
+                          ),
+                        if (e.mark case final own?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 1),
+                            child: own,
+                          )
+                        else
                           SizedBox.fromSize(
                             size: mark,
                             child: switch (e.state) {
@@ -1876,68 +1893,79 @@ class KeycapTimeline extends StatelessWidget {
                               ),
                             },
                           ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: KeycapSpacing.medium),
+                  Expanded(
+                    child: Padding(
+                      padding:
+                          layered.padding(Directionality.of(context)) ??
+                          EdgeInsets.only(
+                            bottom: i == entries.length - 1
+                                ? 0
+                                : KeycapSpacing.large,
+                          ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _titleWithTime(
+                            keycapText(
+                              e.title,
+                              style: theme.textTheme.body
+                                  .merge(layered.textStyle)
+                                  .copyWith(
+                                    color:
+                                        e.state == KeycapTimelineState.upcoming
+                                        ? c.textMuted
+                                        : c.text,
+                                    fontWeight:
+                                        e.state == KeycapTimelineState.current
+                                        ? FontWeight.w600
+                                        : FontWeight.w500,
+                                  ),
+                            ),
+                            e.time == null
+                                ? null
+                                : keycapText(
+                                    e.time!,
+                                    style: theme.textTheme.figure,
+                                  ),
+                          ),
+                          if (e.detail != null)
+                            Padding(
+                              padding: const EdgeInsets.only(
+                                top: KeycapSpacing.hairline,
+                              ),
+                              child: keycapText(
+                                e.detail!,
+                                style: theme.textTheme.secondary,
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                    const SizedBox(width: KeycapSpacing.medium),
-                    Expanded(
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            EdgeInsets.only(
-                              bottom: i == entries.length - 1
-                                  ? 0
-                                  : KeycapSpacing.large,
-                            ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _titleWithTime(
-                              keycapText(
-                                e.title,
-                                style: theme.textTheme.body
-                                    .merge(layered.textStyle)
-                                    .copyWith(
-                                      color:
-                                          e.state ==
-                                              KeycapTimelineState.upcoming
-                                          ? c.textMuted
-                                          : c.text,
-                                      fontWeight:
-                                          e.state == KeycapTimelineState.current
-                                          ? FontWeight.w600
-                                          : FontWeight.w500,
-                                    ),
-                              ),
-                              e.time == null
-                                  ? null
-                                  : keycapText(
-                                      e.time!,
-                                      style: theme.textTheme.figure,
-                                    ),
-                            ),
-                            if (e.detail != null)
-                              Padding(
-                                padding: const EdgeInsets.only(
-                                  top: KeycapSpacing.hairline,
-                                ),
-                                child: keycapText(
-                                  e.detail!,
-                                  style: theme.textTheme.secondary,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
       ],
     );
   }
+
+  // One entry's words: composed for it, or its own with its mark's.
+  static Widget _entrySemantics(
+    KeycapTimelineEntry entry,
+    String words,
+    Widget child,
+  ) => entry.mark == null || entry.semanticLabel != null
+      ? Semantics(
+          container: true,
+          label: words,
+          child: ExcludeSemantics(child: child),
+        )
+      : MergeSemantics(child: child);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {

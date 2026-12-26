@@ -1830,6 +1830,14 @@ class KeycapThemeData with Diagnosticable {
     this.checkboxStyle,
     this.radioStyle,
     this.switchStyle,
+    this.animatedRowsStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.counterStyle,
+    this.followEndStyle,
+    this.soundBarsStyle,
+    this.swapStyle,
+    this.workMarkStyle,
   }) : textTheme = textTheme ?? KeycapTextTheme.from(colors),
        density = density ?? RawDensity.adaptivePlatformDensity;
 
@@ -2192,6 +2200,30 @@ class KeycapThemeData with Diagnosticable {
   /// shape.
   final KeycapStyle? switchStyle;
 
+  /// `KeycapAnimatedRows`'s.
+  final KeycapStyle? animatedRowsStyle;
+
+  /// `KeycapArrivingText`'s.
+  final KeycapStyle? arrivingTextStyle;
+
+  /// `KeycapCodeBlock`'s.
+  final KeycapStyle? codeBlockStyle;
+
+  /// `KeycapCounter`'s.
+  final KeycapStyle? counterStyle;
+
+  /// `KeycapFollowEnd`'s.
+  final KeycapStyle? followEndStyle;
+
+  /// `KeycapSoundBars`'s.
+  final KeycapStyle? soundBarsStyle;
+
+  /// `KeycapSwap`'s.
+  final KeycapStyle? swapStyle;
+
+  /// `KeycapWorkMark`'s.
+  final KeycapStyle? workMarkStyle;
+
   /// Light or dark.
   Brightness get brightness => colors.brightness;
 
@@ -2275,6 +2307,14 @@ class KeycapThemeData with Diagnosticable {
     KeycapStyle? checkboxStyle,
     KeycapStyle? radioStyle,
     KeycapStyle? switchStyle,
+    KeycapStyle? animatedRowsStyle,
+    KeycapStyle? arrivingTextStyle,
+    KeycapStyle? codeBlockStyle,
+    KeycapStyle? counterStyle,
+    KeycapStyle? followEndStyle,
+    KeycapStyle? soundBarsStyle,
+    KeycapStyle? swapStyle,
+    KeycapStyle? workMarkStyle,
   }) => KeycapThemeData(
     colors: colors ?? this.colors,
     textTheme:
@@ -2355,6 +2395,14 @@ class KeycapThemeData with Diagnosticable {
     checkboxStyle: checkboxStyle ?? this.checkboxStyle,
     radioStyle: radioStyle ?? this.radioStyle,
     switchStyle: switchStyle ?? this.switchStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
   );
 
   List<KeycapStyle?> get _styles => [
@@ -2420,6 +2468,14 @@ class KeycapThemeData with Diagnosticable {
     checkboxStyle,
     radioStyle,
     switchStyle,
+    animatedRowsStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    counterStyle,
+    followEndStyle,
+    soundBarsStyle,
+    swapStyle,
+    workMarkStyle,
   ];
 
   /// Between [a] and [b] by [t], as `ThemeData.lerp`.
@@ -2504,6 +2560,14 @@ class KeycapThemeData with Diagnosticable {
       checkboxStyle: at(59),
       radioStyle: at(60),
       switchStyle: at(61),
+      animatedRowsStyle: at(62),
+      arrivingTextStyle: at(63),
+      codeBlockStyle: at(64),
+      counterStyle: at(65),
+      followEndStyle: at(66),
+      soundBarsStyle: at(67),
+      swapStyle: at(68),
+      workMarkStyle: at(69),
     );
   }
 

@@ -12,6 +12,7 @@ import 'kit_gallery/demos/entries.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/frames.dart';
 import 'kit_gallery/demos/lists.dart';
+import 'kit_gallery/demos/live.dart';
 import 'kit_gallery/demos/objects.dart';
 import 'kit_gallery/demos/ordinary.dart';
 import 'kit_gallery/demos/papers.dart';
@@ -172,6 +173,8 @@ final List<ExamplePage> examplePages = [
       ('A checklist', () => [kitSpecimenChecklist()]),
       ('Folders', () => [kitSpecimenFolderGrid()]),
       ('Files', () => [kitSpecimenFileGrid()]),
+      ('Rows that move', () => [kitSpecimenMovingRows()]),
+      ('The newest line', () => [kitSpecimenNewest()]),
       ('A divider', () => [kitSpecimenDivider()]),
     ]),
   ),
@@ -196,6 +199,8 @@ final List<ExamplePage> examplePages = [
         ],
       ),
       ('A document', () => [kitSpecimenDocument()]),
+      ('Code', () => [kitSpecimenCodeBlock()]),
+      ('A voice message', () => [kitSpecimenSound()]),
     ]),
   ),
   (
@@ -240,6 +245,9 @@ final List<ExamplePage> examplePages = [
         ],
       ),
       ('One view for each state', () => [kitSpecimenStatusView()]),
+      ('Work under way', () => [kitSpecimenWork()]),
+      ('Changes in place', () => [kitSpecimenChanges()]),
+      ('Words as they come', () => [kitSpecimenArriving()]),
     ]),
   ),
   (

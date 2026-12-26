@@ -77,6 +77,15 @@ export 'retro_desktop/pickers_more.dart';
 export 'retro_desktop/raised_more.dart';
 export 'retro_desktop/tour.dart';
 
+export 'retro_desktop/animated_rows.dart';
+export 'retro_desktop/arriving_text.dart';
+export 'retro_desktop/code_block.dart';
+export 'retro_desktop/counter.dart';
+export 'retro_desktop/follow_end.dart';
+export 'retro_desktop/sound_bars.dart';
+export 'retro_desktop/swap.dart';
+export 'retro_desktop/work_mark.dart';
+
 // ui_core's values the new parts take, so a page needs only this import.
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawCalendarMode, RawDateRange;

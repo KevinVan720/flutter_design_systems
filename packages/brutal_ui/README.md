@@ -52,9 +52,9 @@ dialog answered, and settings with Brutal's palette and two of the app's own.
 |---|---|
 | Shell and navigation | app, host, page route, app shell, shell action, screen, scaffold, app bar, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, pagination and more |
 | Forms | button, icon button, floating button, split button, button group, link, form field, field label, field message, text field, password field, search field, code field, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble and more |
+| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, menu, popover, tooltip, hover card, tour |
-| Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline |
+| Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, bar chart, area chart, pie chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
@@ -146,5 +146,6 @@ lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Space Grotesk uses the SIL Open Font License 1.1. Lucide icons use the ISC
-license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Space Grotesk and Space Mono use the SIL Open Font License 1.1. Lucide
+icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+`THIRD_PARTY_NOTICES/`.

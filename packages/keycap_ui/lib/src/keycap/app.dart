@@ -235,7 +235,8 @@ class KeycapApp extends StatefulWidget {
   final String? restorationScopeId;
 
   /// How the app's scroll views scroll (their physics, the devices that
-  /// drag them, their bar), as [WidgetsApp]'s scroll behaviour.
+  /// drag them, their bar); null, Keycap's own: a fine bar in the theme's ink
+  /// on a desktop, the page stretching at its end on Android.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -457,10 +458,10 @@ class _KeycapAppState extends State<KeycapApp> {
   // theme, so what it builds reads Keycap, and its scroll behaviour inside
   // the host's.
   Widget _host(BuildContext context, Widget? navigator) {
-    Widget app = navigator ?? const SizedBox.shrink();
-    if (widget.scrollBehavior case final behavior?) {
-      app = ScrollConfiguration(behavior: behavior, child: app);
-    }
+    Widget app = ScrollConfiguration(
+      behavior: widget.scrollBehavior ?? const _KeycapScrollBehavior(),
+      child: navigator ?? const SizedBox.shrink(),
+    );
     if (widget.builder case final builder?) {
       final under = app;
       app = Builder(builder: (context) => builder(context, under));
@@ -655,4 +656,46 @@ class KeycapHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// A list's end stretches on Android and nothing glows. On a desktop a scroll
+// view takes Keycap's bar: a fine thumb in the ink of supporting text, which stands
+// off the page, a well and a panel in light and dark.
+class _KeycapScrollBehavior extends ScrollBehavior {
+  const _KeycapScrollBehavior();
+
+  @override
+  Widget buildScrollbar(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.linux ||
+    TargetPlatform.macOS ||
+    TargetPlatform.windows => RawScrollbar(
+      controller: details.controller,
+      thumbColor: KeycapTheme.of(context).colors.textMuted
+          .withValues(alpha: .6),
+      thickness: 6,
+      radius: const Radius.circular(3),
+      child: child,
+    ),
+    TargetPlatform.android ||
+    TargetPlatform.fuchsia ||
+    TargetPlatform.iOS => child,
+  };
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) => switch (getPlatform(context)) {
+    TargetPlatform.android => StretchingOverscrollIndicator(
+      axisDirection: details.direction,
+      clipBehavior: details.decorationClipBehavior ?? Clip.hardEdge,
+      child: child,
+    ),
+    _ => child,
+  };
 }

@@ -1,3 +1,24 @@
+## 5.4.0
+
+### Added
+
+- Eight small parts for what changes in front of the reader: `BrutalSwap` (a word or an icon changes where it stands),
+  `BrutalAnimatedRows` (rows come, go and move over), `BrutalCounter` (a number moves to its new value digit by
+  digit), `BrutalArrivingText` (text that comes in pieces, what is there never moving), `BrutalFollowEnd` (a list that
+  stays at its newest row until the reader scrolls away, with a way back), `BrutalWorkMark` (waiting, working, needs
+  you, paused, done, failed), `BrutalCodeBlock` (lines with numbers, additions, removals and copying) and
+  `BrutalSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- `BrutalTimelineEntry.mark` puts a mark of your own, such as a `BrutalWorkMark`, on the line.
+  `BrutalHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Space Mono along, a typeface with letters all as wide, for `BrutalCodeBlock`: a browser has none.
+  An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
 ## 5.3.5
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as

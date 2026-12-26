@@ -533,6 +533,7 @@ class RetroDesktopTextField extends StatefulWidget {
   State<RetroDesktopTextField> createState() => _TextFieldState();
 
   /// The widest a field stands, its label and its note with it: about seventy characters of the reading typeface. The
+  /// width of [style]'s `maximumSize`, or of the theme's, takes its place: a chat's field as wide as the chat. The
   /// date and select fields, the combobox and an input group keep to it too; a wider space holds them at its start. A
   /// [RetroDesktopSearchField] stands as wide as the list it searches; a [RetroDesktopNumberField] keeps its own width.
   static const double measure = retroDesktopFieldMeasure;
@@ -661,7 +662,16 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     final own = _build(context);
     // A form's own field (a search's input, a code's) keeps the measure its form gives it.
     return RetroDesktopFieldHooks.maybeOf(context) == null
-        ? retroDesktopMeasured(own)
+        ? retroDesktopMeasured(
+            own,
+            widest:
+                RetroDesktopStyle.first(
+                  [widget.style, RetroDesktopTheme.of(context).textFieldTheme],
+                  (s) => s.maximumSize,
+                  const {},
+                )?.width ??
+                RetroDesktopTextField.measure,
+          )
         : own;
   }
 

@@ -1,5 +1,7 @@
 // Comic's divider, timeline, description list, a status view over Comic's loading, empty, error and success
 // states, and an action sheet on the bottom sheet's surface.
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:flutter/widgets.dart';
@@ -142,6 +144,7 @@ class ComicTimelineEntry {
     this.time,
     this.body,
     this.step = ComicTimelineStatus.done,
+    this.mark,
   });
 
   /// What happened.
@@ -155,6 +158,10 @@ class ComicTimelineEntry {
 
   /// Done, now, or to come.
   final ComicTimelineStatus step;
+
+  /// A small mark on the rail in the dot's place, 20 across at the reader's normal text size: a `ComicWorkMark`. Its
+  /// words say how far it is then, in place of [step]'s.
+  final Widget? mark;
 }
 
 /// Events down a drawn rail, oldest first: each a disc on the rail (drawn when done, the caption's when now, open
@@ -181,6 +188,9 @@ class ComicTimeline extends StatelessWidget {
     final t = ComicTheme.of(context), c = t.colors;
     final look = comicStyleOf([style, t.components.timelineStyle], const {});
     final words = ComicLocalizations.of(context);
+    final rail = entries.any((entry) => entry.mark != null)
+        ? math.max(_RailInk.width, MediaQuery.textScalerOf(context).scale(20))
+        : _RailInk.width;
     return comicSized(
       look,
       Column(
@@ -194,7 +204,7 @@ class ComicTimeline extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: _RailInk.width,
+                      width: rail,
                       child: CustomPaint(
                         painter: _RailInk(
                           step: entry.step,
@@ -207,7 +217,19 @@ class ComicTimeline extends StatelessWidget {
                               c.darkModeLine,
                           caption: look.backgroundColor ?? c.caption,
                           ground: c.dark ? c.card : c.paper,
+                          dot: entry.mark == null,
                         ),
+                        child: entry.mark == null
+                            ? null
+                            : Align(
+                                alignment: Alignment.topCenter,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: ComicSpace.hair,
+                                  ),
+                                  child: entry.mark,
+                                ),
+                              ),
                       ),
                     ),
                     const SizedBox(width: ComicSpace.gap),
@@ -222,12 +244,16 @@ class ComicTimeline extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Semantics(
-                              value: switch (entry.step) {
-                                ComicTimelineStatus.done => words.stepDone,
-                                ComicTimelineStatus.current => words.stepNow,
-                                ComicTimelineStatus.upcoming =>
-                                  words.stepUpcoming,
-                              },
+                              value: entry.mark != null
+                                  ? null
+                                  : switch (entry.step) {
+                                      ComicTimelineStatus.done =>
+                                        words.stepDone,
+                                      ComicTimelineStatus.current =>
+                                        words.stepNow,
+                                      ComicTimelineStatus.upcoming =>
+                                        words.stepUpcoming,
+                                    },
                               child: comicText(
                                 entry.title,
                                 comicTextStyle(
@@ -280,11 +306,15 @@ class _RailInk extends CustomPainter {
     required this.ink,
     required this.caption,
     required this.ground,
+    this.dot = true,
   });
 
   final ComicTimelineStatus step;
   final bool first, last, broken;
   final Color ink, caption, ground;
+
+  /// Whether the rail draws the entry's disc itself.
+  final bool dot;
 
   static const double _top = 11;
 
@@ -311,6 +341,7 @@ class _RailInk extends CustomPainter {
         canvas.drawLine(Offset(x, _top), Offset(x, size.height), line);
       }
     }
+    if (!dot) return;
     final r = step == ComicTimelineStatus.current ? 9.0 : 7.0;
     final centre = Offset(x, _top);
     canvas.drawCircle(
@@ -341,7 +372,8 @@ class _RailInk extends CustomPainter {
       old.broken != broken ||
       old.ink != ink ||
       old.caption != caption ||
-      old.ground != ground;
+      old.ground != ground ||
+      old.dot != dot;
 }
 
 /// One term and what it means, in a [ComicDescriptionList].
