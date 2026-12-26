@@ -1073,7 +1073,8 @@ class StreamlineSkeleton extends StatelessWidget {
   }) : width = height,
        circle = true;
 
-  /// How wide; as wide as allowed when null.
+  /// How wide; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// How tall.
@@ -1089,10 +1090,13 @@ class StreamlineSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
     excludeSemantics: true,
-    child: SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: InkPaint(painter: _Blank(Metal.of(context), circle)),
+    child: LimitedBox(
+      maxWidth: width ?? 160,
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: InkPaint(painter: _Blank(Metal.of(context), circle)),
+      ),
     ),
   );
 

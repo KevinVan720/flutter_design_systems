@@ -456,7 +456,8 @@ class FrostedSkeleton extends StatelessWidget {
       shape = const CircleBorder(),
       lines = 0;
 
-  /// The block's width; null takes the space it is given.
+  /// The block's width; null fills the width it is given (160 in a [Row], which
+  /// gives none).
   final double? width;
 
   /// The block's height.
@@ -495,20 +496,21 @@ class FrostedSkeleton extends StatelessWidget {
     );
     if (lines > 0) {
       return ExcludeSemantics(
-        child: LayoutBuilder(
-          builder: (context, box) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            spacing: FrostedSpacing.s8,
-            children: [
-              for (var i = 0; i < lines; i++)
-                bone(
-                  i == lines - 1 && lines > 1 && box.maxWidth.isFinite
-                      ? box.maxWidth * .6
-                      : null,
-                  const StadiumBorder(),
-                ),
-            ],
+        child: LimitedBox(
+          maxWidth: 160,
+          child: LayoutBuilder(
+            builder: (context, box) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              spacing: FrostedSpacing.s8,
+              children: [
+                for (var i = 0; i < lines; i++)
+                  bone(
+                    i == lines - 1 && lines > 1 ? box.maxWidth * .6 : null,
+                    const StadiumBorder(),
+                  ),
+              ],
+            ),
           ),
         ),
       );
@@ -616,9 +618,12 @@ class _BoneState extends State<_Bone> with SingleTickerProviderStateMixin {
         shape: widget.shape.copyWith(side: BorderSide(color: widget.edge)),
         color: widget.color,
       ),
-      child: SizedBox(
-        width: widget.width ?? double.infinity,
-        height: widget.height,
+      child: LimitedBox(
+        maxWidth: widget.width ?? 160,
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+        ),
       ),
     );
     return RepaintBoundary(

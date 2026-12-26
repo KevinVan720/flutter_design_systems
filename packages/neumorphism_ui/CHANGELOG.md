@@ -23,6 +23,8 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- The last line of a `NeumorphicSkeleton` is 60% wide, as in the other design systems here; it was 65%.
+- `NeumorphicDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
 
 ## 5.5.1
 

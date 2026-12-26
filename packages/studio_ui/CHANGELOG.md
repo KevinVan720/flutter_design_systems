@@ -9,6 +9,9 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `StudioSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`.
+- `StudioProgressBar` and `StudioMeter` are 160 wide in a `Row`, which gives them no width. The app stopped responding.
 
 ## 5.3.2
 

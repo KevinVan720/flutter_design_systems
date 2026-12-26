@@ -1575,7 +1575,8 @@ class FrostedSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// Its width; null fills what it is given.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// How a value is read aloud; null reads 1.2k.
@@ -1605,15 +1606,18 @@ class FrostedSparkline extends StatelessWidget {
         FrostedChartSeries(label, values),
       ], format ?? _short).replaceFirst('$label: ', ''),
       child: ExcludeSemantics(
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: CustomPaint(
-            painter: _SparkPainter(
-              values: values,
-              ink: color,
-              area: area,
-              chart: t.charts,
+        child: LimitedBox(
+          maxWidth: width ?? 160,
+          child: SizedBox(
+            width: width ?? double.infinity,
+            height: height,
+            child: CustomPaint(
+              painter: _SparkPainter(
+                values: values,
+                ink: color,
+                area: area,
+                chart: t.charts,
+              ),
             ),
           ),
         ),

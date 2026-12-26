@@ -621,7 +621,8 @@ class PolariscopeSkeleton extends StatelessWidget {
   }) : width = height,
        circle = true;
 
-  /// Its width; the room's when null.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -637,15 +638,18 @@ class PolariscopeSkeleton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     label: semanticLabel ?? RawWidgetsLocalizations.of(context).loadingLabel,
     excludeSemantics: true,
-    child: SizedBox(
-      width: width ?? double.infinity,
-      height: height,
-      child: Moulding(
-        kind: PolariscopeSkeleton,
-        mould: Mould(
-          ground: groundOf(context),
-          radius: circle ? height / 2 : math.min(height / 2, 8),
-          residual: 0.6,
+    child: LimitedBox(
+      maxWidth: width ?? 160,
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: Moulding(
+          kind: PolariscopeSkeleton,
+          mould: Mould(
+            ground: groundOf(context),
+            radius: circle ? height / 2 : math.min(height / 2, 8),
+            residual: 0.6,
+          ),
         ),
       ),
     ),

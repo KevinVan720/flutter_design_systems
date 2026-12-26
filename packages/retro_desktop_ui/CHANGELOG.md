@@ -8,6 +8,10 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `RetroDesktopSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error. A
+  single line fills the width, and the last of several is 60% wide; both were 65%.
+- `RetroDesktopDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+  `RetroDesktopDivider.etched` in a `Row` draws nothing, as Flutter's `Divider` does. The app stopped responding.
 
 ## 5.5.2
 

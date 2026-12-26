@@ -11,6 +11,8 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `LedgerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error. The last of
+  its lines is 60% wide, as in the other design systems here; it was 55%.
 
 ## 5.4.1
 

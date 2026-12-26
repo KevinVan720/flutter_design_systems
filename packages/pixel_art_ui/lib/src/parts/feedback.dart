@@ -283,7 +283,8 @@ class PixelSkeleton extends StatefulWidget {
        height = size,
        circle = true;
 
-  /// Its width in art pixels; null fills the room.
+  /// Its width in art pixels; null fills the width it is given (80 in a [Row],
+  /// which gives none).
   final int? width;
 
   /// Its height in art pixels.
@@ -374,9 +375,12 @@ class _PixelSkeletonState extends State<PixelSkeleton>
           }
         }
       },
-      child: SizedBox(
-        width: wide == null ? double.infinity : grid.art(wide),
-        height: grid.art(widget.height),
+      child: LimitedBox(
+        maxWidth: grid.art(wide ?? 80),
+        child: SizedBox(
+          width: wide == null ? double.infinity : grid.art(wide),
+          height: grid.art(widget.height),
+        ),
       ),
     );
     final said = widget.semanticLabel;

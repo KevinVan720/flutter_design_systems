@@ -1317,7 +1317,8 @@ class SketchSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null: the style's, else it fills the row.
+  /// Its width; null: the style's, else it fills the width it is given (160 in
+  /// a [Row], which gives none).
   final double? width;
 
   /// Its height; null: the style's, else 16.
@@ -1394,21 +1395,24 @@ class _SketchSkeletonState extends State<SketchSkeleton>
     final direction = Directionality.of(context);
     final block = AnimatedBuilder(
       animation: _breath,
-      builder: (context, _) => SizedBox(
-        width: width,
-        height: height,
-        child: CustomPaint(
-          painter: _SkeletonPainter(
-            fill: SketchColors.mix(
-              paper,
-              0.18 + 0.1 * _breath.value,
-              c.surface,
+      builder: (context, _) => LimitedBox(
+        maxWidth: width ?? 160,
+        child: SizedBox(
+          width: width ?? double.infinity,
+          height: height,
+          child: CustomPaint(
+            painter: _SkeletonPainter(
+              fill: SketchColors.mix(
+                paper,
+                0.18 + 0.1 * _breath.value,
+                c.surface,
+              ),
+              hatch: hatch ?? SketchColors.mix(c.disabledLine, 0.35, c.surface),
+              round: widget.round,
+              roughness: theme.effects.line,
+              outline: outline,
+              direction: direction,
             ),
-            hatch: hatch ?? SketchColors.mix(c.disabledLine, 0.35, c.surface),
-            round: widget.round,
-            roughness: theme.effects.line,
-            outline: outline,
-            direction: direction,
           ),
         ),
       ),

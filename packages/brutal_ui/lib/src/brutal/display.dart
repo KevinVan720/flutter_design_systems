@@ -1473,7 +1473,8 @@ class BrutalSkeleton extends StatefulWidget {
   /// A block [width] by [height]; a null width fills the row.
   const BrutalSkeleton({super.key, this.width, this.height = 16, this.style});
 
-  /// Its width; null fills the row.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -1485,18 +1486,21 @@ class BrutalSkeleton extends StatefulWidget {
   final BrutalStyle? style;
 
   /// Lines of text yet to come: [lines] blocks, the last one shorter.
-  static Widget lines(int lines, {double height = 14}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (var i = 0; i < lines; i++) ...[
-        if (i > 0) const SizedBox(height: BrutalSpacing.small),
-        FractionallySizedBox(
-          widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
-          child: BrutalSkeleton(height: height),
-        ),
+  static Widget lines(int lines, {double height = 14}) => LimitedBox(
+    maxWidth: 160,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < lines; i++) ...[
+          if (i > 0) const SizedBox(height: BrutalSpacing.small),
+          FractionallySizedBox(
+            widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
+            child: BrutalSkeleton(height: height),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 
   @override
@@ -1550,10 +1554,13 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
         opacity: Tween<double>(begin: 0.55, end: 1).animate(_breath),
         // Its sizes hold it.
         child: look.constrain(
-          SizedBox(
-            width: widget.width,
-            height: widget.height,
-            child: ColoredBox(color: fill),
+          LimitedBox(
+            maxWidth: widget.width ?? 160,
+            child: SizedBox(
+              width: widget.width ?? double.infinity,
+              height: widget.height,
+              child: ColoredBox(color: fill),
+            ),
           ),
         ),
       ),

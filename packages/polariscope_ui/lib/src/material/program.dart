@@ -54,12 +54,17 @@ abstract final class PolariscopeMaterial {
 
   static Future<bool> _load() async {
     try {
-      final results = await Future.wait<Object>([
-        ui.FragmentProgram.fromAsset(
-          'packages/polariscope_ui/shaders/polariscope.frag',
-        ),
-        _upload(),
-      ]);
+      final results = await Future.wait<Object>(
+        [
+          ui.FragmentProgram.fromAsset(
+            'packages/polariscope_ui/shaders/polariscope.frag',
+          ),
+          _upload(),
+        ],
+        cleanUp: (made) {
+          if (made is ui.Image) made.dispose();
+        },
+      );
       _program = results[0] as ui.FragmentProgram;
       _lut = results[1] as ui.Image;
       _ready.value = true;

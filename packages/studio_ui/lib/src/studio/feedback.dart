@@ -119,32 +119,35 @@ class _StudioProgressBarState extends State<StudioProgressBar>
     return Semantics(
       label: widget.semanticLabel,
       value: value == null ? null : '${(value * 100).round()}%',
-      child: SizedBox(
-        height: 14,
-        child: StudioSurface(
-          decoration:
-              RawStyleOf([
-                widget.style,
-                StudioTheme.of(context).components.progressBar,
-              ], const {}).reliefOn(
-                c.readoutDecoration.copyWith(
-                  radius: StudioTheme.of(context).radiusCap + 1,
+      child: LimitedBox(
+        maxWidth: 160,
+        child: SizedBox(
+          height: 14,
+          child: StudioSurface(
+            decoration:
+                RawStyleOf([
+                  widget.style,
+                  StudioTheme.of(context).components.progressBar,
+                ], const {}).reliefOn(
+                  c.readoutDecoration.copyWith(
+                    radius: StudioTheme.of(context).radiusCap + 1,
+                  ),
                 ),
-              ),
-          child: Padding(
-            padding: const EdgeInsets.all(StudioMetrics.lip),
-            child: RepaintBoundary(
-              child: AnimatedBuilder(
-                animation: _sweep,
-                builder: (context, _) => CustomPaint(
-                  size: Size.infinite,
-                  painter: _SegmentsPainter(
-                    segments: widget.segments,
-                    value: value,
-                    sweep: _sweep.value,
-                    lit: widget.color ?? c.readoutLit,
-                    off: c.lampOff.withValues(alpha: 0.35),
-                    rtl: Directionality.of(context) == TextDirection.rtl,
+            child: Padding(
+              padding: const EdgeInsets.all(StudioMetrics.lip),
+              child: RepaintBoundary(
+                child: AnimatedBuilder(
+                  animation: _sweep,
+                  builder: (context, _) => CustomPaint(
+                    size: Size.infinite,
+                    painter: _SegmentsPainter(
+                      segments: widget.segments,
+                      value: value,
+                      sweep: _sweep.value,
+                      lit: widget.color ?? c.readoutLit,
+                      off: c.lampOff.withValues(alpha: 0.35),
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                    ),
                   ),
                 ),
               ),
@@ -449,7 +452,8 @@ class StudioSkeleton extends StatefulWidget {
   /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// Its width; its column's when null.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -497,23 +501,26 @@ class _StudioSkeletonState extends State<StudioSkeleton>
   Widget _build(BuildContext context) {
     final c = StudioTheme.of(context).colors;
     return ExcludeSemantics(
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: RepaintBoundary(
-          child: AnimatedBuilder(
-            animation: _breathe,
-            builder: (context, _) => DecoratedBox(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(
-                  widget.radius ?? StudioTheme.of(context).radiusSmall,
+      child: LimitedBox(
+        maxWidth: widget.width ?? 160,
+        child: SizedBox(
+          width: widget.width ?? double.infinity,
+          height: widget.height,
+          child: RepaintBoundary(
+            child: AnimatedBuilder(
+              animation: _breathe,
+              builder: (context, _) => DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(
+                    widget.radius ?? StudioTheme.of(context).radiusSmall,
+                  ),
+                  color: Color.lerp(
+                    c.displayLow,
+                    c.display,
+                    Curves.easeInOut.transform(_breathe.value),
+                  ),
+                  border: Border.all(color: c.displayLine),
                 ),
-                color: Color.lerp(
-                  c.displayLow,
-                  c.display,
-                  Curves.easeInOut.transform(_breathe.value),
-                ),
-                border: Border.all(color: c.displayLine),
               ),
             ),
           ),

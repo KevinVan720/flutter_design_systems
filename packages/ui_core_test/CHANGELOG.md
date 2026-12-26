@@ -16,6 +16,11 @@
 - `DesignFocusInViewCheck`: whether Tab, and Shift and Tab, bring the control they go to into view on a page that has
   been scrolled away from the focus, through the design system's own parts too, and leave the page where it is when the
   control was in sight: `Tab to a button "Row 3" leaves it out of view (0 of its 40 px show)`.
+- `DesignFillWidthCheck`: whether a part without a width fills the width it is given: a placeholder for text still
+  loading, a progress bar, a slider, a text field, a divider. It lays the part out in a `Column` from its start, in one
+  that stretches it, in a `ListView`, in an `Expanded` and, for a part with a width `ofItsOwn`, in a `Row`, and reads
+  how wide it stands and whether it draws anything: `in a Column from its start: 0 wide where there is room for 360`. Of
+  several `lines` of text the last is to be 60% as wide.
 
 ## 2.4.0
 

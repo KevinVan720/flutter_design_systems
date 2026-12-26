@@ -11,6 +11,9 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `HologramSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
+- `HologramMeter` and `HologramProgress` are 160 wide in a `Row`, which gives them no width. With a meter the app
+  stopped responding; the bar drew nothing.
 
 ## 5.1.2
 

@@ -10,6 +10,10 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `KeycapSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`. `KeycapSkeleton.lines` failed with an error in
+  a `Row`.
+- `KeycapDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
 
 ## 5.3.2
 

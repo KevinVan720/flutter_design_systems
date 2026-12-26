@@ -537,6 +537,10 @@ class PixelDivider extends StatelessWidget {
     return PixelPaint(
       minSize: (0, 1),
       painter: (canvas) => canvas.dots(indent, 0, canvas.width - indent, ink),
+      child: const LimitedBox(
+        maxWidth: 0,
+        child: SizedBox(width: double.infinity),
+      ),
     );
   }
 }

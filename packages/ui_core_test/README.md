@@ -179,6 +179,9 @@ What is drawn wrong, from the painted pixels where only they show it (each check
 - `DesignFocusInViewCheck` goes through a page with Tab, and back with Shift and Tab, scrolling it away from the focus
   before each press, and names a control that stays out of view, and a page that scrolls though the control was in
   sight.
+- `DesignFillWidthCheck` lays a part without a width (a placeholder, a progress bar, a divider, a text field) out in a
+  `Column` from its start, a list, an `Expanded` and, where it has a width of its own, a `Row`, and names one that
+  throws, draws nothing or stands narrower than its room.
 - `DesignWordBreakCheck` names a word broken across two lines ("Groce" over "ries"): a box too narrow for its longest
   word.
 - `DesignClipCheck` names a control a clip round it cuts (a month's Saturday cut by the room it is in), giving how much

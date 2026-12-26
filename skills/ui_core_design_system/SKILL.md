@@ -466,6 +466,7 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignListContentCheck` | A dialog, sheet, side sheet or popover that can't hold a list given as its content: one that can't be laid out, builds every row at once, or doesn't scroll to its last row |
 | `DesignPaletteFieldCheck` | The field of an open command palette that moves as the reader types `queries` in it |
 | `DesignFocusInViewCheck` | A control Tab goes to that stays out of view on a page scrolled away from it (Flutter scrolls only the way the key goes: `rawFocusInView`), or a page that scrolls though the control was in sight |
+| `DesignFillWidthCheck` | A part without a width (a placeholder, a bar, a divider, a field) that is 0 wide or draws nothing in a `Column` lined up at the start, or throws in a `Row` though it has a width of its own; it pumps the `part` in the `host` itself |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
 

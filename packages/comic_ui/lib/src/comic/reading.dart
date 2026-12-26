@@ -59,8 +59,14 @@ class ComicDivider extends StatelessWidget {
     final rule = ColoredBox(
       color: look.side?.color ?? look.sideColor ?? c.nightLine,
       child: axis == Axis.horizontal
-          ? SizedBox(height: width, width: double.infinity)
-          : SizedBox(width: width, height: double.infinity),
+          ? LimitedBox(
+              maxWidth: 0,
+              child: SizedBox(height: width, width: double.infinity),
+            )
+          : LimitedBox(
+              maxHeight: 0,
+              child: SizedBox(width: width, height: double.infinity),
+            ),
     );
     final room = look.padding(Directionality.of(context));
     if (axis == Axis.vertical) {

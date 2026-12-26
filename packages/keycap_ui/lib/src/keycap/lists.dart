@@ -154,13 +154,21 @@ class KeycapDivider extends StatelessWidget {
       child: keycapSized(
         layered,
         vertical
-            ? SizedBox(
-                width: width,
-                child: ColoredBox(color: color),
+            ? LimitedBox(
+                maxHeight: 0,
+                child: SizedBox(
+                  width: width,
+                  height: double.infinity,
+                  child: ColoredBox(color: color),
+                ),
               )
-            : SizedBox(
-                height: width,
-                child: ColoredBox(color: color),
+            : LimitedBox(
+                maxWidth: 0,
+                child: SizedBox(
+                  width: double.infinity,
+                  height: width,
+                  child: ColoredBox(color: color),
+                ),
               ),
       ),
     );

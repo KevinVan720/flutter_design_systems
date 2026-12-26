@@ -388,7 +388,7 @@ class RetroDesktopSkeleton extends StatelessWidget {
   /// The visible or accessible name of this part.
   final String? semanticLabel;
 
-  /// The width in logical pixels.
+  /// The width in logical pixels; null fills the width it is given (160 in a [Row], which gives none).
   final double? width;
   @override
   Widget build(BuildContext context) {
@@ -405,26 +405,30 @@ class RetroDesktopSkeleton extends StatelessWidget {
     // A style's sizes: each bar's height (12 by default) and the whole width; its padding round the bars.
     final sizes = retroDesktopStyleSizes([style, t.progressTheme], const {});
     final padding = slot((s) => s.padding);
-    Widget bars = SizedBox(
-      width: width ?? (sizes.hasTightWidth ? sizes.maxWidth : null),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var i = 0; i < lines; i++)
-            Padding(
-              padding: EdgeInsets.only(
-                bottom: i == lines - 1 ? 0 : 8 * t.density.vertical,
-              ),
-              child: FractionallySizedBox(
-                widthFactor: i == lines - 1 ? .65 : 1,
-                child: SizedBox(
-                  height: sizes.constrainHeight(12 * t.density.vertical),
-                  child: RetroDesktopPixelPaint(painter: _Dither(ink)),
+    final wide = width ?? (sizes.hasTightWidth ? sizes.maxWidth : null);
+    Widget bars = LimitedBox(
+      maxWidth: wide ?? 160,
+      child: SizedBox(
+        width: wide,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < lines; i++)
+              Padding(
+                padding: EdgeInsets.only(
+                  bottom: i == lines - 1 ? 0 : 8 * t.density.vertical,
+                ),
+                child: FractionallySizedBox(
+                  widthFactor: i == lines - 1 && lines > 1 ? .6 : 1,
+                  child: SizedBox(
+                    height: sizes.constrainHeight(12 * t.density.vertical),
+                    child: RetroDesktopPixelPaint(painter: _Dither(ink)),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
     if (padding != null) bars = Padding(padding: padding, child: bars);

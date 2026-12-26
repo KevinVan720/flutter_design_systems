@@ -538,7 +538,7 @@ class ComicSkeleton extends StatefulWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
-  /// Width, or the available width.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives none).
   final double? width;
 
   /// Height.
@@ -598,40 +598,43 @@ class _ComicSkeletonState extends State<ComicSkeleton>
         label: widget.semanticLabel,
         child: ExcludeSemantics(
           child: RepaintBoundary(
-            child: SizedBox(
-              width: widget.width,
-              height: widget.height,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color:
-                      look.backgroundColor ??
-                      ComicTheme.of(context).colors.track,
-                  shape: comicShapeOr(
-                    look,
-                    ComicTheme.of(context).shapes.small,
-                    ComicTheme.of(context),
-                    RawCorner.small,
-                  ),
-                ),
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
+            child: LimitedBox(
+              maxWidth: widget.width ?? 160,
+              child: SizedBox(
+                width: widget.width ?? double.infinity,
+                height: widget.height,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color:
+                        look.backgroundColor ??
+                        ComicTheme.of(context).colors.track,
                     shape: comicShapeOr(
                       look,
                       ComicTheme.of(context).shapes.small,
                       ComicTheme.of(context),
                       RawCorner.small,
                     ),
-                    textDirection: Directionality.of(context),
                   ),
-                  child: CustomPaint(
-                    painter: _PulsePainter(
-                      _motion,
-                      look.foregroundColor ??
-                          ComicTheme.of(context).colors.text,
-                      MediaQuery.devicePixelRatioOf(context),
-                      ComicTheme.of(context).screen,
+                  child: ClipPath(
+                    clipper: ShapeBorderClipper(
+                      shape: comicShapeOr(
+                        look,
+                        ComicTheme.of(context).shapes.small,
+                        ComicTheme.of(context),
+                        RawCorner.small,
+                      ),
+                      textDirection: Directionality.of(context),
                     ),
-                    child: const SizedBox.expand(),
+                    child: CustomPaint(
+                      painter: _PulsePainter(
+                        _motion,
+                        look.foregroundColor ??
+                            ComicTheme.of(context).colors.text,
+                        MediaQuery.devicePixelRatioOf(context),
+                        ComicTheme.of(context).screen,
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
                   ),
                 ),
               ),

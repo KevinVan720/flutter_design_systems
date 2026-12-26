@@ -34,6 +34,18 @@ class NotesApp extends StatelessWidget {
   Widget build(BuildContext context) => sheet;
 }
 
+/// What stands for its text while that loads.
+class NotesPlaceholder extends StatelessWidget {
+  /// A placeholder.
+  const NotesPlaceholder({super.key});
+
+  @override
+  Widget build(BuildContext context) => const LimitedBox(
+    maxWidth: 160,
+    child: SizedBox(width: double.infinity, height: 16),
+  );
+}
+
 /// The theme [DesignContrastCheck.sweep]'s example builds.
 class MyThemeData {
   /// The look's own palette.
@@ -234,6 +246,18 @@ Future<void> _focusInViewCheck(WidgetTester tester) async {
     await tester.runDesignCheck(const DesignFocusInViewCheck()),
     hasNoDesignProblems,
   );
+}
+
+/// [DesignFillWidthCheck]'s example: it pumps the part itself, so
+/// fill_width_check_test.dart runs it in its shape.
+Future<void> _fillWidthCheck(WidgetTester tester) async {
+  final check = DesignFillWidthCheck(
+    label: 'a placeholder',
+    host: (child) => NotesApp(sheet: child),
+    part: () => const NotesPlaceholder(),
+    ofItsOwn: true,
+  );
+  expect(await check.check(tester), hasNoDesignProblems);
 }
 
 /// [DesignFieldNodesCheck]'s example: it types, so field_nodes_check_test.dart
@@ -485,6 +509,7 @@ void main() {
     expect(_listContentCheck, isNotNull);
     expect(_paletteFieldCheck, isNotNull);
     expect(_focusInViewCheck, isNotNull);
+    expect(_fillWidthCheck, isNotNull);
     expect(_textFieldNameCheck, isNotNull);
     expect(_guideline, isNotNull);
     expect(_testerChecks, isNotNull);

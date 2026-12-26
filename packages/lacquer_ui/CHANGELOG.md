@@ -10,6 +10,7 @@
 - Tab scrolls to the control it goes to, wherever the page has been scrolled. After a turn of the wheel the focus could
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
+- `LacquerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
 
 ## 5.5.1
 

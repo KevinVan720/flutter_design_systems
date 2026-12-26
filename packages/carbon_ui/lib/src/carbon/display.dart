@@ -1192,7 +1192,8 @@ class CarbonSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null: the style's, else it fills the row.
+  /// Its width; null: the style's, else it fills the width it is given (160 in
+  /// a [Row], which gives none).
   final double? width;
 
   /// Its height; null: the style's, else 16.
@@ -1263,17 +1264,20 @@ class _CarbonSkeletonState extends State<CarbonSkeleton>
             size: Size(width ?? 160, height),
           )
         : null;
-    final block = SizedBox(
-      width: width,
-      height: height,
-      child: CustomPaint(
-        painter: _SkeletonPainter(
-          plane: layered.backgroundColor ?? c.skeletonBackground,
-          element: layered.foregroundColor ?? c.skeletonElement,
-          sweep: _still ? null : _sweep,
-          round: widget.round,
-          outline: outline,
-          direction: Directionality.of(context),
+    final block = LimitedBox(
+      maxWidth: width ?? 160,
+      child: SizedBox(
+        width: width ?? double.infinity,
+        height: height,
+        child: CustomPaint(
+          painter: _SkeletonPainter(
+            plane: layered.backgroundColor ?? c.skeletonBackground,
+            element: layered.foregroundColor ?? c.skeletonElement,
+            sweep: _still ? null : _sweep,
+            round: widget.round,
+            outline: outline,
+            direction: Directionality.of(context),
+          ),
         ),
       ),
     );
