@@ -17,6 +17,8 @@
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - A `TermDisclosure` whose title is more than words is named by it to a screen reader.
+- A `TermButton` whose label is a `Text` with a `semanticsLabel` is called that by a screen reader, not by the letters or
+  the glyph it shows.
 
 ## 5.4.2
 
