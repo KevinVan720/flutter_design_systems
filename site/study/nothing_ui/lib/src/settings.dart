@@ -50,11 +50,10 @@ extension _Settings on _WorkspaceState {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Row(
-            children: [
-              Expanded(child: Text(title, style: type.body)),
-              if (aside != null) Text(aside, style: type.secondary),
-            ],
+          RawBesideOrUnder(
+            spacing: 12,
+            end: aside == null ? null : Text(aside, style: type.secondary),
+            child: Text(title, style: type.body),
           ),
           control,
         ],

@@ -225,6 +225,38 @@ void main() {
     expect(find.byType(NothingListTile), findsWidgets);
   });
 
+  testWidgets('the weekly target stands clear of its name in large text', (
+    tester,
+  ) async {
+    window(tester, 402);
+    for (final language in StintLanguage.values) {
+      final words = StintWords(language);
+      await launch(
+        tester,
+        StintLaunch.fromUri(
+          Uri(
+            queryParameters: {
+              'page': 'settings',
+              'lang': language.name,
+              'scale': '2',
+            },
+          ),
+        ),
+      );
+      final name = find.text(words.weekTarget, skipOffstage: false);
+      await tester.ensureVisible(name);
+      await rest(tester);
+      final value = tester.getRect(find.text(words.duration(20 * 60)).first);
+      final at = tester.getRect(name);
+      final besides = value.top < at.bottom && at.top < value.bottom;
+      final apart = value.left > at.left
+          ? value.left - at.right
+          : at.left - value.right;
+      expect(!besides || apart >= 12, isTrue, reason: language.name);
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('settings change the look, the language and the account', (
     tester,
   ) async {
