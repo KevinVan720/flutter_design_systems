@@ -108,8 +108,8 @@ class _AppState extends State<StintLiquidGlassDesign> {
     builder: (context, _) {
       final s = c.settings;
       final asked = switch (s.appearance) {
-        Appearance.dark => Brightness.dark,
-        Appearance.light => Brightness.light,
+        Appearance.night => Brightness.dark,
+        Appearance.day => Brightness.light,
         Appearance.system => null,
       };
       return WidgetsApp(

@@ -1,12 +1,12 @@
 // Streamline is the package default. The five more palettes are period
 // colourways of the same enamel and catalin, made with the public
-// streamline_ui theme API for light and dark mode: the catalin of the main key,
+// streamline_ui theme API for day and night: the catalin of the main key,
 // the enamel of the plates and the page under them. Chrome, the slots and
 // the lamps are the material's own and stay the same in every palette.
 import 'package:streamline_ui/streamline_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The colours of one palette in light or dark mode.
+/// The colours of one palette by day or by night.
 class StreamlineTones {
   /// Tones for a palette.
   const StreamlineTones({
@@ -36,10 +36,10 @@ class StreamlinePalette {
   /// The name a picker shows.
   final String label;
 
-  /// Its tones in light mode; null is Streamline's own.
+  /// Its tones by day; null is Streamline's own.
   final StreamlineTones? day;
 
-  /// Its tones in dark mode; null is Streamline's own.
+  /// Its tones by night; null is Streamline's own.
   final StreamlineTones? night;
 
   /// The theme in [brightness] with [effects].
@@ -50,8 +50,8 @@ class StreamlinePalette {
     final tones = brightness == Brightness.dark ? night : day;
     if (tones == null) {
       return brightness == Brightness.dark
-          ? StreamlineThemeData.dark(effects: effects)
-          : StreamlineThemeData.light(effects: effects);
+          ? StreamlineThemeData.night(effects: effects)
+          : StreamlineThemeData.day(effects: effects);
     }
     return StreamlineThemeData.from(
       brightness: brightness,
@@ -96,7 +96,7 @@ const streamlinePalettes = [
       page: Color(0xFF13221D),
     ),
   ),
-  // A roadside diner: turquoise catalin, seafoam enamel; mustard in dark mode.
+  // A roadside diner: turquoise catalin, seafoam enamel; mustard by night.
   StreamlinePalette(
     'diner',
     'Diner',
@@ -141,7 +141,7 @@ const streamlinePalettes = [
       page: Color(0xFF271A20),
     ),
   ),
-  // A streamlined train: cobalt on silver-blue enamel; sky blue in dark mode.
+  // A streamlined train: cobalt on silver-blue enamel; sky blue by night.
   StreamlinePalette(
     'zephyr',
     'Zephyr',

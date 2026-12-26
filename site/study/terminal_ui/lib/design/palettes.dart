@@ -1,10 +1,10 @@
 // standard is the package default. The five additional palettes use the public
-// terminal_ui theme API and supply colours for light and dark mode.
+// terminal_ui theme API and supply colours for day and night.
 import 'package:terminal_ui/terminal_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 /// `standard`: Terminal's own, [TermThemeData.defaultPalette] (the paper and
-/// dark screens with a cyan accent).
+/// night screens with a cyan accent).
 const RawNamedPalette standard = TermThemeData.defaultPalette;
 
 /// `harbor`: a navy screen with a blue accent.
@@ -61,7 +61,7 @@ const List<RawNamedPalette> termPalettes = [
 /// `TermHost(theme:, darkTheme:)` or `TermApp(theme:, darkTheme:)` takes.
 TermThemeData termPaletteTheme(RawNamedPalette palette, Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final own = dark ? TermPalette.dark : TermPalette.paper;
+  final own = dark ? TermPalette.night : TermPalette.paper;
   TermThemeData of(TermPalette screen, TermAnsi accent) =>
       TermThemeData.from(screen, brightness: brightness, accentSlot: accent);
   return switch (palette.id) {

@@ -643,7 +643,7 @@ extension _Today on _StudioState {
           // to the hard focus shadow so its shape stays visible. The face is
           // the signal itself under its own words (onSignal holds 4.5:1 on
           // it); the eased signal is the focus and hover shadow's colour only:
-          // in dark mode it lightened a green face under white words to 3.71:1.
+          // by night it lightened a green face under white words to 3.71:1.
           final signalFace = signal && !focus;
           return AnimatedBrutalSurface(
             decoration: BrutalSurfaceDecoration(

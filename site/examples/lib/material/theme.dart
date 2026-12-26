@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> materialLoadFonts() async {}
 
 /// Flutter's Material library as a Flutter developer starts with it: a
-/// [MaterialApp] in light or dark mode. It has no style presets or palettes of
+/// [MaterialApp] by day or by night. It has no style presets or palettes of
 /// ours, so [preset] and [palette] change nothing.
 Widget wrapLook(
   Brightness brightness,

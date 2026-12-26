@@ -43,7 +43,7 @@ void main() {
             child: StintCupertino(
               launch: StintLaunch(
                 language: rtl ? StintLanguage.ar : StintLanguage.en,
-                appearance: Appearance.light,
+                appearance: Appearance.day,
               ),
               repository: StintRepository(clock: () => studyMorning),
             ),

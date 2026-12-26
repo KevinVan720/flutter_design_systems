@@ -25,7 +25,7 @@ class BrutalPreset {
   /// Its style on [colors]: everything but the colours.
   final BrutalThemeData Function(BrutalColors colors) style;
 
-  /// Its own colours in light and dark mode.
+  /// Its own colours by day and by night.
   final BrutalColors Function(Brightness brightness) colors;
 
   /// The preset in its own colours.

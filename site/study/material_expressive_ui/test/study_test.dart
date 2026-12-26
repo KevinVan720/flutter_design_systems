@@ -396,7 +396,7 @@ void main() {
         await tap(find.text(value).hitTestable().last);
       }
 
-      await choose(w.appearance, w.dark);
+      await choose(w.appearance, w.night);
       await choose(w.languageLabel, 'العربية');
       expect(find.text(ar.preferences), findsOneWidget);
       expect(
@@ -509,7 +509,7 @@ void main() {
       for (final accent in sitePalettes.map((p) => p.id)) {
         await launch(
           tester,
-          StintLaunch(accent: accent, appearance: Appearance.dark),
+          StintLaunch(accent: accent, appearance: Appearance.night),
         );
         final well = find.byKey(const ValueKey('today-timer-well'));
         final fill =
@@ -550,7 +550,7 @@ void main() {
       for (final accent in sitePalettes.map((p) => p.id)) {
         // As bars, then a row for each day.
         for (final (appearance, width, scale) in [
-          for (final appearance in [Appearance.light, Appearance.dark])
+          for (final appearance in [Appearance.day, Appearance.night])
             for (final (width, scale) in [(600.0, 1.0), (390.0, 2.0)])
               (appearance, width, scale),
         ]) {

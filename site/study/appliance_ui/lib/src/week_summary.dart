@@ -172,10 +172,10 @@ class _DayChart extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final colors = theme.colors;
     final ink = colors.onDisplay;
-    // The days stand in the display's ink, each in a slot sunk in the glass, as
-    // the package chart's (Time's) bars do. The signal lights today and the day
-    // picked: on light mode's pale LCD the signal's nearest tone that stands
-    // 3:1 there, the signal itself on dark mode's glass.
+    // The days stand in the display's ink, each in a slot sunk in the glass,
+    // as the package chart's (Time's) bars do. The signal lights today and the
+    // day picked: on the day's pale LCD the signal's nearest tone that stands
+    // 3:1 there, the signal itself on the night's glass.
     final signal = colors.display.computeLuminance() > 0.4
         ? RawPalette.readableTone(colors.signal, on: [colors.display], ratio: 3)
         : colors.signal;

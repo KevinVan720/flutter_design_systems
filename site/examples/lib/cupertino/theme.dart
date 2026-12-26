@@ -5,7 +5,7 @@ import 'package:cupertino_ui/cupertino_ui.dart';
 Future<void> cupertinoLoadFonts() async {}
 
 /// Flutter's Cupertino library as a Flutter developer starts with it: a
-/// [CupertinoApp] in light or dark mode. It has no style presets or palettes of
+/// [CupertinoApp] by day or by night. It has no style presets or palettes of
 /// ours, so [preset] and [palette] change nothing.
 Widget wrapLook(
   Brightness brightness,

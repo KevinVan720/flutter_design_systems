@@ -545,7 +545,7 @@ extension _TodayService on _ServiceState {
             initialData: c.repository.now(),
             builder: (_, snapshot) => digits(snapshot.data!),
           );
-    // In dark mode both the action blue and the focus yellow are light. Carry
+    // At night both the action blue and the focus yellow are light. Carry
     // the button's blue edge around the resting face. Civic's focus flood
     // then replaces that edge as well as the seat beneath the label.
     final primarySide = t.isDark

@@ -1,6 +1,6 @@
-// Six ways to make Neumorphism an app's own, written with the look's public API only (README "Make it yours"). Each
+// Five ways to make Neumorphism an app's own, written with the look's public API only (README "Make it yours"). Each
 // preset is a style (its relief, corners, depth, density, motion and part shapes, with no colours) and its own colours
-// in light and dark mode: `preset.theme(brightness)` draws it in its own colours, and `preset.style(colors)` draws the
+// by day and by night: `preset.theme(brightness)` draws it in its own colours, and `preset.style(colors)` draws the
 // same style in any others, such as a brand's (`NeumorphicThemeData.from(background: wall, pigment: brand).colors`).
 // Every one keeps the look's laws: round, symmetric corners, one soft extruded material, focus as a deeper shadow with
 // no stroke, and one light at the top start (the top right in a right-to-left app).
@@ -30,14 +30,14 @@ class NeumorphicPreset {
   /// Its style on [colors]: everything but the colours.
   final NeumorphicThemeData Function(NeumorphicColors colors) style;
 
-  /// Its own colours in light and dark mode.
+  /// Its own colours by day and by night.
   final NeumorphicColors Function(Brightness brightness) colors;
 
   /// The preset in its own colours.
   NeumorphicThemeData theme(Brightness brightness) => style(colors(brightness));
 }
 
-/// The look as it ships, then the six presets.
+/// The look as it ships, then the five presets.
 const neumorphicPresets = <NeumorphicPreset>[
   NeumorphicPreset(
     id: 'neumorphism',
@@ -92,15 +92,6 @@ const neumorphicPresets = <NeumorphicPreset>[
         'stone, under a cool blue accent.',
     style: moonstoneStyle,
     colors: moonstoneColors,
-  ),
-  NeumorphicPreset(
-    id: 'hairline',
-    name: 'Hairline',
-    description:
-        'The relief let down until almost nothing is left of it, and a fine '
-        'line round every part in its place.',
-    style: hairlineStyle,
-    colors: neumorphismColors,
   ),
 ];
 
@@ -267,17 +258,13 @@ NeumorphicThemeData pebbleStyle(NeumorphicColors colors) {
   );
 }
 
-/// Pebble's colours: a sage stone wall and jade, its marks a lighter jade in dark mode.
+/// Pebble's colours: a sage stone wall and jade.
 NeumorphicColors pebbleColors(Brightness brightness) =>
     NeumorphicThemeData.from(
       background: const Color(0xFFD8DDD5),
       pigment: const Color(0xFF3B7A63),
       brightness: brightness,
-    ).colors.copyWith(
-      pigmentMark: brightness == Brightness.dark
-          ? const Color(0xFF6BB598)
-          : null,
-    );
+    ).colors;
 
 /// Linen: quiet print, calm and roomy. Two density steps taller (controls 56 high, at the look's own widths), small
 /// squared corners (8 px controls), a low relief (depth 0.6, intensity 0.7) in a softer light (blur 1.2) on one-tone faces,
@@ -320,17 +307,12 @@ NeumorphicThemeData linenStyle(NeumorphicColors colors) => NeumorphicThemeData(
   ),
 );
 
-/// Linen's colours: a warm linen wall and ink blue, its marks a lighter blue in dark mode.
-NeumorphicColors linenColors(Brightness brightness) =>
-    NeumorphicThemeData.from(
-      background: const Color(0xFFEEEAE2),
-      pigment: const Color(0xFF2F4A7A),
-      brightness: brightness,
-    ).colors.copyWith(
-      pigmentMark: brightness == Brightness.dark
-          ? const Color(0xFF86A2DA)
-          : null,
-    );
+/// Linen's colours: a warm linen wall and ink blue.
+NeumorphicColors linenColors(Brightness brightness) => NeumorphicThemeData.from(
+  background: const Color(0xFFEEEAE2),
+  pigment: const Color(0xFF2F4A7A),
+  brightness: brightness,
+).colors;
 
 /// Moonstone: dished. Keys, icon keys and fields are concave in their own tones, so each reads pressed into the stone
 /// at a glance, while the act stays a raised face of the cool blue; round icon keys and radios, 30 px squircle checks,
@@ -385,18 +367,10 @@ NeumorphicThemeData moonstoneStyle(NeumorphicColors colors) {
   );
 }
 
-/// Moonstone's colours: a blue slate wall (pale in light mode) and a cool blue.
+/// Moonstone's colours: a blue slate wall (pale by day) and a cool blue.
 NeumorphicColors moonstoneColors(Brightness brightness) =>
     NeumorphicThemeData.from(
       background: const Color(0xFF2A3140),
       pigment: const Color(0xFF5E9BF0),
       brightness: brightness,
     ).colors;
-
-/// Hairline: a tenth of the relief. Below a fifth the look draws a fine line round every part in place of the shadows.
-/// Its colours are the look's own.
-NeumorphicThemeData hairlineStyle(NeumorphicColors colors) =>
-    NeumorphicThemeData(
-      colors: colors,
-      relief: NeumorphicReliefStyle.standard.copyWith(intensity: .1),
-    );

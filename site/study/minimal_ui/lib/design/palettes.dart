@@ -1,9 +1,9 @@
 // Standard is the package default. The five additional palettes use the public
-// minimal_ui theme API and supply colours for light and dark mode.
+// minimal_ui theme API and supply colours for day and night.
 import 'package:minimal_ui/minimal_ui.dart';
 
 /// The six palettes, the default first: what a palette choice lists, each
-/// with its label and its accent and ground in light and dark mode as swatches
+/// with its label and its accent and ground by day and by night as swatches
 /// (what [MinimalPaletteSwatch] draws), and the id an app stores and hands
 /// back to [minimalPaletteTheme].
 const List<RawNamedPalette> minimalPalettes = <RawNamedPalette>[
@@ -45,7 +45,7 @@ const List<RawNamedPalette> minimalPalettes = <RawNamedPalette>[
   ),
 ];
 
-/// The theme of one of [minimalPalettes], by its id, in light or dark mode.
+/// The theme of one of [minimalPalettes], by its id, by day or by night.
 /// The same id and brightness return the same theme, so a rebuild that asks
 /// again changes nothing. Throws [ArgumentError] for another id.
 ///
@@ -54,7 +54,7 @@ const List<RawNamedPalette> minimalPalettes = <RawNamedPalette>[
 /// neutrals, each drawn role by role; `iris` (a purple on cool greys),
 /// `lagoon` (a cyan on slate greys) and `berry` (a magenta on zinc greys)
 /// are drawn from an accent and a neutral by [MinimalThemeData.from], the
-/// accent lifted in dark mode.
+/// accent lifted by night.
 MinimalThemeData minimalPaletteTheme(String id, Brightness brightness) {
   final night = brightness == Brightness.dark;
   return _themes[(id, brightness)] ??= switch (id) {

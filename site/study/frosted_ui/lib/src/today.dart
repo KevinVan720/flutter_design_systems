@@ -951,7 +951,7 @@ class _LiveMark extends StatelessWidget {
         ],
       ),
       // The meta line's own size and weight, in the project's ink: the words
-      // stand level with the project's name, in light and dark mode.
+      // stand level with the project's name, by day and by night.
       style: t.textTheme.bodyMedium.copyWith(color: hue.foreground),
     );
   }

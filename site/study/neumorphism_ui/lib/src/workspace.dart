@@ -288,11 +288,6 @@ class _WorkspaceState extends State<_Workspace> {
             navigationBuilder: (ctx, nav) {
               if (nav.mode == RawNavigationMode.bar) {
                 return NeumorphicSlab(
-                  style: (plaster.relief.intensity ?? 1) < 0.5
-                      ? const NeumorphicStyle(
-                          shape: WidgetStatePropertyAll(_WallBorder.foot()),
-                        )
-                      : null,
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                   child: SafeArea(
                     top: false,
@@ -327,11 +322,9 @@ class _WorkspaceState extends State<_Workspace> {
                 // sidebar stands, part of the wall: its round corner showed
                 // its shade beside it, cut where the page starts.
                 child: NeumorphicSlab(
-                  style: NeumorphicStyle(
+                  style: const NeumorphicStyle(
                     shape: WidgetStatePropertyAll(
-                      (plaster.relief.intensity ?? 1) < 0.5
-                          ? const _WallBorder.side()
-                          : const NeumorphicRoundedBorder(radius: 0),
+                      NeumorphicRoundedBorder(radius: 0),
                     ),
                   ),
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
@@ -388,44 +381,4 @@ class _WorkspaceState extends State<_Workspace> {
       );
     },
   );
-}
-
-/// The outline of a slab flush with the window, past the window on every side but the page's: a line round it shows
-/// there alone.
-class _WallBorder extends RoundedRectangleBorder {
-  /// A sidebar's: the line stands at its end.
-  const _WallBorder.side() : _foot = false;
-
-  /// A bar's at the window's foot: the line runs over it, round at the corners as the bar is.
-  const _WallBorder.foot() : _foot = true;
-
-  final bool _foot;
-
-  @override
-  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
-    if (_foot) {
-      return Path()..addRRect(
-        RRect.fromLTRBR(
-          rect.left - 2,
-          rect.top,
-          rect.right + 2,
-          rect.bottom + 24,
-          const Radius.circular(20),
-        ),
-      );
-    }
-    final rtl = textDirection == TextDirection.rtl;
-    return Path()..addRect(
-      Rect.fromLTRB(
-        rtl ? rect.left : rect.left - 2,
-        rect.top - 2,
-        rtl ? rect.right + 2 : rect.right,
-        rect.bottom + 2,
-      ),
-    );
-  }
-
-  @override
-  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
-      getOuterPath(rect, textDirection: textDirection);
 }

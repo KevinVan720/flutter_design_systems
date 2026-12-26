@@ -354,8 +354,8 @@ List<String> staleAddresses(Directory docs) {
   return problems;
 }
 
-/// Whether Stint's design-system select carries [id]'s chip colours, in light
-/// and dark mode: every style's for a design system, every palette's for
+/// Whether Stint's design-system select carries [id]'s chip colours, by day
+/// and by night: every style's for a design system, every palette's for
 /// Flutter's own libraries.
 bool chipColours(String id, String stint, Map look) {
   final option = RegExp('<option value="$id"[^>]*>').firstMatch(stint)?[0];

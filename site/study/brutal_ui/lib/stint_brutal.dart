@@ -73,8 +73,8 @@ class _AppState extends State<StintBrutal> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (p.appearance) {
           Appearance.system => null,
-          Appearance.light => Brightness.light,
-          Appearance.dark => Brightness.dark,
+          Appearance.day => Brightness.light,
+          Appearance.night => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',
