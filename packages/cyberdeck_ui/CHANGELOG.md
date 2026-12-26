@@ -17,6 +17,8 @@
   go to a control above the view and stay out of sight. An app that sets a traversal policy of its own in its `builder`
   keeps it.
 - `CyberdeckSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- The corner brackets of the keyboard's focus are longer and thicker on a chosen list row. Its own frame hid most of
+  them.
 
 ## 5.4.0
 
