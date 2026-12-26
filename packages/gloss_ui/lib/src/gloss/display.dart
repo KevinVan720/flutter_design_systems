@@ -22,12 +22,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'feedback.dart';
 import 'fonts.dart';
 import 'parts/chevron.dart';
+import 'parts/gels.dart';
 import 'parts/menu_parts.dart' show glossRowGlaze;
 import 'parts/socket_rim.dart';
 import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A disclosure: a title that opens to [child] under it, its chevron in a
 /// small pearl bead turning over as it opens.
@@ -2203,7 +2206,8 @@ class _GlossSkeletonState extends State<GlossSkeleton>
 }
 
 /// A meter: how full something is, as jade gel standing in a groove, turning
-/// ruby past [high]. Its label and value read above it.
+/// ruby past [high]. Its label and value read above it. What it measures in
+/// several parts, each a gel of its own, is a [GlossMeter.parts].
 ///
 /// ```dart
 /// const GlossMeter(value: 0.6, label: Text('Pantry space'))
@@ -2221,7 +2225,57 @@ class GlossMeter extends StatelessWidget {
     this.high,
     this.valueText,
     this.style,
-  });
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts]: gels in the chart's colours lying one after the
+  /// other in the groove, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: it keeps its light, and
+  /// the others cloud over.
+  ///
+  /// ```dart
+  /// GlossMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
+  /// ```
+  const GlossMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null;
+
+  /// The parts, in order ([GlossMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty groove.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the groove.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// How full.
   final double value;
@@ -2235,7 +2289,7 @@ class GlossMeter extends StatelessWidget {
   /// Past this the gel turns ruby; null: never.
   final double? high;
 
-  /// The value as words; null: a percentage.
+  /// The value as words; null: a percentage, or of [parts] nothing.
   final Widget? valueText;
 
   /// Its own style, over [GlossThemeData.meterStyle].
@@ -2250,8 +2304,137 @@ class GlossMeter extends StatelessWidget {
   Widget build(BuildContext context) => glossPartBody(
     context,
     RawStyleOf([style, GlossTheme.of(context).meterStyle], const {}),
-    _buildPart,
+    parts == null ? _buildPart : _buildParts,
   );
+
+  // The label, and the figure at the end of its line, or under it where the two
+  // don't fit beside each other.
+  Widget _head(BuildContext context, Widget? said, {bool over = false}) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: GlossSpacing.small,
+      children: [
+        glossContent(
+          label,
+          style: theme.textTheme.label.copyWith(color: c.text),
+        ),
+        if (said != null)
+          glossContent(
+            said,
+            style: theme.textTheme.secondary.copyWith(
+              color: over ? c.danger : c.textSecondary,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
+          ),
+      ],
+    );
+  }
+
+  // The rim round the gels in their groove, and between two of them.
+  static const double _seam = 2;
+
+  Widget _buildParts(BuildContext context) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.meterStyle], const {});
+    final groove = glossCornersOf(
+      theme,
+      layered,
+      RawCorner.full,
+      Directionality.of(context),
+    );
+    return RawPartsMeter(
+      parts: parts!,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: glossLabelText(label),
+      motion: theme.motion.panel,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _head(context, valueText),
+          const SizedBox(height: GlossSpacing.tight),
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the groove itself.
+              padding: const EdgeInsets.symmetric(vertical: GlossSpacing.tight),
+              child: SizedBox(
+                height: 18,
+                child: GlossSurface(
+                  decoration: GlossSurfaceDecoration.well(c)
+                      .copyWith(corners: groove),
+                  child: Padding(
+                    padding: const EdgeInsets.all(GlossMetrics.borderPadding),
+                    child: ClipRRect(
+                      clipper: GlossCornerClipper(
+                        glossCornersInset(groove, GlossMetrics.borderPadding) ??
+                            const BorderRadius.all(
+                              Radius.circular(glossFullCorner),
+                            ),
+                        Directionality.of(context),
+                      ),
+                      child: LayoutBuilder(
+                        builder: (context, box) =>
+                            _gelsOf(context, details, box.maxWidth),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: GlossSpacing.tight),
+            _PartsLegend(details: details),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // The gels one after the other. Picked, a gel keeps its light and the others
+  // cloud over.
+  Widget _gelsOf(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    double width,
+  ) {
+    final c = GlossTheme.of(context).colors;
+    final children = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final start = math.max(from, part.start * width);
+      final end = math.min(
+        math.max(start + 4, (part.start + part.share) * width - _seam),
+        width,
+      );
+      from = end + _seam;
+      final back = details.active != null && details.active != i;
+      final gel = glossGelOf(
+        glossGelAt(c, part.color, i),
+        radius: 3,
+      ).copyWith(lift: 0, lens: 0.65);
+      children.add(
+        PositionedDirectional(
+          start: start,
+          width: math.max(0, end - start),
+          top: 0,
+          bottom: 0,
+          child: AnimatedGlossSurface(
+            decoration: back ? _clouded(c, gel) : gel,
+          ),
+        ),
+      );
+    }
+    return Stack(children: children);
+  }
 
   Widget _buildPart(BuildContext context) {
     final theme = GlossTheme.of(context);
@@ -2284,26 +2467,7 @@ class GlossMeter extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          // The figure stands at the end of the label's line, or under it
-          // where the two don't fit beside each other.
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            spacing: GlossSpacing.small,
-            children: [
-              glossContent(
-                label,
-                style: theme.textTheme.label.copyWith(color: c.text),
-              ),
-              glossContent(
-                said,
-                style: theme.textTheme.secondary.copyWith(
-                  color: over ? c.danger : c.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
+          _head(context, said, over: over),
           const SizedBox(height: GlossSpacing.small),
           SizedBox(
             height: 14,
@@ -2355,6 +2519,125 @@ class GlossMeter extends StatelessWidget {
     properties
       ..add(DoubleProperty('value', value))
       ..add(DoubleProperty('max', max))
-      ..add(DiagnosticsProperty<Object?>('label', label));
+      ..add(DiagnosticsProperty<Object?>('label', label))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      );
+  }
+}
+
+// [gel] with its light gone, most of the way to the well it lies in.
+GlossSurfaceDecoration _clouded(GlossColors c, GlossSurfaceDecoration gel) {
+  Color dull(Color tone) => Color.lerp(tone, c.well, 0.65)!;
+  return gel.copyWith(
+    top: dull(gel.top),
+    middle: dull(gel.middle),
+    bottom: dull(gel.bottom),
+    edge: dull(gel.edge),
+    glow: gel.glow.withValues(alpha: 0),
+    lens: 0.2,
+  );
+}
+
+// The parts of a meter in words: a drop of each gel, its name and its amount.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({required this.details});
+
+  final RawPartsMeterDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
+        final width = two
+            ? (box.maxWidth - GlossSpacing.small) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: GlossSpacing.small,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final theme = GlossTheme.of(context);
+    final c = theme.colors;
+    final free = i == details.parts.length;
+    final picked = details.active == i;
+    final keyed = picked && details.states.contains(WidgetState.focused);
+    final words = theme.textTheme.secondary;
+    final gel = free
+        ? GlossSurfaceDecoration.well(c)
+              .copyWith(edge: glossSocketBorderColor(c))
+        : glossGelOf(glossGelAt(c, part.color, i));
+    return RawPartsMeterItem(
+      index: i,
+      child: AnimatedGlossSurface(
+        decoration: glossRowGlaze(
+          c,
+          highlight: picked ? 1 : 0,
+          keyed: keyed ? 1 : 0,
+          radius: glossCorner(theme, RawCorner.small),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(32, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: GlossSpacing.small,
+              vertical: GlossSpacing.tight,
+            ),
+            child: Row(
+              spacing: GlossSpacing.small,
+              children: [
+                SizedBox.square(
+                  dimension: MediaQuery.textScalerOf(context).scale(12),
+                  // What is free is an empty socket, as in the groove.
+                  child: GlossSurface(decoration: gel),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: GlossSpacing.small,
+                    children: [
+                      Text(part.label, style: words.copyWith(color: c.text)),
+                      Text(
+                        part.valueText,
+                        style: words.copyWith(
+                          color: c.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

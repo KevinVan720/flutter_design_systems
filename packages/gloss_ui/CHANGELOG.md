@@ -1,3 +1,22 @@
+## 5.5.0
+
+### Added
+
+- `GlossSlideToConfirm` and `GlossHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `GlossMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `GlossThumbnail` and `showGlossImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `GlossBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `GlossTextField` and `GlossTextArea`: how the text could go on, quieter than what is typed.
+- `GlossDataTable.detailBuilder`: rows that open.
+- `GlossMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
+  keys.
+
+### Changed
+
+- The fifth series of a chart has a gel of its own, rose; it had the first one's.
+- In large text a data table gives its words more room than its numbers.
+
 ## 5.4.0
 
 ### Added

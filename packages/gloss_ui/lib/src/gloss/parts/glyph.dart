@@ -57,7 +57,12 @@ class GlossRoleIcon extends StatelessWidget {
     final key = role ?? roles[icon];
     final glyphs = GlossTheme.of(context).glyphs;
     if (key == null || !glyphs.has(key)) {
-      return Icon(icon, size: size, color: color, shadows: shadows);
+      final drawn = Icon(icon, size: size, color: color, shadows: shadows);
+      // A role that points along the line turns with it.
+      return (role?.directional ?? false) &&
+              Directionality.of(context) == TextDirection.rtl
+          ? Transform.flip(flipX: true, child: drawn)
+          : drawn;
     }
     return IconTheme.merge(
       data: IconThemeData(size: size, color: color, shadows: shadows),

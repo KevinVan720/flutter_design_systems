@@ -89,7 +89,9 @@ Widget _tick(
 
 /// A data table: rows that sort by their headings, select, filter and
 /// page, on a porcelain card. The headings are letterpressed; a chosen row
-/// is glazed pale jade; the pages are a [GlossPagination] under it.
+/// is glazed pale jade; the pages are a [GlossPagination] under it. With
+/// [detailBuilder] a row has something inside: a chevron at its start, or the
+/// right and left arrow keys, open it below the row.
 ///
 /// ```dart
 /// GlossDataTable<({String name, int minutes})>(controller: controller, cell: (recipe, column) => column == 'name' ? recipe.name : '${recipe.minutes} min')
@@ -104,6 +106,7 @@ class GlossDataTable<R> extends StatelessWidget {
     required this.controller,
     this.cell,
     this.cellBuilder,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.emptyText,
@@ -118,6 +121,11 @@ class GlossDataTable<R> extends StatelessWidget {
 
   /// Builds a custom cell, over its text formatter.
   final Widget Function(BuildContext, R, String)? cellBuilder;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Whether rows can be chosen.
   final bool selectable;
@@ -137,6 +145,7 @@ class GlossDataTable<R> extends StatelessWidget {
   final GlossStyle? style;
 
   static const double _box = 48;
+  static const double _opener = 32;
 
   @override
   Widget build(BuildContext context) => glossPartBody(
@@ -152,15 +161,76 @@ class GlossDataTable<R> extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [style, theme.dataTableStyle];
     final frame = RawStyleOf(layers, const {});
-    int flex(RawDataColumn<R> col) => (col as GlossDataColumn<R>).flex;
-    const pad = EdgeInsets.symmetric(
-      horizontal: GlossSpacing.medium,
-      vertical: GlossSpacing.medium,
+    // In large text words get half as much again as numbers, for the longest of
+    // them to stay whole on a phone, and a number gives way a little.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    int flex(RawDataColumn<R> col) =>
+        (col as GlossDataColumn<R>).flex *
+        (!large
+            ? 1
+            : col.numeric
+            ? 2
+            : 3);
+    final opens = detailBuilder != null;
+    // The first column stands close to the chevron, whose own room keeps the two
+    // apart.
+    double startOf(RawDataColumn<R> column) =>
+        opens && identical(column, controller.columns.first)
+        ? GlossSpacing.tight
+        : GlossSpacing.medium;
+    // The chevron a press opens the row by; a row with nothing inside keeps its
+    // room. The row itself says whether it is open.
+    Widget opener(RawDataRowDetails<R> row) => SizedBox(
+      width: _opener,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Center(
+                child: GlossChevron(
+                  open: row.isExpanded,
+                  color: c.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      },
     );
     final table = RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      motion: theme.motion.panel,
+      // Under the row's words, on the floor of the table's well.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start:
+                GlossSpacing.tight +
+                _opener +
+                (selectable ? _box - GlossSpacing.tight : 0) +
+                GlossSpacing.tight,
+            end: GlossSpacing.regular,
+            top: GlossSpacing.tight,
+            bottom: GlossSpacing.regular,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: DefaultTextStyle.merge(
+              style: t.secondary.copyWith(color: c.text),
+              child: GlossGroundScope(ground: GlossGround.well, child: detail),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) {
         final focused = states.contains(WidgetState.focused);
         return GlossGlazeHighlight(
@@ -177,9 +247,11 @@ class GlossDataTable<R> extends StatelessWidget {
               minHeight: RawTapTargets.of(context).touch.height,
             ),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: GlossSpacing.medium,
-                vertical: GlossSpacing.small,
+              padding: EdgeInsetsDirectional.fromSTEB(
+                startOf(column),
+                GlossSpacing.small,
+                GlossSpacing.medium,
+                GlossSpacing.small,
               ),
               child: Row(
                 mainAxisAlignment: column.numeric
@@ -233,6 +305,7 @@ class GlossDataTable<R> extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (opens) const SizedBox(width: _opener),
                 if (selectable)
                   RawButton(
                     onPressed: controller.pageRows.isEmpty
@@ -272,9 +345,8 @@ class GlossDataTable<R> extends StatelessWidget {
           ),
         );
       },
-      cellBuilder: (context, row, column) => Padding(
-        padding: pad,
-        child: glossContent(
+      cellBuilder: (context, row, column) {
+        final content = glossContent(
           cellBuilder?.call(context, row, column.id) ??
               Text(cell?.call(row, column.id) ?? ''),
           textAlign: column.numeric ? TextAlign.end : TextAlign.start,
@@ -285,8 +357,19 @@ class GlossDataTable<R> extends StatelessWidget {
                     : null,
               )
               .merge(frame.textStyle),
-        ),
-      ),
+        );
+        return Padding(
+          padding: EdgeInsetsDirectional.fromSTEB(
+            startOf(column),
+            GlossSpacing.medium,
+            GlossSpacing.medium,
+            GlossSpacing.medium,
+          ),
+          child: large && column.numeric
+              ? FittedBox(fit: BoxFit.scaleDown, child: content)
+              : content,
+        );
+      },
       rowBuilder: (context, row, cells) {
         final states = row.states;
         final pressed = states.contains(WidgetState.pressed);
@@ -336,6 +419,7 @@ class GlossDataTable<R> extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (opens) opener(row),
                       if (selectable)
                         ExcludeSemantics(
                           child: SizedBox(
@@ -445,9 +529,14 @@ class GlossDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
-    );
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
   }
 }
 

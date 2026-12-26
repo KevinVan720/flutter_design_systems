@@ -983,6 +983,10 @@ class GlossThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.boardStyle,
+    this.imageViewerStyle,
     this.ratingStyle,
     this.fileDropStyle,
     this.datePickerStyle,
@@ -1427,6 +1431,19 @@ class GlossThemeData with Diagnosticable {
   /// Style for `GlossWorkMark`.
   final GlossStyle? workMarkStyle;
 
+  /// Style for `GlossSlideToConfirm` and `GlossHoldToConfirm`.
+  final GlossStyle? confirmStyle;
+
+  /// Style for the list of `GlossMentions`, over [menuStyle].
+  final GlossStyle? mentionsStyle;
+
+  /// Style for the cards of a `GlossBoard`.
+  final GlossStyle? boardStyle;
+
+  /// Style for `showGlossImageViewer`: `fill` its page, `foreground` and
+  /// `textStyle` an image's title.
+  final GlossStyle? imageViewerStyle;
+
   /// Style for [GlossRating].
   final GlossStyle? ratingStyle;
 
@@ -1626,6 +1643,10 @@ class GlossThemeData with Diagnosticable {
     GlossStyle? soundBarsStyle,
     GlossStyle? swapStyle,
     GlossStyle? workMarkStyle,
+    GlossStyle? confirmStyle,
+    GlossStyle? mentionsStyle,
+    GlossStyle? boardStyle,
+    GlossStyle? imageViewerStyle,
     GlossStyle? ratingStyle,
     GlossStyle? fileDropStyle,
     GlossStyle? datePickerStyle,
@@ -1760,6 +1781,10 @@ class GlossThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
     ratingStyle: ratingStyle ?? this.ratingStyle,
     fileDropStyle: fileDropStyle ?? this.fileDropStyle,
     datePickerStyle: datePickerStyle ?? this.datePickerStyle,
@@ -1876,6 +1901,10 @@ class GlossThemeData with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    boardStyle,
+    imageViewerStyle,
     ratingStyle,
     fileDropStyle,
     datePickerStyle,
@@ -1992,6 +2021,10 @@ class GlossThemeData with Diagnosticable {
     'soundBarsStyle',
     'swapStyle',
     'workMarkStyle',
+    'confirmStyle',
+    'mentionsStyle',
+    'boardStyle',
+    'imageViewerStyle',
     'ratingStyle',
     'fileDropStyle',
     'datePickerStyle',
@@ -2210,6 +2243,14 @@ class GlossThemeData with Diagnosticable {
       soundBarsStyle: RawStyle.lerp(a.soundBarsStyle, b.soundBarsStyle, t),
       swapStyle: RawStyle.lerp(a.swapStyle, b.swapStyle, t),
       workMarkStyle: RawStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
+      confirmStyle: RawStyle.lerp(a.confirmStyle, b.confirmStyle, t),
+      mentionsStyle: RawStyle.lerp(a.mentionsStyle, b.mentionsStyle, t),
+      boardStyle: RawStyle.lerp(a.boardStyle, b.boardStyle, t),
+      imageViewerStyle: RawStyle.lerp(
+        a.imageViewerStyle,
+        b.imageViewerStyle,
+        t,
+      ),
       ratingStyle: RawStyle.lerp(a.ratingStyle, b.ratingStyle, t),
       fileDropStyle: RawStyle.lerp(a.fileDropStyle, b.fileDropStyle, t),
       datePickerStyle: RawStyle.lerp(a.datePickerStyle, b.datePickerStyle, t),

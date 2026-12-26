@@ -2,6 +2,7 @@
 library;
 
 import 'parts/part_style.dart';
+import 'parts/gels.dart';
 
 import 'dart:math' as math;
 
@@ -47,52 +48,6 @@ class GlossSlice {
   final Color? color;
 }
 
-/// Gloss's set of gels for series: the theme's jade first, then jade turned
-/// round the hue circle (toward blue, amber and violet) at its saturation
-/// and lightness, so a rebranded jade brings its own set.
-List<Color> _gels(GlossColors c) {
-  final jade = HSLColor.fromColor(c.jade);
-  // The turned gels as bright as a gel reads on the panel: mid-tone in light
-  // mode, lifted in dark mode.
-  final light = c.brightness == Brightness.light ? .48 : .62;
-  // Each reads 3:1 on the well it stands in, as a chart's marks must.
-  return [
-    c.jade,
-    for (final turn in const [48.0, -120.0, 120.0])
-      RawPalette.readableTone(
-        jade
-            .withHue((jade.hue + turn) % 360)
-            .withSaturation(jade.saturation.clamp(.5, .75))
-            .withLightness(light)
-            .toColor(),
-        on: [c.well],
-        ratio: 3,
-      ),
-  ];
-}
-
-Color _gelAt(GlossColors c, Color? given, int i) =>
-    given ?? _gels(c)[i % _gels(c).length];
-
-/// A gel surface for [color]: lighter at the top, deeper at the foot, the
-/// lens's sheen on it.
-GlossSurfaceDecoration _gelOf(Color color, {double? radius}) {
-  final hsl = HSLColor.fromColor(color);
-  Color by(double d) =>
-      hsl.withLightness((hsl.lightness + d).clamp(0.0, 1.0)).toColor();
-  return GlossSurfaceDecoration(
-    top: by(0.16),
-    middle: color,
-    bottom: by(-0.06),
-    edge: by(-0.22),
-    glow: by(0.3).withValues(alpha: 0.45),
-    foreground: const Color(0xFFFFFFFF),
-    lens: 0.7,
-    lift: 0.4,
-    radius: radius,
-  );
-}
-
 /// Gloss's figure for [value] in the reader's digits: as the scale writes
 /// it, compact past a thousand (1.2k).
 String _compact(double value, String figure, RawWidgetsLocalizations words) {
@@ -127,7 +82,7 @@ class _Legend extends StatelessWidget {
               children: [
                 SizedBox.square(
                   dimension: 12,
-                  child: GlossSurface(decoration: _gelOf(color)),
+                  child: GlossSurface(decoration: glossGelOf(color)),
                 ),
                 const SizedBox(width: GlossSpacing.small),
                 Flexible(child: Text(label, style: theme.textTheme.caption)),
@@ -241,7 +196,7 @@ class _Framed extends StatelessWidget {
                       for (final (i, s) in series.indexed)
                         if (at < s.values.length)
                           (
-                            _gelAt(probe.c, s.color, i),
+                            glossGelAt(probe.c, s.color, i),
                             '${s.label} ${valueFormat.format(s.values[at], words)}',
                           ),
                     ],
@@ -475,7 +430,7 @@ class _Readout extends StatelessWidget {
                   children: [
                     SizedBox.square(
                       dimension: 10,
-                      child: GlossSurface(decoration: _gelOf(gel)),
+                      child: GlossSurface(decoration: glossGelOf(gel)),
                     ),
                     const SizedBox(width: GlossSpacing.small),
                     Flexible(
@@ -826,7 +781,7 @@ class _LinePainter extends _AxesPainter {
     }
     for (final (si, s) in series.indexed) {
       if (s.values.isEmpty) continue;
-      final color = _gelAt(c, s.color, si);
+      final color = glossGelAt(c, s.color, si);
       final n = s.values.length;
       final points = [
         for (final (i, v) in s.values.indexed)
@@ -903,9 +858,9 @@ class _LinePainter extends _AxesPainter {
           canvas,
           Rect.fromCircle(center: p, radius: picked ? 7.5 : 4.5),
           picked
-              ? _gelOf(color)
+              ? glossGelOf(color)
                     .copyWith(focus: c.focus.withValues(alpha: pick.light))
-              : _gelOf(color),
+              : glossGelOf(color),
         );
       }
     }
@@ -991,7 +946,7 @@ class _BarPainter extends _AxesPainter {
             );
         }
         final h = plot.height * (s.values[i] / top) * t;
-        final gel = _gelAt(c, s.color, si);
+        final gel = glossGelAt(c, s.color, si);
         if (h < bar) {
           // Too short for a capsule: nought a 2 px stub in the gel's edge, a
           // short value a lozenge of its height.
@@ -1004,7 +959,7 @@ class _BarPainter extends _AxesPainter {
               plot.bottom,
               Radius.circular(stub / 2),
             ),
-            Paint()..color = h < 2 ? _gelOf(gel).edge : gel,
+            Paint()..color = h < 2 ? glossGelOf(gel).edge : gel,
           );
           continue;
         }
@@ -1033,7 +988,7 @@ class _BarPainter extends _AxesPainter {
         paintGlossSurface(
           canvas,
           Rect.fromLTWH(x, plot.bottom - h, bar, h),
-          _gelOf(gel).copyWith(
+          glossGelOf(gel).copyWith(
             corners: BorderRadius.all(round),
             focus: picked ? c.focus.withValues(alpha: pick!.light) : null,
           ),
@@ -1163,7 +1118,7 @@ class GlossLineChart extends StatelessWidget {
           ),
           legend: [
             for (final (i, s) in series.indexed)
-              (s.label, _gelAt(c, s.color, i)),
+              (s.label, glossGelAt(c, s.color, i)),
           ],
           height: height,
           fill: layered.backgroundColor,
@@ -1334,7 +1289,7 @@ class GlossBarChart extends StatelessWidget {
           ),
           legend: [
             for (final (i, s) in series.indexed)
-              (s.label, _gelAt(c, s.color, i)),
+              (s.label, glossGelAt(c, s.color, i)),
           ],
           height: height,
           fill: layered.backgroundColor,
@@ -1448,7 +1403,9 @@ class GlossPieChart extends StatelessWidget {
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
     final total = slices.fold(0.0, (a, s) => a + math.max(0, s.value));
-    final colors = [for (final (i, s) in slices.indexed) _gelAt(c, s.color, i)];
+    final colors = [
+      for (final (i, s) in slices.indexed) glossGelAt(c, s.color, i),
+    ];
     final raw = [
       for (final s in slices)
         RawPieSlice(label: s.label, value: math.max(0.0, s.value)),
@@ -1811,7 +1768,7 @@ class GlossSparkline extends StatelessWidget {
         child: CustomPaint(
           painter: _SparkPainter(
             values,
-            color ?? _gels(c).first,
+            color ?? glossGels(c).first,
             Directionality.of(context),
           ),
         ),
@@ -1876,7 +1833,7 @@ class _SparkPainter extends CustomPainter {
     paintGlossSurface(
       canvas,
       Rect.fromCircle(center: at(values.length - 1), radius: 4),
-      _gelOf(color),
+      glossGelOf(color),
     );
   }
 

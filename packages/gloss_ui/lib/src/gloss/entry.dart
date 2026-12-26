@@ -5,6 +5,7 @@
 library;
 
 import 'parts/part_style.dart';
+import 'parts/searching.dart';
 import 'parts/content.dart';
 
 import 'dart:math' as math;
@@ -17,7 +18,6 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'button.dart';
 import 'parts/corners.dart';
-import 'feedback.dart' show GlossSpinner;
 import 'fonts.dart';
 import 'parts/chevron.dart';
 import 'parts/entry_parts.dart';
@@ -92,6 +92,7 @@ class GlossTextArea extends StatelessWidget {
     this.labelText,
     this.hint,
     this.hintText,
+    this.suggestion,
     this.helper,
     this.helperText,
     this.error,
@@ -119,6 +120,13 @@ class GlossTextArea extends StatelessWidget {
 
   /// What the empty area says.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Custom hint content.
   final Widget? hint;
@@ -167,6 +175,7 @@ class GlossTextArea extends StatelessWidget {
     error: error,
     labelText: labelText,
     hintText: hintText,
+    suggestion: suggestion,
     helperText: helperText,
     errorText: errorText,
     onChanged: onChanged,
@@ -184,6 +193,7 @@ class GlossTextArea extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('minLines', minLines))
       ..add(IntProperty('maxLines', maxLines, defaultValue: null));
   }
@@ -1036,26 +1046,6 @@ Widget _nothing(BuildContext context) {
   );
 }
 
-// A search on its way: a small spinner and its word.
-Widget _searching(BuildContext context) {
-  final theme = GlossTheme.of(context);
-  return Padding(
-    padding: const EdgeInsets.all(GlossSpacing.medium),
-    child: Row(
-      children: [
-        const ExcludeSemantics(child: GlossSpinner(size: 16)),
-        const SizedBox(width: GlossSpacing.small),
-        Flexible(
-          child: Text(
-            RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.secondary,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
 // A search that failed: what happened, and Try again as an option row, lit
 // while the keys are on it (the focus stays in the field).
 Widget _failed(BuildContext context, RawSearchError error) {
@@ -1304,7 +1294,7 @@ class GlossCombobox<T extends Object> extends StatelessWidget {
         surfaceBuilder: _panel,
         emptyBuilder: _nothing,
         debounceDuration: debounceDuration,
-        loadingBuilder: _searching,
+        loadingBuilder: glossSearching,
         errorBuilder: _failed,
       ),
     );
@@ -1489,7 +1479,7 @@ class GlossTagInput<T extends Object> extends StatelessWidget {
           _Tag(label: words(value), tag: tag, enabled: enabled),
       surfaceBuilder: _panel,
       debounceDuration: debounceDuration,
-      loadingBuilder: _searching,
+      loadingBuilder: glossSearching,
       errorBuilder: _failed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,

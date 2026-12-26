@@ -15,6 +15,7 @@ import 'parts/field_frame.dart';
 import 'parts/field_text.dart';
 import 'parts/glaze_state.dart';
 import 'parts/part_style.dart';
+import 'parts/take_key.dart';
 import 'text_selection.dart';
 import 'theme.dart';
 
@@ -177,6 +178,7 @@ class GlossTextField extends StatefulWidget {
     this.labelText,
     this.hint,
     this.hintText,
+    this.suggestion,
     this.helper,
     this.helperText,
     this.error,
@@ -214,6 +216,13 @@ class GlossTextField extends StatefulWidget {
 
   /// A format or an example in the empty field; never the label.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Custom hint content.
   final Widget? hint;
@@ -294,6 +303,7 @@ class GlossTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
@@ -414,6 +424,9 @@ class _GlossTextFieldState extends State<GlossTextField> {
         defaultTargetPlatform,
       ),
       magnifierConfiguration: GlossTextMagnifier.configuration,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textSecondary),
+      suggestionButtonBuilder: (context, take) => GlossTakeKey(take: take),
       builder: (context, details) {
         final entry = RawTextEntryBox(
           minHeight: glossConstraints(
@@ -422,7 +435,10 @@ class _GlossTextFieldState extends State<GlossTextField> {
           ).minHeight,
           controller: _controller,
           maxLines: widget.maxLines,
-          hint: widget.hint != null
+          // Suggested words stand where the hint would.
+          hint: details.suggested != null
+              ? null
+              : widget.hint != null
               ? glossContent(
                   widget.hint!,
                   style: words.copyWith(color: c.textSecondary),
