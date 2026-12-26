@@ -127,7 +127,7 @@ final app = CivicApp(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.13.0,
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.14.0,
 lucide_icons_flutter and url_launcher.
 
 ## Licence and notices

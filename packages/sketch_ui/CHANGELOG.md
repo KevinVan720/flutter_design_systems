@@ -3,7 +3,7 @@
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
   on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
   sheet scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room.
-  Asks for ui_core ^3.13.0.
+  Asks for ui_core ^3.14.0.
 - The example's Charcoal preset (`example/lib/presets/sketch_presets.dart`): charcoal on toned paper, white chalk on
   black paper in dark mode.
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.

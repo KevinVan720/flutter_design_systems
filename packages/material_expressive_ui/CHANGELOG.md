@@ -12,7 +12,7 @@
   same.
 - The on-screen keyboard no longer covers part of a sheet, a side sheet or a popover. Where the window is too short, as
   on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a side sheet scroll
-  together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
+  together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
 - A destination's `iconColor` (`navigationItemTheme`, `ExpressiveNavItem.style`) colours its icon. It was named among
   the settings a destination reads and did nothing.
 - In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale

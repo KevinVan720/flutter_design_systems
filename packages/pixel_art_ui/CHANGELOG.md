@@ -27,7 +27,7 @@
   text it ran off the screen.
 - The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
   short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or
-  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.13.0.
+  a side sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
 - `PixelCalendar` shows every weekday where its columns are a pixel short of the names.
 - `PixelNavigationBar` never breaks a name inside a word: where the places are too narrow for that, its glyphs stand
   alone, and a screen reader still hears the names.

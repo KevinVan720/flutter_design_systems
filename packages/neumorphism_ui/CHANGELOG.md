@@ -27,7 +27,7 @@
 - The on-screen keyboard no longer covers part of a side sheet, a popover or the command palette. Where the window is
   too short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a side sheet
   scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room. Asks
-  for ui_core ^3.13.0.
+  for ui_core ^3.14.0.
 - The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
   navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
   always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.

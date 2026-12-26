@@ -2,7 +2,7 @@
 
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
   on a phone on its side with the keyboard up, the title, the content and the buttons of a sheet scroll together, and
-  the field being typed in stays in view. Asks for ui_core ^3.13.0.
+  the field being typed in stays in view. Asks for ui_core ^3.14.0.
 - The command palette's search field stays in place as you type. It moved down as the list got shorter.
 - Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
   that sets a traversal policy of its own in its `builder` keeps it.

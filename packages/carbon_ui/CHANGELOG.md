@@ -3,7 +3,7 @@
 - The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
   on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
   sheet scroll together, and the field being typed in stays in view. A field in a popover keeps its text and its focus
-  when the popover changes sides for the keyboard. Asks for ui_core ^3.13.0.
+  when the popover changes sides for the keyboard. Asks for ui_core ^3.14.0.
 - A button may be wider the larger the reader's text is, 320 at 100 % and 640 at 200 %, as Carbon's own, whose widths are
   in rem, and its words go on to the next line where the row has no more room. They were cut at 320 even with room
   beside them. `CarbonSplitButton`, `CarbonTag`, `CarbonChip`, the menus, the steps' names, a definition's note and
