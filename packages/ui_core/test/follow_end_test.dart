@@ -195,4 +195,204 @@ void main() {
     expect(scroll.offset, at);
     expect(told, [false]);
   });
+
+  group('with a row to keep in view', () {
+    final first = GlobalKey(), second = GlobalKey();
+
+    // A chat under a bar 20 high: old rows, a question of 50 and its answer,
+    // perhaps a second one.
+    Widget chat(
+      double answer, {
+      double? next,
+      double height = 200,
+      bool still = false,
+    }) => _host(
+      still: still,
+      Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: 200,
+          height: height,
+          child: RawFollowEnd(
+            controller: scroll,
+            keepInView: next == null ? first : second,
+            onFollowingChanged: told.add,
+            builder: (context, details, child) => Stack(
+              children: [
+                child,
+                if (!details.isFollowing)
+                  GestureDetector(
+                    onTap: details.toEnd,
+                    child: const Text('back'),
+                  ),
+              ],
+            ),
+            child: ListView(
+              controller: scroll,
+              padding: const EdgeInsets.only(top: 20),
+              children: [
+                for (var i = 0; i < 6; i++) const SizedBox(height: 50),
+                SizedBox(key: first, height: 50),
+                SizedBox(height: answer),
+                if (next != null) ...[
+                  SizedBox(key: second, height: 50),
+                  SizedBox(height: next),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    double topOf(WidgetTester tester, GlobalKey row) =>
+        tester.getTopLeft(find.byKey(row)).dy -
+        tester.getTopLeft(find.byType(ListView)).dy;
+
+    testWidgets('a short answer: it follows the end', (tester) async {
+      await tester.pumpWidget(chat(0));
+      await tester.pump();
+      for (var answer = 10.0; answer <= 120; answer += 10) {
+        await tester.pumpWidget(chat(answer));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      expect(topOf(tester, first), greaterThan(20));
+      expect(told, isEmpty);
+    });
+
+    for (final still in [false, true]) {
+      testWidgets('a long answer: it stops with the question at the top'
+          '${still ? ', Reduce Motion' : ''}', (tester) async {
+        await tester.pumpWidget(chat(0, still: still));
+        await tester.pump();
+        for (var answer = 10.0; answer <= 500; answer += 10) {
+          await tester.pumpWidget(chat(answer, still: still));
+          await tester.pump(const Duration(milliseconds: 16));
+          expect(topOf(tester, first), greaterThanOrEqualTo(20));
+        }
+        await tester.pumpAndSettle();
+        expect(topOf(tester, first), 20);
+        expect(told, [false]);
+        await tester.tap(find.text('back'));
+        await tester.pumpAndSettle();
+        expect(left(), 0);
+        expect(told, [false, true]);
+        // The end has no limit any more.
+        await tester.pumpWidget(chat(700, still: still));
+        await tester.pumpAndSettle();
+        expect(left(), 0);
+        expect(told, [false, true]);
+      });
+    }
+
+    testWidgets('a card at the end of an answer does not push it out', (
+      tester,
+    ) async {
+      await tester.pumpWidget(chat(100));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      expect(told, isEmpty);
+      await tester.pumpWidget(chat(350));
+      await tester.pumpAndSettle();
+      expect(topOf(tester, first), 20);
+      expect(told, [false]);
+    });
+
+    testWidgets('a list that opens on a long answer shows its question', (
+      tester,
+    ) async {
+      await tester.pumpWidget(chat(230));
+      await tester.pumpAndSettle();
+      expect(topOf(tester, first), 20);
+      expect(told, [false]);
+    });
+
+    testWidgets('the next question follows anew', (tester) async {
+      await tester.pumpWidget(chat(500));
+      await tester.pumpAndSettle();
+      await wheel(tester, -200);
+      await tester.pumpWidget(chat(500, next: 0));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      expect(told.last, isTrue);
+      await tester.pumpWidget(chat(500, next: 400));
+      await tester.pumpAndSettle();
+      expect(topOf(tester, second), 20);
+      expect(told.last, isFalse);
+    });
+
+    testWidgets('its reader may go on to the end by hand', (tester) async {
+      await tester.pumpWidget(chat(300));
+      await tester.pumpAndSettle();
+      await wheel(tester, 40);
+      expect(told, [false]);
+      await wheel(tester, 400);
+      expect(told, [false, true]);
+      await tester.pumpWidget(chat(380));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+    });
+
+    testWidgets('a view that gets smaller keeps the question', (tester) async {
+      await tester.pumpWidget(chat(100));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      await tester.pumpWidget(chat(100, height: 120));
+      await tester.pumpAndSettle();
+      expect(topOf(tester, first), 20);
+      expect(left(), greaterThan(0));
+      expect(told, [false]);
+      await tester.pumpWidget(chat(100));
+      await tester.pumpAndSettle();
+      expect(left(), 0);
+      expect(told, [false, true]);
+    });
+  });
+
+  testWidgets("the way back's place follows the reader's direction", (
+    tester,
+  ) async {
+    final places = <Alignment>[];
+    Widget aligned(AlignmentGeometry? alignment, TextDirection direction) {
+      Widget build(
+        BuildContext context,
+        RawFollowEndDetails details,
+        Widget child,
+      ) {
+        places.add(details.alignment);
+        return child;
+      }
+
+      final list = ListView(controller: scroll);
+      return _host(
+        direction: direction,
+        SizedBox.square(
+          dimension: 200,
+          child: alignment == null
+              ? RawFollowEnd(controller: scroll, builder: build, child: list)
+              : RawFollowEnd(
+                  controller: scroll,
+                  alignment: alignment,
+                  builder: build,
+                  child: list,
+                ),
+        ),
+      );
+    }
+
+    for (final (alignment, direction, place) in [
+      (null, TextDirection.rtl, Alignment.bottomCenter),
+      (
+        AlignmentDirectional.bottomEnd,
+        TextDirection.ltr,
+        Alignment.bottomRight,
+      ),
+      (AlignmentDirectional.bottomEnd, TextDirection.rtl, Alignment.bottomLeft),
+      (Alignment.bottomRight, TextDirection.rtl, Alignment.bottomRight),
+    ]) {
+      await tester.pumpWidget(aligned(alignment, direction));
+      expect(places.last, place);
+    }
+  });
 }

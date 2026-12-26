@@ -71,7 +71,9 @@ class MinimalCounter extends StatelessWidget {
         value: value,
         format: format == null ? null : (value) => format(value as int),
         style: ink == null ? own : own.c(ink),
-        motion: so.motion ?? minimalTimed(t, t.motion.base),
+        motion: RawMotionPolicy.of(context).reduceMotion
+            ? RawMotion.none
+            : so.motion ?? minimalTimed(t, t.motion.base),
         // The old character out of its slot, the new one in behind it: from
         // below as the value grows, from above as it falls.
         transitionBuilder: (context, details, isUp, child) {

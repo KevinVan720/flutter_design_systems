@@ -84,6 +84,7 @@ class MinimalSoundBars extends StatelessWidget {
             rest: own.sideColor ?? t.borderStrong,
             ring: t.ring,
             ringWidth: t.focusWidth,
+            ringShape: t.shapes.mark,
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         );
@@ -131,6 +132,7 @@ class _BarsPainter extends CustomPainter {
     required this.rest,
     required this.ring,
     required this.ringWidth,
+    required this.ringShape,
     required this.rtl,
   });
 
@@ -139,6 +141,7 @@ class _BarsPainter extends CustomPainter {
   final Color rest;
   final Color ring;
   final double ringWidth;
+  final OutlinedBorder ringShape;
   final bool rtl;
 
   @override
@@ -164,11 +167,8 @@ class _BarsPainter extends CustomPainter {
     }
     canvas.restore();
     if (details.states.contains(WidgetState.focused)) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          whole.inflate(2 + ringWidth / 2),
-          const Radius.circular(4),
-        ),
+      canvas.drawPath(
+        ringShape.getOuterPath(whole.inflate(2 + ringWidth / 2)),
         Paint()
           ..color = ring
           ..style = PaintingStyle.stroke

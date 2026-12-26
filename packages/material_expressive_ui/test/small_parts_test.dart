@@ -25,6 +25,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => ExpressiveFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => ExpressiveWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           ExpressiveCodeBlock.lines(lines, label: label, lineNumbers: true),
@@ -35,6 +40,21 @@ void main() {
         onSeek: onSeek,
       ),
       recording: ExpressiveSoundBars.recording,
+      timeline: (entries) => ExpressiveTimeline(
+        entries: [
+          for (final (title, mark) in entries)
+            ExpressiveTimelineEntry(title: Text(title), icon: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => ExpressiveCard(child: child),
+        'outlined card': (child) => ExpressiveCard(
+          variant: ExpressiveCardVariant.outlined,
+          child: child,
+        ),
+        'list row': (child) => ExpressiveListTile(title: child),
+      },
+      textField: () => const ExpressiveTextField(labelText: 'Name'),
     ),
     loadFonts: expressiveLoadFonts,
   );

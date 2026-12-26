@@ -15,7 +15,7 @@ One line was removed and one added. Copy the code: the numbers and the removed l
 
 ## Shared behaviour
 
-- **Keyboard and focus.** Tab reaches the copy button. A block with long lines scrolls sideways as one piece.
+- **Keyboard and focus.** Tab reaches the copy button, and the lines where they are too long for the block: Left and Right scroll them, Home and End go to their ends.
 - **Screen readers.** A changed line begins with "Added" or "Removed"; numbers are not read. Copying is announced.
 - **Colour.** A plus and a minus mark the changed lines, so they are told apart without colour as well.
-- **Direction and type.** Code runs from left to right in every language. At 200% the numbers' column grows with the text.
+- **Direction and type.** Code runs from left to right in every language; give `textDirection` to words that are no code. At 200% the numbers' column grows with the text.

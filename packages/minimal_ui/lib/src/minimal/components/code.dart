@@ -11,6 +11,7 @@ import '../component_themes.dart';
 import '../helpers/edge_fade.dart';
 import '../glyphs.dart';
 import '../helpers/controls.dart';
+import '../helpers/field.dart';
 import '../helpers/styled.dart';
 import '../helpers/tap_band.dart';
 import '../localizations.dart';
@@ -33,8 +34,8 @@ abstract final class _CodeMetrics {
 /// caption band ([label], usually the language or the file) and a copy
 /// action that puts [code] on the clipboard and confirms with a toast.
 ///
-/// Long lines scroll sideways rather than wrapping (`wrap: true` wraps
-/// them); [lineNumbers] adds a faint number column, each number beside the
+/// Long lines scroll sideways, by the arrow keys as well, rather than wrapping
+/// (`wrap: true` wraps them); [lineNumbers] adds a faint number column, each number beside the
 /// first line of its own line of code however that line wraps. Pass [onCopy] to
 /// learn that it was copied; `copyable: false` drops the action.
 ///
@@ -54,6 +55,7 @@ class MinimalCodeBlock extends StatelessWidget {
     this.onCopy,
     this.copiedMessage,
     this.wrap = false,
+    this.textDirection,
     this.lineNumbers = false,
     this.style,
   }) : _lines = null;
@@ -75,6 +77,7 @@ class MinimalCodeBlock extends StatelessWidget {
     this.onCopy,
     this.copiedMessage,
     this.wrap = false,
+    this.textDirection,
     this.lineNumbers = false,
     this.style,
   }) : code = RawCodeLine.textOf(lines),
@@ -100,6 +103,10 @@ class MinimalCodeBlock extends StatelessWidget {
 
   /// Wrap long lines instead of scrolling them sideways.
   final bool wrap;
+
+  /// Which way the lines run; null: from left to right, as code does. Give the
+  /// reader's direction to words that are no code, such as a changed text.
+  final TextDirection? textDirection;
 
   /// Whether it numbers its lines.
   final bool lineNumbers;
@@ -142,69 +149,12 @@ class MinimalCodeBlock extends StatelessWidget {
     );
     final room = so.paddingIn(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final lines = code.split('\n');
+    final lines = _lines ?? RawCodeLine.of(code);
     final label = this.label;
     // One line of code's height at the text scale.
     final lineBox =
         MediaQuery.textScalerOf(context).scale(style.fontSize!) * style.height!;
 
-    Widget text = Text(code, style: style, softWrap: wrap);
-    if (lineNumbers && _lines == null) {
-      final numberStyle = style.c(t.textTertiary);
-      // As wide as the longest number at this text scale.
-      final painter = TextPainter(
-        text: TextSpan(
-          text: '9' * lines.length.toString().length,
-          style: numberStyle,
-        ),
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        maxLines: 1,
-      )..layout();
-      final column = painter.width.ceilToDouble() + MinimalSpacing.s4;
-      painter.dispose();
-      Widget number(String n) => ExcludeSemantics(
-        child: SizedBox(
-          width: column,
-          child: Text(
-            n,
-            style: numberStyle,
-            textAlign: TextAlign.end,
-            softWrap: false,
-          ),
-        ),
-      );
-      const gap = SizedBox.square(dimension: MinimalSpacing.s12);
-      text = wrap
-          // Wrapped, each line is its own row, so a number stays beside
-          // the line it counts.
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (final (i, line) in lines.indexed)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      number('${i + 1}'),
-                      gap,
-                      Expanded(child: Text(line, style: style)),
-                    ],
-                  ),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                number(
-                  [for (var i = 1; i <= lines.length; i++) '$i'].join('\n'),
-                ),
-                gap,
-                text,
-              ],
-            );
-    }
     // Leave the copy action's corner clear when it floats over line 1.
     final clearCorner = label == null && copyable;
     final side = room == null
@@ -216,59 +166,6 @@ class MinimalCodeBlock extends StatelessWidget {
     final top =
         room?.top ?? (label == null ? MinimalSpacing.s12 : MinimalSpacing.s8);
     final bottom = room?.bottom ?? MinimalSpacing.s12;
-    // A scrolling line runs to the well's own edge and fades there, so a
-    // line longer than the block reads as going on; its air at each end
-    // scrolls with it.
-    final scrollAir = EdgeInsetsDirectional.only(
-      start: side,
-      end: clearCorner ? 0 : sideEnd,
-    ).resolve(Directionality.of(context));
-    final plain = Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(
-        wrap ? side : 0,
-        top,
-        clearCorner ? MinimalSpacing.s40 : (wrap ? sideEnd : 0),
-        bottom,
-      ),
-      // Code reads left to right in every language; the frame around it
-      // (the copy action's corner) still follows the page.
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: wrap
-            ? text
-            : MinimalEdgeFade(
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  padding: scrollAir,
-                  child: text,
-                ),
-              ),
-      ),
-    );
-    final body = switch (_lines) {
-      null => plain,
-      // A changed line's tint runs from edge to edge.
-      final lines => RawCodeBlock(
-        lines: lines,
-        textStyle: style,
-        numberStyle: TextStyle(color: t.textTertiary),
-        lineNumbers: lineNumbers,
-        wrap: wrap,
-        rowColor: (change) => change == RawLineChange.added
-            ? t.successSubtle
-            : t.destructiveSubtle,
-        signColor: (change) =>
-            change == RawLineChange.added ? t.successText : t.destructiveText,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          side,
-          top,
-          clearCorner ? MinimalSpacing.s40 : sideEnd,
-          bottom,
-        ).resolve(Directionality.of(context)),
-        builder: (context, details, code) =>
-            wrap ? code : MinimalEdgeFade(child: code),
-      ),
-    };
     // On the end keyline: its target grows toward the start and down.
     final copy = copyable
         ? MinimalTapAlignment(
@@ -283,11 +180,13 @@ class MinimalCodeBlock extends StatelessWidget {
           )
         : null;
 
-    final well = Container(
+    final outline = so.outlineOr(t, RawCorner.small, t.shapes.small);
+    Widget well(Widget body, {required bool focused}) => Container(
       width: double.infinity,
       constraints: so.boxConstraints(),
+      foregroundDecoration: minimalFocusEdge(t, shown: focused, shape: outline),
       decoration: minimalFrame(
-        so.outlineOr(t, RawCorner.small, t.shapes.small),
+        outline,
         fill: so.backgroundColor ?? t.sunken,
         side: so.side ?? minimalLineSide(so.sideColor ?? t.border, t.hairline),
         shadows: so.lift(t, null),
@@ -336,33 +235,69 @@ class MinimalCodeBlock extends StatelessWidget {
           // hugging the start edge.
           : body,
     );
+    // A changed line's tint runs from edge to edge; with none, a scrolling line
+    // stops short of the copy action.
+    final tinted = lines.any((line) => line.change != null);
+    final aside = clearCorner && !wrap && !tinted ? MinimalSpacing.s40 : 0.0;
     return Semantics(
       container: true,
       label: MinimalLocalizations.of(context).code(label),
-      child: label != null || copy == null
-          ? well
-          // The copy action stands on the first line's middle, as it stands
-          // on the caption band's. It floats over the whole block, rim and
-          // all: inside the rim a finger's target stood a pixel past the
-          // well's box, where no tap reaches. Never so high that its target
-          // stands past the block's top.
-          : Stack(
-              fit: StackFit.passthrough,
-              children: [
-                well,
-                PositionedDirectional(
-                  top: math.max(
-                    t.hairline + top + lineBox / 2,
-                    minimalTapTargetHeight(context) / 2,
-                  ),
-                  end: t.hairline + MinimalSpacing.s4,
-                  child: FractionalTranslation(
-                    translation: const Offset(0, -0.5),
-                    child: copy,
-                  ),
-                ),
-              ],
-            ),
+      child: RawCodeBlock(
+        lines: lines,
+        textStyle: style,
+        numberStyle: TextStyle(color: t.textTertiary),
+        lineNumbers: lineNumbers,
+        wrap: wrap,
+        textDirection: textDirection,
+        rowColor: (change) => change == RawLineChange.added
+            ? t.successSubtle
+            : t.destructiveSubtle,
+        signColor: (change) =>
+            change == RawLineChange.added ? t.successText : t.destructiveText,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          side,
+          top,
+          !clearCorner
+              ? sideEnd
+              : aside > 0
+              ? 0
+              : MinimalSpacing.s40,
+          bottom,
+        ).resolve(Directionality.of(context)),
+        builder: (context, details, code) {
+          final body = Padding(
+            padding: EdgeInsetsDirectional.only(end: aside),
+            // A line longer than the block fades at the well's edge, so it
+            // reads as going on.
+            child: wrap ? code : MinimalEdgeFade(child: code),
+          );
+          final framed = well(body, focused: details.isFocused);
+          return label != null || copy == null
+              ? framed
+              // The copy action stands on the first line's middle, as it stands
+              // on the caption band's. It floats over the whole block, rim and
+              // all: inside the rim a finger's target stood a pixel past the
+              // well's box, where no tap reaches. Never so high that its target
+              // stands past the block's top.
+              : Stack(
+                  fit: StackFit.passthrough,
+                  children: [
+                    framed,
+                    PositionedDirectional(
+                      top: math.max(
+                        t.hairline + top + lineBox / 2,
+                        minimalTapTargetHeight(context) / 2,
+                      ),
+                      end: t.hairline + MinimalSpacing.s4,
+                      child: FractionalTranslation(
+                        translation: const Offset(0, -0.5),
+                        child: copy,
+                      ),
+                    ),
+                  ],
+                );
+        },
+      ),
     );
   }
 
@@ -379,6 +314,13 @@ class MinimalCodeBlock extends StatelessWidget {
       ..add(ObjectFlagProperty<VoidCallback>.has('onCopy', onCopy))
       ..add(StringProperty('copiedMessage', copiedMessage, defaultValue: null))
       ..add(FlagProperty('wrap', value: wrap, ifTrue: 'wrap'))
+      ..add(
+        EnumProperty<TextDirection>(
+          'textDirection',
+          textDirection,
+          defaultValue: null,
+        ),
+      )
       ..add(
         FlagProperty('lineNumbers', value: lineNumbers, ifTrue: 'lineNumbers'),
       )

@@ -55,7 +55,6 @@ class _PlayMessageState extends State<PlayMessage> {
               ExpressiveIconButton(
                 ExpressiveSwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) => Icon(
                     playing
                         ? ExpressiveSymbols.pause

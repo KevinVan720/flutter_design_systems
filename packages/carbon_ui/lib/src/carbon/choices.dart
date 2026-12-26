@@ -1486,7 +1486,7 @@ class CarbonChip extends StatelessWidget {
             layered,
             minHeight: height,
             minWidth: 32,
-            maxWidth: 208,
+            maxWidth: carbonRem(context, 208),
           ),
           child: carbonLayers(
             layered,

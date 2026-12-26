@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/swap_wait.dart';
 import 'motion.dart';
 
 /// Builds what a [RawSwap] shows for [value].
@@ -219,6 +220,14 @@ class _Piece<T> {
   bool leaving = false;
   bool ahead = true;
 
+  // What starts it once it has stood still for [wait], while it waits.
+  VoidCallback? start;
+  Duration wait = Duration.zero;
+
+  Duration get waitLeft => start == null
+      ? Duration.zero
+      : wait - (presence.lastElapsedDuration ?? Duration.zero);
+
   bool get gone => leaving && !presence.isAnimating && presence.value <= 0;
 
   bool get resting => !leaving && !presence.isAnimating;
@@ -229,9 +238,27 @@ class _Piece<T> {
   }
 }
 
+// Stands still at a place for a time.
+class _Still extends Simulation {
+  _Still(this.place, Duration time)
+    : _seconds = time.inMicroseconds / Duration.microsecondsPerSecond;
+
+  final double place;
+  final double _seconds;
+
+  @override
+  double x(double time) => place;
+
+  @override
+  double dx(double time) => 0;
+
+  @override
+  bool isDone(double time) => time >= _seconds;
+}
+
 class _RawSwapState<T> extends State<RawSwap<T>> with TickerProviderStateMixin {
   // The piece in force is the last, over those on their way out.
-  late final List<_Piece<T>> _pieces = [_Piece(widget.value, _presence(1))];
+  late final List<_Piece<T>> _pieces = [_piece(1)];
   late final AnimationController _width = AnimationController.unbounded(
     vsync: this,
   );
@@ -241,18 +268,50 @@ class _RawSwapState<T> extends State<RawSwap<T>> with TickerProviderStateMixin {
   final _Room _room = _Room();
   int _change = 0;
 
-  AnimationController _presence(double value) {
+  // The value's piece, [there] from 0 to 1.
+  _Piece<T> _piece(double there) {
     // A timed token takes its share of the time when turned round, which
     // needs the ends; a spring may pass 1.
-    final controller = widget.motion is RawTimedMotion
-        ? AnimationController(vsync: this, value: value)
-        : AnimationController.unbounded(vsync: this, value: value);
-    return controller..addStatusListener(_moved);
+    final presence = widget.motion is RawTimedMotion
+        ? AnimationController(vsync: this, value: there)
+        : AnimationController.unbounded(vsync: this, value: there);
+    final piece = _Piece(widget.value, presence);
+    presence.addStatusListener((status) => _moved(piece, status));
+    return piece;
   }
 
-  void _moved(AnimationStatus status) {
+  void _moved(_Piece<T> piece, AnimationStatus status) {
     if (status.isAnimating || !mounted) return;
+    final start = piece.start;
+    if (start != null) {
+      piece.start = null;
+      return start();
+    }
     setState(_clear);
+  }
+
+  // Sends [piece] to [target], once it has stood where it is for [wait].
+  void _drive(
+    _Piece<T> piece,
+    double target,
+    Duration wait,
+    RawMotionMode mode,
+  ) {
+    // Under Reduce Motion the pieces only fade, which is an effect.
+    void start() => widget.motion.drive(
+      piece.presence,
+      target,
+      mode: mode,
+      effects: mode != RawMotionMode.full,
+    );
+    piece.start = null;
+    if (wait <= Duration.zero || piece.presence.value == target) {
+      return start();
+    }
+    piece
+      ..wait = wait
+      ..start = start;
+    piece.presence.animateWith(_Still(piece.presence.value, wait));
   }
 
   // Takes away the pieces that have left.
@@ -273,20 +332,25 @@ class _RawSwapState<T> extends State<RawSwap<T>> with TickerProviderStateMixin {
     final focused = old.area.hasFocus;
     var next = _pieces.where((p) => p.value == widget.value).firstOrNull;
     if (next == null) {
-      next = _Piece(widget.value, _presence(0));
+      next = _piece(0);
     } else {
       _pieces.remove(next);
     }
     _pieces.add(next);
     _change++;
+    // A piece on its way turns round where it is; one that still waits hands
+    // on the rest of its wait.
+    final wait = mode != RawMotionMode.full
+        ? Duration.zero
+        : old.resting
+        ? SwapWait.of(context)
+        : old.waitLeft;
     // At rest it goes on behind; caught on its way in, it turns back.
     if (old.resting) old.ahead = false;
     old.leaving = true;
     next.leaving = false;
-    // Under Reduce Motion the pieces only fade, which is an effect.
-    final effects = mode != RawMotionMode.full;
-    widget.motion.drive(old.presence, 0, mode: mode, effects: effects);
-    widget.motion.drive(next.presence, 1, mode: mode, effects: effects);
+    _drive(old, 0, wait, mode);
+    _drive(next, 1, wait, mode);
     _clear();
     if (focused) _handFocusOn(next);
   }

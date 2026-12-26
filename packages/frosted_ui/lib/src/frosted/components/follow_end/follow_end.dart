@@ -17,6 +17,9 @@ import '../icon-button/round_button.dart';
 /// dragging over the text with a mouse. Under Reduce Motion the list stands at
 /// its new end at once.
 ///
+/// In a chat, [keepInView] lets a long answer be read from its start: the list
+/// stands still once the question is at the top.
+///
 /// ```dart
 /// FrostedFollowEnd(controller: scroll, newCount: unread, child:
 /// ListView(controller: scroll, children: messages))
@@ -27,6 +30,8 @@ class FrostedFollowEnd extends StatelessWidget {
     super.key,
     required this.controller,
     required this.child,
+    this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -39,6 +44,16 @@ class FrostedFollowEnd extends StatelessWidget {
 
   /// Any vertical scroll view on [controller], its newest row last.
   final Widget child;
+
+  /// The key of the row that following doesn't push out of the view, the last
+  /// question of a chat; the next question's key follows anew. Null: the list
+  /// always follows its end, as a log or a feed does.
+  final GlobalKey? keepInView;
+
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
 
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
@@ -69,6 +84,8 @@ class FrostedFollowEnd extends StatelessWidget {
     final glide = RawMotion.timed(duration: timing.slow, curve: timing.curve);
     return RawFollowEnd(
       controller: controller,
+      keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion:
           style?.motion ??
@@ -78,39 +95,41 @@ class FrostedFollowEnd extends StatelessWidget {
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: 0,
-            end: 0,
-            bottom: FrostedSpacing.s12,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion:
-                    style?.motion ??
-                    context.frostedTheme.components.followEnd.motion ??
-                    glide,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, swap, child) => FrostedGlide(
-                  presence: swap.presence,
-                  rise: FrostedSpacing.s16,
-                  child: child,
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.all(FrostedSpacing.s12),
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion:
+                      style?.motion ??
+                      context.frostedTheme.components.followEnd.motion ??
+                      glide,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, swap, child) => FrostedGlide(
+                    presence: swap.presence,
+                    rise: FrostedSpacing.s16,
+                    child: child,
+                  ),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? FrostedIconButton(
+                          const Icon(FrostedGlyphs.arrowDown),
+                          semanticLabel: semanticLabel,
+                          onPressed: details.toEnd,
+                        )
+                      : FrostedButton.glass(
+                          icon: const Icon(FrostedGlyphs.arrowDown),
+                          semanticLabel:
+                              '${newLabel(newCount)}, $semanticLabel',
+                          onPressed: details.toEnd,
+                          child: Text(newLabel(newCount)),
+                        ),
                 ),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? FrostedIconButton(
-                        const Icon(FrostedGlyphs.arrowDown),
-                        semanticLabel: semanticLabel,
-                        onPressed: details.toEnd,
-                      )
-                    : FrostedButton.glass(
-                        icon: const Icon(FrostedGlyphs.arrowDown),
-                        semanticLabel: '${newLabel(newCount)}, $semanticLabel',
-                        onPressed: details.toEnd,
-                        child: Text(newLabel(newCount)),
-                      ),
               ),
             ),
           ),
@@ -131,6 +150,20 @@ class FrostedFollowEnd extends StatelessWidget {
         ),
       )
       ..add(DiagnosticsProperty<ScrollController>('controller', controller))
+      ..add(
+        DiagnosticsProperty<GlobalKey>(
+          'keepInView',
+          keepInView,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
+        ),
+      )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))
       ..add(
         ObjectFlagProperty<ValueChanged<bool>?>.has(

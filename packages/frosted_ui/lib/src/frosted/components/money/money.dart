@@ -1121,7 +1121,8 @@ class FrostedStats extends StatelessWidget {
 ///
 /// [FrostedCounter.number] is any other number: seconds, points, the items in
 /// a basket. Only its places that change move, gliding up as it grows and
-/// down as it falls.
+/// down as it falls; a unit's word is one piece. It stands as in a sentence of
+/// the reader's direction.
 ///
 /// ```dart
 /// FrostedCounter(balance, size: FrostedMoneySize.regular)

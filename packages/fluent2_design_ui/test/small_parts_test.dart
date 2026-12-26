@@ -24,6 +24,14 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => Fluent2FollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      // Fluent's own signs are thin in their discs: its tick and its question
+      // mark differ by 2.3 % of the mark in dark mode.
+      workMarkApart: .02,
       workMark: (state, size) => Fluent2StatusGlyph.work(
         state,
         size: size > 16
@@ -39,6 +47,19 @@ void main() {
         onSeek: onSeek,
       ),
       recording: Fluent2SoundBars.recording,
+      timeline: (entries) => Fluent2Timeline(
+        entries: [
+          for (final (title, mark) in entries)
+            Fluent2TimelineEntry(title: title, mark: mark),
+        ],
+      ),
+      surfaces: {
+        'card': (child) => Fluent2Card(children: [child]),
+        'list row': (child) => Fluent2ListItem(title: child),
+        'list group': (child) => Fluent2ListGroup(children: [child]),
+      },
+      textField: () =>
+          Fluent2TextField(semanticLabel: 'Name', onChanged: (_) {}),
     ),
     loadFonts: fluent2LoadFonts,
   );
