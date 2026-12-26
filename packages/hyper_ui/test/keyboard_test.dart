@@ -128,7 +128,7 @@ void main() {
       final button = at.findAncestorWidgetOfExactType<HyperIconButton>();
       if (button != null) return button.semanticLabel;
       final row = at.findAncestorWidgetOfExactType<HyperButton>()!;
-      return (row.child! as Text).data!;
+      return (row.child as Text).data!;
     }
 
     final rows = [for (var i = 1; i <= 25; i++) 'Row $i'];
