@@ -61,6 +61,7 @@ class FrostedMentions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    FrostedLastInput.watch();
     final t = context.frostedTheme;
     FrostedHue hue(RawMention mention) =>
         hueOf?.call(mention) ?? t.hues.periwinkle;
@@ -146,7 +147,7 @@ class _Line extends StatelessWidget {
         material: FrostedMaterial.paint,
         radius: corner,
         shape: nested,
-        color: pressed || held ? t.glass.tint : null,
+        color: pressed ? t.glass.tint : null,
         padding: const EdgeInsets.symmetric(
           horizontal: FrostedChromeMetrics.menuItemInset,
           vertical: 5,

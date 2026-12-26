@@ -121,7 +121,10 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
           t.corner(RawCorner.large, FrostedCorners.r18),
         ),
         overlayColor: column.isTarget ? t.glass.tint : null,
-        ring: t.isDark ? null : FrostedChromeMetrics.litEdge,
+        // In dark its own shade is enough: no line round it.
+        ring: t.isDark
+            ? t.glass.wellEdge.withValues(alpha: 0)
+            : FrostedChromeMetrics.litEdge,
         clipChild: true,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -213,14 +216,12 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
     final s = FrostedStyleLayers(style, t.components.board, details.states, t);
     final cut = s.cut(FrostedCorners.medium);
     final corner = FrostedStyleLayers.radiusOf(cut, 0, _corner(t));
-    final rest = t.glass.plane.withValues(alpha: t.isDark ? .07 : .72);
-    final pointed = t.glass.plane.withValues(alpha: t.isDark ? .115 : .9);
+    final light = t.isDark ? t.colorScheme.textPrimary : t.glass.plane;
+    final rest = light.withValues(alpha: t.isDark ? .07 : .72);
+    final pointed = light.withValues(alpha: t.isDark ? .115 : .9);
     final solid = t.isDark
-        ? Color.alphaBlend(
-            t.glass.plane.withValues(alpha: .16),
-            t.colorScheme.surface,
-          )
-        : t.glass.plane.withValues(alpha: 1);
+        ? Color.alphaBlend(light.withValues(alpha: .16), t.colorScheme.surface)
+        : light.withValues(alpha: 1);
     final words = s.resolveTextStyle(
       t.textTheme.titleMedium
           .at(14)
@@ -270,6 +271,9 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
       ..add(
         IterableProperty<String>('columns', [for (final c in columns) c.label]),
       )
+      ..add(ObjectFlagProperty.has('labelOf', labelOf))
+      ..add(ObjectFlagProperty.has('itemBuilder', itemBuilder))
+      ..add(ObjectFlagProperty.has('keyOf', keyOf))
       ..add(ObjectFlagProperty.has('onMove', onMove))
       ..add(ObjectFlagProperty.has('canMove', canMove))
       ..add(ObjectFlagProperty.has('onActivate', onActivate))
@@ -279,6 +283,13 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
           'padding',
           padding,
           defaultValue: EdgeInsets.zero,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<ScrollController>(
+          'controller',
+          controller,
+          defaultValue: null,
         ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))

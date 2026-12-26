@@ -1004,29 +1004,49 @@ class _BandNames extends StatelessWidget {
         .at(15)
         .line(20)
         .c(t.colorScheme.textPrimary);
+    // The words stand under the track's ends; a picked row's tint reaches past
+    // them.
     Widget row(int i) => RawPartsMeterItem(
       index: i,
-      child: AnimatedContainer(
-        duration: motion.fast,
-        curve: motion.curve,
-        constraints: BoxConstraints(
-          minHeight: math.max(32, FrostedBreakpoints.touchTargetOf(context)),
-        ),
-        padding: const EdgeInsets.symmetric(horizontal: _inset, vertical: 6),
-        decoration: BoxDecoration(
-          color: picked == i ? t.glass.tint : t.glass.tint.withValues(alpha: 0),
-          borderRadius: BorderRadius.circular(
-            t.corner(RawCorner.medium, FrostedCorners.r12),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned.fill(
+            left: -_inset,
+            right: -_inset,
+            child: AnimatedContainer(
+              duration: motion.fast,
+              curve: motion.curve,
+              decoration: BoxDecoration(
+                color: picked == i
+                    ? t.glass.tint
+                    : t.glass.tint.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(
+                  t.corner(RawCorner.medium, FrostedCorners.r12),
+                ),
+              ),
+            ),
           ),
-        ),
-        child: Row(
-          spacing: _inset,
-          children: [
-            _swatch(t, bands[i]),
-            Expanded(child: Text(bands[i].name ?? '', style: words)),
-            Text(values[i], style: words.medium.tabular),
-          ],
-        ),
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                32,
+                FrostedBreakpoints.touchTargetOf(context),
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                spacing: _inset,
+                children: [
+                  _swatch(t, bands[i]),
+                  Expanded(child: Text(bands[i].name ?? '', style: words)),
+                  Text(values[i], style: words.medium.tabular),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
     return LayoutBuilder(
@@ -1035,8 +1055,6 @@ class _BandNames extends StatelessWidget {
         final two =
             width >= MediaQuery.textScalerOf(context).scale(190) * 2 + _gap;
         final across = two ? (width - _gap) / 2 : width;
-        // Each row's tint reaches past its words, which stand under the
-        // track's ends.
         return Wrap(
           spacing: _gap,
           children: [
