@@ -395,12 +395,11 @@ void main() {
         await type(tester, 'See', then: 'See you');
         // Right behind the short words…
         final words = tester.getRect(editable);
-        final end = render(tester)
-            .getLocalRectForCaret(const TextPosition(offset: 7))
-            .left;
+        final caret = render(tester)
+            .getLocalRectForCaret(const TextPosition(offset: 7));
         expect(
           rtl ? tester.getRect(take).right : tester.getRect(take).left,
-          closeTo(words.left + end, 1),
+          closeTo(words.left + (rtl ? caret.right : caret.left), 1),
         );
         // …and at the edge for long ones.
         await type(tester, 'See', then: 'See you on Monday morning at ten');
@@ -414,6 +413,21 @@ void main() {
         expect(text.text, 'See you on Monday morning at ten');
       });
     }
+
+    testWidgets('of a one-line field finds its place in a page laid out for '
+        'the first time', (tester) async {
+      final page = KeyedSubtree(
+        key: GlobalKey(),
+        child: field(button: true, maxLines: 1),
+      );
+      await tester.pumpWidget(page);
+      await type(tester, 'See', then: 'See you');
+      await tester.pumpWidget(
+        FractionalTranslation(translation: const Offset(.1, 0), child: page),
+      );
+      expect(tester.takeException(), isNull);
+      expect(take, findsOneWidget);
+    });
   });
 
   testWidgets('a screen reader hears it once the typing rests, never in the '

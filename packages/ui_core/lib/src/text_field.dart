@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui show BoxHeightStyle, BoxWidthStyle;
 
 import 'package:flutter/foundation.dart';
@@ -1649,9 +1650,15 @@ class _RawTextFieldState extends State<RawTextField>
   double? _wordsEnd() {
     final editable = _editableText?.renderEditable;
     if (editable == null || !editable.hasSize) return null;
-    return editable
-        .getLocalRectForCaret(TextPosition(offset: editable.plainText.length))
-        .left;
+    // Not the caret's place, which asks where the field is on the screen: it is
+    // asked for as the page is laid out.
+    final boxes = editable.getBoxesForSelection(
+      TextSelection(baseOffset: 0, extentOffset: editable.plainText.length),
+    );
+    if (boxes.isEmpty) return null;
+    return editable.textDirection == TextDirection.rtl
+        ? boxes.map((box) => box.left).reduce(math.min)
+        : boxes.map((box) => box.right).reduce(math.max);
   }
 
   @override
