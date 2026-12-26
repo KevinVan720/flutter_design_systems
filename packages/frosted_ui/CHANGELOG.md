@@ -28,6 +28,8 @@
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
+- On the web with Flutter 3.50 the grey of a field with the focus, and of the chosen line in menus, lists and the command
+  palette, no longer goes away after a while.
 
 ## 5.6.0
 

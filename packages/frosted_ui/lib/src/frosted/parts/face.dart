@@ -680,11 +680,16 @@ class FrostedClearPatch extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           BackdropFilter(
-            filter: ui.ColorFilter.matrix([
-              for (var i = 0; i < 20; i++)
-                // The offset column is in 0 to 255.
-                i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
-            ]),
+            // Composed with one that changes nothing: Flutter 3.50 on the web
+            // drops a colour filter on its own while it is still drawn.
+            filter: ui.ImageFilter.compose(
+              outer: ui.ColorFilter.matrix([
+                for (var i = 0; i < 20; i++)
+                  // The offset column is in 0 to 255.
+                  i == 4 || i == 9 || i == 14 ? lift * 255 : matrix[i],
+              ]),
+              inner: ui.ColorFilter.matrix(frostedSaturate(1)),
+            ),
             child: const SizedBox.expand(),
           ),
         ],
