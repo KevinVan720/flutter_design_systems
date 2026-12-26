@@ -125,6 +125,13 @@ void main() {
         'soundBars': ((c, s) => c.copyWith(soundBars: s), (c) => c.soundBars),
         'swap': ((c, s) => c.copyWith(swap: s), (c) => c.swap),
         'workMark': ((c, s) => c.copyWith(workMark: s), (c) => c.workMark),
+        'confirm': ((c, s) => c.copyWith(confirm: s), (c) => c.confirm),
+        'mentions': ((c, s) => c.copyWith(mentions: s), (c) => c.mentions),
+        'board': ((c, s) => c.copyWith(board: s), (c) => c.board),
+        'imageViewer': (
+          (c, s) => c.copyWith(imageViewer: s),
+          (c) => c.imageViewer,
+        ),
       };
 
   test('the list holds every part theme the inspector names', () {

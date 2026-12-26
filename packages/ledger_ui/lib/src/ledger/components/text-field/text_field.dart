@@ -10,6 +10,7 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 import '../../parts/entry_open.dart';
+import '../../parts/take_key.dart';
 
 /// A field written on a rule, as a ledger is: its [labelText] in the small
 /// capitals over the line, the text typed in the medium at 16 (its [hintText]
@@ -52,6 +53,7 @@ class LedgerTextField extends StatefulWidget {
     this.focusNode,
     this.labelText,
     this.hintText,
+    this.suggestion,
     this.helperText,
     this.errorText,
     this.prefix,
@@ -91,6 +93,13 @@ class LedgerTextField extends StatefulWidget {
 
   /// Shown while it is empty, in the tertiary text colour.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Help under the rule.
   final String? helperText;
@@ -219,6 +228,7 @@ class LedgerTextField extends StatefulWidget {
       )
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('helperText', helperText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(StringProperty('prefix', prefix, defaultValue: null))
@@ -442,13 +452,17 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
         RawPlatformScope.of(context),
       ),
       magnifierConfiguration: LedgerTextMagnifier.configuration,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: t.textTertiary),
+      suggestionButtonBuilder: (context, take) => LedgerTakeKey(take: take),
       builder: (context, details) {
         final editable = details.editableText;
         final hint = widget.hintText;
         final box = RawTextEntryBox(
           minHeight: ledgerGrownHeight(context, LedgerTextField.heightOf(t)),
           controller: hint == null ? null : _controller,
-          hint: hint == null
+          // Suggested words stand where the hint would.
+          hint: hint == null || details.suggested != null
               ? null
               : Text(
                   hint,

@@ -138,6 +138,10 @@ class LedgerComponentThemes with Diagnosticable {
     this.actionBar,
     this.carousel,
     this.fileUpload,
+    this.confirm,
+    this.mentions,
+    this.board,
+    this.imageViewer,
   });
 
   /// `LedgerButton`, the ringed action.
@@ -332,6 +336,18 @@ class LedgerComponentThemes with Diagnosticable {
   /// `LedgerFileUpload`: its drop zone's dashed rule, text colour, paper, corners, space, height, text and glyph.
   final LedgerStyle? fileUpload;
 
+  /// A slide or a hold that confirms.
+  final LedgerStyle? confirm;
+
+  /// The list of mentions and commands, over [menu].
+  final LedgerStyle? mentions;
+
+  /// A board's cards.
+  final LedgerStyle? board;
+
+  /// The image viewer.
+  final LedgerStyle? imageViewer;
+
   List<LedgerStyle?> get _all => [
     button,
     filledButton,
@@ -397,6 +413,10 @@ class LedgerComponentThemes with Diagnosticable {
     actionBar,
     carousel,
     fileUpload,
+    confirm,
+    mentions,
+    board,
+    imageViewer,
   ];
 
   static const List<String> _names = [
@@ -464,6 +484,10 @@ class LedgerComponentThemes with Diagnosticable {
     'actionBar',
     'carousel',
     'fileUpload',
+    'confirm',
+    'mentions',
+    'board',
+    'imageViewer',
   ];
 
   /// True when no component theme is set.
@@ -535,6 +559,10 @@ class LedgerComponentThemes with Diagnosticable {
     LedgerStyle? actionBar,
     LedgerStyle? carousel,
     LedgerStyle? fileUpload,
+    LedgerStyle? confirm,
+    LedgerStyle? mentions,
+    LedgerStyle? board,
+    LedgerStyle? imageViewer,
   }) => LedgerComponentThemes(
     button: button ?? this.button,
     filledButton: filledButton ?? this.filledButton,
@@ -600,6 +628,10 @@ class LedgerComponentThemes with Diagnosticable {
     actionBar: actionBar ?? this.actionBar,
     carousel: carousel ?? this.carousel,
     fileUpload: fileUpload ?? this.fileUpload,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    board: board ?? this.board,
+    imageViewer: imageViewer ?? this.imageViewer,
   );
 
   /// This with [other]'s themes over it, slot by slot: a slot [other] sets
@@ -673,6 +705,10 @@ class LedgerComponentThemes with Diagnosticable {
       actionBar: m(actionBar, other.actionBar),
       carousel: m(carousel, other.carousel),
       fileUpload: m(fileUpload, other.fileUpload),
+      confirm: m(confirm, other.confirm),
+      mentions: m(mentions, other.mentions),
+      board: m(board, other.board),
+      imageViewer: m(imageViewer, other.imageViewer),
     );
   }
 
@@ -750,6 +786,10 @@ class LedgerComponentThemes with Diagnosticable {
       actionBar: l(a.actionBar, b.actionBar),
       carousel: l(a.carousel, b.carousel),
       fileUpload: l(a.fileUpload, b.fileUpload),
+      confirm: l(a.confirm, b.confirm),
+      mentions: l(a.mentions, b.mentions),
+      board: l(a.board, b.board),
+      imageViewer: l(a.imageViewer, b.imageViewer),
     );
   }
 

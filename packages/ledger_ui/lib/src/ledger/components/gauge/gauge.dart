@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawChartBounds, RawGauge;
+import 'package:ui_core/ui_core.dart';
 
 import '../../format.dart';
 import '../../parts/engraving.dart';
@@ -10,8 +10,10 @@ import '../../parts/whole_pixel.dart';
 import '../../theme.dart';
 import '../../localizations.dart';
 import '../../parts/content.dart';
+import '../../parts/face.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
+import '../pressable/pressable.dart';
 
 /// How a [LedgerGauge] is coloured: the [ink] (money spent) or the [accent]
 /// (money saved toward a goal).
@@ -403,13 +405,39 @@ enum LedgerStackTone {
 /// ```
 class LedgerStackPart {
   /// A part worth [value], hatched in [tone].
-  const LedgerStackPart(this.value, this.tone);
+  const LedgerStackPart(this.value, LedgerStackTone this.tone)
+    : label = null,
+      valueText = null,
+      color = null;
+
+  /// A part called [label] worth [value], for a bar with a key under it. Each
+  /// takes the next of Ledger's hatches and chart colours.
+  ///
+  /// ```dart
+  /// LedgerStackPart.named('Photos', 84.2, valueText: '84.2 GB')
+  /// ```
+  const LedgerStackPart.named(
+    String this.label,
+    this.value, {
+    this.valueText,
+    this.tone,
+    this.color,
+  });
 
   /// What the part holds; the parts share the bar by it.
   final double value;
 
-  /// How the part is hatched.
-  final LedgerStackTone tone;
+  /// How the part is hatched; null: the next hatch, by its place.
+  final LedgerStackTone? tone;
+
+  /// The part's name in the key.
+  final String? label;
+
+  /// The value in words; null: the bar's [LedgerStackBar.formatValue].
+  final String? valueText;
+
+  /// The hatch's colour; null: the next chart colour, by its place.
+  final Color? color;
 }
 
 /// A ruled bar cut into its [parts] 3 apart (`art.stack_bar`), each
@@ -419,17 +447,48 @@ class LedgerStackPart {
 /// ```dart
 /// LedgerStackBar(parts: const [LedgerStackPart(80.6, LedgerStackTone.ink), LedgerStackPart(15, LedgerStackTone.accent), LedgerStackPart(4.4, LedgerStackTone.pale)])
 /// ```
+///
+/// Named parts ([LedgerStackPart.named]) stand in a key under it, each with its
+/// own hatch as well as its own colour. The pointer, a tap or the arrow keys
+/// pick a part, and the others fade; [onActivePartChanged] hears which.
+///
+/// ```dart
+/// LedgerStackBar(semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', parts: const [LedgerStackPart.named('Photos', 84.2), LedgerStackPart.named('Apps', 61.5)])
+/// ```
 class LedgerStackBar extends StatelessWidget {
   /// A bar cut into [parts].
   const LedgerStackBar({
     required this.parts,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
     this.semanticLabel,
     this.style,
     super.key,
-  });
+  }) : assert(total == null || total > 0);
 
-  /// The parts, in order.
+  /// The parts, in order: all of them named, or none.
   final List<LedgerStackPart> parts;
+
+  /// What the whole bar holds; null: the parts together. What is left stays
+  /// empty.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty place.
+  final String? freeLabel;
+
+  /// A named part's value in words ("84.2 GB"); null: the number.
+  final String Function(double value)? formatValue;
+
+  /// Whether named parts stand in a key under the bar.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// What a screen reader says the bar is.
   /// Null says `LedgerLocalizations.allocation` ("Allocation" in English).
@@ -447,6 +506,21 @@ class LedgerStackBar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IterableProperty<LedgerStackPart>('parts', parts))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifFalse: 'no legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
@@ -458,23 +532,150 @@ class LedgerStackBar extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.chart], const {});
     final inked = so.themeOver(t);
+    final named = parts.isNotEmpty && parts.first.label != null;
+    final chart = named ? _named : _chart;
     return so.framed(
       t,
       Directionality.of(context),
       identical(inked, t)
-          ? Builder(builder: _chart)
+          ? Builder(builder: chart)
           : LedgerTheme(
               data: inked,
-              child: Builder(builder: _chart),
+              child: Builder(builder: chart),
             ),
     );
   }
+
+  String _amount(double value) {
+    for (final part in parts) {
+      if (part.value == value && part.valueText != null) {
+        return part.valueText!;
+      }
+    }
+    return formatValue?.call(value) ??
+        (value == value.roundToDouble()
+            ? '${value.round()}'
+            : value.toStringAsFixed(1));
+  }
+
+  Widget _named(BuildContext context) {
+    final t = context.ledgerTheme;
+    return RawPartsMeter(
+      parts: [
+        for (final part in parts)
+          RawMeterPart(part.label ?? '', part.value, color: part.color),
+      ],
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: _amount,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel:
+          semanticLabel ?? LedgerLocalizations.of(context).allocation,
+      motion: LedgerMotion.of(context).slow,
+      builder: (context, details) {
+        final hatches = [
+          for (final (i, part) in parts.indexed) _Hatching.of(t, part, i),
+        ];
+        final bar = RawPartsMeterBar(
+          child: Padding(
+            // As tall to a finger as a line of the key.
+            padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s2),
+            child: LedgerEase(
+              value: details.active == null ? 0 : 1,
+              builder: (context, faded, _) => CustomPaint(
+                size: const Size(double.infinity, _height),
+                painter: _PartsPainter(
+                  shares: [for (final part in details.parts) part.share],
+                  hatches: hatches,
+                  active: details.active,
+                  faded: faded,
+                  empty: t.border,
+                  rtl: Directionality.of(context) == TextDirection.rtl,
+                ),
+              ),
+            ),
+          ),
+        );
+        if (!legend) return bar;
+        return RawChartBounds(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: LedgerSpacing.s6,
+            children: [
+              bar,
+              Wrap(
+                spacing: LedgerSpacing.s20,
+                children: [
+                  for (final (i, part) in details.parts.indexed)
+                    _entry(context, details, i, part, hatches[i]),
+                  if (details.free case final free?)
+                    _entry(context, details, details.parts.length, free, null),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  // A part's swatch, name and amount in the key.
+  Widget _entry(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    int i,
+    RawMeterPartDetails part,
+    _Hatching? hatch,
+  ) {
+    final t = context.ledgerTheme;
+    final picked = details.active == i;
+    final words = t.meta.sized(12).tracked(0);
+    final motion = LedgerMotion.of(context);
+    return RawPartsMeterItem(
+      index: i,
+      child: AnimatedOpacity(
+        opacity: details.active == null || picked ? 1 : .55,
+        duration: motion.fastDuration,
+        curve: motion.fastCurve,
+        child: LedgerFocusRing(
+          borderRadius: BorderRadius.zero,
+          color: t.textPrimary,
+          shown: picked && details.states.contains(WidgetState.focused),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 28),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: LedgerSpacing.s6,
+              children: [
+                CustomPaint(
+                  size: Size.square(MediaQuery.textScalerOf(context).scale(12)),
+                  painter: _HatchSwatch(hatch, t.textTertiary),
+                ),
+                Flexible(
+                  child: Wrap(
+                    spacing: 6,
+                    children: [
+                      Text(part.label, style: words.colored(t.textSecondary)),
+                      Text(part.valueText, style: words.colored(t.textPrimary)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  static const double _height = 22;
 
   Widget _chart(BuildContext context) => Semantics(
     label: (semanticLabel ?? LedgerLocalizations.of(context).allocation),
     excludeSemantics: true,
     child: SizedBox(
-      height: 22,
+      height: _height,
       width: double.infinity,
       // Wordless: it runs from the reading start, mirrored in right to left.
       child: Transform.flip(
@@ -483,6 +684,137 @@ class LedgerStackBar extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// One hatch of a named part: its lines' slants, their distance and width, and
+/// its colour. The bar and the key's swatch draw the same one.
+@immutable
+class _Hatching {
+  const _Hatching(this.slants, this.period, this.width, this.color);
+
+  /// The hatch of [part], the [index]th of a bar.
+  factory _Hatching.of(LedgerThemeData t, LedgerStackPart part, int index) {
+    final all = [
+      _Hatching(const [120], 2.6, .7, t.textPrimary),
+      _Hatching(const [60], 3, .7, t.pace),
+      _Hatching(const [120, 60], 3.6, .6, t.over),
+      _Hatching(const [90], 2.8, .7, t.textSecondary),
+      _Hatching(const [0], 3.2, .7, t.pace),
+      _Hatching(const [120], 4.4, .6, t.textTertiary),
+    ];
+    final own = switch (part.tone) {
+      LedgerStackTone.ink => all[0],
+      LedgerStackTone.accent => all[1],
+      LedgerStackTone.pale => all[5],
+      null => all[index % all.length],
+    };
+    return part.color == null
+        ? own
+        : _Hatching(own.slants, own.period, own.width, part.color!);
+  }
+
+  final List<double> slants;
+  final double period, width;
+  final Color color;
+
+  void paint(Canvas canvas, Rect box, {double opacity = 1}) {
+    if (box.width < 1) return;
+    final ink = color.withValues(alpha: color.a * opacity);
+    for (final slant in slants) {
+      _SwatchPainter._stripes(canvas, box, slant, period, width, ink);
+    }
+    canvas.drawRect(box.deflate(.5), ledgerStroke(ink, 1));
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Hatching &&
+      listEquals(other.slants, slants) &&
+      other.period == period &&
+      other.width == width &&
+      other.color == color;
+
+  @override
+  int get hashCode => Object.hash(Object.hashAll(slants), period, width, color);
+}
+
+class _PartsPainter extends CustomPainter {
+  const _PartsPainter({
+    required this.shares,
+    required this.hatches,
+    required this.active,
+    required this.faded,
+    required this.empty,
+    required this.rtl,
+  });
+
+  final List<double> shares;
+  final List<_Hatching> hatches;
+  final int? active;
+  final double faded;
+  final Color empty;
+  final bool rtl;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const gap = LedgerSpacing.s2;
+    double shown(int index) =>
+        active == null || active == index ? 1 : 1 - .7 * faded;
+    Rect at(double from, double to) => rtl
+        ? Rect.fromLTRB(size.width - to, 0, size.width - from, size.height)
+        : Rect.fromLTRB(from, 0, to, size.height);
+    var x = 0.0;
+    for (final (i, share) in shares.indexed) {
+      final to = x + share * size.width;
+      final last = to >= size.width - .5;
+      hatches[i].paint(
+        canvas,
+        at(x, last ? size.width : to - gap),
+        opacity: shown(i),
+      );
+      x = to;
+    }
+    if (x < size.width - 1) {
+      canvas.drawRect(
+        at(x, size.width).deflate(.5),
+        ledgerStroke(
+          empty.withValues(alpha: empty.a * shown(shares.length)),
+          1,
+        ),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PartsPainter old) =>
+      !listEquals(old.shares, shares) ||
+      !listEquals(old.hatches, hatches) ||
+      old.active != active ||
+      old.faded != faded ||
+      old.empty != empty ||
+      old.rtl != rtl;
+}
+
+// A part's square in the key; an empty one for what is free.
+class _HatchSwatch extends CustomPainter {
+  const _HatchSwatch(this.hatch, this.empty);
+
+  final _Hatching? hatch;
+  final Color empty;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    if (hatch case final hatch?) {
+      hatch.paint(canvas, box);
+    } else {
+      canvas.drawRect(box.deflate(.5), ledgerStroke(empty, 1));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_HatchSwatch old) =>
+      old.hatch != hatch || old.empty != empty;
 }
 
 class _StackPainter extends CustomPainter {

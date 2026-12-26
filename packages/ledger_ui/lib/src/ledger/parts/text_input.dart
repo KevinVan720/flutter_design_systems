@@ -1,8 +1,11 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
+import '../editing.dart';
 import '../theme.dart';
+import 'take_key.dart';
 
 /// A text input in Ledger's type, its [hintText] shown while it is
 /// empty, one line unless [maxLines] says it may grow. Plumbing of the
@@ -14,6 +17,7 @@ class LedgerTextInput extends StatefulWidget {
     required this.hintStyle,
     this.controller,
     this.hintText,
+    this.suggestion,
     this.onChanged,
     this.onSubmitted,
     this.onEditingComplete,
@@ -22,6 +26,7 @@ class LedgerTextInput extends StatefulWidget {
     this.keyboardType,
     this.textInputAction,
     this.maxLines = 1,
+    this.padding = EdgeInsets.zero,
     super.key,
   });
 
@@ -37,6 +42,13 @@ class LedgerTextInput extends StatefulWidget {
 
   /// What stands while the input is empty.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Called with the text as they are typed.
   final ValueChanged<String>? onChanged;
@@ -63,6 +75,9 @@ class LedgerTextInput extends StatefulWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
+  /// The space round the text that takes a tap as the text does.
+  final EdgeInsets padding;
+
   /// How many lines it grows to; 1 keeps it to one.
   final int maxLines;
 
@@ -80,6 +95,7 @@ class LedgerTextInput extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(
         ObjectFlagProperty<ValueChanged<String>>.has('onChanged', onChanged),
       )
@@ -117,7 +133,14 @@ class LedgerTextInput extends StatefulWidget {
           defaultValue: null,
         ),
       )
-      ..add(IntProperty('maxLines', maxLines));
+      ..add(IntProperty('maxLines', maxLines))
+      ..add(
+        DiagnosticsProperty<EdgeInsets>(
+          'padding',
+          padding,
+          defaultValue: EdgeInsets.zero,
+        ),
+      );
   }
 
   @override
@@ -155,50 +178,51 @@ class _LedgerTextInputState extends State<LedgerTextInput> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    // The focus as well as the words: an EditableText that gains the focus
-    // with a caret it had before does not rebuild by itself, and its node
-    // goes on saying that it has none.
-    return ListenableBuilder(
-      listenable: Listenable.merge([_controller, _focus]),
-      builder: (context, _) => Stack(
-        alignment: AlignmentDirectional.centerStart,
-        children: [
-          if (_controller.text.isEmpty && widget.hintText != null)
-            IgnorePointer(
-              child: ExcludeSemantics(
-                child: Text(
-                  widget.hintText!,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: widget.hintStyle,
+    final hint = widget.hintText;
+    return RawTextField(
+      controller: _controller,
+      focusNode: _focus,
+      autofocus: widget.autofocus,
+      style: widget.style,
+      cursorColor: t.textPrimary,
+      selectionColor: t.accentSubtle,
+      keyboardType: widget.keyboardType,
+      textInputAction: widget.textInputAction,
+      keyboardAppearance: t.brightness,
+      onChanged: widget.onChanged,
+      onSubmitted: widget.onSubmitted,
+      onEditingComplete: widget.onEditingComplete,
+      minLines: 1,
+      maxLines: widget.maxLines,
+      contextMenuBuilder: LedgerTextContextMenu.editable,
+      selectionControls: LedgerTextSelectionControls.of(
+        RawPlatformScope.of(context),
+      ),
+      magnifierConfiguration: LedgerTextMagnifier.configuration,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: t.textTertiary),
+      suggestionButtonBuilder: (context, take) => LedgerTakeKey(take: take),
+      builder: (context, field) => Padding(
+        padding: widget.padding,
+        child: Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [
+            // Suggested words stand where the hint would.
+            if (hint != null && field.isEmpty)
+              IgnorePointer(
+                child: ExcludeSemantics(
+                  child: Text(
+                    hint,
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                    style: widget.hintStyle,
+                  ),
                 ),
               ),
-            ),
-          // Says it takes typing, as a text field's node does: on the web a
-          // text node that says nothing of it is a disabled input, which a
-          // click or Tab leaves the browser's focus beside, typing going
-          // nowhere while a screen reader is on.
-          Semantics(
-            enabled: true,
-            child: EditableText(
-              controller: _controller,
-              focusNode: _focus,
-              autofocus: widget.autofocus,
-              style: widget.style,
-              cursorColor: t.textPrimary,
-              backgroundCursorColor: t.textFaint,
-              selectionColor: t.accentSubtle,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              onChanged: widget.onChanged,
-              onSubmitted: widget.onSubmitted,
-              onEditingComplete: widget.onEditingComplete,
-              minLines: 1,
-              maxLines: widget.maxLines,
-            ),
-          ),
-        ],
+            field.editableText,
+          ],
+        ),
       ),
     );
   }

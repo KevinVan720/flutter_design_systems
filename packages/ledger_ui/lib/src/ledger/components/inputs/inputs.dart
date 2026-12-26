@@ -1475,7 +1475,7 @@ class LedgerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final errorText = this.errorText;
-    if (errorText == null || value != null) {
+    if (value != null || (child != null && errorText == null)) {
       // A read-only value keeps its own node, saying the error as its hint.
       return Semantics(
         textField: child == null,
@@ -1494,17 +1494,24 @@ class LedgerField extends StatelessWidget {
         ),
       );
     }
-    // In error the field stands on ui_core's: it names the control, gives it
-    // the error as its hint, and marks it (and any control in [child])
-    // invalid.
+    // A field typed in, and any field in error, stands on ui_core's: it names
+    // the control, gives it the error as its hint, and marks it (and any
+    // control in [child]) invalid.
     return RawInputDecorator(
       labelText: labelText,
       errorText: errorText,
       focusNode: focusNode,
       builder: (context, parts) => _column(context, parts.control, parts.error),
-      child: _line(context, wrong: true),
+      child: _line(context, wrong: errorText != null),
     );
   }
+
+  // The room over the typed line, which takes a tap as the line does; a fill
+  // of the app's own ends under it.
+  double _over(LedgerStyleOf so) =>
+      child == null && value == null && so.backgroundColor == null
+      ? LedgerSpacing.s4
+      : 0;
 
   // The label in the small capitals, the [line], and the error or the note.
   Widget _column(BuildContext context, Widget line, Widget? error) {
@@ -1516,7 +1523,6 @@ class LedgerField extends StatelessWidget {
           const EdgeInsets.only(top: LedgerSpacing.s16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: LedgerSpacing.s4,
         children: [
           ExcludeSemantics(
             child: Text(
@@ -1524,7 +1530,10 @@ class LedgerField extends StatelessWidget {
               style: t.label.colored(t.textSecondary),
             ),
           ),
+          SizedBox(height: LedgerSpacing.s4 - _over(so)),
           line,
+          if (error != null || note != null)
+            const SizedBox(height: LedgerSpacing.s4),
           if (error != null)
             DefaultTextStyle(
               style: t.bodySmall.sized(12).line(16).colored(t.over),
@@ -1561,12 +1570,13 @@ class LedgerField extends StatelessWidget {
         ),
       );
     }
+    final space = EdgeInsets.only(
+      top: LedgerSpacing.s4 + _over(so),
+      bottom: LedgerSpacing.s8,
+    );
     return Container(
       constraints: so.sized(const BoxConstraints()),
-      padding: const EdgeInsets.only(
-        top: LedgerSpacing.s4,
-        bottom: LedgerSpacing.s8,
-      ),
+      padding: shown == null ? null : space,
       decoration: BoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
@@ -1637,6 +1647,7 @@ class LedgerField extends StatelessWidget {
                       onChanged: onChanged,
                       keyboardType: keyboardType,
                       focusNode: focusNode,
+                      padding: space,
                     ),
             ),
           ],

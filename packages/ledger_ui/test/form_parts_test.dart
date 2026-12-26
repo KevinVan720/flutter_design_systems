@@ -536,6 +536,36 @@ void main() {
   });
   // --- the rest: the stepper alone, the row's button ends, the 12 amount -----
 
+  testWidgets(
+    'a typed line is one field with its name, takes a tap down to its '
+    'rule and keeps its text as an error comes',
+    (t) async {
+      final semantics = t.ensureSemantics();
+      await _pump(t, const LedgerField(labelText: 'Note'), size: _phone);
+      final typed = find.byType(EditableText);
+      await t.enterText(typed, 'Rent');
+      await t.pump();
+      final node = _node(t, 'Note');
+      expect(node.getSemanticsData().flagsCollection.isTextField, isTrue);
+      expect(node.getSemanticsData().value, 'Rent');
+      expect(node.rect.height, greaterThanOrEqualTo(40));
+      final focus = t.widget<EditableText>(typed).focusNode..unfocus();
+      await t.pump();
+      expect(focus.hasFocus, isFalse);
+      // Beside the caret's handle, which typing left under the letters.
+      await t.tapAt(t.getRect(typed).bottomLeft + const Offset(200, 5));
+      await t.pump();
+      expect(focus.hasFocus, isTrue);
+      await _pump(
+        t,
+        const LedgerField(labelText: 'Note', errorText: 'Too long'),
+      );
+      expect(find.text('Rent'), findsOneWidget);
+      expect(t.widget<EditableText>(typed).focusNode.hasFocus, isTrue);
+      semantics.dispose();
+    },
+  );
+
   group('the rest', () {
     testWidgets("the stepper's sum stands on its input's own line", (t) async {
       await _everywhere(

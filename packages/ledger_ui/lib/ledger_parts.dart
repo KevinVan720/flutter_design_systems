@@ -46,5 +46,7 @@ export 'src/ledger/parts/shell_faces.dart';
 export 'src/ledger/parts/side_inset.dart';
 export 'src/ledger/parts/state_face.dart';
 export 'src/ledger/parts/styled.dart';
+export 'src/ledger/parts/take_key.dart';
 export 'src/ledger/parts/text_input.dart';
 export 'src/ledger/parts/whole_pixel.dart';
+export 'src/ledger/parts/whole_words.dart';

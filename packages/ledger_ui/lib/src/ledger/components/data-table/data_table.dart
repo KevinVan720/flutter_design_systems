@@ -30,7 +30,9 @@ export 'package:ui_core/ui_core.dart'
 /// [onActivate]. When columns cannot fit whole words, the other fields appear
 /// below the first text field with their column labels. The arrow keys move
 /// along the rows, one tab stop for all
-/// of them. [controller] holds the rows, the sort and the selection.
+/// of them. With [detailBuilder] a row has something inside: a chevron at its
+/// start, or the right and left arrow keys, open it below the row. [controller]
+/// holds the rows, the sort and the selection.
 ///
 /// ```dart
 /// LedgerDataTable<({String title, String amount})>(controller: table, cellText: (e, column) => column.id == 'amount' ? e.amount : e.title)
@@ -40,6 +42,7 @@ class LedgerDataTable<R> extends StatelessWidget {
   const LedgerDataTable({
     required this.controller,
     required this.cellText,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.style,
@@ -51,6 +54,11 @@ class LedgerDataTable<R> extends StatelessWidget {
 
   /// What a row says in a column.
   final String Function(R row, RawDataColumn<R> column) cellText;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Whether a press selects rows.
   final bool selectable;
@@ -77,7 +85,13 @@ class LedgerDataTable<R> extends StatelessWidget {
         ),
       )
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
-      ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate));
+      ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
     properties.add(
       DiagnosticsProperty<LedgerStyle>('style', style, defaultValue: null),
     );
@@ -99,10 +113,12 @@ class LedgerDataTable<R> extends StatelessWidget {
           final columns = controller.columns;
           final wordColumns = columns.where((column) => !column.numeric).length;
           final weight = wordColumns * 3 + (columns.length - wordColumns) * 2;
+          final opens = detailBuilder != null;
+          final lead = (selectable ? 1 : 0) + (opens ? 1 : 0);
           final gaps =
-              math.max(0, columns.length - (selectable ? 0 : 1)) *
-                  LedgerSpacing.s12 +
-              (selectable ? _box : 0);
+              math.max(0, columns.length - 1 + lead) * LedgerSpacing.s12 +
+              (selectable ? _box : 0) +
+              (opens ? _opener : 0);
           final room = math.max(0.0, box.maxWidth - gaps);
           final unit = box.hasBoundedWidth && weight > 0 ? room / weight : 0.0;
           final amounts = <int, double>{};
@@ -191,10 +207,77 @@ class LedgerDataTable<R> extends StatelessWidget {
               ],
             ),
           );
+          final fits =
+              stacked || (box.hasBoundedWidth && tableWidth == box.maxWidth);
+          // The chevron a press opens the row by; a row with nothing inside
+          // keeps its room. The row itself says whether it is open.
+          Widget opener(RawDataRowDetails<R> row) => SizedBox(
+            width: _opener,
+            height: _row,
+            child: switch (row.toggleExpanded) {
+              null => null,
+              final toggle => ExcludeSemantics(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: toggle,
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: Center(
+                      child: LedgerRoleGlyph(
+                        row.isExpanded ? RawGlyph.expand : RawGlyph.chevronEnd,
+                        row.isExpanded
+                            ? LucideIcons.chevronDown
+                            : LucideIcons.chevronRight,
+                        size: LedgerIconSize.i16,
+                        color: so.foregroundColor ?? t.textSecondary,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            },
+          );
           final table = RawDataTable<R>(
             controller: controller,
             selectable: selectable,
             onActivate: onActivate,
+            detailBuilder: detailBuilder,
+            viewportWidth: fits || !box.hasBoundedWidth ? null : box.maxWidth,
+            motion: LedgerMotion.of(context).slow,
+            // Set in under the row's words, over the row's own rule.
+            detailRowBuilder: (context, row, detail, animation) =>
+                SizeTransition(
+                  sizeFactor: animation,
+                  alignment: Alignment.topCenter,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: Border(
+                        bottom: BorderSide(color: so.sideColor ?? t.hairline),
+                      ),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: stacked
+                            ? 0
+                            : _opener +
+                                  LedgerSpacing.s12 +
+                                  (selectable ? _box + LedgerSpacing.s12 : 0),
+                        top: LedgerSpacing.s4,
+                        bottom: LedgerSpacing.s16,
+                      ),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: DefaultTextStyle.merge(
+                          style: so.textStyleIn(
+                            t.bodySmall,
+                            so.foregroundColor ?? t.textPrimary,
+                          ),
+                          child: detail,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
             headerBuilder: (context, column, sort, states) {
               final hot =
                   states.contains(WidgetState.hovered) ||
@@ -254,6 +337,7 @@ class LedgerDataTable<R> extends StatelessWidget {
               child: Row(
                 spacing: LedgerSpacing.s12,
                 children: [
+                  if (opens) const SizedBox(width: _opener),
                   if (selectable)
                     RawTapTargetPadding(
                       minSize: so.tapTargetSize ?? const Size.square(_box),
@@ -330,13 +414,19 @@ class LedgerDataTable<R> extends StatelessWidget {
                   borderRadius: ledgerGivesCorners(line)
                       ? ledgerRadius(t, line, RawCorner.none)
                       : null,
+                  // Open, the rule goes under what is inside.
                   border: Border(
-                    bottom: BorderSide(color: line.sideColor ?? t.hairline),
+                    bottom: BorderSide(
+                      color: row.isExpanded
+                          ? t.hairline.withAlpha(0)
+                          : line.sideColor ?? t.hairline,
+                    ),
                   ),
                 ),
                 child: Row(
                   spacing: LedgerSpacing.s12,
                   children: [
+                    if (opens) opener(row),
                     if (selectable)
                       // The row is the press; its box only says it is chosen.
                       ExcludeSemantics(
@@ -368,9 +458,7 @@ class LedgerDataTable<R> extends StatelessWidget {
               );
             },
           );
-          if (stacked || (box.hasBoundedWidth && tableWidth == box.maxWidth)) {
-            return table;
-          }
+          if (fits) return table;
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: SizedBox(width: tableWidth, child: table),
@@ -382,4 +470,5 @@ class LedgerDataTable<R> extends StatelessWidget {
 
   static const double _row = 44;
   static const double _box = 44;
+  static const double _opener = 24;
 }

@@ -1,3 +1,24 @@
+## 5.6.0
+
+### Added
+
+- `LedgerSlideToConfirm` and `LedgerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `LedgerMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `LedgerThumbnail` and `showLedgerImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `LedgerBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `LedgerTextField`, `LedgerTextArea` and `LedgerComposer`: how the text could go on, quieter than what
+  is typed.
+- `LedgerDataTable.detailBuilder`: rows that open.
+- `LedgerStackPart.named`: parts of a `LedgerStackBar` with a name each, and a key under the bar. Each has a hatch of
+  its own as well as a colour, and a pointer, a tap or the arrow keys pick it. `total` and `freeLabel` show what is
+  left.
+
+### Fixed
+
+- `LedgerField`: the space round the typed line takes a tap, down to its rule. Only the letters' own line did.
+- `LedgerField`: a screen reader hears the name and the text as one field, and what is typed stays when an error comes.
+
 ## 5.5.0
 
 ### Added

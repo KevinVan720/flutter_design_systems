@@ -29,6 +29,7 @@ import 'kit_gallery/demos/commit.dart';
 import 'kit_gallery/demos/entry.dart';
 import 'kit_gallery/demos/rolls.dart';
 import 'kit_gallery/demos/swipe.dart';
+import 'kit_gallery/demos/work.dart';
 
 /// One page of the gallery: its title and the screen it shows, in light or dark mode.
 typedef GalleryPage = ({
@@ -115,4 +116,5 @@ const List<GalleryPage> galleryPages = [
   (id: 'entry', title: 'Search entry & dates', build: kitEntryDemo),
   (id: 'rolls', title: 'Stacks, weeks & counters', build: kitRollsDemo),
   (id: 'swipe', title: 'Swipe actions', build: kitSwipeDemo),
+  (id: 'work', title: 'Board, pictures, confirm', build: kitWorkDemo),
 ];
