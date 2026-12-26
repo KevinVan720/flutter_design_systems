@@ -373,6 +373,14 @@ class StreamlineThemeData with Diagnosticable {
     this.meterStyle,
     this.skeletonStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.toastStyle,
   }) : colors = colors ?? const StreamlineColors.day(),
        textTheme =
@@ -715,6 +723,30 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineTimeline], under its own.
   final StreamlineStyle? timelineStyle;
 
+  /// [StreamlineSwap].
+  final StreamlineStyle? swapStyle;
+
+  /// [StreamlineAnimatedRows].
+  final StreamlineStyle? animatedRowsStyle;
+
+  /// [StreamlineCounter].
+  final StreamlineStyle? counterStyle;
+
+  /// [StreamlineArrivingText].
+  final StreamlineStyle? arrivingTextStyle;
+
+  /// [StreamlineFollowEnd].
+  final StreamlineStyle? followEndStyle;
+
+  /// [StreamlineWorkMark].
+  final StreamlineStyle? workMarkStyle;
+
+  /// [StreamlineCodeBlock].
+  final StreamlineStyle? codeBlockStyle;
+
+  /// [StreamlineSoundBars].
+  final StreamlineStyle? soundBarsStyle;
+
   /// The style of every [StreamlineToaster], under its own.
   final StreamlineStyle? toastStyle;
 
@@ -820,6 +852,14 @@ class StreamlineThemeData with Diagnosticable {
     StreamlineStyle? meterStyle,
     StreamlineStyle? skeletonStyle,
     StreamlineStyle? timelineStyle,
+    StreamlineStyle? swapStyle,
+    StreamlineStyle? animatedRowsStyle,
+    StreamlineStyle? counterStyle,
+    StreamlineStyle? arrivingTextStyle,
+    StreamlineStyle? followEndStyle,
+    StreamlineStyle? workMarkStyle,
+    StreamlineStyle? codeBlockStyle,
+    StreamlineStyle? soundBarsStyle,
     StreamlineStyle? toastStyle,
   }) => StreamlineThemeData(
     colors: colors ?? this.colors,
@@ -925,6 +965,14 @@ class StreamlineThemeData with Diagnosticable {
     meterStyle: meterStyle ?? this.meterStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     toastStyle: toastStyle ?? this.toastStyle,
   );
 
@@ -1027,6 +1075,14 @@ class StreamlineThemeData with Diagnosticable {
       other.meterStyle == meterStyle &&
       other.skeletonStyle == skeletonStyle &&
       other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
       other.toastStyle == toastStyle;
 
   @override
@@ -1127,6 +1183,14 @@ class StreamlineThemeData with Diagnosticable {
     meterStyle,
     skeletonStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     toastStyle,
   ]);
 

@@ -1,0 +1,151 @@
+// Pieces that come and go on a roller: a sign's blind, a counter's drum, a shutter, a key out of its slot.
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
+
+/// How a piece rolls.
+enum Rolling {
+  /// Past the window of a sign.
+  blind,
+
+  /// Round a drum, its edges farther away.
+  drum,
+
+  /// Uncovered from its top.
+  open,
+
+  /// Up out of the slot it stands in.
+  key,
+}
+
+/// Rolls [child] in as [presence] runs from 0 to 1 and out as it runs back. The tree is the same while it runs and
+/// after, so [child] keeps its state.
+class Rolled extends SingleChildRenderObjectWidget {
+  /// [child] as far as it is there.
+  const Rolled({
+    super.key,
+    required this.presence,
+    required this.way,
+    this.from = 1,
+    required Widget super.child,
+  });
+
+  /// How far the piece is there, 0 to 1.
+  final Animation<double> presence;
+
+  /// What it rolls on.
+  final Rolling way;
+
+  /// The side it comes from: 1 below, -1 above.
+  final double from;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderRolled(presence, way, from);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderObject renderObject) =>
+      (renderObject as _RenderRolled)
+        ..presence = presence
+        ..way = way
+        ..from = from;
+}
+
+class _RenderRolled extends RenderProxyBox {
+  _RenderRolled(this._presence, this._way, this._from);
+
+  Animation<double> _presence;
+  set presence(Animation<double> value) {
+    if (identical(value, _presence)) return;
+    if (attached) _presence.removeListener(markNeedsPaint);
+    _presence = value;
+    if (attached) _presence.addListener(markNeedsPaint);
+    markNeedsPaint();
+  }
+
+  Rolling _way;
+  set way(Rolling value) {
+    if (value == _way) return;
+    _way = value;
+    markNeedsPaint();
+  }
+
+  double _from;
+  set from(double value) {
+    if (value == _from) return;
+    _from = value;
+    markNeedsPaint();
+  }
+
+  // The side this run began on: a piece that turns back half way goes out where it came in.
+  double? _side;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _presence.addListener(markNeedsPaint);
+  }
+
+  @override
+  void detach() {
+    _presence.removeListener(markNeedsPaint);
+    super.detach();
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final t = _presence.value.clamp(0.0, 1.0);
+    if (t == 0 || t == 1) {
+      layer = null;
+      _side = null;
+      if (t == 1) super.paint(context, offset);
+      return;
+    }
+    final away = (1 - t) * (_side ??= _from);
+    final old = layer;
+    switch (_way) {
+      case Rolling.blind:
+        layer = context.pushClipRect(
+          needsCompositing,
+          offset,
+          Offset.zero & size,
+          (context, offset) =>
+              super.paint(context, offset + Offset(0, away * size.height)),
+          oldLayer: old is ClipRectLayer ? old : null,
+        );
+      case Rolling.open:
+        // What stands out of the row at its sides, a shadow, is not cut.
+        layer = context.pushClipRect(
+          needsCompositing,
+          offset,
+          Rect.fromLTRB(-12, -12, size.width + 12, size.height * t),
+          super.paint,
+          oldLayer: old is ClipRectLayer ? old : null,
+        );
+      case Rolling.drum:
+        final turn = away * math.pi / 2;
+        layer = context.pushTransform(
+          needsCompositing,
+          offset,
+          Matrix4.translationValues(
+              0,
+              size.height * (.5 + math.sin(turn) * 2 / math.pi),
+              0,
+            )
+            ..scaleByDouble(1, math.cos(turn), 1, 1)
+            ..translateByDouble(0, -size.height / 2, 0, 1),
+          super.paint,
+          oldLayer: old is TransformLayer ? old : null,
+        );
+      case Rolling.key:
+        layer = context.pushOpacity(
+          offset,
+          (Curves.easeOut.transform(t) * 255).round(),
+          (context, offset) =>
+              super.paint(context, offset + Offset(0, away * 14)),
+          oldLayer: old is OpacityLayer ? old : null,
+        );
+    }
+  }
+}

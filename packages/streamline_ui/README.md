@@ -23,7 +23,8 @@ reference](https://pub.dev/documentation/streamline_ui/latest/)
 flutter pub add streamline_ui
 ```
 
-The typefaces (Jost, and Noto Kufi Arabic for Arabic, Persian and Urdu) and the icons come with the package.
+The typefaces (Jost, Courier Prime for code, and Noto Kufi Arabic for Arabic, Persian and Urdu) and the icons come with
+the package.
 
 ## A first app
 
@@ -188,10 +189,10 @@ RawTapTargetScope(
 | Text and value input | text field, password field, search field, number field, one-time code field, input group, tag input, combobox, select, multi-select, slider, range slider, dial picker, ruler picker, wheel picker, colour picker, rating, file upload |
 | Choices | checkbox, checkbox group, radio, radio group, switch |
 | Dates and times | calendar, date picker, date range picker, time picker, date and time picker, date field, time field |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, timeline, tree, description list, accordion, disclosure |
+| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, timeline, tree, description list, accordion, disclosure, animated rows, followed list, code block, sound bars |
 | Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat, readout |
 | Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour |
-| Feedback | chat bubble, toast, banner, progress bar, spinner, skeleton, meter, refresh indicator, status view |
+| Feedback | chat bubble, toast, banner, progress bar, spinner, skeleton, meter, refresh indicator, status view, work mark, swap, counter, arriving text |
 | Charts | line, area, bar, scatter and donut charts, heatmap, gauge, sparkline |
 
 ## Platforms and requirements
