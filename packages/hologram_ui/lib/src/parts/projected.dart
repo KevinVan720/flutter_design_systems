@@ -57,10 +57,10 @@ class _RenderProjected extends RenderProxyBox {
   Animation<double> _presence;
   set presence(Animation<double> value) {
     if (identical(value, _presence)) return;
-    if (attached) _presence.removeListener(markNeedsPaint);
+    if (attached) _presence.removeListener(_moved);
     _presence = value;
-    if (attached) _presence.addListener(markNeedsPaint);
-    markNeedsPaint();
+    if (attached) _presence.addListener(_moved);
+    _moved();
   }
 
   bool _comes;
@@ -74,35 +74,53 @@ class _RenderProjected extends RenderProxyBox {
   set pitch(double value) {
     if (value == _pitch) return;
     _pitch = value;
-    markNeedsPaint();
+    _moved();
   }
 
   Color? _foot;
   set foot(Color? value) {
     if (value == _foot) return;
     _foot = value;
-    markNeedsPaint();
+    _moved();
   }
 
   double _from;
   set from(double value) {
     if (value == _from) return;
     _from = value;
-    markNeedsPaint();
+    _moved();
   }
 
   // How this run began: a piece that turns back half way keeps to its own lines.
   bool? _began;
 
+  // A fade is a layer of its own: what cuts the piece off further up has to
+  // cut a layer then, not a drawing.
+  bool _fades = false;
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _fades;
+
+  void _moved() {
+    final t = (_presence.value - _from) / (1 - _from);
+    final fades = t > 0 && t < 1 && _foot == null && _pitch <= 0;
+    if (fades != _fades) {
+      _fades = fades;
+      markNeedsCompositingBitsUpdate();
+    }
+    markNeedsPaint();
+  }
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _presence.addListener(markNeedsPaint);
+    _presence.addListener(_moved);
+    _moved();
   }
 
   @override
   void detach() {
-    _presence.removeListener(markNeedsPaint);
+    _presence.removeListener(_moved);
     super.detach();
   }
 
