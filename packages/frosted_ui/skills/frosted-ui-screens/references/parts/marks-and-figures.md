@@ -102,6 +102,9 @@ One bar cut into parts of a whole.
 - `Widget? scaleEnd`: The caption at the scale's end.
 - `double scaleGap = FrostedChromeMetrics.frostedScaleGap`: The space between the track and its scale: 10, 8 in Activity's flow.
 - `String? label`: What a screen reader says; the named bands and their shares when null.
+- `bool legend = false`: Whether each band's name and value stand under the track.
+- `String Function(double)? formatValue`: A band's weight in words ("84.2 GB"), for the `legend` and a screen reader; null: its share of the whole.
+- `ValueChanged<int?>? onActiveBandChanged`: Called with the band a pointer, a tap or an arrow key picks, by its place in `bands`; null: none.
 
 ## Its pieces
 

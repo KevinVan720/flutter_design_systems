@@ -30,6 +30,7 @@ A text area takes an answer of several lines.
 - `int? maxLength`: The longest the text may grow, in characters.
 - `int minLines = 3`: Height of the empty editing area, in lines.
 - `int maxLines = 8`: Maximum visible lines before the text scrolls.
+- `String? suggestion`: How the text could read: the whole of it, with what is typed so far.
 
 ## Write a note
 

@@ -46,7 +46,7 @@ All in [marks-and-figures.md](parts/marks-and-figures.md).
 - `FrostedMoney`: The one large sum of a page; leave FrostedSpacing.s8 between it and a line under it. First `amount`, without its name. Takes `flow`, `size`, `sign`, `cents`, `fit`, `color`, `unsigned`, `tabular`.
 - `FrostedStats`: Two or three small figures together in a pane, each a FrostedFigure. Needs `children`. Takes `variant`.
 - `FrostedPercent`: A percentage as a figure. First `percent`, without its name. Takes `size`, `color`.
-- `FrostedTrack`: One bar cut into parts of a whole. Needs `bands`. Takes `size`, `pace`, `paceLabel`, `scaleStart`, `scaleEnd`, `scaleGap`, `label`.
+- `FrostedTrack`: One bar cut into parts of a whole. Needs `bands`. Takes `size`, `pace`, `paceLabel`, `scaleStart`, `scaleEnd`, `scaleGap`, `label`, `legend` and 2 more.
 
 ## Over the page
 
@@ -70,8 +70,8 @@ All in [over-the-page.md](parts/over-the-page.md).
 
 ## Inputs
 
-- [Text field](parts/text-field.md), `FrostedTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `onEditingComplete`, `controller`, `hintText` and 17 more.
-- [Text area](parts/text-area.md), `FrostedTextArea`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `labelText`, `label`, `value`, `onChanged`, `controller`, `hintText`, `hint`, `helperText` and 7 more.
+- [Text field](parts/text-field.md), `FrostedTextField`: A text field takes an answer of a few words on one line. Use it for a name, a title or another short answer in people’s own words. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `onEditingComplete`, `controller`, `hintText` and 18 more.
+- [Text area](parts/text-area.md), `FrostedTextArea`: A text area takes an answer of several lines. Use it for a note, a message or a description. Takes `labelText`, `label`, `value`, `onChanged`, `controller`, `hintText`, `hint`, `helperText` and 8 more.
 - [Search field](parts/search-field.md), `FrostedSearchField`: A search field narrows a list to what matches the words typed into it. Use it for a list too long to look through. Takes `hintText`, `value`, `onChanged`, `onSubmitted`, `controller`, `labelText`, `onClear`, `clearLabel` and 1 more.
 - [Password field](parts/password-field.md), `FrostedPasswordField`: A password field hides what is typed into it, and shows it when asked. Use it for a password or another secret people keep. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `controller`, `hintText`, `hint` and 6 more.
 - [Input group](parts/input-group.md), `FrostedInputGroup`: An input group is a field with something fixed beside the answer, such as a unit. Use it when every answer has the same unit, sign or ending, such as a weight in grams. Takes `labelText`, `label`, `prefix`, `suffix`, `value`, `onChanged`, `onSubmitted`, `controller` and 9 more.
@@ -99,7 +99,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Ruler picker](parts/ruler-picker.md), `FrostedRulerPicker`: A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape measure. Use it for a long range with small steps, such as a weight or a length. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `majorEvery`, `format`, `onChangeStart`, `onChangeEnd`.
 - [Dial picker](parts/dial-picker.md), `FrostedDialPicker`: A dial picker sets a number by turning a knob, as on a thermostat. Use it where people know the value from a real dial, such as the temperature of a room. Needs `value`, `onChanged`. Takes `min`, `max`, `step`, `pageStep`, `format`, `label`, `size`, `onChangeStart` and 1 more.
 - [Color picker](parts/color-picker.md), `FrostedColorPicker`: A colour picker takes a colour and shows its hex code. Use it for a colour people mix or match themselves, such as the colour of a label. Needs `value`, `onChanged`. Takes `showAlpha`, `showHex`.
-- [Form field](parts/form-field.md), `FrostedTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `onEditingComplete`, `controller`, `hintText` and 17 more.
+- [Form field](parts/form-field.md), `FrostedTextField`: A form field puts a label, a hint and an error message around one input. Use it around each input in a form. Takes `labelText`, `label`, `value`, `onChanged`, `onSubmitted`, `onEditingComplete`, `controller`, `hintText` and 18 more.
 
 ## Navigation
 
@@ -125,7 +125,7 @@ All in [over-the-page.md](parts/over-the-page.md).
 - [Disclosure](parts/disclosure.md), `FrostedDisclosure`: A disclosure hides a detail under a line that opens it. Use it for something only some people need, such as pickup instructions. Needs `title`, `child`. Takes `meta`, `leading`, `initiallyExpanded`, `expanded`, `onExpansionChanged`, `value`, `headingLevel`.
 - [Accordion](parts/accordion.md), `FrostedAccordion`: An accordion is a stack of headings that each open their own text. Use it for questions and answers, or groups of settings. Needs `children`. Takes `expanded`, `initiallyExpanded`, `onExpansionChanged`, `multiple`, `collapsible`.
 - [Table](parts/table.md), `FrostedTable`: A table sets the same facts of several items side by side. Use it for comparing a few items, such as the prices of three plans. Needs `columns`, `rows`. Takes `minColumnWidth`, `semanticsLabel`.
-- [Data table](parts/data-table.md), `FrostedDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`.
+- [Data table](parts/data-table.md), `FrostedDataTable`: A data table is a table whose rows people can sort. Use it for records people work with, such as stock or invoices. Needs `controller`, `cellBuilder`. Takes `selectable`, `onActivate`, `detailBuilder`.
 - [Divider](parts/divider.md), `FrostedDivider`: A divider is a line between two parts of a page. Use it where space alone doesn’t keep them apart. Takes `height`, `thickness`, `indent`, `endIndent`, `color`.
 - [Scroll area](parts/scroll-area.md), `FrostedScrollArea`: A scroll area keeps long content in a part of the page that scrolls by itself. Use it when what is around it has to stay in view. Needs `controller`, `child`. Takes `axis`, `alwaysShown`, `focusable`.
 - [Resizable panels](parts/resizable-panels.md), `FrostedResizable`: Resizable panels are two panes with an edge between them that people can move. Use them on a wide window, for two views used together, such as a list and a message. Needs `first`, `second`. Takes `axis`, `fraction`, `initialFraction`, `onChanged`, `minFirst`, `minSecond`.

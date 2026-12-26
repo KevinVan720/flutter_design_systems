@@ -39,6 +39,7 @@ A form field puts a label, a hint and an error message around one input.
 - `int? maxLength`: The longest the text may grow, in characters.
 - `int? minLines`: The fewest lines the well stands for; null for one.
 - `int? maxLines = 1`: The most lines the well grows to before it scrolls; 1 is a single line, null grows without end (`FrostedTextArea` sets several).
+- `String? suggestion`: How the text could read: the whole of it, with what is typed so far.
 - `TextDirection? textDirection`: The direction the text is typed in; null follows the page.
 
 ## Name a project

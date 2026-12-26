@@ -17,6 +17,7 @@ A data table is a table whose rows people can sort.
 - `required Widget Function(BuildContext, R, RawDataColumn<R>) cellBuilder`: Builds a cell from its row and column.
 - `bool selectable = true`: Allows readers to select rows.
 - `ValueChanged<R>? onActivate`: Runs when the reader opens a row or node.
+- `Widget? Function(BuildContext, R)? detailBuilder`: What is inside a row; null for a row with nothing inside.
 - `String? semanticLabel`: The label exposed to a screen reader.
 
 ## Sort the stock list
