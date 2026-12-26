@@ -19,6 +19,8 @@
 
 - A place's name longer than its place in a bar or a rail is set a little smaller, not cut: "Proyectos" in the rail.
 - The count at the end of a `HologramAvatarGroup` reads "+2" from right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.2.0
 
