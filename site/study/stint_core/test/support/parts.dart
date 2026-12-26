@@ -464,6 +464,27 @@ void checkParts({
       }
     });
 
+    for (final (width, scale) in [(820.0, 1.0), (1440.0, 1.0), (1440.0, 1.5)]) {
+      testWidgets('a planned time stands in one line at ${width.round()}, '
+          '$scale', (tester) async {
+        await open(tester, 'page=assistant&scale=$scale', width: width);
+        await ask(tester, askFor(AssistantThing.monday, w));
+        final times = find.byWidgetPredicate(
+          (widget) =>
+              widget is RichText &&
+              RegExp(r'^\d\d:\d\d.\d\d:\d\d$')
+                  .hasMatch(widget.text.toPlainText()),
+        );
+        expect(times, findsAtLeast(4));
+        for (final time in tester.renderObjectList<RenderParagraph>(times)) {
+          expect(
+            time.getMaxIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(time.size.width + 0.5),
+          );
+        }
+      });
+    }
+
     testWidgets('a greeting higher than the screen starts at its top', (
       tester,
     ) async {
