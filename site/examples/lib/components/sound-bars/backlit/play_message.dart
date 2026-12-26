@@ -55,7 +55,6 @@ class _PlayMessageState extends State<PlayMessage> {
               BacklitIconButton(
                 icon: BacklitSwap(
                   value: player != null,
-                  alignment: Alignment.center,
                   builder: (context, playing) => BacklitIcon(
                     playing ? BacklitIcons.pause : BacklitIcons.play,
                   ),
