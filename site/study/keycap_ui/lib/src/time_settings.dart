@@ -418,10 +418,20 @@ extension _TimeAndSettings on _WorkspaceState {
           maxTitleLines: 8,
           leading: const Icon(LucideIcons.info),
         ),
+        KeycapListTile(
+          title: Text(w.takeTour),
+          leading: const Icon(LucideIcons.circleQuestionMark),
+          showChevron: false,
+          onTap: takeTour,
+        ),
       ],
     );
-    return KeycapScreen(
-      topBar: KeycapAppBar(title: Text(w.settings), actions: [command]),
+    final settings = KeycapScreen(
+      topBar: KeycapAppBar(
+        title: Text(w.settings),
+        onBack: onPhone ? () => go(Place.today) : null,
+        actions: [command],
+      ),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -459,6 +469,19 @@ extension _TimeAndSettings on _WorkspaceState {
               ),
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 
