@@ -171,6 +171,7 @@ class FrostedSlideToConfirm extends StatelessWidget {
                         details.label,
                         style: s.resolveTextStyle(words.c(ink)),
                         failed: failed,
+                        width: constraints.maxWidth - (height + _room) * 2,
                       ),
                     ),
                   ),
@@ -251,15 +252,30 @@ class FrostedSlideToConfirm extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    _describe(
-      properties,
-      label: label,
-      onConfirm: onConfirm,
-      workingLabel: workingLabel,
-      doneLabel: doneLabel,
-      isDestructiveAction: isDestructiveAction,
-      style: style,
-    );
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<RawConfirmCallback>.has('onConfirm', onConfirm))
+      ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
+      ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'isDestructiveAction',
+          value: isDestructiveAction,
+          ifTrue: 'destructive',
+        ),
+      )
+      ..add(ObjectFlagProperty.has('onError', onError))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
   }
 }
 
@@ -479,46 +495,39 @@ class FrostedHoldToConfirm extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    _describe(
-      properties,
-      label: label,
-      onConfirm: onConfirm,
-      workingLabel: workingLabel,
-      doneLabel: doneLabel,
-      isDestructiveAction: isDestructiveAction,
-      style: style,
-    );
-    properties.add(
-      DiagnosticsProperty<Duration>(
-        'duration',
-        duration,
-        defaultValue: const Duration(milliseconds: 1100),
-      ),
-    );
+    properties
+      ..add(StringProperty('label', label))
+      ..add(ObjectFlagProperty<RawConfirmCallback>.has('onConfirm', onConfirm))
+      ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
+      ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
+      ..add(
+        FlagProperty(
+          'isDestructiveAction',
+          value: isDestructiveAction,
+          ifTrue: 'destructive',
+        ),
+      )
+      ..add(ObjectFlagProperty.has('onError', onError))
+      ..add(
+        DiagnosticsProperty<FocusNode>(
+          'focusNode',
+          focusNode,
+          defaultValue: null,
+        ),
+      )
+      ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
+      ..add(
+        DiagnosticsProperty<Duration>(
+          'duration',
+          duration,
+          defaultValue: const Duration(milliseconds: 1100),
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null),
+      );
   }
 }
-
-void _describe(
-  DiagnosticPropertiesBuilder properties, {
-  required String label,
-  required RawConfirmCallback? onConfirm,
-  required String? workingLabel,
-  required String? doneLabel,
-  required bool isDestructiveAction,
-  required FrostedStyle? style,
-}) => properties
-  ..add(StringProperty('label', label))
-  ..add(ObjectFlagProperty<RawConfirmCallback>.has('onConfirm', onConfirm))
-  ..add(StringProperty('workingLabel', workingLabel, defaultValue: null))
-  ..add(StringProperty('doneLabel', doneLabel, defaultValue: null))
-  ..add(
-    FlagProperty(
-      'isDestructiveAction',
-      value: isDestructiveAction,
-      ifTrue: 'destructive',
-    ),
-  )
-  ..add(DiagnosticsProperty<FrostedStyle>('style', style, defaultValue: null));
 
 // The light behind the knob: the spectrum's, or the danger's.
 List<Color> _trailOf(FrostedThemeData t, bool destructive) {
@@ -533,27 +542,58 @@ List<Color> _trailOf(FrostedThemeData t, bool destructive) {
 // The words on a track or a pill: in the middle, on as many lines as large
 // text takes.
 class _Words extends StatelessWidget {
-  const _Words(this.text, {required this.style, this.failed = false});
+  const _Words(
+    this.text, {
+    required this.style,
+    this.failed = false,
+    this.width,
+  });
 
   final String text;
   final TextStyle style;
   final bool failed;
 
+  // The room there is: large words in little room are drawn smaller before one
+  // of them is broken in two.
+  final double? width;
+
+  TextStyle _fitted(BuildContext context, double sign) {
+    final room = width == null ? 0.0 : width! - sign;
+    if (room <= 0) return style;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: MediaQuery.boldTextOf(context)
+            ? style.copyWith(fontWeight: FontWeight.bold)
+            : style,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final word = painter.minIntrinsicWidth;
+    painter.dispose();
+    if (word <= room) return style;
+    return style.copyWith(
+      fontSize: (style.fontSize ?? kDefaultFontSize) * room / word * .99,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final sign = MediaQuery.textScalerOf(context).scale(16);
     final words = frostedCapCentred(
-      Text(text, style: style, textAlign: TextAlign.center),
+      Text(
+        text,
+        style: _fitted(context, failed ? sign + FrostedSpacing.s8 : 0),
+        textAlign: TextAlign.center,
+      ),
     );
     if (!failed) return words;
     return Row(
       mainAxisSize: MainAxisSize.min,
       spacing: FrostedSpacing.s8,
       children: [
-        FrostedGlyph(
-          RawGlyph.error,
-          size: MediaQuery.textScalerOf(context).scale(16),
-          color: style.color,
-        ),
+        FrostedGlyph(RawGlyph.error, size: sign, color: style.color),
         Flexible(child: words),
       ],
     );
