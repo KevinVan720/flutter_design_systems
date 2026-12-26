@@ -14,6 +14,8 @@ extension _Report on _WorkspaceState {
       children: [
         StintColumns(
           minWidth: 200 * em,
+          // Two cards share a phone's line until the text is large.
+          pairWidth: em < 1.5 ? 100 : 160,
           spacing: _gap,
           children: [for (final stat in _weekStats()) NothingCard(child: stat)],
         ),

@@ -2062,6 +2062,7 @@
     "fontLoader": "nothingLoadFonts",
     "theme": "NothingThemeData",
     "sheetOnBar": true,
+    "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
     "version": "0.1.0",
     "styles": {
       "default": "Dots and slab",

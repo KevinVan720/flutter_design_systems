@@ -230,6 +230,44 @@ void main() {
     expect(find.byType(NothingListTile), findsWidgets);
   });
 
+  testWidgets('on a phone the week and the average day share a line until the '
+      'text is large', (tester) async {
+    for (final width in [360.0, 402.0, 430.0]) {
+      for (final scale in [1.0, 1.3, 1.5, 2.0]) {
+        window(tester, width);
+        await launch(
+          tester,
+          StintLaunch.fromUri(
+            Uri(queryParameters: {'page': 'report', 'scale': '$scale'}),
+          ),
+        );
+        Rect card(String words) => tester.getRect(
+          find
+              .ancestor(
+                of: find.text(words),
+                matching: find.byType(NothingCard),
+              )
+              .first,
+        );
+        final week = card(w.weekTotal), day = card(w.averageDay);
+        final held = card(w.withinEstimate);
+        final where = '$width wide, $scale';
+        expect(held.top, greaterThan(day.bottom), reason: where);
+        expect(held.left, week.left, reason: where);
+        if (scale < 1.5) {
+          expect(day.top, week.top, reason: where);
+          expect(day.height, week.height, reason: where);
+          expect(day.width, moreOrLessEquals(week.width), reason: where);
+          expect(day.right, moreOrLessEquals(held.right), reason: where);
+        } else {
+          expect(day.top, greaterThan(week.bottom), reason: where);
+          expect(day.width, held.width, reason: where);
+        }
+      }
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('the weekly target stands clear of its name in large text', (
     tester,
   ) async {
