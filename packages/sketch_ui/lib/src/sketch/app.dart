@@ -5,6 +5,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -548,7 +549,12 @@ class SketchHost extends StatelessWidget {
     final fx = effects;
     final themed = AnimatedSketchTheme(
       data: fx == null ? data : data.copyWith(effects: fx),
-      child: SketchToaster(child: child),
+      child: Builder(
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(SketchTheme.of(context).colors.paper),
+          child: SketchToaster(child: child),
+        ),
+      ),
     );
     // Under SketchApp its scroll behaviour stands (Sketch's, or the app's
     // own); under another app (MaterialApp's builder) the host gives every
@@ -581,4 +587,15 @@ class SketchHost extends StatelessWidget {
         ),
       );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }

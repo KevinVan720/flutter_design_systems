@@ -687,6 +687,9 @@ Widget _segmentFace(
   );
 }
 
+// The room a segment has beside its padding, both sides together.
+const double _segmentAir = 12;
+
 // A segment's height: 40 (the touch floor) at the standard density; a
 // looser one gives it more, a tighter one never less.
 double _segmentHeight(SketchThemeData theme) => theme.density.height(
@@ -812,6 +815,10 @@ class SketchSegmentedButton<T> extends StatelessWidget {
             textDirection: Directionality.of(context),
             divider: divider,
             roughness: theme.effects.line,
+            // A style's own padding is all the room there is.
+            air: row.padding(Directionality.of(context)) == null
+                ? _segmentAir
+                : 0,
             children: keys,
           ),
         ),
@@ -882,6 +889,7 @@ class _Segments extends MultiChildRenderObjectWidget {
     required this.textDirection,
     required this.divider,
     required this.roughness,
+    required this.air,
     required super.children,
   });
 
@@ -890,16 +898,20 @@ class _Segments extends MultiChildRenderObjectWidget {
   final Color divider;
   final double roughness;
 
+  // The room a segment takes beside its own, as far as the row has it.
+  final double air;
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderSegments(expand, textDirection, divider, roughness);
+      _RenderSegments(expand, textDirection, divider, roughness, air);
 
   @override
   void updateRenderObject(BuildContext context, _RenderSegments r) => r
     ..expand = expand
     ..textDirection = textDirection
     ..divider = divider
-    ..roughness = roughness;
+    ..roughness = roughness
+    ..air = air;
 }
 
 class _SegmentData extends ContainerBoxParentData<RenderBox> {}
@@ -913,6 +925,7 @@ class _RenderSegments extends RenderBox
     this._textDirection,
     this._divider,
     this._roughness,
+    this._air,
   );
 
   Color _divider;
@@ -927,6 +940,13 @@ class _RenderSegments extends RenderBox
     if (v == _roughness) return;
     _roughness = v;
     markNeedsPaint();
+  }
+
+  double _air;
+  set air(double v) {
+    if (v == _air) return;
+    _air = v;
+    markNeedsLayout();
   }
 
   // Whether the last layout stacked the segments.
@@ -959,11 +979,15 @@ class _RenderSegments extends RenderBox
   List<double>? _widths(double max) {
     final kids = _kids;
     if (kids.isEmpty) return const [];
-    final want = [
+    final words = [
       for (final k in kids) k.getMaxIntrinsicWidth(double.infinity),
     ];
-    final sum = want.fold<double>(0, (a, b) => a + b);
-    if (sum > max + 0.01) return null;
+    final least = words.fold<double>(0, (a, b) => a + b);
+    if (least > max + 0.01) return null;
+    // Less air where the row is narrow, before the segments stack.
+    final air = math.min(_air, math.max(0, max - least) / kids.length);
+    final want = [for (final w in words) w + air];
+    final sum = least + air * kids.length;
     if (!_expand || !max.isFinite) return want;
     final widest = want.reduce(math.max);
     if (widest * kids.length <= max) {
@@ -1038,8 +1062,10 @@ class _RenderSegments extends RenderBox
   );
 
   @override
-  double computeMaxIntrinsicWidth(double height) =>
-      _kids.fold(0, (a, k) => a + k.getMaxIntrinsicWidth(double.infinity));
+  double computeMaxIntrinsicWidth(double height) => _kids.fold(
+    0,
+    (a, k) => a + k.getMaxIntrinsicWidth(double.infinity) + _air,
+  );
 
   @override
   double computeMinIntrinsicHeight(double width) =>

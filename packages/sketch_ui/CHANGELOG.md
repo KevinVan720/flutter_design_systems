@@ -22,6 +22,11 @@
 - A disclosure's title keeps clear of its chevron where it fills the row, as in large text on a phone. One that is no
   plain text (a mark and words) says its own words to a screen reader; it was a button without a name.
 - The count at the end of a `SketchAvatarGroup` reads "+2" from right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
+- The words in a `SketchSegmentedButton` keep more room to the lines beside them, as far as the row has it.
+- The label of a `SketchGauge` that has no room inside the scale stands under it, whole, over the gauge's width and on
+  two lines if it needs them. It was cut there.
 
 ## 5.3.3
 
