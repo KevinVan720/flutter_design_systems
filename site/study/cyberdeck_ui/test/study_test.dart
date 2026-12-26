@@ -34,10 +34,17 @@ void main() {
   for (final width in [390.0, 1440.0]) {
     for (final ar in [false, true]) {
       testWidgets(
-        'Five places at $width, ${ar ? "Arabic night 2x" : "English day"}',
+        'All the places at $width, ${ar ? "Arabic night 2x" : "English day"}',
         (tester) async {
           window(tester, width);
-          for (final page in ['today', 'tasks', 'detail', 'time', 'settings']) {
+          for (final page in [
+            'today',
+            'tasks',
+            'detail',
+            'time',
+            'assistant',
+            'settings',
+          ]) {
             await launch(
               tester,
               StintLaunch.fromUri(
@@ -74,7 +81,8 @@ void main() {
     for (final width in [390.0, 1440.0]) {
       window(tester, width);
       await launch(tester, const StintLaunch());
-      for (final place in Place.values) {
+      // Five places fill a phone's bar; Settings opens from Today there.
+      for (final place in width < 600 ? Place.bar : Place.values) {
         final name = const StintWords(StintLanguage.en).place(place);
         expect(
           find.descendant(
