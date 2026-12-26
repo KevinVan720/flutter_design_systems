@@ -66,6 +66,7 @@ extension _Projects on _WorkspaceState {
     selectedIndex: c.projectView.index,
     onChanged: (i) => c.showProjects(ProjectView.values[i]),
     semanticLabel: w.projects,
+    expand: MediaQuery.sizeOf(context).width < 600,
     tabs: [Text(w.projects), Text(w.team)],
   );
 
