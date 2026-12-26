@@ -20,6 +20,7 @@
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
+- The faces of a `FrostedAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
 
 ## 5.7.0
 

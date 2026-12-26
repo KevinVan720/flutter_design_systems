@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show avatarGroupStep;
 
 import '../../chrome_metrics.dart';
 import '../../format.dart';
@@ -500,10 +501,29 @@ class FrostedAvatarGroup extends StatelessWidget {
     final t = FrostedTheme.pageOf(context);
     final shown = names.take(max).toList();
     final more = (total ?? names.length) - shown.length;
-    final step = size * (1 - FrostedChromeMetrics.avatarStackOverlap);
     final count = shown.length + (more > 0 ? 1 : 0);
     final inner = size - FrostedChromeMetrics.avatarStackRing * 2;
     const gap = FrostedChromeMetrics.avatarStackRing;
+    final letters = t.textTheme.monogram.at(inner * 0.36).copyWith(height: 1);
+    // The likeliest overlap, less where the next round's cut would reach a
+    // letter.
+    final step = avatarGroupStep(
+      context,
+      step: size * (1 - FrostedChromeMetrics.avatarStackOverlap),
+      face: inner,
+      ring: gap,
+      initials: [
+        for (final (i, name) in shown.indexed)
+          if (i < count - 1)
+            (
+              FrostedFormat.initials(
+                name,
+                locale: Localizations.maybeLocaleOf(context),
+              ),
+              letters,
+            ),
+      ],
+    );
     // The next round's centre, along the reading direction.
     final next = Directionality.of(context) == TextDirection.rtl ? -step : step;
     // Each round but the top one is cut clear of the next, grown by the gap.
@@ -554,10 +574,7 @@ class FrostedAvatarGroup extends StatelessWidget {
                               ),
                               maxLines: 1,
                               textScaler: TextScaler.noScaling,
-                              style: t.textTheme.monogram
-                                  .at(inner * 0.36)
-                                  .c(t.pearl.text)
-                                  .copyWith(height: 1),
+                              style: letters.c(t.pearl.text),
                             ),
                           ),
                         ),
