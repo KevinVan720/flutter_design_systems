@@ -461,9 +461,10 @@ class _Chart extends StatelessWidget {
             padding: EdgeInsetsDirectional.fromSTEB(
               _rows ? room + 12 : 0,
               _rows ? 4 : math.max(6, line / 2),
-              6,
+              _rows ? 6 : 0,
               line + 10,
             ),
+            yLabelsAtEnd: true,
             yLabelGutter: (ticks) =>
                 RawScaleTick.widestLabel(
                   ticks,
@@ -471,7 +472,7 @@ class _Chart extends StatelessWidget {
                   textScaler: scaler,
                   textDirection: rest.direction,
                 ) +
-                10,
+                11,
             builder: (context, details) => _plot(
               context,
               _part(context, details.states),
@@ -1028,8 +1029,8 @@ class _PlotPainter extends CustomPainter {
       hyperDrawWords(
         canvas,
         words[i],
-        Offset(_mirrored ? plot.right + 10 : plot.left - 10, ticks[i].position),
-        along: _mirrored ? 0 : 1,
+        Offset(_mirrored ? plot.left - 11 : plot.right + 11, ticks[i].position),
+        along: _mirrored ? 1 : 0,
       );
     }
     for (final w in words) {

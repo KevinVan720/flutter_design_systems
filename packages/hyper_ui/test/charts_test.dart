@@ -3,6 +3,7 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
+import 'package:hyper_ui/src/parts/chart_parts.dart' show HyperPlotFocus;
 
 import 'support.dart';
 
@@ -59,6 +60,10 @@ HyperHeatmap _heatmap({ValueChanged<HyperHeatmapCell?>? onActive}) =>
       ],
       onActiveCellChanged: onActive,
     );
+
+/// Where the marks stand, inside the figures and names round them.
+Rect _plot(WidgetTester tester) =>
+    tester.getRect(find.byType(HyperPlotFocus)).deflate(5);
 
 Future<TestGesture> _mouse(WidgetTester tester, Offset at) async {
   final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
@@ -179,8 +184,11 @@ void main() {
     testWidgets('says the value under a pointer', (tester) async {
       final seen = <HyperChartPointRef?>[];
       await show(tester, _bars(onActivePointChanged: seen.add));
-      final box = tester.getRect(find.byType(HyperBarChart));
-      final mouse = await _mouse(tester, Offset(box.right - 20, box.center.dy));
+      final plot = _plot(tester);
+      final mouse = await _mouse(
+        tester,
+        Offset(plot.right - 20, plot.center.dy),
+      );
       expect(seen.last, const HyperChartPointRef(0, 4));
       expect(find.text('Fri'), findsOneWidget);
       expect(find.text('4 h'), findsOneWidget);
@@ -193,7 +201,8 @@ void main() {
     testWidgets('keeps a tapped point until the next tap', (tester) async {
       await show(tester, _bars());
       final box = tester.getRect(find.byType(HyperBarChart));
-      await tester.tapAt(Offset(box.right - 20, box.center.dy));
+      final plot = _plot(tester);
+      await tester.tapAt(Offset(plot.right - 20, plot.center.dy));
       await tester.pumpAndSettle();
       expect(find.text('4 h'), findsOneWidget);
       await tester.tapAt(Offset(box.center.dx, box.bottom + 60));
@@ -227,8 +236,8 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
       await tester.pumpAndSettle();
       expect(seen.last, const HyperChartPointRef(0, 1));
-      final box = tester.getRect(find.byType(HyperBarChart));
-      await _mouse(tester, Offset(box.left + 20, box.center.dy));
+      final plot = _plot(tester);
+      await _mouse(tester, Offset(plot.left + 20, plot.center.dy));
       expect(seen.last, const HyperChartPointRef(0, 4));
     });
 
@@ -384,5 +393,18 @@ void main() {
       expect(moved.style!.color, ink);
     }
     expect(find.bySemanticsLabel(RegExp('Waiting')), findsOne);
+  });
+
+  testWidgets('The figures stand at the end of the plot', (tester) async {
+    for (final direction in TextDirection.values) {
+      await show(tester, _bars(), width: 360, direction: direction);
+      final all = tester.getRect(find.byType(HyperBarChart));
+      final plot = _plot(tester);
+      final (start, end) = direction == TextDirection.ltr
+          ? (plot.left - all.left, all.right - plot.right)
+          : (all.right - plot.right, plot.left - all.left);
+      expect(start, 0, reason: '$direction');
+      expect(end, greaterThan(20), reason: '$direction');
+    }
   });
 }
