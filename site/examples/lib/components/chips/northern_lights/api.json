@@ -1,0 +1,9 @@
+{
+  "widget": "AuroraChip",
+  "parameters": {
+    "label": "The text on the chip.",
+    "selected": "Whether the chip is on. A chip that is on lights up.",
+    "onSelected": "Called with the new value when the chip is pressed.",
+    "icon": "An icon before the text."
+  }
+}
