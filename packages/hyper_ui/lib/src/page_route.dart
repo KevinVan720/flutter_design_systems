@@ -4,12 +4,16 @@ import 'package:flutter/services.dart' show PredictiveBackEvent;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'face/scene.dart';
 import 'theme/motion.dart';
 import 'theme/theme.dart';
 
 /// A page of a [HyperApp]: it comes in from the end of the line, with round
 /// corners, over the one before it, which moves a quarter of its width away
 /// into the dark.
+///
+/// It is a plain page, also where the one before stands on a picture: a page
+/// with a ground of its own is a [HyperScene].
 ///
 /// A finger that pulls from the edge of the screen takes the page back with it,
 /// and so does Android's own back gesture.
@@ -68,9 +72,12 @@ class HyperPageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) {
-    final page = ColoredBox(
-      color: HyperTheme.of(context).colors.page,
-      child: child,
+    final page = HyperScene(
+      backdrop: null,
+      child: Builder(
+        builder: (context) =>
+            ColoredBox(color: HyperTheme.of(context).colors.page, child: child),
+      ),
     );
     final held = navigator?.userGestureInProgress ?? false;
     return _BackSwipe<T>(

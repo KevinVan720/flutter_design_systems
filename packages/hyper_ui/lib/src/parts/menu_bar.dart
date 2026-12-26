@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -155,7 +156,10 @@ class HyperContextMenu extends StatelessWidget {
     return RawContextMenu(
       menuChildren: entries,
       semanticLabel: semanticLabel,
-      motion: hyperOpeningMotion,
+      motion: HyperMotion.menu,
+      closeMotion: HyperMotion.menuOut,
+      // A tap beside it closes it and does nothing else.
+      consumeOutsideTaps: true,
       itemBuilder: (context, entry, level, states) => hyperMenuEntryRow(
         entry,
         states,

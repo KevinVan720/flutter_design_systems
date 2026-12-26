@@ -48,6 +48,9 @@ abstract final class HyperMotion {
   /// A menu growing out of its button, and going back into it.
   static const menu = RawMotion.spring(dampingRatio: 0.86, stiffness: 273);
 
+  /// A menu going back into its button.
+  static const menuOut = RawMotion.spring(dampingRatio: 0.86, stiffness: 160);
+
   /// The pages of two places next to each other.
   static const places = RawMotion.spring(dampingRatio: 0.92, stiffness: 341);
 

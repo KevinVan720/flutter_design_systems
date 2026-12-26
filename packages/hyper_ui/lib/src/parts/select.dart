@@ -131,6 +131,7 @@ class HyperSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: HyperMotion.menu,
+        closeMotion: HyperMotion.menuOut,
         consumeOutsideTaps: true,
         placement: const RawPopoverPlacement(gap: 8),
         surfaceBuilder: (context, info, menu) => HyperMenuPanel(
@@ -425,6 +426,7 @@ class HyperMenu extends StatelessWidget {
     final beside = HyperToolbarScope.of(context);
     return RawPopover(
       motion: HyperMotion.menu,
+      closeMotion: HyperMotion.menuOut,
       arrowKeyNavigation: true,
       // A tap beside it closes it and does nothing else.
       consumeOutsideTaps: true,

@@ -20,6 +20,14 @@ class HyperPicture extends ChangeNotifier {
   /// by itself, as a film does.
   ui.Image? get image => _image;
 
+  /// How far the ground has come in, from 0 to 1.
+  double get strength => _from?._fade?.value ?? 1;
+
+  /// The colour it comes in over; null where that was another picture.
+  Color? before;
+
+  void _fades() => notifyListeners();
+
   @override
   void addListener(VoidCallback listener) {
     super.addListener(listener);
@@ -49,24 +57,45 @@ class HyperPicture extends ChangeNotifier {
 /// Keeps [child] as a picture in [picture]. Not exported.
 class HyperKept extends SingleChildRenderObjectWidget {
   /// Keeps [child].
-  const HyperKept({super.key, required this.picture, super.child});
+  const HyperKept({super.key, required this.picture, this.fade, super.child});
 
   /// Where it is kept.
   final HyperPicture picture;
 
+  /// How it comes in; null when it is simply there.
+  final Animation<double>? fade;
+
   @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderKept(picture, MediaQuery.maybeDevicePixelRatioOf(context) ?? 1);
+  RenderObject createRenderObject(BuildContext context) => _RenderKept(
+    picture,
+    MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
+    fade,
+  );
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
       (renderObject as _RenderKept)
         ..picture = picture
+        ..fade = fade
         ..ratio = MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
 }
 
 class _RenderKept extends RenderRepaintBoundary {
-  _RenderKept(this._picture, this._ratio);
+  _RenderKept(this._picture, this._ratio, this._fade);
+
+  Animation<double>? _fade;
+  set fade(Animation<double>? value) {
+    if (value == _fade) return;
+    if (attached) {
+      _fade?.removeListener(_faded);
+      value?.addListener(_faded);
+    }
+    _fade = value;
+  }
+
+  void _faded() {
+    if (_picture._from == this) _picture._fades();
+  }
 
   HyperPicture _picture;
   set picture(HyperPicture value) {
@@ -95,11 +124,13 @@ class _RenderKept extends RenderRepaintBoundary {
     super.attach(owner);
     // The newest ground is the one that counts.
     _picture._from = this;
+    _fade?.addListener(_faded);
   }
 
   @override
   void detach() {
     if (_picture._from == this) _picture._from = null;
+    _fade?.removeListener(_faded);
     super.detach();
   }
 

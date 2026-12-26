@@ -9,7 +9,6 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
-import 'sheet.dart' show HyperSheetRoute;
 
 /// One choice of an [HyperActionSheet].
 ///
@@ -99,7 +98,7 @@ class HyperActionSheet extends StatelessWidget {
               material: HyperMaterial.glass,
               radius: 36,
               smooth: HyperFace.softer,
-              lift: HyperLift.high,
+              lift: HyperLift.modal,
             ),
             child: Padding(
               padding: part.padding(const EdgeInsets.all(24)),
@@ -206,7 +205,8 @@ Future<void> showHyperActionSheet({
   final theme = HyperTheme.of(context);
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<HyperSheetAction>(
-        HyperSheetRoute<HyperSheetAction>(
+        RawBottomSheetRoute<HyperSheetAction>(
+          coversNavigationBar: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           motion: HyperMotion.sheet,

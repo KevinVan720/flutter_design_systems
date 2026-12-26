@@ -14,10 +14,18 @@ import '../theme/motion.dart';
 /// already.
 class HyperPlaces extends StatefulWidget {
   /// [child] is the page of the place at [index].
-  const HyperPlaces({super.key, required this.index, required this.child});
+  const HyperPlaces({
+    super.key,
+    required this.index,
+    required this.page,
+    required this.child,
+  });
 
   /// Which place is open.
   final int index;
+
+  /// The colour the page stands on; null where it brings its own ground.
+  final Color? page;
 
   /// Its page.
   final Widget child;
@@ -53,6 +61,8 @@ class _HyperPlacesState extends State<HyperPlaces>
         !render.keep(
           View.of(context).devicePixelRatio,
           forward: widget.index > old.index,
+          // The new page's ground lies there already.
+          page: widget.page == null ? old.page : null,
         )) {
       return;
     }
@@ -140,6 +150,7 @@ class _RenderPlaces extends RenderProxyBox {
 
   // What was here before, and whether the new page lies after it.
   ui.Image? _before;
+  Color? _page;
   bool _forward = true;
   final LayerHandle<ClipRectLayer> _cut = LayerHandle();
 
@@ -147,12 +158,14 @@ class _RenderPlaces extends RenderProxyBox {
   bool get isRepaintBoundary => true;
 
   /// Keeps a picture of what is here now; false where there is nothing yet.
-  bool keep(double pixels, {required bool forward}) {
+  /// It lies on [page] when that is given.
+  bool keep(double pixels, {required bool forward, Color? page}) {
     final shown = layer;
     if (shown is! OffsetLayer || !hasSize || size.isEmpty) return false;
     final picture = shown.toImageSync(Offset.zero & size, pixelRatio: pixels);
     _before?.dispose();
     _before = picture;
+    _page = page;
     _forward = forward;
     markNeedsPaint();
     return true;
@@ -219,6 +232,10 @@ class _RenderPlaces extends RenderProxyBox {
       offset,
       Offset.zero & size,
       (context, offset) {
+        final old = (offset + Offset(x - past, 0)) & size;
+        if (_page case final page?) {
+          context.canvas.drawRect(old, Paint()..color = page);
+        }
         context.canvas.drawImageRect(
           before,
           Rect.fromLTWH(
@@ -227,7 +244,7 @@ class _RenderPlaces extends RenderProxyBox {
             before.width.toDouble(),
             before.height.toDouble(),
           ),
-          (offset + Offset(x - past, 0)) & size,
+          old,
           Paint()..filterQuality = FilterQuality.low,
         );
         if (child != null) context.paintChild(child, offset + Offset(x, 0));

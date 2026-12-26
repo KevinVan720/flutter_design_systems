@@ -1,4 +1,7 @@
 // The glass: what it lets through, where it does, and how far an app turns it.
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
@@ -27,6 +30,25 @@ class _Stripes extends CustomPainter {
 
   @override
   bool shouldRepaint(_Stripes old) => false;
+}
+
+/// Red at the left, blue at the right.
+class _Halves extends CustomPainter {
+  const _Halves();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final half = Size(size.width / 2, size.height);
+    canvas
+      ..drawRect(Offset.zero & half, Paint()..color = const Color(0xFFFF0000))
+      ..drawRect(
+        Offset(half.width, 0) & half,
+        Paint()..color = const Color(0xFF0000FF),
+      );
+  }
+
+  @override
+  bool shouldRepaint(_Halves old) => false;
 }
 
 Widget _over(Widget piece) => SizedBox(
@@ -89,7 +111,146 @@ void main() {
       await seen(tester),
       tester.getCenter(find.byKey(_pane)),
     );
-    expect(near(solid, const Color(0xFFFFFFFF)), isTrue, reason: '$solid');
+    expect(near(solid, HyperColors.light.page), isTrue, reason: '$solid');
+    await clear(tester);
+  });
+
+  testWidgets('a dialog and a menu are solid on a plain page and glass over a '
+      'picture', (tester) async {
+    Widget piece(Color Function(HyperColors) fill, HyperBackdrop? backdrop) =>
+        SizedBox(
+          width: 320,
+          height: 240,
+          child: HyperScene(
+            backdrop: backdrop,
+            child: Center(
+              child: Builder(
+                builder: (context) => HyperSurface(
+                  key: _pane,
+                  face: HyperFace(
+                    fill: fill(HyperTheme.of(context).colors),
+                    material: HyperMaterial.glass,
+                    lift: HyperLift.high,
+                    radius: 22,
+                  ),
+                  child: const SizedBox(width: 200, height: 120),
+                ),
+              ),
+            ),
+          ),
+        );
+    const picture = HyperBackdrop(picture: CustomPaint(painter: _Halves()));
+    for (final dark in [false, true]) {
+      final own = dark ? HyperColors.dark : HyperColors.light;
+      final theme = dark ? HyperThemeData.dark() : HyperThemeData.light();
+      for (final fill in <Color Function(HyperColors)>[
+        (colors) => colors.float,
+        (colors) => colors.menu,
+      ]) {
+        await show(tester, piece(fill, null), theme: theme);
+        var seenNow = await seen(tester);
+        final box = tester.getRect(find.byKey(_pane));
+        // To its very edge: no line runs round it.
+        for (final at in [
+          box.center,
+          box.topCenter + const Offset(0, 0.5),
+          box.centerRight - const Offset(0.5, 0),
+        ]) {
+          final color = colorAt(tester, seenNow, at);
+          expect(near(color, fill(own)), isTrue, reason: '$at $color');
+        }
+        await show(tester, piece(fill, picture), theme: theme);
+        seenNow = await seen(tester);
+        final red = colorAt(
+          tester,
+          seenNow,
+          box.centerLeft + const Offset(30, 0),
+        );
+        final blue = colorAt(
+          tester,
+          seenNow,
+          box.centerRight - const Offset(30, 0),
+        );
+        expect(red.r, greaterThan(red.b + 0.1), reason: '$red');
+        expect(blue.b, greaterThan(blue.r + 0.1), reason: '$blue');
+      }
+    }
+    await clear(tester);
+  });
+
+  test('a colour of your own stays over a picture', () {
+    const mine = Color(0xFFFFF4D6);
+    final own = HyperColors.light.copyWith(menu: mine, bar: mine);
+    expect(own.onPicture.menu, mine);
+    expect(own.onPicture.bar, mine);
+    expect(own.onPicture.float.a, lessThan(1));
+    // A bar follows its page.
+    const page = Color(0xFFFFF0F0);
+    expect(
+      HyperColors.light.copyWith(page: page).bar.withValues(alpha: 1),
+      page,
+    );
+  });
+
+  testWidgets('on a phone a ground goes past with its page', (tester) async {
+    const size = Size(370, 780);
+    final place = ValueNotifier(0);
+    addTearDown(place.dispose);
+    Widget app(int index) => SizedBox.fromSize(
+      size: size,
+      child: HyperScaffold(
+        backdrop: index == 0
+            ? const HyperBackdrop(picture: CustomPaint(painter: _Halves()))
+            : null,
+        destinations: const [
+          HyperDestination(icon: HyperIcon(HyperIcons.home), label: 'Today'),
+          HyperDestination(icon: HyperIcon(HyperIcons.time), label: 'Time'),
+        ],
+        selectedIndex: index,
+        onDestinationSelected: (_) {},
+        body: const SizedBox.expand(),
+      ),
+    );
+    bool isPage(Color color) => near(color, HyperColors.light.page);
+    await show(
+      tester,
+      ValueListenableBuilder(
+        valueListenable: place,
+        builder: (context, index, _) => app(index),
+      ),
+    );
+    final home = tester.getRect(find.byType(HyperScaffold));
+    Future<List<Color>> row() async {
+      final picture = await seen(tester);
+      return [
+        for (var x = 5.0; x < size.width; x += 10)
+          colorAt(tester, picture, home.topLeft + Offset(x, 200)),
+      ];
+    }
+
+    expect((await row()).any(isPage), isFalse);
+    // The first place lies to the left of the second, coming and going.
+    for (final to in [1, 0]) {
+      place.value = to;
+      await tester.pump();
+      var both = false;
+      for (var i = 0; i < 40 && !both; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        final now = await row();
+        // One is as clear as the other: neither fades.
+        final plain = now.where(isPage).length;
+        both = plain > 5 && plain < now.length - 5;
+        if (both) {
+          expect(isPage(now.first), isFalse);
+          expect(isPage(now.last), isTrue);
+          expect(math.max(now.first.r, now.first.b), greaterThan(0.98));
+          expect(math.min(now.first.r, now.first.b), lessThan(0.02));
+        }
+      }
+      expect(both, isTrue);
+      await tester.pumpAndSettle();
+      expect((await row()).every(isPage), to == 1);
+    }
     await clear(tester);
   });
 
@@ -156,6 +317,42 @@ void main() {
     await show(tester, page(null));
     expect(inside.colors, HyperColors.light);
     expect(words(), HyperColors.light.ink);
+    await clear(tester);
+  });
+
+  testWidgets('a page that opens over a ground of its own is plain', (
+    tester,
+  ) async {
+    final pages = GlobalKey<NavigatorState>();
+    await show(
+      tester,
+      SizedBox(
+        width: 320,
+        height: 500,
+        child: HyperScene(
+          backdrop: const HyperBackdrop(shade: _shade),
+          child: Navigator(
+            key: pages,
+            onGenerateRoute: (_) => HyperPageRoute<void>(
+              builder: (context) => const HyperScene(
+                backdrop: HyperBackdrop(shade: _shade),
+                child: Text('Weather'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    HyperColors at(String words) =>
+        HyperTheme.of(tester.element(find.text(words))).colors;
+    expect(at('Weather').isScene, isTrue);
+    unawaited(
+      pages.currentState!.push(
+        HyperPageRoute<void>(builder: (context) => const Text('Places')),
+      ),
+    );
+    await wait(tester);
+    expect(at('Places'), HyperColors.light);
     await clear(tester);
   });
 

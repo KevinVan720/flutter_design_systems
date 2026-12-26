@@ -19,7 +19,6 @@ import '../parts/tabs.dart';
 import '../parts/text_field.dart';
 import 'colors.dart';
 import 'feel.dart';
-import 'glass.dart';
 import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
@@ -811,43 +810,13 @@ class HyperThemeData with Diagnosticable {
   /// This on a page with a ground of its own, as `HyperScene` sets it: the
   /// colours are [HyperColors.scene]'s for [shade], and the words follow them.
   /// Without a shade the ground is a picture and the look stays as it is, only
-  /// that glass lets more of the picture's colours through.
+  /// that dialogs, menus and bars are glass ([HyperColors.onPicture]).
   HyperThemeData onScene(Color? shade) {
-    if (shade == null) return _onPicture();
+    if (shade == null) return copyWith(colors: colors.onPicture);
     final now = HyperColors.scene(shade);
     return copyWith(
       colors: now,
       textTheme: hyperRecolored(textTheme, colors, now),
-    );
-  }
-
-  // Over a picture glass lets more of the colours through than over a plain
-  // page, in the dark under a darker tint.
-  HyperThemeData _onPicture() {
-    if (!colors.isDark) {
-      const own = HyperColors.light, clear = Color(0xB0FFFFFF);
-      return copyWith(
-        colors: colors.copyWith(
-          menu: colors.menu == own.menu ? clear : null,
-          float: colors.float == own.float ? clear : null,
-          buttonInk: colors.buttonInk == own.buttonInk
-              ? const Color(0xEB000000)
-              : null,
-        ),
-      );
-    }
-    const tint = Color(0xAB23252F);
-    const own = HyperColors.dark;
-    return copyWith(
-      colors: colors.copyWith(
-        menu: colors.menu == own.menu ? tint : null,
-        float: colors.float == own.float ? tint : null,
-      ),
-      feel: feel.copyWith(
-        glass: (feel.glass ?? const HyperGlass()).copyWith(
-          vividness: (feel.glass?.vividness ?? 1) * 2.7 / 2.4,
-        ),
-      ),
     );
   }
 

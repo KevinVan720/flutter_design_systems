@@ -266,6 +266,20 @@ class HyperFolding extends InheritedWidget {
   bool updateShouldNotify(HyperFolding old) => words != old.words;
 }
 
+/// The pill under what is chosen in a bar at the top, or [atFoot]: a bar is as
+/// grey as the page, and there it is a little fainter than on a white card.
+Color hyperChosenInBar(HyperColors c, {bool atFoot = false}) => c.isScene
+    ? c.chosen
+    : c.chosen.withValues(
+        alpha:
+            c.chosen.a *
+            (!c.isDark
+                ? 0.75
+                : atFoot
+                ? 0.83
+                : 1),
+      );
+
 /// White or black, whichever shows better on [color].
 Color hyperOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)

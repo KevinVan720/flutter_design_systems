@@ -10,6 +10,8 @@ uniform vec4 uBox;    // the piece: left, top, width, height
 uniform vec4 uGround; // the whole picture, in the same coordinates
 uniform vec4 uEdge;   // the corner, how deep the edge is, how far it bends, how bright its rim is
 uniform float uShown; // how far the piece has come in
+uniform float uFaded; // how far the picture has come in
+uniform vec4 uBefore; // the colour it comes in over; clear where that isn't known
 uniform sampler2D uPicture;
 
 out vec4 fragColor;
@@ -48,6 +50,9 @@ void main() {
   // The rim is the picture's own colour, brighter.
   float rim = 1.0 - smoothstep(0.5, 1.3, inside);
   color.rgb = min(color.rgb * (1.0 + uEdge.w * rim) + 0.07 * uEdge.w * rim, vec3(color.a));
+
+  // The edge comes in as the picture does, over the same colour.
+  color = mix(uBefore, color, uFaded);
 
   // Its inner end lies on the same picture: no seam.
   fragColor = color * uShown * smoothstep(1.0, 0.85, x);

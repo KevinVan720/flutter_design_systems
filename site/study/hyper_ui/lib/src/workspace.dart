@@ -394,7 +394,9 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       if (c.place != _shown) {
-        _under = c.draft != null && _shown == Place.today ? _shown : null;
+        _under = !wide && c.draft != null && _shown == Place.today
+            ? _shown
+            : null;
         _shown = c.place;
       } else if (c.draft == null) {
         _under = null;
@@ -404,7 +406,8 @@ class _WorkspaceState extends State<_Workspace> {
         for (final place in _places)
           if (wide || Place.bar.contains(place.$1)) place,
       ];
-      final here = wide ? c.place : c.place.inBar;
+      final open = _under ?? c.place;
+      final here = wide ? open : open.inBar;
       final shell = HyperScaffold(
         destinations: [
           for (final (place, icon, sideIcon) in places)
@@ -426,7 +429,7 @@ class _WorkspaceState extends State<_Workspace> {
           semanticLabel: w.newTask,
           onPressed: create,
         ),
-        backdrop: c.place != Place.today
+        backdrop: open != Place.today
             ? null
             : theme.colors.isDark
             ? _darkSky

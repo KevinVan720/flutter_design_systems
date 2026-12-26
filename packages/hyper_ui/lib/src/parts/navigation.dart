@@ -173,46 +173,61 @@ class _HyperScaffoldState extends State<HyperScaffold> {
   }
 
   @override
-  Widget build(BuildContext context) => HyperScene(
+  Widget build(BuildContext context) => HyperSceneTheme(
     backdrop: widget.backdrop,
-    child: Builder(builder: _shell),
+    child: LayoutBuilder(builder: _shell),
   );
 
-  Widget _shell(BuildContext context) {
+  Widget _shell(BuildContext context, BoxConstraints box) {
     final layers = [widget.style, HyperTheme.of(context).navigationStyle];
     final place = widget.bar ?? HyperTheme.of(context).bar;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final wide = box.maxWidth >= hyperWideWidth;
-        final beside = box.maxWidth >= _beside + _widthOf(context) - 280;
-        final open = wide && (_side ?? beside);
-        return RawAdaptiveShell(
-          mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
-          showNavigation: widget.showNavigation,
-          navigationMotion: HyperMotion.fold,
-          extendBody: true,
-          destinations: [
-            for (final d in widget.destinations)
-              RawNavigationDestination(label: d.label, icon: d.icon),
-          ],
-          selectedIndex: widget.selectedIndex,
-          onDestinationSelected: (index) => _choose(index, over: !beside),
-          mouseCursor: HyperPart.cursor(layers),
-          destinationBuilder: (context, _, details) => _Place(
-            destination: widget.destinations[details.index],
-            open: details.index == widget.selectedIndex,
-            wide: wide,
-            states: details.states,
-            layers: layers,
-          ),
-          navigationBuilder: (context, details) => wide
-              ? _list(context, layers, details, open: open, beside: beside)
-              : _dock(context, layers, details, place),
-          body: wide
-              ? _page(context, layers, open, beside)
-              : HyperPlaces(index: widget.selectedIndex, child: widget.body),
-        );
-      },
+    final wide = box.maxWidth >= hyperWideWidth;
+    return HyperGrounded(
+      backdrop: widget.backdrop,
+      // On a phone two pages go past each other, each on its own ground.
+      paints: wide,
+      child: Builder(
+        builder: (context) {
+          final beside = box.maxWidth >= _beside + _widthOf(context) - 280;
+          final open = wide && (_side ?? beside);
+          return RawAdaptiveShell(
+            mode: wide ? RawNavigationMode.sidebar : RawNavigationMode.bar,
+            showNavigation: widget.showNavigation,
+            navigationMotion: HyperMotion.fold,
+            extendBody: true,
+            destinations: [
+              for (final d in widget.destinations)
+                RawNavigationDestination(label: d.label, icon: d.icon),
+            ],
+            selectedIndex: widget.selectedIndex,
+            onDestinationSelected: (index) => _choose(index, over: !beside),
+            mouseCursor: HyperPart.cursor(layers),
+            destinationBuilder: (context, _, details) => _Place(
+              destination: widget.destinations[details.index],
+              open: details.index == widget.selectedIndex,
+              wide: wide,
+              states: details.states,
+              layers: layers,
+            ),
+            navigationBuilder: (context, details) => wide
+                ? _list(context, layers, details, open: open, beside: beside)
+                : _dock(context, layers, details, place),
+            body: wide
+                ? _page(context, layers, open, beside)
+                : HyperPlaces(
+                    index: widget.selectedIndex,
+                    page: widget.backdrop == null
+                        ? HyperTheme.of(context).colors.page
+                        : null,
+                    child: HyperGrounded(
+                      backdrop: widget.backdrop,
+                      place: widget.selectedIndex,
+                      child: widget.body,
+                    ),
+                  ),
+          );
+        },
+      ),
     );
   }
 
@@ -586,7 +601,7 @@ Widget _pill(HyperPart part, List<HyperStyle?> layers, {required bool held}) {
   return HyperSurface(
     feel: part.feel,
     face: HyperFace(
-      fill: own ?? (held ? c.held : c.chosen),
+      fill: own ?? (held ? c.held : hyperChosenInBar(c, atFoot: true)),
       radius: part.feel.corners == 0 ? 0 : 100,
       edge: const Color(0x99FFFFFF),
       edgeWidth: held ? 1 : 0,
@@ -621,7 +636,7 @@ class _BarPiece extends StatelessWidget {
       onCarried: fixed ? null : onSelected,
       spread: fixed
           ? const EdgeInsets.symmetric(horizontal: -6, vertical: -4)
-          : const EdgeInsets.symmetric(horizontal: 4, vertical: -3.5),
+          : const EdgeInsets.symmetric(horizontal: 4.8, vertical: -2.7),
       pill: (context, held) => _pill(part, layers, held: held),
       children: places,
     );

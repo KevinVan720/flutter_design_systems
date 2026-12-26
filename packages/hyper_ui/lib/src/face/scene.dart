@@ -49,7 +49,7 @@ class HyperBackdrop with Diagnosticable {
 /// Everything in [child] is glass by itself: cards, buttons, fields, chips,
 /// segments, switches, sliders and charts, with white words, and white where a
 /// plain page has the accent. A new [backdrop] comes in slowly over the old
-/// one; without one, [child] stands on a plain page.
+/// one; without one, [child] stands on a plain page, in another scene too.
 ///
 /// ```dart
 /// HyperScene(
@@ -62,7 +62,7 @@ class HyperBackdrop with Diagnosticable {
 /// ```
 ///
 /// {@category Surfaces}
-class HyperScene extends StatefulWidget {
+class HyperScene extends StatelessWidget {
   /// [child] on [backdrop].
   const HyperScene({super.key, required this.backdrop, required this.child});
 
@@ -73,7 +73,10 @@ class HyperScene extends StatefulWidget {
   final Widget child;
 
   @override
-  State<HyperScene> createState() => _HyperSceneState();
+  Widget build(BuildContext context) => HyperSceneTheme(
+    backdrop: backdrop,
+    child: HyperGrounded(backdrop: backdrop, child: child),
+  );
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -82,17 +85,29 @@ class HyperScene extends StatefulWidget {
   }
 }
 
-class _HyperSceneState extends State<HyperScene> {
+/// The look of what stands on [backdrop]. Not exported.
+class HyperSceneTheme extends StatefulWidget {
+  /// Gives [child] the look for [backdrop].
+  const HyperSceneTheme({
+    super.key,
+    required this.backdrop,
+    required this.child,
+  });
+
+  /// The ground; null for the look as it is.
+  final HyperBackdrop? backdrop;
+
+  /// What stands on it.
+  final Widget child;
+
+  @override
+  State<HyperSceneTheme> createState() => _HyperSceneThemeState();
+}
+
+class _HyperSceneThemeState extends State<HyperSceneTheme> {
   // The theme this one was made from, and the one made.
   HyperThemeData? _plain, _scene;
   Color? _shade;
-  final HyperPicture _picture = HyperPicture();
-
-  @override
-  void dispose() {
-    _picture.dispose();
-    super.dispose();
-  }
 
   HyperThemeData _on(HyperThemeData plain, Color? shade) {
     final known = _scene;
@@ -105,57 +120,146 @@ class _HyperSceneState extends State<HyperScene> {
   @override
   Widget build(BuildContext context) {
     final backdrop = widget.backdrop;
-    final plain = HyperTheme.of(context);
-    final page = LayoutBuilder(
-      builder: (context, box) => _page(plain, backdrop, box.biggest),
-    );
+    final here = HyperTheme.of(context);
+    final outer = context.dependOnInheritedWidgetOfExactType<_Plain>();
+    final plain = here == outer?.scene ? outer!.plain : here;
+    final data = backdrop == null ? plain : _on(plain, backdrop.shade);
     return AnnotatedRegion(
       value: backdrop?.shade != null || plain.colors.isDark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
-      child: page,
+      child: HyperTheme(
+        data: data,
+        child: _Plain(plain: plain, scene: data, child: widget.child),
+      ),
     );
   }
+}
 
-  Widget _page(HyperThemeData plain, HyperBackdrop? backdrop, Size size) =>
-      Stack(
+// The look before a scene changed it, for a page in it that is plain again.
+class _Plain extends InheritedWidget {
+  const _Plain({
+    required this.plain,
+    required this.scene,
+    required super.child,
+  });
+
+  final HyperThemeData plain, scene;
+
+  @override
+  bool updateShouldNotify(_Plain old) =>
+      plain != old.plain || scene != old.scene;
+}
+
+/// [child] on its ground: [backdrop], which comes in slowly over the one
+/// before. Not exported.
+class HyperGrounded extends StatefulWidget {
+  /// Paints [backdrop] behind [child].
+  const HyperGrounded({
+    super.key,
+    required this.backdrop,
+    this.paints = true,
+    this.place,
+    required this.child,
+  });
+
+  /// The ground; null for the look's plain page.
+  final HyperBackdrop? backdrop;
+
+  /// Whether it is painted here; false where only the pieces in [child] have
+  /// to know of it, and each page brings its own.
+  final bool paints;
+
+  /// Which page [child] is. Another page has its ground at once: the two go
+  /// past each other whole.
+  final Object? place;
+
+  /// What stands on it.
+  final Widget child;
+
+  @override
+  State<HyperGrounded> createState() => _HyperGroundedState();
+}
+
+class _HyperGroundedState extends State<HyperGrounded> {
+  final HyperPicture _picture = HyperPicture();
+
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didUpdateWidget(HyperGrounded old) {
+    super.didUpdateWidget(old);
+    if (old.backdrop != null && old.backdrop != widget.backdrop) _before = null;
+  }
+
+  // The colour of the plain page the ground came in over.
+  Color? _before;
+
+  RenderBox? _box() => context.findRenderObject() as RenderBox?;
+
+  // The edges that bend a picture come and go with it.
+  static Widget _fades(Widget child, Animation<double> way) => FadeTransition(
+    key: ValueKey<Key?>(child.key),
+    opacity: way,
+    child: child is HyperKept
+        ? HyperKept(
+            key: child.key,
+            picture: child.picture,
+            fade: way,
+            child: child.child,
+          )
+        : child,
+  );
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final backdrop = widget.backdrop;
+      if (backdrop == null) _before = HyperTheme.of(context).colors.page;
+      _picture.before = _before;
+      return Stack(
         fit: StackFit.expand,
         children: [
           ExcludeSemantics(
             child: IgnorePointer(
               child: AnimatedSwitcher(
+                key: ValueKey(widget.place),
                 duration: rawReduceMotionOf(context)
                     ? Duration.zero
                     : const Duration(milliseconds: 300),
+                transitionBuilder: _fades,
                 layoutBuilder: (now, before) =>
                     Stack(fit: StackFit.expand, children: [...before, ?now]),
-                child: backdrop == null
+                child: backdrop == null || !widget.paints
                     ? null
                     : HyperKept(
                         key: ValueKey(backdrop),
                         picture: _picture,
                         child: ColoredBox(
-                          color: backdrop.shade ?? plain.colors.page,
+                          color:
+                              backdrop.shade ??
+                              HyperTheme.of(context).colors.page,
                           child: backdrop.picture ?? const SizedBox.expand(),
                         ),
                       ),
               ),
             ),
           ),
-          HyperTheme(
-            data: backdrop == null ? plain : _on(plain, backdrop.shade),
-            child: _Ground(
-              backdrop: backdrop,
-              size: size,
-              scene: _box,
-              picture: _picture,
-              child: widget.child,
-            ),
+          _Ground(
+            backdrop: backdrop,
+            size: box.biggest,
+            scene: _box,
+            picture: _picture,
+            child: widget.child,
           ),
         ],
       );
-
-  RenderBox? _box() => context.findRenderObject() as RenderBox?;
+    },
+  );
 }
 
 // The ground, for what paints a piece of it again.

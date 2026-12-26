@@ -93,7 +93,7 @@ class HyperStatusView extends StatelessWidget {
                   color: part.iconInk(
                     tone == HyperTone.neutral
                         ? c.mark.withValues(
-                            alpha: c.mark.a * (c.isDark ? 0.5 : 0.8),
+                            alpha: c.mark.a * (c.isDark ? 0.48 : 0.75),
                           )
                         : tone.of(c),
                   ),

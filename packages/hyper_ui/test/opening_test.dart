@@ -256,6 +256,105 @@ void main() {
       await clear(tester);
     });
 
+    testWidgets('comes in with its picture', (tester) async {
+      await tester.runAsync(HyperBend.load);
+      final backdrop = ValueNotifier<HyperBackdrop?>(null);
+      addTearDown(backdrop.dispose);
+      // How many points of the edge are far from a flat one's, a fifth of the
+      // way in and at the end.
+      Future<List<ByteData>> arriving(HyperFeel? feel) async {
+        backdrop.value = null;
+        await show(
+          tester,
+          SizedBox(
+            width: 320,
+            height: 300,
+            child: ValueListenableBuilder(
+              valueListenable: backdrop,
+              builder: (context, now, card) =>
+                  HyperScene(backdrop: now, child: card!),
+              child: const Center(
+                child: HyperCard(
+                  key: _pane,
+                  child: SizedBox(width: 240, height: 120),
+                ),
+              ),
+            ),
+          ),
+          feel: feel,
+        );
+        backdrop.value = const HyperBackdrop(
+          shade: Color(0xFF2B5C98),
+          picture: CustomPaint(painter: _Bands()),
+        );
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 30));
+        await tester.pump(const Duration(milliseconds: 30));
+        final early = await seen(tester);
+        await wait(tester);
+        return [early, await seen(tester)];
+      }
+
+      final flat = await arriving(const HyperFeel(glass: HyperGlass(bend: 0)));
+      final bent = await arriving(null);
+      final box = tester.getRect(find.byKey(_pane));
+      int far(int i) => changed(tester, flat[i], bent[i], box, least: 260);
+      expect(far(1), greaterThan(100));
+      expect(far(0), 0);
+      await clear(tester);
+    });
+
+    testWidgets('is never ahead of its picture', (tester) async {
+      await tester.runAsync(HyperBend.load);
+      final backdrop = ValueNotifier<HyperBackdrop?>(null);
+      addTearDown(backdrop.dispose);
+      Future<List<ByteData>> arriving(double bend) async {
+        backdrop.value = null;
+        await show(
+          tester,
+          SizedBox(
+            width: 320,
+            height: 300,
+            child: ValueListenableBuilder(
+              valueListenable: backdrop,
+              builder: (context, now, card) =>
+                  HyperScene(backdrop: now, child: card!),
+              child: const Center(
+                child: HyperCard(
+                  key: _pane,
+                  child: SizedBox(width: 240, height: 120),
+                ),
+              ),
+            ),
+          ),
+          feel: HyperFeel(glass: HyperGlass(bend: bend, rim: 0)),
+        );
+        // One colour: a bent edge of it looks like a flat one.
+        backdrop.value = const HyperBackdrop(
+          shade: Color(0xFF2B5C98),
+          picture: ColoredBox(
+            color: Color(0xFF2B5C98),
+            child: SizedBox.expand(),
+          ),
+        );
+        await tester.pump();
+        final frames = <ByteData>[];
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 50));
+          frames.add(await seen(tester));
+        }
+        return frames;
+      }
+
+      final flat = await arriving(0);
+      final bent = await arriving(1);
+      final box = tester.getRect(find.byKey(_pane)).deflate(1);
+      for (var i = 0; i < flat.length; i++) {
+        expect(changed(tester, flat[i], bent[i], box, least: 16), 0);
+      }
+      await clear(tester);
+    });
+
     testWidgets('keeps up with a page that scrolls', (tester) async {
       await picture(tester, null);
       await tester.drag(find.byKey(_pane), const Offset(0, -30));

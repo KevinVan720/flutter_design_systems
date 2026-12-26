@@ -23,7 +23,7 @@ class HyperColors with Diagnosticable {
     required this.cardOnSheet,
     required this.float,
     required this.menu,
-    required this.bar,
+    this._bar,
     required this.chosen,
     required this.held,
     required this.raised,
@@ -65,9 +65,8 @@ class HyperColors with Diagnosticable {
     card: Color(0xFFFFFFFF),
     sheet: Color(0xFFF3F3F3),
     cardOnSheet: Color(0xFFFFFFFF),
-    float: Color(0xF7FFFFFF),
-    menu: Color(0xEBFFFFFF),
-    bar: Color(0x94FFFFFF),
+    float: Color(0xFFFFFFFF),
+    menu: Color(0xFFFFFFFF),
     chosen: Color(0x14000000),
     held: Color(0x29000000),
     raised: Color(0x94FFFFFF),
@@ -97,7 +96,7 @@ class HyperColors with Diagnosticable {
     bars: Color(0xFFDFE3EA),
     wash: Color(0xFF000000),
     scrim: Color(0x33000000),
-    veil: Color(0x11000000),
+    veil: Color(0x0F000000),
   );
 
   /// The dark look: dark grey cards on a black page.
@@ -107,13 +106,12 @@ class HyperColors with Diagnosticable {
     card: Color(0xFF242424),
     sheet: Color(0xFF242424),
     cardOnSheet: Color(0xFF434343),
-    float: Color(0xAB3C3D41),
-    menu: Color(0xAB3C3D41),
-    bar: Color(0x80000000),
+    float: Color(0xFF242424),
+    menu: Color(0xFF2C2C2C),
     chosen: Color(0x24FFFFFF),
     held: Color(0x42FFFFFF),
     raised: Color(0x99161616),
-    fill: Color(0xFF292929),
+    fill: Color(0xFF242424),
     fillOnCard: Color(0xFF383838),
     fillOnSheet: Color(0xFF434343),
     button: Color(0xFF2D2D2D),
@@ -125,8 +123,8 @@ class HyperColors with Diagnosticable {
     knob: Color(0xFFFFFFFF),
     ink: Color(0xFFF2F2F2),
     inkMuted: Color(0x80FFFFFF),
-    inkFaint: Color(0x66FFFFFF),
-    hint: Color(0xFF808080),
+    inkFaint: Color(0x80FFFFFF),
+    hint: Color(0x4DFFFFFF),
     inkOff: Color(0xFF6A6A6A),
     label: Color(0xFF787E96),
     mark: Color(0xFF6A6A6A),
@@ -141,7 +139,7 @@ class HyperColors with Diagnosticable {
     bars: Color(0xFF4A4D53),
     wash: Color(0xFFFFFFFF),
     scrim: Color(0x33000000),
-    veil: Color(0x1FFFFFFF),
+    veil: Color(0x25FFFFFF),
   );
 
   /// The look on a page with a ground of its own, a picture or a colour: words
@@ -209,15 +207,17 @@ class HyperColors with Diagnosticable {
   /// A card or a group of rows on a sheet.
   final Color cardOnSheet;
 
-  /// A dialog. Its opacity, as a menu's and a bar's, is how much of what lies
-  /// behind the glass is covered.
+  /// A dialog. One you can see through is glass: its opacity is how much of
+  /// what lies behind is covered, as with a menu and a bar.
   final Color float;
 
   /// A menu, and the note at the foot of a page.
   final Color menu;
 
-  /// The bar with an app's places.
-  final Color bar;
+  /// The bar with an app's places: the [page]'s own colour, a little of what
+  /// passes behind seen through it, unless one is given.
+  Color get bar => _bar ?? page.withValues(alpha: isDark ? 0.5 : 0.58);
+  final Color? _bar;
 
   /// The pill under the open place and under the chosen segment, thinly over
   /// what they stand on.
@@ -328,6 +328,24 @@ class HyperColors with Diagnosticable {
       ? color.withValues(alpha: color.a * 0.4)
       : Color.lerp(color, card, 0.7)!;
 
+  /// These colours on a page that lies on a picture: dialogs, menus and bars
+  /// are glass, and the picture's colours come through. One of your own stays.
+  HyperColors get onPicture {
+    final own = isDark ? dark : light;
+    final (over, foot, thin) = isDark
+        ? const (Color(0xAD303030), Color(0x70181818), Color(0x23FFFFFF))
+        : const (Color(0xAEFFFFFF), Color(0x84FFFFFF), Color(0x11000000));
+    return copyWith(
+      float: float == own.float ? over : null,
+      menu: menu == own.menu ? over : null,
+      bar: _bar ?? foot,
+      veil: veil == own.veil ? thin : null,
+      buttonInk: !isDark && buttonInk == own.buttonInk
+          ? const Color(0xEB000000)
+          : null,
+    );
+  }
+
   /// These colours for someone who asks their system for more contrast: quiet
   /// words, lines, empty parts and the colours come close to the [ink].
   HyperColors get strong {
@@ -411,7 +429,7 @@ class HyperColors with Diagnosticable {
     cardOnSheet: cardOnSheet ?? this.cardOnSheet,
     float: float ?? this.float,
     menu: menu ?? this.menu,
-    bar: bar ?? this.bar,
+    bar: bar ?? _bar,
     chosen: chosen ?? this.chosen,
     held: held ?? this.held,
     raised: raised ?? this.raised,

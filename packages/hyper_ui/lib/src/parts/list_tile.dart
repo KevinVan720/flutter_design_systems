@@ -3,6 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../face/face.dart';
+import '../face/ground.dart';
 import '../face/outline.dart';
 import '../face/surface.dart';
 import '../icons/icons.dart';
@@ -245,7 +246,14 @@ class _Row extends StatelessWidget {
             HyperFace(
               radius: hint ? 12 : 20,
               fill: hint
-                  ? part.ground.fillColor(c)
+                  ? switch (part.ground) {
+                      HyperGroundKind.page ||
+                      HyperGroundKind.card => Color.alphaBlend(
+                        c.wash.withValues(alpha: 0.067),
+                        c.card,
+                      ),
+                      _ => part.ground.fillColor(c),
+                    }
                   : tile.selected
                   ? Color.alphaBlend(c.wash.withValues(alpha: 0.06), c.card)
                   : c.card.withValues(alpha: 0),
@@ -347,7 +355,7 @@ class HyperRowArrow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => HyperIcon(
     opensChoice ? HyperIcons.updown : HyperIcons.go,
-    size: 14,
+    size: opensChoice ? 18.5 : 14,
     weight: isFirm ? 2.1 : 1.5,
     color: isFirm
         ? HyperTheme.of(context).colors.inkMuted

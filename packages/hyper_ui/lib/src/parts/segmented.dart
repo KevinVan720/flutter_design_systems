@@ -177,6 +177,8 @@ class HyperSegmentedButton<T> extends StatelessWidget {
                           ? c.held
                           : off
                           ? c.chosen.withValues(alpha: 0.5)
+                          : inBar
+                          ? hyperChosenInBar(c)
                           : c.chosen),
                   radius: corner,
                 ),
@@ -216,7 +218,7 @@ class HyperSegmentedButton<T> extends StatelessWidget {
         ),
         child: ConstrainedBox(
           constraints: BoxConstraints(
-            minHeight: part.height(inBar ? 42 : 39) - 6,
+            minHeight: part.height(inBar ? 40 : 39) - 6,
             minWidth: inBar ? 102 : 0,
           ),
           child: Padding(

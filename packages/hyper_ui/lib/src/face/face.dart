@@ -13,6 +13,9 @@ enum HyperLift {
 
   /// A menu, a note at the foot of the page.
   high,
+
+  /// A dialog, a sheet. The page behind it goes dark, so it has no shadow.
+  modal,
 }
 
 /// What a piece is made of.

@@ -639,11 +639,15 @@ class RenderHyperSurface extends RenderProxyBox {
     }
   }
 
+  // A menu, a dialog: more of what is behind is blurred than behind a bar.
+  bool get _isHigh =>
+      _piece.face.lift == HyperLift.high || _piece.face.lift == HyperLift.modal;
+
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
 
   @override
   Rect get paintBounds => _box.inflate(switch (_piece.face.lift) {
-    HyperLift.none => 5,
+    HyperLift.none || HyperLift.modal => 5,
     HyperLift.low => 60,
     HyperLift.high => 100,
   });
@@ -706,26 +710,30 @@ class RenderHyperSurface extends RenderProxyBox {
     final alpha = cover * shown;
     final color = (glass?.color ?? own).withValues(alpha: alpha);
     final shows = glass == null ? alpha > 0.002 : shown > 0.002;
-    if (face.lift != HyperLift.none && _piece.lift > 0 && shows) {
+    if (face.lift != HyperLift.none &&
+        face.lift != HyperLift.modal &&
+        _piece.lift > 0 &&
+        shows) {
       _paintShadow(context.canvas, outline, shown);
     }
-    var bends = false;
+    var bent = 0.0;
     if (_piece.blurs && shows) {
       _paintBehind(context, outline, color, shown);
     } else {
       _dropGlass();
       if (glass != null && shows) {
-        bends = _paintBend(context.canvas, outline, shown);
+        bent = _paintBend(context.canvas, outline, shown);
       }
       if (alpha > 0.002) outline.draw(context.canvas, Paint()..color = color);
     }
     final canvas = context.canvas;
     _lit = false;
-    if (glass != null && shows) {
+    // A menu or a dialog nobody sees through is no glass.
+    if (glass != null && shows && face.fill.a < 0.995) {
       _paintLight(canvas, outline, glass.light! * shown);
       if (face.edge == null && glass.rim! > 0) {
         // A bent edge has a rim of the picture's own colours already.
-        _paintRim(canvas, outline, glass.rim! * shown * (bends ? 0.15 : 1));
+        _paintRim(canvas, outline, glass.rim! * shown * (1 - 0.85 * bent));
       }
     }
     final edge = face.edge;
@@ -769,14 +777,16 @@ class RenderHyperSurface extends RenderProxyBox {
 
   // Its edge, 7.5 wide, shows the picture from up to 45 further inside, and
   // that much narrower. Drawn before the tint, which then covers all of the
-  // piece alike. Whether it could be drawn.
-  bool _paintBend(Canvas canvas, HyperOutline outline, double shown) {
+  // piece alike. How much of it was: it comes and goes with the ground.
+  double _paintBend(Canvas canvas, HyperOutline outline, double shown) {
     final bent = _piece.bent;
     final image = bent?.picture.image;
     final scene = bent?.scene();
-    if (image == null || scene == null || !scene.attached) return false;
+    if (image == null || scene == null || !scene.attached) return 0;
     final shader = _shader ??= HyperBend.shader();
-    if (shader == null) return false;
+    final strength = bent!.picture.strength;
+    if (shader == null || strength <= 0) return 0;
+    final before = bent.picture.before ?? const Color(0x00000000);
     final glass = _piece.glass!;
     final box = outline.rect;
     final radius = math.min(outline.radius, box.shortestSide / 2);
@@ -799,9 +809,14 @@ class RenderHyperSurface extends RenderProxyBox {
       ..setFloat(10, 45 * glass.bend!)
       ..setFloat(11, 0.55 * glass.rim!)
       ..setFloat(12, shown)
+      ..setFloat(13, strength)
+      ..setFloat(14, before.r * before.a)
+      ..setFloat(15, before.g * before.a)
+      ..setFloat(16, before.b * before.a)
+      ..setFloat(17, before.a)
       ..setImageSampler(0, image, filterQuality: FilterQuality.low);
     outline.draw(canvas, Paint()..shader = shader);
-    return true;
+    return strength;
   }
 
   // What lies behind, blurred and a little more vivid, under the tint.
@@ -811,24 +826,26 @@ class RenderHyperSurface extends RenderProxyBox {
     Color tint,
     double shown,
   ) {
-    final sigma =
-        (_piece.face.lift == HyperLift.high ? 28.0 : 20.0) *
-        _piece.glass!.blur! *
-        shown;
+    final sigma = (_isHigh ? 24.0 : 16.0) * _piece.glass!.blur! * shown;
     final box = outline.rect;
+    // A dark bar takes more from the middle tones than from the light ones,
+    // and only then comes the tint.
+    final deepens = _piece.isDark && !_piece.isScene && !_isHigh;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
       layer
         ..filter = ui.ImageFilter.compose(
           outer: ColorFilter.matrix(
             _under(
-              tint,
+              deepens ? const Color(0x00000000) : tint,
               _piece.glass!.vividness! *
-                  (_piece.isScene || !_piece.isDark
+                  (_piece.isScene
                       ? 1.3
-                      : _piece.face.lift == HyperLift.high
+                      : !_piece.isDark
+                      ? 1.15
+                      : _isHigh
                       ? 2.4
-                      : 1.6),
+                      : 1.47),
             ),
           ),
           inner: ui.ImageFilter.blur(
@@ -840,10 +857,21 @@ class RenderHyperSurface extends RenderProxyBox {
         ..backdropKey = _piece.group;
       context.pushLayer(
         layer,
-        (context, _) => context.canvas.drawRect(
-          box.inflate(1),
-          Paint()..color = const Color(0x00000000),
-        ),
+        (context, _) {
+          final canvas = context.canvas, all = box.inflate(1);
+          if (!deepens) {
+            canvas.drawRect(all, Paint()..color = const Color(0x00000000));
+            return;
+          }
+          canvas
+            ..drawRect(
+              all,
+              Paint()
+                ..blendMode = BlendMode.softLight
+                ..color = const Color(0xFF474747).withValues(alpha: shown),
+            )
+            ..drawRect(all, Paint()..color = tint);
+        },
         Offset.zero,
       );
     }
@@ -917,15 +945,31 @@ class RenderHyperSurface extends RenderProxyBox {
     );
   }
 
-  // A thin line of light just inside the edge: strong at the corner the light
-  // comes from and at the one across from it, weak at the other two.
+  // A thin line of light just inside the edge. On a page with a look of its
+  // own it is strong at the corner the light comes from and at the one across
+  // from it, and weak at the other two. Everywhere else it is as much brighter
+  // than the glass all the way round.
   void _paintRim(Canvas canvas, HyperOutline outline, double strength) {
+    if (!_piece.isScene) {
+      outline
+          .deflate(0.4)
+          .draw(
+            canvas,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 0.8
+              ..blendMode = BlendMode.plus
+              ..color = Color.fromRGBO(
+                255,
+                255,
+                255,
+                math.min(strength / 10, 1),
+              ),
+          );
+      return;
+    }
     final isCard = _piece.face.material == HyperMaterial.card;
-    final (strong, weak) = _piece.isScene
-        ? (isCard ? 0.34 : 0.62, isCard ? 0.07 : 0.14)
-        : _piece.isDark
-        ? (_piece.face.lift == HyperLift.high ? 0.15 : 0.24, 0.06)
-        : (0.95, 0.4);
+    final (strong, weak) = isCard ? (0.34, 0.07) : (0.62, 0.14);
     Color white(double share) => Color.fromRGBO(
       255,
       255,
@@ -973,13 +1017,17 @@ class RenderHyperSurface extends RenderProxyBox {
     final high = _piece.face.lift == HyperLift.high;
     final glow = _piece.face.glow;
     final strength = shown * _piece.lift;
-    final a = glow != null
-        ? 0.28
-        : high
-        ? (dark ? 0.4 : 0.17)
-        : (dark ? 0.3 : 0.12);
     final under = glow ?? const Color(0xFF000000);
     final box = outline.rect;
+    // A bar's is wide and soft. What is no higher than a line of the bar at
+    // the top has a smaller one.
+    final (a, down, soft) = glow != null
+        ? (0.28, 4.0, 8.0)
+        : high
+        ? (0.1, 4.0, 11.0)
+        : box.shortestSide < 50
+        ? (0.08, 1.5, 8.0)
+        : (0.09, 4.0, 17.0);
     HyperOutline moved(double y) => HyperOutline(
       box.translate(0, y),
       outline.radius,
@@ -994,14 +1042,11 @@ class RenderHyperSurface extends RenderProxyBox {
           ..addRect(box.inflate(120))
           ..addPath(outline.toPath(), Offset.zero),
       );
-    moved(high ? 10 : 4).draw(
+    moved(down).draw(
       canvas,
       Paint()
         ..color = under.withValues(alpha: math.min(a * strength, 1))
-        ..maskFilter = MaskFilter.blur(
-          BlurStyle.normal,
-          high ? 26 : (glow == null ? 17 : 8),
-        ),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, soft),
     );
     // Glass has its rim; a solid piece gets a hair of shadow, or of light.
     final solid = _piece.glass == null || _piece.glass!.rim == 0;

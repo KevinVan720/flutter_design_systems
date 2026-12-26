@@ -114,7 +114,7 @@ class HyperCommandPalette extends StatelessWidget {
           material: HyperMaterial.glass,
           radius: 28,
           smooth: HyperFace.soft,
-          lift: HyperLift.high,
+          lift: HyperLift.modal,
         ),
         child: Padding(
           padding: part.padding(const EdgeInsets.all(12)),

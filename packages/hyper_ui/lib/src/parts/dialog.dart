@@ -60,7 +60,7 @@ class HyperDialog extends StatelessWidget {
             material: HyperMaterial.glass,
             radius: 36,
             smooth: HyperFace.soft,
-            lift: HyperLift.high,
+            lift: HyperLift.modal,
           ),
           child: RawScrollingBody(
             padding: part.padding(const EdgeInsets.fromLTRB(24, 25, 24, 24)),

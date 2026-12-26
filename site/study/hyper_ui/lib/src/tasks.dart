@@ -27,7 +27,7 @@ extension _Tasks on _WorkspaceState {
                   listWidth: math.min(_listWidth, panes.maxWidth * 0.42),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
-                    child: _under != null && !sideBySide
+                    child: _under != null
                         ? today()
                         : _taskList(room: room, table: table),
                   ),
@@ -361,16 +361,37 @@ extension _Tasks on _WorkspaceState {
                 value: draft.projects,
                 onChanged: (v) => change(() => draft.projects = v),
               ),
-              HyperTagInput<String>(
-                labelText: w.assignee,
-                hintText: w.anyone,
-                options: [for (final p in team) p.id],
-                displayStringForOption: c.personName,
-                values: [
-                  for (final p in team)
-                    if (draft.assignees.contains(p.id)) p.id,
+              HyperListGroup(
+                children: [
+                  _Choice(
+                    name: w.assignee,
+                    value: draft.assignees.isEmpty
+                        ? w.anyone
+                        : [
+                            for (final p in team)
+                              if (draft.assignees.contains(p.id))
+                                c.personName(p.id),
+                          ].join(', '),
+                    entries: [
+                      HyperMenuEntry(
+                        label: w.anyone,
+                        checked: draft.assignees.isEmpty,
+                        onPressed: () => change(() => draft.assignees = {}),
+                      ),
+                      for (final p in team)
+                        HyperMenuEntry(
+                          label: c.personName(p.id),
+                          checked: draft.assignees.contains(p.id),
+                          onPressed: () => change(
+                            () =>
+                                draft.assignees = draft.assignees.contains(p.id)
+                                ? ({...draft.assignees}..remove(p.id))
+                                : {...draft.assignees, p.id},
+                          ),
+                        ),
+                    ],
+                  ),
                 ],
-                onChanged: (v) => change(() => draft.assignees = v.toSet()),
               ),
               HyperField(
                 labelText: w.labels,
