@@ -170,6 +170,33 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a task slides away over the list, still showing itself', (
+    tester,
+  ) async {
+    window(tester, 390);
+    await launch(tester, const StintLaunch(place: Place.tasks));
+    await tester.tap(find.byType(HyperListTile).first);
+    await rest(tester);
+    // Only the task's page has tabs.
+    final page = find.byType(HyperTabBar);
+    expect(page, findsOneWidget);
+    await tester.tap(find.bySemanticsLabel('Back'));
+    await tester.pump();
+    var edge = -1.0, frames = 0;
+    while (page.evaluate().isNotEmpty) {
+      expect(find.byType(HyperListTile), findsWidgets);
+      final at = tester.getTopLeft(page).dx;
+      expect(at, greaterThanOrEqualTo(edge), reason: 'frame $frames');
+      edge = at;
+      frames++;
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(frames, greaterThan(12));
+    expect(edge, greaterThan(300));
+    expect(find.byType(HyperListTile), findsWidgets);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('each page keeps its own place', (tester) async {
     window(tester, 390);
     await launch(tester, const StintLaunch());

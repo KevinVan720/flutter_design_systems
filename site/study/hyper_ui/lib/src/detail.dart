@@ -20,8 +20,9 @@ class _Editor extends StatefulWidget {
 class _EditorState extends State<_Editor> {
   StintController get c => widget.studio.c;
   StintWords get w => c.words;
-  late final title = TextEditingController(text: w.text(c.draft!.task.title));
-  late final notes = TextEditingController(text: w.text(c.draft!.task.notes));
+  TaskDraft get _draft => c.draftOf(widget.id)!;
+  late final title = TextEditingController(text: w.text(_draft.task.title));
+  late final notes = TextEditingController(text: w.text(_draft.task.notes));
 
   @override
   void dispose() {
@@ -115,8 +116,9 @@ class _EditorState extends State<_Editor> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
-      final d = c.draft;
-      if (d == null || d.task.id != widget.id) return const SizedBox.shrink();
+      // The page that moves away still shows the task just closed.
+      final d = c.draftOf(widget.id);
+      if (d == null) return const SizedBox.shrink();
       return ListenableBuilder(
         listenable: d,
         builder: (ctx, _) => PopScope<Object?>(
