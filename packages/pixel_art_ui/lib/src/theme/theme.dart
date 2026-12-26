@@ -98,6 +98,14 @@ class PixelThemeData with Diagnosticable {
     this.refreshIndicatorStyle,
     this.treeStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.badgeStyle,
     this.mediaStyle,
     this.descriptionListStyle,
@@ -187,6 +195,14 @@ class PixelThemeData with Diagnosticable {
       refreshIndicatorStyle = reference.refreshIndicatorStyle,
       treeStyle = reference.treeStyle,
       timelineStyle = reference.timelineStyle,
+      swapStyle = reference.swapStyle,
+      animatedRowsStyle = reference.animatedRowsStyle,
+      counterStyle = reference.counterStyle,
+      arrivingTextStyle = reference.arrivingTextStyle,
+      followEndStyle = reference.followEndStyle,
+      workMarkStyle = reference.workMarkStyle,
+      codeBlockStyle = reference.codeBlockStyle,
+      soundBarsStyle = reference.soundBarsStyle,
       badgeStyle = reference.badgeStyle,
       mediaStyle = reference.mediaStyle,
       descriptionListStyle = reference.descriptionListStyle,
@@ -454,6 +470,30 @@ class PixelThemeData with Diagnosticable {
   /// Styles a timeline, under each one's own `style`.
   final PixelStyle? timelineStyle;
 
+  /// [PixelSwap].
+  final PixelStyle? swapStyle;
+
+  /// [PixelAnimatedRows].
+  final PixelStyle? animatedRowsStyle;
+
+  /// [PixelCounter].
+  final PixelStyle? counterStyle;
+
+  /// [PixelArrivingText].
+  final PixelStyle? arrivingTextStyle;
+
+  /// [PixelFollowEnd].
+  final PixelStyle? followEndStyle;
+
+  /// [PixelWorkMark].
+  final PixelStyle? workMarkStyle;
+
+  /// [PixelCodeBlock].
+  final PixelStyle? codeBlockStyle;
+
+  /// [PixelSoundBars].
+  final PixelStyle? soundBarsStyle;
+
   /// Styles a badge, under each one's own `style`.
   final PixelStyle? badgeStyle;
 
@@ -590,6 +630,14 @@ class PixelThemeData with Diagnosticable {
     PixelStyle? refreshIndicatorStyle,
     PixelStyle? treeStyle,
     PixelStyle? timelineStyle,
+    PixelStyle? swapStyle,
+    PixelStyle? animatedRowsStyle,
+    PixelStyle? counterStyle,
+    PixelStyle? arrivingTextStyle,
+    PixelStyle? followEndStyle,
+    PixelStyle? workMarkStyle,
+    PixelStyle? codeBlockStyle,
+    PixelStyle? soundBarsStyle,
     PixelStyle? badgeStyle,
     PixelStyle? mediaStyle,
     PixelStyle? descriptionListStyle,
@@ -674,6 +722,14 @@ class PixelThemeData with Diagnosticable {
     refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
     treeStyle: treeStyle ?? this.treeStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
@@ -766,6 +822,14 @@ class PixelThemeData with Diagnosticable {
       other.refreshIndicatorStyle == refreshIndicatorStyle &&
       other.treeStyle == treeStyle &&
       other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
       other.badgeStyle == badgeStyle &&
       other.mediaStyle == mediaStyle &&
       other.descriptionListStyle == descriptionListStyle &&
@@ -852,6 +916,14 @@ class PixelThemeData with Diagnosticable {
     refreshIndicatorStyle,
     treeStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     badgeStyle,
     mediaStyle,
     descriptionListStyle,
@@ -1283,6 +1355,62 @@ class PixelThemeData with Diagnosticable {
       )
       ..add(
         DiagnosticsProperty<PixelStyle>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'arrivingTextStyle',
+          arrivingTextStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'workMarkStyle',
+          workMarkStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'soundBarsStyle',
+          soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
           'badgeStyle',
           badgeStyle,
           defaultValue: null,
@@ -1482,6 +1610,17 @@ class PixelTheme extends StatelessWidget {
     );
   }
 
+  /// How many times its unscaled size text stands at in [context]: the
+  /// reader's text size, for what is no text and grows with it.
+  ///
+  /// The theme's type has that size in it already, so below a [PixelTheme]
+  /// `MediaQuery.textScalerOf` is none.
+  static double textScaleOf(BuildContext context) =>
+      (context.dependOnInheritedWidgetOfExactType<_PixelThemeScope>()?.scale ??
+          1) *
+      MediaQuery.textScalerOf(context).scale(20) /
+      20;
+
   /// [glyph] as the theme in [context] draws it.
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
@@ -1504,13 +1643,13 @@ class PixelTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Below a Pixel theme the ambient text scaler is none (the ladder is
-    // already scaled), so a theme inside another keeps the outer one's scale.
-    final outer = context
-        .dependOnInheritedWidgetOfExactType<_PixelThemeScope>();
-    final media = MediaQuery.of(context);
-    final scale = (outer?.scale ?? 1) * media.textScaler.scale(20) / 20;
-    return _scoped(context, data.reference, scale, child);
+    // A theme inside another keeps the outer one's scale.
+    return _scoped(
+      context,
+      data.reference,
+      PixelTheme.textScaleOf(context),
+      child,
+    );
   }
 
   static Widget _scoped(

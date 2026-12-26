@@ -3,17 +3,21 @@
 #   python3 tool/fonts/build_fonts.py \
 #       --fusion10 fusion-pixel-10px-proportional-latin.ttf \
 #       --fusion12 fusion-pixel-12px-proportional-latin.ttf \
+#       --mono10 fusion-pixel-10px-monospaced-latin.ttf \
 #       --unifont unifont-17.0.03.otf \
 #       --out assets/fonts
 #
 # Fusion Pixel Font (https://github.com/TakWolf/fusion-pixel-font, release
-# 2026.11.10, proportional TTF) and GNU Unifont 17.0.03 (OTF), both under the
+# 2026.11.10, proportional and monospaced TTF) and GNU Unifont 17.0.03 (OTF), both under the
 # SIL Open Font License 1.1. Needs fontTools (pip install fonttools).
 #
 # What it does to them:
 # * Fusion Pixel 10 and 12: subset to Latin, Greek, Cyrillic, Vietnamese and
 #   the symbols an interface uses; renamed. Their outlines already sit on a
 #   100-unit grid, one font pixel each.
+# * Fusion Pixel 10 monospaced: subset to the Latin letters, signs, arrows and
+#   box lines code is written with, those as wide as a letter; renamed. Its
+#   zero keeps its slash: without it no width tells it from the O.
 # * Unifont: subset to the combining marks, Hebrew, Arabic and Thai, its
 #   outlines converted to TrueType, and its em changed so one Unifont pixel is
 #   one font pixel of a 10 px or a 12 px face. A 'mark' feature with zero
@@ -53,6 +57,14 @@ MARKS_AND_RTL = (
     + list(range(0x750, 0x780)) + list(range(0x8A0, 0x900)) + list(range(0xE00, 0xE80))
     + list(range(0xFB1D, 0xFB50)) + list(range(0xFB50, 0xFE00)) + list(range(0xFE70, 0xFF00))
     + [0x20, 0xA0, 0x25CC, 0x200C, 0x200D, 0x200E, 0x200F, 0x2066, 0x2067, 0x2068, 0x2069]
+)
+
+
+CODE = (
+    list(range(0x20, 0x7F)) + list(range(0xA0, 0x180)) + [0x218, 0x219, 0x21A, 0x21B]
+    + list(range(0x2010, 0x2016)) + list(range(0x2018, 0x201F)) + [0x2022, 0x2026, 0x2039, 0x203A, 0x20AC]
+    + list(range(0x2190, 0x2196)) + [0x2212, 0x2248, 0x2260, 0x2264, 0x2265]
+    + list(range(0x2500, 0x2580)) + [0x2588, 0x2591, 0x2592, 0x2593, 0x25CF, 0x2713, 0x2717, 0xFFFD]
 )
 
 
@@ -387,14 +399,18 @@ def narrow_spaces(font, unit):
                 table.cmap[code] = name
 
 
-def fusion(source, out, family, unicodes):
+def fusion(source, out, family, unicodes, code=False):
     font = TTFont(source)
+    if code:
+        widths, cmap = font['hmtx'].metrics, font.getBestCmap()
+        letter = widths[cmap[0x61]][0]
+        unicodes = [u for u in unicodes if u in cmap and widths[cmap[u]][0] == letter]
     cut(font, unicodes)
     rename(font, family)
     grid = 10 if '10px' in source else 12
     underline(font, font['head'].unitsPerEm // grid)
     print('joined', join_diagonals(font, font['head'].unitsPerEm // grid), 'glyphs in', os.path.basename(out))
-    if grid == 10:
+    if grid == 10 and not code:
         plain_zero(font, font['head'].unitsPerEm // grid)
     if 0x41 in unicodes:
         minus_sign(font, font['head'].unitsPerEm // grid)
@@ -419,16 +435,22 @@ def unifont(source, out, family, grid):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--fusion10', required=True)
-    parser.add_argument('--fusion12', required=True)
+    parser.add_argument('--fusion10')
+    parser.add_argument('--fusion12')
+    parser.add_argument('--mono10')
     parser.add_argument('--unifont')
     parser.add_argument('--out', required=True)
     args = parser.parse_args()
     os.makedirs(args.out, exist_ok=True)
     built = []
-    built.append(fusion(args.fusion10, os.path.join(args.out, 'PixelArt10.ttf'), 'Pixel Art 10', INTERFACE))
-    built.append(fusion(args.fusion12, os.path.join(args.out, 'PixelArt12.ttf'), 'Pixel Art 12', INTERFACE))
-    for grid in (10, 12):
+    # Only the faces whose source is given.
+    if args.fusion10:
+        built.append(fusion(args.fusion10, os.path.join(args.out, 'PixelArt10.ttf'), 'Pixel Art 10', INTERFACE))
+    if args.fusion12:
+        built.append(fusion(args.fusion12, os.path.join(args.out, 'PixelArt12.ttf'), 'Pixel Art 12', INTERFACE))
+    if args.mono10:
+        built.append(fusion(args.mono10, os.path.join(args.out, 'PixelArtMono10.ttf'), 'Pixel Art Mono 10', CODE, code=True))
+    for grid in (10, 12) if args.unifont else ():
         path, marks = unifont(args.unifont, os.path.join(args.out, f'PixelArtUnifont{grid}.ttf'), f'Pixel Art Unifont {grid}', grid)
         built.append(path)
         print('kept in place:', marks, 'marks in', os.path.basename(path))

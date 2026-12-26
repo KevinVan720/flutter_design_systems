@@ -6,8 +6,8 @@ import 'colors.dart';
 
 /// The wash under chosen things that are not keys (a calendar's span, a
 /// wheel's band, a time field's part, words marked in a field): the theme's
-/// selection colour, taken toward the background until the text on it reads at
-/// 4.5:1 at least.
+/// selection colour, taken toward the background until the text on it
+/// reads.
 Color pixelSelectionWash(PixelColors colors) {
   double contrast(Color a, Color b) {
     final la = a.computeLuminance(), lb = b.computeLuminance();

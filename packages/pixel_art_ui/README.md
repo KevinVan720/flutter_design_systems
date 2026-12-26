@@ -95,16 +95,17 @@ RawTapTargetScope(
 |---|---|
 | Shell and navigation | app, scaffold, page route, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, step progress, page dots, menu bar, toolbar |
 | Forms | button, icon button, button group, toggle group, split button, link, text field, search field, password field, select, combobox, checkbox, checkbox group, radio group, switch, slider, date-time picker, ruler picker, dial picker, colour picker and more |
-| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar and more |
+| Lists and data | card, list tile, list group, section header, disclosure, accordion, table, data table, scroll area, split view, carousel, reorderable list, swipe actions, tree, timeline, chat bubble, avatar, animated rows, followed list, code block, sound bars and more |
 | Overlays | dialog, popover, hover card, tooltip, tour, menu, toaster |
-| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter |
+| Feedback | banner, badge, status view, progress bar, spinner, skeleton, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, bar chart, area chart, scatter chart, donut chart, heatmap, gauge, sparkline, stat |
 
 ## Scripts
 
 Pixel's faces draw Latin, Greek, Cyrillic and Vietnamese (Pixel Art 10 and 12, from Fusion Pixel), and combining marks,
-Hebrew, Arabic and Thai (Pixel Art Unifont, from GNU Unifont), on the same grid. Other scripts, Chinese, Japanese,
-Korean and Devanagari among them, fall back to the platform's fonts, which are smooth beside the pixel faces.
+Hebrew, Arabic and Thai (Pixel Art Unifont, from GNU Unifont), on the same grid. Code has a face of its own (Pixel Art
+Mono 10, Latin alone). Other scripts, Chinese, Japanese, Korean and Devanagari among them, fall back to the platform's
+fonts, which are smooth beside the pixel faces.
 
 To set them in a face of your own, such as a pixel CJK face the app bundles, declare its family in the app's
 `pubspec.yaml` and give it to Pixel's type as a fallback. A pixel face falls back to its own Unifont grid first, then
