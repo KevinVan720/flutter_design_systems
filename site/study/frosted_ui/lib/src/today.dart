@@ -81,11 +81,13 @@ extension _Today on _WorkspaceState {
       ),
       caption: '${w.today}${_dot(w)}${w.shortDate(studyToday)}',
       actions: [
-        _IconAct(
-          icon: LucideIcons.circleQuestionMark,
-          label: w.takeTour,
-          act: takeTour,
-        ),
+        // A phone's bar has no place for Settings.
+        if (MediaQuery.sizeOf(context).width < 600)
+          _IconAct(
+            icon: LucideIcons.settings,
+            label: w.settings,
+            act: () => go(Place.settings),
+          ),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     );
