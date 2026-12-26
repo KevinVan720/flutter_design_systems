@@ -175,7 +175,7 @@ extension _Settings on _WorkspaceState {
           Expanded(flex: 100, child: column([account, shortcuts, about])),
         ],
       );
-    }, over: w.teamName);
+    });
     if (back == null) return page;
     return PopScope<Object?>(
       canPop: false,
