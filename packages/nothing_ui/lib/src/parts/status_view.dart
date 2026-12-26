@@ -5,6 +5,7 @@ import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../theme/colors.dart';
 import '../theme/style.dart';
+import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -62,8 +63,8 @@ class NothingStatusView extends StatelessWidget {
   /// Whether it stands in a small place: a card, a list.
   final bool compact;
 
-  /// Its look over [NothingThemeData.statusViewStyle]: the icon's piece and colour, the title's words and the
-  /// padding.
+  /// Its look over [NothingThemeData.statusViewStyle]: the icon's piece and
+  /// colour, the title's words and the padding.
   final NothingStyle? style;
 
   @override
@@ -151,8 +152,10 @@ class NothingStatusView extends StatelessWidget {
                 header: true,
                 child: DefaultTextStyle(
                   style: part.text(
-                    compact ? type.heading : type.title,
-                    part.ink(c.ink),
+                    compact
+                        ? type.heading
+                        : NothingTextTheme.sized(type.headline, 26),
+                    part.ink(compact ? c.ink : c.inkMuted),
                   ),
                   textAlign: TextAlign.center,
                   child: title,

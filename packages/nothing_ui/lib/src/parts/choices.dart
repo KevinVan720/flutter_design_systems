@@ -10,6 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'list_tile.dart';
 
 /// The face of a round box that is on or off.
 NothingFace nothingMarkFace(NothingPart part, {required bool on}) {
@@ -563,8 +564,55 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// A switch: a grey track with a knob nearly as high, black when it is on
-/// (white on a dark page).
+/// The track and the knob of a switch at [value]. Not exported.
+Widget nothingSwitchFace(
+  BuildContext context,
+  NothingPart part, {
+  required bool value,
+}) {
+  final c = part.colors;
+  final calm = rawReduceMotionOf(context);
+  final knob = part.look.iconColor ?? (value ? c.knobOn : c.knob);
+  // Held, the knob grows toward the middle.
+  final held = part.isPressed && !part.isDisabled && !calm;
+  final fill = value ? c.trackOn : c.track;
+  return part.surface(
+    NothingFace(
+      fill: part.isHovered && !part.isDisabled
+          ? Color.lerp(fill, value ? c.page : c.ink, 0.07)!
+          : fill,
+      radius: double.infinity,
+    ),
+    child: SizedBox(
+      width: 40,
+      height: 28,
+      child: AnimatedAlign(
+        duration: calm ? Duration.zero : const Duration(milliseconds: 240),
+        curve: nothingEase,
+        alignment: value
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsets.all(1),
+          child: AnimatedContainer(
+            duration: calm ? Duration.zero : const Duration(milliseconds: 160),
+            width: held ? 29 : 26,
+            height: 26,
+            decoration: BoxDecoration(
+              color: knob,
+              borderRadius: BorderRadius.circular(13),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A switch: a grey track with a knob nearly as high; the track is dark when it
+/// is on (pale on a dark page).
+///
+/// For a row of a list that switches take a [NothingListTile.toggle].
 ///
 /// {@category Inputs}
 class NothingSwitch extends StatelessWidget {
@@ -622,55 +670,13 @@ class NothingSwitch extends StatelessWidget {
       mouseCursor: NothingPart.cursor(layers, enabled: change != null),
       builder: (context, states, _) {
         final part = NothingPart(context, layers, states);
-        return _labelled(part, label, _track(context, part), size: 28);
+        return _labelled(
+          part,
+          label,
+          nothingSwitchFace(context, part, value: value),
+          size: 28,
+        );
       },
-    );
-  }
-
-  Widget _track(BuildContext context, NothingPart part) {
-    final c = part.colors;
-    final calm = rawReduceMotionOf(context);
-    final knob = part.look.iconColor ?? (value ? c.knobOn : c.knob);
-    // Held, the knob grows toward the middle.
-    final held = part.isPressed && !part.isDisabled && !calm;
-    return part.surface(
-      NothingFace(
-        fill: part.isHovered && !part.isDisabled
-            ? Color.lerp(
-                value ? c.main : c.track,
-                value ? c.page : c.ink,
-                0.07,
-              )!
-            : value
-            ? c.main
-            : c.track,
-        radius: double.infinity,
-      ),
-      child: SizedBox(
-        width: 40,
-        height: 28,
-        child: AnimatedAlign(
-          duration: calm ? Duration.zero : const Duration(milliseconds: 240),
-          curve: nothingEase,
-          alignment: value
-              ? AlignmentDirectional.centerEnd
-              : AlignmentDirectional.centerStart,
-          child: Padding(
-            padding: const EdgeInsets.all(1),
-            child: AnimatedContainer(
-              duration: calm
-                  ? Duration.zero
-                  : const Duration(milliseconds: 160),
-              width: held ? 29 : 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: knob,
-                borderRadius: BorderRadius.circular(13),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 
