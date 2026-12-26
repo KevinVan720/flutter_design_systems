@@ -220,6 +220,8 @@ void main() => testSmallParts(
       builder: (context) => RawCodeBlock(
         lines: lines,
         lineNumbers: true,
+        // Room for the scroll bar.
+        padding: const EdgeInsets.only(bottom: 12),
         textStyle: DefaultTextStyle.of(context).style,
         builder: (context, details, child) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
