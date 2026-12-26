@@ -16,7 +16,25 @@ void auroraPaintArcLight(
   required AuroraLights lights,
   required double strength,
 }) {
-  if (strength <= 0 || length <= 0) return;
+  if (strength <= 0 || length == 0) return;
+  if (length < 0) {
+    // The other way round, as from right to left.
+    canvas
+      ..save()
+      ..translate(2 * ring.center.dx, 0)
+      ..scale(-1, 1);
+    auroraPaintArcLight(
+      canvas,
+      ring,
+      start: math.pi - start,
+      length: -length,
+      width: width,
+      lights: lights,
+      strength: strength,
+    );
+    canvas.restore();
+    return;
+  }
   final radius = ring.width / 2;
   final cap = width / radius;
   final tail = math.min(length + cap, 110 / radius);

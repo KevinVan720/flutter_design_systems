@@ -156,6 +156,10 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
     final theme = AuroraTheme.of(context);
     final layers = [widget.style, theme.textFieldStyle];
     final enabled = widget.enabled;
+    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    // Under a finger the line that is typed takes a press as high as the field,
+    // and the tags keep their distance from the edge by themselves.
+    final room = touch ? 1.0 : 6.0;
     return auroraField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -187,6 +191,7 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             layers: layers,
             hintText: widget.values.isEmpty ? widget.hintText : null,
             enabled: enabled,
+            minSize: Size(96, touch ? 44 : 28),
             onSubmitted: (_) => field.submit(),
           ),
           tagBuilder: (context, value, tag) => _tag(
@@ -214,33 +219,21 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
             onTap: _focus.requestFocus,
             padding: EdgeInsetsDirectional.fromSTEB(
               tags.isEmpty ? 14 : 7,
-              6,
+              room,
               14,
-              6,
+              room,
             ),
             child: Wrap(
               spacing: 6,
-              runSpacing: 6,
+              runSpacing: touch ? 0 : 6,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                ...tags,
-                ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: 96,
-                    minHeight:
-                        RawTapTargets.of(context).inputOn() == RawInput.touch
-                        ? 32
-                        : 28,
+                for (final tag in tags)
+                  Padding(
+                    padding: EdgeInsets.symmetric(vertical: touch ? 5 : 0),
+                    child: tag,
                   ),
-                  child: IntrinsicWidth(
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      widthFactor: 1,
-                      heightFactor: 1,
-                      child: field,
-                    ),
-                  ),
-                ),
+                IntrinsicWidth(child: field),
               ],
             ),
           ),
@@ -312,7 +305,6 @@ class _AuroraTagInputState<T extends Object> extends State<AuroraTagInput<T>> {
                     child: AuroraIcon(
                       AuroraIcons.close,
                       size: 13,
-                      applyTextScaling: false,
                       color: part.iconInk(c.inkMuted),
                     ),
                   ),

@@ -372,7 +372,14 @@ class _WorkspaceState extends State<_Workspace> {
           showNavigation: c.draft == null && c.openedProject == null,
           header: Padding(
             padding: const EdgeInsetsDirectional.only(start: 11),
-            child: Text('Stint', style: theme.textTheme.title),
+            // On one line with the page's title, whose row has buttons in it.
+            child: SizedBox(
+              height: _touch(context) ? 44 : 38,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text('Stint', style: theme.textTheme.title),
+              ),
+            ),
           ),
           footer: AuroraListTile(
             leading: AuroraAvatar(initials: _initials(me), size: 30),

@@ -21,10 +21,11 @@ precision highp float;
 
 const int PATCHES = 14;
 const int RAYS = 9;
+const int STRIPS = 8;
 
 uniform vec4 uBox;    // centre x, y, half width, half height
 uniform vec4 uShape;  // corner radius, device pixels per logical, opacity, light look (0 or 1)
-uniform vec4 uFill;   // the face's colour, the amount of light
+uniform vec4 uFill;   // the face's colour , the amount of light; red -1: no face, the light lies on what is behind; red -2: only the piece's shadow, green its blur
 uniform vec4 uEdge;   // hairline, focus line, its width, how far the whole edge is open
 uniform vec4 uTouch;  // the opening under the pointer: x, y from the centre, amount, radius
 uniform vec4 uRing;   // the opening a press sends out: x, y from the centre, radius, amount
@@ -100,6 +101,31 @@ vec2 hem(float x, float s, float time) {
   return vec2(y, clamp(a * (0.70 + 0.30 * sin(x * 0.0290 + time * 0.29 + s * 1.7)), 0.0, 1.0));
 }
 
+// The error function (Abramowitz and Stegun, 7.1.27).
+vec2 erf(vec2 x) {
+  vec2 a = abs(x);
+  vec2 d = 1.0 + (0.278393 + (0.230389 + (0.000972 + 0.078108 * a) * a) * a) * a;
+  d *= d;
+  return sign(x) * (1.0 - 1.0 / (d * d));
+}
+
+// The shadow of a rounded box, blurred by s: exact across, in strips down.
+float shadow(vec2 p, vec2 b, float r, float s) {
+  float from = max(p.y - b.y, -3.0 * s);
+  float to = min(p.y + b.y, 3.0 * s);
+  if (to <= from) return 0.0;
+  float high = (to - from) / float(STRIPS);
+  float sum = 0.0;
+  for (int k = 0; k < STRIPS; k++) {
+    float y = from + (float(k) + 0.5) * high;
+    float bend = max(abs(p.y - y) - b.y + r, 0.0);
+    float wide = b.x - r + sqrt(max(r * r - bend * bend, 0.0));
+    vec2 e = erf((p.x + vec2(wide, -wide)) * (0.70710678 / s));
+    sum += (e.x - e.y) * exp(-y * y / (2.0 * s * s));
+  }
+  return sum * high * 0.19947114 / s;
+}
+
 float ripple(float x) {
   float i = floor(x);
   float f = x - i;
@@ -112,6 +138,14 @@ void main() {
   float r = uShape.x;
   vec2 p = v - uBox.xy;
   vec2 b = uBox.zw;
+  if (uFill.r < -1.5) {
+    // Noise keeps so wide a blur free of steps.
+    float a = shadow(p, b, r, uFill.g) * uShape.z;
+    vec2 at = floor(v * dpr);
+    a += (hash2(at) + hash2(at.yx + 19.19) - 1.0) / 255.0 * min(a * 40.0, 1.0);
+    fragColor = vec4(0.0, 0.0, 0.0, clamp(a, 0.0, 1.0));
+    return;
+  }
   float sd = sdRR(p, b, r);
   float inner = uClipR.x < 0.0
       ? 1.0
@@ -263,7 +297,8 @@ void main() {
   }
 
   float gain = uFill.a;
-  vec3 col = uFill.rgb;
+  bool bare = uFill.r < 0.0;
+  vec3 col = bare ? vec3(uShape.w < 0.5 ? 0.0 : 1.0) : uFill.rgb;
   if (uShape.w < 0.5) {
     // Dark look: light, added in linear light and rolled off before it burns out.
     vec3 acc = body * 0.17 + flare * 0.36 + vec3(sheen * 0.016 * fall(i / 12.0))
@@ -288,6 +323,13 @@ void main() {
     // A light grey line (a dark one in the light look); light that is stronger stays.
     col = mix(col, uShape.w < 0.5 ? max(col, vec3(0.66)) : min(col, vec3(0.45)),
         uEdge.y * clamp((uEdge.z - i) * dpr + 0.5, 0.0, 1.0));
+  }
+  if (bare) {
+    // Only what the light adds to the dark, or takes from the white.
+    col = clamp(col, 0.0, 1.0);
+    float a = uShape.w < 0.5 ? max(col.r, max(col.g, col.b)) : 1.0 - min(col.r, min(col.g, col.b));
+    fragColor = vec4(uShape.w < 0.5 ? col : col - (1.0 - a), a) * cov;
+    return;
   }
   fragColor = vec4(clamp(col + n, 0.0, 1.0) * cov, cov);
 }

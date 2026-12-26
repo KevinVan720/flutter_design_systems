@@ -490,6 +490,7 @@ class AuroraDateTimePicker extends StatelessWidget {
                         [theme.textFieldStyle],
                         segments,
                         first: auroraFirstOfTime(
+                          context,
                           words,
                           picker.time,
                           long: long,

@@ -67,7 +67,7 @@ class _EditorState extends State<_Editor> {
           child: ListView(
             padding: EdgeInsets.fromLTRB(
               side,
-              pad.top + (phone ? 8 : 24),
+              pad.top + (phone ? 8 : 26),
               side,
               24,
             ),

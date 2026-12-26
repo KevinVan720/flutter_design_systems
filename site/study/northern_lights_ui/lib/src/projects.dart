@@ -191,7 +191,7 @@ extension _Projects on _WorkspaceState {
               key: PageStorageKey('project-$id'),
               padding: EdgeInsets.fromLTRB(
                 side,
-                pad.top + (phone ? 8 : 24),
+                pad.top + (phone ? 8 : 26),
                 side,
                 pad.bottom + 32,
               ),

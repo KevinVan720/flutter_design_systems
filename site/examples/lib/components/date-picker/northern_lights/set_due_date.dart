@@ -1,4 +1,3 @@
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 import 'package:northern_lights_ui/northern_lights_ui.dart';
 
 class SetDueDate extends StatefulWidget {

@@ -79,6 +79,30 @@ class AuroraLights with Diagnosticable {
     green: Color(0xFF5796FF),
   );
 
+  /// Greens and teals over cold water, the commonest northern lights.
+  static const AuroraLights fjord = AuroraLights(
+    amber: Color(0xFFB9EC5A),
+    rose: Color(0xFF33D49A),
+    magenta: Color(0xFF1FA9C9),
+    violet: Color(0xFF2E86E8),
+    blue: Color(0xFF0FA58C),
+    sky: Color(0xFF22B8E0),
+    teal: Color(0xFF14C9A8),
+    green: Color(0xFF4BE06A),
+  );
+
+  /// Pinks and violets, as the lower edge of a strong display.
+  static const AuroraLights heather = AuroraLights(
+    amber: Color(0xFFFF9E7A),
+    rose: Color(0xFFFF4E8E),
+    magenta: Color(0xFFE24BE0),
+    violet: Color(0xFF9A5BFF),
+    blue: Color(0xFF7F5BFF),
+    sky: Color(0xFFC77BFF),
+    teal: Color(0xFFF56FB0),
+    green: Color(0xFFF7A1C4),
+  );
+
   /// White light, without a hue.
   static const AuroraLights moon = AuroraLights(
     amber: Color(0xFFFFFFFF),

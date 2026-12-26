@@ -175,7 +175,6 @@ class AuroraPagination extends StatelessWidget {
                     ? AuroraIcons.chevronEnd
                     : AuroraIcons.chevronStart,
                 size: 17,
-                applyTextScaling: false,
                 color: part.iconInk(
                   part.isOver ? part.colors.ink : part.colors.inkMuted,
                 ),

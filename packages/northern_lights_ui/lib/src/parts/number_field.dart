@@ -142,10 +142,7 @@ class AuroraNumberField extends StatelessWidget {
         ),
         buttonBuilder: (context, button) => auroraFieldKey(
           context,
-          AuroraIcon(
-            button.isIncrement ? AuroraIcons.add : AuroraIcons.remove,
-            applyTextScaling: false,
-          ),
+          AuroraIcon(button.isIncrement ? AuroraIcons.add : AuroraIcons.remove),
           button.states,
         ),
         layoutBuilder: (context, field, less, more) => AuroraWell(

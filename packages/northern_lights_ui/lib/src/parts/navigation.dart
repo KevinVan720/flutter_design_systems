@@ -261,16 +261,7 @@ class AuroraScaffold extends StatelessWidget {
       children: [
         Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [c.ground.withValues(alpha: 0), c.ground],
-                  stops: const [0, 0.55],
-                ),
-              ),
-            ),
+            child: CustomPaint(painter: _GoingOut(c.ground)),
           ),
         ),
         bar,
@@ -707,4 +698,32 @@ class _Place extends StatelessWidget {
       ),
     ),
   );
+}
+
+// The page's ground over the page's foot, stronger downwards. Its edges are
+// not smoothed: smoothed, a browser builds one more program the first time the
+// bar slides away.
+class _GoingOut extends CustomPainter {
+  const _GoingOut(this.ground);
+
+  final Color ground;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final box = Offset.zero & size;
+    canvas.drawRect(
+      box,
+      Paint()
+        ..isAntiAlias = false
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [ground.withValues(alpha: 0), ground],
+          stops: const [0, 0.55],
+        ).createShader(box),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_GoingOut old) => old.ground != ground;
 }

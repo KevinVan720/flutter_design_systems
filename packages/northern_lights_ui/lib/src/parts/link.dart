@@ -116,6 +116,7 @@ class AuroraLink extends StatelessWidget {
 /// The face under a link's words: nothing but a line of light at their foot
 /// while a pointer is on them. Not exported.
 AuroraFace auroraLinkFace(AuroraPart part) => AuroraFace(
+  bare: true,
   fill: part.colors.raised.withValues(alpha: 0),
   hairline: 0,
   radius: 5,

@@ -6,5 +6,7 @@ const northernLightsPalettes =
       (id: 'boreal', label: 'Boreal', lights: AuroraLights.boreal),
       (id: 'storm', label: 'Storm', lights: AuroraLights.storm),
       (id: 'dusk', label: 'Dusk', lights: AuroraLights.dusk),
+      (id: 'fjord', label: 'Fjord', lights: AuroraLights.fjord),
+      (id: 'heather', label: 'Heather', lights: AuroraLights.heather),
       (id: 'moon', label: 'Moon', lights: AuroraLights.moon),
     ];

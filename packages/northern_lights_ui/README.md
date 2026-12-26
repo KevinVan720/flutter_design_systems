@@ -71,8 +71,8 @@ AuroraButton.primary(
 every state still reads: what is chosen has a brighter face, the main action a solid one, and what is wrong keeps its
 red. People who ask their system for more contrast get those forms whatever the app sets.
 
-Four sets of colours come with the package (`AuroraLights.boreal`, `storm`, `dusk` and `moon`); `AuroraLights` takes
-your own.
+Six sets of colours come with the package (`AuroraLights.boreal`, `storm`, `dusk`, `fjord`, `heather` and `moon`);
+`AuroraLights` takes your own.
 
 ## Pages
 
