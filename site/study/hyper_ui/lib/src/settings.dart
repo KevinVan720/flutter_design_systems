@@ -28,9 +28,18 @@ extension _Settings on _WorkspaceState {
     final me = c.personName('maya');
     Widget tile(HyperIconData icon, Color color) =>
         HyperTile(icon: HyperIcon(icon), color: color);
-    return screen(
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final page = screen(
       title: w.settings,
       reading: true,
+      leading: wide
+          ? null
+          : HyperIconButton.plain(
+              icon: const HyperIcon(HyperIcons.back, weight: 2),
+              semanticLabel: RawWidgetsLocalizations.of(context)
+                  .backButtonTooltip,
+              onPressed: () => go(Place.today),
+            ),
       slivers: (width) => [
         SliverToBoxAdapter(
           child: Column(
@@ -139,12 +148,41 @@ extension _Settings on _WorkspaceState {
                     title: const Text('Stint'),
                     subtitle: Text(w.aboutDetail),
                   ),
+                  HyperListTile(
+                    leading: tile(HyperIcons.compass, const Color(0xFF3482FF)),
+                    title: Text(w.takeTour),
+                    showArrow: true,
+                    onTap: takeTour,
+                  ),
                 ],
               ),
+              // A phone has no keyboard to press them on.
+              if (wide)
+                HyperListGroup(
+                  header: Text(w.commands),
+                  children: [
+                    for (final (label, key) in [
+                      (w.findCommand, LogicalKeyboardKey.keyK),
+                      (w.save, LogicalKeyboardKey.keyS),
+                    ])
+                      HyperListTile(
+                        title: Text(label),
+                        trailing: HyperKbd(stintShortcut(context, key)),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),
       ],
+    );
+    if (wide) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: page,
     );
   }
 }

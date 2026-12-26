@@ -6,11 +6,16 @@ extension _Today on _WorkspaceState {
     largeTitle: w.greeting,
     subtitle: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
-      HyperIconButton.plain(
-        icon: const HyperIcon(HyperIcons.search),
-        semanticLabel: w.search,
-        onPressed: () => go(Place.tasks),
-      ),
+      KeyedSubtree(key: commandSpot, child: command),
+      if (!wide)
+        HyperTooltip(
+          message: w.settings,
+          child: HyperIconButton.plain(
+            icon: const HyperIcon(HyperIcons.settings),
+            semanticLabel: w.settings,
+            onPressed: () => go(Place.settings),
+          ),
+        ),
       if (wide)
         HyperIconButton.plain(
           icon: const HyperIcon(HyperIcons.add),
@@ -24,9 +29,11 @@ extension _Today on _WorkspaceState {
   );
 
   Widget _todayBody(double width) {
-    final timer = _timerCard();
+    final timer = KeyedSubtree(key: timerSpot, child: _timerCard());
     final pair = _pair();
-    final plan = _plan(), feed = _feed(), week = _week(), people = _people();
+    final plan = KeyedSubtree(key: planSpot, child: _plan());
+    final week = KeyedSubtree(key: weekSpot, child: _week());
+    final feed = _feed(), people = _people();
     final blocks = _blocks(), later = _later();
     Widget stack(List<Widget> cards) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -167,7 +174,7 @@ extension _Today on _WorkspaceState {
       spacing: _gap,
       runSpacing: _gap,
       first: HyperCard(
-        onTap: () => go(Place.settings),
+        onTap: () => go(Place.time),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -261,16 +268,24 @@ extension _Today on _WorkspaceState {
           _CardHead(w.hoursThisWeek, end: w.duration(c.totalMinutes(monday))),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            child: _WeekBars(
-              words: w,
-              daily: c.dailyMinutes(monday),
-              week: monday,
-            ),
+            child: _weekBars(monday),
           ),
         ],
       ),
     );
   }
+
+  /// The days of the week from [monday], today's in the accent.
+  Widget _weekBars(DateTime monday) => _Bars([
+    for (final (i, minutes) in c.dailyMinutes(monday).indexed)
+      (
+        value: minutes.toDouble(),
+        now: addDays(monday, i) == studyToday,
+        name: w.weekdayShort(addDays(monday, i)),
+        letter: w.weekdayNarrow(addDays(monday, i)),
+        spoken: '${w.weekday(addDays(monday, i))}, ${w.duration(minutes)}',
+      ),
+  ]);
 
   Widget _people() => _rows(key: const ValueKey('today-team'), w.teamActivity, [
     for (final p in team)
@@ -386,55 +401,70 @@ class _RingPainter extends CustomPainter {
       value != old.value || track != old.track || color != old.color;
 }
 
-// A week in seven bars: grey, and today's in the accent.
-class _WeekBars extends StatelessWidget {
-  const _WeekBars({
-    required this.words,
-    required this.daily,
-    required this.week,
-  });
-  final StintWords words;
+/// One of a row of bars: how long it is, whether it is the one of now, its
+/// name, a letter for it where the names would touch, and what is spoken.
+typedef _Bar = ({
+  double value,
+  bool now,
+  String name,
+  String letter,
+  String spoken,
+});
 
-  /// Its Monday.
-  final DateTime week;
-  final List<int> daily;
+// Bars over their names: grey, and the one of now in the accent.
+class _Bars extends StatelessWidget {
+  const _Bars(this.bars, {this.height = 168, this.grows = false});
+  final List<_Bar> bars;
+  final double height;
+
+  /// Whether they grow from the ground as they come.
+  final bool grows;
 
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
     final c = theme.colors;
-    final most = daily.fold(1, math.max);
+    final most = bars.fold<double>(1, (most, bar) => math.max(most, bar.value));
     final style = theme.textTheme.caption;
     return SizedBox(
-      height: 168,
+      height: height,
       child: LayoutBuilder(
         builder: (context, box) {
-          // A letter for each day where their short names would touch.
-          final letters =
-              [for (var i = 0; i < 7; i++) words.weekdayShort(addDays(week, i))]
-                  .any(
-                    (name) =>
-                        textWidth(context, name, style) > box.maxWidth / 7 - 6,
-                  );
+          final letters = bars.any(
+            (bar) =>
+                textWidth(context, bar.name, style) >
+                box.maxWidth / bars.length - 6,
+          );
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final (i, minutes) in daily.indexed)
+              for (final bar in bars)
                 Expanded(
                   child: Semantics(
-                    label:
-                        '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+                    label: bar.spoken,
                     excludeSemantics: true,
                     child: Column(
                       children: [
                         Expanded(
                           child: Align(
                             alignment: Alignment.bottomCenter,
-                            child: FractionallySizedBox(
-                              heightFactor: math.max(minutes / most, 0.03),
+                            child: TweenAnimationBuilder<double>(
+                              tween: Tween(
+                                begin: grows ? 0 : null,
+                                end: math.max(bar.value / most, 0.03),
+                              ),
+                              duration: rawReduceMotionOf(context)
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 500),
+                              curve: Curves.easeOutCubic,
+                              builder: (_, share, column) =>
+                                  FractionallySizedBox(
+                                    heightFactor: share,
+                                    child: column,
+                                  ),
                               child: DecoratedBox(
                                 decoration: BoxDecoration(
-                                  color: addDays(week, i) == studyToday
+                                  color: bar.now
                                       ? theme.feel.accent ?? c.accent
                                       : c.fill,
                                   borderRadius: BorderRadius.circular(6),
@@ -449,15 +479,11 @@ class _WeekBars extends StatelessWidget {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          letters
-                              ? words.weekdayNarrow(addDays(week, i))
-                              : words.weekdayShort(addDays(week, i)),
+                          letters ? bar.letter : bar.name,
                           maxLines: 1,
                           softWrap: false,
                           style: style.copyWith(
-                            color: addDays(week, i) == studyToday
-                                ? c.ink
-                                : c.inkFaint,
+                            color: bar.now ? c.ink : c.inkFaint,
                           ),
                         ),
                       ],

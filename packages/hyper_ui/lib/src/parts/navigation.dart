@@ -671,6 +671,121 @@ class HyperNavigationBar extends StatelessWidget {
   }
 }
 
+/// An app's places under each other, for the side of a tablet or a desktop
+/// window: a grey pill lies under the open one.
+///
+/// [HyperScaffold] brings a list at the side by itself on a wide window. Use
+/// this where an app lays out its own frame, or in a [HyperSideSheet].
+///
+/// {@category Navigation}
+class HyperNavigationRail extends StatelessWidget {
+  /// A rail of [destinations] with the one at [selectedIndex] open.
+  const HyperNavigationRail({
+    super.key,
+    required this.destinations,
+    required this.selectedIndex,
+    required this.onDestinationSelected,
+    this.extended = false,
+    this.header,
+    this.footer,
+    this.semanticLabel,
+    this.style,
+  });
+
+  /// The places, in order.
+  final List<HyperDestination> destinations;
+
+  /// Which is open.
+  final int selectedIndex;
+
+  /// Called with the place chosen; null turns them off.
+  final ValueChanged<int>? onDestinationSelected;
+
+  /// Whether the names stand beside the icons, as in a list, rather than
+  /// under them.
+  final bool extended;
+
+  /// What stands over the places.
+  final Widget? header;
+
+  /// What stands at the rail's foot.
+  final Widget? footer;
+
+  /// Its name for a screen reader.
+  final String? semanticLabel;
+
+  /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].
+  final HyperStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, HyperTheme.of(context).navigationStyle];
+    final part = HyperPart(context, layers, const {});
+    final choose = onDestinationSelected;
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      label: semanticLabel,
+      child: SizedBox(
+        width: extended ? null : 76,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (header case final top?) ...[top, const SizedBox(height: 12)],
+            Expanded(
+              child: SingleChildScrollView(
+                child: HyperPillRow(
+                  index: selectedIndex,
+                  direction: Axis.vertical,
+                  gap: extended ? 2 : 8,
+                  pill: (context, held) => _pill(part, layers, held: held),
+                  children: [
+                    for (final (index, destination) in destinations.indexed)
+                      RawButton(
+                        onPressed: choose == null ? null : () => choose(index),
+                        selected: index == selectedIndex,
+                        semanticSelected: index == selectedIndex,
+                        semanticLabel: destination.badge == null
+                            ? destination.label
+                            : '${destination.label}, ${destination.badge}',
+                        excludeSemantics: true,
+                        mouseCursor: HyperPart.cursor(
+                          layers,
+                          enabled: choose != null,
+                        ),
+                        builder: (context, states, _) => _Place(
+                          destination: destination,
+                          names: destinations.map((d) => d.label),
+                          open: index == selectedIndex,
+                          wide: extended,
+                          states: states,
+                          layers: layers,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            ?footer,
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('destinations', destinations.length))
+      ..add(IntProperty('selectedIndex', selectedIndex))
+      ..add(FlagProperty('extended', value: extended, ifTrue: 'extended'))
+      ..add(
+        DiagnosticsProperty<HyperStyle>('style', style, defaultValue: null),
+      );
+  }
+}
+
 /// A row of the list at a wide window's side, under the app's places: a
 /// project, a folder.
 ///

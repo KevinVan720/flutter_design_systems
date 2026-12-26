@@ -44,6 +44,7 @@ class HyperToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
     this.overflowBuilder,
     this.framed = true,
+    this.isFloating = false,
     this.style,
   });
 
@@ -62,6 +63,10 @@ class HyperToolbar extends StatelessWidget {
 
   /// Whether it stands on a piece of its own, or on the page.
   final bool framed;
+
+  /// Whether it floats over the page, as a phone's bar of places does, rather
+  /// than stand on it.
+  final bool isFloating;
 
   /// Its look over [HyperThemeData.toolbarStyle]: the face, the corner and
   /// the padding.
@@ -101,10 +106,13 @@ class HyperToolbar extends StatelessWidget {
       child: framed
           ? part.surface(
               HyperFace(
-                fill: part.ground == HyperGroundKind.page
+                fill: isFloating
+                    ? part.colors.bar
+                    : part.ground == HyperGroundKind.page
                     ? part.colors.card
                     : part.ground.fillColor(part.colors),
                 radius: 100,
+                lift: isFloating ? HyperLift.low : HyperLift.none,
               ),
               child: Padding(
                 padding: part.padding(const EdgeInsets.all(4)),
@@ -120,6 +128,7 @@ class HyperToolbar extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(IntProperty('children', children.length))
+      ..add(FlagProperty('isFloating', value: isFloating, ifTrue: 'floating'))
       ..add(
         EnumProperty<Axis>(
           'direction',

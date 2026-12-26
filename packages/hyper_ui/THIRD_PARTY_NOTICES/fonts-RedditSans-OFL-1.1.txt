@@ -1,3 +1,9 @@
+Changed for hyper_ui, 2026: assets/fonts/RedditSans.ttf also draws the narrow
+no-break space (U+202F), as wide as its no-break space. Nothing else differs
+from the original.
+
+---
+
 Reddit Sans
 Copyright © 2020-23, Reddit, Inc. (https://github.com/reddit/redditsans)
 This Font Software is licensed under the SIL Open Font License, Version 1.1.

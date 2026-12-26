@@ -143,7 +143,11 @@ class HyperCommandPalette extends StatelessWidget {
             ),
             itemBuilder: (context, command, states) => HyperMenuRow(
               label: Text(command.label),
-              states: states,
+              // The keys are in the field; the row Enter runs has its grey.
+              states: {
+                for (final state in states)
+                  state == WidgetState.focused ? WidgetState.hovered : state,
+              },
               leading:
                   command.leading ?? (icons ? const SizedBox(width: 20) : null),
               // A phone has no keys to press.

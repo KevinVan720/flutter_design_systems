@@ -1,0 +1,6 @@
+{
+  "widget": "HyperTimeline",
+  "parameters": {
+    "entries": "The events, from the top down. Each `HyperTimelineEntry` has a title, and can have a time, details, a status, and a mark of its own such as `HyperWorkMark`."
+  }
+}

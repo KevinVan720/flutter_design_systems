@@ -4,6 +4,9 @@ part of '../stint_hyper.dart';
 const _places = [
   (Place.today, HyperIcons.home, HyperIcons.homeOutline),
   (Place.tasks, HyperIcons.checklist, HyperIcons.success),
+  (Place.projects, HyperIcons.folder, HyperIcons.folderOutline),
+  (Place.time, HyperIcons.clockFilled, HyperIcons.clock),
+  (Place.assistant, HyperIcons.chat, HyperIcons.chatOutline),
   (Place.settings, HyperIcons.settings, HyperIcons.settings),
 ];
 
@@ -16,7 +19,7 @@ const _projectTiles = {
   'fair': (Color(0xFFFFB300), HyperIcons.book),
 };
 
-const _faces = {
+const _faceColors = {
   'maya': Color(0xFF3482FF),
   'sam': Color(0xFFFF6700),
   'noor': Color(0xFF7667F8),
@@ -28,6 +31,9 @@ const _faces = {
 const double _gap = 12;
 const double _reading = 640;
 
+// The list beside its detail.
+const double _listWidth = 420;
+
 class _WorkspaceState extends State<_Workspace> {
   // The list's and the open task's notices, each in its pane side by side.
   late final notices = PaneNotices((pane) => HyperToaster(child: pane));
@@ -37,7 +43,20 @@ class _WorkspaceState extends State<_Workspace> {
   HyperThemeData get theme => HyperTheme.of(context);
   final search = TextEditingController();
   final taskNavigator = GlobalKey<NavigatorState>();
+  final projectNavigator = GlobalKey<NavigatorState>();
+
+  // Projects and Team are two pages with one control over them: under this key
+  // it goes from one to the other, so that its pill moves with it.
+  final projectTabs = GlobalKey();
+  late final projectTree = ProjectTree(c, HyperTreeController<String>.new);
+  late final budget = BudgetText(c);
   bool deciding = false;
+
+  // What the tour points at on Today.
+  final timerSpot = GlobalKey(),
+      planSpot = GlobalKey(),
+      weekSpot = GlobalKey(),
+      commandSpot = GlobalKey();
 
   // On a phone a new task slides in over the page it was called from: that page
   // stays under it although the place is Tasks by then.
@@ -54,6 +73,8 @@ class _WorkspaceState extends State<_Workspace> {
   @override
   void dispose() {
     search.dispose();
+    projectTree.dispose();
+    budget.dispose();
     super.dispose();
   }
 
@@ -119,6 +140,151 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  Future<void> takeTour() async {
+    await go(Place.today);
+    if (mounted && c.place == Place.today) c.startTour();
+  }
+
+  void palette() {
+    if (!c.signedIn || deciding) return;
+    showHyperCommandPalette(
+      context,
+      hintText: w.findCommand,
+      commands: [
+        for (final (place, _, icon) in _places)
+          HyperCommand(
+            label: w.place(place),
+            icon: HyperIcon(icon),
+            onPressed: () => go(place),
+          ),
+        HyperCommand(
+          label: w.newTask,
+          icon: const HyperIcon(HyperIcons.add),
+          onPressed: create,
+        ),
+        HyperCommand(
+          label: w.addEntry,
+          icon: const HyperIcon(HyperIcons.timer),
+          onPressed: addTime,
+        ),
+        HyperCommand(
+          label: w.takeTour,
+          icon: const HyperIcon(HyperIcons.info),
+          onPressed: takeTour,
+        ),
+        if (c.draft != null)
+          HyperCommand(
+            label: w.save,
+            icon: const HyperIcon(HyperIcons.check),
+            shortcut: stintShortcut(context, LogicalKeyboardKey.keyS),
+            onPressed: save,
+          ),
+      ],
+    );
+  }
+
+  /// Opens the command list. A phone has no keyboard to press K on, so its
+  /// name there is without the keys.
+  Widget get command => HyperTooltip(
+    message: wide
+        ? '${w.commands}  ${stintShortcut(context, LogicalKeyboardKey.keyK)}'
+        : w.commands,
+    child: HyperIconButton.plain(
+      icon: const HyperIcon(HyperIcons.search),
+      semanticLabel: w.commands,
+      onPressed: palette,
+    ),
+  );
+
+  /// A short form of its own: a sheet from below on a phone, a dialog on a
+  /// wider window, with [action] as its main button. [other] takes the place
+  /// of Cancel.
+  Future<bool?> raise({
+    required String title,
+    required WidgetBuilder builder,
+    required String action,
+    required bool Function() onAction,
+    String? other,
+    VoidCallback? onOther,
+  }) {
+    List<Widget> buttons(BuildContext context) => [
+      HyperButton(
+        onPressed: () {
+          onOther?.call();
+          Navigator.pop(context);
+        },
+        child: Text(other ?? w.cancel),
+      ),
+      HyperButton.primary(
+        onPressed: () {
+          if (onAction()) Navigator.pop(context, true);
+        },
+        child: Text(action),
+      ),
+    ];
+    if (wide) {
+      return showHyperDialog<bool>(
+        context: context,
+        builder: (context) => HyperDialog(
+          title: Text(title),
+          content: builder(context),
+          actions: buttons(context),
+        ),
+      );
+    }
+    return showHyperBottomSheet<bool>(
+      context: context,
+      title: Text(title),
+      builder: builder,
+      actions: [
+        // A sheet has its cross; Cancel would say it twice.
+        for (var i = other == null ? 1 : 0; i < 2; i++)
+          Builder(builder: (context) => buttons(context)[i]),
+      ],
+    );
+  }
+
+  /// A dialog with wheels, turned to [at] at first: what they were turned to,
+  /// or null when it was left without.
+  Future<List<int>?> turnWheels({
+    required String title,
+    required List<int> at,
+    required List<HyperWheelColumn> Function(List<int> at) columns,
+    bool isLarge = false,
+  }) => showHyperDialog<List<int>>(
+    context: context,
+    builder: (context) => StatefulBuilder(
+      builder: (context, turn) {
+        final wheels = columns(at);
+        // A shorter month takes the day back to its last.
+        final to = [
+          for (final (i, wheel) in wheels.indexed)
+            math.min(at[i], wheel.itemCount - 1),
+        ];
+        return HyperDialog(
+          title: Text(title),
+          content: HyperWheelPicker(
+            semanticLabel: title,
+            isLarge: isLarge,
+            columns: wheels,
+            selection: to,
+            onChanged: (next) => turn(() => at = next),
+          ),
+          actions: [
+            HyperButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(w.cancel),
+            ),
+            HyperButton.primary(
+              onPressed: () => Navigator.pop(context, to),
+              child: Text(RawWidgetsLocalizations.of(context).doneButtonLabel),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+
   // How wide a column to read or fill in is in [whole].
   double column(double whole) => math.min(whole - 2 * margin, _reading);
 
@@ -171,14 +337,17 @@ class _WorkspaceState extends State<_Workspace> {
         child: Center(child: HyperSpinner(size: 28)),
       ),
     ),
-    DataState.error => _Empty(
-      title: w.loadError,
-      message: w.retryHelp,
-      action: HyperButton(
-        size: HyperButtonSize.medium,
-        onPressed: c.refresh,
-        child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
-      ),
+    DataState.error => HyperStatusView(
+      icon: HyperIcons.warning,
+      title: Text(w.loadError),
+      message: Text(w.retryHelp),
+      actions: [
+        HyperButton(
+          size: HyperButtonSize.medium,
+          onPressed: c.refresh,
+          child: Text(RawWidgetsLocalizations.of(context).retryButtonLabel),
+        ),
+      ],
     ),
   };
 
@@ -187,7 +356,7 @@ class _WorkspaceState extends State<_Workspace> {
       initials: _initials(c.personName(person)),
       size: size,
       style: HyperStyle(
-        backgroundColor: WidgetStatePropertyAll(_faces[person]),
+        backgroundColor: WidgetStatePropertyAll(_faceColors[person]),
       ),
     ),
   );
@@ -199,13 +368,16 @@ class _WorkspaceState extends State<_Workspace> {
       if (!c.signedIn) {
         return SafeArea(
           child: Center(
-            child: _Empty(
-              title: w.signedOut,
-              action: HyperButton.primary(
-                size: HyperButtonSize.medium,
-                onPressed: () => c.signIn(true),
-                child: Text(w.returnToStudio),
-              ),
+            child: HyperStatusView(
+              icon: HyperIcons.user,
+              title: Text(w.signedOut),
+              actions: [
+                HyperButton.primary(
+                  size: HyperButtonSize.medium,
+                  onPressed: () => c.signIn(true),
+                  child: Text(w.returnToStudio),
+                ),
+              ],
             ),
           ),
         );
@@ -216,25 +388,35 @@ class _WorkspaceState extends State<_Workspace> {
       } else if (c.draft == null) {
         _under = null;
       }
-      final at = _places.indexWhere((p) => p.$1 == c.place);
-      return HyperScaffold(
+      // A phone's bar has no place for Settings: it opens from Today.
+      final places = [
+        for (final place in _places)
+          if (wide || Place.bar.contains(place.$1)) place,
+      ];
+      final here = wide ? c.place : c.place.inBar;
+      final shell = HyperScaffold(
         destinations: [
-          for (final (place, icon, sideIcon) in _places)
+          for (final (place, icon, sideIcon) in places)
             HyperDestination(
               icon: HyperIcon(icon),
               sideIcon: HyperIcon(sideIcon),
               label: wide ? w.place(place) : w.placeShort(place),
             ),
         ],
-        selectedIndex: math.max(0, at),
-        onDestinationSelected: (i) => go(_places[i].$1),
-        showNavigation: c.draft == null,
+        selectedIndex: places.indexWhere((place) => place.$1 == here),
+        onDestinationSelected: (i) => go(places[i].$1),
+        showNavigation:
+            c.draft == null &&
+            c.openedProject == null &&
+            !c.selecting &&
+            c.place != Place.settings,
         floatingAction: HyperFloatingActionButton(
           icon: const HyperIcon(HyperIcons.add),
           semanticLabel: w.newTask,
           onPressed: create,
         ),
         sideActions: [
+          command,
           HyperIconButton.plain(
             icon: const HyperIcon(HyperIcons.add),
             semanticLabel: w.newTask,
@@ -247,16 +429,42 @@ class _WorkspaceState extends State<_Workspace> {
             HyperSideItem(
               icon: _projectTile(project.id),
               label: c.projectName(project.id),
-              onPressed: () => c.showProjectTasks(project.id),
+              selected:
+                  c.place == Place.projects && c.openedProject == project.id,
+              onPressed: () async {
+                if (await mayLeave() && mounted) c.showProject(project.id);
+              },
             ),
         ],
         body: StintPane.body(
           child: switch (c.place) {
             Place.today => today(),
+            Place.tasks => tasks(),
+            Place.projects => projectsPlace(),
+            Place.time => time(),
+            Place.assistant => assistant(),
             Place.settings => settings(),
-            _ => tasks(),
           },
         ),
+      );
+      return HyperTour(
+        steps: [
+          for (final (i, (spot, side)) in [
+            (timerSpot, RawPopoverSide.below),
+            (planSpot, RawPopoverSide.above),
+            (weekSpot, RawPopoverSide.above),
+            (commandSpot, RawPopoverSide.below),
+          ].indexed)
+            HyperTourStep(
+              target: spot,
+              side: side,
+              title: Text(w.tour[i].$1),
+              body: Text(w.tour[i].$2),
+            ),
+        ],
+        step: c.tourStep,
+        onStepChanged: c.showTourStep,
+        child: shell,
       );
     },
   );
@@ -275,59 +483,19 @@ String _initials(String name) => name
     .map((part) => part.characters.first.toUpperCase())
     .join();
 
-// Where there is nothing: a quiet picture, a line and what to do about it.
-class _Empty extends StatelessWidget {
-  const _Empty({required this.title, this.message, this.action});
+// The first line of a card with rows: its name and a figure at its end.
+class _CardHead extends StatelessWidget {
+  const _CardHead(this.title, {this.end, this.over = false});
   final String title;
-  final String? message;
-  final Widget? action;
+  final String? end;
+
+  /// Whether [end] tells of more than was planned.
+  final bool over;
 
   @override
   Widget build(BuildContext context) {
     final theme = HyperTheme.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 72),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          HyperIcon(
-            HyperIcons.sheet,
-            size: 56,
-            weight: 1.2,
-            color: theme.colors.inkOff,
-          ),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.body.copyWith(color: theme.colors.inkFaint),
-          ),
-          if (message case final words?)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text(
-                words,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.secondary,
-              ),
-            ),
-          if (action case final button?)
-            Padding(padding: const EdgeInsets.only(top: 20), child: button),
-        ],
-      ),
-    );
-  }
-}
-
-// The first line of a card with rows: its name and a figure at its end.
-class _CardHead extends StatelessWidget {
-  const _CardHead(this.title, {this.end});
-  final String title;
-  final String? end;
-
-  @override
-  Widget build(BuildContext context) {
-    final type = HyperTheme.of(context).textTheme;
+    final type = theme.textTheme;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 15, 16, 8),
       child: Wrap(
@@ -336,9 +504,53 @@ class _CardHead extends StatelessWidget {
         spacing: 12,
         children: [
           Semantics(header: true, child: Text(title, style: type.bodyStrong)),
-          if (end case final words?) Text(words, style: type.secondary),
+          if (end case final words?)
+            Text(
+              words,
+              style: type.secondary.copyWith(
+                color: over ? theme.colors.warning : null,
+              ),
+            ),
         ],
       ),
     );
   }
+}
+
+// A section of a page as a card: its name and a figure at its end, then
+// [child]; [rows] reach from edge to edge.
+class _Section extends StatelessWidget {
+  const _Section({
+    required this.title,
+    this.end,
+    this.over = false,
+    this.rows = false,
+    required this.child,
+  });
+  final String title;
+  final String? end;
+
+  /// Whether [end] tells of more than was planned.
+  final bool over;
+  final bool rows;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => HyperCard(
+    style: const HyperStyle(padding: WidgetStatePropertyAll(EdgeInsets.zero)),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _CardHead(title, end: end, over: over),
+        if (rows)
+          child
+        else
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+            child: child,
+          ),
+      ],
+    ),
+  );
 }

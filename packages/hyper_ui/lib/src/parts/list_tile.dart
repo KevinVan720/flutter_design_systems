@@ -168,9 +168,14 @@ class _Row extends StatelessWidget {
           padding: part.padding(
             EdgeInsets.symmetric(
               horizontal: 16,
-              vertical: second == null
-                  ? 9
-                  : 15.5 + part.theme.density.heightDelta / 2,
+              // Rows of large text stand further apart.
+              vertical: MediaQuery.textScalerOf(context)
+                  .clamp(maxScaleFactor: 1.5)
+                  .scale(
+                    second == null
+                        ? 9
+                        : 15.5 + part.theme.density.heightDelta / 2,
+                  ),
             ),
           ),
           child: IconTheme.merge(

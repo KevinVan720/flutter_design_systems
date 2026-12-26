@@ -85,6 +85,7 @@ Widget hyperField({
   bool enabled = true,
   FocusNode? focusNode,
   bool? mergeSemantics,
+  bool showsLabel = true,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -95,13 +96,18 @@ Widget hyperField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) => _frame(HyperTheme.of(context), parts),
+  builder: (context, parts) =>
+      _frame(HyperTheme.of(context), parts, showsLabel: showsLabel),
   child: child,
 );
 
-Widget _frame(HyperThemeData theme, RawInputDecoratorDetails parts) {
+Widget _frame(
+  HyperThemeData theme,
+  RawInputDecoratorDetails parts, {
+  required bool showsLabel,
+}) {
   final c = theme.colors;
-  final label = parts.label;
+  final label = showsLabel ? parts.label : null;
   final error = parts.errorText;
   final helper = parts.helperText;
   final name = theme.textTheme.secondary.copyWith(

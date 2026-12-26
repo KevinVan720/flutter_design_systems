@@ -129,6 +129,12 @@ abstract final class HyperIcons {
     filled: true,
   );
 
+  /// A folder in outline.
+  static const folderOutline = HyperIconData(
+    'M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9'
+    'L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z',
+  );
+
   /// A bell.
   static const bell = HyperIconData(
     'M221.8,175.94C216.25,166.38,208,139.33,208,104a80,80,0,1,0-160,0'
@@ -409,6 +415,13 @@ abstract final class HyperIcons {
     'a16,16,0,0,1-20.24-20.24l11.35-34.05A104,104,0,1,1,232,128Z',
     box: Size(256, 256),
     filled: true,
+  );
+
+  /// A speech bubble in outline.
+  static const chatOutline = HyperIconData(
+    'M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29'
+    'a1 1 0 0 0 1.236 1.168l3.413-.998'
+    'a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719',
   );
 
   /// Small stars: an assistant.

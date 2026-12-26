@@ -65,7 +65,9 @@ class HyperMedia extends StatelessWidget {
       color: part.look.backgroundColor ?? part.ground.fillColor(c),
       child:
           picture ??
-          Center(
+          // In a small frame the icon is smaller too.
+          FittedBox(
+            fit: BoxFit.scaleDown,
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: HyperIcon(

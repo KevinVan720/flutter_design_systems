@@ -34,6 +34,83 @@ class _EditorState extends State<_Editor> {
     if (await widget.studio.mayLeave() && mounted) c.openTask(null);
   }
 
+  /// Up from the task: to the projects, or to [project]'s page.
+  Future<void> up([String? project]) async {
+    if (!await widget.studio.mayLeave() || !mounted) return;
+    project == null ? c.navigate(Place.projects) : c.showProject(project);
+  }
+
+  // The day the task is due, from three wheels.
+  Future<void> _pickDue(TaskDraft d) async {
+    const first = 2020;
+    final due = d.task.due;
+    // The wheels in the order the language writes a date.
+    final order = switch (w.language) {
+      StintLanguage.en => const [1, 2, 0],
+      StintLanguage.zh => const [0, 1, 2],
+      _ => const [2, 1, 0],
+    };
+    List<int> date(List<int> at) => [
+      for (var part = 0; part < 3; part++) at[order.indexOf(part)],
+    ];
+    final names = RawWidgetsLocalizations.of(context);
+    final to = await widget.studio.turnWheels(
+      title: w.due,
+      at: [
+        for (final part in order)
+          [due.year - first, due.month - 1, due.day - 1][part],
+      ],
+      columns: (at) {
+        final [year, month, _] = date(at);
+        final wheels = [
+          HyperWheelColumn(
+            itemCount: 21,
+            itemLabel: (i) => '${first + i}',
+            semanticLabel: names.dateFieldYearLabel,
+          ),
+          HyperWheelColumn(
+            itemCount: 12,
+            itemLabel: (i) => names.formatShortMonth(DateTime(2026, i + 1)),
+            semanticLabel: names.dateFieldMonthLabel,
+          ),
+          HyperWheelColumn(
+            itemCount: DateTime(first + year, month + 2, 0).day,
+            itemLabel: (i) => w.number(i + 1),
+            semanticLabel: names.dateFieldDayLabel,
+          ),
+        ];
+        return [for (final part in order) wheels[part]];
+      },
+    );
+    if (to == null || !mounted) return;
+    final [year, month, day] = date(to);
+    d.setDue(DateTime(first + year, month + 1, day + 1));
+  }
+
+  // When the reminder comes, from an hour and a minute wheel.
+  Future<void> _pickReminder(TaskDraft d) async {
+    final names = RawWidgetsLocalizations.of(context);
+    final to = await widget.studio.turnWheels(
+      title: w.reminderTime,
+      isLarge: true,
+      at: [d.task.reminderMinute ~/ 60, d.task.reminderMinute % 60],
+      columns: (_) => [
+        HyperWheelColumn(
+          itemCount: 24,
+          itemLabel: (i) => '$i'.padLeft(2, '0'),
+          semanticLabel: names.timePickerHourLabel,
+        ),
+        HyperWheelColumn(
+          itemCount: 60,
+          itemLabel: (i) => '$i'.padLeft(2, '0'),
+          semanticLabel: names.timePickerMinuteLabel,
+        ),
+      ],
+    );
+    if (to == null || !mounted) return;
+    d.edit(d.task.copyWith(reminderMinute: to[0] * 60 + to[1]));
+  }
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
@@ -85,7 +162,7 @@ class _EditorState extends State<_Editor> {
                 isDestructiveAction: true,
                 onPressed: () {
                   c.openTask(null);
-                  widget.studio.deleteTask(d.original);
+                  widget.studio.deleteTasks({d.original.id});
                 },
               ),
             ],
@@ -107,6 +184,20 @@ class _EditorState extends State<_Editor> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const SizedBox(height: 6),
+              if (!d.isNew && widget.studio.wide) ...[
+                HyperBreadcrumb(
+                  semanticLabel: w.breadcrumb,
+                  crumbs: [
+                    HyperCrumb(label: w.projects, onPressed: up),
+                    HyperCrumb(
+                      label: c.projectName(d.original.project),
+                      onPressed: () => up(d.original.project),
+                    ),
+                    HyperCrumb(label: w.text(d.original.title)),
+                  ],
+                ),
+                const SizedBox(height: 6),
+              ],
               if (!d.isNew) ...[
                 HyperTabBar(
                   semanticLabel: w.taskDetail,
@@ -187,7 +278,12 @@ class _EditorState extends State<_Editor> {
   );
 
   Widget _comments() {
-    if (c.thread(widget.id).isEmpty) return _Empty(title: w.noComments);
+    if (c.thread(widget.id).isEmpty) {
+      return HyperStatusView(
+        icon: HyperIcons.chatOutline,
+        title: Text(w.noComments),
+      );
+    }
     final type = HyperTheme.of(context).textTheme;
     return HyperCard(
       child: TaskThread(
@@ -292,25 +388,29 @@ class _EditorState extends State<_Editor> {
                 ),
             ],
           ),
-          _Choice(
-            name: w.due,
-            value: w.dueDate(t.due),
-            entries: [
-              for (var i = 0; i < 7; i++)
-                HyperMenuEntry(
-                  label:
-                      '${w.weekday(addDays(studyToday, i))}${w.dot}${w.shortDate(addDays(studyToday, i))}',
-                  checked: t.due == addDays(studyToday, i),
-                  onPressed: () => d.setDue(addDays(studyToday, i)),
-                ),
-            ],
+          HyperListTile(
+            title: Text(w.due),
+            trailing: Text(w.dueDate(t.due)),
+            showArrow: true,
+            onTap: () => _pickDue(d),
+          ),
+          _Switch(
+            title: w.done,
+            value: t.done,
+            onChanged: (on) => d.edit(t.copyWith(done: on)),
           ),
           _Switch(
             title: w.reminder,
-            under: t.reminder ? w.clock(t.reminderMinute) : null,
             value: t.reminder,
             onChanged: (on) => d.edit(t.copyWith(reminder: on)),
           ),
+          if (t.reminder)
+            HyperListTile(
+              title: Text(w.reminderTime),
+              trailing: Text(w.clock(t.reminderMinute)),
+              showArrow: true,
+              onTap: () => _pickReminder(d),
+            ),
         ],
       ),
       HyperCard(
@@ -370,6 +470,7 @@ class _EditorState extends State<_Editor> {
           ],
         ),
       ),
+      if (!d.isNew) _attachments(d.original),
       if (!d.isNew)
         HyperListGroup(
           children: [
@@ -392,6 +493,103 @@ class _EditorState extends State<_Editor> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: _gap,
       children: fields,
+    );
+  }
+
+  /// The task's files and the place to add more: the button opens the
+  /// device's chooser, and on the web files can be let go on it.
+  Widget _attachments(Task t) {
+    final files = c.attachments(t.id);
+    final shown = [
+      for (final a in files)
+        if (!a.uploading) a,
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        FileDropTarget(
+          onDrop: (dropped) => c.attach(t.id, dropped),
+          builder: (_, over) => HyperFileUpload(
+            labelText: w.attachments,
+            buttonLabel: w.addFiles,
+            helperText: takesDroppedFiles && widget.studio.wide
+                ? w.dropFiles
+                : w.attachHelp,
+            onPressed: () => c.addFiles(t.id),
+            dragging: over,
+          ),
+        ),
+        if (files.isNotEmpty)
+          HyperListGroup(children: [for (final a in files) _file(a, shown)]),
+      ],
+    );
+  }
+
+  /// A file of the task: on its way, how far it has got and a button to stop
+  /// it; there, a row that opens it in the viewer.
+  Widget _file(Attachment a, List<Attachment> shown) => HyperListTile(
+    leading: ExcludeSemantics(
+      child: SizedBox(
+        width: 52,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            HyperMedia(
+              aspectRatio: 4 / 3,
+              placeholderIcon: a.kind == AttachmentKind.document
+                  ? HyperIcons.document
+                  : HyperIcons.picture,
+              style: const HyperStyle(
+                borderRadius: WidgetStatePropertyAll(
+                  BorderRadius.all(Radius.circular(8)),
+                ),
+              ),
+              child: a.picture == null
+                  ? null
+                  : Image(image: a.picture!, fit: BoxFit.cover),
+            ),
+            if (a.uploading) const HyperSpinner(),
+          ],
+        ),
+      ),
+    ),
+    title: Text(w.text(a.name)),
+    subtitle: Text(
+      a.uploading
+          ? w.uploading(a.sent)
+          : '${w.fileSize(a.size)}${w.dot}${c.personName(a.person)}',
+    ),
+    trailing: a.uploading
+        ? HyperIconButton.plain(
+            icon: const HyperIcon(HyperIcons.close),
+            semanticLabel: w.cancelUpload,
+            onPressed: () => c.removeAttachment(a.id),
+          )
+        : null,
+    showArrow: !a.uploading,
+    onTap: a.uploading
+        ? null
+        : () => showHyperDialog<void>(
+            context: context,
+            builder: (_) => _Viewer(
+              c: c,
+              files: shown,
+              start: shown.indexOf(a),
+              onRemove: _remove,
+            ),
+          ),
+  );
+
+  /// Takes [a] off the task, with a notice that puts it back.
+  void _remove(Attachment a) {
+    final removed = c.removeAttachment(a.id);
+    if (removed == null || !mounted) return;
+    showHyperToast(
+      widget.studio.notices.forDetail(context),
+      Text(w.fileRemoved(w.text(a.name))),
+      actionLabel: Text(w.undo),
+      onAction: () => c.restoreAttachment(removed),
     );
   }
 }
@@ -446,10 +644,8 @@ class _Switch extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
-    this.under,
   });
   final String title;
-  final String? under;
   final bool value;
   final ValueChanged<bool> onChanged;
 
@@ -459,7 +655,6 @@ class _Switch extends StatelessWidget {
       toggled: value,
       child: HyperListTile(
         title: Text(title),
-        subtitle: under == null ? null : Text(under!),
         trailing: ExcludeSemantics(
           child: ExcludeFocus(
             child: HyperSwitch(value: value, onChanged: onChanged),

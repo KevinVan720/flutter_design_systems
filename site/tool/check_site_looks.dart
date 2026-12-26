@@ -22,6 +22,7 @@ const designSystems = [
   'frosted',
   'gloss',
   'hologram',
+  'hyper',
   'keycap',
   'lacquer',
   'ledger',
