@@ -7,6 +7,8 @@ The first release of Northern Lights: controls in neutral greys, with coloured l
   has a drifting curtain of it.
 - `AuroraEffects` turns the light down, or off, for the app, for one kind of part or for one part. `AuroraLights` holds
   its colours: four sets, or your own.
+- `AuroraHost` for an app that stands on another app widget, `AuroraPageRoute` and `AuroraPage` for its pages, and
+  `AuroraScaffold.branches` for places that keep their own pages.
 - 109 parts on ui_core's behaviours, among them charts, date and time pickers, a command palette, and the small parts for
   chats and agents. The README lists them; each has a page with an example in the docs.
 - Every part works by finger, pointer, keyboard and screen reader, from right to left and at 200 % text, and follows

@@ -98,6 +98,8 @@ class AuroraListTile extends StatelessWidget {
       selected: selected,
       semanticSelected: selected ? true : null,
       semanticLabel: semanticLabel,
+      // A control at the row's end, such as its menu, is reached apart from it.
+      mergeSemantics: trailing == null,
       focusNode: focusNode,
       statesController: statesController,
       mouseCursor: AuroraPart.cursor(layers, enabled: enabled),

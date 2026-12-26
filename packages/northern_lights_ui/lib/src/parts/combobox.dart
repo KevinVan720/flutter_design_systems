@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'option_views.dart';
 import 'select.dart';
 import 'text_field.dart';
 
@@ -23,11 +26,13 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class AuroraCombobox<T extends Object> extends StatelessWidget {
-  /// A field that finds one of [options].
+  /// A field that finds one of [options], or one that [search] finds.
   const AuroraCombobox({
     super.key,
-    required this.options,
-    required this.displayStringForOption,
+    this.options = const [],
+    this.search,
+    this.debounceDuration,
+    this.displayStringForOption = _words,
     required this.onSelected,
     this.value,
     this.labelText,
@@ -46,6 +51,14 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
 
   /// The choices.
   final Iterable<T> options;
+
+  /// Finds the choices for what is typed, in place of matching [options]. The
+  /// list says that they are on their way, or that they did not come.
+  final FutureOr<Iterable<T>> Function(String query)? search;
+
+  /// How long typing has to rest before [search] runs; at every letter when
+  /// null.
+  final Duration? debounceDuration;
 
   /// The words of a choice; typing is matched with them.
   final String Function(T option) displayStringForOption;
@@ -94,11 +107,18 @@ class AuroraCombobox<T extends Object> extends StatelessWidget {
   /// The list's look over [AuroraThemeData.menuStyle].
   final AuroraStyle? menuStyle;
 
+  static String _words(Object? value) => value.toString();
+
   @override
   Widget build(BuildContext context) {
     final theme = AuroraTheme.of(context);
     return RawCombobox<T>(
       options: options,
+      search: search,
+      debounceDuration: debounceDuration,
+      loadingBuilder: auroraOptionsLoading,
+      errorBuilder: (context, error) =>
+          auroraOptionsFailed(context, error, style: menuStyle),
       value: value,
       onSelected: onSelected,
       displayStringForOption: displayStringForOption,
