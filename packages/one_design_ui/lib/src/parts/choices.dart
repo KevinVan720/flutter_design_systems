@@ -281,7 +281,12 @@ Widget _labelled(
   Widget control, {
   double size = 20,
 }) {
-  if (label == null) return OnePressable(child: control);
+  // In a wider place it keeps its own size.
+  if (label == null) {
+    return OnePressable(
+      child: Center(widthFactor: 1, heightFactor: 1, child: control),
+    );
+  }
   final style = part.text(part.theme.textTheme.body, part.ink(part.colors.ink));
   return OnePressable(
     alignment: AlignmentDirectional.centerStart,

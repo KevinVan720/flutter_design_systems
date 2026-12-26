@@ -122,6 +122,33 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('a switch keeps its size in a wider place', (tester) async {
+    Size track() => tester.getSize(
+      find
+          .descendant(
+            of: find.byType(OneSwitch),
+            matching: find.byType(GestureDetector),
+          )
+          .last,
+    );
+    for (final width in [null, 36.0, 300.0]) {
+      await _app(
+        tester,
+        Center(
+          child: SizedBox(
+            width: width,
+            child: OneSwitch(
+              value: true,
+              semanticLabel: 'Mail',
+              onChanged: (_) {},
+            ),
+          ),
+        ),
+      );
+      expect(track(), const Size(32, 20), reason: '$width');
+    }
+  });
+
   testWidgets('a switch follows the finger and stays where it is let go', (
     tester,
   ) async {

@@ -111,23 +111,30 @@ class _EditorState extends State<_Editor> {
     d.edit(d.task.copyWith(reminderMinute: to[0] * 60 + to[1]));
   }
 
+  // The page as it last was: closed, it is seen until it is out of the window.
+  Widget? _last;
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
       final d = c.draft;
-      if (d == null || d.task.id != widget.id) return const SizedBox.shrink();
-      return ListenableBuilder(
-        listenable: d,
-        builder: (ctx, _) => PopScope<Object?>(
-          // A finger may take the page back; what is not saved asks first.
-          canPop: !d.dirty,
-          onPopInvokedWithResult: (didPop, _) {
-            if (!didPop) close();
-          },
-          child: _page(ctx, d),
-        ),
-      );
+      final open = d != null && d.task.id == widget.id;
+      if (open) {
+        _last = ListenableBuilder(
+          listenable: d,
+          builder: (ctx, _) => PopScope<Object?>(
+            // A finger may take the page back; what is not saved asks first.
+            canPop: !d.dirty,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) close();
+            },
+            child: _page(ctx, d),
+          ),
+        );
+      }
+      final seen = open || widget.pushed && !widget.studio._leaves;
+      return (seen ? _last : null) ?? const SizedBox.shrink();
     },
   );
 

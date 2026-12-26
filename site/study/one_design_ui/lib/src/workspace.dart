@@ -75,8 +75,42 @@ class _WorkspaceState extends State<_Workspace> {
   // A page's sides.
   double get margin => wide ? 20 : 10;
 
+  // What stands open over its list on a phone: it goes back as a page does,
+  // whatever closed it.
+  String? _openTask, _openProject;
+  _Setting? _openSetting;
+  bool _leaves = false;
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_follow);
+    setting.addListener(_follow);
+    _follow();
+  }
+
+  void _follow() {
+    final task = c.draft?.task.id;
+    if (_openTask != null && task == null) _goBack(taskNavigator);
+    _openTask = task;
+    final project = c.openedProject;
+    if (_openProject != null && project == null) _goBack(projectNavigator);
+    _openProject = project;
+    final page = setting.value;
+    if (_openSetting != null && page == null) _goBack(settingsNavigator);
+    _openSetting = page;
+  }
+
+  void _goBack(GlobalKey<NavigatorState> pages) {
+    // On the way to another place there is nothing to see of it.
+    if (_leaves) return;
+    final navigator = pages.currentState;
+    if (navigator != null && navigator.canPop()) navigator.pop();
+  }
+
   @override
   void dispose() {
+    c.removeListener(_follow);
     search.dispose();
     sought.dispose();
     setting.dispose();
@@ -115,11 +149,13 @@ class _WorkspaceState extends State<_Workspace> {
 
   Future<void> go(Place place) async {
     if (!await mayLeave() || !mounted) return;
+    _leaves = true;
     if (c.draft != null) {
       c.openTask(null);
       await WidgetsBinding.instance.endOfFrame;
     }
     if (mounted) c.navigate(place);
+    _leaves = false;
   }
 
   Future<void> open(Task task) async {

@@ -180,6 +180,55 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('on a phone a page slides away as it is closed, words and all', (
+    tester,
+  ) async {
+    final back = find.byWidgetPredicate(
+      (v) => v is OneIconButton && v.semanticLabel == 'Back',
+    );
+    for (final (address, words) in [
+      ('page=detail', w.taskDetail),
+      ('page=project', 'Field guide'),
+      ('page=settings', w.weekTarget),
+    ]) {
+      await launch(tester, 390, address);
+      if (address == 'page=settings') {
+        await press(tester, find.text(words).first);
+      }
+      await rest(tester);
+      expect(find.byType(OnePage), findsOneWidget, reason: address);
+      await tester.tap(back.hitTestable());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      final pages = find.byType(OnePage);
+      expect(pages, findsNWidgets(2), reason: address);
+      expect(
+        tester.getTopLeft(pages.last).dx,
+        inExclusiveRange(10, 380),
+        reason: address,
+      );
+      expect(
+        find.descendant(of: pages.last, matching: find.text(words)),
+        findsWidgets,
+        reason: address,
+      );
+      if (address != 'page=settings') {
+        // Another place may open while it is still on its way.
+        OneScaffold shell() => tester.widget(find.byType(OneScaffold));
+        final time = shell().destinations.indexWhere(
+          (place) => place.label == w.placeShort(Place.time),
+        );
+        shell().onDestinationSelected(time);
+        await rest(tester);
+        expect(shell().selectedIndex, time, reason: address);
+      }
+      await rest(tester);
+      expect(pages, findsOneWidget, reason: address);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
+
   for (final width in [390.0, 1440.0]) {
     testWidgets('the tour walks its four stops at $width', (tester) async {
       await launch(tester, width, 'page=settings');
