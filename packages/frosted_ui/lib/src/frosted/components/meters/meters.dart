@@ -1034,8 +1034,17 @@ class _BandNames extends StatelessWidget {
                 spacing: _inset,
                 children: [
                   _swatch(t, bands[i]),
-                  Expanded(child: Text(bands[i].name ?? '', style: words)),
-                  Text(values[i], style: words.medium.tabular),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: _inset,
+                      children: [
+                        Text(bands[i].name ?? '', style: words),
+                        Text(values[i], style: words.medium.tabular),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
