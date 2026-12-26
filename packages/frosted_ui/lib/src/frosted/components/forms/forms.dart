@@ -22,6 +22,7 @@ import '../../parts/field_words.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/measure.dart' show FrostedFieldWidth;
 import '../../parts/styled.dart';
+import '../../parts/suggestion.dart';
 import '../../parts/well.dart';
 import '../../parts/words.dart';
 import '../../theme.dart';
@@ -96,6 +97,7 @@ class FrostedTextField extends StatefulWidget {
     this.maxLength,
     this.minLines,
     this.maxLines = 1,
+    this.suggestion,
     this.style,
     this.textDirection,
     super.key,
@@ -124,6 +126,12 @@ class FrostedTextField extends StatefulWidget {
   /// The most lines the well grows to before it scrolls; 1 is a single
   /// line, null grows without end ([FrostedTextArea] sets several).
   final int? maxLines;
+
+  /// How the text could read: the whole of it, with what is typed so far. The
+  /// field shows the words it adds after the caret, in grey. Tab takes them all,
+  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
+  /// typing the same letters goes on with them. Null: none.
+  final String? suggestion;
 
   /// What is wrong with the text: drawn under the well in the over text colour, in
   /// place of [helperText], with the well's edge in the same text colour.
@@ -249,6 +257,7 @@ class FrostedTextField extends StatefulWidget {
       )
       ..add(IntProperty('minLines', minLines, defaultValue: null))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(DiagnosticsProperty<Widget>('error', error, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'enabled: false'))
@@ -413,6 +422,9 @@ class _FrostedTextFieldState extends State<FrostedTextField>
       selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
       keyboardAppearance: t.brightness,
       magnifierConfiguration: FrostedTextMagnifier.configuration,
+      suggestion: widget.suggestion,
+      suggestionStyle: frostedSuggestionStyle(t),
+      suggestionButtonBuilder: frostedSuggestionButton,
       hintText: widget.hint == null
           ? widget.hintText
           : frostedPlainText(widget.hint),
@@ -555,6 +567,7 @@ class FrostedTextArea extends StatelessWidget {
     this.maxLength,
     this.minLines = 3,
     this.maxLines = 8,
+    this.suggestion,
     this.style,
     super.key,
   }) : assert(
@@ -620,6 +633,12 @@ class FrostedTextArea extends StatelessWidget {
   /// The most lines it grows to before it scrolls.
   final int maxLines;
 
+  /// How the text could read: the whole of it, with what is typed so far. The
+  /// field shows the words it adds after the caret, in grey. Tab takes them all,
+  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
+  /// typing the same letters goes on with them. Null: none.
+  final String? suggestion;
+
   /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the text's colour and style, the ring's colour or a whole side, an overlay, its shape, padding and least size, each per state.
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
@@ -649,6 +668,7 @@ class FrostedTextArea extends StatelessWidget {
     maxLength: maxLength,
     minLines: minLines,
     maxLines: maxLines,
+    suggestion: suggestion,
   );
 
   @override
@@ -688,7 +708,8 @@ class FrostedTextArea extends StatelessWidget {
       ..add(FlagProperty('autofocus', value: autofocus, ifTrue: 'autofocus'))
       ..add(IntProperty('maxLength', maxLength, defaultValue: null))
       ..add(IntProperty('minLines', minLines, defaultValue: 3))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: 8));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 8))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 

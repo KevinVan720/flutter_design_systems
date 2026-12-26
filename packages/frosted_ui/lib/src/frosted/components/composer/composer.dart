@@ -15,6 +15,7 @@ import '../../parts/field_owner.dart';
 import '../../parts/field_text.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/styled.dart';
+import '../../parts/suggestion.dart';
 import '../../theme.dart';
 import '../icon-button/round_button.dart';
 import '../pressable/pressable.dart';
@@ -59,6 +60,7 @@ class FrostedComposer extends StatefulWidget {
     this.variant = FrostedComposerVariant.messages,
     this.focusNode,
     this.autofocus = false,
+    this.suggestion,
     this.style,
     super.key,
   });
@@ -78,6 +80,12 @@ class FrostedComposer extends StatefulWidget {
 
   /// {@macro frosted.autofocus}
   final bool autofocus;
+
+  /// How the text could read: the whole of it, with what is typed so far. The
+  /// field shows the words it adds after the caret, in grey. Tab takes them all,
+  /// Option (Ctrl on Windows) with the arrow key one word, Escape hides them;
+  /// typing the same letters goes on with them. Null: none.
+  final String? suggestion;
 
   /// What the attach button does; null hides it.
   final VoidCallback? onAttach;
@@ -127,6 +135,7 @@ class FrostedComposer extends StatefulWidget {
         ),
       )
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(ObjectFlagProperty<ValueChanged<String>>.has('onSend', onSend))
       ..add(
         DiagnosticsProperty<FocusNode>(
@@ -229,7 +238,8 @@ class _FrostedComposerState extends State<FrostedComposer>
         child: Stack(
           alignment: AlignmentDirectional.topStart,
           children: [
-            if (fieldController.text.isEmpty)
+            if (fieldController.text.isEmpty &&
+                !(fieldFocus.hasFocus && (widget.suggestion ?? '').isNotEmpty))
               ExcludeSemantics(
                 child: IgnorePointer(
                   child: Text(
@@ -265,6 +275,9 @@ class _FrostedComposerState extends State<FrostedComposer>
                 selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
                 keyboardAppearance: t.brightness,
                 magnifierConfiguration: FrostedTextMagnifier.configuration,
+                suggestion: widget.suggestion,
+                suggestionStyle: frostedSuggestionStyle(t),
+                suggestionButtonBuilder: frostedSuggestionButton,
               ),
             ),
           ],
