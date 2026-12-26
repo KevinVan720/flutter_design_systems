@@ -40,7 +40,7 @@ class HyperScrollPhysics extends BouncingScrollPhysics {
     if (velocity.abs() < tolerance.velocity && !position.outOfRange) {
       return null;
     }
-    return BouncingScrollSimulation(
+    return _GivesWay(
       spring: velocity.abs() > 5000 ? _backSlow : _back,
       position: position.pixels,
       velocity: velocity,
@@ -49,5 +49,31 @@ class HyperScrollPhysics extends BouncingScrollPhysics {
       tolerance: tolerance,
       constantDeceleration: 0,
     );
+  }
+}
+
+// A wheel asks where its rows come to rest, at a time without end. A spring
+// that doesn't swing has no answer to that but NaN: they rest at the end.
+class _GivesWay extends BouncingScrollSimulation {
+  _GivesWay({
+    required super.position,
+    required super.velocity,
+    required super.leadingExtent,
+    required super.trailingExtent,
+    required super.spring,
+    required super.tolerance,
+    required super.constantDeceleration,
+  }) : _end =
+           position > trailingExtent ||
+               position >= leadingExtent && velocity > 0
+           ? trailingExtent
+           : leadingExtent;
+
+  final double _end;
+
+  @override
+  double x(double time) {
+    final at = super.x(time);
+    return at.isNaN ? _end : at;
   }
 }
