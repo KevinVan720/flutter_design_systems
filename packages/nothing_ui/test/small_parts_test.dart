@@ -73,6 +73,12 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndInset: (controller, alignment, inset, child) => NothingFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: NothingStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => NothingWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           NothingCodeBlock.lines(lines, label: label, lineNumbers: true),

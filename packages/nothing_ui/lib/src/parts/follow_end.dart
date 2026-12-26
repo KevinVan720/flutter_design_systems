@@ -78,13 +78,17 @@ class NothingFollowEnd extends StatelessWidget {
   final String Function(int count)? newLabel;
 
   /// The button's look over [NothingThemeData.followEndStyle]: every value of
-  /// [NothingStyle], and [RawStyle.motion] for the way the list goes to its end.
+  /// [NothingStyle], with [RawStyle.padding] for its distance to the list's
+  /// edges and [RawStyle.motion] for the way the list goes to its end.
   final NothingStyle? style;
 
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final name = semanticLabel ?? words.followEndLabel;
+    final edges =
+        (style?.padding ?? NothingTheme.of(context).followEndStyle?.padding)
+            ?.resolve(const {});
     final count = newCount > 0
         ? (newLabel ?? words.newCountLabel)(newCount)
         : null;
@@ -106,7 +110,7 @@ class NothingFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: edges ?? const EdgeInsets.all(12),
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
@@ -163,11 +167,9 @@ class NothingFollowEnd extends StatelessWidget {
                 minHeight: least?.height ?? part.height,
               ),
               child: Padding(
-                padding: part.padding(
-                  EdgeInsets.symmetric(
-                    horizontal: count == null ? 10 : 13,
-                    vertical: 8,
-                  ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: count == null ? 10 : 13,
+                  vertical: 8,
                 ),
                 child: Center(
                   widthFactor: 1,
