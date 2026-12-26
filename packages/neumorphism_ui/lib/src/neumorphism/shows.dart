@@ -25,17 +25,32 @@ double _lettersWidth(BuildContext context, TextStyle words) =>
 double _diameter(BuildContext context, TextStyle words, double size) =>
     math.max(size, _lettersWidth(context, words) + math.min(16, size - 21));
 
-// Letters wider than most, or three of them, are drawn a little smaller where the face has no room for them.
-Widget _letters(String letters, TextStyle words) => Center(
-  child: FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(
-      letters,
-      maxLines: 1,
-      style: words,
-      // A count is a number with its sign: it reads "+3" in either direction.
-      textDirection: letters.startsWith('+') ? TextDirection.ltr : null,
-    ),
+// Letters wider than most, or three of them, are drawn a little smaller where the face has no room for them. A
+// [radius] keeps their corners inside a round of that size.
+Widget _letters(String letters, TextStyle words, {double? radius}) => Center(
+  child: Builder(
+    builder: (context) {
+      final text = FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          letters,
+          maxLines: 1,
+          style: words,
+          // A count is a number with its sign: it reads "+3" in either direction.
+          textDirection: letters.startsWith('+') ? TextDirection.ltr : null,
+        ),
+      );
+      if (radius == null) return text;
+      // Half as tall as a capital.
+      final half =
+          MediaQuery.textScalerOf(context).scale(words.fontSize ?? 12) * .35;
+      return ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: 2 * math.sqrt(math.max(0, radius * radius - half * half)),
+        ),
+        child: text,
+      );
+    },
   ),
 );
 
@@ -295,12 +310,15 @@ class NeumorphicAvatarGroup extends StatelessWidget {
       if (all > faces.length)
         '+${words.formatNumber(all - faces.length, maximumFractionDigits: 0)}',
     ].join(', ');
-    // Each face on its own lobe: a circle in from the rim, clear of the neck to the next lobe.
-    final own = length < 2
+    // Each picture on its own lobe: a circle in from the rim, clear of the neck to the next lobe.
+    final picture = length < 2
         ? diameter / 2 - inset
         : math.min(diameter / 2 - inset, cluster.step / 2 - inset / 2);
+    // Initials have no edge to keep off the rim: they take the lobe up to a pixel from its neck.
+    final lobe = length < 2 ? picture : math.max(picture, cluster.step / 2 - 1);
     Widget bump(int i, String initials, ImageProvider? image) {
-      final fallback = _letters(initials, letters);
+      final own = image == null ? lobe : picture;
+      final fallback = _letters(initials, letters, radius: own);
       return Positioned(
         left: cluster.centre(i, rtl) - own,
         top: diameter / 2 - own,

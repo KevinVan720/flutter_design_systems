@@ -26,6 +26,7 @@
   a small one grow.
 - A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
   without a name.
+- The initials in a small `NeumorphicAvatarGroup` keep clear of the neck between two faces at 200 % text.
 
 ## 5.6.0
 
