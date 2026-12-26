@@ -41,7 +41,8 @@ export 'src/parts/date_field.dart'
 export 'src/parts/date_picker.dart';
 export 'src/parts/day_panel.dart' show showNothingDatePicker;
 export 'src/parts/description_list.dart';
-export 'src/parts/dialog.dart';
+export 'src/parts/dialog.dart'
+    hide nothingDialogFrom, nothingDialogFromAtEnd, nothingDialogOpening;
 export 'src/parts/disclosure.dart';
 export 'src/parts/donut_chart.dart';
 export 'src/parts/dot_picture.dart';
@@ -62,7 +63,7 @@ export 'src/parts/list_tile.dart';
 export 'src/parts/media.dart';
 export 'src/parts/menu_bar.dart';
 export 'src/parts/meter.dart';
-export 'src/parts/navigation.dart';
+export 'src/parts/navigation.dart' hide nothingBarBlur;
 export 'src/parts/number_field.dart';
 export 'src/parts/otp_field.dart';
 export 'src/parts/pagination.dart';
@@ -77,7 +78,7 @@ export 'src/parts/reorderable_list.dart';
 export 'src/parts/scroll_area.dart' show NothingScrollArea;
 export 'src/parts/scroll_behavior.dart';
 export 'src/parts/search_field.dart';
-export 'src/parts/section_header.dart';
+export 'src/parts/section_header.dart' hide nothingSectionWords;
 export 'src/parts/segmented.dart';
 export 'src/parts/select.dart'
     show NothingMenu, NothingMenuEntry, NothingSelect, NothingSelectItem;
