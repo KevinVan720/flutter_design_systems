@@ -181,17 +181,14 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
               : details.isDragged
               ? 1.0
               : 0.0;
-          // Under a pointer a card is a little more solid.
           return TweenAnimationBuilder(
-            tween: Tween<double>(
-              end: details.states.contains(WidgetState.hovered) ? 1 : 0,
-            ),
+            tween: ColorTween(end: _pane(t, details.states)),
             duration: motion.fast,
             curve: motion.curve,
             child: child,
-            builder: (context, hover, child) => Transform.scale(
+            builder: (context, pane, child) => Transform.scale(
               scale: 1 + _grown * up,
-              child: _card(context, details, up, hover, child!),
+              child: _card(context, details, up, pane!, child!),
             ),
           );
         },
@@ -203,22 +200,34 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
   static double _corner(FrostedThemeData t) =>
       t.corner(RawCorner.medium, FrostedCorners.r14);
 
+  static Color _light(FrostedThemeData t) =>
+      t.isDark ? t.colorScheme.textPrimary : t.glass.plane;
+
+  // How much of its own light a card has: under a pointer a little more, under
+  // the keyboard less, so that its column shows through.
+  static Color _pane(FrostedThemeData t, Set<WidgetState> states) =>
+      _light(t).withValues(
+        alpha: states.contains(WidgetState.focused)
+            ? (t.isDark ? .04 : .4)
+            : states.contains(WidgetState.hovered)
+            ? (t.isDark ? .115 : .9)
+            : (t.isDark ? .07 : .72),
+      );
+
   // A card: a light pane on its column, solid and in a deep shadow while it is
   // held.
   Widget _card(
     BuildContext context,
     RawBoardItemDetails details,
     double up,
-    double hover,
+    Color pane,
     Widget child,
   ) {
     final t = context.frostedTheme;
     final s = FrostedStyleLayers(style, t.components.board, details.states, t);
     final cut = s.cut(FrostedCorners.medium);
     final corner = FrostedStyleLayers.radiusOf(cut, 0, _corner(t));
-    final light = t.isDark ? t.colorScheme.textPrimary : t.glass.plane;
-    final rest = light.withValues(alpha: t.isDark ? .07 : .72);
-    final pointed = light.withValues(alpha: t.isDark ? .115 : .9);
+    final light = _light(t);
     final solid = t.isDark
         ? Color.alphaBlend(light.withValues(alpha: .16), t.colorScheme.surface)
         : light.withValues(alpha: 1);
@@ -236,8 +245,7 @@ class FrostedBoard<T extends Object> extends StatelessWidget {
         material: FrostedMaterial.paint,
         radius: BorderRadius.circular(corner),
         shape: cut,
-        color:
-            s.fill ?? Color.lerp(Color.lerp(rest, pointed, hover), solid, up),
+        color: s.fill ?? Color.lerp(pane, solid, up),
         ring:
             s.edge ?? (t.isDark ? t.glass.edge : FrostedChromeMetrics.litEdge),
         shadows: s.lift(
