@@ -86,15 +86,10 @@ class OneTooltip extends StatelessWidget {
         part: part,
         animation: animation,
         least: 0.9,
-        face: OneFace(
-          fill: c.menu,
-          radius: 12,
-          smooth: OneFace.running,
-          lift: OneLift.high,
-        ),
+        face: OneFace(fill: c.menu, radius: 14, lift: OneLift.high),
         child: Padding(
           padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           ),
           child: DefaultTextStyle(
             style: part.text(part.theme.textTheme.secondary, part.ink(c.ink)),

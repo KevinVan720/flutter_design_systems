@@ -206,7 +206,7 @@ class _SignPainter extends CustomPainter {
           style: letter.copyWith(
             fontSize: s * 0.68,
             height: 1,
-            fontVariations: const [FontVariation.weight(640)],
+            fontVariations: const [FontVariation.weight(600)],
             color: seen(oneOn(warning), needs),
           ),
         ),

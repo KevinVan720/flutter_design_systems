@@ -7,8 +7,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// What a page or a panel says when it has nothing to show: what happened,
-/// and what to do about it.
+/// What a page or a panel says when it has nothing to show: quiet words under
+/// a thin icon, and what to do about it.
 ///
 /// ```dart
 /// OneStatusView(
@@ -53,8 +53,8 @@ class OneStatusView extends StatelessWidget {
   /// Whether it stands in a small place: a card, a list.
   final bool compact;
 
-  /// Its look over [OneThemeData.statusViewStyle]: the icon's piece and colour, the title's words and the
-  /// padding.
+  /// Its look over [OneThemeData.statusViewStyle]: the icon's colour and size,
+  /// the title's words and the padding.
   final OneStyle? style;
 
   @override
@@ -87,21 +87,21 @@ class OneStatusView extends StatelessWidget {
               if (glyph != null) ...[
                 OneIcon(
                   glyph,
-                  size: part.look.iconSize ?? (compact ? 44 : 64),
-                  weight: 1.4,
+                  size: part.look.iconSize ?? (compact ? 36 : 44),
+                  weight: 1.1,
                   applyTextScaling: false,
                   color: part.iconInk(
                     tone == OneTone.neutral ? c.inkMuted : tone.of(c),
                   ),
                 ),
-                SizedBox(height: compact ? 10 : 16),
+                SizedBox(height: compact ? 8 : 12),
               ],
               Semantics(
                 header: true,
                 child: DefaultTextStyle(
                   style: part.text(
-                    compact ? type.bodyStrong : type.heading,
-                    part.ink(c.ink),
+                    compact ? type.secondary : type.body,
+                    part.ink(tone == OneTone.neutral ? c.inkMuted : c.ink),
                   ),
                   textAlign: TextAlign.center,
                   child: title,

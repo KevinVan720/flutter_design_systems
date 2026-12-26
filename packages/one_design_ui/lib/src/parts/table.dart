@@ -88,7 +88,7 @@ class OneTable extends StatelessWidget {
     final c = part.colors;
     final type = part.theme.textTheme;
     final head = type.caption.copyWith(
-      fontVariations: const [FontVariation.weight(500)],
+      fontVariations: const [FontVariation.weight(600)],
     );
     final body = part.text(type.body, part.ink(c.ink));
     return Semantics(

@@ -9,7 +9,8 @@ import 'button.dart' show OneTurning;
 import 'common.dart';
 import 'slider.dart';
 
-/// How far some work has come: a thin grey bar filled with the accent.
+/// How far some work has come: a grey bar with round ends, filled with the
+/// accent.
 ///
 /// With a null [value] a piece of the accent runs along it; under Reduce Motion
 /// it stands still.
@@ -50,9 +51,11 @@ class OneProgressBar extends StatefulWidget {
 
 class _OneProgressBarState extends State<OneProgressBar>
     with SingleTickerProviderStateMixin {
+  static const Curve _along = Cubic(0.45, 0.05, 0.55, 0.95);
+
   late final AnimationController _run = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1250),
+    duration: const Duration(milliseconds: 1400),
   );
 
   @override
@@ -88,7 +91,7 @@ class _OneProgressBarState extends State<OneProgressBar>
         widget.style,
         OneTheme.of(context).progressStyle,
       ], const {});
-      final height = part.look.minimumSize?.height ?? 6;
+      final height = part.look.minimumSize?.height ?? 11;
       return ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: part.look.minimumSize?.width ?? 40,
@@ -124,8 +127,8 @@ class _OneProgressBarState extends State<OneProgressBar>
     return AnimatedBuilder(
       animation: _run,
       builder: (context, _) {
-        final head = Curves.easeInOut.transform(_run.value) * 1.4;
-        return from((head - 0.4).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
+        final head = _along.transform(_run.value) * 1.36;
+        return from((head - 0.36).clamp(0.0, 1.0), head.clamp(0.0, 1.0));
       },
     );
   }

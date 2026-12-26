@@ -193,7 +193,7 @@ class OneStepProgress extends StatelessWidget {
                   textScaler: TextScaler.noScaling,
                   style: part.theme.textTheme.caption.copyWith(
                     color: here ? part.onAccent : c.inkMuted,
-                    fontVariations: const [FontVariation.weight(560)],
+                    fontVariations: const [FontVariation.weight(600)],
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

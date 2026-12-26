@@ -93,7 +93,7 @@ class OneMeter extends StatelessWidget {
               ),
               ...layers,
             ], const {});
-      final height = own.look.minimumSize?.height ?? 6;
+      final height = own.look.minimumSize?.height ?? 11;
       return ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: own.look.minimumSize?.width ?? 40,

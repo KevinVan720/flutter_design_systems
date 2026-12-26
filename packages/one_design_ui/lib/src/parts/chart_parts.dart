@@ -176,7 +176,7 @@ class OneReadout extends StatelessWidget {
     final quiet = text.copyWith(color: c.inkMuted);
     final value = text.copyWith(
       color: c.ink,
-      fontVariations: const [FontVariation.weight(560)],
+      fontVariations: const [FontVariation.weight(600)],
       fontFeatures: const [FontFeature.tabularFigures()],
     );
     return Positioned.fill(

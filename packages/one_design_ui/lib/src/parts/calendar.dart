@@ -304,7 +304,10 @@ class OneMonths extends StatelessWidget {
                     child: Text(
                       header.label.toUpperCase(),
                       style: part.text(
-                        text.heading.copyWith(fontWeight: FontWeight.w700),
+                        oneWeight(
+                          text.bodyStrong,
+                          700,
+                        ).copyWith(fontSize: 17.5),
                         part.ink(c.ink),
                       ),
                     ),
@@ -333,9 +336,8 @@ class OneMonths extends StatelessWidget {
           child: Center(
             child: Text(
               label,
-              style: text.caption.copyWith(
+              style: oneWeight(text.caption, 600).copyWith(
                 color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
-                fontWeight: FontWeight.w600,
               ),
             ),
           ),
@@ -372,11 +374,10 @@ class OneMonths extends StatelessWidget {
     final figure = Text(
       '${day.date.day}',
       style: part.text(
-        part.theme.textTheme.secondary.copyWith(
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
+        oneWeight(
+          part.theme.textTheme.control,
+          600,
+        ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
         day.isToday ? c.card : ink,
       ),
     );

@@ -81,7 +81,7 @@ class OneSwipeActions extends StatelessWidget {
     final theme = OneTheme.of(context);
     final layers = [style, theme.swipeActionsStyle];
     final words = theme.textTheme.caption.copyWith(
-      fontVariations: const [FontVariation.weight(500)],
+      fontVariations: const [FontVariation.weight(600)],
     );
     return RawSwipeActions(
       startActions: startActions,
@@ -117,7 +117,7 @@ class OneSwipeActions extends StatelessWidget {
     );
     final style = part.text(
       part.theme.textTheme.caption.copyWith(
-        fontVariations: const [FontVariation.weight(500)],
+        fontVariations: const [FontVariation.weight(600)],
       ),
       ink,
     );

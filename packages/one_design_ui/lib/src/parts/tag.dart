@@ -87,7 +87,7 @@ class OneTag extends StatelessWidget {
           ),
           style: part.text(
             part.theme.textTheme.caption.copyWith(
-              fontVariations: const [FontVariation.weight(560)],
+              fontVariations: const [FontVariation.weight(600)],
             ),
             ink,
           ),

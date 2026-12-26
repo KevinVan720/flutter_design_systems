@@ -113,7 +113,7 @@ class OneDataTable<R> extends StatelessWidget {
     final layers = [style, theme.dataTableStyle];
     final c = theme.colors;
     final head = theme.textTheme.caption.copyWith(
-      fontVariations: const [FontVariation.weight(500)],
+      fontVariations: const [FontVariation.weight(600)],
     );
     // Tab goes through the box and the headings, then the rows.
     final table = FocusTraversalGroup(
