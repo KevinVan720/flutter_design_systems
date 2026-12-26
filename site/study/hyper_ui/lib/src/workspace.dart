@@ -48,6 +48,9 @@ class _WorkspaceState extends State<_Workspace> {
   // Projects and Team are two pages with one control over them: under this key
   // it goes from one to the other, so that its pill moves with it.
   final projectTabs = GlobalKey();
+
+  // What stands on the open page's ground.
+  final page = GlobalKey();
   late final projectTree = ProjectTree(c, HyperTreeController<String>.new);
   late final budget = BudgetText(c);
   bool deciding = false;
@@ -148,7 +151,8 @@ class _WorkspaceState extends State<_Workspace> {
   void palette() {
     if (!c.signedIn || deciding) return;
     showHyperCommandPalette(
-      context,
+      // From the open page: over Today's picture it is glass.
+      page.currentContext ?? context,
       hintText: w.findCommand,
       commands: [
         for (final (place, _, icon) in _places)
@@ -472,15 +476,18 @@ class _WorkspaceState extends State<_Workspace> {
               },
             ),
         ],
-        body: StintPane.body(
-          child: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.projects => projectsPlace(),
-            Place.time => time(),
-            Place.assistant => assistant(),
-            Place.settings => settings(),
-          },
+        body: KeyedSubtree(
+          key: page,
+          child: StintPane.body(
+            child: switch (c.place) {
+              Place.today => today(),
+              Place.tasks => tasks(),
+              Place.projects => projectsPlace(),
+              Place.time => time(),
+              Place.assistant => assistant(),
+              Place.settings => settings(),
+            },
+          ),
         ),
       );
       return HyperTour(

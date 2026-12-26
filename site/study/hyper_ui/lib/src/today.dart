@@ -222,6 +222,18 @@ extension _Today on _WorkspaceState {
     );
   }
 
+  // "15h 45m of 20h" for a narrow card: a line ends between the two, never
+  // inside one of them.
+  String _ofTarget(int minutes, int target) {
+    var line = w.ofTarget(minutes, target);
+    for (final length in [minutes, target]) {
+      final words = w.duration(length);
+      line = line.replaceAll(words, words.replaceAll(' ', '\u00a0'));
+    }
+    // A line may not start with a slash after a space alone.
+    return line.replaceFirst('\u00a0/\u00a0', ' \u200b/\u2060\u00a0\u2060');
+  }
+
   // The week and the next task, as two cards to press.
   Widget _pair(HyperTextTheme type) {
     final minutes = c.totalMinutes(mondayOf(studyToday));
@@ -246,7 +258,7 @@ extension _Today on _WorkspaceState {
           ),
           const SizedBox(height: 12),
           Text(w.duration(minutes), style: type.headline),
-          Text(w.ofTarget(minutes, target), style: type.secondary),
+          Text(_ofTarget(minutes, target), style: type.secondary),
         ],
       ),
     );

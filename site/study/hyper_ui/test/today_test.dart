@@ -1,3 +1,5 @@
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
 import 'package:stint_core/stint_core.dart';
@@ -64,5 +66,67 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  Future<void> onAPhone(
+    WidgetTester tester, {
+    StintLanguage language = StintLanguage.en,
+    Place place = Place.today,
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    // A little wider than most: a test draws a wide box for a Chinese letter.
+    tester.view.physicalSize = const Size(460, 874);
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      StintHyper(
+        launch: StintLaunch.fromUri(
+          Uri(queryParameters: {'page': place.name, 'lang': language.name}),
+        ),
+        repository: StintRepository(clock: () => studyMorning),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 700));
+  }
+
+  testWidgets('in Chinese the hours of the week end their line before the '
+      'slash', (tester) async {
+    await onAPhone(tester, language: StintLanguage.zh);
+    final line = tester.renderObject<RenderParagraph>(
+      find
+          .byWidgetPredicate(
+            (widget) =>
+                widget is RichText && widget.text.toPlainText().contains('/'),
+          )
+          .first,
+    );
+    final words = line.text.toPlainText();
+    double top(int at) => line
+        .getBoxesForSelection(
+          TextSelection(baseOffset: at, extentOffset: at + 1),
+        )
+        .first
+        .top;
+    final slash = words.indexOf('/');
+    expect(top(0), top(slash - 3), reason: words);
+    expect(top(slash), top(words.length - 1), reason: words);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the panel for commands is glass over the picture of Today '
+      'alone', (tester) async {
+    for (final place in [Place.today, Place.tasks]) {
+      await onAPhone(tester, place: place);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyK);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 700));
+      final colors = HyperTheme.of(
+        tester.element(find.text(w.findCommand).last),
+      ).colors;
+      expect(colors.isScene, place == Place.today, reason: place.name);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
