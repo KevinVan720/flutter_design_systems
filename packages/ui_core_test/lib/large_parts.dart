@@ -164,6 +164,13 @@ Finder _named(String name) => find.byElementPredicate((element) {
   return [said.label, said.tooltip].contains(name);
 }, description: 'named "$name"');
 
+// A name the design system may write in capitals.
+Finder _heading(String name) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text && widget.data?.toLowerCase() == name.toLowerCase(),
+  description: 'heading "$name"',
+);
+
 // The words that stand on two lines with a line's end inside them, though a
 // phone 320 wide has room for them whole.
 List<String> _tornWords(WidgetTester tester) => [
@@ -453,7 +460,7 @@ class _Tests {
       await tester.enterText(find.byType(RawTextField), '@');
       await tester.pumpAndSettle();
       expect(find.text('Ada Lovelace'), findsOneWidget);
-      expect(find.text('People'), findsOneWidget);
+      expect(_heading('People'), findsOneWidget);
       await tester.enterText(find.byType(RawTextField), '@bo');
       await tester.pumpAndSettle();
       expect(find.text('Ada Lovelace'), findsNothing);
@@ -657,7 +664,7 @@ class _Tests {
       hand = await drag(
         tester,
         again,
-        Offset(tester.getCenter(find.text('Done')).dx - again.dx, 0),
+        Offset(tester.getCenter(_heading('Done')).dx - again.dx, 0),
       );
       await hand.up();
       await tester.pumpAndSettle();
@@ -819,8 +826,8 @@ class _Tests {
       sized(tester, const Size(402, 800));
       await tester.pumpWidget(page(live(lists())));
       await tester.pumpAndSettle();
-      final first = tester.getTopLeft(find.text('To do')).dx;
-      final next = tester.getTopLeft(find.text('Review')).dx;
+      final first = tester.getTopLeft(_heading('To do')).dx;
+      final next = tester.getTopLeft(_heading('Review')).dx;
       expect(next - first, inInclusiveRange(402 * .55, 402 * .95));
     });
 
@@ -1037,7 +1044,7 @@ class _Tests {
         await tester.pumpWidget(page(at((i) => active = i), locale: locale));
         await tester.pumpAndSettle();
         for (final part in all) {
-          expect(find.text(part.label), findsOneWidget);
+          expect(_heading(part.label), findsOneWidget);
           expect(find.text('${part.value.round()} GB'), findsWidgets);
         }
         final bar = tester.getRect(find.byType(RawPartsMeterBar).first);
@@ -1052,7 +1059,7 @@ class _Tests {
           await tester.pumpAndSettle();
           expect(active, part);
         }
-        await mouse.moveTo(tester.getCenter(find.text('Music')));
+        await mouse.moveTo(tester.getCenter(_heading('Music')));
         await tester.pumpAndSettle();
         expect(active, 2, reason: 'its name');
       });
