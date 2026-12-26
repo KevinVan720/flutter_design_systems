@@ -55,7 +55,6 @@ class CarbonSwap<T> extends StatelessWidget {
         style?.motion ??
         context.carbonTheme.swapStyle?.motion ??
         context.carbonTheme.motion.panel,
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
         carbonFadeThrough(details.presence, child),
   );
