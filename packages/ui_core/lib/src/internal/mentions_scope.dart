@@ -102,6 +102,9 @@ class PiecesBehind extends SingleChildRenderObjectWidget {
       );
 }
 
+// The least space between what stands behind two pieces side by side.
+const double _gap = 2;
+
 class _RenderPiecesBehind extends RenderProxyBox {
   _RenderPiecesBehind(this._widget, this._images);
 
@@ -187,20 +190,44 @@ class _RenderPiecesBehind extends RenderProxyBox {
     canvas
       ..save()
       ..clipRect(seen);
+    final behind = <(Decoration, Rect)>[];
     for (final (range, mention) in pieces) {
       final decoration = _widget.decorationOf(mention);
       if (decoration == null || range.end > length) continue;
+      for (final (i, line) in _lines(editable, range).indexed) {
+        var rect = _widget.padding
+            .inflateRect(MatrixUtils.transformRect(toThis, line))
+            .shift(offset);
+        if (i == 0 && behind.isNotEmpty) {
+          final (before, last) = behind.last;
+          final (first, second) = _apart(last, rect);
+          behind.last = (before, first);
+          rect = second;
+        }
+        behind.add((decoration, rect));
+      }
+    }
+    for (final (decoration, rect) in behind) {
       final painter = _painters[decoration] ??= decoration.createBoxPainter(
         markNeedsPaint,
       );
-      for (final line in _lines(editable, range)) {
-        final rect = _widget.padding
-            .inflateRect(MatrixUtils.transformRect(toThis, line))
-            .shift(offset);
-        painter.paint(canvas, rect.topLeft, _images.copyWith(size: rect.size));
-      }
+      painter.paint(canvas, rect.topLeft, _images.copyWith(size: rect.size));
     }
     canvas.restore();
+  }
+
+  // Two pieces side by side, moved apart where they would touch.
+  static (Rect, Rect) _apart(Rect a, Rect b) {
+    if (b.center.dy < a.top || b.center.dy > a.bottom) return (a, b);
+    final leftToRight = a.center.dx < b.center.dx;
+    final (left, right) = leftToRight ? (a, b) : (b, a);
+    final less = (_gap - (right.left - left.right)) / 2;
+    if (less <= 0) return (a, b);
+    final (l, r) = (
+      Rect.fromLTRB(left.left, left.top, left.right - less, left.bottom),
+      Rect.fromLTRB(right.left + less, right.top, right.right, right.bottom),
+    );
+    return leftToRight ? (l, r) : (r, l);
   }
 
   // The boxes of a word. A selection's may run on to the end of the longest

@@ -691,6 +691,43 @@ void main() {
     );
   });
 
+  testWidgets('what stands behind two pieces side by side does not touch', (
+    tester,
+  ) async {
+    final controller = RawMentionsController(
+      text: '@Ada @Sam',
+      mentions: const [
+        RawMention(start: 0, text: '@Ada'),
+        RawMention(start: 5, text: '@Sam'),
+      ],
+    );
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      harness(
+        RawMentions(
+          triggers: const [],
+          optionBuilder: (context, option, states) => const SizedBox(),
+          piecePadding: const EdgeInsets.symmetric(horizontal: 8),
+          pieceDecoration: (mention) =>
+              const BoxDecoration(color: Color(0xFFFFFF00)),
+          child: RawTextField(controller: controller),
+        ),
+      ),
+    );
+    // 14 px letters, a space of 14 between: 2 of it stay free.
+    final drawn = <Rect>[];
+    expect(
+      find.byType(RawTextField),
+      paints..everything((method, arguments) {
+        if (method == #drawRect) drawn.add(arguments.first as Rect);
+        return true;
+      }),
+    );
+    expect(drawn[1].left - drawn[0].right, 2);
+    expect(drawn[0].width, 8 + 56 + 6);
+    expect(drawn[1].width, 6 + 56 + 8);
+  });
+
   testWidgets('from right to left it ends with the words too', (tester) async {
     final controller = RawMentionsController(
       text: 'قال @آدا لوفلايس',

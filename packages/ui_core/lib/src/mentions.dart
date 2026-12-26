@@ -564,7 +564,8 @@ class RawMentions extends StatefulWidget {
   /// nothing.
   final Decoration Function(RawMention mention)? pieceDecoration;
 
-  /// How far [pieceDecoration] reaches past the letters.
+  /// How far [pieceDecoration] reaches past the letters; less between two pieces
+  /// side by side, which stay 2 apart.
   final EdgeInsets piecePadding;
 
   /// Whether the pointer moves the highlight, as in `RawCombobox`.
