@@ -6,11 +6,12 @@
     "min": "The lowest value.",
     "max": "The highest value.",
     "step": "How far one press of an arrow key moves the value.",
-    "tickCount": "How many numbers show along the arc.",
+    "tickCount": "How many numbers show along the arc. One that would touch the value is left out.",
     "size": "The width and height of the dial.",
     "format": "How the value is written in the middle and read by a screen reader.",
     "semanticLabel": "The name of the dial, for a screen reader.",
     "onChangeStart": "Called when a drag starts.",
-    "onChangeEnd": "Called when a drag ends."
+    "onChangeEnd": "Called when a drag ends.",
+    "style": "The levers for this dial: `accent` colours the arc up to the knob."
   }
 }

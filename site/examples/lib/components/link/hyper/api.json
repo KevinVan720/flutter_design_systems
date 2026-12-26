@@ -5,6 +5,7 @@
     "child": "The text of the link, usually a `Text`.",
     "focusNode": "The focus node of the link.",
     "autofocus": "Whether it takes the focus when it appears.",
-    "semanticLabel": "What a screen reader reads instead of the text."
+    "semanticLabel": "What a screen reader reads instead of the text.",
+    "style": "The levers for this link: `accent` is its colour, and `press` how dark its background gets under a finger."
   }
 }

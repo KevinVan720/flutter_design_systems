@@ -13,6 +13,7 @@
     "requireSelection": "Whether only one of the options is accepted. Any other text is removed when you leave the field.",
     "isOptionEnabled": "Decides which options can be chosen.",
     "controller": "The controller of the text. By default the field has its own.",
-    "focusNode": "The focus node of the field."
+    "focusNode": "The focus node of the field.",
+    "style": "The levers for this field: `corners` is how round it is, and `accent` colours the line round it while you type. `menuStyle` is for the list that opens."
   }
 }

@@ -6,7 +6,8 @@
     "alignment": "The place of the button over the list. By default in the middle of its foot.",
     "newCount": "How many rows came while you were reading elsewhere.",
     "onFollowingChanged": "Called with whether the list follows its end.",
-    "child": "The list."
+    "child": "The list.",
+    "style": "The look of the button that goes back to the end, and with `motion` how the list gets there."
   },
   "keyboardNote": "The button back to the newest row says how many new rows there are."
 }

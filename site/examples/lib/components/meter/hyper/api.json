@@ -8,6 +8,7 @@
     "high": "Amounts above this count as high.",
     "optimum": "The best amount. Further from it the bar turns amber, then red.",
     "semanticLabel": "What is measured, for a screen reader.",
-    "semanticValue": "How a screen reader reads the amount."
+    "semanticValue": "How a screen reader reads the amount.",
+    "style": "The levers for this bar: `accent` colours the value, and `corners: 0` gives it square ends. The height of `minimumSize` is how thick it is."
   }
 }

@@ -8,6 +8,7 @@
     "labelText": "The label above the box.",
     "message": "Which files are accepted, such as \"PDF or PNG, up to 10 MB\".",
     "helperText": "Help under the box.",
-    "errorText": "An error message under the box."
+    "errorText": "An error message under the box.",
+    "style": "The levers for this field: `corners` is how round it is."
   }
 }

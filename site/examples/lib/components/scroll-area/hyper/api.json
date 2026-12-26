@@ -6,6 +6,7 @@
     "axis": "The direction it scrolls in.",
     "alwaysShown": "Whether the scroll bar is always visible. Otherwise it shows while you scroll or point at it.",
     "focusable": "Whether the area can take the focus, to scroll with the keyboard.",
-    "semanticLabel": "The name of the area, for a screen reader."
+    "semanticLabel": "The name of the area, for a screen reader.",
+    "style": "`backgroundColor` is the colour of the scroll bar."
   }
 }

@@ -6,6 +6,7 @@
     "message": "What to do next.",
     "actions": "Buttons under the message.",
     "icon": "The icon above the title. By default it follows the tone.",
-    "compact": "Whether to use a smaller icon and title, for a small panel."
+    "compact": "Whether to use a smaller icon and title, for a small panel.",
+    "style": "The colour of the icon, the text style of the title and the padding."
   }
 }

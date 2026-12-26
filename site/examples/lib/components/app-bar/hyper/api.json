@@ -8,7 +8,8 @@
     "isLarge": "Whether the title is large at first. When null, it is on a phone and not in a wide window.",
     "leading": "A button before the title. When null, a Back button shows if there is a page to go back to.",
     "actions": "Buttons at the end of the bar.",
-    "automaticallyImplyLeading": "Whether to show a Back button when there is a page to go back to."
+    "automaticallyImplyLeading": "Whether to show a Back button when there is a page to go back to.",
+    "style": "The background of the bar, the text style of the title and the padding."
   },
   "keyboardNote": "It is the first sliver of a `CustomScrollView`, with a `HyperSliverPage` after it. `HyperAppBar` is the small bar alone, for a page that does not scroll as a whole."
 }

@@ -9,6 +9,7 @@
     "comparison": "What the change is measured against, such as \"vs last week\".",
     "footnote": "A note under the figure.",
     "history": "Earlier values, oldest first, drawn as a small line.",
-    "historySummary": "What that line shows, for a screen reader."
+    "historySummary": "What that line shows, for a screen reader.",
+    "style": "The text style of the figure and the padding of the tile."
   }
 }

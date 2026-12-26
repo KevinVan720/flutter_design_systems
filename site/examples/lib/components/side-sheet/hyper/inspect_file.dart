@@ -8,7 +8,9 @@ class InspectFile extends StatelessWidget {
     onPressed: () => showHyperSideSheet<void>(
       context: context,
       title: const Text('File details'),
-      builder: (_) => const Text('Owner: Mara Chen\nLast edited: 14 June'),
+      builder: (_) => const HyperCard(
+        child: Text('Owner: Mara Chen\nLast edited: 14 June'),
+      ),
     ),
     child: const Text('File details'),
   );

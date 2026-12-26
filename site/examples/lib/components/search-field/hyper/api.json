@@ -9,6 +9,7 @@
     "onChanged": "Called with the text as it changes. The text is empty when it is cleared.",
     "onSubmitted": "Called when the search key on the keyboard is pressed.",
     "enabled": "Whether the field can be used.",
-    "autofocus": "Whether it takes the focus when it appears."
+    "autofocus": "Whether it takes the focus when it appears.",
+    "style": "The levers for this field: `corners: 0` makes it square."
   }
 }
