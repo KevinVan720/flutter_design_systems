@@ -7,6 +7,13 @@ extension _TodayService on _ServiceState {
         theme.choiceBox;
   }
 
+  /// One line of a row's title, at the reader's text size.
+  double get _titleLine {
+    final style = context.civicText.label;
+    return MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+        (style.height ?? 1.25);
+  }
+
   // Shape an Arabic title and its spaces in the same bundled face.
   TextStyle _rowTitle([TextDecoration? decoration]) => TextStyle(
     fontFamily: w.arabic ? 'NotoSansArabic' : null,
@@ -43,18 +50,22 @@ extension _TodayService on _ServiceState {
                 final tasks = c.todayTasks,
                     blocks = c.todayBlocks,
                     later = c.laterThisWeek;
-                Widget rowLead(String group, Object id, Widget mark) =>
-                    SizedBox(
-                      width: _leadingWidth,
-                      child: Center(
-                        child: ExcludeSemantics(
-                          child: KeyedSubtree(
-                            key: ValueKey('today-$group-lead-$id'),
-                            child: mark,
-                          ),
-                        ),
+                Widget rowLead(
+                  String group,
+                  Object id,
+                  Widget mark, {
+                  double? width,
+                }) => SizedBox(
+                  width: width ?? _leadingWidth,
+                  child: Center(
+                    child: ExcludeSemantics(
+                      child: KeyedSubtree(
+                        key: ValueKey('today-$group-lead-$id'),
+                        child: mark,
                       ),
-                    );
+                    ),
+                  ),
+                );
                 // The row's disclosure arrow uses the reader's text scaler.
                 // Keep the arrow secondary at large type and give the words
                 // the full setting, so long task names keep their measure.
@@ -165,6 +176,7 @@ extension _TodayService on _ServiceState {
                         'team',
                         person.id,
                         CivicAvatar(name: w.text(person.name), size: 36),
+                        width: 36,
                       ),
                       title: Text(w.text(person.name), style: _rowTitle()),
                       subtitle: Text(switch (c.currentTask(person.id)) {
@@ -344,6 +356,8 @@ extension _TodayService on _ServiceState {
         _rowTitle(task.done ? TextDecoration.lineThrough : TextDecoration.none),
       ),
     );
+    // The box and the title's first line share a middle, whichever is taller.
+    final lead = math.max(_leadingWidth, _titleLine);
     // The wording and the native checkbox activate the same option. The
     // checkbox owns keyboard focus and the whole row has one checked state.
     // The row says that state, the checkbox's focus and takes the tap itself:
@@ -373,10 +387,16 @@ extension _TodayService on _ServiceState {
                 children: [
                   SizedBox(
                     width: _leadingWidth,
-                    child: CivicCheckbox(
-                      key: ValueKey('today-plan-lead-${task.id}'),
-                      value: task.done,
-                      onChanged: (_) => toggle(),
+                    height: lead,
+                    // Its touch target reaches past the line; the row takes
+                    // every press anyway.
+                    child: OverflowBox(
+                      maxHeight: double.infinity,
+                      child: CivicCheckbox(
+                        key: ValueKey('today-plan-lead-${task.id}'),
+                        value: task.done,
+                        onChanged: (_) => toggle(),
+                      ),
                     ),
                   ),
                   Expanded(
@@ -384,7 +404,12 @@ extension _TodayService on _ServiceState {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: CivicSpacing.s4,
                       children: [
-                        title,
+                        Padding(
+                          padding: EdgeInsets.only(
+                            top: (lead - _titleLine) / 2,
+                          ),
+                          child: title,
+                        ),
                         // The task the timer runs on says so in words, as
                         // Civic says a status: a tag, as a task list marks
                         // the step in progress.
