@@ -7,7 +7,8 @@
   and `RawSoundBars`) through what its drawing can take away: six states of work told apart without colour, rows that
   form in their own place, a card, a panel or a list's row that keeps what it holds, its text field's text and focus
   included, as it comes and moves, words in the app's language, text of 200 % on a narrow phone, right to left, nothing
-  moving under Reduce Motion. Asks for the ui_core that has these parts.
+  moving under Reduce Motion, an app's own typeface kept by its name, a part that fills the width it is given, and a
+  focus that shows and is brought into view. Asks for the ui_core that has these parts.
 
 ## 2.5.0
 

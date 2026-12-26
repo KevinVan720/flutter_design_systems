@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [`FrostedTextField`](text-field.md) for an answer of a few words.
+- [`FrostedCodeBlock`](code-block.md) for code to read or copy.
 
 ## How it is made
 

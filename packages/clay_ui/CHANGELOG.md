@@ -2,13 +2,14 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `ClaySwap` (a word or an icon changes where it stands and
-  its width follows), `ClayAnimatedRows` (rows come, go and move over), `ClayCounter` (a number rolls digit by digit),
-  `ClayArrivingText` (text that comes in pieces, what is there never moving), `ClayFollowEnd` (a list that stays at its
-  newest row until the reader scrolls away, with a way back), `ClayWorkMark` (waiting, working, needs you, paused, done,
-  failed), `ClayCodeBlock` (lines with numbers, additions, removals and copying) and `ClaySoundBars` (a recording drawn
-  as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its own
-  words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `ClaySwap` (a word or an icon changes
+  where it stands and its width follows), `ClayAnimatedRows` (rows come, go and move over), `ClayCounter` (a number
+  rolls digit by digit), `ClayArrivingText` (text that comes in pieces, what is there never moving), `ClayFollowEnd`
+  (a list that stays at its newest row until the reader scrolls away, with a way back), `ClayWorkMark` (waiting,
+  working, needs you, paused, done, failed), `ClayCodeBlock` (lines with numbers, additions, removals and copying) and
+  `ClaySoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it is
+  done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in the
+  theme.
 - `ClayTimelineEntry.mark` puts a mark of your own, such as a `ClayWorkMark`, on the line. `ClayHoverCard.controller`
   opens the card from a press as well, where there is no pointer.
 - The package brings Sono along, a typeface with letters all as wide, for `ClayCodeBlock`: a browser has none. An app's

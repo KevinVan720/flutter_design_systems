@@ -8,6 +8,7 @@ A reorderable list lets people put its rows in their own order.
 
 - [`FrostedDataTable`](data-table.md) for rows sorted by a value.
 - [`FrostedListTile`](list-row.md) for rows in a fixed order.
+- [`FrostedAnimatedRows`](animated-rows.md) for rows that come and go by themselves.
 
 ## How it is made
 

@@ -2,12 +2,13 @@
 
 ### Added
 
-- Small parts for what changes in front of the reader: `Fluent2Swap` (a word or an icon changes where it stands and its
-  width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText` (text that comes in pieces,
-  what is there never moving), `Fluent2FollowEnd` (a list that stays at its newest row until the reader scrolls away,
-  with a way back), `Fluent2CodeBlock` (lines with numbers, additions, removals and copying) and `Fluent2SoundBars` (a
-  recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
-  Motion, says its own words in the app's language and has a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `Fluent2Swap` (a word or an icon changes
+  where it stands and its width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText`
+  (text that comes in pieces, what is there never moving), `Fluent2FollowEnd` (a list that stays at its newest row
+  until the reader scrolls away, with a way back), `Fluent2CodeBlock` (lines with numbers, additions, removals and
+  copying) and `Fluent2SoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again
+  before it is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has
+  a slot in the theme.
 - `Fluent2StatusGlyph.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It fades from one into the next.
 - `Fluent2TimelineEntry.mark` puts a mark of your own in the disc's place, such as a `Fluent2StatusGlyph.work`.

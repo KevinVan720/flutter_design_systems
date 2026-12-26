@@ -2,13 +2,14 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `FrostedSwap` (a word or an icon changes where it stands
-  and its width follows), `FrostedAnimatedRows` (rows come, go and move over), `FrostedCounter.number` (a number rolls,
-  as money does), `FrostedArrivingText` (text that comes in pieces, what is there never moving), `FrostedFollowEnd` (a
-  list that stays at its newest row until the reader scrolls away, with a way back), `FrostedWorkMark` (waiting,
-  working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with numbers, additions, removals and copying)
-  and `FrostedSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
-  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `FrostedSwap` (a word or an icon
+  changes where it stands and its width follows), `FrostedAnimatedRows` (rows come, go and move over),
+  `FrostedCounter.number` (a number rolls, as money does), `FrostedArrivingText` (text that comes in pieces, what is
+  there never moving), `FrostedFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a
+  way back), `FrostedWorkMark` (waiting, working, needs you, paused, done, failed), `FrostedCodeBlock` (lines with
+  numbers, additions, removals and copying) and `FrostedSoundBars` (a recording drawn as bars, to move through or as
+  it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own
+  words in the app's language and has a slot in the theme.
 - `FrostedTimelineEntry.mark` puts a mark of your own, such as a `FrostedWorkMark`, on the line.
   `FrostedHoverCard.controller` opens the card from a press as well, where there is no pointer.
 - The package brings DM Mono along, a typeface with letters all as wide, for `FrostedCodeBlock`: a browser has none. An

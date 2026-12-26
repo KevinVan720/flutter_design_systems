@@ -1,6 +1,14 @@
 # Followed list: `FrostedFollowEnd`
 
-A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new. Use it for a chat, a log or a live feed; use a plain list when nothing arrives while it is open.
+A followed list stays at its newest row while rows come in, and lets go as soon as the reader looks elsewhere in it. A button then leads back and counts what is new.
+
+**Use it** for rows that keep coming at the end, such as a chat or a log.
+
+**Use instead:**
+
+- [`FrostedAnimatedRows`](animated-rows.md) for rows that come and go anywhere in a list.
+- [`FrostedScrollArea`](scroll-area.md) for a list that stays as it is.
+- [`FrostedRefreshIndicator`](pull-to-refresh.md) for news people ask for themselves.
 
 ## How it is made
 
@@ -8,7 +16,7 @@ A followed list stays at its newest row while rows come in, and lets go as soon 
 
 - `required ScrollController controller`: The scroll controller of the list.
 - `required Widget child`: The list.
-- `GlobalKey? keepInView`: The key of the row that following doesn't push out of the view, such as the last question of a chat.
+- `GlobalKey<State<StatefulWidget>>? keepInView`: The key of the row that following doesn't push out of the view, the last question of a chat; the next question's key follows anew.
 - `AlignmentGeometry alignment = Alignment.bottomCenter`: Where the button stands over the list; its distance to the edges stays the same.
 - `int newCount = 0`: How many rows came while the reader was elsewhere.
 - `ValueChanged<bool>? onFollowingChanged`: Receives whether the list follows its end.

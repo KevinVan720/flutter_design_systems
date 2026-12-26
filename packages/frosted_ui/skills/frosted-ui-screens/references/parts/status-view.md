@@ -8,6 +8,7 @@ A status view says what happened to a part of the page and what people can do ab
 
 - [`FrostedEmptyState`](empty-state.md) for a list with nothing in it yet.
 - [`FrostedBanner`](banner.md) when the rest can still be used.
+- [`FrostedWorkMark`](work-mark.md) for one piece of work among others.
 
 ## How it is made
 

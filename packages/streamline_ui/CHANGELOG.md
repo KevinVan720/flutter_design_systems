@@ -2,14 +2,14 @@
 
 ### Added
 
-- Small parts for what changes in front of the reader: `StreamlineSwap` (a word or an icon changes where it stands and
-  its width follows), `StreamlineAnimatedRows` (rows come, go and move over), `StreamlineCounter` (a number that moves
-  on digit by digit), `StreamlineArrivingText` (text that comes in pieces, what is there never moving),
-  `StreamlineFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+- Small parts for chats, agents and whatever else changes as it is read: `StreamlineSwap` (a word or an icon changes
+  where it stands and its width follows), `StreamlineAnimatedRows` (rows come, go and move over), `StreamlineCounter`
+  (a number that moves on digit by digit), `StreamlineArrivingText` (text that comes in pieces, what is there never
+  moving), `StreamlineFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `StreamlineWorkMark` (waiting, working, needs you, paused, done, failed), `StreamlineCodeBlock` (lines with numbers,
   additions, removals and copying) and `StreamlineSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
-  a slot in the theme.
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
 - A timeline's entry takes a `mark`, a `StreamlineWorkMark` for one, in place of its dot. The line makes room for it,
   at any text size.
 - The package brings Courier Prime along, a typeface with letters all as wide, for `StreamlineCodeBlock`: a browser

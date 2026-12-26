@@ -2,13 +2,14 @@
 
 ### Added
 
-- Small parts for what changes in front of the reader: `LacquerSwap` (a word or an icon changes where it stands and
-  its width follows), `LacquerAnimatedRows` (rows come, go and move over), `LacquerCounter` (a number that moves on
-  digit by digit), `LacquerArrivingText` (text that comes in pieces, what is there never moving), `LacquerFollowEnd`
-  (a list that stays at its newest row until the reader scrolls away, with a way back), `LacquerWorkMark` (waiting,
-  working, needs you, paused, done, failed), `LacquerCodeBlock` (lines with numbers, additions, removals and copying)
-  and `LacquerSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way,
-  keeps still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `LacquerSwap` (a word or an icon changes
+  where it stands and its width follows), `LacquerAnimatedRows` (rows come, go and move over), `LacquerCounter` (a
+  number that moves on digit by digit), `LacquerArrivingText` (text that comes in pieces, what is there never moving),
+  `LacquerFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `LacquerWorkMark` (waiting, working, needs you, paused, done, failed), `LacquerCodeBlock` (lines with numbers,
+  additions, removals and copying) and `LacquerSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
 - A timeline's entry takes a `mark`, a `LacquerWorkMark` for one, in place of its dot. The line makes room for it, at
   any text size.
 - The package brings Courier Prime along, a typeface with letters all as wide, for `LacquerCodeBlock`: a browser has

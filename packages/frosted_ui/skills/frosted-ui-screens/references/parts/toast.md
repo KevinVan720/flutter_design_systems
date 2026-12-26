@@ -8,6 +8,7 @@ A toast says that something is done, and goes away by itself.
 
 - [`FrostedBanner`](banner.md) for a message that stays.
 - [`FrostedDialog`](dialog.md) for a question that has to be answered.
+- [`FrostedSwap`](swap.md) for an answer of a word or two, where it was made.
 
 ## How it is made
 

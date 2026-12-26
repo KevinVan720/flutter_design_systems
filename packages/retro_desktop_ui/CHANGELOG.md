@@ -2,14 +2,14 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `RetroDesktopSwap` (a word or an icon changes where it
-  stands), `RetroDesktopAnimatedRows` (rows come, go and move over), `RetroDesktopCounter` (a number moves to its new
-  value digit by digit), `RetroDesktopArrivingText` (text that comes in pieces, what is there never moving),
-  `RetroDesktopFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
-  `RetroDesktopWorkMark` (waiting, working, needs you, paused, done, failed), `RetroDesktopCodeBlock` (lines with
-  numbers, additions, removals and copying) and `RetroDesktopSoundBars` (a recording drawn as bars, to move through or
-  as it is made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language
-  and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `RetroDesktopSwap` (a word or an icon
+  changes where it stands), `RetroDesktopAnimatedRows` (rows come, go and move over), `RetroDesktopCounter` (a number
+  moves to its new value digit by digit), `RetroDesktopArrivingText` (text that comes in pieces, what is there never
+  moving), `RetroDesktopFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way
+  back), `RetroDesktopWorkMark` (waiting, working, needs you, paused, done, failed), `RetroDesktopCodeBlock` (lines
+  with numbers, additions, removals and copying) and `RetroDesktopSoundBars` (a recording drawn as bars, to move
+  through or as it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion,
+  says its own words in the app's language and has a slot in the theme.
 - `RetroDesktopTimelineEntry.mark` puts a mark of your own, such as a `RetroDesktopWorkMark`, on the line.
 - The width of a style's `maximumSize`, or of the theme's `textFieldTheme`, sets how wide a `RetroDesktopTextField`
   stands, in place of its 520: a chat's field as wide as the chat.

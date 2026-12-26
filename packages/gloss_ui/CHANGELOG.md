@@ -2,13 +2,14 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `GlossSwap` (a word or an icon changes where it stands),
-  `GlossAnimatedRows` (rows come, go and move over), `GlossCounter` (a number moves to its new value digit by digit),
-  `GlossArrivingText` (text that comes in pieces, what is there never moving), `GlossFollowEnd` (a list that stays at
-  its newest row until the reader scrolls away, with a way back), `GlossWorkMark` (waiting, working, needs you,
-  paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and copying) and `GlossSoundBars`
-  (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
-  Motion, says its own words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `GlossSwap` (a word or an icon changes
+  where it stands), `GlossAnimatedRows` (rows come, go and move over), `GlossCounter` (a number moves to its new value
+  digit by digit), `GlossArrivingText` (text that comes in pieces, what is there never moving), `GlossFollowEnd` (a
+  list that stays at its newest row until the reader scrolls away, with a way back), `GlossWorkMark` (waiting,
+  working, needs you, paused, done, failed), `GlossCodeBlock` (lines with numbers, additions, removals and copying)
+  and `GlossSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
+  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
+  the theme.
 - `GlossTimelineEntry.mark` puts a mark of your own, such as a `GlossWorkMark`, on the line.
   `GlossHoverCard.controller` opens the card from a press as well, where there is no pointer.
 - The package brings Red Hat Mono along, a typeface with letters all as wide, for `GlossCodeBlock`: a browser has

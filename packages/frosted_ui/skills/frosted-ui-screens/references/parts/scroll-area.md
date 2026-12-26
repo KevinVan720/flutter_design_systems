@@ -8,6 +8,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 
 - [`FrostedPagination`](pagination.md) for a long list in numbered pages.
 - [`FrostedCarouselView`](carousel.md) for a few items people look at one at a time.
+- [`FrostedFollowEnd`](follow-end.md) for rows that keep coming at the end, such as a chat.
 
 ## How it is made
 

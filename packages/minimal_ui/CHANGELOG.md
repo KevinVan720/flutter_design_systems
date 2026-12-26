@@ -2,12 +2,12 @@
 
 ### Added
 
-- Small parts for what changes in front of the reader: `MinimalSwap` (a word or an icon changes where it stands and its
-  width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText` (text that comes in pieces,
-  what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row until the reader scrolls away,
-  with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns
-  round half way, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  `MinimalComponentThemes`.
+- Small parts for chats, agents and whatever else changes as it is read: `MinimalSwap` (a word or an icon changes
+  where it stands and its width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText`
+  (text that comes in pieces, what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row
+  until the reader scrolls away, with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through
+  or as it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its
+  own words in the app's language and has a slot in `MinimalComponentThemes`.
 - `MinimalStatusIcon.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It turns from one into the next.
 - `MinimalCodeBlock.lines` shows a change: lines with their own numbers and colours, the added and the removed ones on a

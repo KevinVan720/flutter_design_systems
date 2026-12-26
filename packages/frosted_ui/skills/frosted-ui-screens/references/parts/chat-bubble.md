@@ -8,6 +8,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - [`FrostedListTile`](list-row.md) for a list of conversations.
 - [`FrostedTimeline`](timeline.md) for events that are not messages.
+- [`FrostedArrivingText`](arriving-text.md) for words that are still being written.
 
 ## How it is made
 

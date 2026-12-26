@@ -2,16 +2,16 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `CyberdeckSwap` (a word or an icon changes where it
-  stands), `CyberdeckAnimatedRows` (rows come, go and move over), `CyberdeckCounter` (a number moves to its new value
-  digit by digit), `CyberdeckArrivingText` (text that comes in pieces, what is there never moving),
+- Eight small parts for chats, agents and whatever else changes as it is read: `CyberdeckSwap` (a word or an icon
+  changes where it stands), `CyberdeckAnimatedRows` (rows come, go and move over), `CyberdeckCounter` (a number moves
+  to its new value digit by digit), `CyberdeckArrivingText` (text that comes in pieces, what is there never moving),
   `CyberdeckFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
   `CyberdeckWorkMark` (waiting, working, needs you, paused, done, failed), `CyberdeckCodeBlock` (lines with numbers,
   additions, removals and copying) and `CyberdeckSoundBars` (a recording drawn as bars, to move through or as it is
-  made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
-  a slot in the theme.
-- `CyberdeckTimelineItem.mark` puts a mark of your own, such as a `CyberdeckWorkMark`, on the line. `CyberdeckHoverCard.controller` opens the
-  card from a press as well, where there is no pointer.
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- `CyberdeckTimelineItem.mark` puts a mark of your own, such as a `CyberdeckWorkMark`, on the line.
+  `CyberdeckHoverCard.controller` opens the card from a press as well, where there is no pointer.
 
 ### Fixed
 

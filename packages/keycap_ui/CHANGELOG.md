@@ -2,13 +2,14 @@
 
 ### Added
 
-- Eight small parts for what changes in front of the reader: `KeycapSwap` (a word or an icon changes where it stands),
-  `KeycapAnimatedRows` (rows come, go and move over), `KeycapCounter` (a number moves to its new value digit by
-  digit), `KeycapArrivingText` (text that comes in pieces, what is there never moving), `KeycapFollowEnd` (a list that
-  stays at its newest row until the reader scrolls away, with a way back), `KeycapWorkMark` (waiting, working, needs
-  you, paused, done, failed), `KeycapCodeBlock` (lines with numbers, additions, removals and copying) and
-  `KeycapSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns round half way, keeps
-  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- Eight small parts for chats, agents and whatever else changes as it is read: `KeycapSwap` (a word or an icon changes
+  where it stands), `KeycapAnimatedRows` (rows come, go and move over), `KeycapCounter` (a number moves to its new
+  value digit by digit), `KeycapArrivingText` (text that comes in pieces, what is there never moving),
+  `KeycapFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `KeycapWorkMark` (waiting, working, needs you, paused, done, failed), `KeycapCodeBlock` (lines with numbers,
+  additions, removals and copying) and `KeycapSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
 - `KeycapTimelineEntry.mark` puts a mark of your own, such as a `KeycapWorkMark`, on the line.
   `KeycapHoverCard.controller` opens the card from a press as well, where there is no pointer.
 - The package brings Sono along, a typeface with letters all as wide, for `KeycapCodeBlock`: a browser has none. An
