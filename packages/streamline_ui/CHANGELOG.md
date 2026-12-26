@@ -27,6 +27,8 @@
 
 - The faces of a `StreamlineAvatarGroup` overlap less where one would cover its neighbour's initials, at any text
   size.
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.2.0
 
