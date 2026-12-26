@@ -567,6 +567,10 @@ class _RenderSwap extends RenderBox
   Size? _target;
   bool _cutWidth = false;
   bool _cutHeight = false;
+
+  // Whether the change the box is on its way for made it smaller.
+  bool _narrows = false;
+  bool _flattens = false;
   bool _laying = false;
 
   bool get _moving => width.isAnimating || height.isAnimating;
@@ -743,6 +747,8 @@ class _RenderSwap extends RenderBox
       _grow(height, target.height - from.height, target.height, spring);
       return;
     }
+    _narrows = target.width < width.value;
+    _flattens = target.height < height.value;
     _run(width, target.width, spring);
     _run(height, target.height, spring);
   }
@@ -848,14 +854,19 @@ class _RenderSwap extends RenderBox
       // throws a shadow, over the other side is whole there.
       final beyondX = _cutWidth ? 0.0 : _beyond;
       final beyondY = _cutHeight ? 0.0 : _beyond;
+      // A box on its way to a smaller piece may bounce past that one's size:
+      // it cuts the old one alone.
+      final now = lastChild!;
+      final piece = (now.parentData! as _SwapSlot).offset & now.size;
       _clip.layer = context.pushClipRect(
         needsCompositing,
         offset,
         Rect.fromLTRB(
-          -beyondX,
-          -beyondY,
-          size.width + beyondX,
-          size.height + beyondY,
+          (_narrows ? math.min(0, piece.left) : 0) - beyondX,
+          (_flattens ? math.min(0, piece.top) : 0) - beyondY,
+          (_narrows ? math.max(size.width, piece.right) : size.width) + beyondX,
+          (_flattens ? math.max(size.height, piece.bottom) : size.height) +
+              beyondY,
         ),
         defaultPaint,
         clipBehavior: _clipBehavior,

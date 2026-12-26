@@ -5,6 +5,7 @@ const _places = [
   PolariscopeIcons.list,
   PolariscopeIcons.folder,
   PolariscopeIcons.clock,
+  _Glyphs.spark,
   PolariscopeIcons.settings,
 ];
 
@@ -186,21 +187,36 @@ class _WorkspaceState extends State<_Workspace> {
   /// A place: its bar over [body]. Polariscope's navigation floats over the
   /// page; the page keeps clear of it on every side, so a row that takes the
   /// focus from a key scrolls into sight above a bar, not under it.
-  Widget screen(String title, Widget body, {List<Widget> actions = const []}) =>
-      SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // The page's name on its margin, as the page under it.
-            PolariscopeAppBar(
-              title: Text(title),
-              titleSpacing: margin,
-              actions: actions,
-            ),
-            Expanded(child: body),
-          ],
+  Widget screen(
+    String title,
+    Widget body, {
+    Widget? leading,
+    List<Widget> actions = const [],
+  }) => SafeArea(
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // The page's name on its margin, as the page under it.
+        besideBar(
+          PolariscopeAppBar(
+            title: Text(title),
+            leading: leading,
+            titleSpacing: margin,
+            actions: actions,
+          ),
         ),
-      );
+        Expanded(child: body),
+      ],
+    ),
+  );
+
+  /// [bar] over a page in a wide window.
+  Widget besideBar(Widget bar) => Builder(
+    builder: (context) => Padding(
+      padding: EdgeInsets.symmetric(horizontal: WideWindow.beside(context)),
+      child: bar,
+    ),
+  );
 
   /// A page's own margins: 16 on a phone, 24 past it.
   double get margin => phone ? 16 : 24;
@@ -208,20 +224,23 @@ class _WorkspaceState extends State<_Workspace> {
   /// [child] scrolled in the page's margins, from the start edge (in the
   /// middle when [centred]), at most [measure] wide. It is given its width
   /// in whole pixels.
+  /// In a wide window it stands in the middle, or with [edge] at the start.
   Widget scrolled(
     Widget Function(double width) child, {
     double measure = _measure,
+    bool edge = false,
     bool centred = false,
   }) => LayoutBuilder(
     builder: (context, box) {
+      final start = edge ? margin : margin + WideWindow.beside(context);
       final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * margin, measure))
+          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
           .floorToDouble();
       return SingleChildScrollView(
         padding: EdgeInsetsDirectional.fromSTEB(
-          margin,
+          start,
           phone ? 8 : margin,
-          centred ? margin : 0,
+          centred ? start : 0,
           (phone ? 16 : margin) + MediaQuery.paddingOf(context).bottom,
         ),
         child: Align(
@@ -242,13 +261,14 @@ class _WorkspaceState extends State<_Workspace> {
     bool centred = false,
   }) => LayoutBuilder(
     builder: (context, box) {
+      final start = margin + WideWindow.beside(context);
       final room = math
-          .max(0.0, math.min(box.maxWidth - 2 * margin, measure))
+          .max(0.0, math.min(box.maxWidth - 2 * start, measure))
           .floorToDouble();
       return Padding(
         padding: EdgeInsetsDirectional.only(
-          start: margin,
-          end: centred ? margin : 0,
+          start: start,
+          end: centred ? start : 0,
         ),
         child: Align(
           alignment: centred
@@ -321,11 +341,11 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final me = c.personName('maya');
-      // A phone's bar is too narrow for Arabic's 'الإعدادات': there it is
-      // 'الضبط'.
+      // A phone's bar has room for five: Settings opens from Today there.
       final bar =
           PolariscopeScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      final places = bar ? Place.bar : Place.values;
       return PolariscopeTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -345,17 +365,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: PolariscopeScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               PolariscopeDestination(
                 icon: PolariscopeIcon(_places[p.index]),
-                label: switch (p) {
-                  Place.settings when bar => w.settingsShort,
-                  _ => w.place(p),
-                },
+                label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           // On the places' glyph edge: the plate's inset and its rows'.
           header: const Padding(
@@ -403,6 +420,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),

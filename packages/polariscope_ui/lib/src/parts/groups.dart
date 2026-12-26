@@ -3,11 +3,13 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/selection.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
@@ -15,8 +17,9 @@ import 'inputs.dart';
 import 'kit.dart';
 
 /// The height of a one-piece row of keys: 40, growing with the text.
-double _rowHeight(BuildContext context) =>
-    math.max(40, MediaQuery.textScalerOf(context).scale(20) + 20);
+double _rowHeight(BuildContext context, RawStyleOf look) =>
+    heightOf(context, look, 40) +
+    math.max(0, MediaQuery.textScalerOf(context).scale(20) - 20);
 
 /// The grooves between [n] equal keys, skipping those beside a key in
 /// [bare] (a printed key stands on its own). Visual order; four at most.
@@ -118,6 +121,7 @@ class PolariscopeButtonGroup extends StatefulWidget {
     this.iconsOnly = false,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The keys, in reading order. Up to five show grooves between them.
@@ -132,6 +136,11 @@ class PolariscopeButtonGroup extends StatefulWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.buttonGroupStyle]: `foregroundColor`,
+  /// `textStyle`, `borderRadius`, `minimumSize`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeButtonGroup> createState() => _ButtonGroupState();
 }
@@ -145,13 +154,21 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).buttonGroupStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final items = widget.items;
     final n = items.length;
     final enabled = items.any((i) => i.onPressed != null);
-    final h = _rowHeight(context);
+    final look = RawStyleOf([widget.style, theme.buttonGroupStyle], const {});
+    final h = _rowHeight(context, look);
     final icons = widget.iconsOnly;
     final key = icons
         ? h + 4
@@ -273,6 +290,7 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
     this.iconsOnly = false,
     this.expanded = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// The toggles, in reading order. Up to five show grooves between them.
@@ -299,6 +317,13 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
   /// What a screen reader calls the group.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.toggleGroupStyle]: `backgroundColor`
+  /// (the ink of the chosen ones), `foregroundColor` (the words, and the chosen
+  /// ones for [WidgetState.selected]), `textStyle`, `borderRadius`,
+  /// `minimumSize`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeToggleGroup<T>> createState() => _ToggleGroupState<T>();
 }
@@ -312,13 +337,21 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).toggleGroupStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     final options = widget.options;
     final n = options.length;
     final enabled = widget.onSelectionChanged != null;
-    final h = _rowHeight(context);
+    final look = RawStyleOf([widget.style, theme.toggleGroupStyle], const {});
+    final h = _rowHeight(context, look);
     final icons = widget.iconsOnly;
     final radius = theme.shapes.control;
     final key = icons
@@ -466,6 +499,7 @@ class PolariscopeSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = false;
 
   /// A split key printed in the key ink: the screen's main action.
@@ -476,6 +510,7 @@ class PolariscopeSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
+    this.style,
   }) : _primary = true;
 
   final bool _primary;
@@ -495,6 +530,12 @@ class PolariscopeSplitButton extends StatefulWidget {
   /// What a screen reader hears for the menu key.
   final String? menuLabel;
 
+  /// Its style over [PolariscopeThemeData.splitButtonStyle]: `backgroundColor`
+  /// (the ink of a primary one), `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `minimumSize`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
   State<PolariscopeSplitButton> createState() => _SplitButtonState();
 }
@@ -502,10 +543,18 @@ class PolariscopeSplitButton extends StatefulWidget {
 class _SplitButtonState extends State<PolariscopeSplitButton>
     with KeyStates<PolariscopeSplitButton> {
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [widget.style, PolariscopeTheme.of(context).splitButtonStyle],
+    _build,
+    oneInk: true,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
-    final h = _rowHeight(context);
+    final look = RawStyleOf([widget.style, theme.splitButtonStyle], const {});
+    final h = _rowHeight(context, look);
     final radius = theme.shapes.control;
     final toggle = h;
     final main = widestLabel(
@@ -624,15 +673,17 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
         states: states,
         icon: action.leading,
       ),
-      surfaceBuilder: (context, info, items) => PolariscopeMenuSurface(
-        animation: info.animation,
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: IntrinsicWidth(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: items,
+      surfaceBuilder: (context, info, items) => AppContent(
+        child: PolariscopeMenuSurface(
+          animation: info.animation,
+          child: Padding(
+            padding: const EdgeInsets.all(6),
+            child: IntrinsicWidth(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: items,
+              ),
             ),
           ),
         ),
@@ -659,6 +710,7 @@ class PolariscopeLink extends StatelessWidget {
     this.focusNode,
     this.autofocus = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// What a press does; null turns it off.
@@ -676,12 +728,21 @@ class PolariscopeLink extends StatelessWidget {
   /// What a screen reader hears in place of the words.
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.linkStyle]: `foregroundColor` and
+  /// `textStyle` (its words), `mouseCursor`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawButton(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, PolariscopeTheme.of(context).linkStyle], _build);
+
+  Widget _build(BuildContext context) => RawButton(
     onPressed: onPressed,
     focusNode: focusNode,
     autofocus: autofocus,
     semanticLabel: semanticLabel,
+    mouseCursor: cursorOf([style, PolariscopeTheme.of(context).linkStyle]),
     role: RawButtonRole.link,
     builder: (context, states, _) {
       final theme = PolariscopeTheme.of(context);
@@ -753,6 +814,7 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
     this.required = false,
     this.selectAllLabel,
     this.direction = Axis.vertical,
+    this.style,
   });
 
   /// The options, in order.
@@ -789,8 +851,19 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
   /// Whether the boxes stand in a column or wrap along a row.
   final Axis direction;
 
+  /// Its style over [PolariscopeThemeData.checkboxGroupStyle]:
+  /// `foregroundColor` and `textStyle` (its words), `backgroundColor` (the ink
+  /// of the checked faces), and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) => Fieldset(
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).checkboxGroupStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) => Fieldset(
     legendText: legendText,
     helperText: helperText,
     errorText: errorText,
@@ -873,6 +946,7 @@ class PolariscopeRadioGroup<T> extends StatelessWidget {
     this.required = false,
     this.direction = Axis.vertical,
     this.semanticLabel,
+    this.style,
   });
 
   /// The options, in order.
@@ -908,8 +982,18 @@ class PolariscopeRadioGroup<T> extends StatelessWidget {
   /// What a screen reader calls the group when there is no [legendText].
   final String? semanticLabel;
 
+  /// Its style over [PolariscopeThemeData.radioGroupStyle]: `foregroundColor`
+  /// and `textStyle` (its words), `backgroundColor` (the ink of the dots), and
+  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).radioGroupStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final change = onChanged;
     final radios = [
       for (final o in options)

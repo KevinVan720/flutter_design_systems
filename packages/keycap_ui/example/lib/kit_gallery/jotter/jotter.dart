@@ -65,12 +65,12 @@ enum JotterScene {
   empty,
 }
 
-/// Day, night, or the system's.
+/// Light, dark, or the system's.
 enum JotterAppearance {
-  /// Day.
+  /// Light.
   light,
 
-  /// Night.
+  /// Dark.
   dark,
 
   /// The system's.
@@ -86,7 +86,7 @@ class JotterPrefs extends ChangeNotifier {
     this.density,
   });
 
-  /// Day, night, or the system's.
+  /// Light, dark, or the system's.
   JotterAppearance appearance;
 
   /// The reading direction.
@@ -157,7 +157,7 @@ class JotterApp extends StatefulWidget {
     this.theme,
   });
 
-  /// The theme by day and by night, Keycap's own when null; the settings'
+  /// The theme in light and dark mode, Keycap's own when null; the settings'
   /// density over it.
   final KeycapThemeData Function(Brightness brightness)? theme;
 
@@ -167,7 +167,7 @@ class JotterApp extends StatefulWidget {
   /// The moment it opens on.
   final JotterScene? initialScene;
 
-  /// Day or night at first.
+  /// Light or dark at first.
   final JotterAppearance initialAppearance;
 
   /// The reading direction at first.

@@ -38,7 +38,7 @@ extension _Projects on _WorkspaceState {
                   detailBuilder: (_, id) => sideBySide
                       ? StintPane.detail(child: _projectPage(id, pushed: false))
                       : _projectPage(id, pushed: true),
-                  emptyDetailBuilder: (_) => ExpressiveScaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: ExpressiveAppBar.none,
                     scroll: false,
                     body: _centred(
@@ -90,7 +90,7 @@ extension _Projects on _WorkspaceState {
   );
 
   /// The projects under their clients: a group of rows for each client.
-  Widget _projectList({required bool tree}) => ExpressiveScaffold(
+  Widget _projectList({required bool tree}) => _Page(
     topBar: _projectsBar,
     body: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -240,7 +240,7 @@ extension _Projects on _WorkspaceState {
         onPopInvokedWithResult: (didPop, _) {
           if (!didPop) c.openProject(null);
         },
-        child: ExpressiveScaffold(
+        child: _Page(
           topBar: ExpressiveAppBar(
             title: Text(c.projectName(id)),
             leading: pushed
@@ -294,6 +294,11 @@ extension _Projects on _WorkspaceState {
                         ),
                       ),
                   ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [_heading(w.brief), ExpressiveText(c.briefOf(id))],
                 ),
                 if (wide)
                   // Budget and Dates side by side, level, and the hours used under

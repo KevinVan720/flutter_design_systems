@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'parts/style_guard.dart';
 
+import 'dart:math' as math;
 import 'dart:ui' show SemanticsRole;
 
 import 'package:flutter/gestures.dart' show PointerDeviceKind;
@@ -58,7 +59,8 @@ class ComicNavigationDrawer extends StatelessWidget {
   final ComicStyle? style;
 
   /// How wide it stands where its parent leaves the width open, beside the page in a `Row`; a parent that bounds the
-  /// width (a sheet, a sized column) sets it instead. It fills the height it is given.
+  /// width (a sheet, a sized column) sets it instead. It is at most the screen less 56, a strip of the page to press
+  /// on, and fills the height it is given.
   final double width;
 
   /// Destinations in reading order.
@@ -85,83 +87,89 @@ class ComicNavigationDrawer extends StatelessWidget {
       style,
       t.components.navigationDrawerStyle,
     ], const {});
+    final most = math.max(0.0, MediaQuery.widthOf(context) - 56);
     return comicSized(
       look,
       Semantics(
         label: semanticLabel ?? ComicLocalizations.of(context).mainNavigation,
         child: LimitedBox(
-          maxWidth: width,
-          child: ComicStateDecoration(
-            decoration: comicBarDecoration(
-              look,
-              t,
-              BoxDecoration(
-                color: look.backgroundColor ?? t.colors.card,
-                // The app bar's rule, so the two meet as one line at the corner.
-                border: BorderDirectional(
-                  end:
-                      look.side ??
-                      BorderSide(
-                        color: look.sideColor ?? t.colors.nightLine,
-                        width: t.borderWidth(3),
-                      ),
+          maxWidth: math.min(width, most),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: most),
+            child: ComicStateDecoration(
+              decoration: comicBarDecoration(
+                look,
+                t,
+                BoxDecoration(
+                  color: look.backgroundColor ?? t.colors.card,
+                  // The app bar's rule, so the two meet as one line at the corner.
+                  border: BorderDirectional(
+                    end:
+                        look.side ??
+                        BorderSide(
+                          color: look.sideColor ?? t.colors.darkModeLine,
+                          width: t.borderWidth(3),
+                        ),
+                  ),
                 ),
               ),
-            ),
-            child: SingleChildScrollView(
-              child: Padding(
-                padding:
-                    look.padding(Directionality.of(context)) ??
-                    const EdgeInsets.all(ComicSpace.near),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (header != null) ...[
-                      header!,
-                      const SizedBox(height: ComicSpace.gap),
-                    ],
-                    // The destinations are a list: a screen reader counts them, and they read as a list's rows.
-                    Semantics(
-                      container: true,
-                      role: SemanticsRole.list,
-                      explicitChildNodes: true,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
-                          // never reaches the next row.
-                          for (var i = 0; i < destinations.length; i++) ...[
-                            if (i > 0)
-                              SizedBox(height: t.focus.gap + t.focus.width),
-                            Semantics(
-                              container: true,
-                              role: SemanticsRole.listItem,
-                              child: ComicPressable(
-                                look: look,
-                                key: destinations[i].key,
-                                semanticLabel: destinations[i].label,
-                                selected: i == selectedIndex,
-                                onPressed: onDestinationSelected == null
-                                    ? destinations[i].onPressed
-                                    : () => onDestinationSelected!(i),
-                                outline: WidgetStatePropertyAll(t.shapes.small),
-                                child: comicDrawerItem(
-                                  context,
-                                  destinations[i],
-                                  on: i == selectedIndex,
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding:
+                      look.padding(Directionality.of(context)) ??
+                      const EdgeInsets.all(ComicSpace.near),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (header != null) ...[
+                        header!,
+                        const SizedBox(height: ComicSpace.gap),
+                      ],
+                      // The destinations are a list: a screen reader counts them, and they read as a list's rows.
+                      Semantics(
+                        container: true,
+                        role: SemanticsRole.list,
+                        explicitChildNodes: true,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Rows stand apart by more than a print's depth, so the print of the row the keyboard pops
+                            // never reaches the next row.
+                            for (var i = 0; i < destinations.length; i++) ...[
+                              if (i > 0)
+                                SizedBox(height: t.focus.gap + t.focus.width),
+                              Semantics(
+                                container: true,
+                                role: SemanticsRole.listItem,
+                                child: ComicPressable(
+                                  look: look,
+                                  key: destinations[i].key,
+                                  semanticLabel: destinations[i].label,
+                                  selected: i == selectedIndex,
+                                  onPressed: onDestinationSelected == null
+                                      ? destinations[i].onPressed
+                                      : () => onDestinationSelected!(i),
+                                  outline: WidgetStatePropertyAll(
+                                    t.shapes.small,
+                                  ),
+                                  child: comicDrawerItem(
+                                    context,
+                                    destinations[i],
+                                    on: i == selectedIndex,
+                                  ),
                                 ),
                               ),
-                            ),
+                            ],
                           ],
-                        ],
+                        ),
                       ),
-                    ),
-                    if (footer != null) ...[
-                      const SizedBox(height: ComicSpace.gap),
-                      footer!,
+                      if (footer != null) ...[
+                        const SizedBox(height: ComicSpace.gap),
+                        footer!,
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -339,7 +347,7 @@ class _ComicTabBarState extends State<ComicTabBar>
         look.at({WidgetState.selected}).backgroundColor ?? c.caption;
     // The segmented control's trough at the control corner: a tab heads the panel under it and shares its corner.
     // One rim, tabs of one width side by side with no dividers, the chosen tab a thumb that slides.
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     // An app's size slots set the tabs' height, the trough's with them, never under the tap floor.
@@ -519,7 +527,7 @@ class ComicPageDots extends StatelessWidget {
           side:
               look.side ??
               BorderSide(
-                color: look.sideColor ?? c.nightLine,
+                color: look.sideColor ?? c.darkModeLine,
                 width: t.borderWidth(3),
               ),
         ),
@@ -848,7 +856,8 @@ class ComicStepProgress extends StatelessWidget {
                               side:
                                   look.side ??
                                   BorderSide(
-                                    color: look.sideColor ?? t.colors.nightLine,
+                                    color:
+                                        look.sideColor ?? t.colors.darkModeLine,
                                     width: t.borderWidth(2),
                                   ),
                             ),
@@ -978,7 +987,7 @@ class ComicNavigationRail extends StatelessWidget {
                 end:
                     look.side ??
                     BorderSide(
-                      color: look.sideColor ?? c.nightLine,
+                      color: look.sideColor ?? c.darkModeLine,
                       width: t.borderWidth(3),
                     ),
               ),
@@ -1238,7 +1247,7 @@ class ComicPagination extends StatelessWidget {
     final words = ComicLocalizations.of(context);
     // The tabs' trough: the arrows and the numbers are cells of one width in it, with no dividers, and the current
     // page is the thumb, moved in by the rim and 2 px from the trough's outline.
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicShapeOr(look, t.shapes.small, t, RawCorner.small);
     final inner = ComicTrack.cellShape(outer, rim);
     final ink = look.foregroundColor ?? (c.dark ? c.text : c.onPaper);

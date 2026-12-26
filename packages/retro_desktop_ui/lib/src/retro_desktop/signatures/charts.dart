@@ -3781,7 +3781,7 @@ class _SpanPainter extends RetroDesktopPixelPainter {
     final a = px.x(inner.left + inner.width * math.min(along(from), along(to)));
     final b = px.x(inner.left + inner.width * math.max(along(from), along(to)));
     if (b > a) {
-      // The stretch is the lit part: paper by day; at night the paper is as
+      // The stretch is the lit part: paper in light mode; in dark mode the paper is as
       // dark as the track, so it takes the light plate.
       px.fillExact(
         a,

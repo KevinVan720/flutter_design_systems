@@ -45,7 +45,7 @@ extension _Tasks on _WorkspaceState {
                   ),
                   // The pane keeps its bar with no task open, so the title strip
                   // runs the window's width.
-                  emptyDetailBuilder: (_) => GlossScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: GlossTopBar(title: Text(w.taskDetail)),
                     scroll: false,
                     body: _centred(
@@ -189,7 +189,7 @@ extension _Tasks on _WorkspaceState {
     if (c.state != DataState.ready) {
       return GlossPullToRefresh(
         onRefresh: c.refresh,
-        child: GlossScreen(
+        child: _Page(
           topBar: topBar,
           body: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -214,7 +214,7 @@ extension _Tasks on _WorkspaceState {
     );
     return GlossPullToRefresh(
       onRefresh: c.refresh,
-      child: GlossScreen(
+      child: _Page(
         topBar: topBar,
         scroll: false,
         fullBleed: true,

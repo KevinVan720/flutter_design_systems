@@ -4,6 +4,7 @@
 library;
 
 import 'button.dart';
+import 'parts/field_room.dart';
 import 'parts/part_style.dart';
 
 import 'package:flutter/foundation.dart';
@@ -662,6 +663,7 @@ class GlossHoverCard extends StatelessWidget {
     this.width = 280,
     this.semanticLabel,
     this.style,
+    this.controller,
   });
 
   /// What the pointer rests on.
@@ -683,12 +685,17 @@ class GlossHoverCard extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final GlossStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
       dampingRatio: GlossTheme.of(context).motion.panelSpring.dampingRatio,
       stiffness: GlossTheme.of(context).motion.panelSpring.stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -763,7 +770,9 @@ class _Card extends StatelessWidget {
           ),
           child: GlossGroundScope(
             ground: GlossGround.glaze,
-            child: Padding(
+            child: RawScrollingBody(
+              childMayScroll: true,
+              minChildHeight: glossFieldRoom(context),
               padding:
                   layered.padding(Directionality.of(context)) ??
                   const EdgeInsets.all(GlossSpacing.regular),
@@ -859,7 +868,7 @@ class GlossTooltip extends StatelessWidget {
   }
 }
 
-/// The tooltip's capsule: dark tinted gel in light mode and night, its text
+/// The tooltip's capsule: dark tinted gel in light and dark mode, its text
 /// white, the top light's sheen across it.
 class _Smoke extends StatelessWidget {
   const _Smoke({required this.message, required this.style});

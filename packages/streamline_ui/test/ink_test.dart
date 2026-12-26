@@ -75,8 +75,8 @@ Map<String, void Function(Canvas)> _materials(
 
 void main() {
   final themes = {
-    'day': StreamlineThemeData.day(),
-    'night': StreamlineThemeData.night(),
+    'day': StreamlineThemeData.light(),
+    'night': StreamlineThemeData.dark(),
   };
 
   tearDown(() => InkProgram.debugUse(null));

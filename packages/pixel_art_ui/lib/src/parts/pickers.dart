@@ -101,7 +101,7 @@ class PixelWheelPicker extends StatelessWidget {
       painter: (canvas) {
         canvas.well(
           colors: c,
-          effects: theme.effects,
+          effects: rest.relief(theme.relief),
           disabled: !enabled,
           fill: enabled ? rest.backgroundColor : null,
           edge: rest.sideColor,
@@ -136,8 +136,7 @@ class PixelWheelPicker extends StatelessWidget {
               columnBuilder: (context, details, wheel) {
                 final look = PixelStyleOf(layers, details.states);
                 final lit =
-                    look.overlayColor?.resolve(details.states) ??
-                    pixelSelectionWash(c);
+                    look.overlayColor?.resolve(details.states) ?? c.selection;
                 return Stack(
                   children: [
                     Positioned.fill(
@@ -590,7 +589,7 @@ class PixelRulerPicker extends StatelessWidget {
               child: PixelPaint(
                 painter: (canvas) => canvas.well(
                   colors: c,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   hovered: details.states.contains(WidgetState.hovered),
                   disabled: !enabled,
                   error: details.states.contains(WidgetState.error),
@@ -791,7 +790,9 @@ class PixelDialPicker extends StatelessWidget {
                       dx: o,
                       dy: o,
                     );
-                    if (enabled && theme.effects.bevels && !pressed) {
+                    if (enabled &&
+                        look.relief(theme.relief).bevels &&
+                        !pressed) {
                       final (light, shade) = knob.erode().bevel(
                         rtl: canvas.rtl,
                       );

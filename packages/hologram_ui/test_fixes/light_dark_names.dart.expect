@@ -1,0 +1,30 @@
+// The names that said day and night, light and dark since the next hologram_ui. light_dark_names.dart calls them as
+// before `dart fix --apply`, light_dark_names.dart.expect as after.
+// ignore_for_file: unused_element
+import 'package:hologram_ui/hologram_ui.dart';
+
+final HologramThemeData _dark = HologramThemeData.dark(hue: 190);
+final HologramThemeData _light = HologramThemeData.light(hue: 190);
+final HologramColors _darkColors = HologramColors.dark(hue: 30);
+final HologramColors _lightColors = HologramColors.light(hue: 30);
+
+const HologramLightModeStyle _usual = HologramColors.defaultLightModeStyle;
+
+HologramColors _studio(HologramColors colors, HologramLightModeStyle style) =>
+    colors.copyWith(lightModeStyle: style);
+
+HologramLight _lamp(HologramLight light) =>
+    light.copyWith(dark: true, inkInLightMode: false);
+
+bool _reads(
+  HologramThemeData theme,
+  HologramColors colors,
+  HologramLight light,
+) =>
+    theme.isDark &&
+    colors.isDark &&
+    colors.inkInLightMode &&
+    light.dark &&
+    light.inkInLightMode;
+
+HologramLightModeStyle _style(HologramColors colors) => colors.lightModeStyle;

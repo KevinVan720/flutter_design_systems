@@ -55,8 +55,8 @@ class _AppState extends State<StintMaterial> {
         darkTheme: theme(Brightness.dark),
         themeMode: switch (s.appearance) {
           Appearance.system => ThemeMode.system,
-          Appearance.night => ThemeMode.dark,
-          Appearance.day => ThemeMode.light,
+          Appearance.dark => ThemeMode.dark,
+          Appearance.light => ThemeMode.light,
         },
         builder: (context, child) => StintTapTargets(
           settings: s,
@@ -258,11 +258,14 @@ class _Desk extends State<_Workspace> {
           Place.tasks => state(() => workspaceTasks(wide)),
           Place.projects => state(() => workspaceProjects(wide)),
           Place.time => state(time),
-          Place.settings => Align(
-            alignment: AlignmentDirectional.topStart,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: settings(),
+          Place.settings => WideStart(
+            width: 760,
+            child: Align(
+              alignment: AlignmentDirectional.topStart,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 760),
+                child: settings(),
+              ),
             ),
           ),
         },
@@ -386,7 +389,7 @@ class _Desk extends State<_Workspace> {
     );
     return LayoutBuilder(
       builder: (context, bounds) => ListView(
-        padding: const EdgeInsets.all(20),
+        padding: WideWindow.padding(context, const EdgeInsets.all(20)),
         children: [
           ...header,
           if (bounds.maxWidth >= 880)

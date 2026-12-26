@@ -35,11 +35,18 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     for (final ar in [false, true]) {
-      testWidgets('All five places at $width, Arabic=$ar, text 2x', (
+      testWidgets('All the places at $width, Arabic=$ar, text 2x', (
         tester,
       ) async {
         window(tester, width);
-        for (final page in ['today', 'tasks', 'detail', 'time', 'settings']) {
+        for (final page in [
+          'today',
+          'tasks',
+          'detail',
+          'time',
+          'assistant',
+          'settings',
+        ]) {
           final w = StintWords(ar ? StintLanguage.ar : StintLanguage.en);
           final launchOptions = StintLaunch.fromUri(
             Uri.parse(
@@ -175,7 +182,9 @@ void main() {
           }
           if (page == 'tasks') {
             expect(
-              find.bySemanticsLabel(RegExp('^${RegExp.escape(w.settings)}')),
+              find.bySemanticsLabel(
+                RegExp('^${RegExp.escape(w.place(Place.bar.last))}'),
+              ),
               findsWidgets,
             );
             final search = tester.getRect(

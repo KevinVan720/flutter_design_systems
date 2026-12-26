@@ -185,7 +185,8 @@ class ComicTextContextMenu extends StatelessWidget {
     final look = comicStyleOf([style, t.components.menuStyle], const {});
     final c = t.colors;
     final bar = menu.layout == RawTextSelectionMenuLayout.bar;
-    // A phone's caption is the control's paper by day, with the paper's ink; by night, and on a desktop, the card's.
+    // A phone's caption is the control's paper in light mode, with the paper's ink; in dark mode, and on a desktop, the
+    // card's.
     final ink = bar && !c.dark ? c.onPaper : c.text;
     final items = [
       for (final item in menu.items)
@@ -265,7 +266,7 @@ class ComicTextContextMenu extends StatelessWidget {
         shape: comicShapeOr(look, t.shapes.medium, t, RawCorner.medium)
             .copyWith(
               side: BorderSide(
-                color: look.sideColor ?? look.side?.color ?? c.nightLine,
+                color: look.sideColor ?? look.side?.color ?? c.darkModeLine,
               ),
             ),
       ),

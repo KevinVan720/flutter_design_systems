@@ -6,9 +6,9 @@ version it has installed.
 
 A skill has two sources:
 
-- **The documentation.** `site/examples/lib/components` says which part a look has, what it is for, what its parameters
-  mean and how code uses it. The constructors come from the package itself. From these the script writes the list of parts,
-  a file for each part and the table of which part to use.
+- **The documentation.** `site/examples/lib/components` says which part a look has, what it is for, what to use instead,
+  what its parameters mean and how code uses it. The constructors come from the package itself. From these the script
+  writes the list of parts, a file for each part and the table of which part to use.
 - **The look's own page**, `looks/<look>.md`: setting up, a page to start from, the rules that make a screen that look
   and not another, and the choices only it has. This is all that is written by hand for a look.
 
@@ -22,7 +22,9 @@ flutter test tool/package_skills                     # what CI runs
 ```
 
 The test fails when a skill is older than its sources, when its code doesn't compile, and when its text names a class,
-constructor, parameter, text style or colour the package doesn't have.
+constructor, parameter, text style or colour the package doesn't have. In the commit of a release the site is still on
+the packages before it; there only the code and the names are checked, and the rest with the commit that brings the
+site.
 
 ## A skill for another look
 

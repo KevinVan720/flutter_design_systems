@@ -1,16 +1,40 @@
-## next
+## 5.4.0
 
 ### Added
 
-- Small parts for what changes in front of the reader: `ExpressiveSwap` (a word or an icon changes where it stands and
-  its width follows), `ExpressiveAnimatedRows` (rows come, go and move over), `ExpressiveArrivingText` (text that comes
-  in pieces, what is there never moving), `ExpressiveFollowEnd` (a list that stays at its newest row until the reader
-  scrolls away, with a way back), `ExpressiveWorkMark` (waiting, working, needs you, paused, done, failed),
-  `ExpressiveCodeBlock` (lines with numbers, additions, removals and copying) and `ExpressiveSoundBars` (a recording
-  drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce Motion, says its
-  own words in the app's language and has a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `ExpressiveSwap` (a word or an icon changes
+  where it stands and its width follows), `ExpressiveAnimatedRows` (rows come, go and move over),
+  `ExpressiveArrivingText` (text that comes in pieces, what is there never moving), `ExpressiveFollowEnd` (a list that
+  stays at its newest row until the reader scrolls away, with a way back), `ExpressiveWorkMark` (waiting, working,
+  needs you, paused, done, failed), `ExpressiveCodeBlock` (lines with numbers, additions, removals and copying) and
+  `ExpressiveSoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again before it
+  is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
+  the theme.
 - The package brings Roboto Mono along, a typeface with letters all as wide, for `ExpressiveCodeBlock`: a browser has
   none. An app's own still wins, in the theme and at the block.
+
+## 5.3.0
+
+### Added
+
+- `ExpressiveThemeData.radioRowTheme`: the radio inside an `ExpressiveRadioRow`, over `radioTheme`, for a chosen row an
+  app fills in the radio's own colour. Without it the radio in a row looks as it does alone.
+
+### Fixed
+
+- `ExpressiveNavigationDrawer`, beside a page or raised over it, always leaves a phone at least 56 of the page, to
+  press on. Long labels, or larger text, made it as wide as the phone. An expanded `ExpressiveNavigationRail` does the
+  same.
+- The on-screen keyboard no longer covers part of a sheet, a side sheet or a popover. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- A destination's `iconColor` (`navigationItemTheme`, `ExpressiveNavItem.style`) colours its icon. It was named among
+  the settings a destination reads and did nothing.
+- In the example's Monochrome preset the chosen item can be seen: its icon in the navigation bar and the rail was a pale
+  grey on grey in dark mode, and the radio of a chosen row was the row's own colour.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `ExpressiveSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
 
 ## 5.2.6
 

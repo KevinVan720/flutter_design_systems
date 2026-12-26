@@ -351,13 +351,13 @@ class LedgerButton extends StatelessWidget {
                     : _impression / 4,
               )
             : null;
-        // Held, a filled face's fill sinks a quarter of the way into the
-        // page's ink, and [LedgerImpression] deepens it with the rest of its
-        // marks. A fill already in the ink (an ink key) goes deeper still,
-        // away from the paper: darker by day, lighter by night. Either way a
-        // press shows past the hover, with no pointer at all. A ringed face
-        // keeps a wash of its paper under the press's impression, which
-        // takes its marks and its paper a step deeper than the pointer did.
+        // Held, a filled face's fill sinks a quarter of the way into the page's
+        // ink, and [LedgerImpression] deepens it with the rest of its marks. A
+        // fill already in the ink (an ink key) goes deeper still, away from the
+        // paper: darker in light mode, lighter in dark mode. Either way a press
+        // shows past the hover, with no pointer at all. A ringed face keeps a
+        // wash of its paper under the press's impression, which takes its marks
+        // and its paper a step deeper than the pointer did.
         final Color? pressedFill = fill == null
             ? heldWash
             : RawPalette.contrastRatio(fill, t.textPrimary) < _inkKeyContrast

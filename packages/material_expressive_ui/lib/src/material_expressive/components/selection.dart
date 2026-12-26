@@ -2161,6 +2161,7 @@ class ExpressiveRadioRow extends StatelessWidget {
         .left,
     onPressed: onPressed,
     control: ExpressiveRadio.mark(
+      style: context.expressiveTheme.radioRowTheme,
       selected: selected,
       enabled: enabled && onPressed != null,
     ),

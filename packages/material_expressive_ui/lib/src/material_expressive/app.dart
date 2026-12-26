@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show rawFocusInView;
 
 import 'components/host.dart';
 import 'components/page.dart';
@@ -467,6 +468,11 @@ class ExpressiveApp extends StatefulWidget {
 }
 
 class _ExpressiveAppState extends State<ExpressiveApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -503,7 +509,7 @@ class _ExpressiveAppState extends State<ExpressiveApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

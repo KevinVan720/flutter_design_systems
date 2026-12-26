@@ -43,9 +43,9 @@ Color _encode(List<double> lin) {
   );
 }
 
-/// The night light's lightness for [hue] at [chroma]: 0.84, stepped down to
-/// as low as 0.76 while sRGB cannot hold most of the chroma there.
-double hologramNightLightness(double hue, double chroma) {
+/// The light's lightness in dark mode for [hue] at [chroma]: 0.84, stepped down
+/// to as low as 0.76 while sRGB cannot hold most of the chroma there.
+double hologramDarkLightness(double hue, double chroma) {
   final hr = hue * math.pi / 180;
   bool fits(double l, double c) => _labToLinear(
     l,

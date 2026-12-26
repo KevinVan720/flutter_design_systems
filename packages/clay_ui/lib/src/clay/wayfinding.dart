@@ -642,9 +642,9 @@ class _Run extends StatelessWidget {
 /// ClayPageDots(pageCount: 4, page: 1, onPageChanged: (page) {})
 /// ```
 class ClayPageDots extends StatelessWidget {
-  // Another page's dot: the groove's grey, deep enough by night as by day
-  // that its shaded bead reads 3:1 on the clay round it (the groove's own
-  // read 2.8:1 by night).
+  // Another page's dot: the groove's grey, deep enough in dark mode as in light
+  // mode that its shaded bead reads 3:1 on the clay round it (the groove's own
+  // read 2.8:1 in dark mode).
   static Color _rest(ClayColors c) => c.brightness == Brightness.dark
       ? Color.lerp(c.well, c.text, 0.55)!
       : c.track;
@@ -1118,14 +1118,19 @@ class ClayCommandPalette extends StatelessWidget {
           style: theme.textTheme.secondary,
         ),
       ),
-      layoutBuilder: (context, field, results) => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          field,
-          const SizedBox(height: ClaySpacing.small),
-          Flexible(child: results),
-        ],
+      layoutBuilder: (context, field, results) => RawScrollingBody(
+        // A row at least; with less, the field scrolls away with the list.
+        minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+        childMayScroll: true,
+        top: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            field,
+            const SizedBox(height: ClaySpacing.small),
+          ],
+        ),
+        child: results,
       ),
     );
   }

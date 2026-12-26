@@ -320,7 +320,7 @@ class _GaugePainter extends CustomPainter {
     final ink = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = edge
-      ..color = c.nightLine;
+      ..color = c.darkModeLine;
     canvas.drawPath(band, Paint()..color = c.track);
     if (d.fraction > 0) {
       // A wedge from the centre to the reading cuts the band; it starts a

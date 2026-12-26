@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../elevation.dart';
+import '../parts/field_room.dart';
 import '../parts/focus_ring.dart';
 import '../parts/part_style.dart';
 import '../parts/style_layers.dart';
@@ -631,78 +632,82 @@ class ExpressiveSheet extends StatelessWidget {
             (Directionality.of(context) == TextDirection.rtl
                 ? RawSheetEdge.start
                 : RawSheetEdge.end),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: <Widget>[
-            if (title != null || close != null)
-              Padding(
-                padding: const EdgeInsetsDirectional.only(
-                  start: ExpressiveSpacing.s24,
-                  end: ExpressiveSpacing.s12,
-                  top: ExpressiveSpacing.s12,
-                  bottom: ExpressiveSpacing.s4,
-                ),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(
-                    minHeight: ExpressiveSpacing.s56,
+        child: RawScrollingBody(
+          minChildHeight: expressiveFieldRoom(context),
+          expand: true,
+          top: title != null || close != null
+              ? Padding(
+                  padding: const EdgeInsetsDirectional.only(
+                    start: ExpressiveSpacing.s24,
+                    end: ExpressiveSpacing.s12,
+                    top: ExpressiveSpacing.s12,
+                    bottom: ExpressiveSpacing.s4,
                   ),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: title == null
-                            ? const SizedBox.shrink()
-                            : Semantics(
-                                header: true,
-                                child: expressiveTextChild(
-                                  title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: own.text(
-                                    t.type.titleLarge,
-                                    color: ink,
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(
+                      minHeight: ExpressiveSpacing.s56,
+                    ),
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: title == null
+                              ? const SizedBox.shrink()
+                              : Semantics(
+                                  header: true,
+                                  child: expressiveTextChild(
+                                    title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: own.text(
+                                      t.type.titleLarge,
+                                      color: ink,
+                                    ),
                                   ),
                                 ),
-                              ),
-                      ),
-                      if (close != null)
-                        ExpressiveIconButton(
-                          const ExpressiveGlyph(RawGlyph.close),
-                          onPressed: close,
-                          semanticLabel: ExpressiveLocalizations.of(context)
-                              .close,
                         ),
-                    ],
-                  ),
-                ),
-              ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding:
-                    own.padding ??
-                    const EdgeInsets.symmetric(
-                      horizontal: ExpressiveSpacing.s24,
-                      vertical: ExpressiveSpacing.s8,
+                        if (close != null)
+                          ExpressiveIconButton(
+                            const ExpressiveGlyph(RawGlyph.close),
+                            onPressed: close,
+                            semanticLabel: ExpressiveLocalizations.of(context)
+                                .close,
+                          ),
+                      ],
                     ),
-                child: child,
-              ),
-            ),
-            if (actions.isNotEmpty) ...<Widget>[
-              const ExpressiveDivider(),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  ExpressiveSpacing.s24,
-                  ExpressiveSpacing.s16,
-                  ExpressiveSpacing.s24,
-                  ExpressiveSpacing.s24,
+                  ),
+                )
+              : null,
+          bottom: actions.isEmpty
+              ? null
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: <Widget>[
+                    const ExpressiveDivider(),
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        ExpressiveSpacing.s24,
+                        ExpressiveSpacing.s16,
+                        ExpressiveSpacing.s24,
+                        ExpressiveSpacing.s24,
+                      ),
+                      child: Wrap(
+                        spacing: ExpressiveSpacing.s8,
+                        runSpacing: ExpressiveSpacing.s8,
+                        children: actions,
+                      ),
+                    ),
+                  ],
                 ),
-                child: Wrap(
-                  spacing: ExpressiveSpacing.s8,
-                  runSpacing: ExpressiveSpacing.s8,
-                  children: actions,
+          child: Padding(
+            padding:
+                own.padding ??
+                const EdgeInsets.symmetric(
+                  horizontal: ExpressiveSpacing.s24,
+                  vertical: ExpressiveSpacing.s8,
                 ),
-              ),
-            ],
-          ],
+            child: child,
+          ),
         ),
       ),
     );

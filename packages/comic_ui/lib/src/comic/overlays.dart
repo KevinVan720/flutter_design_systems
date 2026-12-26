@@ -19,6 +19,7 @@ import 'parts/lettering.dart' show comicDisplayFor;
 import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
 import 'parts/corners.dart';
+import 'parts/field_room.dart';
 import 'parts/glyph.dart';
 import 'parts/lettered.dart';
 
@@ -105,16 +106,12 @@ class ComicSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context);
     final look = comicStyleOf([style, t.components.sheetStyle], const {});
-    final rim = comicBorderSide(t, look, t.colors.nightLine, 3);
+    final rim = comicBorderSide(t, look, t.colors.darkModeLine, 3);
     final shape = (comicPartShape(
       t,
       look,
       RawCorner.large,
     )).copyWith(side: rim);
-    final body = SingleChildScrollView(
-      padding: const EdgeInsets.all(ComicSpace.gap),
-      child: child,
-    );
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.all(ComicSpace.close),
@@ -129,76 +126,73 @@ class ComicSheet extends StatelessWidget {
                   EdgeInsets.all(rim.width + 6),
             ),
             child: LayoutBuilder(
-              builder: (context, box) => Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title != null || onClose != null || showClose)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        16,
-                        8,
-                        8,
-                        8,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: title == null
-                                ? const SizedBox.shrink()
-                                : Semantics(
-                                    header: true,
-                                    namesRoute: true,
-                                    child: comicText(
-                                      title!,
-                                      comicDisplayFor(
-                                        (comicTextOf(title) ?? ''),
-                                        t.type.panel,
-                                        locale: Localizations.maybeLocaleOf(
-                                          context,
+              builder: (context, box) => RawScrollingBody(
+                minChildHeight: comicFieldRoom(context),
+                expand: box.hasTightHeight,
+                top: title != null || onClose != null || showClose
+                    ? Padding(
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          16,
+                          8,
+                          8,
+                          8,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: title == null
+                                  ? const SizedBox.shrink()
+                                  : Semantics(
+                                      header: true,
+                                      namesRoute: true,
+                                      child: comicText(
+                                        title!,
+                                        comicDisplayFor(
+                                          (comicTextOf(title) ?? ''),
+                                          t.type.panel,
+                                          locale: Localizations.maybeLocaleOf(
+                                            context,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                          ),
-                          if (onClose != null || showClose)
-                            ComicIconButton(
-                              const ComicGlyph(RawGlyph.close),
-                              semanticLabel:
-                                  closeLabel ??
-                                  RawWidgetsLocalizations.of(context)
-                                      .closeButtonLabel,
-                              onPressed:
-                                  onClose ??
-                                  () => Navigator.of(context).maybePop(),
                             ),
-                        ],
-                      ),
-                    ),
-                  if (box.hasBoundedHeight)
-                    Flexible(
-                      fit: box.hasTightHeight ? FlexFit.tight : FlexFit.loose,
-                      child: body,
-                    )
-                  else
-                    body,
-                  if (actions.isNotEmpty)
-                    ComicRuled(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          ComicSpace.gap,
-                          ComicSpace.near,
-                          ComicSpace.gap,
-                          ComicSpace.gap,
+                            if (onClose != null || showClose)
+                              ComicIconButton(
+                                const ComicGlyph(RawGlyph.close),
+                                semanticLabel:
+                                    closeLabel ??
+                                    RawWidgetsLocalizations.of(context)
+                                        .closeButtonLabel,
+                                onPressed:
+                                    onClose ??
+                                    () => Navigator.of(context).maybePop(),
+                              ),
+                          ],
                         ),
-                        child: ComicColumn(
-                          gap: 8,
-                          skipEmpty: true,
-                          children: actions,
+                      )
+                    : null,
+                bottom: actions.isEmpty
+                    ? null
+                    : ComicRuled(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            ComicSpace.gap,
+                            ComicSpace.near,
+                            ComicSpace.gap,
+                            ComicSpace.gap,
+                          ),
+                          child: ComicColumn(
+                            gap: 8,
+                            skipEmpty: true,
+                            children: actions,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                child: Padding(
+                  padding: const EdgeInsets.all(ComicSpace.gap),
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -256,7 +250,10 @@ Widget _panel(
                 layered,
               ], const {}).padding(Directionality.of(context)) ??
               padding,
-          child: SingleChildScrollView(child: child),
+          child: RawScrollingBody(
+            minChildHeight: comicFieldRoom(context),
+            child: child,
+          ),
         );
       },
     ),
@@ -388,6 +385,7 @@ class ComicPopover extends StatelessWidget {
 
 /// A card that comes up while the pointer rests on [child], or the keyboard is on it, and goes when it leaves: more
 /// about a name, without a press. What it says must also be reachable some other way; touch gets it on a long press.
+/// For a tap to open it too, give [child]'s press the [controller]'s `open`.
 ///
 /// ```dart
 /// ComicHoverCard(card: Text('Inker, issue 12 on'), child: ComicLink(Text('Ada'), onPressed: open))
@@ -403,6 +401,7 @@ class ComicHoverCard extends StatelessWidget {
     this.align = RawPopoverAlign.start,
     this.width = 280,
     this.semanticLabel,
+    this.controller,
   });
 
   /// This hover card's style, over [ComicComponentThemes.popoverStyle]: the raised panel (fill, side, shape) and its padding.
@@ -430,8 +429,13 @@ class ComicHoverCard extends StatelessWidget {
   /// What a screen reader calls the card.
   final String? semanticLabel;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     semanticLabel: semanticLabel,
@@ -475,7 +479,14 @@ class ComicHoverCard extends StatelessWidget {
         ),
       )
       ..add(DoubleProperty('width', width, defaultValue: 280))
-      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<MenuController>(
+          'controller',
+          controller,
+          defaultValue: null,
+        ),
+      );
   }
 }
 

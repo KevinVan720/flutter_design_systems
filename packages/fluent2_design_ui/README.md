@@ -1,16 +1,16 @@
 # fluent2_design_ui
 
 Fluent 2 for Flutter: an independent implementation of Microsoft's Fluent 2 design system, with an app shell, forms,
-lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's icons, by day and by night, in Fluent's
-own colours or your brand's.
+lists, menus, data grids, charts and dialogs on acrylic surfaces with Fluent's icons, in light and dark mode, in
+Fluent's own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop by day: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone by day: the book list with status badges and chevrons above the tab bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_light.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop in light mode: the book list with status badges beside the open book's form, with its switch, notes, Cancel and Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_light.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone in light mode: the book list with status badges and chevrons above the tab bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop by night: the same list and form in Fluent's dark theme.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone by night: the book list and the tab bar in Fluent's dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Fluent 2 on a 1024 × 768 desktop in dark mode: the same list and form in Fluent's dark theme.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/fluent2_design_ui/screenshots/phone_dark.webp" width="25.2%" alt="Fluent 2 on a 375 × 812 phone in dark mode: the book list and the tab bar in Fluent's dark theme.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/fluent2/) · [Try it in
@@ -38,7 +38,7 @@ void main() => runApp(
 );
 ```
 
-`Fluent2App` is the whole app: Fluent 2's theme by day and by night, its page motion, its thin scroll bar on a
+`Fluent2App` is the whole app: Fluent 2's theme in light and dark mode, its page motion, its thin scroll bar on a
 desktop, its words and each language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures.
@@ -80,10 +80,10 @@ Every value Fluent 2 draws is open.
 - **Light and dark.** `Fluent2App(brightness:)` left null follows the platform; `Brightness.light` or
   `Brightness.dark` pins it.
 - **Density.** `Fluent2App(density:)` sets both appearances, at every window width.
-- **Through the app.** `Fluent2App(customize: (theme) => theme.copyWith(...))` changes both themes, by day and by
-  night, so a palette picker keeps your density, corners and typeface.
+- **Through the app.** `Fluent2App(customize: (theme) => theme.copyWith(...))` changes both themes, in light and dark
+  mode, so a palette picker keeps your density, corners and typeface.
 - **Brand.** `Fluent2ThemeData.from(brand:, brightness:)` builds Fluent's brand ramp from any colour, each alias on a
-  fixed shade of it by day and by night.
+  fixed shade of it in light and dark mode.
 - **Flavour.** `flavor: Fluent2Flavor.windows` (or `Fluent2App(flavor:)`) takes the desktop flavour.
 - **Corners.** `shapeScheme` holds Fluent's radius tokens, `borderRadiusSmall` to `borderRadius2XLarge` (2, 4, 6, 8,
   12).
@@ -120,7 +120,7 @@ Every value Fluent 2 draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.10.1 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

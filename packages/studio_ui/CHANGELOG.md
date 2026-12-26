@@ -1,3 +1,45 @@
+## 5.4.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `StudioSwap` (a word or an icon changes
+  where it stands), `StudioAnimatedRows` (rows come, go and move over), `StudioCounter` (a number moves to its new
+  value digit by digit), `StudioArrivingText` (text that comes in pieces, what is there never moving),
+  `StudioFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `StudioWorkMark` (waiting, working, needs you, paused, done, failed), `StudioCodeBlock` (lines with numbers,
+  additions, removals and copying) and `StudioSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- `StudioTimelineEntry.mark` puts a mark of your own, such as a `StudioWorkMark`, on the line.
+  `StudioHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Overpass Mono along, a typeface with letters all as wide, for `StudioCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A scroll view's bar on a display is drawn in the display's own ink: in dark mode it was black on black.
+- The line under a page's bar falls on what scrolls there: a card covered it as it passed.
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+- A `StudioButton` whose words stand in a widget of their own (a `StudioSwap`, a `StudioCounter`) says them to a screen
+  reader: it had no name. So does a `StudioDisclosure` whose title holds a mark beside its words.
+- `StudioGroove` shows: its two lines were laid out without a width, so the grooves between rows, beside a group's name
+  and in menus were missing.
+
+## 5.3.4
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog scroll together, and
+  the field being typed in stays in view. A popover's content scrolls where it has no room. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `StudioSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`.
+- `StudioProgressBar` and `StudioMeter` are 160 wide in a `Row`, which gives them no width. The app stopped responding.
+- A switch that is off lights round its cap under the keyboard, as one that is on does, and light rises from the groove
+  under the focused tab. The focus hardly showed on them.
+
 ## 5.3.3
 
 - `showStudioCommandPalette` opens in the theme round the button that opens it. It took the app's, so a page or a part

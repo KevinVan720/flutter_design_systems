@@ -10,8 +10,8 @@ import '../theme.dart';
 /// up as a low mound, as a raised part lifts; a press sinks it into a soft well, as
 /// every pressed part. The mound is [color], or clay half way to a well's:
 /// white clay alone is lost on a white slab. A part lying in a groove gives
-/// the groove's clay as [ground]: by day its well is a shade deeper than
-/// that; by night, where a groove is as dark as clay gets, the well's floor
+/// the groove's clay as [ground]: in light mode its well is a shade deeper than
+/// that; in dark mode, where a groove is as dark as clay gets, the well's floor
 /// catches a little light instead, so its shaded lip shows.
 ///
 /// A theme's line ([ClayThemeData.edge]) runs round it in every state, as
@@ -37,7 +37,7 @@ ClaySurfaceDecoration clayMound(
           : Color.lerp(ground, c.shadeOf(ground), 0.12),
       radius: radius,
     );
-    // By night its lip catches four times the light: the well is as dark
+    // In dark mode its lip catches four times the light: the well is as dark
     // as clay gets, so its shade has nothing darker to reach for.
     return well.copyWith(
       shape: shape,

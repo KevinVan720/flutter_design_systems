@@ -5,6 +5,7 @@ const _symbols = [
   ExpressiveSymbols.checklist,
   ExpressiveSymbols.folder,
   ExpressiveSymbols.schedule,
+  ExpressiveSymbols.chatBubble,
   ExpressiveSymbols.settings,
 ];
 
@@ -295,6 +296,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return ExpressiveTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -315,11 +318,11 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: theme.colors.surface,
           child: RawAdaptiveShell(
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_symbols[p.index]),
@@ -417,7 +420,7 @@ class _WorkspaceState extends State<_Workspace> {
                     top: false,
                     child: Row(
                       children: [
-                        for (final p in Place.values)
+                        for (final (i, p) in places.indexed)
                           Expanded(
                             flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
                                 ? (TextPainter.computeWidth(
@@ -437,7 +440,7 @@ class _WorkspaceState extends State<_Workspace> {
                                           18)
                                       .ceil()
                                 : 1,
-                            child: nav.destinations[p.index],
+                            child: nav.destinations[i],
                           ),
                       ],
                     ),
@@ -503,6 +506,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),
@@ -757,5 +761,59 @@ class _Heading extends StatelessWidget {
       role: ExpressiveTextRole.title,
       size: ExpressiveTextSize.large,
     ),
+  );
+}
+
+/// One of Stint's pages on Expressive's scaffold: in a wide window in the
+/// middle of its room, its bar, its foot and its floating key with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.narrower,
+    this.footer,
+    this.floating,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+
+  /// The most it takes in a wide window, its margins and all.
+  final double? narrower;
+  final Widget? footer;
+  final Widget? floating;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    narrower: narrower,
+    builder: (context, beside, _) {
+      final media = MediaQuery.of(context);
+      Widget? over(Widget? part) => part == null || beside.horizontal == 0
+          ? part
+          : Padding(padding: beside, child: part);
+      return ExpressiveScaffold(
+        // The bar's ground runs over the whole pane, its words over the page.
+        topBar: beside.horizontal == 0 || topBar == null
+            ? topBar
+            : identical(topBar, ExpressiveAppBar.none)
+            ? topBar
+            : MediaQuery(
+                data: media.copyWith(
+                  padding: media.padding
+                      .add(beside)
+                      .resolve(Directionality.of(context)),
+                ),
+                child: topBar!,
+              ),
+        scroll: scroll,
+        padding: beside.horizontal == 0
+            ? null
+            : ExpressiveScaffold.defaultPadding.add(beside),
+        footer: over(footer),
+        floating: over(floating),
+        body: body,
+      );
+    },
   );
 }

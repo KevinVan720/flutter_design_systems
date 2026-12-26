@@ -8,13 +8,13 @@ import 'package:flutter/widgets.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// [well] with a pointer resting on it: the clay gives a little under the
-/// hand. By day it deepens: its floor a touch nearer its shade, its shade
-/// twice as strong. By night, where a well is as dark as clay gets, its
-/// floor catches a little light, half of what a pressed part's does, and
-/// its lip three times its light: its shade has no darker clay to reach
-/// for, so the light carries the dent. A well the keys hold, or one in
-/// error, keeps its glow or its tint alone.
+/// [well] with a pointer resting on it: the clay gives a little under the hand.
+/// In light mode it deepens: its floor a touch nearer its shade, its shade
+/// twice as strong. In dark mode, where a well is as dark as clay gets, its
+/// floor catches a little light, half of what a pressed part's does, and its
+/// lip three times its light: its shade has no darker clay to reach for, so the
+/// light carries the dent. A well the keys hold, or one in error, keeps its
+/// glow or its tint alone.
 ClaySurfaceDecoration clayPointedWell(
   ClayColors c,
   ClaySurfaceDecoration well,

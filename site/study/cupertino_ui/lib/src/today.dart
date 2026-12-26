@@ -165,7 +165,8 @@ extension _Today on _Desk {
     final scale = MediaQuery.textScalerOf(context).scale(1);
     return LayoutBuilder(
       builder: (context, size) {
-        final inset = size.maxWidth < 800 ? 16.0 : 24.0;
+        final inset =
+            (size.maxWidth < 800 ? 16.0 : 24.0) + WideWindow.beside(context);
         final width = size.maxWidth - inset * 2;
         final grid = width >= 555 * scale;
         return SizedBox.expand(

@@ -116,7 +116,7 @@ abstract final class HologramProgram {
           ..shader = shader
           ..isAntiAlias = false;
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
-        u[15] = 1; // the day branch
+        u[15] = 1; // the light branch
         shader.setFloat(15, 1);
         canvas.drawRect(const Rect.fromLTWH(0, 0, 16, 16), paint);
         // And every plain shape the parts draw, at the device's scale.

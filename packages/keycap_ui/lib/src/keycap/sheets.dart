@@ -10,6 +10,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'overlays.dart';
+import 'parts/field_room.dart';
 import 'select.dart';
 import 'theme.dart';
 
@@ -91,84 +92,83 @@ class KeycapSideSheet extends StatelessWidget {
               top: media.padding.top,
               bottom: media.padding.bottom,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  // The close key ends on the content's edge.
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    KeycapSpacing.large,
-                    KeycapSpacing.regular,
-                    KeycapSpacing.large,
-                    0,
+            child: RawScrollingBody(
+              minChildHeight: keycapFieldRoom(context),
+              expand: true,
+              top: Padding(
+                // The close key ends on the content's edge.
+                padding: const EdgeInsetsDirectional.fromSTEB(
+                  KeycapSpacing.large,
+                  KeycapSpacing.regular,
+                  KeycapSpacing.large,
+                  0,
+                ),
+                // At least the close key's finger floor high; taller when
+                // large text takes the title to two lines.
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: RawTapTargets.of(context).touch.height,
                   ),
-                  // At least the close key's finger floor high; taller when
-                  // large text takes the title to two lines.
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minHeight: RawTapTargets.of(context).touch.height,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: title == null
-                              ? const SizedBox()
-                              : Semantics(
-                                  header: true,
-                                  child: keycapText(
-                                    title!,
-                                    maxLines: 2,
-                                    style: theme.textTheme.heading
-                                        .merge(layered.textStyle)
-                                        .copyWith(
-                                          color:
-                                              layered.textStyle?.color ??
-                                              theme.colors.text,
-                                        ),
-                                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: title == null
+                            ? const SizedBox()
+                            : Semantics(
+                                header: true,
+                                child: keycapText(
+                                  title!,
+                                  maxLines: 2,
+                                  style: theme.textTheme.heading
+                                      .merge(layered.textStyle)
+                                      .copyWith(
+                                        color:
+                                            layered.textStyle?.color ??
+                                            theme.colors.text,
+                                      ),
                                 ),
-                        ),
-                        if (onClose != null)
-                          KeycapIconButton(
-                            icon: keycapGlyph(context, RawGlyph.close),
-                            semanticLabel: words.closeButtonLabel,
-                            onPressed: onClose,
-                            style: const KeycapStyle(
-                              minimumSize: WidgetStatePropertyAll(
-                                Size.square(40),
                               ),
+                      ),
+                      if (onClose != null)
+                        KeycapIconButton(
+                          icon: keycapGlyph(context, RawGlyph.close),
+                          semanticLabel: words.closeButtonLabel,
+                          onPressed: onClose,
+                          style: const KeycapStyle(
+                            minimumSize: WidgetStatePropertyAll(
+                              Size.square(40),
                             ),
                           ),
-                      ],
-                    ),
+                        ),
+                    ],
                   ),
                 ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding:
-                        layered.padding(Directionality.of(context)) ??
-                        const EdgeInsets.all(KeycapSpacing.large),
-                    child: child,
-                  ),
-                ),
-                if (footer.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      KeycapSpacing.large,
-                      0,
-                      KeycapSpacing.large,
-                      KeycapSpacing.large,
-                    ),
-                    child: Row(
-                      children: [
-                        for (final (i, a) in footer.indexed) ...[
-                          if (i > 0) const SizedBox(width: KeycapSpacing.small),
-                          Expanded(child: a),
+              ),
+              bottom: footer.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        KeycapSpacing.large,
+                        0,
+                        KeycapSpacing.large,
+                        KeycapSpacing.large,
+                      ),
+                      child: Row(
+                        children: [
+                          for (final (i, a) in footer.indexed) ...[
+                            if (i > 0)
+                              const SizedBox(width: KeycapSpacing.small),
+                            Expanded(child: a),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-              ],
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(KeycapSpacing.large),
+                child: child,
+              ),
             ),
           ),
         ),

@@ -1,5 +1,5 @@
 // Brindlemere parking permits' everyday screens, each the whole app opened
-// on it, by day or by night, left to right or right to left (in Arabic):
+// on it, in light or dark mode, left to right or right to left (in Arabic):
 // what ui_core's sweep reads as everyday/<id>, at every width.
 import 'package:flutter/widgets.dart';
 

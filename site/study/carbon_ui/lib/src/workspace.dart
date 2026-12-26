@@ -5,6 +5,7 @@ const _places = [
   CarbonIcons.listChecked,
   CarbonIcons.folder,
   CarbonIcons.time,
+  CarbonIcons.chat,
   CarbonIcons.settings,
 ];
 
@@ -198,6 +199,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return CarbonTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -217,14 +220,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: CarbonScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               CarbonDestination(
                 icon: Icon(_places[p.index]),
                 label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The side column's foot: the account.
@@ -264,6 +267,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -370,6 +374,56 @@ class _FieldError extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// One of Stint's pages on Carbon's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = CarbonScreen.pageWidth,
+    this.style,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final CarbonStyle? style;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * CarbonSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        return CarbonScreen(
+          topBar: switch (topBar) {
+            final bar? => WideBar.across(
+              start: beside.start,
+              strip: const CarbonAppBar(),
+              child: bar,
+            ),
+            null => null,
+          },
+          scroll: scroll,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          style: style,
+          footer: footer,
+          body: Padding(
+            padding: EdgeInsetsDirectional.only(start: beside.start),
+            child: body,
+          ),
+        );
+      },
     );
   }
 }

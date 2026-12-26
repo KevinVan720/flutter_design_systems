@@ -121,7 +121,8 @@ class _CivicDetailsState extends State<CivicDetails> {
         focusNode: widget.focusNode,
         expanded: _open,
         semanticLabel: civicTextOf(widget.title),
-        excludeSemantics: true,
+        // A title that is more than words says itself.
+        excludeSemantics: civicTextOf(widget.title) != null,
         mouseCursor: SystemMouseCursors.click,
         builder: (context, states, _) => CivicSpringValue(
           value: states.contains(WidgetState.focused) ? 1 : 0,

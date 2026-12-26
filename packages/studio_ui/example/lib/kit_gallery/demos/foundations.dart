@@ -128,10 +128,10 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
     KitSection(
       title: kitPalettes.isEmpty ? 'Colour' : 'Presets',
       note: kitPalettes.isEmpty
-          ? "Studio's own finish by day and by night: the metal, its legend, "
+          ? "Studio's own finish in light and dark mode: the metal, its legend, "
                 'the lamp and the readout glass. StudioThemeData.from(indicator:, '
                 "finish:) builds an app's own."
-          : 'Six finishes, each by day and by night: the metal, its legend, '
+          : 'Six finishes, each in light and dark mode: the metal, its legend, '
                 'the lamp and the readout glass.',
       children: const [_Presets()],
     ),
@@ -198,7 +198,7 @@ Widget kitFoundationsDemo(Brightness brightness) => kitScreen(
   ],
 );
 
-/// Studio's presets, each by day and by night.
+/// Studio's presets, each in light and dark mode.
 class _Presets extends StatelessWidget {
   const _Presets();
 
@@ -295,7 +295,8 @@ class _PresetTile extends StatelessWidget {
                   ),
                   const SizedBox(width: StudioSpacing.small),
                   // The readout glass and its figures: lit glass under dark
-                  // figures by day, figures glowing on dark glass by night.
+                  // figures in light mode, figures glowing on dark glass in
+                  // dark mode.
                   StudioSurface(
                     decoration: c.readoutDecoration.copyWith(
                       radius: theme.radiusKey,

@@ -37,6 +37,17 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => TermFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      followEndInset: (controller, alignment, inset, child) => TermFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: TermStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => TermWorkMark(state: state),
       codeBlock: (lines, label) =>
           TermCodeBlock.lines(lines, label: label, lineNumbers: true),
@@ -61,6 +72,95 @@ void main() {
     ),
     loadFonts: termLoadFonts,
   );
+
+  testWidgets(
+    'the way back is its arrow alone where its words need two lines',
+    (tester) async {
+      final scroll = ScrollController();
+      addTearDown(scroll.dispose);
+      for (final (width, words) in [(300.0, true), (160.0, false)]) {
+        await tester.pumpWidget(
+          _app(
+            SizedBox(
+              width: width,
+              height: 120,
+              child: TermFollowEnd(
+                controller: scroll,
+                semanticLabel: 'Go to the newest',
+                child: ListView(
+                  controller: scroll,
+                  children: const [SizedBox(height: 600)],
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.drag(find.byType(ListView), const Offset(0, 200));
+        await tester.pumpAndSettle();
+        final button = find.byType(TermButton);
+        expect(
+          find.descendant(
+            of: button,
+            matching: find.textContaining('newest', findRichText: true),
+          ),
+          words ? findsOneWidget : findsNothing,
+        );
+        expect(find.bySemanticsLabel('Go to the newest'), findsOneWidget);
+        final arrow = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: button,
+            matching: find.textContaining('\u{2193}', findRichText: true),
+          ),
+        );
+        expect(arrow.size.height, 24, reason: 'one line');
+        await tester.pumpWidget(const SizedBox());
+      }
+    },
+  );
+
+  testWidgets('in a corner the way back is its arrow until rows came', (
+    tester,
+  ) async {
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    for (final count in [0, 3]) {
+      await tester.pumpWidget(
+        _app(
+          SizedBox(
+            width: 340,
+            height: 120,
+            child: TermFollowEnd(
+              controller: scroll,
+              alignment: AlignmentDirectional.bottomEnd,
+              newCount: count,
+              child: ListView(
+                controller: scroll,
+                children: const [SizedBox(height: 600)],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      if (count == 0) {
+        await tester.drag(find.byType(ListView), const Offset(0, 200));
+        await tester.pumpAndSettle();
+      }
+      expect(
+        find.descendant(
+          of: find.byType(TermButton),
+          matching: find.textContaining('3', findRichText: true),
+        ),
+        count == 0 ? findsNothing : findsOneWidget,
+      );
+      expect(
+        tester.getSize(find.byType(TermButton)).width,
+        count == 0 ? lessThan(60) : greaterThan(60),
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
 
   testWidgets('a button round a swap is as wide as round its word', (
     tester,

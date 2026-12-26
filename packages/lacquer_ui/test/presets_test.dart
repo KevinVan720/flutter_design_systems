@@ -1,4 +1,4 @@
-// Lacquer's five presets (example/lib/presets): each builds by night and by
+// Lacquer's six presets (example/lib/presets): each builds by night and by
 // day, apart from Lacquer's own and from each other in more than colour
 // (sizes and shapes too), keeps the look's laws, and is drawn on Folio's
 // overview and library at a phone's width and a desk's and on a strip of
@@ -40,6 +40,13 @@ Future<void> loadBrandFaces() async {
     await loader.load();
   }
 }
+
+// The presets with an ornament, sizes and shapes of their own: all but
+// Silver, which changes the metal and, in light mode, the lacquers.
+final _reshaped = [
+  for (final p in lacquerPresets.skip(1))
+    if (p.id != 'silver') p,
+];
 
 // The elements two themes differ in.
 List<String> _apart(LacquerThemeData a, LacquerThemeData b) => [
@@ -193,12 +200,12 @@ void main() {
   );
 
   test('every preset builds by night and by day, each its own', () {
-    expect(lacquerPresets, hasLength(6));
-    expect(lacquerPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(lacquerPresets, hasLength(7));
+    expect(lacquerPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = lacquerPresets.first.theme(b);
       expect(own.colors, LacquerThemeData.of(b).colors);
-      for (final preset in lacquerPresets.skip(1)) {
+      for (final preset in _reshaped) {
         final theme = preset.theme(b);
         expect(theme.colors.brightness, b, reason: preset.name);
         expect(theme.colors, isNot(own.colors), reason: preset.name);
@@ -209,9 +216,8 @@ void main() {
         );
         expect(LacquerThemeData.lerp(own, theme, 1).ornament, theme.ornament);
       }
-      final presets = lacquerPresets.skip(1).toList();
-      for (final (i, p) in presets.indexed) {
-        for (final q in presets.skip(i + 1)) {
+      for (final (i, p) in _reshaped.indexed) {
+        for (final q in _reshaped.skip(i + 1)) {
           expect(
             _apart(p.theme(b), q.theme(b)).length,
             greaterThanOrEqualTo(3),
@@ -219,6 +225,17 @@ void main() {
           );
         }
       }
+    }
+  });
+
+  test('Silver changes only the colours', () {
+    final silver = lacquerPresets.singleWhere((p) => p.id == 'silver');
+    for (final b in Brightness.values) {
+      final own = LacquerThemeData.of(b);
+      final theme = silver.theme(b);
+      expect(_apart(own, theme), ['colours']);
+      // Red stays what it was, for what stops or deletes.
+      expect(theme.colors.danger, own.colors.danger);
     }
   });
 
@@ -246,7 +263,7 @@ void main() {
   // of them give the choices a shape of their own.
   test('the presets reach past colour into sizes and shapes', () {
     final own = lacquerPresets.first.theme(Brightness.dark);
-    for (final preset in lacquerPresets.skip(1)) {
+    for (final preset in _reshaped) {
       expect(
         _apart(own, preset.theme(Brightness.dark)),
         contains('sizes'),

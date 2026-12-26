@@ -1,5 +1,5 @@
 // A press is the resting mouse's load risen: measured off the pixels of a
-// list row under the mouse, by night and by day. Along a ray out from the
+// list row under the mouse, in dark and light mode. Along a ray out from the
 // pointer the light must rise and fall (bands of interference colour), reach
 // at least as far as the resting load's glow, and fall away softly past the
 // last band: no steep end that would draw a disc round the pointer. (The
@@ -15,8 +15,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();
@@ -46,7 +46,7 @@ class _Image {
 }
 
 /// The pixels in [r], each read as its light or, with [hue], as its place
-/// between magenta and green (0 for a grey): a dark print's bands by day
+/// between magenta and green (0 for a grey): a dark print's bands in light mode
 /// differ in hue far more than in light.
 Future<_Image> _grab(WidgetTester tester, Rect r, {bool hue = false}) async {
   final layer =
@@ -251,8 +251,8 @@ void main() {
       for (var i = 0; i < 25; i++) {
         await tester.pump(const Duration(milliseconds: 16));
       }
-      // By night the bands turn the light; by day, on the dark ink, their
-      // hue: counted from 2.5 px out, past the load's centre.
+      // In dark mode the bands turn the light; in light mode, on the dark ink,
+      // their hue: counted from 2.5 px out, past the load's centre.
       final day = brightness == Brightness.light;
       final press = _profile(
         await _grab(tester, region, hue: day),

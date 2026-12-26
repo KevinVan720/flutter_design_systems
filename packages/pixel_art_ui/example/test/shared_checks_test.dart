@@ -76,9 +76,9 @@ const _drawn = <({String? sheet, String check, String problem})>[
   ),
 ];
 
-/// The ways each sheet is seen: on a desk by day and by night (and by night
-/// right to left), and on a phone by day, at 200% text, and by night right to
-/// left at 200% text.
+/// The ways each sheet is seen: on a desk in light and dark mode (and in dark
+/// mode right to left), and on a phone in light mode, at 200% text, and in dark
+/// mode right to left at 200% text.
 typedef _Variant = ({
   String name,
   Brightness b,
@@ -244,8 +244,8 @@ void main() {
       );
     }
   }
-  // The words keep their contrast under each set of effects, by day and by
-  // night, at twice the pixels, on the screen they matter most.
+  // The words keep their contrast under each set of effects, in light and dark
+  // mode, at twice the pixels, on the screen they matter most.
   for (final MapEntry(key: name, value: effects) in _presets.entries) {
     for (final b in Brightness.values) {
       testWidgets('contrast with the $name effects, ${b.name}', (tester) async {

@@ -1,5 +1,5 @@
-// A palette's swatch: its colours side by side in a square inked in nightLine, the contour by day and the lit line by
-// night, so it keeps its edge on either page; the size of an icon where it stands; silent unless given a label.
+// A palette's swatch: its colours side by side in a square inked in darkModeLine, the contour by day and the lit line
+// by night, so it keeps its edge on either page; the size of an icon where it stands; silent unless given a label.
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -43,7 +43,7 @@ BorderSide _edge(WidgetTester tester) {
 void main() {
   for (final dark in [false, true]) {
     testWidgets(
-      '${dark ? 'by night' : 'by day'} it shows that issue\'s colours, edged in nightLine',
+      '${dark ? 'by night' : 'by day'} it shows that issue\'s colours, edged in darkModeLine',
       (tester) async {
         await _show(tester, ComicPaletteSwatch(_cosmic), dark: dark);
         final t = ComicTheme.of(
@@ -54,11 +54,11 @@ void main() {
           _cosmic.swatchesFor(dark ? Brightness.dark : Brightness.light),
         );
         final edge = _edge(tester);
-        expect(edge.color, t.colors.nightLine);
+        expect(edge.color, t.colors.darkModeLine);
         expect(edge.width, t.borderWidth(2));
         // The edge stands apart from the page it is on.
-        expect(t.colors.nightLine, isNot(t.colors.background));
-        expect(t.colors.nightLine, isNot(t.colors.card));
+        expect(t.colors.darkModeLine, isNot(t.colors.background));
+        expect(t.colors.darkModeLine, isNot(t.colors.card));
       },
     );
   }

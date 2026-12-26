@@ -346,7 +346,7 @@ class CivicTopBar extends StatelessWidget {
             SizedBox(
               // The style's side draws the rule (its width and colour).
               height: so.side?.width ?? ruleHeight,
-              // By night the action colour is a light one: the rule takes
+              // In dark mode the action colour is a light one: the rule takes
               // its deeper edge, so it frames the band and doesn't outshine
               // the page.
               child: ColoredBox(

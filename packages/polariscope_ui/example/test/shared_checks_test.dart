@@ -68,7 +68,7 @@ const _drawn = <({String? sheet, String check, String problem})>[
     check: 'DesignLabelCheck',
     problem: 'a slider "Weight": the label',
   ),
-  // A ruler's marks and figures fade out towards its ends; at night the check
+  // A ruler's marks and figures fade out towards its ends; in dark mode the check
   // reads a fading figure as the test's own font.
   (
     sheet: 'pickers',
@@ -89,8 +89,8 @@ const _drawn = <({String? sheet, String check, String problem})>[
   (sheet: 'lists', check: 'DesignLabelCheck', problem: 'the label "£'),
 ];
 
-/// The ways each sheet is seen: on a desk by day and by night (and by night
-/// right to left), and on a phone by day, at 200% text, and by night right to
+/// The ways each sheet is seen: on a desk in light and dark mode (and in dark mode
+/// right to left), and on a phone in light mode, at 200% text, and in dark mode right to
 /// left at 200% text.
 typedef _Variant = ({
   String name,
@@ -237,7 +237,12 @@ Iterable<String> _faults(
 );
 
 void main() {
-  setUpAll(_fonts);
+  setUpAll(() async {
+    await _fonts();
+    // The parts draw themselves anew once the material is there: loaded here,
+    // so that this never falls into the middle of a check.
+    expect(await PolariscopeMaterial.load(), isTrue);
+  });
   for (final sheet in _sheetNames) {
     for (final v in _variants) {
       testWidgets(
@@ -262,8 +267,8 @@ void main() {
       );
     }
   }
-  // The words keep their contrast under each set of effects, by day and by
-  // night, at twice the pixels, on the screen they matter most.
+  // The words keep their contrast under each set of effects, in light and dark
+  // mode, at twice the pixels, on the screen they matter most.
   for (final MapEntry(key: name, value: effects) in _presets.entries) {
     for (final b in Brightness.values) {
       testWidgets('contrast with the $name effects, ${b.name}', (tester) async {

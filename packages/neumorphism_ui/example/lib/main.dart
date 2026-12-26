@@ -152,8 +152,8 @@ class Library extends ChangeNotifier {
   }
 }
 
-/// Shelf's sage: a green-grey wall and a malachite accent, by day and by
-/// night, each built once.
+/// Shelf's sage: a green-grey wall and a malachite accent, in light and dark
+/// mode, each built once.
 NeumorphicThemeData _sage(Brightness brightness) =>
     _sageThemes[brightness] ??= NeumorphicThemeData.from(
       background: const Color(0xFFE3E9E3),
@@ -163,8 +163,8 @@ NeumorphicThemeData _sage(Brightness brightness) =>
 
 final Map<Brightness, NeumorphicThemeData> _sageThemes = {};
 
-/// A palette as a palette choice names it: its theme's accent and wall by day
-/// and by night, for [NeumorphicPaletteSwatch].
+/// A palette as a palette choice names it: its theme's accent and wall in light
+/// and dark mode, for [NeumorphicPaletteSwatch].
 RawNamedPalette _named(
   String id,
   String label,
@@ -193,7 +193,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The app: the palette by day and by night (easing between them), the
+    // The app: the palette in light and dark mode (easing between them), the
     // look's page change, its words in ui_core's 30 languages, and the toasts.
     builder: (context, _) => NeumorphicApp(
       title: 'Shelf',
@@ -657,8 +657,8 @@ class SettingsPage extends StatelessWidget {
                 onChanged: (id) => library.setAppearance(
                   palette: Library.palettes.firstWhere((p) => p.id == id),
                 ),
-                // Each palette by its name and its colours, as they show by
-                // day or by night.
+                // Each palette by its name and its colours, as they show in
+                // light or dark mode.
                 options: [
                   for (final palette in Library.palettes)
                     NeumorphicRadio(

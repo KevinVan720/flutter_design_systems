@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'menu.dart';
@@ -39,6 +40,7 @@ class _GlyphKeyFace extends StatelessWidget {
       kind: HologramSurfaceKind.quiet,
       states: states,
       color: look.sideColor,
+      effects: look.effects,
       radius: 6,
       child: SizedBox.square(
         dimension: side,
@@ -483,16 +485,20 @@ class _OtpCell extends StatelessWidget {
       kind: HologramSurfaceKind.control,
       states: states,
       color: look.sideColor,
+      effects: look.effects,
       radius: theme.controlRadius,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           minWidth: min?.width ?? 0,
-          minHeight: min?.height ?? theme.controlHeight + 4,
+          minHeight:
+              min?.height ?? theme.density.height(theme.controlHeight + 4),
         ),
         // Every cell as large as a wide figure in its type (an unseen 0
         // under the figure), so empty and full cells match at any size.
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: theme.density.padding(
+            const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          ),
           child: DefaultTextStyle(
             style: words.copyWith(color: ink),
             textAlign: TextAlign.center,
@@ -932,7 +938,7 @@ class HologramFileUpload extends StatelessWidget {
                 HologramSurfaceKind.plane,
                 all,
                 colors: c,
-                effects: theme.effects,
+                effects: look.effects ?? theme.effects,
                 radius: theme.panelRadius - 4,
               );
               return HologramSurface(
@@ -1003,12 +1009,13 @@ class HologramFileUpload extends StatelessWidget {
             const SizedBox(height: 8),
             HologramSurface(
               kind: HologramSurfaceKind.control,
+              effects: RawStyleOf(layers, const {}).effects,
               radius: theme.controlRadius,
               child: Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 6, 6),
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: theme.controlHeight - 12,
+                    minHeight: theme.density.height(theme.controlHeight - 12),
                   ),
                   child: Row(
                     children: [

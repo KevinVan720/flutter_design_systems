@@ -673,7 +673,7 @@ class ComicTag extends StatelessWidget {
             t.shapes.capsule,
             t,
             RawCorner.extraSmall,
-          )).copyWith(side: comicBorderSide(t, look, c.nightLine, 2)),
+          )).copyWith(side: comicBorderSide(t, look, c.darkModeLine, 2)),
         ),
         // Read as written: the capitals are only its lettering.
         child: Semantics(

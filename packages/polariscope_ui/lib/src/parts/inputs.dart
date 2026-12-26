@@ -2,11 +2,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/moulding.dart';
 import '../material/relief.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 
 /// A box and its words, the words pressing it too, as a `<label>` does.
@@ -75,6 +77,7 @@ class PolariscopeCheckbox extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// Checked, unchecked, or null for mixed.
@@ -107,11 +110,25 @@ class PolariscopeCheckbox extends StatelessWidget {
     null => false,
   };
 
+  /// Its style over [PolariscopeThemeData.checkboxStyle]: `backgroundColor`
+  /// (the ink of the checked face), `foregroundColor` (its words, and the check
+  /// for [WidgetState.selected]), `textStyle`, `borderRadius`, `mouseCursor`,
+  /// and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).checkboxStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final change = onChanged;
+    final layers = [style, PolariscopeTheme.of(context).checkboxStyle];
     return RawButton(
       role: RawButtonRole.checkbox,
+      mouseCursor: cursorOf(layers),
       checked: value ?? false,
       mixed: value == null,
       isError: isError,
@@ -135,7 +152,11 @@ class PolariscopeCheckbox extends StatelessWidget {
                 kind: PolariscopeCheckbox,
                 mould: Mould(
                   ground: off ? c.annealed : groundOf(context),
-                  radius: 5,
+                  radius: radiusOf(
+                    RawStyleOf(layers, states),
+                    5,
+                    Directionality.of(context),
+                  ),
                   annealed: off,
                   // Empty, its edge alone says a box is there.
                   outline: on ? 0 : 1,
@@ -216,6 +237,7 @@ class PolariscopeRadio<T> extends StatefulWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// Its value.
@@ -243,6 +265,12 @@ class PolariscopeRadio<T> extends StatefulWidget {
 
   /// Whether it takes focus when it appears.
   final bool autofocus;
+
+  /// Its style over [PolariscopeThemeData.radioStyle]: `backgroundColor` (the
+  /// ink of its dot), `foregroundColor` and `textStyle` (its words),
+  /// `mouseCursor`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
 
   @override
   State<PolariscopeRadio<T>> createState() => _RadioState<T>();
@@ -273,13 +301,23 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    widget.style,
+    PolariscopeTheme.of(context).radioStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final group = RadioGroup.maybeOf<T>(context);
+    final cursor = cursorOf([
+      widget.style,
+      PolariscopeTheme.of(context).radioStyle,
+    ]);
     if (group == null) {
       final change = widget.onChanged;
       final on = widget.value == widget.groupValue;
       return RawButton(
         role: RawButtonRole.radio,
+        mouseCursor: cursor,
         checked: on,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
@@ -294,7 +332,7 @@ class _RadioState<T> extends State<PolariscopeRadio<T>> {
     return MergeSemantics(
       child: RawRadio<T>(
         value: widget.value,
-        mouseCursor: WidgetStateMouseCursor.clickable,
+        mouseCursor: cursor ?? WidgetStateMouseCursor.clickable,
         toggleable: false,
         focusNode: _node,
         autofocus: widget.autofocus,
@@ -389,6 +427,7 @@ class PolariscopeSwitch extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// On or off.
@@ -409,11 +448,23 @@ class PolariscopeSwitch extends StatelessWidget {
   /// Whether it takes focus when it appears.
   final bool autofocus;
 
+  /// Its style over [PolariscopeThemeData.switchStyle]: `backgroundColor` (its
+  /// ink when on), `foregroundColor` (its words, and the knob for
+  /// [WidgetState.selected]), `textStyle`, `mouseCursor`, and its own light
+  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    PolariscopeTheme.of(context).switchStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final change = onChanged;
     return RawButton(
       role: RawButtonRole.toggleSwitch,
+      mouseCursor: cursorOf([style, PolariscopeTheme.of(context).switchStyle]),
       checked: value,
       focusNode: focusNode,
       autofocus: autofocus,

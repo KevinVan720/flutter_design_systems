@@ -1,13 +1,14 @@
-## next
+## 5.5.0
 
 ### Added
 
-- Small parts for what changes in front of the reader: `Fluent2Swap` (a word or an icon changes where it stands and its
-  width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText` (text that comes in pieces,
-  what is there never moving), `Fluent2FollowEnd` (a list that stays at its newest row until the reader scrolls away,
-  with a way back), `Fluent2CodeBlock` (lines with numbers, additions, removals and copying) and `Fluent2SoundBars` (a
-  recording drawn as bars, to move through or as it is made). Each turns round half way, keeps still under Reduce
-  Motion, says its own words in the app's language and has a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `Fluent2Swap` (a word or an icon changes
+  where it stands and its width follows), `Fluent2AnimatedRows` (rows come, go and move over), `Fluent2ArrivingText`
+  (text that comes in pieces, what is there never moving), `Fluent2FollowEnd` (a list that stays at its newest row
+  until the reader scrolls away, with a way back), `Fluent2CodeBlock` (lines with numbers, additions, removals and
+  copying) and `Fluent2SoundBars` (a recording drawn as bars, to move through or as it is made). Each can change again
+  before it is done without a jump, keeps still under Reduce Motion, says its own words in the app's language and has
+  a slot in the theme.
 - `Fluent2StatusGlyph.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It fades from one into the next.
 - `Fluent2TimelineEntry.mark` puts a mark of your own in the disc's place, such as a `Fluent2StatusGlyph.work`.
@@ -18,6 +19,21 @@
 ### Fixed
 
 - `Fluent2StatusGlyph` grows with the reader's text, as the words beside it do.
+
+## 5.4.1
+
+- The on-screen keyboard no longer covers part of a dialog or a side sheet. Where the window is too short, as on a phone
+  on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Fluent 2: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `fluent2_design_ui` and drawn in another font.
+- Typed text falls back to the theme's `fontFamilyFallback`, and figures are set in its `monoTypeface`: both names
+  were looked for in Fluent 2's own package.
+- `Fluent2Skeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- `Fluent2ProgressBar` is 160 wide in a `Row`, which gives it no width. The app stopped responding.
+- `Fluent2Divider` shows in a `Column` that lines its children up at the start. It drew nothing.
 
 ## 5.4.0
 

@@ -42,8 +42,9 @@ Future<T?> showFrostedDialog<T>(
   barrierDismissible: barrierDismissible,
 );
 
-/// [showFrostedDialog] with [margin] for the room round the card (24 at every
-/// side), asked where the window is known. Plumbing of the pickers.
+/// [showFrostedDialog] with [margin] for the room round the card, asked where
+/// the window is known, the on-screen keyboard's among it; null: 24 at every
+/// side, over the keyboard. Plumbing of the pickers.
 Future<T?> frostedRaiseCard<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -59,23 +60,26 @@ Future<T?> frostedRaiseCard<T>(
       barrierDismissible: barrierDismissible,
       barrierLabel: RawWidgetsLocalizations.of(context).scrimLabel,
       barrierColor: t.materials.scrim,
-      builder: (dialogContext) => themes.wrap(
-        RawRoutePresentationScope(
-          presentation: RawRoutePresentation.sheet,
-          child: SafeArea(
-            child: Center(
-              child: Builder(
-                builder: (context) => Padding(
-                  padding:
-                      margin?.call(context) ??
-                      const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
-                  child: Builder(builder: builder),
-                ),
+      builder: (dialogContext) {
+        final card = SafeArea(
+          child: Center(
+            child: Builder(
+              builder: (context) => Padding(
+                padding:
+                    margin?.call(context) ??
+                    const EdgeInsets.all(FrostedChromeMetrics.dialogEdge),
+                child: Builder(builder: builder),
               ),
             ),
           ),
-        ),
-      ),
+        );
+        return themes.wrap(
+          RawRoutePresentationScope(
+            presentation: RawRoutePresentation.sheet,
+            child: margin == null ? RawAboveKeyboard(child: card) : card,
+          ),
+        );
+      },
     ),
   );
 }

@@ -89,6 +89,7 @@ class PixelSlider extends StatelessWidget {
     final grid = PixelGrid.of(context);
     final shown = label;
     final layers = [style, theme.sliderStyle];
+    final relief = PixelStyleOf(layers, const {}).relief(theme.relief);
     return SizedBox(
       height: grid.art(14),
       child: RawSlider(
@@ -111,7 +112,7 @@ class PixelSlider extends StatelessWidget {
             final inset = grid.round(details.inset);
             canvas.well(
               colors: c,
-              effects: theme.effects,
+              effects: relief,
               corner: PixelCorners.small,
               y: ty,
               h: 5,
@@ -126,7 +127,7 @@ class PixelSlider extends StatelessWidget {
               final x0 = canvas.rtl ? canvas.width - at : 1;
               final x1 = canvas.rtl ? canvas.width - 1 : at;
               canvas.rect(x0, ty + 1, x1 - x0, 3, fill.face);
-              if (theme.effects.bevels) {
+              if (relief.bevels) {
                 canvas.rect(x0, ty + 1, x1 - x0, 1, fill.light);
               }
             }
@@ -165,7 +166,7 @@ class PixelSlider extends StatelessWidget {
                   ? Color.lerp(r.light, r.face, 0.5)!
                   : (c.isDark ? const Color(0xFFF4F4FF) : r.light);
               canvas.shape(t, face, dy: 2);
-              if (theme.effects.bevels && !disabled) {
+              if (look.relief(theme.relief).bevels && !disabled) {
                 final (light, shade) = t.erode().bevel(rtl: canvas.rtl);
                 canvas
                   ..runs(light, const Color(0xFFFFFFFF), dy: 2)
@@ -201,7 +202,7 @@ class PixelSlider extends StatelessWidget {
             : (context, details) => PixelPaint(
                 painter: (canvas) => canvas.window(
                   colors: c,
-                  effects: theme.effects,
+                  effects: relief,
                   corner: PixelCorners.small,
                   raised: false,
                 ),

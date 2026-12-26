@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
 
 import '../material/relief.dart';
 import '../theme/theme.dart';
@@ -36,6 +37,28 @@ Widget relieved(
     child: child,
   );
 }
+
+/// A part's height at the usual text size: its style's `minimumSize`, else
+/// [base] at the theme's density.
+double heightOf(BuildContext context, RawStyleOf look, double base) =>
+    look.minimumSize?.height ??
+    PolariscopeTheme.of(context).density.height(base, least: 24);
+
+/// The room above and below the words of a one-line field: 12 of its 46 at the
+/// standard density, half of what the density takes off less.
+double fieldRoom(PolariscopeDensity density) =>
+    math.max(0, 12 - (46 - density.height(46, least: 24)) / 2);
+
+/// A pressable part's cursor from its style [layers]; the platform's when
+/// none gives one.
+WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
+    layers.every((layer) => layer?.mouseCursor == null)
+    ? null
+    : WidgetStateMouseCursor.resolveWith(
+        (states) =>
+            RawStyleOf(layers, states).mouseCursor ??
+            WidgetStateMouseCursor.clickable.resolve(states),
+      );
 
 /// A horizontal gap.
 class Gap extends StatelessWidget {

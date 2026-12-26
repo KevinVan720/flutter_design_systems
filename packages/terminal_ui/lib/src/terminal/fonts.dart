@@ -8,7 +8,8 @@ import 'package:flutter/foundation.dart';
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Terminal's fonts, or null when the app does.
-/// Every Terminal text style passes it as `TextStyle.package`.
+/// Every Terminal text style names its family under it, as Flutter registers
+/// it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? _termFontPackage = 'terminal_ui';
 

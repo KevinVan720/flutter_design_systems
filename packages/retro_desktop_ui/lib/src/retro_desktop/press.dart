@@ -341,6 +341,7 @@ class _ClaimedHighlight extends StatelessWidget {
         shape: shape.copyWith(side: BorderSide.none),
         hover: null,
         ring: claim.states.contains(WidgetState.focused) ? t.focus : null,
+        halo: _haloOf(t),
         direction: Directionality.of(context),
         skip: claim,
         inside: inside,
@@ -414,6 +415,7 @@ class RetroDesktopHighlight extends StatelessWidget {
         shape: shape.copyWith(side: BorderSide.none),
         hover: hovered ? hoverColor : null,
         ring: focused ? t.focus : null,
+        halo: _haloOf(t),
         direction: Directionality.of(context),
         inside: inside,
         beyond: beyond,
@@ -460,11 +462,20 @@ class _RenderHighlightPaint extends RenderCustomPaint {
   }
 }
 
+// The light line round the look's own ring where its highlight is lost on the desktop (a light theme's is): a part that
+// stands straight on the desk shows its focus there too. An app's own ring is drawn as given.
+Color? _haloOf(RetroDesktopThemeData t) =>
+    t.focus.color == t.colors.highlight &&
+        RawPalette.contrastRatio(t.colors.highlight, t.colors.desktop) < 3
+    ? t.colors.bevelLight
+    : null;
+
 class _HighlightPainter extends CustomPainter {
   _HighlightPainter({
     required this.shape,
     required this.hover,
     required this.ring,
+    this.halo,
     required this.direction,
     this.skip,
     this.inside = false,
@@ -478,6 +489,7 @@ class _HighlightPainter extends CustomPainter {
   final OutlinedBorder shape;
   final Color? hover;
   final RetroDesktopFocusRing? ring;
+  final Color? halo;
   final TextDirection direction;
   final RetroDesktopHighlightClaim? skip;
   // The box painting this, set as it paints: its device grid (none when the
@@ -523,6 +535,17 @@ class _HighlightPainter extends CustomPainter {
       if (ring.dotted) {
         _dotted(canvas, outline, at, ring, within);
       } else {
+        if (halo case final halo? when !within) {
+          final d = gap + beyond + ring.width;
+          RetroDesktopShapes.outset(shape, d, textDirection: direction)
+              .copyWith(
+                side: BorderSide(
+                  color: halo,
+                  strokeAlign: BorderSide.strokeAlignOutside,
+                ),
+              )
+              .paint(canvas, rect.inflate(d), textDirection: direction);
+        }
         outline
             .copyWith(
               side: BorderSide(
@@ -570,6 +593,7 @@ class _HighlightPainter extends CustomPainter {
       shape != old.shape ||
       hover != old.hover ||
       ring != old.ring ||
+      halo != old.halo ||
       direction != old.direction ||
       inside != old.inside ||
       beyond != old.beyond ||

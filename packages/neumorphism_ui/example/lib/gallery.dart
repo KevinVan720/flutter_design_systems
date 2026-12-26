@@ -1,7 +1,7 @@
-// The Neumorphism gallery: every part the package exports, working, on pages with plain names, in every preset, by day
-// and by night, and made yours. The look's own navigation moves between the pages: the pilaster rail from 1024 wide, a
-// drawer behind the menu key below that. Customize opens what a product team really turns (the preset or your own
-// colours, the density, the depth, high contrast) above every page, and every page takes them as you set them.
+// The Neumorphism gallery: every part the package exports, working, on pages with plain names, in every preset, in
+// light and dark mode, and made yours. The look's own navigation moves between the pages: the pilaster rail from 1024
+// wide, a drawer behind the menu key below that. Customize opens what a product team really turns (the preset or your
+// own colours, the density, the depth, high contrast) above every page, and every page takes them as you set them.
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -191,7 +191,7 @@ class GalleryApp extends StatefulWidget {
   /// Where the app opens past its screen, when [initialPage] is one of the app's.
   final HearthStart initialStart;
 
-  /// A theme of the app's own by day and by night, in place of the preset and the panel's colours (one of
+  /// A theme of the app's own in light and dark mode, in place of the preset and the panel's colours (one of
   /// `example/lib/presets`, say); the panel's other knobs still apply over it.
   final NeumorphicThemeData Function(Brightness brightness)? theme;
 

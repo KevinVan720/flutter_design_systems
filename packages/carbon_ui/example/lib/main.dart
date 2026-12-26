@@ -1,14 +1,14 @@
 // Shelf: a reading list in Carbon, one file to copy as the start of an app.
-// CarbonApp is the app (by day, by night or as the device is, in Carbon's
-// own ink or a teal of the app's own), and CarbonScaffold.branches
-// holds three places. Books is a group of rows, each swiping to remove;
-// where there is room for both (720 wide and up: a desktop beside its side
-// nav), the open book stands beside the list, and on a phone a row pushes
-// the book's page with CarbonPageRoute (Carbon's page change).
-// Removing a book asks first in a dialog and offers an undo. Add is a form
-// in a RawForm that says what is missing. Settings choose day or night and
-// the ink, each ink a radio with its swatches. Run the gallery of every part
-// with `flutter run -t lib/gallery.dart`.
+// CarbonApp is the app (in light mode, in dark mode or as the device is, in
+// Carbon's own ink or a teal of the app's own), and CarbonScaffold.branches
+// holds three places. Books is a group of rows, each swiping to remove; where
+// there is room for both (720 wide and up: a desktop beside its side nav), the
+// open book stands beside the list, and on a phone a row pushes the book's page
+// with CarbonPageRoute (Carbon's page change). Removing a book asks first in a
+// dialog and offers an undo. Add is a form in a RawForm that says what is
+// missing. Settings choose light or dark and the ink, each ink a radio with its
+// swatches. Run the gallery of every part with
+// `flutter run -t lib/gallery.dart`.
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -63,7 +63,7 @@ class Book {
 }
 
 /// An ink a reader can choose: its name and swatches for the choice, and
-/// its theme by day and by night.
+/// its theme in light and dark mode.
 @immutable
 class ShelfInk {
   /// The ink [label] (stored as [id]) on [day]'s and [night]'s colours.
@@ -80,15 +80,15 @@ class ShelfInk {
   /// Its name and swatches, for the choice.
   final RawNamedPalette palette;
 
-  /// Its theme by day.
+  /// Its theme in light mode.
   final CarbonThemeData day;
 
-  /// Its theme by night.
+  /// Its theme in dark mode.
   final CarbonThemeData night;
 }
 
-/// Shelf's inks: Carbon's own Blue (White by day, Gray 100 by night), and
-/// a teal primary of the app's own on the same themes, built with
+/// Shelf's inks: Carbon's own Blue (White in light mode, Gray 100 in dark
+/// mode), and a teal primary of the app's own on the same themes, built with
 /// `CarbonColors.from`.
 final shelfInks = [
   ShelfInk('blue', 'Blue', CarbonColors.white, CarbonColors.g100),
@@ -103,7 +103,7 @@ final shelfInks = [
   ),
 ];
 
-/// The app: day or night, the ink and the shelf, above three places.
+/// The app: light or dark, the ink and the shelf, above three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
   const ShelfApp({super.key});

@@ -798,6 +798,7 @@ class BrutalTimelineEntry {
     this.time,
     this.body,
     this.done = false,
+    this.mark,
   });
 
   /// What happened, or will.
@@ -811,6 +812,10 @@ class BrutalTimelineEntry {
 
   /// Whether it has happened: its square filled with text colour.
   final bool done;
+
+  /// A small mark in the square's place, 20 across at the reader's normal text
+  /// size: a `BrutalWorkMark`. [done] isn't shown then.
+  final Widget? mark;
 }
 
 /// Stops down a 2 px rule, each on a square: text colour once done, open while to
@@ -844,7 +849,11 @@ class BrutalTimeline extends StatelessWidget {
     final t = theme.textTheme;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
     final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
-    final next = entries.indexWhere((e) => !e.done);
+    final next = entries.indexWhere((e) => !e.done && e.mark == null);
+    final box = layered.squareOf(16);
+    final wide = entries.any((e) => e.mark != null)
+        ? math.max(box, MediaQuery.textScalerOf(context).scale(20) + 4)
+        : box;
     // Its sizes hold it.
     return layered.constrain(
       Column(
@@ -857,26 +866,28 @@ class BrutalTimeline extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: math.max(24, layered.squareOf(16)),
+                      width: math.max(24, wide),
                       child: Column(
                         children: [
                           const SizedBox(height: BrutalSpacing.tight),
-                          SizedBox.square(
-                            dimension: layered.squareOf(16),
-                            child: DecoratedBox(
-                              decoration: brutalFrame(
-                                theme,
-                                rule,
-                                theme.borderWidth,
-                                shape: layered.outlineIn(theme),
-                                fill: e.done
-                                    ? (layered.backgroundColor ?? c.foreground)
-                                    : i == next
-                                    ? c.signal
-                                    : c.surface,
+                          e.mark ??
+                              SizedBox.square(
+                                dimension: box,
+                                child: DecoratedBox(
+                                  decoration: brutalFrame(
+                                    theme,
+                                    rule,
+                                    theme.borderWidth,
+                                    shape: layered.outlineIn(theme),
+                                    fill: e.done
+                                        ? (layered.backgroundColor ??
+                                              c.foreground)
+                                        : i == next
+                                        ? c.signal
+                                        : c.surface,
+                                  ),
+                                ),
                               ),
-                            ),
-                          ),
                           if (i < entries.length - 1)
                             Expanded(
                               child: SizedBox(
@@ -936,7 +947,7 @@ class BrutalTimeline extends StatelessWidget {
                                   (w, s) => Text(w, style: s),
                                 ),
                               ),
-                            if (e.done)
+                            if (e.done && e.mark == null)
                               Semantics(
                                 label: BrutalLocalizations.of(context)
                                     .doneLabel,
@@ -1473,7 +1484,8 @@ class BrutalSkeleton extends StatefulWidget {
   /// A block [width] by [height]; a null width fills the row.
   const BrutalSkeleton({super.key, this.width, this.height = 16, this.style});
 
-  /// Its width; null fills the row.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -1485,18 +1497,21 @@ class BrutalSkeleton extends StatefulWidget {
   final BrutalStyle? style;
 
   /// Lines of text yet to come: [lines] blocks, the last one shorter.
-  static Widget lines(int lines, {double height = 14}) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (var i = 0; i < lines; i++) ...[
-        if (i > 0) const SizedBox(height: BrutalSpacing.small),
-        FractionallySizedBox(
-          widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
-          child: BrutalSkeleton(height: height),
-        ),
+  static Widget lines(int lines, {double height = 14}) => LimitedBox(
+    maxWidth: 160,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < lines; i++) ...[
+          if (i > 0) const SizedBox(height: BrutalSpacing.small),
+          FractionallySizedBox(
+            widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
+            child: BrutalSkeleton(height: height),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 
   @override
@@ -1550,10 +1565,13 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
         opacity: Tween<double>(begin: 0.55, end: 1).animate(_breath),
         // Its sizes hold it.
         child: look.constrain(
-          SizedBox(
-            width: widget.width,
-            height: widget.height,
-            child: ColoredBox(color: fill),
+          LimitedBox(
+            maxWidth: widget.width ?? 160,
+            child: SizedBox(
+              width: widget.width ?? double.infinity,
+              height: widget.height,
+              child: ColoredBox(color: fill),
+            ),
           ),
         ),
       ),

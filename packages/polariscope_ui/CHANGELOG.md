@@ -1,3 +1,59 @@
+## 5.3.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `PolariscopeSwap` (a word or an icon changes
+  where it stands and its width follows), `PolariscopeAnimatedRows` (rows come, go and move over),
+  `PolariscopeCounter` (a number that moves on digit by digit), `PolariscopeArrivingText` (text that comes in pieces,
+  what is there never moving), `PolariscopeFollowEnd` (a list that stays at its newest row until the reader scrolls
+  away, with a way back), `PolariscopeWorkMark` (waiting, working, needs you, paused, done, failed),
+  `PolariscopeCodeBlock` (lines with numbers, additions, removals and copying) and `PolariscopeSoundBars` (a recording
+  drawn as bars, to move through or as it is made). Each can change again before it is done without a jump, keeps
+  still under Reduce Motion, says its own words in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `PolariscopeWorkMark` for one, in place of its dot. The line makes room for it,
+  at any text size.
+- The package brings Azeret Mono along, a typeface with letters all as wide, for `PolariscopeCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+- `PolariscopeIcons.pause`.
+
+## 5.2.0
+
+### Added
+
+- Every part has a `style`, and the theme one for each kind of part (`buttonStyle`, `primaryButtonStyle`, `cardStyle`,
+  `textFieldStyle`, `chipStyle` and so on): a `PolariscopeStyle` with the ink of the face or the plate, the words,
+  corners, padding and least size. What an app puts in a part keeps the app's own theme.
+- `PolariscopeSelect.menuStyle` and `PolariscopeCombobox.menuStyle`: the style of the list they open.
+- `PolariscopeBands.asStyle()` and `PolariscopeEffects.asStyle()`: the bands, or all of the light, of one part or of one
+  kind of part. They could only be set for the whole app, and for a card.
+- `PolariscopeThemeData.density`: lower and narrower controls, `PolariscopeDensity.standard` by default.
+- `PolariscopeThemeData.motion`: how long a press takes to rise and to ease back.
+- The example's presets (`example/lib/presets/polariscope_presets.dart`), as code to copy: Vivid, Quiet, Plain and
+  Amber.
+
+### Deprecated
+
+- `PolariscopeThemeData.day` and `.night`, and `PolariscopeColors.day` and `.night`, are `.light` and `.dark`, as in the
+  other looks; `PolariscopeColors.isDay` is `isLight`. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- An extended `PolariscopeNavigationRail` always leaves a phone at least 56 of the page beside it, to press on. In
+  larger text it left 16 on a phone 320 wide.
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a sheet
+  scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `PolariscopeHeatmap` names every second or third column where all the names have no room. On a phone the hours ran into
+  each other.
+- An app's own fonts work inside Polariscope: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a
+  `Text`, a part's `textStyle` or a part's theme. They were looked for in `polariscope_ui` and drawn in another font.
+- `PolariscopeSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- The band of colour round a focused button, switch or chosen row is wider: up to 5 px, in step with the part's size. It
+  was 3 px on all of them and hard to see on a large part.
+
 ## 5.1.1
 
 - `PolariscopeFloatingActionButton` rides on the bar as the bar leaves for a page and comes back, and toasts stand above it rather than over it.

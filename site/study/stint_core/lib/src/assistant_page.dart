@@ -1,3 +1,5 @@
+import 'dart:math' show max, min;
+
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -62,11 +64,12 @@ abstract class AssistantKit {
 
   /// The talk: it follows its end, but no further than [question] stays in
   /// view, so that a long answer is read from its start. The way to the newest
-  /// message stands [wayAt].
+  /// message stands [wayAt] in the margins [wayIn].
   Widget follow(
     StintWords w, {
     required GlobalKey? question,
     required AlignmentGeometry wayAt,
+    required EdgeInsetsDirectional wayIn,
     required ScrollController controller,
     required int newCount,
     required ValueChanged<bool> onFollowing,
@@ -192,17 +195,149 @@ class AboveKeyboard extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final media = MediaQuery.of(context);
-      final foot = media.size.height - box.maxHeight;
+  Widget build(BuildContext context) => _InPage(
+    builder: (context, keyboard) {
+      final media = MediaQuery.of(context), clear = media.padding;
       return Padding(
-        padding: EdgeInsets.only(
-          bottom: (media.viewInsets.bottom - foot).clamp(0, double.infinity),
+        padding: EdgeInsets.only(bottom: keyboard),
+        // What a page keeps clear along its foot, for a dock over it, is under
+        // the keyboard then.
+        child: MediaQuery(
+          data: media.copyWith(
+            padding: clear.copyWith(bottom: max(0, clear.bottom - keyboard)),
+          ),
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+/// A page that lifts itself over a phone's keyboard, and stands above what runs
+/// along the window's foot: told only how far the keyboard reaches into it.
+class KeyboardInPage extends StatelessWidget {
+  const KeyboardInPage({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => _InPage(
+    builder: (context, keyboard) {
+      final media = MediaQuery.of(context);
+      return MediaQuery(
+        data: media.copyWith(
+          viewInsets: media.viewInsets.copyWith(bottom: keyboard),
         ),
         child: child,
       );
     },
+  );
+}
+
+// Tells [builder] how far a phone's keyboard reaches into the page. Where the
+// page ends is seen once it is laid out: a look may have a bar over it, too.
+class _InPage extends StatefulWidget {
+  const _InPage({required this.builder});
+
+  final Widget Function(BuildContext context, double keyboard) builder;
+
+  @override
+  State<_InPage> createState() => _InPageState();
+}
+
+class _InPageState extends State<_InPage> {
+  double _window = 0;
+  double? _foot;
+
+  void _measure(Duration _) {
+    if (!mounted) return;
+    final page = context.findRenderObject();
+    if (page is! RenderBox || !page.hasSize) return;
+    final end = page.localToGlobal(Offset(0, page.size.height)).dy;
+    final foot = max(0.0, _window - end);
+    if ((foot - (_foot ?? -1)).abs() > .5) setState(() => _foot = foot);
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, page) {
+      final media = MediaQuery.of(context);
+      _window = media.size.height;
+      WidgetsBinding.instance.addPostFrameCallback(_measure);
+      final foot = _foot ?? _window - page.maxHeight;
+      return widget.builder(context, max(0, media.viewInsets.bottom - foot));
+    },
+  );
+}
+
+/// Tells [builder] how far a phone's keyboard reaches into the window, also in
+/// a page that something above it has lifted over the keyboard already.
+class WithKeyboard extends StatelessWidget {
+  const WithKeyboard({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, double keyboard) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final data = MediaQuery.of(context);
+    return MediaQuery.fromView(
+      view: View.of(context),
+      child: Builder(
+        builder: (window) {
+          final keyboard = MediaQuery.viewInsetsOf(window).bottom;
+          return MediaQuery(
+            data: data,
+            child: Builder(builder: (context) => builder(context, keyboard)),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// A line along the top of [talk] once some of it has gone up past the edge,
+/// for a page whose title draws no line of its own there.
+class TalkRule extends StatefulWidget {
+  const TalkRule({super.key, required this.color, required this.talk});
+
+  final Color color;
+  final Widget talk;
+
+  @override
+  State<TalkRule> createState() => _TalkRuleState();
+}
+
+class _TalkRuleState extends State<TalkRule> {
+  bool _under = false;
+
+  bool _saw(ScrollMetrics metrics) {
+    final under = metrics.axis == Axis.vertical && metrics.extentBefore > 0;
+    if (metrics.axis == Axis.vertical && under != _under) {
+      setState(() => _under = under);
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      NotificationListener<ScrollMetricsNotification>(
+        onNotification: (note) => _saw(note.metrics),
+        child: NotificationListener<ScrollUpdateNotification>(
+          onNotification: (note) => _saw(note.metrics),
+          child: widget.talk,
+        ),
+      ),
+      if (_under)
+        Positioned(
+          left: 0,
+          top: 0,
+          right: 0,
+          height: 1,
+          child: IgnorePointer(child: ColoredBox(color: widget.color)),
+        ),
+    ],
   );
 }
 
@@ -220,6 +355,34 @@ class AssistantPage extends StatefulWidget {
   /// Whether the window is a phone's.
   static bool onPhone(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 600;
+
+  /// Where the way to the newest message stands over a talk [width] wide with
+  /// [talk] free round it, and in what margins: past the column's end, where it
+  /// covers no word, or at the column's own end where there is no room for it
+  /// beside the column.
+  static ({AlignmentGeometry at, EdgeInsetsDirectional within}) wayOver(
+    BuildContext context,
+    double width,
+    EdgeInsets talk,
+  ) {
+    const gap = 12.0;
+    final (start, end) = Directionality.of(context) == TextDirection.rtl
+        ? (talk.right, talk.left)
+        : (talk.left, talk.right);
+    final room = width - start - end;
+    final beside = start + (room + min(room, maxWidth)) / 2 + gap;
+    // The way with a count in it.
+    final way = MediaQuery.textScalerOf(context).scale(120);
+    return beside + way + gap <= width
+        ? (
+            at: AlignmentDirectional.bottomStart,
+            within: EdgeInsetsDirectional.only(start: beside),
+          )
+        : (
+            at: AlignmentDirectional.bottomEnd,
+            within: EdgeInsetsDirectional.only(start: start, end: end),
+          );
+  }
 
   /// [child] in the page's column, in the middle of its width.
   static Widget column(
@@ -311,24 +474,32 @@ class _AssistantPageState extends State<AssistantPage> {
       talk: Stack(
         fit: StackFit.expand,
         children: [
-          kit.follow(
-            w,
-            question: switch (talk.entries
-                .whereType<AssistantSaid>()
-                .lastOrNull) {
-              null => null,
-              final last => GlobalObjectKey(last),
+          LayoutBuilder(
+            builder: (context, box) {
+              final way = AssistantPage.wayOver(
+                context,
+                box.maxWidth,
+                kit.talkPadding(context),
+              );
+              return kit.follow(
+                w,
+                question: switch (talk.entries
+                    .whereType<AssistantSaid>()
+                    .lastOrNull) {
+                  null => null,
+                  final last => GlobalObjectKey(last),
+                },
+                wayAt: way.at,
+                wayIn: way.within,
+                controller: _scroll,
+                newCount: _following ? 0 : talk.entries.length - _seen,
+                onFollowing: (now) => setState(() {
+                  _following = now;
+                  _seen = talk.entries.length;
+                }),
+                child: _talk(context),
+              );
             },
-            wayAt: AssistantPage.onPhone(context)
-                ? AlignmentDirectional.bottomEnd
-                : Alignment.bottomCenter,
-            controller: _scroll,
-            newCount: _following ? 0 : talk.entries.length - _seen,
-            onFollowing: (now) => setState(() {
-              _following = now;
-              _seen = talk.entries.length;
-            }),
-            child: _talk(context),
           ),
           _greeting(context),
         ],
@@ -343,11 +514,13 @@ class _AssistantPageState extends State<AssistantPage> {
       focusNode: _words,
       selectionControls: emptyTextSelectionControls,
       child: SingleChildScrollView(
+        // Each chat has a list of its own: a browser keeps how far a list had
+        // been scrolled, and a screen reader would find the next chat's
+        // buttons that far below where they stand.
+        key: ValueKey(_chat),
         controller: _scroll,
         padding: kit.talkPadding(context),
-        child: AssistantPage.column(
-          KeyedSubtree(key: ValueKey(_chat), child: _said(context)),
-        ),
+        child: AssistantPage.column(_said(context)),
       ),
     ),
   );
@@ -562,15 +735,23 @@ class _AssistantPageState extends State<AssistantPage> {
                   )
                 : _speaking(context, spoken),
           ),
-          SizedBox(height: kit.small / 2),
-          // A line of its own to a screen reader, not a part of the title.
-          Semantics(
-            container: true,
-            child: Text(
-              w.assistantDemo,
-              textAlign: TextAlign.center,
-              style: kit.quiet(context),
-            ),
+          // While a phone's keyboard is up, the talk has the room.
+          WithKeyboard(
+            builder: (context, keyboard) => keyboard > 0
+                ? SizedBox(height: kit.small)
+                : Padding(
+                    padding: EdgeInsets.only(top: kit.small / 2),
+                    // A line of its own to a screen reader, not a part of the
+                    // title.
+                    child: Semantics(
+                      container: true,
+                      child: Text(
+                        w.assistantDemo,
+                        textAlign: TextAlign.center,
+                        style: kit.quiet(context),
+                      ),
+                    ),
+                  ),
           ),
         ],
       ),
@@ -918,9 +1099,14 @@ class _CardState extends State<_Card> {
       outcome.onAction,
       focusNode: _outcome,
     );
+    final action =
+        textWidth(context, outcome.action(w), kit.body(context)) +
+        2 * kit.quietInset;
     return LayoutBuilder(
       builder: (context, box) =>
-          box.maxWidth < MediaQuery.textScalerOf(context).scale(290)
+          box.maxWidth < MediaQuery.textScalerOf(context).scale(290) ||
+              // Large letters, as Pixel's: half of the line is the words'.
+              action > box.maxWidth / 2
           ? Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [words, button],
@@ -1112,6 +1298,15 @@ class _ComingRowsState extends State<_ComingRows>
   Widget build(BuildContext context) {
     final kit = widget.kit, w = widget.w, card = widget.card;
     final rows = card.rows.take(_come).toList();
+    final leads = kit
+        .quiet(context)
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    // As wide as the widest of them, which a typeface of one width makes wide.
+    final room = [
+      MediaQuery.textScalerOf(context).scale(98),
+      for (final row in card.rows)
+        textWidth(context, row.lead(w), leads).ceilToDouble() + 16,
+    ].reduce(max);
     final list = kit.rows<AssistantRow>(
       rows,
       keyOf: (row) => row.id,
@@ -1120,12 +1315,7 @@ class _ComingRowsState extends State<_ComingRows>
           Text(row.title(w), style: kit.body(context)),
           Text(row.note(w), style: kit.quiet(context)),
         ];
-        final lead = Text(
-          row.lead(w),
-          style: kit
-              .quiet(context)
-              .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
-        );
+        final lead = Text(row.lead(w), style: leads);
         return kit.row(
           context,
           first: card.rows.firstOrNull?.id == row.id,
@@ -1145,11 +1335,7 @@ class _ComingRowsState extends State<_ComingRows>
                             )
                           : Row(
                               children: [
-                                SizedBox(
-                                  width: MediaQuery.textScalerOf(context)
-                                      .scale(98),
-                                  child: lead,
-                                ),
+                                SizedBox(width: room, child: lead),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment:

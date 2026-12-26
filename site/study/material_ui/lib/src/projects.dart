@@ -226,7 +226,10 @@ extension _Projects on _Desk {
       );
       return ListView(
         key: PageStorageKey('project-$id'),
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        padding: WideWindow.padding(
+          context,
+          const EdgeInsets.fromLTRB(20, 16, 20, 24),
+        ),
         children: [
           Align(
             alignment: AlignmentDirectional.topStart,
@@ -364,36 +367,46 @@ extension _Projects on _Desk {
   /// The team: each teammate's role, what they are on now and their week.
   /// On a wide window the tabs stand as they do over the list, so they stay
   /// under the pointer that pressed them.
-  Widget _teamPage(bool wide) => Align(
-    alignment: AlignmentDirectional.topStart,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(maxWidth: wide ? 760 : double.infinity),
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 12),
-        children: [
-          Align(
-            alignment: AlignmentDirectional.topStart,
-            child: SizedBox(
-              width: wide ? _listWidth : null,
-              child: _projectTabs(),
-            ),
+  Widget _teamPage(bool wide) => Builder(
+    builder: (context) {
+      final side = WideWindow.beside(context);
+      return Align(
+        alignment: AlignmentDirectional.topStart,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: wide ? side + 760 : double.infinity,
           ),
-          const SizedBox(height: 8),
-          for (final person in team)
-            ListTile(
-              leading: _avatar(person.id, radius: 20),
-              title: Text(c.personName(person.id)),
-              isThreeLine: true,
-              subtitle: Text(
-                '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'
-                '${switch (c.currentTask(person.id)) {
-                  final task? => w.nowOn(w.text(task.title)),
-                  null => w.noTimerRunning,
-                }}',
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 12),
+            children: [
+              Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: wide ? _listWidth : null,
+                  child: _projectTabs(),
+                ),
               ),
-            ),
-        ],
-      ),
-    ),
+              const SizedBox(height: 8),
+              for (final person in team)
+                Padding(
+                  padding: EdgeInsetsDirectional.only(start: side),
+                  child: ListTile(
+                    leading: _avatar(person.id, radius: 20),
+                    title: Text(c.personName(person.id)),
+                    isThreeLine: true,
+                    subtitle: Text(
+                      '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'
+                      '${switch (c.currentTask(person.id)) {
+                        final task? => w.nowOn(w.text(task.title)),
+                        null => w.noTimerRunning,
+                      }}',
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    },
   );
 }

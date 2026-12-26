@@ -260,27 +260,32 @@ class _TermCommandPaletteState extends State<TermCommandPalette> {
             ),
           ),
         ),
-        layoutBuilder: (context, field, results) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            SizedBox(height: lh * 0.5),
-            field,
-            SizedBox(
-              height: lh,
-              child: CustomPaint(
-                painter: TermRulePainter(
-                  box: theme.box,
-                  grid: grid,
-                  glyphStyle: theme.textStyle,
-                  color: theme.rule,
-                  stroke: termStrokeWidth(theme, grid),
+        layoutBuilder: (context, field, results) => RawScrollingBody(
+          // A row at least; with less, the field scrolls away with the list.
+          minChildHeight: MediaQuery.textScalerOf(context).scale(32) + 16,
+          childMayScroll: true,
+          top: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(height: lh * 0.5),
+              field,
+              SizedBox(
+                height: lh,
+                child: CustomPaint(
+                  painter: TermRulePainter(
+                    box: theme.box,
+                    grid: grid,
+                    glyphStyle: theme.textStyle,
+                    color: theme.rule,
+                    stroke: termStrokeWidth(theme, grid),
+                  ),
                 ),
               ),
-            ),
-            Flexible(child: results),
-            SizedBox(height: lh * 0.5),
-          ],
+            ],
+          ),
+          bottom: SizedBox(height: lh * 0.5),
+          child: results,
         ),
         itemBuilder: (context, command, states) => _Item(
           command: command,
@@ -544,26 +549,28 @@ Future<void> showTermCommandPalette({
         child: child,
       ),
       pageBuilder: (routeContext, _, _) => themes.wrap(
-        SafeArea(
-          child: Align(
-            alignment: const Alignment(0, -0.5),
-            child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: grid.cols(cols)),
-                child: Semantics(
-                  scopesRoute: true,
-                  namesRoute: true,
-                  explicitChildNodes: true,
-                  label: title ?? TermLocalizations.of(context).commandsLabel,
-                  child: _RoutePalette(
-                    commands: commands,
-                    onSelected: (command) =>
-                        Navigator.of(routeContext).pop(command),
-                    title: title,
-                    hintText: hintText,
-                    emptyText: emptyText,
-                    initialQuery: initialQuery,
+        RawAboveKeyboard(
+          child: SafeArea(
+            child: RawSteadyAlign(
+              alignment: const Alignment(0, -0.5),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: grid.cellWidth),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: grid.cols(cols)),
+                  child: Semantics(
+                    scopesRoute: true,
+                    namesRoute: true,
+                    explicitChildNodes: true,
+                    label: title ?? TermLocalizations.of(context).commandsLabel,
+                    child: _RoutePalette(
+                      commands: commands,
+                      onSelected: (command) =>
+                          Navigator.of(routeContext).pop(command),
+                      title: title,
+                      hintText: hintText,
+                      emptyText: emptyText,
+                      initialQuery: initialQuery,
+                    ),
                   ),
                 ),
               ),

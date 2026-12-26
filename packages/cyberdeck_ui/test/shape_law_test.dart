@@ -27,7 +27,7 @@ List<double> _radii(
 const _white = BorderSide(color: Color(0xFFFFFFFF));
 
 void main() {
-  final night = CyberdeckThemeData.night();
+  final night = CyberdeckThemeData.dark();
 
   test('each cut pattern cuts its corners, mirrored right to left', () {
     const expected = {

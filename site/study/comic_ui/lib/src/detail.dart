@@ -266,7 +266,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (p, _) {
               if (!p) close();
             },
-            child: ComicScaffold(
+            child: _Page(
               topBar: ComicAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: studio.icon(ComicGlyphs.back, w.back, close),

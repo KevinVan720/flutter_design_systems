@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../parts/field_room.dart';
 import '../parts/sizes.dart';
 import '../chrome_metrics.dart';
 import '../icons.dart';
@@ -142,7 +143,9 @@ class Fluent2BottomSheet extends StatelessWidget {
           style: style,
           child: SafeArea(
             top: false,
-            child: Padding(
+            child: RawScrollingBody(
+              childMayScroll: true,
+              minChildHeight: fluent2FieldRoom(context),
               padding:
                   look.padding(Directionality.of(context)) ??
                   const EdgeInsets.fromLTRB(
@@ -151,7 +154,7 @@ class Fluent2BottomSheet extends StatelessWidget {
                     Fluent2ChromeMetrics.sheetSide,
                     Fluent2ChromeMetrics.sheetBottom,
                   ),
-              child: Column(
+              top: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -170,15 +173,17 @@ class Fluent2BottomSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: Fluent2ChromeMetrics.sheetBodyGap),
                   ],
-                  Flexible(child: SingleChildScrollView(child: child)),
-                  if (actions.isNotEmpty) ...[
-                    const SizedBox(
-                      height: Fluent2ChromeMetrics.dialogActionsGap,
-                    ),
-                    Fluent2SheetShell.footOf(actions),
-                  ],
                 ],
               ),
+              bottom: actions.isEmpty
+                  ? null
+                  : Padding(
+                      padding: const EdgeInsets.only(
+                        top: Fluent2ChromeMetrics.dialogActionsGap,
+                      ),
+                      child: Fluent2SheetShell.footOf(actions),
+                    ),
+              child: child,
             ),
           ),
         ),

@@ -118,6 +118,11 @@ final _fixed = <String, _Fixed>{
     () => const RetroDesktopMonogram('AC'),
     wordsCentred: true,
   ),
+  'RetroDesktopWorkMark': _Fixed(
+    const Size(16, 16),
+    () => const RetroDesktopWorkMark(state: RawWorkState.done),
+    centred: true,
+  ),
   // An icon's size where it stands, on the middle of its room as an icon's glyph.
   'RetroDesktopPaletteSwatch': _Fixed(
     const Size(16, 16),
@@ -231,6 +236,10 @@ const _flows = <String, String>{
       'the scale fills its row, each tick painted to its own size',
   'RetroDesktopDateTimePicker':
       'fills its column as a field does, its calendar key at the end',
+  'RetroDesktopSoundBars':
+      'a well the width of its column, as many bars as fit',
+  'RetroDesktopFollowEnd': 'the size of its list, the button over it',
+  'RetroDesktopZoom': 'paints to the size of what comes or goes',
   'RetroDesktopHeatmap':
       'the grid fills its width in square cells, the key painted to its size',
   'RetroDesktopScatterChart': 'fills the plot width at its own height, each key mark painted to its size',

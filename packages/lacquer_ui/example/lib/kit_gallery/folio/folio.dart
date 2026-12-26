@@ -55,12 +55,12 @@ enum FolioScene {
   progress,
 }
 
-/// Day, night, or the system's.
+/// Light, dark, or the system's.
 enum FolioAppearance {
-  /// Day.
+  /// Light.
   light,
 
-  /// Night.
+  /// Dark.
   dark,
 
   /// The system's.
@@ -87,7 +87,7 @@ class FolioPrefs extends ChangeNotifier {
   /// the live demo of [LacquerOrnament]).
   LacquerOrnament ornament;
 
-  /// Day, night, or the system's.
+  /// Light, dark, or the system's.
   FolioAppearance appearance;
 
   /// The reading direction.
@@ -178,7 +178,7 @@ class FolioApp extends StatefulWidget {
   /// The moment it opens on.
   final FolioScene? initialScene;
 
-  /// Day or night at first.
+  /// Light or dark at first.
   final FolioAppearance initialAppearance;
 
   /// The reading direction at first.

@@ -382,8 +382,22 @@ class ApplianceDivider extends StatelessWidget {
     final contrast = MediaQuery.maybeHighContrastOf(context) ?? false;
     final dark = look.foregroundColor ?? (contrast ? c.textMuted : c.hairline);
     Widget line(Color color) => vertical
-        ? SizedBox(width: 1, child: ColoredBox(color: color))
-        : SizedBox(height: 1, child: ColoredBox(color: color));
+        ? LimitedBox(
+            maxHeight: 0,
+            child: SizedBox(
+              width: 1,
+              height: double.infinity,
+              child: ColoredBox(color: color),
+            ),
+          )
+        : LimitedBox(
+            maxWidth: 0,
+            child: SizedBox(
+              width: double.infinity,
+              height: 1,
+              child: ColoredBox(color: color),
+            ),
+          );
     final lines = [line(dark), line(_lit(c))];
     return Padding(
       padding:

@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'editing.dart';
@@ -167,18 +168,21 @@ Widget _groupFrame(
     kind: HologramSurfaceKind.control,
     states: states,
     color: look.sideColor,
+    effects: look.effects,
     radius: theme.controlRadius,
     child: ConstrainedBox(
       constraints: BoxConstraints(
         minHeight:
             look.minimumSize?.height ??
-            theme.controlHeight + (grown > 0 ? grown : 0),
+            theme.density.height(theme.controlHeight) + (grown > 0 ? grown : 0),
       ),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
             padding ??
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            theme.density.padding(
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            ),
         child: child,
       ),
     ),
@@ -194,9 +198,11 @@ class _FieldTag extends StatelessWidget {
     required this.onDeleted,
     this.deleteLabel,
     this.dim,
+    this.effects,
   });
 
   final String label;
+  final HologramEffects? effects;
   final bool focused;
   final VoidCallback? onDeleted;
   final String? deleteLabel;
@@ -213,6 +219,7 @@ class _FieldTag extends StatelessWidget {
     return HologramSurface(
       kind: HologramSurfaceKind.chip,
       states: {if (focused) WidgetState.focused, if (off) WidgetState.disabled},
+      effects: effects,
       radius: 999,
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
@@ -248,6 +255,7 @@ class _FieldTag extends StatelessWidget {
                     builder: (context, states, _) => HologramSurface(
                       kind: HologramSurfaceKind.quiet,
                       states: states,
+                      effects: effects,
                       radius: 999,
                       child: SizedBox.square(
                         dimension: hologramGlyphSize(context, 14) + 6,
@@ -413,6 +421,7 @@ class _HologramTagInputState<T extends Object>
           focused: tag.focused,
           onDeleted: enabled ? tag.onDeleted : null,
           deleteLabel: '${words.deleteButtonTooltip} ${show(value)}',
+          effects: RawStyleOf(layers, const {}).effects,
         ),
         optionBuilder: (context, option, states) => HologramMenuRow(
           label: Text(show(option)),
@@ -743,6 +752,7 @@ class HologramMultiSelect<T> extends StatelessWidget {
                                 focused: false,
                                 onDeleted: null,
                                 dim: !enabled,
+                                effects: RawStyleOf(layers, const {}).effects,
                               ),
                           ],
                         ),

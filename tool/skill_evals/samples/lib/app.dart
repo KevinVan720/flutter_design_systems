@@ -40,7 +40,7 @@ class _TendAppState extends State<TendApp> {
       listenable: _garden,
       builder: (context, _) => WidgetsApp(
         title: 'Tend',
-        color: TendColors.day.accent,
+        color: TendColors.light.accent,
         debugShowCheckedModeBanner: false,
         // ui_core's built-in words (Close, Back, the scrim's name) in the
         // reader's language, and each language's reading direction.

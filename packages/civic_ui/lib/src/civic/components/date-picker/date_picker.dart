@@ -311,7 +311,7 @@ class _CalendarButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    // By night what floats stands on the raised band, and the calendar on
+    // In dark mode what floats stands on the raised band, and the calendar on
     // it takes that band for its page.
     final face = t.isDark ? t.surface : t.background;
     return RawPopover(

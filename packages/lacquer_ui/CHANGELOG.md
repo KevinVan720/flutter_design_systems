@@ -1,3 +1,35 @@
+## 5.6.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `LacquerSwap` (a word or an icon changes
+  where it stands and its width follows), `LacquerAnimatedRows` (rows come, go and move over), `LacquerCounter` (a
+  number that moves on digit by digit), `LacquerArrivingText` (text that comes in pieces, what is there never moving),
+  `LacquerFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `LacquerWorkMark` (waiting, working, needs you, paused, done, failed), `LacquerCodeBlock` (lines with numbers,
+  additions, removals and copying) and `LacquerSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `LacquerWorkMark` for one, in place of its dot. The line makes room for it, at
+  any text size.
+- The package brings Courier Prime along, a typeface with letters all as wide, for `LacquerCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+## 5.5.3
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The example's Silver preset (`example/lib/presets/lacquer_presets.dart`): silver in place of brass, on a neutral
+  black in dark mode; in light mode a cool paper and black lacquer for the main button.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Lacquer: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
+  part's `textStyle` or a part's theme. They were looked for in `lacquer_ui` and drawn in another font. To name one of
+  Lacquer's own fonts, write it in full: `packages/lacquer_ui/Marcellus`.
+- `LacquerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+
 ## 5.5.2
 
 - `LacquerAppBar`: a title too long for its two lines keeps the feet of its letters. Its line cut them off. Asks for

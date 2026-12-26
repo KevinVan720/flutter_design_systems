@@ -1,7 +1,7 @@
 name: lacquer_ui
 description: >-
-  Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, by day and by night.
-version: 5.5.2
+  Flutter controls in black lacquer inlaid with brass: Art Deco cards, inlaid focus lines and lacquers of your own, in light and dark mode.
+version: 5.6.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/lacquer/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/lacquer/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/lacquer_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - art-deco
 screenshots:
-  - description: "Lacquer on a 1024 × 768 desktop by day: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs."
+  - description: "Lacquer on a 1024 × 768 desktop in light mode: Folio's library on sycamore, a side column of places, the book being read framed in brass lines, red tabs."
     path: screenshots/desktop_light.webp
-  - description: "Lacquer on a 375 × 812 phone by day: the book being read framed in brass lines, red tabs and the reading list, above a bar of places."
+  - description: "Lacquer on a 375 × 812 phone in light mode: the book being read framed in brass lines, red tabs and the reading list, above a bar of places."
     path: screenshots/phone_light.webp
-  - description: "Lacquer on a 1024 × 768 desktop by night: the same library in black lacquer, brass lines round its cards, a brass button."
+  - description: "Lacquer on a 1024 × 768 desktop in dark mode: the same library in black lacquer, brass lines round its cards, a brass button."
     path: screenshots/desktop_dark.webp
-  - description: "Lacquer on a 375 × 812 phone by night: the framed book, the tabs and the list in black lacquer and brass, above a bar of places."
+  - description: "Lacquer on a 375 × 812 phone in dark mode: the framed book, the tabs and the list in black lacquer and brass, above a bar of places."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:
@@ -63,3 +63,8 @@ flutter:
     - family: Amiri
       fonts:
         - asset: assets/fonts/Amiri-Regular.ttf
+
+    - family: Courier Prime
+      fonts:
+        - asset: assets/fonts/CourierPrime-Regular.ttf
+          weight: 400

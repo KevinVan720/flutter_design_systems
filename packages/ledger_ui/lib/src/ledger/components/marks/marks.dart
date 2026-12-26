@@ -684,10 +684,10 @@ class LedgerPill extends StatelessWidget {
   static const double _smallText = 11;
 }
 
-// A plain mark's words: the second ink, kept quiet. By day a preset's inks
-// wear its accent's hue, and a plain mark in that ink stood within a glance
-// of an unread or a paid one (ΔE 9 to 14); the hue stays and its colour goes
-// to a tint, at the same tone, so it reads as it did on every paper.
+// A plain mark's words: the second ink, kept quiet. In light mode a preset's
+// inks wear its accent's hue, and a plain mark in that ink stood within a
+// glance of an unread or a paid one (ΔE 9 to 14); the hue stays and its colour
+// goes to a tint, at the same tone, so it reads as it did on every paper.
 Color _plainInk(LedgerThemeData t) {
   final ink = RawHct.fromColor(t.textSecondary);
   return ink.chroma > _plainChroma * 2

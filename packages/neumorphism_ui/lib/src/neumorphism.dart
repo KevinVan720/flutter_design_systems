@@ -113,3 +113,11 @@ export 'neumorphism/styled.dart'
     hide neumorphicBorderSide, NeumorphicStatesScope;
 
 export 'neumorphism/fonts.dart';
+export 'neumorphism/animated_rows.dart';
+export 'neumorphism/arriving_text.dart';
+export 'neumorphism/code_block.dart';
+export 'neumorphism/counter.dart';
+export 'neumorphism/follow_end.dart';
+export 'neumorphism/sound_bars.dart';
+export 'neumorphism/swap.dart';
+export 'neumorphism/work_mark.dart';

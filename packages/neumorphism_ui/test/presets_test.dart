@@ -27,8 +27,8 @@ void main() {
   });
 
   test('every preset builds by day and by night, each its own', () {
-    expect(neumorphicPresets, hasLength(6));
-    expect(neumorphicPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(neumorphicPresets, hasLength(7));
+    expect(neumorphicPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = neumorphicPresets.first.theme(b);
       expect(own.colors, NeumorphicThemeData.porcelain(b).colors);

@@ -1,6 +1,14 @@
 # Animated rows: `FrostedAnimatedRows`
 
-Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over. Use them for a list that changes while people look at it, such as a basket, a to-do list or the steps of a plan; use a reorderable list when people put the rows in order themselves.
+Animated rows show what changed in a list: a row that comes opens its own room, one that goes gives it back, and the others move over.
+
+**Use them** for a list that changes while people look at it, such as a basket or a to-do list.
+
+**Use instead:**
+
+- [`FrostedReorderableListView`](reorderable-list.md) when people put the rows in order themselves.
+- [`FrostedFollowEnd`](follow-end.md) for rows that keep coming at the end, such as a chat.
+- [`FrostedListTile`](list-row.md) for a list that stays as it is.
 
 ## How it is made
 
@@ -30,8 +38,9 @@ class _PackBagState extends State<PackBag> {
   final spare = ['Umbrella', 'Camera', 'Socks'];
   List<String> bag = ['Passport', 'Charger', 'Book'];
 
-  void add() =>
-      setState(() => bag = [...bag.take(1), spare.removeLast(), ...bag.skip(1)]);
+  void add() => setState(
+    () => bag = [...bag.take(1), spare.removeLast(), ...bag.skip(1)],
+  );
 
   void takeOut(String item) => setState(() {
     spare.add(item);

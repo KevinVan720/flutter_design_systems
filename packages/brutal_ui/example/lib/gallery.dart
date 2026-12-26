@@ -4,7 +4,7 @@
 // `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id (`buttons`, `fields`,
 // `choices`...) or a screen by its name (`overview`, `home`, `events`, `tickets`, `settings`), or a scene of one
 // (`/#/scene/checkout`, `event`, `filter`, `ticket`, `cancel`, `search`, `searchNone`, `paymentFailed`);
-// `theme=dark` at night, `dir=rtl` right to left, `text=200` the words at twice the size,
+// `theme=dark` in dark mode, `dir=rtl` right to left, `text=200` the words at twice the size,
 // `density=comfortable|compact` that density. `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start.
 import 'package:brutal_ui/brutal_ui.dart';

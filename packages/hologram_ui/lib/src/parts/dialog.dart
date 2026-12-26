@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -5,9 +7,11 @@ import 'package:ui_core/ui_core.dart';
 import '../app.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/merge.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'field_room.dart';
 
 /// How far the raised surface below it has materialised: a dialog's or a
 /// sheet's route gives its animation here, and the surface's panel builds
@@ -93,6 +97,14 @@ class HologramDialog extends StatelessWidget {
     final c = theme.colors;
     final look = RawStyleOf([style, theme.dialogStyle], const {});
     final widest = look.maximumSize?.width;
+    final room =
+        look.padding(Directionality.of(context)) ??
+        const EdgeInsets.fromLTRB(24, 22, 24, 18);
+    // The frame's lines: what scrolls stays off them.
+    final edge = EdgeInsets.only(
+      top: math.min(2, room.top),
+      bottom: math.min(2, room.bottom),
+    );
     final words = content;
     return ConstrainedBox(
       constraints: BoxConstraints(
@@ -101,6 +113,7 @@ class HologramDialog extends StatelessWidget {
       child: HologramSurface(
         kind: HologramSurfaceKind.float,
         color: look.sideColor,
+        effects: look.effects,
         radius: hologramRadiusOf(look, theme.panelRadius + 4),
         build:
             HologramMerge.resolve(context, kind: HologramDialog) ==
@@ -108,53 +121,45 @@ class HologramDialog extends StatelessWidget {
             ? HologramMaterialize.maybeOf(context)
             : null,
         child: Padding(
-          padding:
-              look.padding(Directionality.of(context)) ??
-              const EdgeInsets.fromLTRB(24, 22, 24, 18),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Title and words scroll when the dialog has no room for them
-              // (a phone on its side, large text); the actions stay.
-              Flexible(
-                child: SingleChildScrollView(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Semantics(
-                        header: true,
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.title
-                              .copyWith(color: c.ink)
-                              .merge(look.textStyle),
-                          child: title,
-                        ),
-                      ),
-                      if (words != null) ...[
-                        const SizedBox(height: 10),
-                        DefaultTextStyle(
-                          style: theme.textTheme.body.copyWith(
-                            color: c.inkMuted,
-                          ),
-                          child: words,
-                        ),
-                      ],
-                    ],
+          padding: edge,
+          child: RawScrollingBody(
+            padding: room - edge,
+            minChildHeight: hologramFieldRoom(context),
+            bottom: actions.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: 22),
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: actions,
+                    ),
+                  ),
+            // Title and words scroll when the dialog has no room for them
+            // (a phone on its side, large text); the actions stay.
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: theme.textTheme.title
+                        .copyWith(color: c.ink)
+                        .merge(look.textStyle),
+                    child: title,
                   ),
                 ),
-              ),
-              if (actions.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: actions,
-                ),
+                if (words != null) ...[
+                  const SizedBox(height: 10),
+                  DefaultTextStyle(
+                    style: theme.textTheme.body.copyWith(color: c.inkMuted),
+                    child: words,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
@@ -197,11 +202,13 @@ Future<T?> showHologramDialog<T>({
         data: theme,
         child: HologramMaterialize(
           animation: details.animation,
-          child: SafeArea(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(20),
-                child: HologramParallax(child: Builder(builder: builder)),
+          child: RawAboveKeyboard(
+            child: SafeArea(
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(20),
+                  child: HologramParallax(child: Builder(builder: builder)),
+                ),
               ),
             ),
           ),
@@ -233,7 +240,7 @@ class HologramScrim extends StatelessWidget {
   Widget build(BuildContext context) => FadeTransition(
     opacity: animation.drive(CurveTween(curve: Curves.easeOut)),
     child: ColoredBox(
-      color: theme.colors.room.withValues(alpha: theme.isNight ? 0.72 : 0.6),
+      color: theme.colors.room.withValues(alpha: theme.isDark ? 0.72 : 0.6),
       child: const SizedBox.expand(),
     ),
   );

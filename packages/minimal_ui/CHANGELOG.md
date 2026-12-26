@@ -1,13 +1,13 @@
-## next
+## 5.4.0
 
 ### Added
 
-- Small parts for what changes in front of the reader: `MinimalSwap` (a word or an icon changes where it stands and its
-  width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText` (text that comes in pieces,
-  what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row until the reader scrolls away,
-  with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through or as it is made). Each turns
-  round half way, keeps still under Reduce Motion, says its own words in the app's language and has a slot in
-  `MinimalComponentThemes`.
+- Small parts for chats, agents and whatever else changes as it is read: `MinimalSwap` (a word or an icon changes
+  where it stands and its width follows), `MinimalAnimatedRows` (rows come, go and move over), `MinimalArrivingText`
+  (text that comes in pieces, what is there never moving), `MinimalFollowEnd` (a list that stays at its newest row
+  until the reader scrolls away, with a way back) and `MinimalSoundBars` (a recording drawn as bars, to move through
+  or as it is made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its
+  own words in the app's language and has a slot in `MinimalComponentThemes`.
 - `MinimalStatusIcon.work` marks work that goes on by itself in six states: waiting, working, needs you, paused, done
   and failed. It turns from one into the next.
 - `MinimalCodeBlock.lines` shows a change: lines with their own numbers and colours, the added and the removed ones on a
@@ -20,6 +20,16 @@
   ends.
 - `MinimalCounter` turns round where it is when its value changes on the way. It began the roll again.
 - `MinimalCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
+
+## 5.3.2
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a sheet scroll together, and
+  the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `MinimalSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It drew nothing.
 
 ## 5.3.1
 

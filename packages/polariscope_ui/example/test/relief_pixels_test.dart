@@ -20,8 +20,8 @@ final Finder _fieldWindow = find.byWidgetPredicate(
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();

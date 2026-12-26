@@ -54,7 +54,7 @@ enum HologramMerge {
 /// for the kinds of part that differ ([HologramDialog], [HologramCommandPalette]).
 ///
 /// ```dart
-/// HologramThemeData.night().copyWith(
+/// HologramThemeData.dark().copyWith(
 ///   merges: const HologramMerges(byKind: {HologramDialog: HologramMerge.separate}),
 /// )
 /// ```

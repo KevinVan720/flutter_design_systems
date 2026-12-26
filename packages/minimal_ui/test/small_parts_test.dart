@@ -24,6 +24,17 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => MinimalFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      followEndInset: (controller, alignment, inset, child) => MinimalFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: MinimalStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => MinimalStatusIcon.work(state, size: size),
       timeline: (entries) => MinimalTimeline(
         entries: [

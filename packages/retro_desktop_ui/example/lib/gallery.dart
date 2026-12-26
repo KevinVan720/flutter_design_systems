@@ -12,6 +12,7 @@ import 'kit_gallery/demos/entries.dart';
 import 'kit_gallery/demos/foundations.dart';
 import 'kit_gallery/demos/frames.dart';
 import 'kit_gallery/demos/lists.dart';
+import 'kit_gallery/demos/live.dart';
 import 'kit_gallery/demos/objects.dart';
 import 'kit_gallery/demos/ordinary.dart';
 import 'kit_gallery/demos/papers.dart';
@@ -24,7 +25,7 @@ import 'kit_gallery/kit.dart';
 void main() => runApp(const GalleryApp());
 
 /// One page of the example: its plain name, its glyph in the side nav, and
-/// the screen it shows by day or by night.
+/// the screen it shows in light or dark mode.
 typedef ExamplePage = ({
   String name,
   IconData icon,
@@ -172,6 +173,8 @@ final List<ExamplePage> examplePages = [
       ('A checklist', () => [kitSpecimenChecklist()]),
       ('Folders', () => [kitSpecimenFolderGrid()]),
       ('Files', () => [kitSpecimenFileGrid()]),
+      ('Rows that move', () => [kitSpecimenMovingRows()]),
+      ('The newest line', () => [kitSpecimenNewest()]),
       ('A divider', () => [kitSpecimenDivider()]),
     ]),
   ),
@@ -196,6 +199,8 @@ final List<ExamplePage> examplePages = [
         ],
       ),
       ('A document', () => [kitSpecimenDocument()]),
+      ('Code', () => [kitSpecimenCodeBlock()]),
+      ('A voice message', () => [kitSpecimenSound()]),
     ]),
   ),
   (
@@ -240,6 +245,9 @@ final List<ExamplePage> examplePages = [
         ],
       ),
       ('One view for each state', () => [kitSpecimenStatusView()]),
+      ('Work under way', () => [kitSpecimenWork()]),
+      ('Changes in place', () => [kitSpecimenChanges()]),
+      ('Words as they come', () => [kitSpecimenArriving()]),
     ]),
   ),
   (
@@ -585,7 +593,7 @@ class _GalleryAppState extends State<GalleryApp> {
   // Where "Gallery" goes back to: the last page that is the gallery's.
   var _galleryPage = 1;
 
-  // A link may open a page, by day or by night, in either appearance, right to
+  // A link may open a page, in light or dark mode, in either appearance, right to
   // left, at a text size in percent, and slow what moves N times to be seen
   // mid-move: /#/text-fields?theme=dark&appearance=chisel&dir=rtl&text=200&slow=10
   // (the page is its name in lower case, words joined by hyphens).
@@ -675,7 +683,7 @@ class _GalleryAppState extends State<GalleryApp> {
                         ? Brightness.dark
                         : Brightness.light,
                   ),
-                  // Night keeps the app's windows where they are.
+                  // Dark mode keeps the app's windows where they are.
                   child: KeyedSubtree(
                     key: ValueKey(page.name),
                     child: page.build(_brightness),
@@ -686,7 +694,7 @@ class _GalleryAppState extends State<GalleryApp> {
           }
           final width = MediaQuery.sizeOf(context).width;
           final side = width >= gallerySideNavWidth;
-          // Day and night sit in the app bar where there is room for them,
+          // Light and dark mode sit in the app bar where there is room for them,
           // and in the Customize panel on a phone.
           final roomy = width >= 600;
           final nav = RetroDesktopNavigationDrawer(
@@ -783,7 +791,7 @@ class _GalleryAppState extends State<GalleryApp> {
                 ),
               Expanded(
                 child: KeyedSubtree(
-                  // A new page or day/night builds the page afresh; the
+                  // A new page or light/dark mode builds the page afresh; the
                   // Customize knobs update its existing elements.
                   key: ValueKey('${page.name}/${_brightness.name}'),
                   child: page.build(_brightness),
@@ -869,7 +877,7 @@ class CustomizePanel extends StatelessWidget {
   final GalleryCustom custom;
   final ValueChanged<GalleryCustom> onChanged;
 
-  /// Day and night, when the app bar has no room for them.
+  /// Light and dark mode, when the app bar has no room for them.
   final Widget? dayNight;
   @override
   Widget build(BuildContext context) {

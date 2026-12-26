@@ -315,7 +315,9 @@ class _CalendarView extends StatelessWidget {
         weekdayBuilder: (context, weekday, label) => SizedBox(
           height: grid.art(12),
           child: pixelLabel(
-            Text(label),
+            // In a column a pixel short of its name, a name loses that
+            // pixel, not the whole of itself.
+            Text(label, softWrap: false, overflow: TextOverflow.clip),
             style: theme.textTheme.caption,
             color: c.textMuted,
             alignment: AlignmentDirectional.center,
@@ -390,7 +392,7 @@ class _Day extends StatelessWidget {
         : !day.inMonth
         ? c.textMuted
         : look.words(c.text);
-    final wash = pixelSelectionWash(c);
+    final wash = c.selection;
     return SizedBox(
       height: grid.art(cell),
       child: Stack(
@@ -437,7 +439,7 @@ class _Day extends StatelessWidget {
                           dx: 1,
                           dy: 1,
                         );
-                        if (theme.effects.bevels && !pressed) {
+                        if (look.relief(theme.relief).bevels && !pressed) {
                           final (light, shade) = s.erode().bevel(
                             rtl: canvas.rtl,
                           );
@@ -573,14 +575,17 @@ class _PickerWell extends StatelessWidget {
         final look = PixelStyleOf(layers, states);
         final room =
             look.artPadding(grid, Directionality.of(context)) ??
-            pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
+            pixelRoom(
+              theme,
+              pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3),
+            );
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
-            minSize: look.artMinimumSize(grid) ?? (24, 20),
+            minSize: look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20)),
             painter: (canvas) => canvas.well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               hovered: states.contains(WidgetState.hovered) || open,
               disabled: disabled,
               error: isError,
@@ -1002,14 +1007,14 @@ Widget _timeWell(
   final look = PixelStyleOf(layers, states);
   final room =
       look.artPadding(grid, Directionality.of(context)) ??
-      pixelInsetsFor(Directionality.of(context), 4, 3, 4, 3);
+      pixelRoom(theme, pixelInsetsFor(Directionality.of(context), 4, 3, 4, 3));
   return PixelFocusMark(
     shown: states.contains(WidgetState.focused),
     child: PixelPaint(
-      minSize: look.artMinimumSize(grid) ?? (24, 20),
+      minSize: look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20)),
       painter: (canvas) => canvas.well(
         colors: c,
-        effects: theme.effects,
+        effects: look.relief(theme.relief),
         hovered: states.contains(WidgetState.hovered),
         disabled: states.contains(WidgetState.disabled),
         error: isError,

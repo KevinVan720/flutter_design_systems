@@ -294,7 +294,7 @@ class _EditorState extends State<_TaskEditor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: MinimalScaffold(
+            child: _Page(
               // The column's measure, so the footer's hairline is the
               // column's width, as the sheet's is the card's.
               maxWidth: _measure,

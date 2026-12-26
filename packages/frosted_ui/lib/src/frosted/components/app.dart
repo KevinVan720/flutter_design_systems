@@ -189,8 +189,8 @@ class FrostedApp extends StatefulWidget {
   /// The theme in light mode; null is Frosted's own, Opal ([FrostedThemeData.opal]).
   final FrostedThemeData? theme;
 
-  /// The theme in dark mode; null is [theme]'s night ([FrostedThemeData.darkTwin]),
-  /// else Opal's.
+  /// The theme in dark mode; null is [theme]'s dark twin
+  /// ([FrostedThemeData.darkTwin]), else Opal's.
   final FrostedThemeData? darkTheme;
 
   /// Pins the appearance; null follows the platform's.
@@ -437,6 +437,11 @@ class FrostedApp extends StatefulWidget {
 }
 
 class _FrostedAppState extends State<FrostedApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -475,7 +480,7 @@ class _FrostedAppState extends State<FrostedApp> {
       brightness: widget.brightness,
       platform: widget.platform,
       density: widget.density,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

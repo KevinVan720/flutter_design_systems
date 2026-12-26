@@ -55,7 +55,6 @@ class ExpressiveSwap<T> extends StatelessWidget {
         style?.motion ??
         context.expressiveTheme.swapTheme.motion ??
         expressiveMotionOf(context, ExpressiveMotionKey.fastSpatial),
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
         expressiveFadeThrough(details.presence, child),
   );

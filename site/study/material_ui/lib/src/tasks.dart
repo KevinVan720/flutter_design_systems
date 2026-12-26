@@ -59,7 +59,11 @@ extension _Tasks on _Desk {
     return RefreshIndicator(
       onRefresh: c.refresh,
       child: ListView(
-        padding: const EdgeInsets.all(12),
+        // A table stands in the middle of a wide window.
+        padding: EdgeInsets.symmetric(
+          horizontal: 12 + (table ? WideWindow.sideOf(context) : 0),
+          vertical: 12,
+        ),
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           SearchBar(
@@ -690,18 +694,26 @@ class _Editor extends StatelessWidget {
                 ? draft.errors(w)
                 : const <String, String>{};
         final commenting = !draft.isNew && c.taskView == TaskView.comments;
-        final spare = math.max(0.0, box.maxWidth - _measure);
+        // In a wide window the form stands in the middle.
+        final side = WideWindow.beside(context);
+        final spare = math.max(0.0, box.maxWidth - side - _measure);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (!draft.isNew && MediaQuery.sizeOf(context).width >= 600)
-              _crumbs(context, draft.original),
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: side),
+                child: _crumbs(context, draft.original),
+              ),
             // A new task has nothing to say yet: its form alone.
             // The tabs and their rule end where the fields do: across the
             // whole pane, Comments' badge stood past the form's edge.
             if (!draft.isNew)
               Padding(
-                padding: EdgeInsetsDirectional.only(start: 18, end: 18 + spare),
+                padding: EdgeInsetsDirectional.only(
+                  start: 18 + side,
+                  end: 18 + spare,
+                ),
                 child: _TaskTabs(
                   labels: [w.details, w.comments],
                   view: c,
@@ -710,12 +722,12 @@ class _Editor extends StatelessWidget {
               ),
             Expanded(
               child: commenting
-                  ? _comments(context, spare)
+                  ? _comments(context, side, spare)
                   : SingleChildScrollView(
                       // Every row built at once, as a form's are, so a screen
                       // reader finds the files at the foot without scrolling.
                       padding: EdgeInsetsDirectional.fromSTEB(
-                        18,
+                        18 + side,
                         18,
                         18 + spare,
                         18,
@@ -900,7 +912,7 @@ class _Editor extends StatelessWidget {
                       ),
                     ),
             ),
-            if (commenting) _writeComment(context, spare),
+            if (commenting) _writeComment(context, side, spare),
           ],
         );
       },
@@ -1154,12 +1166,12 @@ class _Editor extends StatelessWidget {
     );
   }
 
-  Widget _comments(BuildContext context, double spare) {
+  Widget _comments(BuildContext context, double side, double spare) {
     final c = desk.c, w = c.words, id = draft.task.id;
     final theme = Theme.of(context);
     if (c.thread(id).isEmpty) return Center(child: Text(w.noComments));
     return SingleChildScrollView(
-      padding: EdgeInsetsDirectional.only(top: 12, bottom: 12, end: spare),
+      padding: EdgeInsetsDirectional.fromSTEB(side, 12, spare, 12),
       child: TaskThread(
         model: c,
         task: id,
@@ -1176,10 +1188,10 @@ class _Editor extends StatelessWidget {
     );
   }
 
-  Widget _writeComment(BuildContext context, double spare) {
+  Widget _writeComment(BuildContext context, double side, double spare) {
     final c = desk.c, w = c.words;
     return Padding(
-      padding: EdgeInsetsDirectional.fromSTEB(16, 16, 16 + spare, 16),
+      padding: EdgeInsetsDirectional.fromSTEB(16 + side, 16, 16 + spare, 16),
       child: CommentField(
         onSend: (text) => c.comment(draft.task.id, text),
         builder: (_, text, send) => TextField(

@@ -148,8 +148,8 @@ extension CarbonLayering on CarbonColors {
 // A brand's colours on [base]: Carbon's interactive tokens drawn from
 // [primary] by the steps Carbon's own take from Blue 60 (hover a tenth to
 // black, Blue 80 for a press, Blue 70 for a link's hover, Blue 20 for the
-// highlight by day; Blue 50 for the interactive colour and Blue 40 for a
-// link by night).
+// highlight in light mode; Blue 50 for the interactive colour and Blue 40 for a
+// link in dark mode).
 CarbonColors _carbonBrand(CarbonColors base, Color primary, Color? given) {
   const black = Color(0xFF000000);
   const white = Color(0xFFFFFFFF);
@@ -944,7 +944,7 @@ class CarbonMotion with Diagnosticable {
   final RawMotion page;
 
   /// The theme changing (another palette), as [AnimatedCarbonTheme] runs it;
-  /// day to night turns on one frame.
+  /// light to dark turns on one frame.
   final RawMotion theme;
 
   /// [motion] as a spring: a spring as it is, a timed token as a critically
@@ -2177,13 +2177,13 @@ class _InheritedCarbonTheme extends InheritedTheme
 }
 
 /// [CarbonTheme] that moves to a new [data] (one palette to another, a new
-/// density) on a calm spring, the page and every part on it on
-/// the one timing; at once under Reduce Motion. Day to night, and night to
-/// day, change on one frame: background and text colour cross on the way, and no frame
-/// shows words on a background of their own grey.
+/// density) on a calm spring, the page and every part on it on the one timing;
+/// at once under Reduce Motion. Light to dark, and dark to light, change on one
+/// frame: background and text colour cross on the way, and no frame shows words
+/// on a background of their own grey.
 ///
 /// ```dart
-/// AnimatedCarbonTheme(data: night ? CarbonThemeData.dark() : CarbonThemeData.light(), child: page)
+/// AnimatedCarbonTheme(data: dark ? CarbonThemeData.dark() : CarbonThemeData.light(), child: page)
 /// ```
 ///
 /// {@category Theme}
@@ -2225,7 +2225,7 @@ class _AnimatedCarbonThemeState extends State<AnimatedCarbonTheme>
     _from = CarbonThemeData.lerp(_from, _to, _t.value);
     final turns = widget.data.colors.brightness != _from.colors.brightness;
     _to = widget.data;
-    // Day to night turns on one frame: a lerp of the ground and the ink
+    // Light to dark turns on one frame: a lerp of the ground and the ink
     // passes through frames where the words are the ground's own grey.
     if (turns || rawReduceMotionOf(context)) {
       _t

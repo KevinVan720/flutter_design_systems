@@ -416,8 +416,7 @@ class _WorkspaceState extends State<_Workspace> {
     Widget? leading,
     List<Widget>? actions,
     Widget? footer,
-  }) => FrostedScaffold(
-    lights: true,
+  }) => _Page(
     footer: footer,
     topBar: title == w.greeting
         ? FrostedAppBar.greeting(
@@ -590,5 +589,34 @@ class _Actions extends StatelessWidget {
               children: [for (final act in acts) Expanded(child: act)],
             );
     },
+  );
+}
+
+/// One of Stint's pages on Frosted's scaffold: in a wide window in the middle
+/// of its room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    builder: (context, beside, _) => FrostedScaffold(
+      lights: true,
+      topBar: topBar,
+      scroll: scroll,
+      padding: beside.horizontal == 0
+          ? null
+          : FrostedInsets.screenWide.add(beside),
+      footer: footer,
+      body: body,
+    ),
   );
 }

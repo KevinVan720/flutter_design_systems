@@ -174,7 +174,7 @@ class AdmitApp extends StatefulWidget {
   /// own.
   final String preset;
 
-  /// The theme it wears by day and by night, over [preset]: a style preset
+  /// The theme it wears in light and dark mode, over [preset]: a style preset
   /// (example/lib/presets).
   final BrutalThemeData Function(Brightness brightness)? theme;
 

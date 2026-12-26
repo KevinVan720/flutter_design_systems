@@ -186,7 +186,7 @@ class ShelfApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: library,
-    // The one mount: the theme by day and by night (animating between them
+    // The one mount: the theme in light and dark mode (animating between them
     // and between palettes), the toasts, Fluent's push for every page, and
     // every part's words (the shared labels in 30 languages and Fluent's
     // own).

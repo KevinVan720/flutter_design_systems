@@ -149,7 +149,7 @@ void main() {
     await mouse.down(tester.getCenter(find.text('Reading guide')));
     await tester.pump(const Duration(milliseconds: 100));
     expect(ink(), isNot(hover));
-    final night = HologramColors.night();
+    final night = HologramColors.dark();
     expect(ink(), night.core);
     await mouse.up();
   }, variant: _desktop);
@@ -158,7 +158,7 @@ void main() {
     HologramLight at(Set<WidgetState> states) => HologramLight.of(
       HologramSurfaceKind.primary,
       states,
-      colors: HologramColors.day(),
+      colors: HologramColors.light(),
       effects: HologramEffects.calm,
     );
     final hover = at({WidgetState.hovered});
@@ -168,7 +168,7 @@ void main() {
   });
 
   test('focus or a press never takes from a hover\'s edge', () {
-    for (final colors in [HologramColors.day(), HologramColors.night()]) {
+    for (final colors in [HologramColors.light(), HologramColors.dark()]) {
       for (final kind in [
         HologramSurfaceKind.control,
         HologramSurfaceKind.box,
@@ -204,7 +204,7 @@ void main() {
       HologramLight at(Set<WidgetState> states) => HologramLight.of(
         kind,
         states,
-        colors: HologramColors.day(),
+        colors: HologramColors.light(),
         effects: HologramEffects.calm,
       );
       final on = at({WidgetState.selected});
@@ -218,7 +218,7 @@ void main() {
   });
 
   test('a finger press is lit as a mouse press is', () {
-    for (final colors in [HologramColors.day(), HologramColors.night()]) {
+    for (final colors in [HologramColors.light(), HologramColors.dark()]) {
       for (final kind in [
         HologramSurfaceKind.control,
         HologramSurfaceKind.primary,
@@ -537,7 +537,7 @@ void main() {
           HologramLight.of(
             s.kind,
             s.states,
-            colors: HologramColors.night(),
+            colors: HologramColors.dark(),
             effects: HologramEffects.calm,
           );
     }

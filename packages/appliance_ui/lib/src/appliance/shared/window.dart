@@ -60,13 +60,13 @@ Widget applianceGlass(
   );
 }
 
-/// The display's faint words (a scale, a caption): [night]'s strength on the
+/// The display's faint words (a scale, a caption): [strength] on the
 /// glass, stronger on a pale LCD, where dark figures fade faster.
-Color applianceDisplayFaint(ApplianceColors c, double night) =>
+Color applianceDisplayFaint(ApplianceColors c, double strength) =>
     c.onDisplay.withValues(
       alpha: c.display.computeLuminance() > 0.4
-          ? (night > 0.76 ? night : 0.76)
-          : night,
+          ? (strength > 0.76 ? strength : 0.76)
+          : strength,
     );
 
 /// A recessed slot on the display's glass, that a lit segment fills.

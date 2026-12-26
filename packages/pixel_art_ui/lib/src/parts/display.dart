@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -76,6 +78,7 @@ class PixelScrollArea extends StatelessWidget {
     final c = theme.colors;
     final grid = PixelGrid.of(context);
     final layers = [style, theme.scrollAreaStyle];
+    final relief = PixelStyleOf(layers, const {}).relief(theme.relief);
     return RawScrollArea(
       controller: controller,
       axis: axis,
@@ -95,11 +98,7 @@ class PixelScrollArea extends StatelessWidget {
       trackBuilder: (context, thumb) => PixelPaint(
         painter: (canvas) {
           if (!thumb.visible) return;
-          canvas.well(
-            colors: c,
-            effects: theme.effects,
-            corner: PixelCorners.small,
-          );
+          canvas.well(colors: c, effects: relief, corner: PixelCorners.small);
         },
       ),
       thumbBuilder: (context, thumb) {
@@ -125,7 +124,7 @@ class PixelScrollArea extends StatelessWidget {
                         ? Color.lerp(ramp.face, ramp.light, 0.5)!
                         : ramp.face),
             );
-            if (theme.effects.bevels && !held) {
+            if (look.relief(theme.relief).bevels && !held) {
               final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
               canvas
                 ..runs(light, ramp.light)
@@ -400,7 +399,7 @@ class PixelCarousel extends StatelessWidget {
             child: PixelPaint(
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: look.cornerSteps(
                   PixelCorners.medium,
                   height: canvas.height,
@@ -550,6 +549,7 @@ class PixelTimelineEntry {
     this.time,
     this.status = PixelTimelineStatus.done,
     this.child,
+    this.mark,
   });
 
   /// Its words.
@@ -567,6 +567,10 @@ class PixelTimelineEntry {
 
   /// More under its words (a card, a picture).
   final Widget? child;
+
+  /// A small mark in the gem's place, 20 across at the reader's normal text
+  /// size: a `PixelWorkMark`. [status] draws no gem then.
+  final Widget? mark;
 }
 
 /// Events down a line: a gem for each, whole line between those that are
@@ -600,7 +604,15 @@ class PixelTimeline extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
-    final u = PixelGrid.of(context).unit;
+    final grid = PixelGrid.of(context);
+    final u = grid.unit;
+    // The column of gems, wider where marks stand in it.
+    final mark = grid.round(20 * PixelTheme.textScaleOf(context));
+    final column = entries.any((e) => e.mark != null) ? math.max(9, mark) : 9;
+    final markTop = math.max(
+      0,
+      1 + (pixelLineArt(context, theme.textTheme.label) - mark) ~/ 2,
+    );
     final look = PixelStyleOf([style, theme.timelineStyle], const {});
     final ramp = look.ramp(c.fill);
     final line = look.outline(c.edge);
@@ -619,22 +631,33 @@ class PixelTimeline extends StatelessWidget {
                 painter: (canvas) {
                   // The gem sits 3 pixels down, 9 across; the line runs
                   // from under it to the next entry's gem.
-                  const x = 4;
+                  final x = column ~/ 2;
+                  final own = entry.mark != null;
+                  final under = own ? markTop + mark + 1 : 12;
                   if (i < entries.length - 1) {
                     final next = entries[i + 1].status;
+                    final end = entries[i + 1].mark == null ? 3 : markTop - 1;
                     if (next == PixelTimelineStatus.upcoming) {
                       canvas.dotsDown(
                         canvas.rtl ? canvas.width - x - 1 : x,
-                        13,
-                        canvas.height - 10,
+                        under + 1,
+                        canvas.height - under + end - 1,
                         c.textFaint,
                       );
                     } else {
-                      canvas.startRect(x, 12, 1, canvas.height - 9, line);
+                      canvas.startRect(
+                        x,
+                        under,
+                        1,
+                        canvas.height - under + end,
+                        line,
+                      );
                     }
                   }
+                  if (own) return;
                   final gem = PixelShape.box(9, 9, PixelCorners.medium);
-                  final gx = canvas.rtl ? canvas.width - 9 : 0;
+                  final inset = (column - 9) ~/ 2;
+                  final gx = canvas.rtl ? canvas.width - 9 - inset : inset;
                   switch (entry.status) {
                     case PixelTimelineStatus.upcoming:
                       canvas
@@ -653,54 +676,62 @@ class PixelTimeline extends StatelessWidget {
                       canvas.bitmap(_tick, gx + 2, 6, line);
                   }
                 },
-                child: Padding(
-                  padding: EdgeInsetsDirectional.fromSTEB(
-                    14 * u,
-                    u,
-                    0,
-                    (i < entries.length - 1 ? 6 : 1) * u,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // The time at the title's end while both fit on its line,
-                      // else on a line of its own under it.
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        spacing: PixelGrid.of(context).art(3),
-                        children: [
-                          pixelLabel(
-                            Text(entry.title),
-                            style: look.text(theme.textTheme.label),
-                            color: entry.status == PixelTimelineStatus.upcoming
-                                ? c.textMuted
-                                : look.words(c.text),
-                            maxLines: 2,
-                          ),
-                          if (entry.time case final time?)
+                child: _marked(
+                  entry.mark,
+                  start: (column - mark) ~/ 2 * u,
+                  top: markTop * u,
+                  least:
+                      (markTop + mark + (i < entries.length - 1 ? 4 : 0)) * u,
+                  child: Padding(
+                    padding: EdgeInsetsDirectional.fromSTEB(
+                      (column + 5) * u,
+                      u,
+                      0,
+                      (i < entries.length - 1 ? 6 : 1) * u,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // The time at the title's end while both fit on its line,
+                        // else on a line of its own under it.
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          spacing: PixelGrid.of(context).art(3),
+                          children: [
                             pixelLabel(
-                              Text(time),
-                              style: theme.textTheme.caption,
-                              color: c.textMuted,
-                              // Read whole: on a line of its own it wraps,
-                              // where a title is cut.
-                              maxLines: null,
+                              Text(entry.title),
+                              style: look.text(theme.textTheme.label),
+                              color:
+                                  entry.status == PixelTimelineStatus.upcoming
+                                  ? c.textMuted
+                                  : look.words(c.text),
+                              maxLines: 2,
                             ),
-                        ],
-                      ),
-                      if (entry.subtitle case final sub?)
-                        pixelLabel(
-                          Text(sub),
-                          style: theme.textTheme.caption,
-                          color: c.textMuted,
-                          maxLines: 3,
+                            if (entry.time case final time?)
+                              pixelLabel(
+                                Text(time),
+                                style: theme.textTheme.caption,
+                                color: c.textMuted,
+                                // Read whole: on a line of its own it wraps,
+                                // where a title is cut.
+                                maxLines: null,
+                              ),
+                          ],
                         ),
-                      if (entry.child case final more?) ...[
-                        const PixelGapY(3),
-                        more,
+                        if (entry.subtitle case final sub?)
+                          pixelLabel(
+                            Text(sub),
+                            style: theme.textTheme.caption,
+                            color: c.textMuted,
+                            maxLines: 3,
+                          ),
+                        if (entry.child case final more?) ...[
+                          const PixelGapY(3),
+                          more,
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -723,6 +754,26 @@ class PixelTimeline extends StatelessWidget {
   }
 }
 
+// [child] with [mark] in the timeline's column, at least [least] tall so that
+// the next mark stays clear of it.
+Widget _marked(
+  Widget? mark, {
+  required double start,
+  required double top,
+  required double least,
+  required Widget child,
+}) => mark == null
+    ? child
+    : Stack(
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(minHeight: least),
+            child: child,
+          ),
+          PositionedDirectional(start: start, top: top, child: mark),
+        ],
+      );
+
 /// Avatars overlapping in a row, the first on top; past [max], a disc that
 /// counts the rest.
 ///
@@ -733,6 +784,7 @@ class PixelTimeline extends StatelessWidget {
 /// ```
 ///
 /// {@category Containers}
+
 class PixelAvatarGroup extends StatelessWidget {
   /// [children] overlapping by [overlap] art pixels.
   const PixelAvatarGroup({
@@ -983,7 +1035,7 @@ class PixelBadge extends StatelessWidget {
         ),
       );
       canvas.shape(s, ramp.face);
-      if (theme.effects.bevels && words != null) {
+      if (look.relief(theme.relief).bevels && words != null) {
         final (light, _) = s.erode().bevel(rtl: canvas.rtl);
         canvas.runs(light, ramp.light);
       }
@@ -1121,7 +1173,7 @@ class PixelMedia extends StatelessWidget {
             child: PixelPaint(
               painter: (canvas) => canvas.well(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 corner: look.cornerSteps(
                   PixelCorners.medium,
                   height: canvas.height,

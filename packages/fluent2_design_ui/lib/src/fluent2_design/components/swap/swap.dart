@@ -55,7 +55,6 @@ class Fluent2Swap<T> extends StatelessWidget {
           context.fluent2Theme.motion.normal,
           context.fluent2Theme.motion.easyEase,
         ),
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
         fluent2FadeThrough(details.presence, child),
   );

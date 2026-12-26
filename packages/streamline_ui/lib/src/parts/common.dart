@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWholeLetters;
+import 'package:ui_core/ui_core.dart';
 
 import '../theme/fonts.dart';
 import 'card.dart' show StreamlineCard;
@@ -138,10 +138,47 @@ String? wordsOf(Widget? child) => child is Text
     ? (child.data ?? child.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
+/// Round what stands for a key's legend, for a part inside that changes its
+/// words.
+class LegendScope extends InheritedWidget {
+  /// The words in [child] are a legend.
+  const LegendScope({
+    super.key,
+    required this.caps,
+    required this.maxLines,
+    required super.child,
+  });
+
+  /// Whether they are in capitals.
+  final bool caps;
+
+  /// The most lines they take.
+  final int maxLines;
+
+  /// [piece] as a legend ([legendOf]) where the words round it are one.
+  static Widget piece(BuildContext context, Widget piece) {
+    final legend = context.dependOnInheritedWidgetOfExactType<LegendScope>();
+    return legend == null || wordsOf(piece) == null
+        ? piece
+        : legendOf(
+            context,
+            piece,
+            DefaultTextStyle.of(context).style,
+            caps: legend.caps,
+            maxLines: legend.maxLines,
+          );
+  }
+
+  @override
+  bool updateShouldNotify(LegendScope old) =>
+      old.caps != caps || old.maxLines != maxLines;
+}
+
 /// [child] as a key's legend: in capitals where the language has them and
 /// the theme prints them, in [style] fitted to the script, on [maxLines]
 /// lines at most, centred. Any widget other than plain [Text] is shown in
-/// [style] as it is.
+/// [style] as it is, a word that changes in it (`StreamlineSwap`) as a legend
+/// too.
 Widget legendOf(
   BuildContext context,
   Widget child,
@@ -158,7 +195,7 @@ Widget legendOf(
       overflow: TextOverflow.ellipsis,
       softWrap: maxLines > 1,
       textAlign: textAlign ?? (maxLines > 1 ? TextAlign.center : null),
-      child: child,
+      child: LegendScope(caps: caps, maxLines: maxLines, child: child),
     );
   }
   final theme = StreamlineTheme.of(context);
@@ -185,6 +222,23 @@ Widget legendOf(
   );
 }
 
+/// A part's height at the usual text size: its style's `minimumSize`, else
+/// [base] at the theme's density.
+double heightOf(BuildContext context, RawStyleOf look, double base) =>
+    look.minimumSize?.height ??
+    StreamlineTheme.of(context).density.height(base, least: 24);
+
+/// A pressable part's cursor from its style [layers]; the platform's when
+/// none gives one.
+WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
+    layers.every((layer) => layer?.mouseCursor == null)
+    ? null
+    : WidgetStateMouseCursor.resolveWith(
+        (states) =>
+            RawStyleOf(layers, states).mouseCursor ??
+            WidgetStateMouseCursor.clickable.resolve(states),
+      );
+
 /// The corners of a key [height] tall: round ends, until a second line makes
 /// it taller than any capsule.
 double keyCorner(double height) => math.min(height / 2, 30);
@@ -197,8 +251,15 @@ const double legendRoom = 16;
 /// keeps its height.
 const double fieldHeight = 50;
 
-/// The room over and under a field's one line of words.
+/// The room over and under a field's one line of words, at the standard
+/// density.
 const double fieldAir = 12;
+
+/// [air] at the theme's density: half of what it takes off a field's height.
+double airOf(StreamlineThemeData theme, [double air = fieldAir]) => math.max(
+  0,
+  air - (fieldHeight - theme.density.height(fieldHeight, least: 24)) / 2,
+);
 
 /// A menu row's height: every list of choices on a plate is made of them.
 const double menuRowHeight = 44;

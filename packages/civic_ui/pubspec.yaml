@@ -1,7 +1,7 @@
 name: civic_ui
 description: >-
   A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
-version: 5.4.1
+version: 5.5.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/civic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/civic_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - accessibility
 screenshots:
-  - description: "Civic on a 1024 × 768 desktop by day: side navigation, the book list with each status tag at the end of its row, beside the open book's form in large type."
+  - description: "Civic on a 1024 × 768 desktop in light mode: side navigation, the book list with each status tag at its row's end, beside the open book's form in large type."
     path: screenshots/desktop_light.webp
-  - description: "Civic on a 375 × 812 phone by day: the book list in large type, each status tag under its title, above the bar of destinations."
+  - description: "Civic on a 375 × 812 phone in light mode: the book list in large type, each status tag under its title, above the bar of destinations."
     path: screenshots/phone_light.webp
-  - description: "Civic on a 1024 × 768 desktop by night: the same list and form on a dark page, the fields' edges in light ink."
+  - description: "Civic on a 1024 × 768 desktop in dark mode: the same list and form on a dark page, the fields' edges in light ink."
     path: screenshots/desktop_dark.webp
-  - description: "Civic on a 375 × 812 phone by night: the book list and the bar of destinations on a dark page."
+  - description: "Civic on a 375 × 812 phone in dark mode: the book list and the bar of destinations on a dark page."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.8.1
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
   url_launcher: ^6.3.2
 
@@ -42,7 +42,7 @@ dev_dependencies:
   cupertino_ui: ^1.0.0
   leak_tracker_flutter_testing: any
   material_ui: ^1.9.0
-  ui_core_test: ^2.4.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:

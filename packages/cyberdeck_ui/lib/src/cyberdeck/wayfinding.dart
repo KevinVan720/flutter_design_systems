@@ -12,7 +12,7 @@ import 'actions.dart' show CyberdeckKbd;
 import 'button.dart';
 import 'cut.dart';
 import 'label.dart';
-import 'overlays.dart' show showCyberdeckDialog;
+import 'overlays.dart' show cyberdeckRaise;
 import 'text_field.dart';
 import 'theme.dart';
 import 'touched.dart';
@@ -268,7 +268,7 @@ class CyberdeckPagination extends StatelessWidget {
                             stated: cyberdeckTouchedFill(c, states, rest),
                           ),
                     // Under the pointer or held, the cut box takes the
-                    // line's ink, as a field's: seen at night too, where a
+                    // line's ink, as a field's: seen in dark mode too, where a
                     // grey wash barely lifts the chip.
                     edge: cyberdeckStateEdge(
                       layered,
@@ -1060,8 +1060,9 @@ Future<RawCommand?> showCyberdeckCommandPalette({
   required List<RawCommand> commands,
   String? hintText,
   CyberdeckStyle? style,
-}) => showCyberdeckDialog<RawCommand>(
+}) => cyberdeckRaise<RawCommand>(
   context: context,
+  steady: true,
   builder: (dialogContext) => ConstrainedBox(
     constraints: const BoxConstraints(maxWidth: 480),
     child: CyberdeckCommandPalette(

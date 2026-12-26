@@ -259,7 +259,7 @@ class _TaskEditorState extends State<_TaskEditor> {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) close();
             },
-            child: StudioScreen(
+            child: _Page(
               topBar: StudioAppBar(
                 automaticallyImplyLeading: false,
                 title: Text(d.isNew ? w.newTask : w.taskDetail),

@@ -25,7 +25,7 @@ extension _TimeAndSettings on _WorkspaceState {
           LacquerSegment(value: v, label: Text(w.timeView(v))),
       ],
     );
-    return LacquerScreen(
+    return _Page(
       topBar: LacquerAppBar(title: StintTitle(w.time), actions: [command]),
       maxWidth: _measure,
       body: dataBody(
@@ -447,9 +447,20 @@ extension _TimeAndSettings on _WorkspaceState {
         title: Text(w.aboutDetail),
         leading: const _Lead(child: Icon(LucideIcons.info)),
       ),
+      (rule) => LacquerListTile(
+        leading: const _Lead(child: Icon(LucideIcons.signpost)),
+        title: Text(w.takeTour),
+        onTap: takeTour,
+      ),
     ]);
-    return LacquerScreen(
-      topBar: LacquerAppBar(title: StintTitle(w.settings), actions: [command]),
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < _tabletWidth;
+    final page = _Page(
+      topBar: LacquerAppBar(
+        title: StintTitle(w.settings),
+        onBack: phone ? () => go(Place.today) : null,
+        actions: [command],
+      ),
       maxWidth: _measure,
       body: LayoutBuilder(
         builder: (_, box) => box.maxWidth >= 760
@@ -481,10 +492,21 @@ extension _TimeAndSettings on _WorkspaceState {
                   prefs,
                   target,
                   // A phone has no keyboard to press them on.
-                  if (MediaQuery.sizeOf(context).width >= 600) shortcuts,
+                  if (!phone) shortcuts,
                   about,
                 ],
               ),
+      ),
+    );
+    if (!phone) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: page,
       ),
     );
   }

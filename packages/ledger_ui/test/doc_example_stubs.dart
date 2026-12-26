@@ -67,8 +67,8 @@ const LedgerStyle style = LedgerStyle();
 /// The states a style resolves for.
 const Set<WidgetState> states = {};
 
-/// Whether the app is by lamplight.
-const bool night = false;
+/// Whether the app is in dark mode.
+const bool dark = false;
 
 /// A route to push.
 Route<void> get route =>

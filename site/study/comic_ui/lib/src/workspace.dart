@@ -5,6 +5,7 @@ const _glyphs = [
   ComicGlyphs.circleCheck,
   LucideIcons.folderKanban,
   ComicGlyphs.time,
+  LucideIcons.sparkles,
   ComicGlyphs.settings,
 ];
 
@@ -98,6 +99,10 @@ class _WorkspaceState extends State<_Workspace> {
     }
   }
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 600;
+
   Widget icon(IconData glyph, String label, VoidCallback? press) => _tip(
     label,
     ComicIconButton(Icon(glyph), semanticLabel: label, onPressed: press),
@@ -187,6 +192,7 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final col = t.colors;
+      final places = onPhone ? Place.bar : Place.values;
       return ComicTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -207,11 +213,11 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: col.background,
           child: RawAdaptiveShell(
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_glyphs[p.index]),
@@ -289,11 +295,11 @@ class _WorkspaceState extends State<_Workspace> {
                 return Container(
                   decoration: BoxDecoration(
                     color: col.card,
-                    // The kit's bars' rule: black by day, lit at night, where
-                    // black was lost on the navy.
+                    // The kit's bars' rule: black in light mode, lit in dark
+                    // mode, where black was lost on the navy.
                     border: Border(
                       top: BorderSide(
-                        color: col.nightLine,
+                        color: col.darkModeLine,
                         width: t.borderWidth(3),
                       ),
                     ),
@@ -302,7 +308,7 @@ class _WorkspaceState extends State<_Workspace> {
                     top: false,
                     child: Row(
                       children: [
-                        for (final p in Place.values)
+                        for (final (i, p) in places.indexed)
                           Expanded(
                             flex: MediaQuery.textScalerOf(ctx).scale(1) > 1.4
                                 ? (TextPainter.computeWidth(
@@ -320,7 +326,7 @@ class _WorkspaceState extends State<_Workspace> {
                                           15)
                                       .ceil()
                                 : 1,
-                            child: nav.destinations[p.index],
+                            child: nav.destinations[i],
                           ),
                       ],
                     ),
@@ -336,7 +342,7 @@ class _WorkspaceState extends State<_Workspace> {
                   // The rule ComicNavigationRail ends on.
                   border: BorderDirectional(
                     end: BorderSide(
-                      color: col.nightLine,
+                      color: col.darkModeLine,
                       width: t.borderWidth(3),
                     ),
                   ),
@@ -367,7 +373,10 @@ class _WorkspaceState extends State<_Workspace> {
                           child: ComicIndicia(Text(w.teamName)),
                         )
                       else
-                        commands,
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 14),
+                          child: Center(child: commands),
+                        ),
                     ],
                   ),
                 ),
@@ -381,6 +390,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),
@@ -561,3 +571,54 @@ class _InkRow extends StatelessWidget {
 
 Widget _tip(String label, Widget child) =>
     ComicTooltip(message: label, child: child);
+
+/// One of Stint's pages on Comic's scaffold: in a wide window in the middle of
+/// its room, its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = ComicScaffold.readableWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    widest: maxWidth + 2 * ComicSpace.tier,
+    // The scaffold's own column.
+    column: 1376,
+    builder: (_, beside, width) => ComicScaffold(
+      topBar: switch (topBar) {
+        final bar? when beside.start > 0 => WideBar(
+          beside: beside,
+          column: 1376,
+          strip: const ComicAppBar(title: SizedBox.shrink()),
+          child: bar,
+        ),
+        final bar => bar,
+      },
+      scroll: scroll,
+      maxWidth: beside.start == 0 ? maxWidth : width - 2 * ComicSpace.tier,
+      style: beside.start == 0
+          ? null
+          : ComicStyle(
+              padding: WidgetStatePropertyAll(
+                EdgeInsetsDirectional.fromSTEB(
+                  beside.start + ComicSpace.tier,
+                  ComicSpace.room,
+                  ComicSpace.tier,
+                  ComicSpace.spread + ComicSpace.gap,
+                ),
+              ),
+            ),
+      footer: footer,
+      body: body,
+    ),
+  );
+}

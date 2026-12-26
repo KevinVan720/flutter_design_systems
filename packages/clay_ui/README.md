@@ -2,15 +2,15 @@
 
 Clay is a claymorphic design system for Flutter: soft, inflated controls of matte clay that float a little above a
 pale background, lit from the top and shaded below, with one accent, across a full set of navigation, forms, lists,
-overlays and charts, by day and by night, in Clay's own colours or your brand's.
+overlays and charts, in light and dark mode, in Clay's own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop by day: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Clay on a 375 × 812 phone by day: the book list on a clay slab with status tags, above a floating dock.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Clay on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop by night: the same list and form moulded in dark clay, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Clay on a 375 × 812 phone by night: the book list and the floating dock in dark clay.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Clay on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in
@@ -59,7 +59,7 @@ a dialog answered, and settings with Clay's palette and two of the app's own.
 
 ## Colour
 
-Clay ships one palette, its own, by day and by night: white clay on a pale lilac background with a coral key
+Clay ships one palette, its own, in light and dark mode: white clay on a pale lilac background with a coral key
 (`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`).
 
 - **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour.
@@ -149,7 +149,7 @@ ClaySlabCorner(
   system back give null.
 - **Keyboard and focus.** Keyboard focus brings a 2 px rim of the focus colour up inside a part's own edge.
 - **Touch and motion.** Every target is at least 40 dp, ui_core's minimum, for a finger and a pointer.
-- **Contrast and text size.** Words read clearly on every surface by day and by night, and scale with the platform's
+- **Contrast and text size.** Words read clearly on every surface in light and dark mode, and scale with the platform's
   text size.
 - **Languages and right to left.** The light falls from the top start corner in either direction.
 - **Dates.** A `ClayDatePicker` with a null `value` is an optional date; a chosen day prints in the app's locale (Oct
@@ -158,7 +158,7 @@ ClaySlabCorner(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices

@@ -246,10 +246,14 @@ class BrutalRule extends StatelessWidget {
         color ?? layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     // Its sizes set its weight across the line.
     final weight = layered.sizeOf(Size(theme.borderWidth, theme.borderWidth));
-    return SizedBox(
-      width: vertical ? weight.width : null,
-      height: vertical ? null : weight.height,
-      child: ColoredBox(color: colour),
+    return LimitedBox(
+      maxWidth: vertical ? double.infinity : 0,
+      maxHeight: vertical ? 0 : double.infinity,
+      child: SizedBox(
+        width: vertical ? weight.width : double.infinity,
+        height: vertical ? double.infinity : weight.height,
+        child: ColoredBox(color: colour),
+      ),
     );
   }
 

@@ -1,12 +1,12 @@
 // Shelf: a reading list in Sketch, one file to copy as the start of an app.
-// SketchApp is the app (by day, by night or as the device is, in Sketch's
-// own blue ink or a teal of the app's own), and SketchScaffold.branches
-// holds three places. Books is a group of rows, each swiping to remove; a
-// row pushes the book's page with SketchPageRoute (Sketch's page change).
-// Removing a book asks first in a dialog and offers an undo. Add is a form
-// in a RawForm that says what is missing. Settings choose day or night and
-// the ink, each ink a radio with its swatches. Run the gallery of every part
-// with `flutter run -t lib/gallery.dart`.
+// SketchApp is the app (in light mode, in dark mode or as the device is, in
+// Sketch's own blue ink or a teal of the app's own), and
+// SketchScaffold.branches holds three places. Books is a group of rows, each
+// swiping to remove; a row pushes the book's page with SketchPageRoute
+// (Sketch's page change). Removing a book asks first in a dialog and offers an
+// undo. Add is a form in a RawForm that says what is missing. Settings choose
+// light or dark and the ink, each ink a radio with its swatches. Run the
+// gallery of every part with `flutter run -t lib/gallery.dart`.
 import 'package:sketch_ui/sketch_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -61,7 +61,7 @@ class Book {
 }
 
 /// An ink a reader can choose: its name and swatches for the choice, and
-/// its theme by day and by night.
+/// its theme in light and dark mode.
 @immutable
 class ShelfInk {
   /// The ink [label] (stored as [id]) on [day]'s and [night]'s colours.
@@ -78,10 +78,10 @@ class ShelfInk {
   /// Its name and swatches, for the choice.
   final RawNamedPalette palette;
 
-  /// Its theme by day.
+  /// Its theme in light mode.
   final SketchThemeData day;
 
-  /// Its theme by night.
+  /// Its theme in dark mode.
   final SketchThemeData night;
 }
 
@@ -100,7 +100,7 @@ final shelfInks = [
   ),
 ];
 
-/// The app: day or night, the ink and the shelf, above three places.
+/// The app: light or dark, the ink and the shelf, above three places.
 class ShelfApp extends StatefulWidget {
   /// Creates the app.
   const ShelfApp({super.key});

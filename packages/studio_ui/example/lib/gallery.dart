@@ -1,13 +1,13 @@
 // The Studio gallery: Roomtone, a podcast player and recorder set in Studio, with the look's Overview, then Home,
-// Library, Record and Settings. Run it with `flutter run -t lib/gallery.dart`; lib/main.dart is the example app.
-// The screens are moved between by the look's own navigation (the key bank on a phone, the rail from 600, the side panel from 1024).
-// The Overview ends in the index of every part's page. A link opens it as the looks' galleries share:
+// Library, Record and Settings. Run it with `flutter run -t lib/gallery.dart`; lib/main.dart is the example app. The
+// screens are moved between by the look's own navigation (the key bank on a phone, the rail from 600, the side panel
+// from 1024). The Overview ends in the index of every part's page. A link opens it as the looks' galleries share:
 // `/#/<page>?theme=dark&dir=rtl&text=200`, where the page is a part's page by its id (`buttons`, `fields`,
 // `choices`...) or a screen by its name (`overview`, `home`, `library`, `record`, `settings`), or a scene of one
 // (`/#/scene/episode`, which `id=sr-7` points at one episode, as a shared link does; also `search`, `searchEmpty`,
-// `downloadsEmpty`, `publish`, `uploadFailed`, `discard`, `export`); `theme=dark` at night, `dir=rtl` right to left, `text=200` the words at twice the size,
-// `density=comfortable|compact` that density. `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
-// semantics on from the start.
+// `downloadsEmpty`, `publish`, `uploadFailed`, `discard`, `export`); `theme=dark` in dark mode, `dir=rtl` right to
+// left, `text=200` the words at twice the size, `density=comfortable|compact` that density. `?slow=8` runs every
+// animation eight times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:studio_ui/studio_ui.dart';
 

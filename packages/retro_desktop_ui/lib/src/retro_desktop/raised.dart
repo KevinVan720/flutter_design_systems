@@ -216,7 +216,15 @@ class _RaisedRoute<T> extends PopupRoute<T>
     BuildContext context,
     Animation<double> animation,
     Animation<double> secondaryAnimation,
-  ) => carried.wrap(FocusTraversalGroup(child: Builder(builder: builder)));
+  ) => carried.wrap(
+    FocusTraversalGroup(
+      policy: ReadingOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: Builder(builder: builder),
+    ),
+  );
   @override
   Widget buildTransitions(
     BuildContext context,
@@ -266,7 +274,13 @@ class _RaisedDialogRoute<T> extends RawModalDialogRoute<T>
          ),
          builder: (context, details) {
            final page = carried.wrap(
-             FocusTraversalGroup(child: Builder(builder: builder)),
+             FocusTraversalGroup(
+               policy: ReadingOrderTraversalPolicy(
+                 requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                     ?.requestFocusCallback,
+               ),
+               child: Builder(builder: builder),
+             ),
            );
            if (carried.motion.raise == Duration.zero) return page;
            return FadeTransition(
@@ -313,7 +327,13 @@ class _RaisedSheetRoute<T> extends RawBottomSheetRoute<T>
            stiffness: retroDesktopRouteStiffness(carried.motion.raise),
          ),
          builder: (context, details) => carried.wrap(
-           FocusTraversalGroup(child: Builder(builder: builder)),
+           FocusTraversalGroup(
+             policy: ReadingOrderTraversalPolicy(
+               requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                   ?.requestFocusCallback,
+             ),
+             child: Builder(builder: builder),
+           ),
          ),
        );
 

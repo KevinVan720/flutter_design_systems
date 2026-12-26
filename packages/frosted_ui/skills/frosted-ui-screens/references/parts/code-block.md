@@ -1,6 +1,13 @@
 # Code block: `FrostedCodeBlock`
 
-A code block sets lines of code or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed. Use it to show a command, a file or a change to look over; use a text area when people edit the text.
+A code block sets lines of code, or any other text whose lines matter, with numbers, copying and marks for lines that were added or removed.
+
+**Use it** for a command, a file or a change to read or copy. Prose is plain text.
+
+**Use instead:**
+
+- [`FrostedTextArea`](text-area.md) for text people edit.
+- [`FrostedKbd`](keyboard-key.md) for the keys of a shortcut.
 
 ## How it is made
 

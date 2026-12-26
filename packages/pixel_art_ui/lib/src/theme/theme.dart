@@ -9,17 +9,23 @@ import 'colors.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
+/// How tight Pixel's controls stand: ui_core's density, in whole pixels.
+///
+/// {@category Theme}
+typedef PixelDensity = RawDensity;
+
 /// Pixel's theme: its [colors], its [textTheme], how much decoration shows
 /// ([effects]), its frame rate ([motion]) and the glyphs ui_core's parts
 /// draw ([glyphs]).
 ///
-/// The art grid is Pixel's own and not a setting: an art pixel is
-/// [PixelGrid.defaultArtPixel] logical pixels.
+/// Everything stands on one art grid whose pixel is [pixelSize] logical
+/// pixels: the lines, the corners' steps, the bands, the dither, the glyphs,
+/// the letters, the room inside a part and so its height.
 ///
 /// ```dart
 /// PixelApp(
-///   theme: PixelThemeData.day(),
-///   darkTheme: PixelThemeData.night(),
+///   theme: PixelThemeData.light(),
+///   darkTheme: PixelThemeData.dark(),
 ///   home: const Today(),
 /// )
 /// ```
@@ -27,11 +33,14 @@ import 'text_theme.dart';
 /// {@category Theme}
 @immutable
 class PixelThemeData with Diagnosticable {
-  /// A theme of the given parts; Pixel's own by day where one is null.
+  /// A theme of the given parts; Pixel's own in light mode where one is null.
   PixelThemeData({
     PixelColors? colors,
     PixelTextTheme? textTheme,
+    this.pixelSize = PixelGrid.defaultArtPixel,
     this.effects = PixelEffects.full,
+    PixelRelief? relief,
+    this.density = RawDensity.standard,
     this.motion = PixelMotion.standard,
     RawGlyphs? glyphs,
     this.buttonStyle,
@@ -88,6 +97,14 @@ class PixelThemeData with Diagnosticable {
     this.refreshIndicatorStyle,
     this.treeStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.badgeStyle,
     this.mediaStyle,
     this.descriptionListStyle,
@@ -109,14 +126,18 @@ class PixelThemeData with Diagnosticable {
     this.menuBarStyle,
     this.commandPaletteStyle,
     this.sectionHeaderStyle,
-  }) : colors = colors ?? PixelColors.day(),
+  }) : colors = colors ?? PixelColors.light(),
        textTheme = textTheme ?? PixelTextTheme.standard(),
+       relief = relief ?? effects,
        glyphs = glyphs ?? pixelGlyphs,
        _reference = null;
 
   PixelThemeData._resolved(PixelThemeData reference, this.textTheme)
     : colors = reference.colors,
+      pixelSize = reference.pixelSize,
       effects = reference.effects,
+      relief = reference.relief,
+      density = reference.density,
       motion = reference.motion,
       glyphs = reference.glyphs,
       buttonStyle = reference.buttonStyle,
@@ -173,6 +194,14 @@ class PixelThemeData with Diagnosticable {
       refreshIndicatorStyle = reference.refreshIndicatorStyle,
       treeStyle = reference.treeStyle,
       timelineStyle = reference.timelineStyle,
+      swapStyle = reference.swapStyle,
+      animatedRowsStyle = reference.animatedRowsStyle,
+      counterStyle = reference.counterStyle,
+      arrivingTextStyle = reference.arrivingTextStyle,
+      followEndStyle = reference.followEndStyle,
+      workMarkStyle = reference.workMarkStyle,
+      codeBlockStyle = reference.codeBlockStyle,
+      soundBarsStyle = reference.soundBarsStyle,
       badgeStyle = reference.badgeStyle,
       mediaStyle = reference.mediaStyle,
       descriptionListStyle = reference.descriptionListStyle,
@@ -196,13 +225,25 @@ class PixelThemeData with Diagnosticable {
       sectionHeaderStyle = reference.sectionHeaderStyle,
       _reference = reference;
 
-  /// Pixel by day: indigo ink on parchment.
-  factory PixelThemeData.day({PixelEffects effects = PixelEffects.full}) =>
-      PixelThemeData(colors: PixelColors.day(), effects: effects);
+  /// Pixel in light mode: indigo ink on parchment.
+  factory PixelThemeData.light({PixelEffects effects = PixelEffects.full}) =>
+      PixelThemeData(colors: PixelColors.light(), effects: effects);
 
-  /// Pixel by night: pale ink on a deep blue night.
-  factory PixelThemeData.night({PixelEffects effects = PixelEffects.full}) =>
-      PixelThemeData(colors: PixelColors.night(), effects: effects);
+  /// Pixel in dark mode: pale ink on a deep blue night.
+  factory PixelThemeData.dark({PixelEffects effects = PixelEffects.full}) =>
+      PixelThemeData(colors: PixelColors.dark(), effects: effects);
+
+  /// The old name of [PixelThemeData.light].
+  @Deprecated(
+    'Use PixelThemeData.light. This was deprecated after pixel_art_ui 5.2.1.',
+  )
+  factory PixelThemeData.day({PixelEffects effects}) = PixelThemeData.light;
+
+  /// The old name of [PixelThemeData.dark].
+  @Deprecated(
+    'Use PixelThemeData.dark. This was deprecated after pixel_art_ui 5.2.1.',
+  )
+  factory PixelThemeData.night({PixelEffects effects}) = PixelThemeData.dark;
 
   /// A theme from a few colours, as [PixelColors.from] makes them.
   factory PixelThemeData.from({
@@ -244,8 +285,29 @@ class PixelThemeData with Diagnosticable {
   /// device's pixels and the reader's text size).
   final PixelTextTheme textTheme;
 
+  /// How large a pixel is, in logical pixels: 2 by default.
+  ///
+  /// The whole look scales with it, letters and heights too. For an app: 1.5
+  /// is fine, 2 Pixel's own, 3 chunky. For a title screen or a kiosk: 4.
+  ///
+  /// It goes to the nearest whole number of the screen's own pixels, so that
+  /// every pixel is as large as the next: 1.5 is drawn between 1.33 and 2,
+  /// as the screen allows.
+  final double pixelSize;
+
   /// How much decoration shows.
   final PixelEffects effects;
+
+  /// How far the parts stand out, piece by piece: the band under a key, the
+  /// bevels, the light in a window and the drop under it. [effects] unless
+  /// given; [PixelRelief.asStyle] sets it for one part.
+  final PixelRelief relief;
+
+  /// How much room stands round the words in a control: a step of
+  /// [PixelDensity.vertical] is one pixel more above and below, a step of
+  /// [PixelDensity.horizontal] one pixel more on either side. A
+  /// [RawStyle.padding] in a part's style is taken as it is.
+  final PixelDensity density;
 
   /// The frame rate.
   final PixelMotion motion;
@@ -419,6 +481,30 @@ class PixelThemeData with Diagnosticable {
   /// Styles a timeline, under each one's own `style`.
   final PixelStyle? timelineStyle;
 
+  /// [PixelSwap].
+  final PixelStyle? swapStyle;
+
+  /// [PixelAnimatedRows].
+  final PixelStyle? animatedRowsStyle;
+
+  /// [PixelCounter].
+  final PixelStyle? counterStyle;
+
+  /// [PixelArrivingText].
+  final PixelStyle? arrivingTextStyle;
+
+  /// [PixelFollowEnd].
+  final PixelStyle? followEndStyle;
+
+  /// [PixelWorkMark].
+  final PixelStyle? workMarkStyle;
+
+  /// [PixelCodeBlock].
+  final PixelStyle? codeBlockStyle;
+
+  /// [PixelSoundBars].
+  final PixelStyle? soundBarsStyle;
+
   /// Styles a badge, under each one's own `style`.
   final PixelStyle? badgeStyle;
 
@@ -484,17 +570,21 @@ class PixelThemeData with Diagnosticable {
 
   final PixelThemeData? _reference;
 
-  /// Whether it is a day or a night theme.
+  /// Whether it is a light or a dark theme.
   Brightness get brightness => colors.brightness;
 
   /// The theme as given, before [PixelTheme.of] made its type for the view.
   PixelThemeData get reference => _reference ?? this;
 
-  /// A copy with the given parts.
+  /// A copy with the given parts. New [effects] set the [relief] too, unless
+  /// it is given with them.
   PixelThemeData copyWith({
     PixelColors? colors,
     PixelTextTheme? textTheme,
+    double? pixelSize,
     PixelEffects? effects,
+    PixelRelief? relief,
+    PixelDensity? density,
     PixelMotion? motion,
     RawGlyphs? glyphs,
     PixelStyle? buttonStyle,
@@ -551,6 +641,14 @@ class PixelThemeData with Diagnosticable {
     PixelStyle? refreshIndicatorStyle,
     PixelStyle? treeStyle,
     PixelStyle? timelineStyle,
+    PixelStyle? swapStyle,
+    PixelStyle? animatedRowsStyle,
+    PixelStyle? counterStyle,
+    PixelStyle? arrivingTextStyle,
+    PixelStyle? followEndStyle,
+    PixelStyle? workMarkStyle,
+    PixelStyle? codeBlockStyle,
+    PixelStyle? soundBarsStyle,
     PixelStyle? badgeStyle,
     PixelStyle? mediaStyle,
     PixelStyle? descriptionListStyle,
@@ -575,7 +673,10 @@ class PixelThemeData with Diagnosticable {
   }) => PixelThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? reference.textTheme,
+    pixelSize: pixelSize ?? this.pixelSize,
     effects: effects ?? this.effects,
+    relief: relief ?? (effects == null ? this.relief : null),
+    density: density ?? this.density,
     motion: motion ?? this.motion,
     glyphs: glyphs ?? this.glyphs,
     buttonStyle: buttonStyle ?? this.buttonStyle,
@@ -632,6 +733,14 @@ class PixelThemeData with Diagnosticable {
     refreshIndicatorStyle: refreshIndicatorStyle ?? this.refreshIndicatorStyle,
     treeStyle: treeStyle ?? this.treeStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
     descriptionListStyle: descriptionListStyle ?? this.descriptionListStyle,
@@ -664,7 +773,10 @@ class PixelThemeData with Diagnosticable {
       other is PixelThemeData &&
       other.colors == colors &&
       other.textTheme == textTheme &&
+      other.pixelSize == pixelSize &&
       other.effects == effects &&
+      other.relief == relief &&
+      other.density == density &&
       other.motion == motion &&
       other.glyphs == glyphs &&
       other.buttonStyle == buttonStyle &&
@@ -721,6 +833,14 @@ class PixelThemeData with Diagnosticable {
       other.refreshIndicatorStyle == refreshIndicatorStyle &&
       other.treeStyle == treeStyle &&
       other.timelineStyle == timelineStyle &&
+      other.swapStyle == swapStyle &&
+      other.animatedRowsStyle == animatedRowsStyle &&
+      other.counterStyle == counterStyle &&
+      other.arrivingTextStyle == arrivingTextStyle &&
+      other.followEndStyle == followEndStyle &&
+      other.workMarkStyle == workMarkStyle &&
+      other.codeBlockStyle == codeBlockStyle &&
+      other.soundBarsStyle == soundBarsStyle &&
       other.badgeStyle == badgeStyle &&
       other.mediaStyle == mediaStyle &&
       other.descriptionListStyle == descriptionListStyle &&
@@ -747,7 +867,10 @@ class PixelThemeData with Diagnosticable {
   int get hashCode => Object.hashAll([
     colors,
     textTheme,
+    pixelSize,
     effects,
+    relief,
+    density,
     motion,
     glyphs,
     buttonStyle,
@@ -804,6 +927,14 @@ class PixelThemeData with Diagnosticable {
     refreshIndicatorStyle,
     treeStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     badgeStyle,
     mediaStyle,
     descriptionListStyle,
@@ -832,7 +963,28 @@ class PixelThemeData with Diagnosticable {
     super.debugFillProperties(properties);
     properties
       ..add(DiagnosticsProperty<PixelColors>('colors', colors))
+      ..add(
+        DoubleProperty(
+          'pixelSize',
+          pixelSize,
+          defaultValue: PixelGrid.defaultArtPixel,
+        ),
+      )
       ..add(EnumProperty<PixelEffects>('effects', effects))
+      ..add(
+        DiagnosticsProperty<PixelRelief>(
+          'relief',
+          relief,
+          defaultValue: effects,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelDensity>(
+          'density',
+          density,
+          defaultValue: RawDensity.standard,
+        ),
+      )
       ..add(DiagnosticsProperty<PixelMotion>('motion', motion))
       ..add(
         DiagnosticsProperty<PixelStyle>(
@@ -1214,6 +1366,62 @@ class PixelThemeData with Diagnosticable {
       )
       ..add(
         DiagnosticsProperty<PixelStyle>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'arrivingTextStyle',
+          arrivingTextStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'workMarkStyle',
+          workMarkStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
+          'soundBarsStyle',
+          soundBarsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<PixelStyle>(
           'badgeStyle',
           badgeStyle,
           defaultValue: null,
@@ -1393,8 +1601,8 @@ class PixelTheme extends StatelessWidget {
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
 
-  /// The theme in [context], its type made for the view; Pixel's by day when
-  /// none is given.
+  /// The theme in [context], its type made for the view; Pixel's in light mode
+  /// when none is given.
   static PixelThemeData of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_PixelThemeScope>()
@@ -1402,7 +1610,7 @@ class PixelTheme extends StatelessWidget {
       _fallback(context);
 
   static PixelThemeData _fallback(BuildContext context) {
-    final base = PixelThemeData.day();
+    final base = PixelThemeData.light();
     return PixelThemeData._resolved(
       base,
       base.textTheme.resolve(
@@ -1412,6 +1620,17 @@ class PixelTheme extends StatelessWidget {
       ),
     );
   }
+
+  /// How many times its unscaled size text stands at in [context]: the
+  /// reader's text size, for what is no text and grows with it.
+  ///
+  /// The theme's type has that size in it already, so below a [PixelTheme]
+  /// `MediaQuery.textScalerOf` is none.
+  static double textScaleOf(BuildContext context) =>
+      (context.dependOnInheritedWidgetOfExactType<_PixelThemeScope>()?.scale ??
+          1) *
+      MediaQuery.textScalerOf(context).scale(20) /
+      20;
 
   /// [glyph] as the theme in [context] draws it.
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
@@ -1435,13 +1654,13 @@ class PixelTheme extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Below a Pixel theme the ambient text scaler is none (the ladder is
-    // already scaled), so a theme inside another keeps the outer one's scale.
-    final outer = context
-        .dependOnInheritedWidgetOfExactType<_PixelThemeScope>();
-    final media = MediaQuery.of(context);
-    final scale = (outer?.scale ?? 1) * media.textScaler.scale(20) / 20;
-    return _scoped(context, data.reference, scale, child);
+    // A theme inside another keeps the outer one's scale.
+    return _scoped(
+      context,
+      data.reference,
+      PixelTheme.textScaleOf(context),
+      child,
+    );
   }
 
   static Widget _scoped(
@@ -1451,7 +1670,10 @@ class PixelTheme extends StatelessWidget {
     Widget child,
   ) {
     final media = MediaQuery.of(context);
-    final grid = PixelGrid(devicePixelRatio: media.devicePixelRatio);
+    final grid = PixelGrid(
+      artPixel: reference.pixelSize,
+      devicePixelRatio: media.devicePixelRatio,
+    );
     final locale = Localizations.maybeLocaleOf(context);
     final resolved = PixelThemeData._resolved(
       reference,

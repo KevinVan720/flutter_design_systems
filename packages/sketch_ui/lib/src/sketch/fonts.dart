@@ -1,5 +1,6 @@
 /// Sketch's typefaces: Caveat for the text you scan, Shantell Sans for the
-/// text you read, Noto Sans Arabic for Arabic, all bundled (OFL).
+/// text you read, Noto Sans Arabic for Arabic, Fantasque Sans Mono for code,
+/// all bundled (OFL).
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
@@ -16,6 +17,7 @@ const Map<String, Map<int, String>> _faces = {
     400: 'NotoSansArabic-400.ttf',
     700: 'NotoSansArabic-700.ttf',
   },
+  sketchCodeFamily: {400: 'FantasqueSansMono-Regular.ttf'},
 };
 
 /// Loads the typefaces Sketch bundles into a widget test.

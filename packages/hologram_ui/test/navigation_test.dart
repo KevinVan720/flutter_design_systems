@@ -412,7 +412,7 @@ void main() {
           .first;
       expect(
         tester.getSize(key).height,
-        HologramThemeData.night().controlHeight,
+        HologramThemeData.dark().controlHeight,
       );
       await tester.tap(find.text('7'));
       expect(page, 6);
@@ -716,7 +716,7 @@ void main() {
     for (final (style, want) in [(null, themed), (ink(own), own)]) {
       await tester.pumpWidget(
         HologramApp(
-          theme: HologramThemeData.night().copyWith(
+          theme: HologramThemeData.dark().copyWith(
             appBarStyle: ink(themed),
             breadcrumbStyle: ink(themed),
           ),
@@ -734,5 +734,37 @@ void main() {
       expect(color('Bar'), want);
       expect(color('Here'), want);
     }
+  });
+
+  testWidgets('a name longer than its place in a rail is whole, only smaller', (
+    tester,
+  ) async {
+    await pumpHost(
+      tester,
+      SizedBox(
+        height: 420,
+        child: HologramNavigationRail(
+          destinations: const [
+            HologramDestination(icon: Text('◇'), label: 'Hoy'),
+            HologramDestination(icon: Text('▢'), label: 'Correspondencia'),
+          ],
+          selectedIndex: 0,
+          onDestinationSelected: (_) {},
+        ),
+      ),
+    );
+    final rail = tester.getRect(find.byType(HologramNavigationRail));
+    final long = tester.getRect(find.text('Correspondencia'));
+    expect(long.left, greaterThan(rail.left + 8));
+    expect(long.right, lessThan(rail.right - 8));
+    final words = tester.renderObject<RenderParagraph>(
+      find.text('Correspondencia'),
+    );
+    expect(words.didExceedMaxLines, isFalse);
+    expect(words.size.width, greaterThan(long.width));
+    // One that fits keeps its size.
+    final short = tester.renderObject<RenderParagraph>(find.text('Hoy'));
+    expect(short.size.width, tester.getSize(find.text('Hoy')).width);
+    expect(tester.getRect(find.text('Hoy')).width, short.size.width);
   });
 }

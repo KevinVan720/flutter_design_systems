@@ -18,8 +18,8 @@ GlossThemeData Function(Brightness brightness)? kitShownTheme;
 GlossThemeData kitTheme(Brightness brightness) =>
     kitShownTheme?.call(brightness) ?? GlossThemeData.jade(brightness);
 
-/// Gloss's own palette as a palette choice names it: jade's gel and page by
-/// day and by night, for [GlossPaletteSwatch].
+/// Gloss's own palette as a palette choice names it: jade's gel and page in
+/// light and dark mode, for [GlossPaletteSwatch].
 final RawNamedPalette kitJade = RawNamedPalette(
   id: 'jade',
   label: 'Jade',

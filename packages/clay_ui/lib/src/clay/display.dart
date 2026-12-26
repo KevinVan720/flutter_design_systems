@@ -1819,7 +1819,8 @@ class ClaySkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null spans its parent.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -1874,25 +1875,28 @@ class _ClaySkeletonState extends State<ClaySkeleton>
       Size(widget.width ?? double.infinity, widget.height),
     );
     return ExcludeSemantics(
-      child: SizedBox(
-        width: size.width,
-        height: size.height,
-        child: AnimatedBuilder(
-          animation: _breath,
-          builder: (context, _) => ClaySurface(
-            decoration: clayStyledDecoration(
-              ClaySurfaceDecoration.well(
-                c,
-                color: Color.lerp(
-                  base,
-                  c.well,
-                  Curves.easeInOut.transform(_breath.value),
+      child: LimitedBox(
+        maxWidth: size.width.isFinite ? size.width : 160,
+        child: SizedBox(
+          width: size.width,
+          height: size.height,
+          child: AnimatedBuilder(
+            animation: _breath,
+            builder: (context, _) => ClaySurface(
+              decoration: clayStyledDecoration(
+                ClaySurfaceDecoration.well(
+                  c,
+                  color: Color.lerp(
+                    base,
+                    c.well,
+                    Curves.easeInOut.transform(_breath.value),
+                  ),
+                  radius: widget.radius ?? size.height / 2,
                 ),
-                radius: widget.radius ?? size.height / 2,
+                theme,
+                layered,
+                RawCorner.full,
               ),
-              theme,
-              layered,
-              RawCorner.full,
             ),
           ),
         ),

@@ -227,6 +227,47 @@ void main() {
     expect(cut.right, greaterThan(at.dx + 1000));
   });
 
+  testWidgets('a box that bounces past the new piece cuts the old one alone', (
+    tester,
+  ) async {
+    Widget sized(String value) => _host(
+      RawSwap<String>(
+        value: value,
+        motion: const RawMotion.timed(
+          duration: Duration(milliseconds: 200),
+          curve: Curves.linear,
+        ),
+        sizeMotion: const RawMotion.spring(dampingRatio: .3, stiffness: 1400),
+        builder: (context, value) => SizedBox(
+          width: value == 'wide' ? 200 : 100,
+          height: 20,
+          child: const Placeholder(),
+        ),
+        transitionBuilder: (context, details, child) =>
+            FadeTransition(opacity: details.presence, child: child),
+      ),
+    );
+    await tester.pumpWidget(sized('wide'));
+    await tester.pumpWidget(sized('small'));
+    final box = tester.renderObject<RenderBox>(find.byType(RawSwap<String>));
+    var tooSmall = 0;
+    for (var i = 0; i < 40; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (box.size.width > 99) continue;
+      tooSmall++;
+      expect(
+        box,
+        paints..something((method, arguments) {
+          if (method != #clipRect) return false;
+          expect((arguments.first as Rect).width, inInclusiveRange(99.9, 199));
+          return true;
+        }),
+      );
+    }
+    expect(tooSmall, greaterThan(1), reason: 'it bounces');
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a piece that keeps growing on the way is caught up with', (
     tester,
   ) async {

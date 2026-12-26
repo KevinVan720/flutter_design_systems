@@ -32,6 +32,7 @@ import 'helpers/panel.dart';
 import 'helpers/field_list.dart' show neumorphicFieldListGap;
 import 'helpers/cell_bank.dart'
     show NeumorphicChosenBand, neumorphicWideControlMax;
+import 'helpers/field_room.dart';
 import 'helpers/moulded.dart';
 import 'helpers/page_motion.dart' show neumorphicRouteStiffness;
 import 'helpers/relief.dart';
@@ -736,7 +737,6 @@ class NeumorphicBottomSheet extends StatelessWidget {
     final close =
         onClose ??
         (floating || onSheet ? () => Navigator.of(context).maybePop() : null);
-    final primary = onSheet && controller == null ? true : null;
     final header = Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -804,21 +804,9 @@ class NeumorphicBottomSheet extends StatelessWidget {
           ),
       ],
     );
-    Widget body({bool nested = false}) => slivers == null
-        ? SingleChildScrollView(
-            controller: nested ? null : controller,
-            primary: nested ? null : primary,
-            physics: nested ? const NeverScrollableScrollPhysics() : null,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: child ?? const SizedBox.shrink(),
-          )
-        : CustomScrollView(
-            controller: nested ? null : controller,
-            primary: nested ? null : primary,
-            physics: nested ? const NeverScrollableScrollPhysics() : null,
-            shrinkWrap: true,
-            slivers: slivers!,
-          );
+    final own =
+        controller ??
+        (onSheet ? PrimaryScrollController.maybeOf(context) : null);
     final footer = actions.isNotEmpty
         ? Padding(
             padding: const EdgeInsets.all(20),
@@ -839,35 +827,31 @@ class NeumorphicBottomSheet extends StatelessWidget {
           left: !inPlace,
           right: !inPlace,
           child: LayoutBuilder(
-            builder: (context, box) {
-              final scrollAll =
-                  !inPlace &&
-                  (box.maxHeight < 400 ||
-                      MediaQuery.textScalerOf(context).scale(1) > 1.3);
-              if (scrollAll) {
-                return SingleChildScrollView(
-                  controller: controller,
-                  primary: primary,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [header, body(nested: true), footer],
-                  ),
-                );
-              }
-              return Column(
-                mainAxisSize: inPlace ? MainAxisSize.max : MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  header,
-                  Flexible(
-                    fit: inPlace ? FlexFit.tight : FlexFit.loose,
-                    child: body(),
-                  ),
-                  footer,
-                ],
-              );
-            },
+            builder: (context, box) => RawScrollingBody(
+              controller: slivers == null ? own : null,
+              expand: inPlace,
+              // Slivers scroll by themselves.
+              childMayScroll: slivers != null,
+              // In a low window or with large text it all scrolls as soon as it does not fit.
+              minChildHeight: inPlace
+                  ? 0
+                  : box.maxHeight < 400 ||
+                        MediaQuery.textScalerOf(context).scale(1) > 1.3
+                  ? double.infinity
+                  : neumorphicFieldRoom(context),
+              top: header,
+              bottom: footer,
+              child: slivers == null
+                  ? Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 20),
+                      child: child,
+                    )
+                  : CustomScrollView(
+                      controller: own,
+                      shrinkWrap: true,
+                      slivers: slivers!,
+                    ),
+            ),
           ),
         ),
       ),
@@ -917,7 +901,7 @@ class NeumorphicMenuItem<T> {
     this.danger = false,
   }) : divider = false;
 
-  /// Creates a [NeumorphicMenuItem.divider].
+  /// Creates a divider between two choices.
   const NeumorphicMenuItem.divider()
     : value = null,
       label = null,
@@ -1443,8 +1427,8 @@ class _MenuRowRelief extends CustomPainter {
           colors.pigment.withValues(alpha: .08),
           colors.background,
         );
-    // By night a held row lifts its lip and deepens its shade further than by day: the wall's own pair sits too close
-    // to the dark panel for a press to read.
+    // In dark mode a held row lifts its lip and deepens its shade further than in light mode: the wall's own pair sits
+    // too close to the dark panel for a press to read.
     final night = colors.dark;
     neumorphicPaintPressed(
       canvas,
@@ -1784,8 +1768,8 @@ class NeumorphicTooltipSurface extends StatelessWidget {
                 NeumorphicTheme.of(context).tooltipStyle,
               ], const {}).textStyle,
             )
-            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would read faintly by
-            // night.
+            // The tooltip's one message is read, in the ink: in the caption's quiet ink it would read faintly in
+            // dark mode.
             .copyWith(
               color:
                   neumorphicStyleOf([

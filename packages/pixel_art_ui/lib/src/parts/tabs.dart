@@ -94,7 +94,7 @@ class PixelTabSurface extends StatelessWidget {
         : look.words(selected ? c.text : c.textMuted);
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
-        (left: 6, top: 2, right: 6, bottom: 3);
+        pixelRoom(theme, (left: 6, top: 2, right: 6, bottom: 3));
     final bar = look.ramp(c.fill);
     Widget words(AlignmentGeometry alignment) => pixelLabel(
       label,
@@ -116,7 +116,7 @@ class PixelTabSurface extends StatelessWidget {
             if (selected) {
               final face = c.isDark ? c.key.face : c.surface.light;
               canvas.shape(s, face);
-              if (theme.effects.bevels) {
+              if (look.relief(theme.relief).bevels) {
                 final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
                 canvas
                   ..runs(
@@ -320,6 +320,10 @@ class _PixelTabBarState extends State<PixelTabBar> {
       );
     }
 
+    final relief = PixelStyleOf([
+      style,
+      theme.tabStyle,
+    ], const {}).relief(theme.relief);
     final room = EdgeInsets.all(grid.art(2));
     // The tabs in their tray, [least] wide or wider: past its width they
     // scroll.
@@ -362,8 +366,7 @@ class _PixelTabBarState extends State<PixelTabBar> {
       onChanged: change == null ? null : (i) => change(i),
       semanticLabel: widget.semanticLabel,
       child: PixelPaint(
-        painter: (canvas) =>
-            canvas.well(colors: theme.colors, effects: theme.effects),
+        painter: (canvas) => canvas.well(colors: theme.colors, effects: relief),
         child: widget.expand
             ? LayoutBuilder(
                 builder: (context, bar) =>

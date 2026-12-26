@@ -55,7 +55,7 @@ extension _Tasks on _StudioState {
                     sideBySide: sideBySide,
                     child: _Editor(key: ValueKey(id), studio: this, id: id),
                   ),
-                  emptyDetailBuilder: (_) => BrutalScreen(
+                  emptyDetailBuilder: (_) => _Page(
                     topBar: BrutalAppBar(title: Text(w.taskDetail)),
                     body: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -134,7 +134,9 @@ extension _Tasks on _StudioState {
           if (!c.selecting)
             // Its face ends on the rows' end edge, the page's margin.
             PositionedDirectional(
-              end: BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width),
+              end:
+                  BrutalSpacing.pageMargin(MediaQuery.sizeOf(context).width) +
+                  (table ? WideWindow.sideOf(context) : 0),
               bottom: 16,
               child: BrutalFloatingButton(
                 icon: const Icon(LucideIcons.plus),
@@ -150,7 +152,7 @@ extension _Tasks on _StudioState {
 
   Widget _taskScreen(bool wide, bool table, List<Task> result, bool filtered) {
     final f = c.filters;
-    return BrutalScreen(
+    return _Page(
       topBar: bar(w.tasks, refresh: true),
       body: Column(
         key: const ValueKey('task-column'),

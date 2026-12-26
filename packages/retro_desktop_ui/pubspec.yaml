@@ -1,7 +1,7 @@
 name: retro_desktop_ui
 description: >-
-  Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, by day and night, in your colours.
-version: 5.5.3
+  Retro Desktop for Flutter: the pixel-era desktop of square windows, one-pixel bevels and striped title bars, in two appearances, in light and dark mode, in your colours.
+version: 5.6.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/retro_desktop/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/retro_desktop/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/retro_desktop_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - retro
 screenshots:
-  - description: "Retro Desktop on a 1024 × 768 desktop by day: the menu bar, the book list window beside the open book's form window, square bevelled fields, a default Save."
+  - description: "Retro Desktop on a 1024 × 768 desktop in light mode: the menu bar, the book list window beside the book's form window, square bevelled fields, a default Save."
     path: screenshots/desktop_light.webp
-  - description: "Retro Desktop on a 375 × 812 phone by day: the book list in ruled rows with status tags, above the strip of places."
+  - description: "Retro Desktop on a 375 × 812 phone in light mode: the book list in ruled rows with status tags, above the strip of places."
     path: screenshots/phone_light.webp
-  - description: "Retro Desktop on a 1024 × 768 desktop by night: the same list and form windows in graphite, a lit indigo highlight."
+  - description: "Retro Desktop on a 1024 × 768 desktop in dark mode: the same list and form windows in graphite, a lit indigo highlight."
     path: screenshots/desktop_dark.webp
-  - description: "Retro Desktop on a 375 × 812 phone by night: the book list and the strip of places in graphite."
+  - description: "Retro Desktop on a 375 × 812 phone in dark mode: the book list and the strip of places in graphite."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.10.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -42,7 +42,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
 flutter:
   fonts:

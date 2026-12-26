@@ -24,8 +24,8 @@ const double _notchRoom = 14;
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();
@@ -247,8 +247,8 @@ void main() {
       final focused = (await _grab(tester, whole)).rgb(at);
       final delta = [for (var i = 0; i < 3; i++) (focused[i] - rest[i]).abs()]
           .reduce(math.max);
-      // An item's share of the tint: by night about 100 levels, by day 25;
-      // a face's would leave about 50 and 7.
+      // An item's share of the tint: in dark mode about 100 levels, in light
+      // mode 25; a face's would leave about 50 and 7.
       expect(
         delta,
         greaterThanOrEqualTo(brightness == Brightness.dark ? 80 : 16),
@@ -271,8 +271,8 @@ void main() {
       final focused = s.rgb(at);
       final delta = [for (var i = 0; i < 3; i++) (focused[i] - rest[i]).abs()]
           .reduce(math.max);
-      // A quarter of the old share: by night (5, 6, 7) goes to about
-      // (5, 33, 59), by day (235, 234, 229) to about (228, 229, 227).
+      // A quarter of the old share: in dark mode (5, 6, 7) goes to about
+      // (5, 33, 59), in light mode (235, 234, 229) to about (228, 229, 227).
       expect(
         delta,
         lessThanOrEqualTo(brightness == Brightness.dark ? 64 : 16),

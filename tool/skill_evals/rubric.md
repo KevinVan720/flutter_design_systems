@@ -11,7 +11,7 @@ gate and at least 80 of the 100 review points.
 |---|---|---|---|
 | G1 | Builds clean | `dart format --set-exit-if-changed`, `dart analyze --fatal-infos` | 0 issues |
 | G2 | Its own tests pass, leak-tracked | `flutter test`; `test/flutter_test_config.dart` enables `LeakTesting` | green, config present |
-| G3 | Every screen holds for every reader | [sweep.dart](sweep.dart) over `screens` under `designHost`: 390 and 1024 wide, day and night, left to right and right to left, 1x and 2x text; roles, field names, field semantics, tap targets (touch at 390, pointer at 1024), cursors, clips, broken words, overflows | 0 findings |
+| G3 | Every screen holds for every reader | [sweep.dart](sweep.dart) over `screens` under `designHost`: 390 and 1024 wide, light and dark mode, left to right and right to left, 1x and 2x text; roles, field names, field semantics, tap targets (touch at 390, pointer at 1024), cursors, clips, broken words, overflows | 0 findings |
 | G4 | Behaviour comes from ui_core | `lib` makes no Material part (`ElevatedButton`, `IconButton`, `Checkbox`, `Switch`, `Slider`, `showDialog`, `MaterialPageRoute`, `Scaffold`, `AppBar`, `ListTile`, `SnackBar`, `Tooltip` and the like, and `MaterialApp`, `TextField` and `Material` too: the app is a `WidgetsApp` and imports neither material_ui nor Flutter's material or cupertino library) and no `FocusableActionDetector`; a `GestureDetector` with `onTap` is reviewed as a possible hand-rolled press | 0 Material parts, 0 hand-rolled presses |
 | G5 | Screens hold no paint | `lib` outside `lib/design` makes no `Color`, `BoxDecoration`, `ShapeDecoration`, `TextStyle`, `BorderSide`, `GestureDetector` or `InkWell` | 0 hits |
 | G6 | Production grade | `grep -rIniwE "todo\|fixme\|hack\|wip\|round [0-9]+" lib test` | no hits |
@@ -19,7 +19,7 @@ gate and at least 80 of the 100 review points.
 ## Review (100 points)
 
 Score from the pictures `score.sh` draws (every screen at 390 and 1024
-wide, day and night, left to right and right to left, 1x and 2x text, and
+wide, light and dark mode, left to right and right to left, 1x and 2x text, and
 each screen under keyboard focus), from mid-transition frames where the
 candidate's tests shoot them, and from the source. Read every picture at full
 size; set a part beside material_ui's at the same condition where in doubt.
@@ -28,7 +28,7 @@ size; set a part beside material_ui's at the same condition where in doubt.
 |---|---|---|---|
 | R1 | Identity | 15 | The laws are specific and every part visibly follows them; no part reads as a recoloured Material control |
 | R2 | Material truth | 15 | Every state does only what the material can; nothing added to reach a contrast number; no outline at rest the material wouldn't have; disabled reads as unavailable, not gone |
-| R3 | Focus | 10 | Keyboard focus in the design's material, findable at a glance day and night; no heavier than Material's 2 px indicator; never a ring on a part that already changes its edge |
+| R3 | Focus | 10 | Keyboard focus in the design's material, findable at a glance light and dark mode; no heavier than Material's 2 px indicator; never a ring on a part that already changes its edge |
 | R4 | Motion | 10 | Every state change animates on springs, interruptibly; route motion is the design's own; no snap, clip or stray shadow mid-way; under Reduce Motion colour settles within 150 ms and nothing overshoots |
 | R5 | Alignment | 10 | One control height per density; labels on their faces' middles; rows level; chosen fills cover their cells; nested corners concentric |
 | R6 | The app's sizes | 10 | The phone screens read as a phone app and the tablet screens as a tablet app; nothing stretches to its column from 600 px; content keeps a readable width |

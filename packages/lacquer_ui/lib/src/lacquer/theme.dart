@@ -655,20 +655,30 @@ class LacquerTextTheme with Diagnosticable {
       FontWeight weight = FontWeight.w400,
       double spacing = 0,
       Color? color,
-    }) => TextStyle(
-      inherit: false,
-      fontFamily: face.family,
-      package: face.package,
-      fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
-      fontSize: size,
-      height: height,
-      fontWeight: weight,
-      letterSpacing: spacing,
-      color: color ?? colors.text,
-      textBaseline: TextBaseline.alphabetic,
-      leadingDistribution: TextLeadingDistribution.even,
-      decoration: TextDecoration.none,
-    );
+    }) {
+      // The family and its fallbacks as Flutter registers them, and no `package:`
+      // on the styles: a style keeps its package under another (TextStyle.merge),
+      // which would put it before an app's own family.
+      final names = TextStyle(
+        fontFamily: face.family,
+        package: face.package,
+        fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
+      );
+      return TextStyle(
+        inherit: false,
+        fontFamily: names.fontFamily,
+        fontFamilyFallback: names.fontFamilyFallback,
+        fontSize: size,
+        height: height,
+        fontWeight: weight,
+        letterSpacing: spacing,
+        color: color ?? colors.text,
+        textBaseline: TextBaseline.alphabetic,
+        leadingDistribution: TextLeadingDistribution.even,
+        decoration: TextDecoration.none,
+      );
+    }
+
     return LacquerTextTheme(
       display: s(titles, 30, 1.2, spacing: 0.6),
       title: s(titles, 22, 1.25, spacing: 0.44),
@@ -2009,6 +2019,14 @@ class LacquerThemeData with Diagnosticable {
     this.paginationStyle,
     this.treeStyle,
     this.timelineStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.chartStyle,
     this.ornament = LacquerOrnament.full,
     this.metrics = LacquerMetrics.standard,
@@ -2303,6 +2321,30 @@ class LacquerThemeData with Diagnosticable {
   /// The timeline's style ([LacquerTimeline]).
   final LacquerStyle? timelineStyle;
 
+  /// [LacquerSwap].
+  final LacquerStyle? swapStyle;
+
+  /// [LacquerAnimatedRows].
+  final LacquerStyle? animatedRowsStyle;
+
+  /// [LacquerCounter].
+  final LacquerStyle? counterStyle;
+
+  /// [LacquerArrivingText].
+  final LacquerStyle? arrivingTextStyle;
+
+  /// [LacquerFollowEnd].
+  final LacquerStyle? followEndStyle;
+
+  /// [LacquerWorkMark].
+  final LacquerStyle? workMarkStyle;
+
+  /// [LacquerCodeBlock].
+  final LacquerStyle? codeBlockStyle;
+
+  /// [LacquerSoundBars].
+  final LacquerStyle? soundBarsStyle;
+
   /// The charts' style ([LacquerLineChart], [LacquerAreaChart], [LacquerBarChart], [LacquerPieChart]).
   final LacquerStyle? chartStyle;
 
@@ -2446,6 +2488,14 @@ class LacquerThemeData with Diagnosticable {
     LacquerStyle? paginationStyle,
     LacquerStyle? treeStyle,
     LacquerStyle? timelineStyle,
+    LacquerStyle? swapStyle,
+    LacquerStyle? animatedRowsStyle,
+    LacquerStyle? counterStyle,
+    LacquerStyle? arrivingTextStyle,
+    LacquerStyle? followEndStyle,
+    LacquerStyle? workMarkStyle,
+    LacquerStyle? codeBlockStyle,
+    LacquerStyle? soundBarsStyle,
     LacquerStyle? chartStyle,
     LacquerOrnament? ornament,
     LacquerMetrics? metrics,
@@ -2508,6 +2558,14 @@ class LacquerThemeData with Diagnosticable {
     paginationStyle: paginationStyle ?? this.paginationStyle,
     treeStyle: treeStyle ?? this.treeStyle,
     timelineStyle: timelineStyle ?? this.timelineStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     chartStyle: chartStyle ?? this.chartStyle,
     ornament: ornament ?? this.ornament,
     metrics: metrics ?? this.metrics,
@@ -2560,6 +2618,14 @@ class LacquerThemeData with Diagnosticable {
     paginationStyle,
     treeStyle,
     timelineStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     chartStyle,
   ];
 
@@ -2620,6 +2686,14 @@ class LacquerThemeData with Diagnosticable {
       paginationStyle: s.paginationStyle,
       treeStyle: s.treeStyle,
       timelineStyle: s.timelineStyle,
+      swapStyle: s.swapStyle,
+      animatedRowsStyle: s.animatedRowsStyle,
+      counterStyle: s.counterStyle,
+      arrivingTextStyle: s.arrivingTextStyle,
+      followEndStyle: s.followEndStyle,
+      workMarkStyle: s.workMarkStyle,
+      codeBlockStyle: s.codeBlockStyle,
+      soundBarsStyle: s.soundBarsStyle,
       chartStyle: s.chartStyle,
       ornament: LacquerOrnament.lerp(a.ornament, b.ornament, t),
       metrics: LacquerMetrics.lerp(a.metrics, b.metrics, t),

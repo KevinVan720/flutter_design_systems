@@ -261,8 +261,9 @@ class ClayGroove extends StatelessWidget {
     final night = c.brightness == Brightness.dark;
     final layered = RawStyleOf([style, theme.grooveStyle], const {});
     final side = layered.side;
-    // A cut whose lower lip catches the light: by day as a well's lit edge,
-    // by night faintly, where a dark line alone would sink into the ground.
+    // A cut whose lower lip catches the light: in light mode as a well's lit
+    // edge, in dark mode faintly, where a dark line alone would sink into the
+    // ground.
     final lip = side == null && layered.sideColor == null;
     // The lip as deep as the style's depth (none at 0), or its own shadows.
     final depth = layered.depth ?? 1;
@@ -470,8 +471,8 @@ class ClayListTile extends StatelessWidget {
             ).copyWith(
               elevation: 0,
               shadowOpacity: 0,
-              // By night the light stays faint, so the ink still reads beside
-              // the plate's lit edge.
+              // In dark mode the light stays faint, so the ink still reads
+              // beside the plate's lit edge.
               lightOpacity: c.brightness == Brightness.dark ? 0.16 : 0.5,
             );
       } else {

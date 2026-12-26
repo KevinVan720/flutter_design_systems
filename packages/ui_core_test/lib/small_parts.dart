@@ -30,6 +30,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'src/checks.dart';
 import 'src/internal/drawn_pixels.dart';
 
 /// A design system's small parts, each as a test asks for it; a part it has
@@ -272,6 +273,53 @@ class _Tests {
       await tester.pump(const Duration(milliseconds: 160));
       await tester.pump();
       expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('swap: a long word on its way out is not drawn past its '
+        'button', (tester) async {
+      final shot = GlobalKey();
+      final beside = GlobalKey();
+      Widget at(String word) => page(
+        RepaintBoundary(
+          key: shot,
+          child: ColoredBox(
+            color: const Color(0xFFFFFFFF),
+            child: SizedBox(
+              height: 60,
+              child: Row(
+                children: [
+                  build(
+                    word,
+                    (context, word) => Text(
+                      word,
+                      style: _style.copyWith(color: const Color(0xFF000000)),
+                    ),
+                  ),
+                  // What a button has round its word.
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: SizedBox.expand(key: beside),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpWidget(at('Sending it now'));
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(at('Send'));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+        expect(
+          await _greys(tester, shot, beside),
+          everyElement(greaterThan(.9)),
+          reason: 'the old word stands on the page, frame $i',
+        );
+      }
     });
 
     // A button with room to spare, and one that hugs its word.
@@ -1103,6 +1151,138 @@ class _Tests {
             }
           }
           await tester.pumpWidget(const SizedBox());
+        });
+      }
+    }
+
+    final fill = <String, Widget Function()>{
+      if (parts.codeBlock case final build?)
+        'a code block': () => build(_lines, 'sum.dart'),
+      if (parts.soundBars case final build?)
+        'sound bars': () => build(
+          _levels,
+          const Duration(seconds: 4),
+          const Duration(seconds: 20),
+          (_) {},
+        ),
+      if (parts.recording case final build?) 'a recording': () => build(.6),
+    };
+    for (final MapEntry(key: name, value: part) in fill.entries) {
+      testWidgets('$name fills the width it is given', (tester) async {
+        final check = DesignFillWidthCheck(
+          label: name,
+          host: (child) =>
+              parts.app(child, brightness: Brightness.light, locale: _en),
+          part: part,
+        );
+        expect(await check.check(tester), hasNoDesignProblems);
+      });
+    }
+
+    testWidgets("all of them take the app's own typeface by its name", (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          DefaultTextStyle.merge(
+            style: const TextStyle(
+              fontFamily: 'Mine',
+              fontFamilyFallback: ['Mine Arabic'],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text('Mine'),
+                Expanded(child: all(1)),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        await tester.runDesignCheck(
+          const DesignFontFamilyCheck(families: ['Mine', 'Mine Arabic']),
+        ),
+        hasNoDesignProblems,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    if (parts.soundBars != null && parts.codeBlock != null) {
+      testWidgets('Tab brings the one it goes to into view', (tester) async {
+        tester.view
+          ..physicalSize = const Size(390, 640)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final long = 'final sum = ${List.filled(30, 'part').join(' + ')};';
+        await tester.pumpWidget(
+          page(
+            SingleChildScrollView(
+              child: Column(
+                spacing: 120,
+                children: [
+                  for (var i = 0; i < 4; i++) ...[
+                    parts.soundBars!(
+                      _levels,
+                      const Duration(seconds: 4),
+                      const Duration(seconds: 20),
+                      (_) {},
+                    ),
+                    parts.codeBlock!([RawCodeLine(long)], 'part_$i.dart'),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          await tester.runDesignCheck(const DesignFocusInViewCheck()),
+          hasNoDesignProblems,
+        );
+      });
+    }
+
+    if (parts.soundBars case final build?) {
+      for (final brightness in Brightness.values) {
+        testWidgets('sound bars: the focus shows, ${brightness.name}', (
+          tester,
+        ) async {
+          final shot = GlobalKey();
+          await tester.pumpWidget(
+            page(
+              brightness: brightness,
+              RepaintBoundary(
+                key: shot,
+                child: ColoredBox(
+                  color: brightness == Brightness.light
+                      ? const Color(0xFFFFFFFF)
+                      : const Color(0xFF000000),
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: build(
+                      _levels,
+                      const Duration(seconds: 4),
+                      const Duration(seconds: 20),
+                      (_) {},
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.pumpAndSettle();
+          final before = await _greys(tester, shot, shot);
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pumpAndSettle();
+          final focused = await _greys(tester, shot, shot);
+          var changed = 0;
+          for (var i = 0; i < before.length; i++) {
+            if ((before[i] - focused[i]).abs() > .1) changed++;
+          }
+          // A line a pixel thin round bars 120 long, at three pixels each.
+          expect(changed, greaterThan(1000), reason: '$changed pixels changed');
         });
       }
     }

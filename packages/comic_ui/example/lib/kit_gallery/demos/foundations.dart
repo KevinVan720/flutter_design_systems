@@ -94,8 +94,8 @@ class KitSwatches extends StatelessWidget {
       (kitSay(context, 'Ground'), c.background),
       (kitSay(context, 'Panel'), c.card),
       (kitSay(context, 'Well'), c.inset),
-      // The line every frame is drawn in: black by day, cream at night (the print keeps its black contour).
-      (kitSay(context, 'Line'), c.nightLine),
+      // The line every frame is drawn in: black in light mode, cream in dark mode (the print keeps its black contour).
+      (kitSay(context, 'Line'), c.darkModeLine),
     ];
     // Large text on a phone takes two columns, so no colour's name breaks inside a word.
     final large = MediaQuery.textScalerOf(context).scale(10) > 15;
@@ -112,7 +112,7 @@ class KitSwatches extends StatelessWidget {
                   decoration: ShapeDecoration(
                     color: colour,
                     shape: t.shapes.small.copyWith(
-                      side: BorderSide(color: c.nightLine, width: 2.5),
+                      side: BorderSide(color: c.darkModeLine, width: 2.5),
                     ),
                   ),
                 ),

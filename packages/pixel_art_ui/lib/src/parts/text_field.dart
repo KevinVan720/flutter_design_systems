@@ -371,7 +371,10 @@ class _PixelTextFieldState extends State<PixelTextField> {
         final glyphInk = look.glyph(c.textMuted);
         final room =
             look.artPadding(grid, Directionality.of(context)) ??
-            pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3);
+            pixelRoom(
+              theme,
+              pixelInsetsFor(Directionality.of(context), 5, 3, 4, 3),
+            );
         final text = Stack(
           children: [
             if (details.isEmpty && widget.hintText != null)
@@ -405,10 +408,10 @@ class _PixelTextFieldState extends State<PixelTextField> {
         return PixelFocusMark(
           shown: states.contains(WidgetState.focused),
           child: PixelPaint(
-            minSize: look.artMinimumSize(grid) ?? (24, 20),
+            minSize: look.artMinimumSize(grid) ?? (24, pixelLeast(theme, 20)),
             painter: (canvas) => canvas.well(
               colors: c,
-              effects: theme.effects,
+              effects: look.relief(theme.relief),
               hovered: hovered,
               disabled: disabled,
               error: error,

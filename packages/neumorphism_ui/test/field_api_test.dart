@@ -302,6 +302,52 @@ void main() {
     expect(find.text('No results'), findsNothing);
     expect(find.text('Bedroom'), findsOneWidget);
   });
+  testWidgets(
+    'a field with minLines starts at them and grows as it is written',
+    (tester) async {
+      Future<double> height(String text) async {
+        await tester.enterText(find.byType(RawTextField), text);
+        await tester.pumpAndSettle();
+        return tester.getSize(find.byType(NeumorphicTextField)).height;
+      }
+
+      Widget page(int? minLines, {int maxLines = 5}) => neumorphicApp(
+        Center(
+          child: SizedBox(
+            width: 320,
+            child: NeumorphicTextField(
+              key: ValueKey((minLines, maxLines)),
+              hintText: 'Ask for something',
+              minLines: minLines,
+              maxLines: maxLines,
+            ),
+          ),
+        ),
+      );
+
+      await tester.pumpWidget(page(null, maxLines: 1));
+      await tester.pumpAndSettle();
+      final one = tester.getSize(find.byType(NeumorphicTextField)).height;
+
+      await tester.pumpWidget(page(1));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getSize(find.byType(NeumorphicTextField)).height,
+        moreOrLessEquals(one, epsilon: .1),
+      );
+      final three = await height('a\nb\nc');
+      expect(three, greaterThan(one));
+      final five = await height('a\nb\nc\nd\ne');
+      expect(five, greaterThan(three));
+      expect(await height('a\nb\nc\nd\ne\nf\ng'), five);
+      expect(await height(''), moreOrLessEquals(one, epsilon: .1));
+
+      // Without it a field of several lines always shows them all.
+      await tester.pumpWidget(page(null));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(NeumorphicTextField)).height, five);
+    },
+  );
   check(
     'field labels and errors at large text',
     () => const NeumorphicTextField(

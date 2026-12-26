@@ -525,21 +525,25 @@ class KeycapSkeleton extends StatelessWidget {
   });
 
   /// A placeholder for [lines] lines of text, the last one shorter.
-  static Widget lines(int lines, {double lineHeight = 16}) => Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      for (var i = 0; i < lines; i++) ...[
-        if (i > 0) const SizedBox(height: KeycapSpacing.small),
-        FractionallySizedBox(
-          widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
-          child: KeycapSkeleton(height: lineHeight),
-        ),
+  static Widget lines(int lines, {double lineHeight = 16}) => LimitedBox(
+    maxWidth: 160,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (var i = 0; i < lines; i++) ...[
+          if (i > 0) const SizedBox(height: KeycapSpacing.small),
+          FractionallySizedBox(
+            widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
+            child: KeycapSkeleton(height: lineHeight),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 
-  /// Its width.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -570,37 +574,42 @@ class KeycapSkeleton extends StatelessWidget {
     return ExcludeSemantics(
       child: keycapSized(
         layered,
-        SizedBox(
-          width: width,
-          height: height,
-          child: _Turning(
-            period: const Duration(milliseconds: 2400),
-            still: 0,
-            builder: (context, t) {
-              final breath = (1 - math.cos(t * 2 * math.pi)) / 2;
-              // The floor deepens and comes back, never past the case's
-              // colour (by night a pressed well is lighter than the case),
-              // and the well's edge holds its shape while it does.
-              final deep = Color.alphaBlend(c.wellShade, floor);
-              final shade = Color.lerp(floor, deep, breath * 0.8);
-              return DecoratedBox(
-                decoration: outline == null && edge == null
-                    ? BoxDecoration(
-                        color: shade,
-                        borderRadius: BorderRadius.circular(r),
-                        border: Border.all(color: rim),
-                      )
-                    : ShapeDecoration(
-                        color: shade,
-                        shape:
-                            (outline ??
-                                    RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(r),
-                                    ))
-                                .copyWith(side: edge ?? BorderSide(color: rim)),
-                      ),
-              );
-            },
+        LimitedBox(
+          maxWidth: width ?? 160,
+          child: SizedBox(
+            width: width ?? double.infinity,
+            height: height,
+            child: _Turning(
+              period: const Duration(milliseconds: 2400),
+              still: 0,
+              builder: (context, t) {
+                final breath = (1 - math.cos(t * 2 * math.pi)) / 2;
+                // The floor deepens and comes back, never past the case's
+                // colour (in dark mode a pressed well is lighter than the case),
+                // and the well's edge holds its shape while it does.
+                final deep = Color.alphaBlend(c.wellShade, floor);
+                final shade = Color.lerp(floor, deep, breath * 0.8);
+                return DecoratedBox(
+                  decoration: outline == null && edge == null
+                      ? BoxDecoration(
+                          color: shade,
+                          borderRadius: BorderRadius.circular(r),
+                          border: Border.all(color: rim),
+                        )
+                      : ShapeDecoration(
+                          color: shade,
+                          shape:
+                              (outline ??
+                                      RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(r),
+                                      ))
+                                  .copyWith(
+                                    side: edge ?? BorderSide(color: rim),
+                                  ),
+                        ),
+                );
+              },
+            ),
           ),
         ),
       ),

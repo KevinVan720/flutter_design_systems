@@ -375,7 +375,7 @@ Color _stepColor(CivicThemeData t, double value, double lo, double hi) {
 }
 
 // Of the text colour and the page's, the one that reads better on [fill];
-// where neither reaches 4.5 to 1, as on the middle steps by night, white or
+// where neither reaches 4.5 to 1, as on the middle steps in dark mode, white or
 // black, one of which always does.
 Color _inkOn(CivicThemeData t, Color fill) {
   Color better(Color a, Color b) =>

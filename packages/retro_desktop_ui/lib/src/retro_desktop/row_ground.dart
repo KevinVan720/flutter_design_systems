@@ -1,14 +1,14 @@
-// What a list row stands on, for its held fill by night: the sunken box sets
-// it, a row reads it.
+// What a list row stands on, for its held fill in dark mode: the sunken box
+// sets it, a row reads it.
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 /// The colour the rows under it stand on: a sunken box's paper, where a list
 /// box shows its rows. Without one, a row stands on the window's face.
 ///
-/// A row's held fill by night steps away from it, so the press reads on either
-/// ground. Read it with [maybeOf]. An app's own sunken box publishes its paper
-/// with one, and the rows inside read their ground from it:
+/// A row's held fill in dark mode steps away from it, so the press reads on
+/// either ground. Read it with [maybeOf]. An app's own sunken box publishes its
+/// paper with one, and the rows inside read their ground from it:
 ///
 /// ```dart
 /// RetroDesktopRowGround(

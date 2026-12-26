@@ -833,8 +833,8 @@ class _RetroDesktopListTableState extends State<RetroDesktopListTable> {
           // under it included.
           painter: _CellTint(
             i == 0 ? null : c.divider,
-            // Behind another window the selection is the machine's grey a step off the paper: darker by day, lighter by
-            // night (where the pressed grey is the paper's own, and the row read as unselected).
+            // Behind another window the selection is the machine's grey a step off the paper: darker in light mode,
+            // lighter in dark mode (where the pressed grey is the paper's own, and the row read as unselected).
             lit
                 ? (front
                       ? c.highlight

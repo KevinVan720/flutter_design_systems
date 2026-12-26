@@ -5,14 +5,17 @@ import 'package:flutter/widgets.dart';
 /// that reads. Across a wide window a form's fields keep to it at the window's start; a narrower space takes them whole.
 const double retroDesktopFieldMeasure = 520;
 
-/// [field] at most [retroDesktopFieldMeasure] wide, at the start of a wider space: a parent that centres its children
-/// centres it.
-Widget retroDesktopMeasured(Widget field) => Align(
+/// [field] at most [widest] wide ([retroDesktopFieldMeasure] unless said), at the start of a wider space: a parent that
+/// centres its children centres it.
+Widget retroDesktopMeasured(
+  Widget field, {
+  double widest = retroDesktopFieldMeasure,
+}) => Align(
   alignment: AlignmentDirectional.topStart,
   widthFactor: 1,
   heightFactor: 1,
   child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: retroDesktopFieldMeasure),
+    constraints: BoxConstraints(maxWidth: widest),
     child: field,
   ),
 );

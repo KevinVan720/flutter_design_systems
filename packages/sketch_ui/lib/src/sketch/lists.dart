@@ -205,19 +205,22 @@ class SketchDivider extends StatelessWidget {
       // cover its wander and leave it ruled.
       child: sketchSized(
         layered,
-        SizedBox(
-          height: 1,
-          child: OverflowBox(
-            alignment: Alignment.bottomCenter,
-            minHeight: 8,
-            maxHeight: 8,
-            child: SketchRule(
-              color: side?.style == BorderStyle.none
-                  ? const Color(0x00000000)
-                  : side?.color ?? layered.sideColor ?? theme.colors.hairline,
-              width: side?.width ?? 1,
-              seed: seed ?? 0x6476,
-              child: const SizedBox(height: 8, width: double.infinity),
+        LimitedBox(
+          maxWidth: 0,
+          child: SizedBox(
+            height: 1,
+            child: OverflowBox(
+              alignment: Alignment.bottomCenter,
+              minHeight: 8,
+              maxHeight: 8,
+              child: SketchRule(
+                color: side?.style == BorderStyle.none
+                    ? const Color(0x00000000)
+                    : side?.color ?? layered.sideColor ?? theme.colors.hairline,
+                width: side?.width ?? 1,
+                seed: seed ?? 0x6476,
+                child: const SizedBox(height: 8, width: double.infinity),
+              ),
             ),
           ),
         ),

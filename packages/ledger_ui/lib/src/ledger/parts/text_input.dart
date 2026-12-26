@@ -155,12 +155,15 @@ class _LedgerTextInputState extends State<LedgerTextInput> {
   @override
   Widget build(BuildContext context) {
     final t = context.ledgerTheme;
-    return ValueListenableBuilder<TextEditingValue>(
-      valueListenable: _controller,
-      builder: (context, value, _) => Stack(
+    // The focus as well as the words: an EditableText that gains the focus
+    // with a caret it had before does not rebuild by itself, and its node
+    // goes on saying that it has none.
+    return ListenableBuilder(
+      listenable: Listenable.merge([_controller, _focus]),
+      builder: (context, _) => Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
-          if (value.text.isEmpty && widget.hintText != null)
+          if (_controller.text.isEmpty && widget.hintText != null)
             IgnorePointer(
               child: ExcludeSemantics(
                 child: Text(
