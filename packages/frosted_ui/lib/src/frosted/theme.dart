@@ -5791,7 +5791,11 @@ class FrostedTheme extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<_FrostedScope>()
         ?.theme;
     if (scope == null) return of(context).darkTwin;
-    return scope.darkData ?? scope.data.darkTwin;
+    // An app that is always light may give its light theme for both.
+    return switch (scope.darkData) {
+      final given? when given.isDark => given,
+      _ => scope.data.darkTwin,
+    };
   }
 
   /// The light theme of the family in scope at [context].
@@ -5800,7 +5804,10 @@ class FrostedTheme extends StatelessWidget {
         .dependOnInheritedWidgetOfExactType<_FrostedScope>()
         ?.theme;
     if (scope == null) return of(context).lightTwin;
-    return scope.lightData ?? scope.data.lightTwin;
+    return switch (scope.lightData) {
+      final given? when !given.isDark => given,
+      _ => scope.data.lightTwin,
+    };
   }
 
   @override

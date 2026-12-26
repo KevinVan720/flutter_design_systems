@@ -327,6 +327,30 @@ void main() {
       expect(FrostedTheme.darkOf(seen).isDark, isTrue);
     });
 
+    testWidgets('darkOf and lightOf hold where one theme is given for both', (
+      tester,
+    ) async {
+      for (final brightness in Brightness.values) {
+        final only = testTheme('jade', brightness);
+        late BuildContext seen;
+        await tester.pumpWidget(
+          FrostedApp(
+            key: ValueKey(brightness),
+            theme: only,
+            darkTheme: only,
+            home: Builder(
+              builder: (context) {
+                seen = context;
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
+        expect(FrostedTheme.darkOf(seen).isDark, isTrue);
+        expect(FrostedTheme.lightOf(seen).isDark, isFalse);
+      }
+    });
+
     testWidgets('mounts under a CupertinoApp, with a working text field', (
       tester,
     ) async {

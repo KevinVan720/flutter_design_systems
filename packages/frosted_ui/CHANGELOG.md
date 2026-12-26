@@ -12,6 +12,10 @@
 - `FrostedTrack.legend`, `formatValue` and `onActiveBandChanged`: the track as a meter with several colours, its names
   and values below it, each picked by a pointer, a tap or the arrow keys.
 
+### Fixed
+
+- `FrostedTheme.darkOf` and `lightOf` keep to their word where an app gives one theme for both modes.
+
 ## 5.8.0
 
 ### Added
