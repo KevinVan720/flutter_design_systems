@@ -66,7 +66,7 @@ class HyperTable extends StatelessWidget {
   /// The rows, from the top, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every second row has a grey ground, in place of the hairlines.
+  /// Whether every second row has a grey ground, for a wide table.
   final bool striped;
 
   /// What a screen reader calls it.
@@ -87,9 +87,7 @@ class HyperTable extends StatelessWidget {
     ], const {});
     final c = part.colors;
     final type = part.theme.textTheme;
-    final head = type.caption.copyWith(
-      fontVariations: const [FontVariation.weight(500)],
-    );
+    final head = type.heading;
     final body = part.text(type.body, part.ink(c.ink));
     return Semantics(
       container: true,
@@ -110,12 +108,11 @@ class HyperTable extends StatelessWidget {
               defaultVerticalAlignment: TableCellVerticalAlignment.middle,
               children: [
                 TableRow(
-                  decoration: _under(c.rule),
                   children: [
                     for (final column in columns)
                       Semantics(
                         role: SemanticsRole.columnHeader,
-                        child: _cell(part, column, column.label, head),
+                        child: _cell(part, column, column.label, head, 40),
                       ),
                   ],
                 ),
@@ -124,18 +121,18 @@ class HyperTable extends StatelessWidget {
                     decoration: striped
                         ? BoxDecoration(
                             color: i.isEven
-                                ? c.wash.withValues(alpha: 0.04)
+                                ? c.wash.withValues(
+                                    alpha: c.isDark ? 0.09 : 0.04,
+                                  )
                                 : null,
                             borderRadius: BorderRadius.circular(
                               12 * part.feel.corners!,
                             ),
                           )
-                        : i == rows.length - 1
-                        ? null
-                        : _under(c.rule),
+                        : null,
                     children: [
                       for (final (k, cell) in row.indexed)
-                        _cell(part, columns[k], cell, body),
+                        _cell(part, columns[k], cell, body, 55),
                     ],
                   ),
               ],
@@ -151,9 +148,11 @@ class HyperTable extends StatelessWidget {
     HyperTableColumn column,
     Widget child,
     TextStyle style,
-  ) => Padding(
+    double height,
+  ) => Container(
+    constraints: BoxConstraints(minHeight: part.height(height)),
     padding: part.padding(
-      const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     ),
     child: Align(
       alignment: column.numeric
@@ -169,10 +168,6 @@ class HyperTable extends StatelessWidget {
         child: child,
       ),
     ),
-  );
-
-  static BoxDecoration _under(Color color) => BoxDecoration(
-    border: Border(bottom: BorderSide(color: color, width: 0.5)),
   );
 
   @override

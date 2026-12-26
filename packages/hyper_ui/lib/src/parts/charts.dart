@@ -490,14 +490,14 @@ class _Chart extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        plot,
-        const SizedBox(height: 12),
         HyperChartLegend(
           part: rest,
           entries: [
             for (final (i, s) in series.indexed) (_key(rest, i), s.label),
           ],
         ),
+        const SizedBox(height: 14),
+        plot,
       ],
     );
   }
@@ -906,11 +906,10 @@ class _KnobPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final (o, color) in at) {
-      final r = o == first ? 6.5 : 4.5;
+      final r = o == first ? 4.6 : 3.8;
       canvas
-        ..drawCircle(o, r + 1.5, Paint()..color = ground)
         ..drawCircle(o, r, Paint()..color = color)
-        ..drawCircle(o, r - 3, Paint()..color = const Color(0xFFFFFFFF));
+        ..drawCircle(o, r - 2.6, Paint()..color = ground);
     }
   }
 
@@ -992,21 +991,30 @@ class _PlotPainter extends CustomPainter {
         textAlign: TextAlign.end,
       )..layout(maxWidth: maxWidth);
 
-  // The scale of the values: a hairline and a figure at every step.
+  // The scale of the values: a line of small dots and a figure at every step.
   void _values(Canvas canvas) {
     final plot = details.plotArea;
     final ticks = details.yTicks;
-    final rule = Paint()
-      ..color = colors.rule
-      ..strokeWidth = 0.5;
+    final dots = Path();
     for (final t in ticks) {
       final at = t.position;
-      canvas.drawLine(
-        _rows ? Offset(at, plot.top) : Offset(plot.left, at),
-        _rows ? Offset(at, plot.bottom) : Offset(plot.right, at),
-        rule,
-      );
+      for (
+        var along = _rows ? plot.top : plot.left;
+        along < (_rows ? plot.bottom : plot.right);
+        along += 2
+      ) {
+        dots.addRect(
+          _rows
+              ? Rect.fromLTWH(at - 0.35, along, 0.7, 1)
+              : Rect.fromLTWH(along, at - 0.35, 1, 0.7),
+        );
+      }
     }
+    canvas.drawPath(
+      dots,
+      Paint()
+        ..color = colors.wash.withValues(alpha: colors.isDark ? 0.24 : 0.16),
+    );
     if (_rows) {
       _along(canvas, ticks, plot.bottom + 8);
       return;
@@ -1110,7 +1118,8 @@ class _PlotPainter extends CustomPainter {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                ink.withValues(alpha: colors.isDark ? 0.32 : 0.2),
+                // Several lie over each other, so each is paler.
+                ink.withValues(alpha: details.series.length < 2 ? 0.4 : 0.22),
                 ink.withValues(alpha: 0),
               ],
             ).createShader(Rect.fromLTRB(0, top, 1, math.max(base, top + 1))),

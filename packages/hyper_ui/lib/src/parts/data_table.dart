@@ -113,9 +113,7 @@ class HyperDataTable<R> extends StatelessWidget {
     final theme = HyperTheme.of(context);
     final layers = [style, theme.dataTableStyle];
     final c = theme.colors;
-    final head = theme.textTheme.caption.copyWith(
-      fontVariations: const [FontVariation.weight(500)],
-    );
+    final head = theme.textTheme.heading;
     // Tab goes through the box and the headings, then the rows.
     final table = FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(
@@ -129,34 +127,29 @@ class HyperDataTable<R> extends StatelessWidget {
           selectable: selectable,
           onActivate: onActivate,
           mouseCursor: HyperPart.cursor(layers),
-          headerRowBuilder: (context, cells) => DecoratedBox(
-            decoration: BoxDecoration(
-              border: Border(bottom: BorderSide(color: c.rule, width: 0.5)),
-            ),
-            child: Row(
-              children: [
-                if (selectable)
-                  SizedBox(
-                    width: _box,
-                    child: Center(
-                      child: HyperCheckbox(
-                        value: switch (controller.pageSelection) {
-                          RawDataTableSelection.all => true,
-                          RawDataTableSelection.some => null,
-                          RawDataTableSelection.none => false,
-                        },
-                        tristate: true,
-                        semanticLabel:
-                            selectAllLabel ??
-                            RawWidgetsLocalizations.of(context)
-                                .selectAllButtonLabel,
-                        onChanged: (_) => controller.togglePage(),
-                      ),
+          headerRowBuilder: (context, cells) => Row(
+            children: [
+              if (selectable)
+                SizedBox(
+                  width: _box,
+                  child: Center(
+                    child: HyperCheckbox(
+                      value: switch (controller.pageSelection) {
+                        RawDataTableSelection.all => true,
+                        RawDataTableSelection.some => null,
+                        RawDataTableSelection.none => false,
+                      },
+                      tristate: true,
+                      semanticLabel:
+                          selectAllLabel ??
+                          RawWidgetsLocalizations.of(context)
+                              .selectAllButtonLabel,
+                      onChanged: (_) => controller.togglePage(),
                     ),
                   ),
-                Expanded(child: _across(cells)),
-              ],
-            ),
+                ),
+              Expanded(child: _across(cells)),
+            ],
           ),
           headerBuilder: (context, column, sort, states) =>
               _heading(HyperPart(context, layers, states), column, sort, head),
@@ -247,7 +240,7 @@ class HyperDataTable<R> extends StatelessWidget {
     TextStyle head,
   ) {
     final c = part.colors;
-    final ink = sort != null || part.isOver ? c.ink : c.inkMuted;
+    final ink = sort != null || part.isOver ? c.ink : c.label;
     final words = Padding(
       // The words stand over the cells' own, the face a little round them.
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
@@ -269,8 +262,8 @@ class HyperDataTable<R> extends StatelessWidget {
           ],
         ),
         style: head.copyWith(color: ink),
-        icon: sort == null && !part.isOver ? c.inkFaint : ink,
-        iconSize: 14,
+        icon: ink,
+        iconSize: 13,
       ),
     );
     final cell = Padding(

@@ -39,10 +39,12 @@ Color hyperChartGround(HyperPart part) => part.ground == HyperGroundKind.page
 
 /// The small figures and names round a plot.
 TextStyle hyperChartLabels(HyperPart part) => part.text(
-  part.theme.textTheme.caption.copyWith(
+  part.theme.textTheme.secondary.copyWith(
+    fontSize: 11,
+    height: 14 / 11,
     fontFeatures: const [FontFeature.tabularFigures()],
   ),
-  part.ink(part.colors.inkMuted),
+  part.ink(part.isStrong ? part.colors.inkMuted : part.colors.inkFaint),
 );
 
 /// A bar or a cell of a chart that is picked, faded in over the others.
@@ -303,7 +305,7 @@ class HyperChartLegend extends StatelessWidget {
                 child: Text(
                   label,
                   style: part.text(
-                    part.theme.textTheme.secondary,
+                    part.theme.textTheme.secondary.copyWith(fontSize: 13),
                     part.ink(part.colors.inkMuted),
                   ),
                 ),
@@ -325,7 +327,7 @@ class HyperSwatch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
-    dimension: 10,
+    dimension: 8,
     child: DecoratedBox(
       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     ),
