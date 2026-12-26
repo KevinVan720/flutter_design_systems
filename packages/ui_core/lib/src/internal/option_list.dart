@@ -170,6 +170,16 @@ class RawListKeys {
     return true;
   }
 
+  /// Moves the open list's highlight [by] options, round past the ends: the
+  /// arrows of a list that is no autocomplete's.
+  void step(int by) => _list?._step(by);
+
+  /// Moves the open list's highlight a page on ([by] 1) or back (-1).
+  void page(int by) => _list?._page(by * _pageSize);
+
+  /// Moves the open list's highlight to its [last] option, or its first.
+  void edge({required bool last}) => _list?._edge(last: last);
+
   /// Notes that the list closes: an option was taken.
   void closed() {
     _shown = false;
