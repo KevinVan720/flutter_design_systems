@@ -58,17 +58,17 @@ class _RenderRolled extends RenderProxyBox {
   Animation<double> _presence;
   set presence(Animation<double> value) {
     if (identical(value, _presence)) return;
-    if (attached) _presence.removeListener(markNeedsPaint);
+    if (attached) _presence.removeListener(_moved);
     _presence = value;
-    if (attached) _presence.addListener(markNeedsPaint);
-    markNeedsPaint();
+    if (attached) _presence.addListener(_moved);
+    _moved();
   }
 
   Rolling _way;
   set way(Rolling value) {
     if (value == _way) return;
     _way = value;
-    markNeedsPaint();
+    _moved();
   }
 
   double _from;
@@ -81,15 +81,33 @@ class _RenderRolled extends RenderProxyBox {
   // The side this run began on: a piece that turns back half way goes out where it came in.
   double? _side;
 
+  // A fade is a layer of its own: what cuts the piece off further up has to
+  // cut a layer then, not a drawing.
+  bool _fades = false;
+
+  @override
+  bool get alwaysNeedsCompositing => child != null && _fades;
+
+  void _moved() {
+    final t = _presence.value;
+    final fades = _way == Rolling.key && t > 0 && t < 1;
+    if (fades != _fades) {
+      _fades = fades;
+      markNeedsCompositingBitsUpdate();
+    }
+    markNeedsPaint();
+  }
+
   @override
   void attach(PipelineOwner owner) {
     super.attach(owner);
-    _presence.addListener(markNeedsPaint);
+    _presence.addListener(_moved);
+    _moved();
   }
 
   @override
   void detach() {
-    _presence.removeListener(markNeedsPaint);
+    _presence.removeListener(_moved);
     super.detach();
   }
 
