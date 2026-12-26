@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 
@@ -67,6 +68,52 @@ void main() {
       tester.getRect(find.text('Tasks')).center.dy,
       moreOrLessEquals(button.center.dy, epsilon: 1),
     );
+  });
+
+  testWidgets('Tab and Shift+Tab reach a button in the bar without moving the '
+      'page', (tester) async {
+    final page = ScrollController();
+    addTearDown(page.dispose);
+    await tester.pumpWidget(
+      NothingApp(
+        theme: NothingThemeData.light(),
+        home: CustomScrollView(
+          controller: page,
+          slivers: [
+            const NothingSliverAppBar(title: 'Tasks', actions: [action]),
+            SliverToBoxAdapter(
+              child: NothingButton(
+                onPressed: () {},
+                child: const Text('First'),
+              ),
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 2000)),
+          ],
+        ),
+      ),
+    );
+    bool inBar() => Focus.of(tester.element(find.byType(NothingIcon))).hasFocus;
+    bool inPage() => Focus.of(tester.element(find.text('First'))).hasFocus;
+    for (final from in [0.0, 20.0]) {
+      page.jumpTo(from);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      if (!inBar()) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pumpAndSettle();
+      }
+      expect(inBar(), isTrue);
+      expect(page.offset, from);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(inPage(), isTrue);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+      await tester.pumpAndSettle();
+      expect(inBar(), isTrue);
+      expect(page.offset, from);
+    }
   });
 
   test('a style at another size keeps its letters as close', () {
