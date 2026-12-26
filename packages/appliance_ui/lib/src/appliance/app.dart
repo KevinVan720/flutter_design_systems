@@ -4,6 +4,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -75,7 +76,12 @@ class ApplianceHost extends StatelessWidget {
     final data = density == null ? built : built.copyWith(density: density);
     return AnimatedApplianceTheme(
       data: data,
-      child: ApplianceToaster(child: child),
+      child: Builder(
+        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+          value: _statusBarOver(ApplianceTheme.of(context).colors.housingTop),
+          child: ApplianceToaster(child: child),
+        ),
+      ),
     );
   }
 
@@ -101,6 +107,17 @@ class ApplianceHost extends StatelessWidget {
         DiagnosticsProperty<RawDensity>('density', density, defaultValue: null),
       );
   }
+}
+
+// The phone's status bar over [ground]: light signs over a dark page, dark
+// ones over a light page.
+SystemUiOverlayStyle _statusBarOver(Color ground) {
+  final light = ground.computeLuminance() > .18;
+  return SystemUiOverlayStyle(
+    statusBarColor: const Color(0x00000000),
+    statusBarBrightness: light ? Brightness.light : Brightness.dark,
+    statusBarIconBrightness: light ? Brightness.dark : Brightness.light,
+  );
 }
 
 /// An Appliance app: Flutter's [WidgetsApp] with what Appliance asks of it, as
