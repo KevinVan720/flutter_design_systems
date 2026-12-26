@@ -168,17 +168,13 @@ extension _Projects on _WorkspaceState {
       final next = plan.stage.next;
       final chart = c.chartOf(id);
       final wide = MediaQuery.sizeOf(ctx).width >= 600;
-      final budgetField = ExpressiveFormField(
+      final budgetField = ExpressiveTextField(
         labelText: w.budget,
+        controller: budget.showing(id),
+        suffix: Text(w.hoursUnit),
+        keyboardType: TextInputType.number,
         errorText: budget.error,
-        child: ExpressiveInputGroup(
-          semanticLabel: w.budget,
-          controller: budget.showing(id),
-          trailing: [ExpressiveInputGroup.text(w.hoursUnit)],
-          keyboardType: TextInputType.number,
-          isError: budget.error != null,
-          onChanged: budget.changed,
-        ),
+        onChanged: budget.changed,
       );
       final meter = Semantics(
         label: w.hoursUsed,
@@ -214,24 +210,21 @@ extension _Projects on _WorkspaceState {
         c.setDates(id, range.start, range.end);
       }
 
-      final dates = ExpressiveFormField(
-        labelText: w.dates,
-        // The docked date field's way: the range in a read-only field, as the
-        // budget beside it; a press on it, or its calendar button, raises
-        // Material's range picker in its dialog.
-        child: _RangeText(
-          text: w.dateRange(plan.start, plan.end),
-          builder: (text) => ExpressiveTextField(
-            controller: text,
-            kind: ExpressiveTextFieldKind.outlined,
-            readOnly: true,
-            onTap: pickDates,
-            trailing: ExpressiveIconButton(
-              const ExpressiveGlyph(RawGlyph.calendar),
-              onPressed: pickDates,
-              semanticLabel: RawWidgetsLocalizations.of(ctx)
-                  .dateRangePickerHelpText,
-            ),
+      // The docked date field's way: the range in a read-only field, as the
+      // budget beside it; a press on it, or its calendar button, raises
+      // Material's range picker in its dialog.
+      final dates = _RangeText(
+        text: w.dateRange(plan.start, plan.end),
+        builder: (text) => ExpressiveTextField(
+          labelText: w.dates,
+          controller: text,
+          readOnly: true,
+          onTap: pickDates,
+          trailing: ExpressiveIconButton(
+            const ExpressiveGlyph(RawGlyph.calendar),
+            onPressed: pickDates,
+            semanticLabel: RawWidgetsLocalizations.of(ctx)
+                .dateRangePickerHelpText,
           ),
         ),
       );
