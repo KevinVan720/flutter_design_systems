@@ -13,6 +13,7 @@ Color _ground(BuildContext context) => _ink(context).computeLuminance() > .5
 // The knob is a box as high as the track, the place at its end another.
 Widget _track(BuildContext context, RawConfirmDetails details) {
   final ink = _ink(context);
+  final near = details.progress < .5;
   Widget box(double along, Color color) => Align(
     alignment: AlignmentDirectional(along, 0),
     child: SizedBox.square(dimension: 56, child: ColoredBox(color: color)),
@@ -24,10 +25,21 @@ Widget _track(BuildContext context, RawConfirmDetails details) {
       child: Stack(
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 60, vertical: 8),
+            // Up to the end the knob is not at.
+            padding: EdgeInsetsDirectional.only(
+              start: near ? 60 : 8,
+              end: near && !details.isArmed ? 8 : 60,
+              top: 8,
+              bottom: 8,
+            ),
             child: Center(
               heightFactor: 1,
-              child: Text(details.label, textAlign: TextAlign.center),
+              child: Text(
+                details.label,
+                textAlign: TextAlign.center,
+                // The test's letters are as wide as they are tall.
+                style: const TextStyle(fontSize: 9),
+              ),
             ),
           ),
           if (details.isArmed)
@@ -251,7 +263,12 @@ void main() => testLargeParts(
       columnBuilder: (context, details, cards) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(children: [Text(details.column.label), ?details.column.trailing]),
+          Row(
+            children: [
+              Expanded(child: Text(details.column.label)),
+              ?details.column.trailing,
+            ],
+          ),
           Expanded(child: cards),
         ],
       ),

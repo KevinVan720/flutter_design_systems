@@ -344,6 +344,35 @@ class _Tests {
       expect(tester.getRect(find.byType(RawSlideToConfirm)), track);
     });
 
+    testWidgets('slide to confirm: words that find no room in the middle take '
+        'what is free beside the knob', (tester) async {
+      sized(tester, _phone);
+      const label = 'Slide to pay \$48.00';
+      await tester.pumpWidget(
+        page(SizedBox(width: 264, child: build(label, () {}))),
+      );
+      await tester.pumpAndSettle();
+      final words = tester
+          .renderObjectList<RenderParagraph>(
+            find.descendant(
+              of: find.byType(RawSlideToConfirm),
+              matching: find.byType(RichText),
+            ),
+          )
+          .firstWhere(
+            (words) =>
+                words.text.toPlainText().toLowerCase() == label.toLowerCase(),
+          );
+      final boxes = words.getBoxesForSelection(
+        const TextSelection(baseOffset: 0, extentOffset: label.length),
+      );
+      expect(
+        {for (final box in boxes) box.top.round()},
+        hasLength(1),
+        reason: 'on one line',
+      );
+    });
+
     fits('slide to confirm', () => build('Zum Bezahlen schieben', () {}));
   }
 
@@ -795,7 +824,13 @@ class _Tests {
       expect(next - first, inInclusiveRange(402 * .55, 402 * .95));
     });
 
-    fits('board', () => live(lists()));
+    fits(
+      'board',
+      () => live({
+        'In progress': ['Order paper', 'Write the invitation'],
+        'Review': ['New price list'],
+      }, trailing: (_) => const SizedBox.square(dimension: 40)),
+    );
   }
 
   void suggestion(
@@ -940,6 +975,7 @@ class _Tests {
       });
     }
 
+    // What is inside a row stands in view, though the columns may scroll.
     fits(
       'data table with a row open',
       live,
@@ -968,6 +1004,9 @@ class _Tests {
           await tester.pump();
         }
         expect(find.text(inside), findsOneWidget);
+        final words = tester.getRect(find.text(inside));
+        expect(words.left, greaterThanOrEqualTo(0));
+        expect(words.right, lessThanOrEqualTo(_phone.width));
       },
     );
   }
