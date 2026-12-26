@@ -212,7 +212,7 @@ class _NothingAssistant extends AssistantKit {
 
   @override
   TextStyle figureStyle(BuildContext context) =>
-      _type(context).display.copyWith(fontSize: 26);
+      NothingTextTheme.sized(_type(context).display, 26);
 
   @override
   Widget row(

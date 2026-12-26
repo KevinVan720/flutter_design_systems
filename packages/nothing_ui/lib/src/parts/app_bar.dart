@@ -4,6 +4,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
 import '../theme/style.dart';
+import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
@@ -271,11 +272,9 @@ class NothingBreadcrumb extends StatelessWidget {
 /// The name of a page in its bar: the large one, small. Not exported.
 TextStyle nothingBarTitle(NothingPart part) {
   final large = part.type.display;
-  final share = part.isCompact ? 0.64 : 0.55;
-  return large.copyWith(
-    fontSize: large.fontSize! * share,
-    letterSpacing: (large.letterSpacing ?? 0) * share,
-    wordSpacing: (large.wordSpacing ?? 0) * share,
+  return NothingTextTheme.sized(
+    large,
+    large.fontSize! * (part.isCompact ? 0.64 : 0.55),
   );
 }
 

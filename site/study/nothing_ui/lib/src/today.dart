@@ -91,7 +91,7 @@ extension _Today on _WorkspaceState {
         over: w.week,
         middle: Text(
           w.duration(week),
-          style: type.display.copyWith(fontSize: 34),
+          style: NothingTextTheme.sized(type.display, 34),
         ),
         under: Text(w.toTarget(week, target), style: type.secondary),
       ),
@@ -99,13 +99,16 @@ extension _Today on _WorkspaceState {
         over: w.weekdayShort(studyToday),
         middle: Text(
           w.number(studyToday.day),
-          style: type.figure.copyWith(fontSize: 60),
+          style: NothingTextTheme.sized(type.figure, 60),
         ),
       ),
       _Widget.round(
         onTap: () => go(Place.tasks),
         over: w.openTasks,
-        middle: Text(w.number(open), style: type.figure.copyWith(fontSize: 60)),
+        middle: Text(
+          w.number(open),
+          style: NothingTextTheme.sized(type.figure, 60),
+        ),
       ),
     ];
     return Column(
@@ -158,10 +161,10 @@ extension _Today on _WorkspaceState {
                   // The digits read left to right in every language.
                   textDirection: TextDirection.ltr,
                   maxLines: 1,
-                  style: type.clock.copyWith(
-                    fontSize: size * 0.135,
-                    color: active ? null : colors.inkFaint,
-                  ),
+                  style: NothingTextTheme.sized(
+                    type.clock,
+                    size * 0.12,
+                  ).copyWith(color: active ? null : colors.inkFaint),
                 ),
               ),
             ),

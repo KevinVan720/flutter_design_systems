@@ -68,6 +68,8 @@ final Map<String, Widget Function(VoidCallback? act)> _pressed = {
       NothingButton.primary(onPressed: act, child: const Text('Go')),
   'text button': (act) =>
       NothingButton.text(onPressed: act, child: const Text('Go')),
+  'soft button': (act) =>
+      NothingButton.soft(onPressed: act, child: const Text('Go')),
   'icon button': (act) => NothingIconButton(
     icon: const NothingIcon(NothingIcons.add),
     semanticLabel: 'Add',

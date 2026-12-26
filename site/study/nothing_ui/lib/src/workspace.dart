@@ -334,7 +334,7 @@ class _WorkspaceState extends State<_Workspace> {
                 value,
                 textDirection: TextDirection.ltr,
                 semanticsLabel: w.elapsedLabel(value),
-                style: type.figure.copyWith(fontSize: 28),
+                style: NothingTextTheme.sized(type.figure, 28),
               );
             },
           ),
@@ -412,7 +412,7 @@ class _WorkspaceState extends State<_Workspace> {
             padding: const EdgeInsetsDirectional.only(start: 9),
             child: Text(
               'Stint',
-              style: theme.textTheme.headline.copyWith(fontSize: 26),
+              style: NothingTextTheme.sized(theme.textTheme.headline, 26),
             ),
           ),
           footer: Column(

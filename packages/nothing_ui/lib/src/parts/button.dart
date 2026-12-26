@@ -7,8 +7,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'dots.dart';
+import 'ground.dart';
 
-enum _Kind { outlined, primary, accent, text }
+enum _Kind { outlined, primary, accent, soft, text }
 
 /// A button: words in a pill with a thin edge, which shrinks under a press.
 ///
@@ -78,6 +79,24 @@ class NothingButton extends StatelessWidget {
     this.statesController,
     this.style,
   }) : _kind = _Kind.accent;
+
+  /// A quiet fill without an edge, for a [wide] button under another in a
+  /// dialog.
+  const NothingButton.soft({
+    super.key,
+    required this.onPressed,
+    required this.child,
+    this.onLongPress,
+    this.icon,
+    this.isDestructiveAction = false,
+    this.loading = false,
+    this.wide = false,
+    this.focusNode,
+    this.autofocus = false,
+    this.semanticLabel,
+    this.statesController,
+    this.style,
+  }) : _kind = _Kind.soft;
 
   /// Words without an edge.
   const NothingButton.text({
@@ -151,12 +170,16 @@ class NothingButton extends StatelessWidget {
           : null,
       statesController: statesController,
       mouseCursor: NothingPart.cursor(layers, enabled: press != null),
-      builder: (context, states, _) =>
-          NothingPressable(child: _pill(NothingPart(context, layers, states))),
+      builder: (context, states, _) => NothingPressable(
+        child: _pill(
+          NothingPart(context, layers, states),
+          onCard: NothingGround.isCard(context),
+        ),
+      ),
     );
   }
 
-  Widget _pill(NothingPart part) {
+  Widget _pill(NothingPart part, {required bool onCard}) {
     final c = part.colors;
     final solid = _kind == _Kind.primary || _kind == _Kind.accent;
     final ink = part.ink(switch (_kind) {
@@ -201,6 +224,7 @@ class NothingButton extends StatelessWidget {
             part.isOver
                 ? Color.lerp(c.accent, const Color(0xFFFFFFFF), 0.22)!
                 : c.accent,
+          _Kind.soft => part.over(c.isDark || onCard ? c.disc : c.card),
           _ => part.veil,
         },
         line: _kind == _Kind.outlined ? c.rim : null,

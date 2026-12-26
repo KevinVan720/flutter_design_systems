@@ -115,8 +115,7 @@ extension _Time on _WorkspaceState {
             child: Text(
               w.duration(total),
               maxLines: 1,
-              style: type.display.copyWith(
-                fontSize: 40,
+              style: NothingTextTheme.sized(type.display, 40).copyWith(
                 height: 1.1,
                 color: total == 0 ? colors.inkMuted : colors.ink,
               ),

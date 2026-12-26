@@ -245,15 +245,27 @@ class NothingTextTheme with Diagnosticable {
   /// A short name in capitals over a figure.
   final TextStyle caps;
 
+  /// [style] at another [size]: its letters and words stand as close as they did
+  /// for their size, which `copyWith(fontSize: …)` would leave as they were.
+  ///
+  /// ```dart
+  /// Text('26', style: NothingTextTheme.sized(type.figure, 60))
+  /// ```
+  static TextStyle sized(TextStyle style, double size) {
+    final share = size / (style.fontSize ?? size);
+    return style.copyWith(
+      fontSize: size,
+      letterSpacing: (style.letterSpacing ?? 0) * share,
+      wordSpacing: (style.wordSpacing ?? 0) * share,
+    );
+  }
+
   /// These styles for a desktop, each smaller by its own share: the words of
   /// a row 15, the name of a page 34.
   NothingTextTheme get compact {
     if (density == NothingDensity.compact) return this;
-    TextStyle s(TextStyle style, double share) => style.copyWith(
-      fontSize: style.fontSize! * share,
-      letterSpacing: (style.letterSpacing ?? 0) * share,
-      wordSpacing: (style.wordSpacing ?? 0) * share,
-    );
+    TextStyle s(TextStyle style, double share) =>
+        sized(style, style.fontSize! * share);
     return copyWith(
       density: NothingDensity.compact,
       display: s(display, 34 / 35.6),

@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
+import '../theme/text_theme.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
@@ -379,7 +380,7 @@ class NothingDialPicker extends StatelessWidget {
                     maxLines: 1,
                     textScaler: scaler,
                     style: part.text(
-                      part.type.clock.copyWith(fontSize: size * 0.16),
+                      NothingTextTheme.sized(part.type.clock, size * 0.16),
                       part.ink(c.ink),
                     ),
                   ),
