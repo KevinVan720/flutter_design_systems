@@ -15,6 +15,8 @@
   in a `Column` that lines its children up at the start, and in a `Row`. `BrutalSkeleton.lines` failed with an error in
   a `Row`.
 - `BrutalRule` shows in a `Column` that lines its children up at the start. It drew nothing.
+- The focus bar is 4 px thick, twice as thick as before, so the part the keyboard is on stands out from its neighbours.
+  A `width` in your `BrutalFocusStyle` is kept, and the outline stays 2 px.
 
 ## 5.3.3
 
