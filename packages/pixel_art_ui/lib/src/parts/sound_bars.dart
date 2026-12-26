@@ -70,7 +70,7 @@ class PixelSoundBars extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over [PixelThemeData.soundBarsStyle]:
-  /// [PixelRampStyle.asStyle] or `fill` the blocks that were heard,
+  /// [PixelStyleSlots.ramp] or `fill` the blocks that were heard,
   /// `edge` the others.
   ///
   /// Reads only `fill` and `edge`.

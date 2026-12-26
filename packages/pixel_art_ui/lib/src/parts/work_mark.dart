@@ -47,7 +47,7 @@ class PixelWorkMark extends StatelessWidget {
   final String? semanticLabel;
 
   /// This part's style, over [PixelThemeData.workMarkStyle]: `foreground` the
-  /// dots and the bars, [PixelRampStyle.asStyle] the coin and the block that
+  /// dots and the bars, [PixelStyleSlots.ramp] the coin and the block that
   /// asks.
   ///
   /// Reads only `fill`, `foreground` and `motion`.
