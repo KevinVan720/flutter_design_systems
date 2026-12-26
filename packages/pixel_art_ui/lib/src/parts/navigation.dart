@@ -259,16 +259,27 @@ Widget _stackedPlace(
             ),
             if (_PlaceNames.shownIn(context)) ...[
               const PixelGapY(4),
-              PixelText(
-                d.label,
-                fit: true,
-                textAlign: TextAlign.center,
-                style: look
-                    .text(theme.textTheme.caption)
-                    .copyWith(
-                      color: ink,
-                      fontSize: _PlaceNames.sizeIn(context),
-                    ),
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: _PlaceNames.cutIn(context)
+                      ? grid.art(_nameGap ~/ 2)
+                      : 0,
+                ),
+                child: PixelText(
+                  d.label,
+                  fit: !_PlaceNames.cutIn(context),
+                  maxLines: _PlaceNames.cutIn(context) ? 1 : null,
+                  overflow: _PlaceNames.cutIn(context)
+                      ? TextOverflow.ellipsis
+                      : null,
+                  textAlign: TextAlign.center,
+                  style: look
+                      .text(theme.textTheme.caption)
+                      .copyWith(
+                        color: ink,
+                        fontSize: _PlaceNames.sizeIn(context),
+                      ),
+                ),
               ),
             ],
           ],
@@ -349,16 +360,21 @@ Widget _rowPlace(
   );
 }
 
-// The one size a bar gives its places' names, and whether it shows them.
+// The least art pixels between two names of a bar.
+const int _nameGap = 4;
+
+// The one size a bar gives its places' names, whether it shows them, and
+// whether the longest are cut.
 class _PlaceNames extends InheritedWidget {
   const _PlaceNames({
     required this.size,
     required this.shown,
+    required this.cut,
     required super.child,
   });
 
   final double? size;
-  final bool shown;
+  final bool shown, cut;
 
   static _PlaceNames? _of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PlaceNames>();
@@ -367,9 +383,11 @@ class _PlaceNames extends InheritedWidget {
 
   static bool shownIn(BuildContext context) => _of(context)?.shown ?? true;
 
+  static bool cutIn(BuildContext context) => _of(context)?.cut ?? false;
+
   @override
   bool updateShouldNotify(_PlaceNames old) =>
-      size != old.size || shown != old.shown;
+      size != old.size || shown != old.shown || cut != old.cut;
 }
 
 // How wide each of [words] is on a line, in art pixels.
@@ -423,6 +441,24 @@ List<int>? _placeShares(
   if (need > room) return null;
   final rest = (room - need) ~/ count;
   return [for (final width in widths) width + rest];
+}
+
+// Each place's share of a bar too narrow for its names and the gaps between
+// them: the widest give way, down to two thirds of themselves. Null where that
+// is not enough.
+List<int>? _cutShares(List<int> names, int room) {
+  final shares = [for (final width in names) width + _nameGap];
+  var over = shares.fold(0, (sum, share) => sum + share) - room;
+  while (over > 0) {
+    var widest = 0;
+    for (var i = 1; i < shares.length; i++) {
+      if (shares[i] > shares[widest]) widest = i;
+    }
+    shares[widest]--;
+    if ((shares[widest] - _nameGap) * 3 < names[widest] * 2) return null;
+    over--;
+  }
+  return shares;
 }
 
 // The places as keys of their own, for a bar or a rail outside a scaffold.
@@ -534,30 +570,36 @@ class PixelNavigationBar extends StatelessWidget {
                     style,
                     grid.art(room ~/ items.length),
                   );
-            final shares = _placeShares(
+            final whole = _placeShares(
               context,
               names,
               style,
               size,
               room,
               items.length,
+              padding: _nameGap,
             );
-            // Too narrow for them all on a line, a name wraps at its spaces;
-            // where a word would break, the glyphs stand alone.
-            final shown =
-                shares != null ||
+            // Too narrow for them all on a line, a name wraps at its spaces.
+            // Where a word would break, the longest names are cut, and where
+            // too little of them would be left the glyphs stand alone.
+            final wraps =
+                whole == null &&
                 _wordWidths(
                   context,
                   [for (final name in names) ...name.split(' ')],
                   style,
                   size!,
-                ).every((width) => width <= room ~/ items.length);
+                ).every((width) => width + _nameGap <= room ~/ items.length);
+            final cut = whole == null && !wraps
+                ? _cutShares(_wordWidths(context, names, style, size!), room)
+                : null;
             return _PlaceNames(
               size: size,
-              shown: shown,
+              shown: whole != null || wraps || cut != null,
+              cut: cut != null,
               child: PixelFlexRow(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                flexes: shares ?? [for (final _ in items) 1],
+                flexes: whole ?? cut ?? [for (final _ in items) 1],
                 children: items,
               ),
             );
