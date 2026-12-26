@@ -639,10 +639,6 @@ class RenderHyperSurface extends RenderProxyBox {
     }
   }
 
-  // A menu, a dialog: more of what is behind is blurred than behind a bar.
-  bool get _isHigh =>
-      _piece.face.lift == HyperLift.high || _piece.face.lift == HyperLift.modal;
-
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
 
   @override
@@ -828,7 +824,14 @@ class RenderHyperSurface extends RenderProxyBox {
   ) {
     // The blur is whole from the start and fades in with the rest: one that
     // grows costs the graphics card a new program at every few steps.
-    final sigma = (_isHigh ? 24.0 : 16.0) * _piece.glass!.blur!;
+    final lift = _piece.face.lift;
+    final sigma =
+        switch (lift) {
+          HyperLift.modal => 24.0,
+          HyperLift.high => 20.0,
+          _ => 16.0,
+        } *
+        _piece.glass!.blur!;
     final box = outline.rect;
     // A dark piece takes more from the middle tones than from the light ones,
     // and only then comes the tint.
@@ -842,7 +845,11 @@ class RenderHyperSurface extends RenderProxyBox {
               deepens ? const Color(0x00000000) : tint,
               _piece.glass!.vividness! *
                   (deepens
-                      ? (_isHigh ? 2.05 : 1.9)
+                      ? switch (lift) {
+                          HyperLift.modal => 2.05,
+                          HyperLift.high => 1.7,
+                          _ => 1.9,
+                        }
                       : _piece.isScene
                       ? 1.3
                       : 1.15),

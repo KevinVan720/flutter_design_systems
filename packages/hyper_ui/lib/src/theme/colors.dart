@@ -332,12 +332,22 @@ class HyperColors with Diagnosticable {
   /// are glass, and the picture's colours come through. One of your own stays.
   HyperColors get onPicture {
     final own = isDark ? dark : light;
-    final (over, foot, thin) = isDark
-        ? const (Color(0x8A323232), Color(0x8C262626), Color(0x23FFFFFF))
-        : const (Color(0xAEFFFFFF), Color(0x84FFFFFF), Color(0x11000000));
+    final (over, list, foot, thin) = isDark
+        ? const (
+            Color(0x8A323232),
+            Color(0x78242424),
+            Color(0x8C262626),
+            Color(0x23FFFFFF),
+          )
+        : const (
+            Color(0xAEFFFFFF),
+            Color(0xAEFFFFFF),
+            Color(0x84FFFFFF),
+            Color(0x11000000),
+          );
     return copyWith(
       float: float == own.float ? over : null,
-      menu: menu == own.menu ? over : null,
+      menu: menu == own.menu ? list : null,
       bar: _bar ?? foot,
       veil: veil == own.veil ? thin : null,
       buttonInk: !isDark && buttonInk == own.buttonInk
