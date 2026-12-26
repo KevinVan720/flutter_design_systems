@@ -17,7 +17,8 @@
       "phonePreviewHeight": 290
     },
     "civic": {
-      "phonePreviewHeight": 300
+      "previewHeight": 304,
+      "phonePreviewHeight": 304
     },
     "cyberdeck": {
       "phonePreviewHeight": 290
