@@ -334,6 +334,10 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
     return width;
   }
 
+  // The room above and below the lines.
+  EdgeInsets get _above =>
+      EdgeInsets.only(top: widget.padding.top, bottom: widget.padding.bottom);
+
   // [lines], scrolling sideways where they are wider than their room.
   Widget _scrollable(Widget lines) =>
       NotificationListener<ScrollMetricsNotification>(
@@ -342,6 +346,9 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
           builder: (context, room) => SingleChildScrollView(
             controller: _sideways,
             scrollDirection: Axis.horizontal,
+            // Inside, so that a scroll bar stands under the last line, not on
+            // its letters.
+            padding: _above,
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: room.hasBoundedWidth ? room.maxWidth : 0,
@@ -432,7 +439,9 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [for (var i = 0; i < widget.lines.length; i++) row(i)],
     );
-    if (!widget.wrap) lines = _scrollable(lines);
+    lines = widget.wrap
+        ? Padding(padding: _above, child: lines)
+        : _scrollable(lines);
     final scrolls = _scrolls && !widget.wrap;
     lines = FocusableActionDetector(
       enabled: scrolls,
@@ -467,12 +476,9 @@ class _RawCodeBlockState extends State<RawCodeBlock> {
         isFocused: _focus.value,
         copy: _copy,
       ),
-      Padding(
-        padding: EdgeInsets.only(top: padding.top, bottom: padding.bottom),
-        child: Directionality(
-          textDirection: widget.textDirection ?? TextDirection.ltr,
-          child: lines,
-        ),
+      Directionality(
+        textDirection: widget.textDirection ?? TextDirection.ltr,
+        child: lines,
       ),
     );
   }
