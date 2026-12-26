@@ -5,5 +5,5 @@
     "builder": "Builds the button that opens the menu. It is given a `RawOverlayAnchor` to open and close the menu with.",
     "semanticLabel": "The name of the menu, for a screen reader."
   },
-  "keyboardNote": "On a phone the button turns into its menu and back. Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu."
+  "keyboardNote": "The button turns into its menu and back. Move through the items with the arrow keys, press Enter to choose one and Escape to close the menu."
 }

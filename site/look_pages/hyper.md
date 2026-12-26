@@ -1,6 +1,6 @@
 ## The idea
 
-A page is a pale grey ground with white cards on it, and every row of a card can be pressed. Little is drawn: no lines round things, one blue for what is on and for the main action.
+A page is a pale grey ground with white cards on it. Little is drawn: no lines round things, and one blue for what is on and for the main action.
 
 The character is in how it moves and in what floats. The name of a page is large and shrinks into the bar as you read on. A button grows into its menu. On a page with a picture, cards and bars turn to glass by themselves.
 
@@ -52,7 +52,7 @@ HyperThemeData.light(
 
 ## Menus that grow out of what opens them
 
-On a phone the button of a `HyperMenu` turns into the menu, and back when it closes. A `HyperListTile.choice` shows what is chosen at its end and opens the choice over itself.
+The button of a `HyperMenu` turns into the menu, and back when it closes. A `HyperListTile.choice` shows what is chosen at its end and opens the choice over itself.
 
 ## Glass over a picture
 
