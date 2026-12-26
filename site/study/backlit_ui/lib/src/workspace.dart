@@ -369,7 +369,10 @@ class _WorkspaceState extends State<_Workspace> {
             ),
           ),
           footer: BacklitListTile(
-            leading: BacklitAvatar(initials: _initials(me), size: 30),
+            // Large text takes the whole width, so that no word is broken.
+            leading: large
+                ? null
+                : BacklitAvatar(initials: _initials(me), size: 30),
             title: Text(me),
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),

@@ -494,24 +494,18 @@ class _CardBarsState extends State<_CardBars> {
     final most = bars.fold<double>(0, (most, b) => math.max(most, b.value));
     // The longest leaves a little of its opening dark.
     final full = most * 1.1;
-    return LayoutBuilder(
-      builder: (context, box) {
-        final narrow =
-            box.maxWidth / bars.length <
-            MediaQuery.textScalerOf(context).scale(44);
-        return _Levels(
-          height: 112,
-          levels: [
-            for (final bar in bars)
-              (
-                share: _come && most > 0 ? bar.value / full : 0,
-                now: bar.now,
-                name: narrow ? bar.short(w) : bar.label(w),
-                spoken: bar.spoken(w),
-              ),
-          ],
-        );
-      },
+    return _Levels(
+      height: 112,
+      levels: [
+        for (final bar in bars)
+          (
+            share: _come && most > 0 ? bar.value / full : 0,
+            now: bar.now,
+            name: bar.label(w),
+            short: bar.short(w),
+            spoken: bar.spoken(w),
+          ),
+      ],
     );
   }
 }

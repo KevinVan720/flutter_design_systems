@@ -577,6 +577,7 @@ class _WeekChart extends StatelessWidget {
             share: minutes / most,
             now: addDays(week, i) == studyToday,
             name: words.weekdayShort(addDays(week, i)),
+            short: words.weekdayNarrow(addDays(week, i)),
             spoken:
                 '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
           ),
@@ -589,7 +590,11 @@ class _WeekChart extends StatelessWidget {
 class _Levels extends StatelessWidget {
   const _Levels({required this.levels, this.nameKey, this.height});
 
-  final List<({double share, bool now, String name, String spoken})> levels;
+  /// Each has a [name], or a short one where those have no room side by side.
+  final List<
+    ({double share, bool now, String name, String short, String spoken})
+  >
+  levels;
 
   /// What the keys of the names begin with, before their number.
   final String? nameKey;
@@ -627,26 +632,38 @@ class _Levels extends StatelessWidget {
           ),
       ],
     );
-    final names = Row(
-      children: [
-        for (final (i, level) in levels.indexed)
-          Expanded(
-            child: Semantics(
-              label: level.spoken,
-              excludeSemantics: true,
-              child: Text(
-                level.name,
-                key: nameKey == null ? null : ValueKey('$nameKey-$i'),
-                maxLines: 1,
-                softWrap: false,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.secondary.copyWith(
-                  color: level.now ? c.ink : null,
+    final type = theme.textTheme.secondary;
+    final names = LayoutBuilder(
+      builder: (context, box) {
+        final widest = [
+          for (final level in levels)
+            TextPainter.computeWidth(
+              text: TextSpan(text: level.name, style: type),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            ),
+        ].fold<double>(0, math.max);
+        final isNarrow = widest + 6 > box.maxWidth / levels.length;
+        return Row(
+          children: [
+            for (final (i, level) in levels.indexed)
+              Expanded(
+                child: Semantics(
+                  label: level.spoken,
+                  excludeSemantics: true,
+                  child: Text(
+                    isNarrow ? level.short : level.name,
+                    key: nameKey == null ? null : ValueKey('$nameKey-$i'),
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: type.copyWith(color: level.now ? c.ink : null),
+                  ),
                 ),
               ),
-            ),
-          ),
-      ],
+          ],
+        );
+      },
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
