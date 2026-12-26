@@ -105,15 +105,12 @@ class AuroraAvatar extends StatelessWidget {
               Center(
                 child: Text(
                   initials,
+                  // A count reads "+2" in either direction.
+                  textDirection: initials.startsWith('+')
+                      ? TextDirection.ltr
+                      : null,
                   textScaler: TextScaler.noScaling,
-                  style: part.text(
-                    part.theme.textTheme.caption.copyWith(
-                      fontSize: size / 3,
-                      height: 1.2,
-                      fontVariations: const [FontVariation.weight(600)],
-                    ),
-                    part.ink(c.ink),
-                  ),
+                  style: auroraAvatarLetters(part, size),
                 ),
               ),
               if (picture != null)

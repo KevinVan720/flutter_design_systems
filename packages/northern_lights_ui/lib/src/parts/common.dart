@@ -278,3 +278,13 @@ AuroraStyle? auroraItemStyle(AuroraStyle? style) => style?.copyWith(
   padding: const WidgetStatePropertyAll(null),
   minimumSize: const WidgetStatePropertyAll(null),
 );
+
+/// The initials' style on a picture of someone [size] across. Not exported.
+TextStyle auroraAvatarLetters(AuroraPart part, double size) => part.text(
+  part.theme.textTheme.caption.copyWith(
+    fontSize: size / 3,
+    height: 1.2,
+    fontVariations: const [FontVariation.weight(600)],
+  ),
+  part.ink(part.colors.ink),
+);

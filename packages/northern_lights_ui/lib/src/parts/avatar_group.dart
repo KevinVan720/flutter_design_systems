@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
@@ -73,7 +75,27 @@ class AuroraAvatarGroup extends StatelessWidget {
           style: style,
         ),
     ];
-    final step = size - (overlap ?? size / 7);
+    // The one on top ends short of the letters of the one under it.
+    final step = avatarGroupStep(
+      context,
+      step: size - (overlap ?? size / 7),
+      face: size,
+      ring: 0,
+      initials: [
+        for (final avatar in all.skip(1))
+          if (avatar is AuroraAvatar && avatar.image == null)
+            (
+              avatar.initials,
+              auroraAvatarLetters(
+                AuroraPart(context, [
+                  avatar.style,
+                  AuroraTheme.of(context).avatarStyle,
+                ], const {}),
+                avatar.size,
+              ),
+            ),
+      ],
+    );
     return Semantics(
       container: true,
       label: semanticLabel,
