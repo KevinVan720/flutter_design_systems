@@ -566,6 +566,10 @@ class TermThemeData with Diagnosticable {
     TermStyle? soundBarsStyle,
     TermStyle? swapStyle,
     TermStyle? workMarkStyle,
+    TermStyle? confirmStyle,
+    TermStyle? mentionsStyle,
+    TermStyle? imageViewerStyle,
+    TermStyle? boardStyle,
     TermStyle? chartStyle,
     TermComponentThemes? components,
   }) => TermThemeData.raw(
@@ -663,6 +667,10 @@ class TermThemeData with Diagnosticable {
       soundBars: soundBarsStyle,
       swap: swapStyle,
       workMark: workMarkStyle,
+      confirm: confirmStyle,
+      mentions: mentionsStyle,
+      imageViewer: imageViewerStyle,
+      board: boardStyle,
       chart: chartStyle,
     ),
   );

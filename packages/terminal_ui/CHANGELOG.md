@@ -11,6 +11,16 @@
   words in the app's language and has a slot in the theme.
 - `TermTimelineEntry.mark` puts a mark of your own, such as a `TermWorkMark`, on the line. `TermHoverCard.controller`
   opens the card from a press as well, where there is no pointer.
+- `TermSlideToConfirm` and `TermHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
+  time and may fail: the part shows both.
+- `TermMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `TermThumbnail` and `showTermImageViewer`: a picture opens out of its small one, to turn, zoom and pull away, over a
+  status line.
+- `TermBoard`: columns of cards that move with a mouse, a finger or the keyboard, from cell to cell.
+- `TermTextField.suggestion`: how the text could go on, dim after the cursor as in a shell.
+- `TermDataTable.detailBuilder`: rows that open.
+- `TermMeter.parts`: a meter of several parts, each in a fill and a colour of its own, picked by a pointer, a tap or the
+  arrow keys.
 
 ### Fixed
 

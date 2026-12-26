@@ -7,6 +7,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -568,7 +569,8 @@ class TermTable extends StatelessWidget {
 /// them over numbers), rows that select with a press or Space (`[x]` in
 /// the first column) and open with Enter, the arrows moving a `>` down the
 /// rows, one tab stop for them all. The page's rows come from the
-/// [controller]: its filter, sort and page.
+/// [controller]: its filter, sort and page. With [detailBuilder] a row has
+/// something inside, and a `▸` at its start opens it.
 ///
 /// ```dart
 /// TermDataTable<Map<String, String>>(
@@ -586,6 +588,7 @@ class TermDataTable<R> extends StatelessWidget {
     this.widths = const {},
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.style,
   });
 
@@ -607,6 +610,11 @@ class TermDataTable<R> extends StatelessWidget {
 
   /// A row's Enter, or its press when the table does not select.
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A `▸` at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Overrides, over the theme's [TermComponentThemes.table]: `fill` (a
   /// selected row), `foreground` (the cells) and `edge` (the rule under
@@ -639,10 +647,17 @@ class TermDataTable<R> extends StatelessWidget {
       return math.max(given, heading);
     }
 
+    // The cells before a row's own: the cursor's, or an arrow's, which a finger
+    // needs more of.
+    final before = detailBuilder == null
+        ? 2
+        : _touch(context)
+        ? 5
+        : 3;
     List<Widget> laid(List<Widget> cells, {Widget? lead}) {
       final cols = controller.columns;
       return [
-        SizedBox(width: grid.cols(2), child: lead),
+        SizedBox(width: grid.cols(before), child: lead),
         if (selectable) SizedBox(width: grid.cols(4), child: null),
         for (var i = 0; i < cells.length; i++) ...[
           if (i > 0) SizedBox(width: grid.cols(2)),
@@ -662,7 +677,7 @@ class TermDataTable<R> extends StatelessWidget {
     );
 
     // A cell longer than its column ends in an ellipsis: it says it is cut.
-    final table = DefaultTextStyle.merge(
+    Widget table(double room) => DefaultTextStyle.merge(
       maxLines: 1,
       softWrap: false,
       overflow: TextOverflow.ellipsis,
@@ -670,6 +685,44 @@ class TermDataTable<R> extends StatelessWidget {
         controller: controller,
         selectable: selectable,
         onActivate: onActivate,
+        detailBuilder: detailBuilder,
+        motion: RawMotion.timed(
+          duration: theme.motion.screen,
+          curve: Curves.linear,
+        ),
+        // Drawn from its top down, in from a rule as deep as it is, and as wide
+        // as the room the table has, not as the columns that scroll in it.
+        detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+          sizeFactor: animation,
+          alignment: Alignment.topCenter,
+          child: _DetailRoom(
+            width: room,
+            child: CustomPaint(
+              painter: _DetailRule(
+                box: theme.box,
+                grid: grid,
+                style: theme.textStyle,
+                at: grid.cols(before) / 2,
+                color: rule ?? theme.rule,
+                stroke: termStrokeWidth(theme, grid),
+                textDirection: Directionality.of(context),
+              ),
+              child: Padding(
+                padding: EdgeInsetsDirectional.only(
+                  start: grid.cols(before),
+                  end: grid.cellWidth,
+                  bottom: grid.lineHeight,
+                ),
+                child: DefaultTextStyle(
+                  style: theme.textStyle
+                      .merge(rest.textStyle)
+                      .copyWith(color: rest.foregroundColor),
+                  child: detail,
+                ),
+              ),
+            ),
+          ),
+        ),
         headerBuilder: (context, column, sort, states) {
           final lit = states.contains(WidgetState.pressed);
           final focused = !lit && states.contains(WidgetState.focused);
@@ -733,7 +786,7 @@ class TermDataTable<R> extends StatelessWidget {
             // a finger has six cells of it.
             row[0] = const SizedBox.shrink();
             row[1] = SizedBox(
-              width: grid.cols(6),
+              width: grid.cols(before + 4),
               height: height,
               child: RawButton(
                 onPressed: controller.togglePage,
@@ -750,7 +803,9 @@ class TermDataTable<R> extends StatelessWidget {
                   final held = states.contains(WidgetState.pressed);
                   final keys = !held && states.contains(WidgetState.focused);
                   return Padding(
-                    padding: EdgeInsetsDirectional.only(start: grid.cols(2)),
+                    padding: EdgeInsetsDirectional.only(
+                      start: grid.cols(before),
+                    ),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: ColoredBox(
@@ -811,7 +866,16 @@ class TermDataTable<R> extends StatelessWidget {
               : _clear;
           final out = laid(
             cells,
-            lead: focused ? mark('>', theme.onAccent) : null,
+            lead: switch (row.toggleExpanded) {
+              final toggle? => _RowArrow(
+                isOpen: row.isExpanded,
+                onTap: toggle,
+                color: focused ? theme.onAccent : null,
+              ),
+              null when !focused => null,
+              null when before == 2 => mark('>', theme.onAccent),
+              null => Center(child: mark('>', theme.onAccent)),
+            },
           );
           if (selectable) {
             // Held, the row's box is in inverse video, as a button's cells
@@ -865,18 +929,20 @@ class TermDataTable<R> extends StatelessWidget {
         LayoutBuilder(
           builder: (context, box) {
             final cols = controller.columns;
-            var cells = 2 + (selectable ? 4 : 0) + 2 * (cols.length - 1);
+            var cells = before + (selectable ? 4 : 0) + 2 * (cols.length - 1);
             for (final c in cols) {
               // A column without a width: its heading and a sort mark.
               cells += span(c) ?? grid.colsIn(grid.widthOf(c.label)) + 2;
             }
             final width = grid.cols(cells);
-            if (!box.hasBoundedWidth || width <= box.maxWidth) return table;
+            if (!box.hasBoundedWidth || width <= box.maxWidth) {
+              return table(double.infinity);
+            }
             return SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: ConstrainedBox(
                 constraints: BoxConstraints(minWidth: width),
-                child: IntrinsicWidth(child: table),
+                child: IntrinsicWidth(child: table(box.maxWidth)),
               ),
             );
           },
@@ -884,6 +950,180 @@ class TermDataTable<R> extends StatelessWidget {
       ),
     );
   }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IntProperty('rows', controller.rows.length))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The arrow at a row's start, which turns down as the row opens. The row itself
+// says whether it is open, and opens by the arrow keys.
+class _RowArrow extends StatefulWidget {
+  const _RowArrow({
+    required this.isOpen,
+    required this.onTap,
+    required this.color,
+  });
+
+  final bool isOpen;
+  final VoidCallback onTap;
+  final Color? color;
+
+  @override
+  State<_RowArrow> createState() => _RowArrowState();
+}
+
+class _RowArrowState extends State<_RowArrow> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final glyphs = theme.glyphs;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Center(
+            child: Text(
+              widget.isOpen
+                  ? glyphs.expanded
+                  : Directionality.of(context) == TextDirection.rtl
+                  ? glyphs.collapsedRtl
+                  : glyphs.collapsed,
+              style: theme.textStyle.copyWith(
+                color: widget.color ?? (_over ? theme.accent : theme.dim),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// What is inside a row: as wide as the room, however wide the table that scrolls
+// in it, whose columns it says nothing to.
+class _DetailRoom extends SingleChildRenderObjectWidget {
+  const _DetailRoom({required this.width, required Widget super.child});
+
+  final double width;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      _RenderDetailRoom(width, Directionality.of(context));
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    // ignore: library_private_types_in_public_api
+    _RenderDetailRoom renderObject,
+  ) => renderObject
+    ..width = width
+    ..textDirection = Directionality.of(context);
+}
+
+class _RenderDetailRoom extends RenderShiftedBox {
+  _RenderDetailRoom(this._width, this._textDirection) : super(null);
+
+  double _width;
+  set width(double value) {
+    if (value == _width) return;
+    _width = value;
+    markNeedsLayout();
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value == _textDirection) return;
+    _textDirection = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
+
+  BoxConstraints _inner(BoxConstraints constraints) =>
+      BoxConstraints.tightFor(width: math.min(_width, constraints.maxWidth));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    Size(constraints.maxWidth, child!.getDryLayout(_inner(constraints)).height),
+  );
+
+  @override
+  void performLayout() {
+    final child = this.child!
+      ..layout(_inner(constraints), parentUsesSize: true);
+    size = constraints.constrain(Size(constraints.maxWidth, child.size.height));
+    (child.parentData! as BoxParentData).offset = Offset(
+      _textDirection == TextDirection.rtl ? size.width - child.size.width : 0,
+      0,
+    );
+  }
+}
+
+// The rule down what is inside a row, under the row's arrow; it ends half a line
+// short, before the next row.
+class _DetailRule extends CustomPainter {
+  const _DetailRule({
+    required this.box,
+    required this.grid,
+    required this.style,
+    required this.at,
+    required this.color,
+    required this.stroke,
+    required this.textDirection,
+  });
+
+  final TermBoxSet box;
+  final TermGrid grid;
+  final TextStyle style;
+  final double at;
+  final Color color;
+  final double stroke;
+  final TextDirection textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final x = textDirection == TextDirection.rtl ? size.width - at : at;
+    canvas
+      ..save()
+      ..translate(x - grid.cellWidth / 2, 0);
+    TermRulePainter(
+      box: box,
+      grid: grid,
+      glyphStyle: style,
+      color: color,
+      stroke: stroke,
+      axis: Axis.vertical,
+    ).paint(
+      canvas,
+      Size(grid.cellWidth, math.max(0, size.height - grid.lineHeight)),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_DetailRule old) =>
+      old.box != box ||
+      old.grid != grid ||
+      old.style != style ||
+      old.at != at ||
+      old.color != color ||
+      old.stroke != stroke ||
+      old.textDirection != textDirection;
 }
 
 /// The shade a selected row sits on: the rule's colour, faint, over the

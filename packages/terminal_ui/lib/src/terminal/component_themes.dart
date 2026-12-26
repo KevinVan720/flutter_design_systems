@@ -89,6 +89,10 @@ class TermComponentThemes with Diagnosticable {
     this.soundBars,
     this.swap,
     this.workMark,
+    this.confirm,
+    this.mentions,
+    this.imageViewer,
+    this.board,
     this.chart,
   });
 
@@ -293,6 +297,18 @@ class TermComponentThemes with Diagnosticable {
   /// The style of [TermWorkMark], under each one's own `style:`. Reads foreground (the sign), motion.
   final TermStyle? workMark;
 
+  /// The style of [TermSlideToConfirm] and [TermHoldToConfirm], under each one's own `style:`. Reads fill (the cells filled), foreground (the words), edge (the frame or the brackets), textStyle.
+  final TermStyle? confirm;
+
+  /// The style of [TermMentions]' list, under each one's own `style:`: its pane's fill, edge, padding, textStyle and outline.
+  final TermStyle? mentions;
+
+  /// The style of the status line under the images of [showTermImageViewer], and of the one a [TermThumbnail] shows under the pointer and the keyboard. Reads fill, foreground, textStyle.
+  final TermStyle? imageViewer;
+
+  /// The style of a [TermBoard]'s cards, under each one's own `style:`, at each of their states. Reads fill, foreground, edge (the frame), padding, textStyle.
+  final TermStyle? board;
+
   /// The style of [TermSparkline], [TermBarChart], [TermLineChart] and [TermAreaChart], under each one's own `style:`. Reads foreground (the marks), edge (the axes).
   final TermStyle? chart;
 
@@ -364,6 +380,10 @@ class TermComponentThemes with Diagnosticable {
     TermStyle? soundBars,
     TermStyle? swap,
     TermStyle? workMark,
+    TermStyle? confirm,
+    TermStyle? mentions,
+    TermStyle? imageViewer,
+    TermStyle? board,
     TermStyle? chart,
   }) => TermComponentThemes(
     button: button ?? this.button,
@@ -432,6 +452,10 @@ class TermComponentThemes with Diagnosticable {
     soundBars: soundBars ?? this.soundBars,
     swap: swap ?? this.swap,
     workMark: workMark ?? this.workMark,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    imageViewer: imageViewer ?? this.imageViewer,
+    board: board ?? this.board,
     chart: chart ?? this.chart,
   );
 
@@ -510,6 +534,10 @@ class TermComponentThemes with Diagnosticable {
       soundBars: s(a.soundBars, b.soundBars),
       swap: s(a.swap, b.swap),
       workMark: s(a.workMark, b.workMark),
+      confirm: s(a.confirm, b.confirm),
+      mentions: s(a.mentions, b.mentions),
+      imageViewer: s(a.imageViewer, b.imageViewer),
+      board: s(a.board, b.board),
       chart: s(a.chart, b.chart),
     );
   }
@@ -583,6 +611,10 @@ class TermComponentThemes with Diagnosticable {
       other.soundBars == soundBars &&
       other.swap == swap &&
       other.workMark == workMark &&
+      other.confirm == confirm &&
+      other.mentions == mentions &&
+      other.imageViewer == imageViewer &&
+      other.board == board &&
       other.chart == chart;
 
   @override
@@ -653,6 +685,10 @@ class TermComponentThemes with Diagnosticable {
     soundBars,
     swap,
     workMark,
+    confirm,
+    mentions,
+    imageViewer,
+    board,
     chart,
   ]);
 
@@ -726,6 +762,10 @@ class TermComponentThemes with Diagnosticable {
       ('soundBars', soundBars),
       ('swap', swap),
       ('workMark', workMark),
+      ('confirm', confirm),
+      ('mentions', mentions),
+      ('imageViewer', imageViewer),
+      ('board', board),
       ('chart', chart),
     ]) {
       properties.add(

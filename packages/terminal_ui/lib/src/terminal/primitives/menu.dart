@@ -38,6 +38,7 @@ class TermMenuRow extends StatelessWidget {
     this.trailing,
     this.checked,
     this.danger = false,
+    this.lines,
     this.style,
   });
 
@@ -68,6 +69,9 @@ class TermMenuRow extends StatelessWidget {
   /// Whether it destroys something: in the danger colour, `✗` before the
   /// text.
   final bool danger;
+
+  /// The lines it takes; null: one, two for a finger.
+  final int? lines;
 
   @override
   Widget build(BuildContext context) {
@@ -172,7 +176,7 @@ class TermMenuRow extends StatelessWidget {
       // spans the menu's width.
       height: termControlSize(
         own,
-        Size(0, grid.lineHeight * (touch ? 2 : 1)),
+        Size(0, grid.lineHeight * (lines ?? (touch ? 2 : 1))),
       ).height,
       child: Padding(
         padding:

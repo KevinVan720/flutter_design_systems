@@ -26,6 +26,7 @@ export 'src/terminal/primitives/menu.dart';
 export 'src/terminal/primitives/menu_marks.dart';
 export 'src/terminal/primitives/pointer.dart';
 export 'src/terminal/primitives/reveal.dart';
+export 'src/terminal/primitives/searching.dart';
 export 'src/terminal/primitives/shell_face.dart';
 export 'src/terminal/primitives/snap.dart';
 export 'src/terminal/primitives/spring.dart';

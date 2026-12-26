@@ -19,6 +19,7 @@ import '../primitives/words.dart';
 import '../style.dart';
 import '../theme.dart';
 import 'editing.dart';
+import 'key_hint.dart';
 import '../primitives/style_slots.dart';
 
 /// A text field drawn as a terminal form draws one: three lines tall, a
@@ -96,6 +97,7 @@ class TermTextField extends StatefulWidget {
     this.prefixText,
     this.suffixText,
     this.suffix,
+    this.suggestion,
     this.framed = true,
   }) : assert(lines >= 1),
        inline = false,
@@ -145,6 +147,7 @@ class TermTextField extends StatefulWidget {
     this.prefixText,
     this.suffixText,
     this.suffix,
+    this.suggestion,
   }) : inline = true,
        framed = true,
        lines = 1;
@@ -274,6 +277,12 @@ class TermTextField extends StatefulWidget {
   /// reveals a password, a `[×]` that clears.
   final Widget? suffix;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands dim after it, as a shell shows the command
+  /// it remembers. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one
+  /// word, Escape hides it; typing the same letters goes on with it. Null: none.
+  final String? suggestion;
+
   @override
   State<TermTextField> createState() => _TermTextFieldState();
 
@@ -290,6 +299,7 @@ class TermTextField extends StatefulWidget {
       ..add(IntProperty('lines', lines, defaultValue: 1))
       ..add(StringProperty('prefixText', prefixText, defaultValue: null))
       ..add(StringProperty('suffixText', suffixText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(IntProperty('labelCols', labelCols, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'readOnly'))
@@ -466,6 +476,9 @@ class _TermTextFieldState extends State<TermTextField> {
       style: fieldStyle,
       cursorWidth: 0,
       cursorHeight: grid.fontSize * 1.25,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: theme.dim),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       keyboardAppearance: theme.brightness,
       hintText: hint,
       contextMenuBuilder: TermTextContextMenu.editable,
@@ -486,20 +499,30 @@ class _TermTextFieldState extends State<TermTextField> {
         final open = TermListOpen.maybeOf(context);
         if (open != null) control = Semantics(expanded: open, child: control);
         if (enabled && !widget.readOnly) {
-          control = CustomPaint(
-            painter: _Caret(
-              field: _input,
-              focus: _focus,
-              controller: _controller,
-              on: _caretOn,
-              color: caret,
-              width: grid.cellWidth,
-              height: grid.fontSize * 1.25,
-              stroke: termStrokeWidth(theme, grid),
-              shape: theme.cursor.shape,
-              mark: termCursorMarkWidth(theme, grid),
-              rtl: rtl,
+          // The caret stands behind the letter it is on. Before suggested words it
+          // is over their first, with the letter in the colour of words on it.
+          final next = field.suggested?.characters.first;
+          final painter = _Caret(
+            field: _input,
+            focus: _focus,
+            controller: _controller,
+            on: _caretOn,
+            color: caret,
+            width: grid.cellWidth,
+            height: grid.fontSize * 1.25,
+            stroke: termStrokeWidth(theme, grid),
+            shape: theme.cursor.shape,
+            mark: termCursorMarkWidth(theme, grid),
+            rtl: rtl,
+            letter: next == null || next.trim().isEmpty ? null : next,
+            letterStyle: words.copyWith(
+              color: theme.onAccent,
+              fontSize: grid.fontSize,
             ),
+          );
+          control = CustomPaint(
+            painter: next == null ? painter : null,
+            foregroundPainter: next == null ? null : painter,
             child: KeyedSubtree(key: _input, child: control),
           );
         }
@@ -727,6 +750,8 @@ class _Caret extends CustomPainter {
     required this.shape,
     required this.mark,
     required this.rtl,
+    this.letter,
+    this.letterStyle,
   }) : super(repaint: Listenable.merge([focus, controller, on]));
 
   final GlobalKey field;
@@ -740,6 +765,10 @@ class _Caret extends CustomPainter {
   final TermCursorShape shape;
   final double mark;
   final bool rtl;
+
+  // The letter it covers, drawn over it: the first of suggested words.
+  final String? letter;
+  final TextStyle? letterStyle;
 
   static RenderEditable? _editable(RenderObject? node) {
     if (node == null || node is RenderEditable) return node as RenderEditable?;
@@ -799,6 +828,20 @@ class _Caret extends CustomPainter {
       }
     } else if (on.value) {
       canvas.drawRect(rect, Paint()..color = color);
+      if (letter case final letter?) {
+        final painter = TextPainter(
+          text: TextSpan(text: letter, style: letterStyle),
+          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        )..layout();
+        painter.paint(
+          canvas,
+          Offset(
+            rtl ? rect.right - painter.width : rect.left,
+            rect.center.dy - painter.height / 2,
+          ),
+        );
+        painter.dispose();
+      }
     } else {
       canvas.drawRect(
         rect.deflate(stroke / 2),
@@ -822,7 +865,51 @@ class _Caret extends CustomPainter {
       old.stroke != stroke ||
       old.shape != shape ||
       old.mark != mark ||
-      old.rtl != rtl;
+      old.rtl != rtl ||
+      old.letter != letter ||
+      old.letterStyle != letterStyle;
+}
+
+// What takes the suggested words, behind them: the key's name, or on a phone an
+// arrow in brackets.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final keys = termKeysShown(context);
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final glyph = rtl ? theme.glyphs.back : theme.glyphs.forward;
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: grid.cellWidth),
+          child: ColoredBox(
+            color: termNeutralTagGround(theme.rule, theme.background),
+            child: Text(
+              keys
+                  ? ' ${termKeyLabel(const SingleActivator(LogicalKeyboardKey.tab))} '
+                  : '  $glyph  ',
+              maxLines: 1,
+              softWrap: false,
+              textDirection: TextDirection.ltr,
+              // The cells are the field's, which has grown with the reader's
+              // text already.
+              textScaler: MediaQuery.textScalerOf(context),
+              style: theme.textStyle,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 // Words longer than their line, while the keyboard is elsewhere: the last

@@ -18,6 +18,8 @@ import '../style.dart';
 import '../theme.dart';
 import 'feedback.dart';
 
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
+
 /// A slider: a rule across its width, the part up to the value heavy in
 /// the accent, the value a block one cell wide that steps from cell to
 /// cell: `━━━━━━█──────────`. The arrows move it by [step], Page Up and
@@ -455,6 +457,9 @@ class TermRangeSlider extends StatelessWidget {
 /// ```dart
 /// TermMeter(value: 0.72, label: Text('disk'), reading: Text('7.2 of 10 GB'))
 /// ```
+///
+/// What it measures in several parts, each in a fill and a colour of its own, is
+/// a [TermMeter.parts].
 class TermMeter extends StatelessWidget {
   /// A meter [value] full.
   const TermMeter({
@@ -466,7 +471,44 @@ class TermMeter extends StatelessWidget {
     this.high = 0.7,
     this.full = 0.9,
     this.style,
-  });
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts], as wide as its line: each part's cells in a
+  /// fill and a colour of its own (`████ ▒▒▒ ╱╱ ·····`), and a line for each
+  /// under them with its fill, its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part, and the others step
+  /// back.
+  ///
+  /// ```dart
+  /// TermMeter.parts(
+  ///   const [RawMeterPart('photos', 84.2), RawMeterPart('videos', 61)],
+  ///   label: const Text('disk'),
+  ///   total: 256,
+  ///   freeLabel: 'free',
+  ///   formatValue: (value) => '$value GB',
+  /// )
+  /// ```
+  const TermMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.reading,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.style,
+  }) : value = 0,
+       cols = 20,
+       high = 1,
+       full = 1;
 
   /// Overrides, over the theme's [TermComponentThemes.meter]: `fill` (the
   /// blocks, over the tone's colour) and `edge` (the dots of the cells left).
@@ -475,13 +517,34 @@ class TermMeter extends StatelessWidget {
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
+  /// The parts, in order ([TermMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words (`free`), which makes it a part to pick
+  /// as the others; null: only empty cells.
+  final String? freeLabel;
+
+  /// A part's value in words (`84.2 GB`); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the bar with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
   /// How full, 0 to 1.
   final double value;
 
   /// What it measures.
   final Widget label;
 
-  /// The reading written after it; null: the percentage.
+  /// The reading written after it; null: the percentage, or of [parts] nothing.
   final Widget? reading;
 
   /// The bar's width in cells.
@@ -495,6 +558,7 @@ class TermMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = TermTheme.of(context);
     final grid = context.termGrid;
     final v = value.clamp(0.0, 1.0);
@@ -616,8 +680,350 @@ class TermMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(DiagnosticsProperty<Widget>('label', label));
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(ObjectFlagProperty.has('formatValue', formatValue))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(ObjectFlagProperty.has('onActivePartChanged', onActivePartChanged));
   }
+}
+
+// What the parts are filled with, in order: told apart without their colours.
+const List<String> _fills = ['█', '▒', '╱', '░', '▚', '▓'];
+// The same for bars of plain characters.
+const List<String> _asciiFills = ['#', '=', '/', '+', '%', 'o'];
+
+// A part's fill and its colour; what is free is an empty cell's dot.
+({String? glyph, Color color}) _fillOf(
+  TermThemeData theme,
+  RawStyleOf own,
+  int i,
+  Color? given,
+) {
+  final slots = [
+    theme.accent,
+    TermAnsi.magenta.of(theme.palette),
+    TermAnsi.yellow.of(theme.palette),
+    TermAnsi.green.of(theme.palette),
+    TermAnsi.blue.of(theme.palette),
+    TermAnsi.red.of(theme.palette),
+  ];
+  final full = theme.bars.full;
+  final plain = full != null && full.codeUnits.every((unit) => unit < 128);
+  final fills = plain ? _asciiFills : _fills;
+  return (
+    glyph: fills[i % fills.length],
+    color: given ?? slots[i % slots.length],
+  );
+}
+
+// A meter of several parts: its label and reading, the bar, a line a part.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final TermMeter meter;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final own = RawStyleOf([meter.style, theme.components.meter], const {});
+    final words = theme.textStyle.merge(own.textStyle);
+    return termSized(
+      own,
+      RawPartsMeter(
+        parts: meter.parts!,
+        total: meter.total,
+        freeLabel: meter.freeLabel,
+        formatValue: meter.formatValue,
+        onActivePartChanged: meter.onActivePartChanged,
+        semanticLabel: termTextOf(meter.label) ?? '',
+        motion: RawMotion.timed(
+          duration: theme.motion.screen,
+          curve: Curves.linear,
+        ),
+        builder: (context, details) => Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              spacing: grid.cols(2),
+              children: [
+                termLabel(
+                  context,
+                  meter.label,
+                  style: words.copyWith(color: theme.dim),
+                ),
+                if (meter.reading case final reading?)
+                  termLabel(context, reading, style: words),
+              ],
+            ),
+            RawPartsMeterBar(
+              child: SizedBox(
+                height: grid.lineHeight,
+                child: CustomPaint(
+                  painter: _PartsPainter(
+                    grid: grid,
+                    style: words,
+                    parts: [
+                      for (final (i, part) in details.parts.indexed)
+                        (
+                          start: part.start,
+                          share: part.share,
+                          glyph: _fillOf(theme, own, i, part.color).glyph!,
+                          color: details.active == null || details.active == i
+                              ? _fillOf(theme, own, i, part.color).color
+                              : theme.rule,
+                        ),
+                    ],
+                    empty: details.active == details.parts.length
+                        ? theme.foreground
+                        : own.sideColor ?? theme.rule,
+                    textDirection: Directionality.of(context),
+                  ),
+                ),
+              ),
+            ),
+            if (meter.legend) _legend(context, details, own, words),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf own,
+    TextStyle words,
+  ) {
+    final theme = TermTheme.of(context);
+    final grid = context.termGrid;
+    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
+    final all = [...details.parts, ?details.free];
+    // The widest line: its fill, its name, two dots, its value.
+    final widest = all
+        .map(
+          (part) =>
+              grid.widthOf(part.label) +
+              grid.widthOf(part.valueText) +
+              grid.cols(9),
+        )
+        .fold(0.0, math.max);
+    // Where a line has no room for both, the value goes under the name.
+    Widget row(int i, {required bool stacked}) {
+      final part = all[i];
+      final free = i == details.parts.length;
+      final fill = _fillOf(theme, own, i, part.color);
+      final picked = details.active == i;
+      final cursor = picked && details.states.contains(WidgetState.focused);
+      final ink = cursor
+          ? theme.onAccent
+          : picked && details.activeBy != null
+          ? theme.accent
+          : words.color ?? theme.foreground;
+      final said = words.copyWith(color: ink);
+      return RawPartsMeterItem(
+        index: i,
+        child: TermCursorCells(
+          focus: cursor ? 1 : 0,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: grid.lines(touch ? 2 : 1)),
+            child: Padding(
+              padding: grid.cells(1),
+              child: Row(
+                children: [
+                  Text(
+                    free ? '··' : fill.glyph! * 2,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: words.copyWith(
+                      color: cursor
+                          ? theme.onAccent
+                          : free
+                          ? theme.dim
+                          : fill.color,
+                    ),
+                  ),
+                  SizedBox(width: grid.cellWidth),
+                  if (stacked)
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(part.label, style: said),
+                          Text(part.valueText, style: said),
+                        ],
+                      ),
+                    )
+                  else ...[
+                    Expanded(
+                      child: CustomPaint(
+                        painter: _LeaderPainter(
+                          grid: grid,
+                          after: grid.widthOf(part.label),
+                          color: cursor ? theme.onAccent : theme.rule,
+                          textDirection: Directionality.of(context),
+                        ),
+                        child: Text(part.label, style: said),
+                      ),
+                    ),
+                    SizedBox(width: grid.cellWidth),
+                    Text(
+                      part.valueText,
+                      maxLines: 1,
+                      softWrap: false,
+                      style: said,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        final cells = grid.colsIn(box.maxWidth);
+        final two = grid.cols(cells) >= widest * 2 + grid.cols(4);
+        final across = two ? (cells - 4) ~/ 2 : cells;
+        final stacked = grid.cols(across) < widest - grid.cols(3);
+        return Wrap(
+          spacing: grid.cols(4),
+          children: [
+            for (var i = 0; i < all.length; i++)
+              SizedBox(
+                width: grid.cols(across),
+                child: row(i, stacked: stacked),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+typedef _PartCells = ({double start, double share, String glyph, Color color});
+
+// The parts' cells, each in its fill, the last of a part's cells left free
+// before the next, and a dot in every cell that is empty.
+class _PartsPainter extends CustomPainter {
+  const _PartsPainter({
+    required this.grid,
+    required this.style,
+    required this.parts,
+    required this.empty,
+    required this.textDirection,
+  });
+
+  final TermGrid grid;
+  final TextStyle style;
+  final List<_PartCells> parts;
+  final Color empty;
+  final TextDirection textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cw = grid.cellWidth;
+    final cells = grid.colsIn(size.width);
+    final rtl = textDirection == TextDirection.rtl;
+    double x(int from, int count) =>
+        rtl ? size.width - cw * (from + count) : cw * from;
+    var at = 0;
+    for (final part in parts) {
+      if (part.share <= 0) continue;
+      final from = math.max(at, (part.start * cells).round());
+      final to = math.max(
+        from + 1,
+        math.min(cells, ((part.start + part.share) * cells).round()),
+      );
+      if (from >= cells) break;
+      final count = to - from > 1 && to < cells ? to - from - 1 : to - from;
+      _run(canvas, size, part.glyph * count, part.color, x(from, count));
+      at = to;
+    }
+    if (at < cells) {
+      final dot = Paint()..color = empty;
+      for (var i = at; i < cells; i++) {
+        canvas.drawCircle(
+          Offset(x(i, 1) + cw / 2, size.height / 2),
+          grid.fontSize * 0.1,
+          dot,
+        );
+      }
+    }
+  }
+
+  void _run(Canvas canvas, Size size, String text, Color color, double left) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: style.copyWith(
+          color: color,
+          fontSize: grid.fontSize,
+          height: grid.heightFactor,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+      maxLines: 1,
+    )..layout();
+    painter.paint(canvas, Offset(left, (size.height - painter.height) / 2));
+    painter.dispose();
+  }
+
+  @override
+  bool shouldRepaint(_PartsPainter old) =>
+      old.grid != grid ||
+      old.style != style ||
+      !listEquals(old.parts, parts) ||
+      old.empty != empty ||
+      old.textDirection != textDirection;
+}
+
+// The dots from a name to its value, a cell's pitch apart.
+class _LeaderPainter extends CustomPainter {
+  const _LeaderPainter({
+    required this.grid,
+    required this.after,
+    required this.color,
+    required this.textDirection,
+  });
+
+  final TermGrid grid;
+  final double after;
+  final Color color;
+  final TextDirection textDirection;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final cw = grid.cellWidth;
+    final first = (after / cw).round() + 1;
+    final cells = grid.colsIn(size.width);
+    final dot = Paint()..color = color;
+    for (var i = first; i < cells; i++) {
+      final x = cw * (i + 0.5);
+      canvas.drawCircle(
+        Offset(
+          textDirection == TextDirection.rtl ? size.width - x : x,
+          size.height / 2,
+        ),
+        grid.fontSize * 0.06,
+        dot,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_LeaderPainter old) =>
+      old.grid != grid ||
+      old.after != after ||
+      old.color != color ||
+      old.textDirection != textDirection;
 }
 
 /// A rating: a mark a step, `*` given and `·` not, and the count after it:
