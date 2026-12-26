@@ -156,7 +156,7 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('a new task slides in over Today and leaves to Tasks', (
+  testWidgets('a new task slides in over Today and leaves to Today', (
     tester,
   ) async {
     window(tester, 390);
@@ -169,8 +169,8 @@ void main() {
     await tester.binding.handlePopRoute();
     await rest(tester);
     await rest(tester);
-    expect(find.byKey(const ValueKey('today-timer-card')), findsNothing);
-    expect(find.byType(OneSliverListGroup), findsWidgets);
+    expect(find.byKey(const ValueKey('today-timer-card')), findsOneWidget);
+    expect(find.byType(OneSliverListGroup), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

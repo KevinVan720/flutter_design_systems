@@ -2,22 +2,31 @@ part of '../stint_one_design.dart';
 
 extension _Report on _WorkspaceState {
   /// The figures of a weekly review over the two charts behind them.
-  Widget _report(double width) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: _gap,
-    children: [
-      StintColumns(
-        minWidth: 200 * em,
-        spacing: _gap,
-        children: [for (final stat in _weekStats()) OneCard(child: stat)],
-      ),
-      StintColumns(
-        minWidth: 420 * em,
-        spacing: _gap,
-        children: [_hoursChart(), _estimateChart()],
-      ),
-    ],
-  );
+  Widget _report(double width) {
+    // On a phone two figures stand beside each other, and the third over the
+    // chart it is about.
+    final beside = width >= 3 * 200 * em;
+    final held = _heldEstimate();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: _gap,
+      children: [
+        StintColumns(
+          minWidth: beside ? 200 * em : 150 * em,
+          spacing: beside ? _gap : 12,
+          children: [
+            for (final stat in [..._weekStats(), if (beside) ?held])
+              OneCard(child: stat),
+          ],
+        ),
+        StintColumns(
+          minWidth: 420 * em,
+          spacing: _gap,
+          children: [_hoursChart(), _estimateChart(beside ? null : held)],
+        ),
+      ],
+    );
+  }
 
   List<Widget> _weekStats() {
     final (:total, :change, :average, :days) = c.weekReview;
@@ -38,15 +47,18 @@ extension _Report on _WorkspaceState {
         value: w.duration(average),
         comparison: w.overDays(days),
       ),
-      // How many finished tasks held their estimate, once there is one.
-      if (c.measuredTasks.length case final all when all > 0)
-        OneStat(
-          label: w.withinEstimate,
-          value: w.countOf(c.withinEstimate, all),
-          comparison: w.finishedTasks,
-        ),
     ];
   }
+
+  // How many finished tasks held their estimate, once there is one.
+  Widget? _heldEstimate() => switch (c.measuredTasks.length) {
+    0 => null,
+    final all => OneStat(
+      label: w.withinEstimate,
+      value: w.countOf(c.withinEstimate, all),
+      comparison: w.finishedTasks,
+    ),
+  };
 
   Widget _hoursChart() {
     final hours = c.hoursGrid;
@@ -66,12 +78,13 @@ extension _Report on _WorkspaceState {
     );
   }
 
-  Widget _estimateChart() => _Section(
+  Widget _estimateChart(Widget? held) => _Section(
     title: w.estimateAndActual,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
+        ?held,
         Text(
           c.measuredTasks.isEmpty ? w.noMeasuredTasks : w.estimateAndActualHelp,
           style: theme.textTheme.secondary,

@@ -45,6 +45,7 @@ class _WorkspaceState extends State<_Workspace> {
   final taskNavigator = GlobalKey<NavigatorState>();
   final projectNavigator = GlobalKey<NavigatorState>();
   final settingsNavigator = GlobalKey<NavigatorState>();
+  final phoneNavigator = GlobalKey<NavigatorState>();
   final setting = _OpenSetting();
 
   // What is sought in Settings.
@@ -61,7 +62,9 @@ class _WorkspaceState extends State<_Workspace> {
   // stays open while there is something in the field.
   bool _asksSearch = false;
   bool get _seeks =>
-      !wide && (_asksSearch || c.filters.search.isNotEmpty) && !c.selecting;
+      !wide &&
+      _base == Place.tasks &&
+      (_asksSearch || c.filters.search.isNotEmpty);
 
   // What the tour points at on Today.
   final timerSpot = GlobalKey(),
@@ -69,10 +72,9 @@ class _WorkspaceState extends State<_Workspace> {
       weekSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  // On a phone a new task slides in over the page it was called from: that page
-  // stays under it although the place is Tasks by then.
-  Place _shown = Place.today;
-  Place? _under;
+  // The place under all that is open on a phone: Settings, and a task called from
+  // another place, lie over it.
+  late Place _base = c.place.inBar;
 
   double get em => MediaQuery.textScalerOf(context).scale(14) / 14;
   bool get large => em >= 1.2;
@@ -97,8 +99,17 @@ class _WorkspaceState extends State<_Workspace> {
 
   void _follow() {
     final task = c.draft?.task.id;
-    if (_openTask != null && task == null) _goBack(taskNavigator);
+    final closed = _openTask != null && task == null;
+    if (closed) _goBack(taskNavigator);
     _openTask = task;
+    if (closed && !wide && !_leaves && c.place == Place.tasks) {
+      // Back to where it was called from.
+      if (_base != Place.tasks) c.navigate(_base);
+    } else if (c.place != Place.settings &&
+        (task == null || c.place != Place.tasks)) {
+      if (_base != c.place) _asksSearch = false;
+      _base = c.place;
+    }
     final project = c.openedProject;
     if (_openProject != null && project == null) _goBack(projectNavigator);
     _openProject = project;
@@ -167,13 +178,12 @@ class _WorkspaceState extends State<_Workspace> {
   Future<void> open(Task task) async {
     if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
       c.openTask(task);
-      if (c.place != Place.tasks) c.navigate(Place.tasks);
     }
   }
 
   Future<void> create() async {
     if (!await mayLeave() || !mounted) return;
-    if (c.place != Place.tasks) c.navigate(Place.tasks);
+    if (wide && c.place != Place.tasks) c.navigate(Place.tasks);
     c.newTask();
   }
 
@@ -283,7 +293,11 @@ class _WorkspaceState extends State<_Workspace> {
     return showOneBottomSheet<bool>(
       context: context,
       title: Text(title),
-      builder: builder,
+      // At the title's edge.
+      builder: (context) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: builder(context),
+      ),
       actions: [
         for (var i = 0; i < 2; i++)
           Builder(builder: (context) => buttons(context)[i]),
@@ -356,7 +370,7 @@ class _WorkspaceState extends State<_Workspace> {
     builder: (context, box) {
       final most = reading ? OnePage.forms : OnePage.cards;
       return OnePage(
-        key: pageKey ?? PageStorageKey(_under ?? c.place),
+        key: pageKey ?? PageStorageKey(_here),
         maxWidth: most,
         foot: foot,
         glow: glow,
@@ -375,12 +389,11 @@ class _WorkspaceState extends State<_Workspace> {
 
   void _ask(bool search) => setState(() => _asksSearch = search);
 
-  // Whether what is seen is about the one who holds it: such a page has a soft
-  // colour.
-  bool get _personal => switch (_under != null && !wide ? _under : c.place) {
-    Place.today || Place.assistant => true,
-    _ => false,
-  };
+  // The place in the frame with the list or the bar of places.
+  Place get _here => wide ? c.place : _base;
+
+  // Whether it is about the one who holds it: such a page has a soft colour.
+  bool get _personal => _here == Place.today || _here == Place.assistant;
 
   Widget dataBody(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
@@ -418,7 +431,7 @@ class _WorkspaceState extends State<_Workspace> {
 
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-    listenable: c,
+    listenable: Listenable.merge([c, setting]),
     builder: (ctx, _) {
       if (!c.signedIn) {
         return SafeArea(
@@ -437,22 +450,14 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      if (c.place != _shown) {
-        _asksSearch = false;
-        _under = c.draft != null && _shown == Place.today ? _shown : null;
-        _shown = c.place;
-      } else if (c.draft == null) {
-        _under = null;
-      }
       // Settings opens from Today on a phone, and from the head of the list at
       // a wide window's side.
       final places = [
         for (final place in _places)
           if (Place.bar.contains(place.$1)) place,
       ];
-      final here = wide ? c.place : c.place.inBar;
       final open = {for (final p in projects) p.id: c.openTasksIn(p.id)};
-      final shell = OneScaffold(
+      Widget shell(Widget place) => OneScaffold(
         destinations: [
           for (final (place, icon, openIcon) in places)
             OneDestination(
@@ -464,14 +469,9 @@ class _WorkspaceState extends State<_Workspace> {
               label: wide ? w.place(place) : w.placeShort(place),
             ),
         ],
-        selectedIndex: places.indexWhere((place) => place.$1 == here),
+        selectedIndex: places.indexWhere((place) => place.$1 == _here),
         onDestinationSelected: (i) => go(places[i].$1),
-        showNavigation:
-            c.draft == null &&
-            c.openedProject == null &&
-            !c.selecting &&
-            !(c.place == Place.tasks && _seeks) &&
-            c.place != Place.settings,
+        showNavigation: !c.selecting,
         glow: _personal ? const OneGlow() : null,
         floatingAction: OneFloatingActionButton(
           icon: const OneIcon(OneIcons.add),
@@ -501,16 +501,7 @@ class _WorkspaceState extends State<_Workspace> {
               },
             ),
         ],
-        body: StintPane.body(
-          child: switch (c.place) {
-            Place.today => today(),
-            Place.tasks => tasks(),
-            Place.projects => projectsPlace(),
-            Place.time => time(),
-            Place.assistant => assistant(),
-            Place.settings => settings(),
-          },
-        ),
+        body: place,
       );
       return OneTour(
         steps: [
@@ -529,7 +520,20 @@ class _WorkspaceState extends State<_Workspace> {
         ],
         step: c.tourStep,
         onStepChanged: c.showTourStep,
-        child: shell,
+        child: wide
+            ? shell(
+                StintPane.body(
+                  child: switch (c.place) {
+                    Place.today => today(),
+                    Place.tasks => tasks(),
+                    Place.projects => projectsPlace(),
+                    Place.time => time(),
+                    Place.assistant => assistant(),
+                    Place.settings => settings(),
+                  },
+                ),
+              )
+            : pages(shell),
       );
     },
   );

@@ -47,7 +47,9 @@ void main() {
 
   Finder field(String label) => find.descendant(
     of: find.byWidgetPredicate(
-      (v) => v is OneTextField && (v.labelText == label || v.hintText == label),
+      (v) =>
+          v is OneTextField &&
+          [v.labelText, v.hintText, v.semanticLabel].contains(label),
     ),
     matching: find.byType(EditableText),
   );

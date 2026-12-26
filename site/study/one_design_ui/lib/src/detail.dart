@@ -108,7 +108,7 @@ class _EditorState extends State<_Editor> {
       ],
     );
     if (to == null || !mounted) return;
-    d.edit(d.task.copyWith(reminderMinute: to[0] * 60 + to[1]));
+    d.edit(d.task.copyWith(reminder: true, reminderMinute: to[0] * 60 + to[1]));
   }
 
   // The page as it last was: closed, it is seen until it is out of the window.
@@ -332,22 +332,6 @@ class _EditorState extends State<_Editor> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Center(
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: 276 * widget.studio.em),
-            child: OneSegmentedButton<Priority>(
-              semanticLabel: w.priority,
-              expanded: true,
-              value: t.priority,
-              segments: [
-                for (final p in Priority.values)
-                  OneSegment(value: p, label: w.priorityName(p)),
-              ],
-              onChanged: (p) => d.edit(t.copyWith(priority: p)),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
         OneListGroup(
           children: [
             OneListTile(
@@ -398,26 +382,21 @@ class _EditorState extends State<_Editor> {
                   ),
               ],
             ),
-            if (t.reminder)
-              OneListTile(
-                leading: icon(OneIcons.bellOutline),
-                title: Text(w.reminder),
-                value: Text(w.clock(t.reminderMinute)),
-                split: true,
-                trailing: OneSwitch(
-                  value: true,
-                  semanticLabel: w.reminder,
-                  onChanged: (on) => d.edit(t.copyWith(reminder: on)),
-                ),
-                onTap: () => _pickReminder(d),
-              )
-            else
-              _Switch(
-                leading: icon(OneIcons.bellOutline),
-                title: w.reminder,
-                value: false,
+            _priority(d),
+            // Its time stays when it is off, so that the row keeps its height.
+            OneListTile(
+              leading: icon(OneIcons.bellOutline),
+              title: Text(w.reminder),
+              value: t.reminder ? Text(w.clock(t.reminderMinute)) : null,
+              subtitle: t.reminder ? null : Text(w.clock(t.reminderMinute)),
+              split: true,
+              trailing: OneSwitch(
+                value: t.reminder,
+                semanticLabel: w.reminder,
                 onChanged: (on) => d.edit(t.copyWith(reminder: on)),
               ),
+              onTap: () => _pickReminder(d),
+            ),
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -446,7 +425,7 @@ class _EditorState extends State<_Editor> {
                 controller: notes,
                 hintText: w.notes,
                 semanticLabel: w.notes,
-                minLines: 3,
+                minLines: 1,
                 maxLines: 7,
                 onChanged: (v) => d.notes(v, w.language),
               ),
@@ -500,6 +479,43 @@ class _EditorState extends State<_Editor> {
           ),
         ],
       ],
+    );
+  }
+
+  /// How much the task matters: three pieces at the row's end, or under its
+  /// name where they have no room there.
+  Widget _priority(TaskDraft d) {
+    final pieces = OneSegmentedButton<Priority>(
+      semanticLabel: w.priority,
+      expanded: true,
+      value: d.task.priority,
+      segments: [
+        for (final p in Priority.values)
+          OneSegment(value: p, label: w.priorityName(p)),
+      ],
+      onChanged: (p) => d.edit(d.task.copyWith(priority: p)),
+    );
+    return LayoutBuilder(
+      builder: (context, box) {
+        final wide = 260 * widget.studio.em;
+        final beside = box.maxWidth >= wide + 230 * widget.studio.em;
+        final name = OneListTile(
+          leading: const OneIcon(OneIcons.flagOutline),
+          title: ExcludeSemantics(child: Text(w.priority)),
+          trailing: beside ? SizedBox(width: wide, child: pieces) : null,
+        );
+        if (beside) return name;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            name,
+            Padding(
+              padding: const EdgeInsetsDirectional.fromSTEB(63, 0, 18, 16),
+              child: pieces,
+            ),
+          ],
+        );
+      },
     );
   }
 
@@ -626,6 +642,7 @@ class _Choice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => OneMenu(
     semanticLabel: name,
+    align: RawPopoverAlign.start,
     entries: entries,
     builder: (context, anchor) => OneListTile(
       leading: leading,
@@ -649,19 +666,16 @@ class _Switch extends StatelessWidget {
     required this.title,
     required this.value,
     required this.onChanged,
-    this.leading,
   });
   final String title;
   final bool value;
   final ValueChanged<bool> onChanged;
-  final Widget? leading;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
       toggled: value,
       child: OneListTile(
-        leading: leading,
         title: Text(title),
         trailing: ExcludeSemantics(
           child: ExcludeFocus(

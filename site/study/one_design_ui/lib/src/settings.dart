@@ -33,10 +33,8 @@ extension _Settings on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: settingsNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
+        onGenerateRoute: (_) => OnePageRoute<void>(
+          builder: (ctx) => ListenableBuilder(
             listenable: Listenable.merge([c, setting]),
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
@@ -48,15 +46,8 @@ extension _Settings on _WorkspaceState {
                       setting.value ?? (sideBySide ? _Setting.theme : null),
                   onSelectedItemChanged: (to) => setting.value = to,
                   listWidth: _projectListWidth(panes.maxWidth),
-                  listBuilder: (_) => sideBySide
-                      ? StintPane.list(child: list)
-                      : PopScope<Object?>(
-                          canPop: false,
-                          onPopInvokedWithResult: (didPop, _) {
-                            if (!didPop) go(Place.today);
-                          },
-                          child: list,
-                        ),
+                  listBuilder: (_) =>
+                      sideBySide ? StintPane.list(child: list) : list,
                   detailRouteBuilder: (builder) =>
                       OnePageRoute<void>(builder: builder),
                   detailBuilder: (_, page) => ListenableBuilder(
@@ -89,7 +80,7 @@ extension _Settings on _WorkspaceState {
           leading: leading,
           title: Text(name),
           value: value == null ? null : Text(value),
-          selected: page == here,
+          selected: pane && page == here,
           onTap: () => setting.value = page,
         );
     final groups = [
@@ -162,7 +153,7 @@ extension _Settings on _WorkspaceState {
               icon: const OneIcon(OneIcons.back),
               semanticLabel: RawWidgetsLocalizations.of(context)
                   .backButtonTooltip,
-              onPressed: () => go(Place.today),
+              onPressed: () => go(_base),
             ),
       slivers: (width) => [
         SliverToBoxAdapter(

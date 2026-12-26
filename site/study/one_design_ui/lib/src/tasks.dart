@@ -7,10 +7,8 @@ extension _Tasks on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: taskNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
+        onGenerateRoute: (_) => OnePageRoute<void>(
+          builder: (ctx) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
@@ -27,9 +25,7 @@ extension _Tasks on _WorkspaceState {
                   listWidth: math.min(_listWidth, panes.maxWidth * 0.42),
                   listBuilder: (_) => notices.list(
                     sideBySide: sideBySide,
-                    child: _under != null && !sideBySide
-                        ? today()
-                        : _taskList(room: room, table: table),
+                    child: _taskList(room: room, table: table),
                   ),
                   detailRouteBuilder: (builder) =>
                       OnePageRoute<void>(builder: builder),
@@ -82,11 +78,16 @@ extension _Tasks on _WorkspaceState {
   /// [table]: the tasks show as one. A long press on a row starts to choose
   /// tasks: the page's name counts them then, and what to do with them floats
   /// at the foot.
-  Widget _taskList({required bool room, required bool table}) {
+  /// [seeking]: the page a phone's search has.
+  Widget _taskList({
+    required bool room,
+    bool table = false,
+    bool seeking = false,
+  }) {
     final f = c.filters, result = c.visible;
     final ready = c.state == DataState.ready;
     final noMatches = c.data.tasks.isNotEmpty && f.active;
-    final selecting = c.selecting, seeking = _seeks;
+    final selecting = c.selecting;
     // The status has its own chips; the button counts the others.
     final filters = f.count - (f.status == TaskStatus.all ? 0 : 1);
     final list = screen(
@@ -228,14 +229,9 @@ extension _Tasks on _WorkspaceState {
       ],
     );
     return PopScope<Object?>(
-      canPop: !selecting && !seeking,
+      canPop: !selecting,
       onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        if (c.selecting) {
-          c.toggleSelection();
-        } else if (_seeks) {
-          _endSearch();
-        }
+        if (!didPop && c.selecting) c.toggleSelection();
       },
       child: Actions(
         actions: {

@@ -8,6 +8,7 @@ import 'package:stint_one_design/design/theme.dart';
 import 'package:ui_core/ui_core.dart';
 
 part 'src/workspace.dart';
+part 'src/pages.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/detail.dart';

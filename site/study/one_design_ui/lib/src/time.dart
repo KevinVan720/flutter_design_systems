@@ -36,10 +36,8 @@ extension _Time on _WorkspaceState {
                       onChanged: (i) => c.showTime(TimeView.values[i]),
                     ),
                     const SizedBox(height: 8),
-                    if (c.timeView == TimeView.report) ...[
-                      _weekSwitch(),
-                      const SizedBox(height: 8),
-                    ],
+                    _weekSwitch(),
+                    const SizedBox(height: 8),
                   ],
                 ),
               ),
@@ -104,15 +102,13 @@ extension _Time on _WorkspaceState {
     );
   }
 
-  /// The week's hours, day by day, with the way to the weeks beside it.
+  /// The week's hours, day by day.
   Widget _logged() {
     final type = theme.textTheme;
     return OneCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          _weekSwitch(),
-          const SizedBox(height: 8),
           Text(w.logged, style: type.secondary),
           Text(w.duration(c.totalMinutes(c.week)), style: type.headline),
           // An empty week has nothing to draw; the days beside it say so.

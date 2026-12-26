@@ -9,10 +9,8 @@ extension _Projects on _WorkspaceState {
       explicitChildNodes: true,
       child: Navigator(
         key: projectNavigator,
-        onGenerateRoute: (_) => PageRouteBuilder<void>(
-          transitionDuration: Duration.zero,
-          reverseTransitionDuration: Duration.zero,
-          pageBuilder: (ctx, _, _) => ListenableBuilder(
+        onGenerateRoute: (_) => OnePageRoute<void>(
+          builder: (ctx) => ListenableBuilder(
             listenable: c,
             builder: (ctx, _) => LayoutBuilder(
               builder: (_, panes) {
@@ -265,25 +263,10 @@ extension _Projects on _WorkspaceState {
           semanticValue: w.usedOfBudget(used, plan.budget),
         ),
       ),
-      StintColumns(
-        minWidth: 210 * em,
-        spacing: _gap,
+      OneListGroup(
         children: [
-          OneTextField(
-            controller: budget,
-            labelText: w.budgetInHours,
-            keyboardType: TextInputType.number,
-            errorText: budget.error,
-            onChanged: budget.changed,
-          ),
-          OneDateRangePicker(
-            labelText: w.dates,
-            value: OneDateRange(start: plan.start, end: plan.end),
-            firstDate: DateTime(2026),
-            lastDate: DateTime(2027, 12, 31),
-            currentDate: studyToday,
-            onChanged: (range) => c.setDates(id, range.start, range.end),
-          ),
+          _BudgetRow(budget, name: w.budgetInHours),
+          _dates(id, plan),
         ],
       ),
       _Section(
@@ -340,6 +323,63 @@ extension _Projects on _WorkspaceState {
     ];
   }
 
+  /// When the project begins and ends; a press opens a calendar.
+  Widget _dates(String id, ProjectPlan plan) {
+    final names = RawWidgetsLocalizations.of(context);
+    final span =
+        '${names.formatMediumDate(plan.start)} – '
+        '${names.formatMediumDate(plan.end)}';
+    return OneListTile(
+      title: Text(w.dates),
+      value: large ? Text(span) : null,
+      trailing: large ? null : _Now(span),
+      onTap: () async {
+        final to = await _pickDays(
+          OneDateRange(start: plan.start, end: plan.end),
+        );
+        if (to != null) c.setDates(id, to.start, to.end);
+      },
+    );
+  }
+
+  Future<OneDateRange?> _pickDays(OneDateRange now) =>
+      showOneDialog<OneDateRange>(
+        context: context,
+        builder: (context) {
+          var to = now;
+          return OneDialog(
+            title: Text(w.dates),
+            // Two months beside each other where there is room.
+            style: wide
+                ? const OneStyle(
+                    maximumSize: WidgetStatePropertyAll(Size(680, 900)),
+                  )
+                : null,
+            content: OneCalendar.range(
+              cells: false,
+              months: wide ? 2 : 1,
+              selectedRange: now,
+              firstDate: DateTime(2026),
+              lastDate: DateTime(2027, 12, 31),
+              currentDate: studyToday,
+              onRangeChanged: (range) => to = range,
+            ),
+            actions: [
+              OneButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(w.cancel),
+              ),
+              OneButton.primary(
+                onPressed: () => Navigator.pop(context, to),
+                child: Text(
+                  RawWidgetsLocalizations.of(context).doneButtonLabel,
+                ),
+              ),
+            ],
+          );
+        },
+      );
+
   /// The team: each teammate's role, what they are on now and their week.
   Widget _teamPage(double place) => screen(
     title: w.projects,
@@ -375,6 +415,59 @@ extension _Projects on _WorkspaceState {
       ),
     ],
   );
+}
+
+// The hours planned: a figure at the end of a row, typed over.
+class _BudgetRow extends StatefulWidget {
+  const _BudgetRow(this.budget, {required this.name});
+  final BudgetText budget;
+  final String name;
+
+  @override
+  State<_BudgetRow> createState() => _BudgetRowState();
+}
+
+class _BudgetRowState extends State<_BudgetRow> {
+  final FocusNode _focus = FocusNode();
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = OneTheme.of(context).colors;
+    final error = widget.budget.error;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      excludeFromSemantics: true,
+      onTap: _focus.requestFocus,
+      child: OneListTile(
+        title: ExcludeSemantics(child: Text(widget.name)),
+        subtitle: error == null
+            ? null
+            : Text(error, style: TextStyle(color: colors.danger)),
+        trailing: SizedBox(
+          width: 84,
+          child: OneTextField(
+            controller: widget.budget,
+            focusNode: _focus,
+            semanticLabel: widget.name,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.end,
+            errorText: error == null ? null : '',
+            style: OneStyle(
+              foregroundColor: WidgetStatePropertyAll(colors.accentInk),
+              textStyle: const WidgetStatePropertyAll(TextStyle(fontSize: 15)),
+            ),
+            onChanged: widget.budget.changed,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 OneChartSeries _series(String label, List<double> values) => OneChartSeries(
