@@ -18,14 +18,13 @@ class _FollowMakerState extends State<FollowMaker> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          RetroDesktopSwap(
-            value: following,
-            builder: (context, following) => Text(
-              following ? 'You follow Ada Moreau' : 'Ada Moreau, ceramics',
-            ),
-          ),
+          const Text('Ada Moreau, ceramics'),
           RetroDesktopButton(
-            Text(following ? 'Stop following' : 'Follow'),
+            RetroDesktopSwap(
+              value: following,
+              builder: (context, following) =>
+                  Text(following ? 'Following' : 'Follow'),
+            ),
             onPressed: () => setState(() => following = !following),
           ),
         ],
