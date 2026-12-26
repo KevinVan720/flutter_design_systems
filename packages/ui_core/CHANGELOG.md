@@ -26,6 +26,8 @@
 
 - A `RawButton` built with a `focusNode` that has the focus already shows it.
 - A `RawButton` with no role and no `onPressed` offers a screen reader no press.
+- `RawChart`, `RawPieChart` and `RawHeatmap` tell the app after the frame that the picked point is gone. An app that
+  called `setState` there got an error.
 - `RawListDetail`: where the app clears the choice, a narrow layout's page closes by its route's own movement, still
   showing its item. It was gone at once, with an empty frame before the list.
 

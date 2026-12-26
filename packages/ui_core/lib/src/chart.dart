@@ -918,7 +918,10 @@ class _RawChartState extends State<RawChart>
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActivePointChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActivePointChanged?.call(null);
+      });
     }
   }
 
@@ -1829,7 +1832,10 @@ class _RawPieChartState extends State<RawPieChart>
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActiveSliceChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActiveSliceChanged?.call(null);
+      });
     }
   }
 
@@ -2654,7 +2660,10 @@ class _RawHeatmapState extends State<RawHeatmap> with _Picking<RawHeatmap> {
       _active = null;
       _activeBy = null;
       _held = false;
-      widget.onActiveCellChanged?.call(null);
+      // Not while the app builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _active == null) widget.onActiveCellChanged?.call(null);
+      });
     }
   }
 
