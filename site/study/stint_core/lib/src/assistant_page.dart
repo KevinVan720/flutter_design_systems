@@ -269,6 +269,20 @@ class AssistantPage extends StatefulWidget {
   static bool onPhone(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 600;
 
+  /// Where the way to the newest message stands over a talk [width] wide: past
+  /// the column's end, where it covers no word, or at the talk's own end where
+  /// there is no room for it beside the column.
+  static AlignmentGeometry wayAt(BuildContext context, double width) {
+    // The pages' margin, the space to the column, and the way with a count.
+    const margin = 24.0, gap = 12.0;
+    final way = MediaQuery.textScalerOf(context).scale(120);
+    final start = (width + maxWidth) / 2 + gap - margin;
+    final room = width - 2 * margin - way;
+    return start < room
+        ? AlignmentDirectional(2 * start / room - 1, 1)
+        : AlignmentDirectional.bottomEnd;
+  }
+
   /// [child] in the page's column, in the middle of its width.
   static Widget column(
     Widget child, {
@@ -359,24 +373,24 @@ class _AssistantPageState extends State<AssistantPage> {
       talk: Stack(
         fit: StackFit.expand,
         children: [
-          kit.follow(
-            w,
-            question: switch (talk.entries
-                .whereType<AssistantSaid>()
-                .lastOrNull) {
-              null => null,
-              final last => GlobalObjectKey(last),
-            },
-            wayAt: AssistantPage.onPhone(context)
-                ? AlignmentDirectional.bottomEnd
-                : Alignment.bottomCenter,
-            controller: _scroll,
-            newCount: _following ? 0 : talk.entries.length - _seen,
-            onFollowing: (now) => setState(() {
-              _following = now;
-              _seen = talk.entries.length;
-            }),
-            child: _talk(context),
+          LayoutBuilder(
+            builder: (context, box) => kit.follow(
+              w,
+              question: switch (talk.entries
+                  .whereType<AssistantSaid>()
+                  .lastOrNull) {
+                null => null,
+                final last => GlobalObjectKey(last),
+              },
+              wayAt: AssistantPage.wayAt(context, box.maxWidth),
+              controller: _scroll,
+              newCount: _following ? 0 : talk.entries.length - _seen,
+              onFollowing: (now) => setState(() {
+                _following = now;
+                _seen = talk.entries.length;
+              }),
+              child: _talk(context),
+            ),
           ),
           _greeting(context),
         ],

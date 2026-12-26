@@ -75,7 +75,7 @@ class StintLiquidGlassDesign extends StatefulWidget {
 final _palettes = [for (final palette in sitePalettes) StintPalette(palette.id, palette.swatches.first, label: palette.label)];
 
 class _AppState extends State<StintLiquidGlassDesign> {
-  late final c = StintController(widget.repository ?? widget.launch.createRepository(), launch: widget.launch, palettes: _palettes)..refresh();
+  late final c = StintController(widget.repository ?? widget.launch.createRepository(), launch: widget.launch, palettes: _palettes, places: Place.withoutAssistant)..refresh();
 
   // The site's Style chips choose the glass too: the launch's preset, then each one they set. A link's `glass` wins at launch.
   String? _preset;
@@ -319,7 +319,7 @@ class _Desk extends State<_Workspace> {
 
   /// Each page's scroll, which its bar's large title goes up with.
   late final scrolls = {
-    for (final p in Place.values)
+    for (final p in c.places)
       p: switch (p) {
         Place.tasks => _ScrollFrom(() => listStart),
         Place.projects => _ScrollFrom(() => math.max(listStart, _scrolledOf(teamScroll))),
@@ -608,7 +608,7 @@ class _Desk extends State<_Workspace> {
         emptyText: w.noCommands,
         semanticLabel: w.commands,
         commands: [
-          for (final p in Place.values) GlassCommand(label: w.place(p), icon: Icon(_placeIcons[p.index]), onSelected: () => go(p)),
+          for (final (i, p) in c.places.indexed) GlassCommand(label: w.place(p), icon: Icon(_placeIcons[i]), onSelected: () => go(p)),
           GlassCommand(label: w.newTask, icon: const Icon(CupertinoIcons.plus), onSelected: newTask),
           GlassCommand(label: w.addEntry, icon: const Icon(CupertinoIcons.clock), onSelected: addTime),
           GlassCommand(label: w.takeTour, icon: const Icon(CupertinoIcons.question_circle), onSelected: c.startTour),
@@ -914,10 +914,10 @@ class _Desk extends State<_Workspace> {
 
   Widget tabBar() => tabsGlass(GlassTabBar(
     semanticLabel: w.workspace,
-    index: shownPlace.index,
-    onChanged: (i) => go(Place.values[i]),
+    index: c.places.indexOf(shownPlace),
+    onChanged: (i) => go(c.places[i]),
     // Projects by its short name, which fits the bar's slot in every language.
-    tabs: [for (final p in Place.values) GlassTab(label: w.place(p), icon: Icon(_barIcons[p.index]))],
+    tabs: [for (final (i, p) in c.places.indexed) GlassTab(label: w.place(p), icon: Icon(_barIcons[i]))],
   ));
 
   /// Whether Show Sidebar is a key of its own at the start of a page's bar: where the sidebar is hidden and a pushed page has hidden the
@@ -936,11 +936,11 @@ class _Desk extends State<_Workspace> {
     onSize: (size) => _measured(strip: size.width),
     child: tabsGlass(GlassTabBar.strip(
       semanticLabel: w.workspace,
-      index: shownPlace.index,
-      onChanged: (i) => go(Place.values[i]),
+      index: c.places.indexOf(shownPlace),
+      onChanged: (i) => go(c.places[i]),
       onShowSidebar: _tabsFor(context) == _Tabs.sidebar ? showSidebar : null,
       showSidebarLabel: w.showSidebar,
-      tabs: [for (final p in Place.values) GlassTab(label: w.place(p))],
+      tabs: [for (final p in c.places) GlassTab(label: w.place(p))],
     )),
   );
 
@@ -952,7 +952,7 @@ class _Desk extends State<_Workspace> {
     buttons: [GlassMenu(semanticLabel: w.more, items: moreItems(), child: const Icon(CupertinoIcons.ellipsis))],
     sections: [
       GlassSidebarSection(
-        items: [for (final p in Place.values) GlassSidebarItem(value: p, icon: Icon(_placeIcons[p.index]), label: Text(w.place(p)))],
+        items: [for (final (i, p) in c.places.indexed) GlassSidebarItem(value: p, icon: Icon(_placeIcons[i]), label: Text(w.place(p)))],
       ),
     ],
   ));
@@ -972,7 +972,8 @@ class _Desk extends State<_Workspace> {
       if (!c.signedIn) return signedOut();
       final detail = c.place == Place.tasks && c.draft != null, pushed = detail || projectPushed(context);
       final body = switch (c.place) {
-        Place.today => _mac(context) ? macToday() : today(),
+        // Without the parts of a talk, the Assistant isn't among the places.
+        Place.today || Place.assistant => _mac(context) ? macToday() : today(),
         Place.tasks => detail ? (_mac(context) ? macTask() : taskDetail()) : (_mac(context) ? macTasks() : tasks()),
         Place.projects => projectsPlace(),
         Place.time => _mac(context) ? macTime() : time(),

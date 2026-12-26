@@ -141,6 +141,17 @@ void checkParts({
         (label is String ? said == label : said.contains(label));
   }, describeMatch: (_) => 'control "$label"');
 
+  /// Where a screen reader finds [control], in the window.
+  Rect placeOf(SemanticsNode control) {
+    var place = control.rect;
+    for (SemanticsNode? node = control; node != null; node = node.parent) {
+      if (node.transform case final own?) {
+        place = MatrixUtils.transformRect(own, place);
+      }
+    }
+    return place;
+  }
+
   // Words as they are drawn, which a look may set in capitals.
   Finder drawn(String words) => find.byWidgetPredicate(
     (widget) =>
@@ -263,7 +274,7 @@ void checkParts({
   for (final width in [390.0, 820.0, 1440.0]) {
     for (final (name, options) in [
       ('day', ''),
-      ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
+      ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
       ('Spanish at 150%', '&lang=es&scale=1.5'),
       ('Chinese, compact', '&lang=zh&density=compact'),
     ]) {
@@ -405,11 +416,21 @@ void checkParts({
     });
   }
 
+  if (!has(Without.assistant)) {
+    testWidgets('a link to the assistant opens Today', (tester) async {
+      await open(tester, 'page=today', width: 1440);
+      final today = words(tester);
+      await open(tester, 'page=assistant', width: 1440);
+      expect(words(tester), today);
+      expect(control(w.place(Place.assistant)), findsNothing);
+    });
+  }
+
   if (has(Without.assistant)) {
     for (final width in [390.0, 820.0, 1440.0]) {
       for (final (name, options) in [
         ('day', ''),
-        ('Arabic night at 200%', '&lang=ar&theme=night&scale=2'),
+        ('Arabic, dark, at 200%', '&lang=ar&theme=night&scale=2'),
         ('Spanish at 150%', '&lang=es&scale=1.5'),
         ('Chinese, compact', '&lang=zh&density=compact'),
       ]) {
@@ -519,16 +540,32 @@ void checkParts({
       );
       await Scrollable.ensureVisible(tester.element(label.last), alignment: .5);
       await tester.pumpAndSettle();
-      final button = control(w.byComment).evaluate().last;
-      var place = button.rect;
-      for (SemanticsNode? node = button; node != null; node = node.parent) {
-        if (node.transform case final own?) {
-          place = MatrixUtils.transformRect(own, place);
-        }
-      }
+      final place = placeOf(control(w.byComment).evaluate().last);
       final seen = tester.getCenter(label.last);
       expect(place.contains(seen), isTrue, reason: '$seen in $place');
     });
+
+    for (final width in [1440.0, 1920.0, 2560.0]) {
+      testWidgets('the way to the newest covers no words at ${width.round()}', (
+        tester,
+      ) async {
+        await open(tester, 'page=assistant', width: width);
+        await ask(tester, askFor(AssistantThing.week, w));
+        final question = drawn(askFor(AssistantThing.week, w)).first;
+        final talk = Scrollable.of(tester.element(question));
+        talk.position.jumpTo(0);
+        await tester.pumpAndSettle();
+        final way = placeOf(control('Go to the newest').evaluate().last);
+        final lines = find.descendant(
+          of: find.byWidget(talk.widget),
+          matching: find.byType(RichText),
+        );
+        for (final line in lines.evaluate()) {
+          final words = tester.getRect(find.byWidget(line.widget).first);
+          expect(words.overlaps(way), isFalse, reason: '${line.widget}');
+        }
+      });
+    }
 
     for (final (width, scale) in [(820.0, 1.0), (1440.0, 1.0), (1440.0, 1.5)]) {
       testWidgets('a planned time stands in one line at ${width.round()}, '
