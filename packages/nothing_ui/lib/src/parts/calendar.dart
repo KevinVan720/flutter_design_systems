@@ -230,6 +230,7 @@ class NothingMonths extends StatelessWidget {
     this.months = 1,
     this.autofocus = false,
     this.onChanged,
+    this.dense = false,
     this.style,
   });
 
@@ -245,20 +246,28 @@ class NothingMonths extends StatelessWidget {
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
 
+  /// Whether its days stand as close as in a dialog.
+  final bool dense;
+
   /// Its look over [NothingThemeData.calendarStyle].
   final NothingStyle? style;
 
   static const double _gap = 24;
 
   /// How wide a day is here.
-  static double dayOf(BuildContext context) {
+  static double dayOf(BuildContext context, {bool dense = false}) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
     // are.
     final figures = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: 1.3)
         .scale(15);
     final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
-    return (touch ? 44.0 : 38.0) + math.max(0, figures - 17);
+    final least = !touch
+        ? 38.0
+        : dense
+        ? 40.0
+        : 44.0;
+    return least + math.max(0, figures - 17);
   }
 
   @override
@@ -278,7 +287,7 @@ class NothingMonths extends StatelessWidget {
     final c = part.colors;
     final text = part.type;
     final words = RawWidgetsLocalizations.of(context);
-    final day = dayOf(context);
+    final day = dayOf(context, dense: dense);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: months * day * 7 + (months - 1) * _gap,
@@ -288,37 +297,43 @@ class NothingMonths extends StatelessWidget {
         months: months,
         autofocus: autofocus,
         onChanged: onChanged,
+        showOutsideDays: false,
         // Where seven days do not fit, a finger still finds each.
         minDayWidth: math.min(day, 44),
         headerBuilder: (context, header) {
           final place = _placeOf(header.month);
           return Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
+            child: Stack(
+              alignment: Alignment.center,
               children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 10),
-                    child: Text(
-                      header.label,
-                      style: part.text(text.label, part.ink(c.ink)),
-                    ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 44),
+                  child: Text(
+                    header.label,
+                    textAlign: TextAlign.center,
+                    style: part.text(text.label, part.ink(c.ink)),
                   ),
                 ),
                 // Months side by side share one pair of arrows: back over the
                 // first, on over the last.
-                if (place <= 0)
-                  NothingFieldButton(
-                    icon: const NothingIcon(NothingIcons.chevronStart),
-                    semanticLabel: words.previousMonthTooltip,
-                    onPressed: header.previous,
-                  ),
-                if (place >= months - 1)
-                  NothingFieldButton(
-                    icon: const NothingIcon(NothingIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
-                  ),
+                Row(
+                  children: [
+                    if (place <= 0)
+                      NothingFieldButton(
+                        icon: const NothingIcon(NothingIcons.chevronStart),
+                        semanticLabel: words.previousMonthTooltip,
+                        onPressed: header.previous,
+                      ),
+                    const Spacer(),
+                    if (place >= months - 1)
+                      NothingFieldButton(
+                        icon: const NothingIcon(NothingIcons.chevronEnd),
+                        semanticLabel: words.nextMonthTooltip,
+                        onPressed: header.next,
+                      ),
+                  ],
+                ),
               ],
             ),
           );
@@ -326,7 +341,10 @@ class NothingMonths extends StatelessWidget {
         weekdayBuilder: (context, weekday, label) => SizedBox(
           height: 28,
           child: Center(
-            child: Text(label, style: text.caption.copyWith(color: c.inkMuted)),
+            child: Text(
+              words.formatNarrowWeekday(weekday),
+              style: text.caption.copyWith(color: c.inkMuted),
+            ),
           ),
         ),
         monthsBuilder: (context, list) => Row(
@@ -387,7 +405,7 @@ class NothingMonths extends StatelessWidget {
               ),
             ),
           SizedBox.square(
-            dimension: size - 4,
+            dimension: dense ? size : size - 4,
             child: NothingPressable(
               minSize: Size.zero,
               child: NothingSurface(
@@ -396,7 +414,7 @@ class NothingMonths extends StatelessWidget {
                   child: Text(
                     '${day.date.day}',
                     style: part.text(
-                      part.type.body.copyWith(
+                      (dense ? part.type.secondary : part.type.body).copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                       ink,

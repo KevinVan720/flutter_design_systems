@@ -9,6 +9,7 @@ import 'button.dart';
 import 'calendar.dart';
 import 'chooser.dart';
 import 'date_field.dart';
+import 'day_panel.dart';
 import 'field.dart';
 import 'select.dart';
 
@@ -137,8 +138,16 @@ class NothingDatePicker extends StatelessWidget {
       required: required,
       enabled: change != null,
       focusNode: focusNode,
-      child: NothingChooser(
+      child: nothingDayChooser(
         title: labelText ?? words.datePickerHelpText,
+        value: day,
+        firstDate: firstDate,
+        lastDate: lastDate,
+        currentDate: currentDate,
+        selectableDayPredicate: selectableDayPredicate,
+        calendarStyle: calendarStyle,
+        onChanged: change,
+        onClear: clearable && day != null ? () => change?.call(null) : null,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -150,35 +159,6 @@ class NothingDatePicker extends StatelessWidget {
           spoken: day == null ? null : words.formatFullDate(day),
           hintText: hintText,
           focusNode: focusNode,
-        ),
-        builder: (context, close) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            NothingCalendar(
-              firstDate: firstDate,
-              lastDate: lastDate,
-              selectedDate: day,
-              currentDate: currentDate,
-              selectableDayPredicate: selectableDayPredicate,
-              autofocus: true,
-              style: calendarStyle,
-              onDateChanged: (next) {
-                close();
-                change?.call(next);
-              },
-            ),
-            if (clearable && day != null) ...[
-              const SizedBox(height: 6),
-              NothingButton.text(
-                onPressed: () {
-                  close();
-                  change?.call(null);
-                },
-                child: Text(words.clearButtonTooltip),
-              ),
-            ],
-          ],
         ),
       ),
     );

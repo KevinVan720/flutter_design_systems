@@ -16,6 +16,7 @@ class NothingFloating extends StatelessWidget {
     super.key,
     this.animation,
     this.alignment = Alignment.topCenter,
+    this.clip = false,
     this.style,
     required this.child,
   });
@@ -25,6 +26,9 @@ class NothingFloating extends StatelessWidget {
 
   /// The side toward what opened it, which keeps its place as it grows.
   final AlignmentGeometry alignment;
+
+  /// Whether [child] reaches its corners, and is cut there.
+  final bool clip;
 
   /// Its look over [NothingThemeData.popoverStyle].
   final NothingStyle? style;
@@ -39,6 +43,10 @@ class NothingFloating extends StatelessWidget {
       NothingTheme.of(context).popoverStyle,
     ], const {});
     final c = part.colors;
+    final content = Padding(
+      padding: part.padding(const EdgeInsets.all(16)),
+      child: NothingGround.card(child: child),
+    );
     return NothingOpening(
       part: part,
       animation: animation,
@@ -46,10 +54,14 @@ class NothingFloating extends StatelessWidget {
       face: NothingFace(fill: c.menu, radius: part.corners.menu, lift: 32),
       child: DefaultTextStyle(
         style: part.text(part.type.body, part.ink(c.ink)),
-        child: Padding(
-          padding: part.padding(const EdgeInsets.all(16)),
-          child: NothingGround.card(child: child),
-        ),
+        child: clip
+            ? ClipRRect(
+                borderRadius:
+                    part.look.borderRadius?.resolve(part.direction) ??
+                    BorderRadius.circular(part.corners.menu),
+                child: content,
+              )
+            : content,
       ),
     );
   }

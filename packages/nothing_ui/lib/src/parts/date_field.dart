@@ -7,9 +7,9 @@ import 'package:ui_core/ui_core.dart';
 import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
-import 'calendar.dart';
 import 'chooser.dart';
 import 'common.dart';
+import 'day_panel.dart';
 import 'field.dart';
 import 'time_wheels.dart';
 import 'well.dart';
@@ -92,18 +92,12 @@ class NothingDateField extends StatelessWidget {
       errorText: errorText,
       required: required,
       enabled: enabled,
-      child: NothingChooser(
+      child: nothingDayChooser(
         title: labelText ?? semanticLabel ?? words.datePickerHelpText,
-        builder: (context, close) => NothingCalendar(
-          firstDate: firstDate ?? DateTime(1900),
-          lastDate: lastDate ?? DateTime(2100, 12, 31),
-          selectedDate: value,
-          autofocus: true,
-          onDateChanged: (next) {
-            close();
-            onChanged?.call(next);
-          },
-        ),
+        value: value,
+        firstDate: firstDate ?? DateTime(1900),
+        lastDate: lastDate ?? DateTime(2100, 12, 31),
+        onChanged: onChanged,
         fieldBuilder: (context, {required isOpen, required open}) =>
             RawDateField(
               value: value,
@@ -333,7 +327,11 @@ Widget nothingSegmentWell(
   final room = first.length == 1 && part.isCompact
       ? target - box
       : (math.max(target, box) - box) / 2;
-  final double start = math.max(1, 16 - math.max(0, room));
+  // A part has 3 round its words.
+  final double start = math.max(
+    0,
+    (part.isCompact ? 14 : 16) - 3 - math.max(0, room),
+  );
   return NothingWell(
     layers: layers,
     enabled: enabled,
@@ -423,7 +421,7 @@ Widget nothingDateSegment(
                 segment.text,
                 style: _segmentText(
                   part,
-                  segment.isPlaceholder ? c.inkFaint : c.ink,
+                  segment.isPlaceholder ? c.inkMuted : c.ink,
                 ),
               ),
             ),

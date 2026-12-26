@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import 'dialog.dart';
 import 'opening.dart';
 import 'popover.dart';
 import 'sheet.dart';
@@ -14,7 +15,7 @@ typedef NothingChooserFieldBuilder = Widget Function(
 });
 
 /// What a field gives to choose from: beside the field in a popover, and in a
-/// sheet under a finger on a phone. Not exported.
+/// sheet or a dialog under a finger on a phone. Not exported.
 class NothingChooser extends StatefulWidget {
   /// The field of [fieldBuilder], which opens what [builder] builds.
   const NothingChooser({
@@ -23,6 +24,7 @@ class NothingChooser extends StatefulWidget {
     this.semanticLabel,
     required this.fieldBuilder,
     required this.builder,
+    this.dialogBuilder,
   });
 
   /// The sheet's heading.
@@ -37,6 +39,11 @@ class NothingChooser extends StatefulWidget {
   /// What there is to choose from. It closes what it stands on with its second
   /// argument.
   final Widget Function(BuildContext context, VoidCallback close) builder;
+
+  /// What stands in place of the sheet on a phone: a dialog with its own ground.
+  /// The popover then has no room round what [builder] builds.
+  final Widget Function(BuildContext context, VoidCallback close)?
+  dialogBuilder;
 
   @override
   State<NothingChooser> createState() => _NothingChooserState();
@@ -63,15 +70,24 @@ class _NothingChooserState extends State<NothingChooser> {
 
   Future<void> _showSheet() async {
     setState(() => _sheet = true);
-    await showNothingBottomSheet<void>(
-      context: context,
-      title: Text(widget.title),
-      semanticLabel: widget.semanticLabel ?? widget.title,
-      builder: (context) => Center(
-        heightFactor: 1,
-        child: widget.builder(context, Navigator.of(context).pop),
-      ),
-    );
+    final name = widget.semanticLabel ?? widget.title;
+    if (widget.dialogBuilder case final build?) {
+      await showNothingDialog<void>(
+        context: context,
+        semanticLabel: name,
+        builder: (context) => build(context, Navigator.of(context).pop),
+      );
+    } else {
+      await showNothingBottomSheet<void>(
+        context: context,
+        title: Text(widget.title),
+        semanticLabel: name,
+        builder: (context) => Center(
+          heightFactor: 1,
+          child: widget.builder(context, Navigator.of(context).pop),
+        ),
+      );
+    }
     if (mounted) setState(() => _sheet = false);
   }
 
@@ -90,8 +106,13 @@ class _NothingChooserState extends State<NothingChooser> {
       child: NothingFloating(
         animation: info.animation,
         alignment: nothingOpensFrom(info),
-        style: const NothingStyle(
-          padding: WidgetStatePropertyAll(EdgeInsets.all(12)),
+        clip: widget.dialogBuilder != null,
+        style: NothingStyle(
+          padding: WidgetStatePropertyAll(
+            widget.dialogBuilder == null
+                ? const EdgeInsets.all(12)
+                : EdgeInsets.zero,
+          ),
         ),
         child: SingleChildScrollView(
           child: widget.builder(context, info.close),
