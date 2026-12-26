@@ -77,6 +77,10 @@ class StudioComponentThemes with Diagnosticable {
     this.soundBars,
     this.swap,
     this.workMark,
+    this.confirm,
+    this.mentions,
+    this.imageViewer,
+    this.board,
     this.statusView,
     this.banner,
     this.menu,
@@ -280,6 +284,18 @@ class StudioComponentThemes with Diagnosticable {
   /// `StudioWorkMark`'s.
   final StudioStyle? workMark;
 
+  /// The style of [StudioSlideToConfirm] and [StudioHoldToConfirm].
+  final StudioStyle? confirm;
+
+  /// The style of [StudioMentions]' list, over [menuRow] for its lines.
+  final StudioStyle? mentions;
+
+  /// The style of the image viewer: its background and the words on its lower plate.
+  final StudioStyle? imageViewer;
+
+  /// The style of [StudioBoard]'s cards.
+  final StudioStyle? board;
+
   /// The style of [StudioStatusView].
   final StudioStyle? statusView;
 
@@ -445,6 +461,10 @@ class StudioComponentThemes with Diagnosticable {
     StudioStyle? soundBars,
     StudioStyle? swap,
     StudioStyle? workMark,
+    StudioStyle? confirm,
+    StudioStyle? mentions,
+    StudioStyle? imageViewer,
+    StudioStyle? board,
     StudioStyle? statusView,
     StudioStyle? banner,
     StudioStyle? menu,
@@ -537,6 +557,10 @@ class StudioComponentThemes with Diagnosticable {
     soundBars: soundBars ?? this.soundBars,
     swap: swap ?? this.swap,
     workMark: workMark ?? this.workMark,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    imageViewer: imageViewer ?? this.imageViewer,
+    board: board ?? this.board,
     statusView: statusView ?? this.statusView,
     banner: banner ?? this.banner,
     menu: menu ?? this.menu,
@@ -634,6 +658,10 @@ class StudioComponentThemes with Diagnosticable {
       soundBars: other.soundBars ?? soundBars,
       swap: other.swap ?? swap,
       workMark: other.workMark ?? workMark,
+      confirm: other.confirm ?? confirm,
+      mentions: other.mentions ?? mentions,
+      imageViewer: other.imageViewer ?? imageViewer,
+      board: other.board ?? board,
       statusView: other.statusView ?? statusView,
       banner: other.banner ?? banner,
       menu: other.menu ?? menu,
@@ -737,6 +765,10 @@ class StudioComponentThemes with Diagnosticable {
       soundBars: s(a.soundBars, b.soundBars),
       swap: s(a.swap, b.swap),
       workMark: s(a.workMark, b.workMark),
+      confirm: s(a.confirm, b.confirm),
+      mentions: s(a.mentions, b.mentions),
+      imageViewer: s(a.imageViewer, b.imageViewer),
+      board: s(a.board, b.board),
       statusView: s(a.statusView, b.statusView),
       banner: s(a.banner, b.banner),
       menu: s(a.menu, b.menu),
@@ -832,6 +864,10 @@ class StudioComponentThemes with Diagnosticable {
     soundBars,
     swap,
     workMark,
+    confirm,
+    mentions,
+    imageViewer,
+    board,
     statusView,
     banner,
     menu,
@@ -936,6 +972,10 @@ class StudioComponentThemes with Diagnosticable {
       ('soundBars', soundBars),
       ('swap', swap),
       ('workMark', workMark),
+      ('confirm', confirm),
+      ('mentions', mentions),
+      ('imageViewer', imageViewer),
+      ('board', board),
       ('statusView', statusView),
       ('banner', banner),
       ('menu', menu),

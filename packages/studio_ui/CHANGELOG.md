@@ -1,3 +1,21 @@
+## 5.5.0
+
+### Added
+
+- `StudioSlideToConfirm` and `StudioHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
+- `StudioMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `StudioThumbnail` and `showStudioImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `StudioBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `StudioTextField`: how the text could go on, quieter than what is typed.
+- `StudioDataTable.detailBuilder`: rows that open.
+- `StudioMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
+  keys.
+
+### Changed
+
+- In large text a data table gives its words more room than its numbers.
+
 ## 5.4.0
 
 ### Added

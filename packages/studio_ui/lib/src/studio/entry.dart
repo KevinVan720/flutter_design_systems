@@ -19,9 +19,9 @@ import 'editing.dart';
 import 'component_themes.dart';
 import 'lettering.dart';
 import 'button.dart';
-import 'feedback.dart' show StudioSpinner;
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
+import 'parts/searching.dart';
 import 'parts/stepper_glyph.dart';
 import 'select.dart';
 import 'surface.dart';
@@ -1279,34 +1279,6 @@ class StudioFormField extends StatelessWidget {
   }
 }
 
-Widget _nothing(BuildContext context, String words) {
-  final theme = StudioTheme.of(context);
-  return SizedBox(
-    height: RawControlBox.grownHeight(
-      context,
-      theme.controlHeight,
-      theme.textTheme.body,
-    ),
-    child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start:
-            StudioSpacing.medium +
-            StudioSpacing.hair -
-            StudioMetrics.recessInset,
-      ),
-      child: Align(
-        alignment: AlignmentDirectional.centerStart,
-        child: Text(
-          words,
-          style: theme.textTheme.body.copyWith(
-            color: theme.colors.onDisplayMuted,
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
 // A combobox's or tag input's list hangs flush from its field; it stands
 // clear of it by a select's gap, on whichever side it opens, so its rim
 // doesn't run against the field's.
@@ -1374,73 +1346,6 @@ class _Moved extends InheritedWidget {
 
   @override
   bool updateShouldNotify(_Moved old) => old.moved != moved;
-}
-
-// A search on its way: a small ring of lamps and its word, where the
-// options will stand.
-Widget _searching(BuildContext context) {
-  final theme = StudioTheme.of(context);
-  return SizedBox(
-    height: RawControlBox.grownHeight(
-      context,
-      theme.controlHeight,
-      theme.textTheme.body,
-    ),
-    child: Padding(
-      padding: const EdgeInsetsDirectional.only(
-        start:
-            StudioSpacing.medium +
-            StudioSpacing.hair -
-            StudioMetrics.recessInset,
-      ),
-      child: Row(
-        children: [
-          const ExcludeSemantics(child: StudioSpinner(size: 16)),
-          const SizedBox(width: StudioSpacing.small),
-          Flexible(
-            child: Text(
-              RawWidgetsLocalizations.of(context).loadingLabel,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: theme.textTheme.body.copyWith(
-                color: theme.colors.onDisplayMuted,
-              ),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-// A search that failed: what happened, and Try again as an option row, lit
-// while the keys are on it (the keyboard stays in the field).
-Widget _failed(BuildContext context, RawSearchError error) {
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      _nothing(context, words.searchFailedMessage),
-      Semantics(
-        button: true,
-        label: words.retryButtonLabel,
-        onTap: error.retry,
-        excludeSemantics: true,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: error.retry,
-            child: StudioMenuRow(
-              label: Text(words.retryButtonLabel),
-              highlighted: error.focused,
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
 }
 
 /// A field that suggests: type, and the options whose text matches open in
@@ -1566,8 +1471,8 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         options: options,
         search: search,
         debounceDuration: debounceDuration,
-        loadingBuilder: _searching,
-        errorBuilder: _failed,
+        loadingBuilder: studioSearching,
+        errorBuilder: studioSearchFailed,
         displayStringForOption: labelOf,
         value: value,
         onSelected: onSelected,
@@ -1621,7 +1526,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         ),
         surfaceBuilder: (context, list) =>
             _OpenedList(child: _suggestions(context, list)),
-        emptyBuilder: (context) => _nothing(
+        emptyBuilder: (context) => studioNothing(
           context,
           emptyText ?? StudioLocalizations.of(context).comboboxEmptyLabel,
         ),
@@ -1810,8 +1715,8 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
         options: widget.options,
         search: widget.search,
         debounceDuration: widget.debounceDuration,
-        loadingBuilder: _searching,
-        errorBuilder: _failed,
+        loadingBuilder: studioSearching,
+        errorBuilder: studioSearchFailed,
         displayStringForOption: widget.labelOf,
         onCreate: widget.onCreate,
         maxTags: widget.maxTags,

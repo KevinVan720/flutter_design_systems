@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'editing.dart';
 import 'lettering.dart';
 import 'parts/field_frame.dart';
+import 'parts/take_key.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'parts/message_reveal.dart';
@@ -152,6 +153,7 @@ class StudioTextField extends StatefulWidget {
     this.autofillHints,
     this.maxLines = 1,
     this.minLines,
+    this.suggestion,
     this.semanticLabel,
     this.style,
   });
@@ -235,6 +237,13 @@ class StudioTextField extends StatefulWidget {
   /// Its fewest lines.
   final int? minLines;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// What a screen reader calls it, when not its [labelText].
   final String? semanticLabel;
 
@@ -256,7 +265,8 @@ class StudioTextField extends StatefulWidget {
       ..add(StringProperty('hint', hintText, defaultValue: null))
       ..add(StringProperty('error', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
-      ..add(IntProperty('maxLines', maxLines, defaultValue: 1));
+      ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 
@@ -373,6 +383,9 @@ class _StudioTextFieldState extends State<StudioTextField> {
       autofocus: widget.autofocus,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.onDisplayMuted),
+      suggestionButtonBuilder: (context, take) => StudioTakeKey(take: take),
       keyboardAppearance: c.brightness,
       contextMenuBuilder: StudioTextContextMenu.editable,
       selectionControls: StudioTextSelectionControls.of(defaultTargetPlatform),
@@ -382,8 +395,9 @@ class _StudioTextFieldState extends State<StudioTextField> {
           minHeight: layered.grownHeightOf(context, theme.controlHeight),
           controller: _controller,
           maxLines: widget.maxLines,
+          // Suggested words stand where the hint would.
           hint: switch (studioTextOr(widget.hint, widget.hintText)) {
-            final hint? => StudioSlotText(
+            final hint? when field.suggested == null => StudioSlotText(
               hint,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

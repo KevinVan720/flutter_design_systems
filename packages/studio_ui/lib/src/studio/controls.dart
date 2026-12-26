@@ -12,9 +12,13 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'component_themes.dart';
+import 'lettering.dart';
 import 'signature.dart';
 import 'surface.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 // A value control's keyboard: the arrows step it, Page Up and Down by a
 // tenth, Home and End to its ends.
@@ -1200,7 +1204,9 @@ class _KnobPainter extends CustomPainter {
 /// while unlit so the zone shows. [peak]
 /// holds one segment lit where the level last reached.
 ///
-/// It paints only itself on each change: give it the level every frame.
+/// It paints only itself on each change: give it the level every frame. What it
+/// measures in several parts, each in a light of its own, is a
+/// [StudioMeter.parts].
 ///
 /// ```dart
 /// StudioMeter(level: left, peak: leftPeak, semanticLabel: 'Left channel')
@@ -1218,7 +1224,70 @@ class StudioMeter extends StatelessWidget {
     this.semanticLabel,
     this.style,
   }) : assert(level >= 0 && level <= 1),
-       assert(segments > 1);
+       assert(segments > 1),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null,
+       label = null,
+       valueText = null;
+
+  /// A meter of several [parts]: rows of lamps one after the other behind the
+  /// glass, each in its own light, and under it each one's name and amount.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: it keeps its light, and
+  /// the others dim.
+  ///
+  /// ```dart
+  /// StudioMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: const Text('145 GB of 256 GB'))
+  /// ```
+  const StudioMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required Widget this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.thickness = 20,
+    this.semanticLabel,
+    this.style,
+  }) : level = 0,
+       peak = null,
+       segments = 24,
+       clip = 1,
+       axis = Axis.horizontal;
+
+  /// The parts, in order ([StudioMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty window.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the window.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
+
+  /// What the [parts] make up, over the window.
+  final Widget? label;
+
+  /// What the [parts] come to, at the end of the [label]'s line; null: nothing.
+  final Widget? valueText;
 
   /// How full it is, 0 to 1.
   final double level;
@@ -1251,6 +1320,7 @@ class StudioMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _buildParts(context);
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.components.meter], const {});
@@ -1293,6 +1363,353 @@ class StudioMeter extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildParts(BuildContext context) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([style, theme.components.meter], const {});
+    return RawPartsMeter(
+      parts: parts!,
+      total: total,
+      freeLabel: freeLabel,
+      formatValue: formatValue,
+      onActivePartChanged: onActivePartChanged,
+      semanticLabel: semanticLabel ?? studioPlainText(label) ?? '',
+      motion: theme.motion.move,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // The figure at the end of the label's line, or under it where the two
+          // don't fit beside each other.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: StudioSpacing.small,
+            children: [
+              StudioSlotText(
+                label!,
+                style: theme.textTheme.label.copyWith(
+                  color: c.legend,
+                  shadows: theme.legend.shadows(c, c.legend),
+                ),
+              ),
+              if (valueText case final said?)
+                StudioSlotText(
+                  said,
+                  style: theme.textTheme.secondary.copyWith(
+                    color: c.legendMuted,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: StudioSpacing.small),
+          RawPartsMeterBar(
+            child: SizedBox(
+              height: thickness,
+              child: StudioSurface(
+                decoration: layered.frameOn(
+                  c.readoutDecoration.copyWith(radius: theme.radiusSmall),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(StudioSpacing.tight),
+                  child: LayoutBuilder(
+                    builder: (context, box) =>
+                        _lampsOf(context, details, box.maxWidth),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (legend) ...[
+            const SizedBox(height: StudioSpacing.tight),
+            _PartsLegend(details: details),
+          ],
+        ],
+      ),
+    );
+  }
+
+  // The dark glass between two parts.
+  static const double _seam = 5;
+
+  // The parts' lamps one after the other. Picked, a part keeps its light and the
+  // others dim.
+  Widget _lampsOf(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    double width,
+  ) {
+    final c = StudioTheme.of(context).colors;
+    final off = Color.lerp(c.readout, c.readoutLit, 0.1)!;
+    final children = <Widget>[];
+    var from = 0.0;
+    void lamps(
+      double start,
+      double end,
+      Color light, {
+      _Lamp form = _Lamp.whole,
+      required bool glows,
+    }) {
+      children.add(
+        PositionedDirectional(
+          start: start,
+          width: math.max(0, end - start),
+          top: 0,
+          bottom: 0,
+          child: TweenAnimationBuilder<Color?>(
+            tween: ColorTween(end: light),
+            duration: const Duration(milliseconds: 140),
+            builder: (context, light, _) => CustomPaint(
+              painter: _LampRow(
+                light ?? off,
+                form: form,
+                glows: glows && !c.litReadout,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final start = math.max(from, part.start * width);
+      final end = math.min(
+        math.max(start + 4, (part.start + part.share) * width - _seam),
+        width,
+      );
+      from = end + _seam;
+      final back = details.active != null && details.active != i;
+      final light = studioPartLight(c, part.color, i);
+      lamps(
+        start,
+        end,
+        back ? Color.lerp(light, c.readout, 0.72)! : light,
+        form: _Lamp.of(i),
+        glows: !back,
+      );
+    }
+    // What is free: the lamps that are off, a little warmer when picked.
+    if (width - from >= 4) {
+      final picked = details.active == details.parts.length;
+      lamps(
+        from,
+        width,
+        picked ? Color.lerp(c.readout, c.readoutLit, 0.3)! : off,
+        glows: false,
+      );
+    }
+    return Stack(children: children);
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DoubleProperty('level', level))
+      ..add(DoubleProperty('peak', peak, defaultValue: null))
+      ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      )
+      ..add(DiagnosticsProperty<Widget>('label', label, defaultValue: null))
+      ..add(
+        DiagnosticsProperty<Widget>('valueText', valueText, defaultValue: null),
+      );
+  }
+}
+
+/// The light of the [index]th part of a readout that shows several, [own] when
+/// the app gives one: the charts' lights, and two between them.
+Color studioPartLight(StudioColors colors, Color? own, int index) {
+  if (own != null) return own;
+  final lights = [
+    colors.readoutLit,
+    colors.onReadout,
+    colors.readoutDim,
+    colors.onReadoutMuted,
+    Color.lerp(colors.readoutLit, colors.onReadout, 0.55)!,
+    Color.lerp(colors.readoutDim, colors.readout, 0.35)!,
+  ];
+  return lights[index % lights.length];
+}
+
+// The cut of a part's lamps, so that parts in like lights are told apart: whole,
+// a short bar in the middle, or a pair of dots.
+enum _Lamp {
+  whole,
+  short,
+  pair;
+
+  static _Lamp of(int part) => values[part ~/ 2 % values.length];
+}
+
+// Lamps side by side in one light, as many as there is room for.
+class _LampRow extends CustomPainter {
+  const _LampRow(this.light, {this.form = _Lamp.whole, required this.glows});
+
+  final Color light;
+  final _Lamp form;
+  final bool glows;
+
+  static const double _lamp = 5;
+  static const double _gap = 2;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final count = math.max(1, ((size.width + _gap) / (_lamp + _gap)).round());
+    final width = (size.width - _gap * (count - 1)) / count;
+    final lamps = Path();
+    final high = size.height;
+    final cuts = switch (form) {
+      _Lamp.whole => [(0.0, high)],
+      _Lamp.short => [(high * 0.3, high * 0.4)],
+      _Lamp.pair => [(0.0, high * 0.36), (high * 0.64, high * 0.36)],
+    };
+    for (var i = 0; i < count; i++) {
+      for (final (top, height) in cuts) {
+        lamps.addRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(i * (width + _gap), top, width, height),
+            const Radius.circular(1),
+          ),
+        );
+      }
+    }
+    if (glows) {
+      canvas.drawPath(
+        lamps,
+        Paint()
+          ..color = light.withValues(alpha: 0.4)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+    }
+    canvas.drawPath(lamps, Paint()..color = light);
+  }
+
+  @override
+  bool shouldRepaint(_LampRow old) =>
+      old.light != light || old.form != form || old.glows != glows;
+}
+
+// The parts of a meter in words: a lamp of each behind its own glass, its name
+// and its amount.
+class _PartsLegend extends StatelessWidget {
+  const _PartsLegend({required this.details});
+
+  final RawPartsMeterDetails details;
+
+  @override
+  Widget build(BuildContext context) {
+    final all = [...details.parts, ?details.free];
+    return LayoutBuilder(
+      builder: (context, box) {
+        // Two to a line where a name and its amount have the room.
+        final two = box.maxWidth >= MediaQuery.textScalerOf(context).scale(380);
+        final width = two
+            ? (box.maxWidth - StudioSpacing.small) / 2
+            : box.maxWidth;
+        return Wrap(
+          spacing: StudioSpacing.small,
+          children: [
+            for (final (i, part) in all.indexed)
+              SizedBox(width: width, child: _row(context, i, part)),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _row(BuildContext context, int i, RawMeterPartDetails part) {
+    final theme = StudioTheme.of(context);
+    final c = theme.colors;
+    final free = i == details.parts.length;
+    final picked = details.active == i;
+    final keyed = picked && details.states.contains(WidgetState.focused);
+    final words = theme.textTheme.secondary;
+    final scaler = MediaQuery.textScalerOf(context);
+    return RawPartsMeterItem(
+      index: i,
+      child: AnimatedStudioSurface(
+        motion: theme.motion.lamp,
+        decoration: c.recessDecoration.copyWith(
+          radius: theme.radiusSmall,
+          presence: picked ? 1 : 0,
+          focus: keyed ? c.focusRing : c.focusRing.withValues(alpha: 0),
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: math.max(32, RawTapTargets.of(context).sizeOn().height),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: StudioSpacing.small,
+              vertical: StudioSpacing.tight,
+            ),
+            child: Row(
+              spacing: StudioSpacing.small,
+              children: [
+                SizedBox(
+                  width: scaler.scale(16),
+                  height: scaler.scale(14),
+                  child: StudioSurface(
+                    decoration: c.readoutDecoration.copyWith(
+                      radius: theme.radiusCap,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(3),
+                      child: CustomPaint(
+                        painter: _LampRow(
+                          free
+                              ? Color.lerp(c.readout, c.readoutLit, 0.18)!
+                              : studioPartLight(c, part.color, i),
+                          form: free ? _Lamp.whole : _Lamp.of(i),
+                          glows: false,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                // The amount goes under its name where both have no room.
+                Expanded(
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: StudioSpacing.small,
+                    children: [
+                      Text(part.label, style: words.copyWith(color: c.legend)),
+                      Text(
+                        part.valueText,
+                        style: words.copyWith(
+                          color: picked ? c.legend : c.legendMuted,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
           ),
         ),

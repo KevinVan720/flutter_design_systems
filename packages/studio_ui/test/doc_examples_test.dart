@@ -742,6 +742,87 @@ final Map<String, DocExample> _examples = {
       semanticLabel: 'Left channel',
     );
   },
+  // confirm.dart
+  'StudioSlideToConfirm': (context) => StudioSlideToConfirm(
+    label: r'Slide to pay $48.00',
+    doneLabel: r'Paid $48.00',
+    onConfirm: () {},
+  ),
+  'StudioHoldToConfirm': (context) => StudioHoldToConfirm(
+    label: 'Hold to delete',
+    isDestructiveAction: true,
+    onConfirm: () {},
+  ),
+  // mentions.dart
+  'StudioMentions': (context) {
+    final comment = _own(RawMentionsController());
+    return StudioMentions(
+      triggers: const [
+        RawMentionTrigger(
+          '@',
+          label: 'People',
+          options: [RawMentionOption('@Ada Lovelace')],
+        ),
+      ],
+      child: StudioTextField(labelText: 'Comment', controller: comment),
+    );
+  },
+  // board.dart
+  'StudioBoard': (context) => SizedBox(
+    height: 400,
+    child: StudioBoard<String>(
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+        RawBoardColumn(id: 'done', label: 'Done', items: []),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+      onMove: (move) {},
+    ),
+  ),
+  // image_viewer.dart
+  'StudioThumbnail': (context) => const AspectRatio(
+    aspectRatio: 3 / 2,
+    child: StudioThumbnail(
+      images: [
+        RawViewerImage(
+          AssetImage('images/walk.jpg'),
+          title: 'A path through birch trees',
+        ),
+      ],
+      index: 0,
+    ),
+  ),
+  'showStudioImageViewer': (context) {
+    final photos = [
+      RawViewerImage.builder(
+        (context) => const ColoredBox(color: Color(0xFF446688)),
+        size: const Size(300, 200),
+        title: 'A path through birch trees',
+      ),
+    ];
+    return _afterFrame(
+      () => showStudioImageViewer(
+        context,
+        images: photos,
+        actionsBuilder: (context, index) => [
+          StudioIconButton(
+            icon: const Icon(LucideIcons.share),
+            tooltip: 'Share',
+            onPressed: () {},
+          ),
+        ],
+      ),
+    );
+  },
+  'StudioMeter.parts': (context) => StudioMeter.parts(
+    const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)],
+    label: const Text('Storage'),
+    total: 256,
+    freeLabel: 'Free',
+    formatValue: (value) => '$value GB',
+    valueText: const Text('145 GB of 256 GB'),
+  ),
   // wayfinding.dart
   'StudioCrumb': (context) {
     const library = '/library';

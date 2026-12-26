@@ -75,7 +75,8 @@ class StudioTableController<R> extends RawDataTableController<R> {
 /// the top (a press sorts by one, an arrow says which way), the rows under
 /// them parted by fine lines. A chosen row's lamp is lit in the first
 /// column; the header's lamp chooses the page. With a page size, the page
-/// readout stands under it.
+/// readout stands under it. With [detailBuilder] a row has something inside: a
+/// wedge at its start, or the right and left arrow keys, open it below the row.
 ///
 /// Built on ui_core's RawDataTable: the arrows walk the rows, Space
 /// chooses one, Enter opens it ([onActivate]).
@@ -97,6 +98,7 @@ class StudioDataTable<R> extends StatelessWidget {
     required this.cell,
     this.cellBuilder,
     this.selectable = true,
+    this.detailBuilder,
     this.onActivate,
     this.emptyText,
     this.style,
@@ -117,6 +119,11 @@ class StudioDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen.
   final bool selectable;
 
+  /// What is inside a row; null for a row with nothing inside. A wedge at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// Opens a row (Enter, a double press).
   final ValueChanged<R>? onActivate;
 
@@ -133,6 +140,7 @@ class StudioDataTable<R> extends StatelessWidget {
   final StudioStyle? style;
 
   static const double _box = 44;
+  static const double _opener = 32;
 
   @override
   Widget build(BuildContext context) {
@@ -143,12 +151,50 @@ class StudioDataTable<R> extends StatelessWidget {
     final frame = RawStyleOf(layers, const {});
     StudioDataColumn<R> col(RawDataColumn<R> column) =>
         column as StudioDataColumn<R>;
-    final pad =
-        frame.padding(Directionality.of(context)) ??
+    // In large text words get half as much again as numbers, for the longest of
+    // them to stay whole on a phone.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.5;
+    int flex(RawDataColumn<R> column) =>
+        col(column).flex *
+        (!large
+            ? 1
+            : column.numeric
+            ? 2
+            : 3);
+    final opens = detailBuilder != null;
+    final direction = Directionality.of(context);
+    final cellPad =
+        frame.padding(direction) ??
         const EdgeInsets.symmetric(
           horizontal: StudioSpacing.medium,
           vertical: StudioSpacing.medium,
         );
+    // The first column stands close to the wedge, whose own room keeps the two
+    // apart.
+    EdgeInsets pad(RawDataColumn<R> column) =>
+        !opens || !identical(column, controller.columns.first)
+        ? cellPad
+        : direction == TextDirection.rtl
+        ? cellPad.copyWith(right: StudioSpacing.tight)
+        : cellPad.copyWith(left: StudioSpacing.tight);
+    // The wedge a press opens the row by; a row with nothing inside keeps its
+    // room. The row itself says whether it is open.
+    Widget opener(RawDataRowDetails<R> row) => SizedBox(
+      width: _opener,
+      child: switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: Center(child: _Wedge(open: row.isExpanded)),
+            ),
+          ),
+        ),
+      },
+    );
     Widget line() => Container(height: 1, color: c.displayLine);
     Widget lamp(bool on, {bool some = false}) => SizedBox(
       width: _box,
@@ -162,6 +208,31 @@ class StudioDataTable<R> extends StatelessWidget {
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      motion: theme.motion.move,
+      // Under the row's words, on the same glass.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(
+            start: _opener + (selectable ? _box : 0) + StudioSpacing.tight,
+            end: StudioSpacing.regular,
+            top: StudioSpacing.tight,
+            bottom: StudioSpacing.regular,
+          ),
+          child: SizedBox(
+            width: double.infinity,
+            child: DefaultTextStyle.merge(
+              style: t.secondary.copyWith(color: c.onDisplay),
+              child: StudioGroundScope(
+                ground: StudioGround.glass,
+                child: detail,
+              ),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) => AnimatedStudioSurface(
         motion: StudioTheme.of(context).motion.lamp,
         decoration: _slot(
@@ -173,7 +244,7 @@ class StudioDataTable<R> extends StatelessWidget {
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: _box),
           child: Padding(
-            padding: pad,
+            padding: pad(column),
             child: Row(
               mainAxisAlignment: column.numeric
                   ? MainAxisAlignment.end
@@ -212,6 +283,7 @@ class StudioDataTable<R> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (opens) const SizedBox(width: _opener),
               if (selectable)
                 RawButton(
                   onPressed: controller.pageRows.isEmpty
@@ -235,10 +307,7 @@ class StudioDataTable<R> extends StatelessWidget {
                   ),
                 ),
               for (final (i, cellWidget) in cells.indexed)
-                Expanded(
-                  flex: col(controller.columns[i]).flex,
-                  child: cellWidget,
-                ),
+                Expanded(flex: flex(controller.columns[i]), child: cellWidget),
             ],
           ),
         );
@@ -247,7 +316,7 @@ class StudioDataTable<R> extends StatelessWidget {
         final own = cellBuilder?.call(context, row, column.id);
         if (own != null) {
           return Padding(
-            padding: pad,
+            padding: pad(column),
             child: Align(
               alignment: column.numeric
                   ? AlignmentDirectional.topEnd
@@ -273,7 +342,7 @@ class StudioDataTable<R> extends StatelessWidget {
         // A figure is one line: in a narrow column it is set smaller,
         // never broken.
         return Padding(
-          padding: pad,
+          padding: pad(column),
           child: column.numeric
               ? FittedBox(
                   fit: BoxFit.scaleDown,
@@ -315,11 +384,12 @@ class StudioDataTable<R> extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (opens) opener(row),
                       if (selectable)
                         ExcludeSemantics(child: lamp(row.selected)),
                       for (final (i, cellWidget) in cells.indexed)
                         Expanded(
-                          flex: col(controller.columns[i]).flex,
+                          flex: flex(controller.columns[i]),
                           // Figures stand at the column's end, words at its
                           // start.
                           child: Align(
@@ -414,9 +484,14 @@ class StudioDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
-    );
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
   }
 }
 
@@ -1364,7 +1439,6 @@ class StudioTree<T extends Object> extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return RawTree<T>(
       controller: controller,
       labelOf: labelOf,
@@ -1434,26 +1508,7 @@ class StudioTree<T extends Object> extends StatelessWidget {
                                     // down in both reading directions, and
                                     // closed toward the reading direction.
                                     child: Center(
-                                      child: Transform.flip(
-                                        flipX: rtl,
-                                        child: AnimatedRotation(
-                                          turns: item.expanded ? 0 : -0.25,
-                                          duration:
-                                              MediaQuery.maybeDisableAnimationsOf(
-                                                    context,
-                                                  ) ??
-                                                  false
-                                              ? Duration.zero
-                                              : const Duration(
-                                                  milliseconds: 140,
-                                                ),
-                                          child: StudioGlyph(
-                                            RawGlyph.expand,
-                                            size: 16,
-                                            color: c.legendMuted,
-                                          ),
-                                        ),
-                                      ),
+                                      child: _Wedge(open: item.expanded),
                                     ),
                                   ),
                                 )
@@ -1507,4 +1562,29 @@ class StudioTree<T extends Object> extends StatelessWidget {
       },
     );
   }
+}
+
+// A row's wedge: toward its words while shut, down while open, in both reading
+// directions.
+class _Wedge extends StatelessWidget {
+  const _Wedge({required this.open});
+
+  final bool open;
+
+  @override
+  Widget build(BuildContext context) => Transform.flip(
+    // Turned, then mirrored.
+    flipX: Directionality.of(context) == TextDirection.rtl,
+    child: AnimatedRotation(
+      turns: open ? 0 : -0.25,
+      duration: MediaQuery.maybeDisableAnimationsOf(context) ?? false
+          ? Duration.zero
+          : const Duration(milliseconds: 140),
+      child: StudioGlyph(
+        RawGlyph.expand,
+        size: StudioIconSizes.small,
+        color: StudioTheme.of(context).colors.legendMuted,
+      ),
+    ),
+  );
 }
