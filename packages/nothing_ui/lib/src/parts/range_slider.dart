@@ -5,7 +5,8 @@ import 'package:ui_core/ui_core.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
-import 'slider.dart' show NothingValueTrack, nothingKnob;
+import 'slider.dart'
+    show NothingValueTrack, nothingDot, nothingDotSize, nothingKnob;
 
 /// Where the two knobs of a [NothingRangeSlider] stand: its `start` and its
 /// `end`.
@@ -13,7 +14,8 @@ import 'slider.dart' show NothingValueTrack, nothingKnob;
 /// {@category Inputs}
 typedef NothingRangeValues = RawRangeValues;
 
-/// A slider with two knobs, for the part between them.
+/// A slider with two knobs, for the part between them: a thin line, or with
+/// [divisions] a thick bar with a dot at every step.
 ///
 /// ```dart
 /// NothingRangeSlider(
@@ -82,13 +84,15 @@ class NothingRangeSlider extends StatelessWidget {
   /// colours.
   final NothingStyle? style;
 
-  static const double _knob = 20;
-
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).sliderStyle];
+    final thin = divisions == null;
+    // How wide the room for a knob is.
+    final knob = thin ? nothingDotSize : 16.0;
+    final height = thin ? 28.0 : 44.0;
     return SizedBox(
-      height: 28,
+      height: height,
       child: RawRangeSlider(
         values: values,
         onChanged: onChanged,
@@ -101,14 +105,14 @@ class NothingRangeSlider extends StatelessWidget {
         semanticFormatterCallback: semanticFormatterCallback,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
-        thumbSize: const Size(_knob, 28),
+        thumbSize: Size(knob, height),
         trackBuilder: (context, track) => LayoutBuilder(
           builder: (context, box) {
             // The track's box ends at the knobs' middles; the bar goes on to
             // their edges.
-            final wide = box.maxWidth + _knob;
+            final wide = box.maxWidth + knob;
             return SizedBox(
-              height: 28,
+              height: height,
               child: OverflowBox(
                 minWidth: wide,
                 maxWidth: wide,
@@ -118,19 +122,22 @@ class NothingRangeSlider extends StatelessWidget {
                   }),
                   start: track.start,
                   fraction: track.end,
-                  inset: _knob / 2,
+                  inset: knob / 2,
+                  thin: thin,
+                  divisions: divisions,
                 ),
               ),
             );
           },
         ),
-        thumbBuilder: (context, index, states) => nothingKnob(
-          context,
-          NothingPart(context, layers, {
-            ...states,
-            if (onChanged == null) WidgetState.disabled,
-          }),
-        ),
+        thumbBuilder: (context, index, states) =>
+            (thin ? nothingDot : nothingKnob)(
+              context,
+              NothingPart(context, layers, {
+                ...states,
+                if (onChanged == null) WidgetState.disabled,
+              }),
+            ),
       ),
     );
   }

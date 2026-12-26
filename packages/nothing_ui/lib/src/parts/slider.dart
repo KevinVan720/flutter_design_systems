@@ -2,17 +2,21 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../icons/icons.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
+import '../theme/shape.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
 enum _Kind { handle, steps, thick }
 
-/// A slider: a bar in two pieces with a thin upright handle between them.
+/// A slider: a thin line with a round knob on it.
 ///
-/// [NothingSlider.steps] is a row of short bars for a few values, and
+/// With [divisions] it is a thick bar with a dot at every step and a thin
+/// upright handle, between a minus and a plus that go one step each;
+/// [stepButtons] leaves those two out. [NothingSlider.steps] is a row of short bars for a few values, and
 /// [NothingSlider.thick] a tall pill that fills up, with an icon in it.
 ///
 /// ```dart
@@ -36,6 +40,9 @@ class NothingSlider extends StatelessWidget {
     this.min = 0,
     this.max = 1,
     this.divisions,
+    this.stepButtons = true,
+    this.decreaseLabel,
+    this.increaseLabel,
     this.label,
     this.semanticLabel,
     this.onChangeStart,
@@ -56,6 +63,9 @@ class NothingSlider extends StatelessWidget {
     this.min = 0,
     this.max = 1,
     required int this.divisions,
+    this.stepButtons = false,
+    this.decreaseLabel,
+    this.increaseLabel,
     this.label,
     this.semanticLabel,
     this.onChangeStart,
@@ -86,7 +96,10 @@ class NothingSlider extends StatelessWidget {
     this.statesController,
     this.style,
   }) : assert(min < max, 'min is below max'),
-       _kind = _Kind.thick;
+       _kind = _Kind.thick,
+       stepButtons = false,
+       decreaseLabel = null,
+       increaseLabel = null;
 
   final _Kind _kind;
 
@@ -104,6 +117,16 @@ class NothingSlider extends StatelessWidget {
 
   /// How many steps it moves in; any value when null.
   final int? divisions;
+
+  /// Whether a minus and a plus stand at the ends of a slider with
+  /// [divisions].
+  final bool stepButtons;
+
+  /// What a screen reader calls the minus; [semanticLabel] and "−" when null.
+  final String? decreaseLabel;
+
+  /// What a screen reader calls the plus; [semanticLabel] and "+" when null.
+  final String? increaseLabel;
 
   /// The value in words, over the knob while it moves.
   final String? label;
@@ -137,9 +160,55 @@ class NothingSlider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final layers = [style, NothingTheme.of(context).sliderStyle];
+    final slider = _slider(context, layers);
+    final steps = divisions;
+    if (steps == null || !stepButtons) return slider;
+    final change = onChanged;
+    final step = (max - min) / steps;
+    // One button: a step from where the value stands, to the next place there
+    // is one.
+    Widget button(int way) {
+      final at = (value - min) / step;
+      final to = way > 0 ? (at + 0.001).floor() + 1 : (at - 0.001).ceil() - 1;
+      final next = min + to.clamp(0, steps) * step;
+      return _StepButton(
+        layers: layers,
+        icon: way > 0 ? NothingIcons.add : NothingIcons.remove,
+        semanticLabel: way > 0
+            ? increaseLabel ?? [?semanticLabel, '+'].join(' ')
+            : decreaseLabel ?? [?semanticLabel, '−'].join(' '),
+        onPressed: change == null || to < 0 || to > steps
+            ? null
+            : () {
+                onChangeStart?.call(value);
+                change(next);
+                onChangeEnd?.call(next);
+              },
+      );
+    }
+
+    return Row(
+      children: [
+        button(-1),
+        const SizedBox(width: 12),
+        Expanded(child: slider),
+        const SizedBox(width: 12),
+        button(1),
+      ],
+    );
+  }
+
+  Widget _slider(BuildContext context, List<NothingStyle?> layers) {
     final shown = label;
+    final thin = divisions == null;
+    final desk =
+        NothingTheme.of(context).textTheme.density == NothingDensity.compact;
     final (double height, Size thumb) = switch (_kind) {
-      _Kind.handle => (46, const Size(16, 46)),
+      _Kind.handle when thin => (
+        desk ? 28 : 44,
+        Size(nothingDotSize, desk ? 28 : 44),
+      ),
+      _Kind.handle => (44, const Size(16, 44)),
       _Kind.steps => (40, const Size(1, 40)),
       _Kind.thick => (56, const Size(56, 56)),
     };
@@ -168,6 +237,7 @@ class NothingSlider extends StatelessWidget {
               part: part,
               fraction: details.fraction,
               inset: details.inset,
+              thin: thin,
               divisions: divisions,
             ),
             _Kind.steps => _Steps(
@@ -183,7 +253,7 @@ class NothingSlider extends StatelessWidget {
           };
         },
         thumbBuilder: (context, details) => _kind == _Kind.handle
-            ? nothingKnob(
+            ? (thin ? nothingDot : nothingKnob)(
                 context,
                 NothingPart(context, layers, {
                   ...details.states,
@@ -208,12 +278,59 @@ class NothingSlider extends StatelessWidget {
       ..add(DoubleProperty('max', max, defaultValue: 1.0))
       ..add(IntProperty('divisions', divisions, defaultValue: null))
       ..add(
+        FlagProperty(
+          'stepButtons',
+          value: stepButtons,
+          ifFalse: divisions == null ? null : 'no buttons',
+        ),
+      )
+      ..add(
         ObjectFlagProperty<ValueChanged<double>>.has('onChanged', onChanged),
       )
       ..add(
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// The minus or the plus at an end of a slider with steps.
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.layers,
+    required this.icon,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  final List<NothingStyle?> layers;
+  final NothingIconData icon;
+  final String semanticLabel;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    semanticLabel: semanticLabel,
+    builder: (context, states, _) {
+      final part = NothingPart(context, const [], states);
+      final size = part.isCompact ? 32.0 : 40.0;
+      return NothingPressable(
+        child: part.surface(
+          NothingFace(fill: part.veil, radius: part.corners.control),
+          child: SizedBox.square(
+            dimension: size,
+            child: Center(
+              child: NothingIcon(
+                icon,
+                size: part.isCompact ? 20 : 24,
+                color: part.iconInk(part.colors.main),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
 }
 
 // The value over the handle.
@@ -257,6 +374,7 @@ class NothingValueTrack extends StatelessWidget {
     required this.fraction,
     this.start,
     this.inset = 0,
+    this.thin = false,
     this.thickness = 16,
     this.divisions,
   });
@@ -273,7 +391,11 @@ class NothingValueTrack extends StatelessWidget {
   /// How far the ends of the travel stand from the track's ends.
   final double inset;
 
-  /// How thick it is.
+  /// Whether it is a line that runs on under a round knob, rather than a bar
+  /// that stops beside an upright handle.
+  final bool thin;
+
+  /// How thick the bar is.
   final double thickness;
 
   /// A dot at every step; none when null.
@@ -284,19 +406,23 @@ class NothingValueTrack extends StatelessWidget {
     final c = part.colors;
     final faint = part.isDisabled ? 0.38 : 1.0;
     Color shown(Color color) => color.withValues(alpha: color.a * faint);
+    final empty = c.ink.withValues(
+      alpha: thin ? (c.isDark ? 0.33 : 0.29) : (c.isDark ? 0.12 : 0.18),
+    );
     return Center(
       child: CustomPaint(
-        size: Size(double.infinity, thickness),
+        size: Size(double.infinity, thin ? 2 : thickness),
         painter: _TrackPainter(
           start: start,
           end: fraction,
           inset: inset,
-          divisions: divisions,
+          gap: thin || inset == 0 ? 0 : 6,
+          divisions: thin ? null : divisions,
           full: shown(part.look.backgroundColor ?? c.main),
-          empty: shown(c.disc),
-          onFull: shown(c.onMain),
-          onEmpty: shown(c.ink),
-          focus: part.isFocused && inset > 0 ? c.ink : null,
+          empty: shown(empty),
+          onFull: shown(Color.alphaBlend(empty, c.card)),
+          onEmpty: shown(c.main),
+          focus: part.isFocused && inset > 0 && !thin ? c.ink : null,
           direction: part.direction,
         ),
       ),
@@ -309,6 +435,7 @@ class _TrackPainter extends CustomPainter {
     required this.start,
     required this.end,
     required this.inset,
+    required this.gap,
     required this.divisions,
     required this.full,
     required this.empty,
@@ -320,6 +447,9 @@ class _TrackPainter extends CustomPainter {
 
   final double? start;
   final double end, inset;
+
+  // The bar stops this far from a handle's middle.
+  final double gap;
   final int? divisions;
   final Color full, empty, onFull, onEmpty;
   final Color? focus;
@@ -334,8 +464,6 @@ class _TrackPainter extends CustomPainter {
         ..scale(-1, 1);
     }
     double at(double share) => inset + (w - 2 * inset) * share;
-    // The bar stops this far from a handle's middle.
-    final gap = inset;
     final paint = Paint();
     final outer = Radius.circular(h / 2), inner = Radius.circular(h / 8);
     void piece(double from, double to, Color color) {
@@ -392,10 +520,12 @@ class _TrackPainter extends CustomPainter {
       old.start != start ||
       old.end != end ||
       old.inset != inset ||
+      old.gap != gap ||
       old.divisions != divisions ||
       old.full != full ||
       old.empty != empty ||
       old.onFull != onFull ||
+      old.onEmpty != onEmpty ||
       old.focus != focus ||
       old.direction != direction;
 }
@@ -413,13 +543,34 @@ Widget nothingKnob(BuildContext context, NothingPart part) {
           ? Duration.zero
           : const Duration(milliseconds: 120),
       width: held ? 2 : 4,
-      height: 46,
+      height: 44,
       decoration: BoxDecoration(
         color: (color ?? part.colors.main).withValues(
           alpha: part.isDisabled ? 0.38 : 1,
         ),
         borderRadius: BorderRadius.circular(2),
       ),
+    ),
+  );
+}
+
+/// How wide the round knob of a slider without steps is. Not exported.
+const double nothingDotSize = 12;
+
+/// The round knob of a slider without steps. Not exported.
+Widget nothingDot(BuildContext context, NothingPart part) {
+  final color = part.look.iconColor ?? part.look.backgroundColor;
+  return Center(
+    child: NothingSurface(
+      face: NothingFace(
+        // It hides the line under it when it is off.
+        fill: part.isDisabled
+            ? Color.lerp(part.colors.card, color ?? part.colors.main, 0.38)!
+            : color ?? part.colors.main,
+        radius: double.infinity,
+        focus: part.isFocused && !part.isDisabled ? 1 : 0,
+      ),
+      child: const SizedBox.square(dimension: nothingDotSize),
     ),
   );
 }
