@@ -237,9 +237,8 @@ extension _Today on _WorkspaceState {
   bool get _desk =>
       MediaQuery.sizeOf(context).width >= ClayMetrics.sidebarBreakpoint;
 
-  /// A page under the desktop top bar: the page's margins, starting on the
-  /// bar title's edge and running to its last key, rather than the screen's
-  /// own 1080 px column centred in the leftover width.
+  /// A page under the desktop top bar: from the bar's title to its last key,
+  /// in the column the bar keeps to.
   Widget _underBar(Widget body) {
     if (!_desk) return body;
     final media = MediaQuery.of(context);
@@ -248,7 +247,7 @@ extension _Today on _WorkspaceState {
       alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1136 + 2 * margin),
+        constraints: BoxConstraints(maxWidth: _pageMeasure + 2 * margin),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             margin,

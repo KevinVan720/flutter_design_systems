@@ -286,11 +286,9 @@ extension _Today on _WorkspaceState {
   bool get _desk =>
       MediaQuery.sizeOf(context).width >= GlossMetrics.sidebarBreakpoint;
 
-  /// Today's grid under the desktop title strip: the page's margins, starting
-  /// on the title's edge. The screen's 1080 px reading column would centre it
-  /// in the leftover width at 1440, 28 px in from the title and short of the
-  /// command; here it runs from the one to the other, up to 1136 px. Narrower
-  /// layouts keep the screen's own column, which their width already fills.
+  /// A page under the desktop title strip: from the strip's title to its
+  /// command, in the column the strip keeps to. Narrower layouts keep the
+  /// screen's own column, which their width already fills.
   Widget _underStrip(Widget body) {
     if (!_desk) return body;
     final media = MediaQuery.of(context);
@@ -299,7 +297,7 @@ extension _Today on _WorkspaceState {
       alignment: Alignment.topCenter,
       heightFactor: 1,
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: 1136 + 2 * margin),
+        constraints: BoxConstraints(maxWidth: _pageMeasure + 2 * margin),
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             margin,
