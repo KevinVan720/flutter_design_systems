@@ -558,9 +558,8 @@ class CarbonAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, each ringed in the plane's colour; past [max] the
-/// rest are counted in a last circle ("+3"). A screen reader hears the
-/// names.
+/// Avatars side by side in a row, 2 px apart; past [max] the rest are counted
+/// in a last square ("+3"). A screen reader hears the names.
 ///
 /// ```dart
 /// const CarbonAvatarGroup(avatars: [CarbonAvatar(name: 'Ada'), CarbonAvatar(name: 'Grace')])
@@ -607,9 +606,9 @@ class CarbonAvatarGroup extends StatelessWidget {
         carbonIndicatorSize(layered, const Size.square(32)).shortestSide;
     final shown = avatars.take(max).toList();
     final rest = avatars.length - shown.length;
-    // Each face shows 85 in 100 of its width past its ring, so two initials
-    // stand clear of the face over them.
-    final step = size * 0.85 + 2;
+    // Side by side, 2 px apart: a square under another only looks like a
+    // narrower one, its initials off centre.
+    final step = size + 2;
     final count = shown.length + (rest > 0 ? 1 : 0);
     // Each face stands on a 2 px margin of the ground, which parts it from
     // the face under it.
@@ -666,11 +665,14 @@ class CarbonAvatarGroup extends StatelessWidget {
                         child: Center(
                           child: Text(
                             '+${words.formatDecimal(rest)}',
+                            // "+2" in either direction.
+                            textDirection: TextDirection.ltr,
                             textScaler: TextScaler.noScaling,
                             style: theme.textTheme.label01
                                 .copyWith(
                                   color: c.textPrimary,
                                   fontSize: size * 0.34,
+                                  height: 1,
                                 )
                                 .merge(layered.textStyle)
                                 .copyWith(color: layered.foregroundColor),
@@ -772,6 +774,7 @@ class CarbonBadge extends StatelessWidget {
             ),
             child: Center(
               widthFactor: 1,
+              heightFactor: 1,
               child: Text(
                 text,
                 textScaler: MediaQuery.textScalerOf(context)

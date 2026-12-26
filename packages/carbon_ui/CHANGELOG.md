@@ -11,6 +11,13 @@
   made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
   in the app's language and has a slot in the theme.
 - `CarbonTimelineEntry.mark` puts a mark of your own on the line, such as a `CarbonWorkMark`.
+- `CarbonSegment.badge` puts a small count after the text of a segment or a tab, such as a `CarbonBadge`. Say what it
+  counts in `semanticLabel`.
+
+### Fixed
+
+- The tiles of a `CarbonAvatarGroup` stand side by side, two pixels apart; they covered the end of a neighbour's
+  initials. The count at its end reads "+2" from right to left too; it read "2+".
 
 ## 5.4.2
 
