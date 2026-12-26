@@ -101,13 +101,21 @@ class _FrostedAssistant extends AssistantKit {
     required int newCount,
     required ValueChanged<bool> onFollowing,
     required Widget child,
-  }) => FrostedFollowEnd(
-    keepInView: question,
-    alignment: wayAt,
-    controller: controller,
-    newCount: newCount,
-    onFollowingChanged: onFollowing,
-    child: child,
+  }) => Builder(
+    builder: (context) => FrostedFollowEnd(
+      keepInView: question,
+      alignment: wayAt,
+      style: FrostedStyle(
+        padding: WidgetStatePropertyAll(
+          _bleed(context) +
+              const EdgeInsets.symmetric(vertical: FrostedSpacing.s12),
+        ),
+      ),
+      controller: controller,
+      newCount: newCount,
+      onFollowingChanged: onFollowing,
+      child: child,
+    ),
   );
 
   @override
