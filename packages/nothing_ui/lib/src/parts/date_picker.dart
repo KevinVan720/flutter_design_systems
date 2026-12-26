@@ -273,6 +273,7 @@ class NothingDateRangePicker extends StatelessWidget {
       focusNode: focusNode,
       child: NothingChooser(
         title: labelText ?? words.datePickerHelpText,
+        calendar: true,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -418,6 +419,7 @@ class NothingDateTimePicker extends StatelessWidget {
       focusNode: focusNode,
       child: NothingChooser(
         title: labelText ?? words.datePickerHelpText,
+        calendar: true,
         fieldBuilder: (context, {required isOpen, required open}) => _field(
           context,
           style: style,
@@ -447,7 +449,9 @@ class NothingDateTimePicker extends StatelessWidget {
           onCancel: close,
           builder: (context, picker) => SizedBox(
             // As wide as the month over the time and the buttons.
-            width: 7 * NothingMonths.dayOf(context),
+            width: NothingSpread.of(context)
+                ? null
+                : 7 * NothingMonths.dayOf(context),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,

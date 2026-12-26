@@ -59,7 +59,7 @@ export 'src/parts/groups.dart'
     show NothingButtonGroup, NothingButtonGroupItem, NothingToggleGroup;
 export 'src/parts/heatmap.dart';
 export 'src/parts/kbd.dart';
-export 'src/parts/kit.dart';
+export 'src/parts/kit.dart' hide nothingInitialsWidth;
 export 'src/parts/link.dart' show NothingLink;
 export 'src/parts/list_group.dart'
     show NothingListGroup, NothingSliverListGroup;

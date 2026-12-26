@@ -5,10 +5,12 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
 import 'kit.dart';
 
 /// People who belong together: their avatars, one a little over the next, and
-/// how many more there are.
+/// how many more there are. A thin gap round each shows what lies behind them.
 ///
 /// ```dart
 /// NothingAvatarGroup(
@@ -44,8 +46,9 @@ class NothingAvatarGroup extends StatelessWidget {
   /// How wide each is.
   final double size;
 
-  /// How much of each lies under the one before it; a seventh of [size] when
-  /// null.
+  /// How much of each lies under the one before it. When null a seventh of
+  /// [size], and less for all of them where that would cover the initials of a
+  /// [NothingAvatar].
   final double? overlap;
 
   /// Who they are, for a screen reader; each says its own when null.
@@ -73,7 +76,21 @@ class NothingAvatarGroup extends StatelessWidget {
           style: style,
         ),
     ];
-    final step = size - (overlap ?? size / 7);
+    final part = NothingPart(context, [
+      style,
+      NothingTheme.of(context).avatarStyle,
+    ], const {});
+    // The letters keep one pixel to the gap before them.
+    double under() {
+      var most = size / 7;
+      for (final avatar in all.skip(1).whereType<NothingAvatar>()) {
+        final letters = nothingInitialsWidth(context, avatar);
+        most = math.min(most, (size - letters) / 2 - _gap - 1);
+      }
+      return math.max(-_gap, most);
+    }
+
+    final step = size - (overlap ?? under());
     return Semantics(
       container: true,
       label: semanticLabel,
@@ -90,13 +107,28 @@ class NothingAvatarGroup extends StatelessWidget {
                 top: 0,
                 width: size,
                 height: size,
-                child: all[i],
+                child: i == 0
+                    ? all[i]
+                    : ClipPath(
+                        clipper: _Before(
+                          step: part.direction == TextDirection.ltr
+                              ? -step
+                              : step,
+                          corner: part.look.borderRadius?.resolve(
+                            part.direction,
+                          ),
+                        ),
+                        child: all[i],
+                      ),
               ),
           ],
         ),
       ),
     );
   }
+
+  // How wide what lies behind shows between two.
+  static const double _gap = 2;
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -109,4 +141,29 @@ class NothingAvatarGroup extends StatelessWidget {
         DiagnosticsProperty<NothingStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+// Leaves out the avatar before, [step] to the side, and the gap round it.
+class _Before extends CustomClipper<Path> {
+  const _Before({required this.step, required this.corner});
+
+  final double step;
+
+  // The avatars' corners; discs when null.
+  final BorderRadius? corner;
+
+  @override
+  Path getClip(Size size) {
+    const gap = NothingAvatarGroup._gap;
+    final before = (Offset(step, 0) & size).inflate(gap);
+    final round = corner ?? BorderRadius.circular(size.shortestSide / 2);
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      // The dot of someone active stands a little out of the disc.
+      ..addRect((Offset.zero & size).inflate(size.longestSide))
+      ..addRRect((round + BorderRadius.circular(gap)).toRRect(before));
+  }
+
+  @override
+  bool shouldReclip(_Before old) => old.step != step || old.corner != corner;
 }

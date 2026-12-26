@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
+import 'calendar.dart';
 import 'dialog.dart';
 import 'opening.dart';
 import 'popover.dart';
@@ -25,6 +26,7 @@ class NothingChooser extends StatefulWidget {
     required this.fieldBuilder,
     required this.builder,
     this.dialogBuilder,
+    this.calendar = false,
   });
 
   /// The sheet's heading.
@@ -44,6 +46,9 @@ class NothingChooser extends StatefulWidget {
   /// The popover then has no room round what [builder] builds.
   final Widget Function(BuildContext context, VoidCallback close)?
   dialogBuilder;
+
+  /// Whether it is a calendar. In a phone's window it is as wide as its field.
+  final bool calendar;
 
   @override
   State<NothingChooser> createState() => _NothingChooserState();
@@ -101,23 +106,39 @@ class _NothingChooserState extends State<NothingChooser> {
       isOpen: _sheet || anchor.isOpen,
       open: _onPhone(context) ? _showSheet : anchor.toggle,
     ),
-    overlayBuilder: (context, info) => ConstrainedBox(
-      constraints: BoxConstraints.loose(info.maxSize),
-      child: NothingFloating(
-        animation: info.animation,
-        alignment: nothingOpensFrom(info),
-        clip: widget.dialogBuilder != null,
-        style: NothingStyle(
-          padding: WidgetStatePropertyAll(
-            widget.dialogBuilder == null
-                ? const EdgeInsets.all(12)
-                : EdgeInsets.zero,
+    overlayBuilder: (context, info) {
+      final field = info.anchorRect.width;
+      final spread =
+          widget.calendar &&
+          MediaQuery.sizeOf(context).width < 600 &&
+          field <= info.maxSize.width &&
+          field >= _least(context);
+      final child = widget.builder(context, info.close);
+      return ConstrainedBox(
+        constraints: BoxConstraints.loose(info.maxSize)
+            .tighten(width: spread ? field : null),
+        child: NothingFloating(
+          animation: info.animation,
+          alignment: nothingOpensFrom(info),
+          clip: widget.dialogBuilder != null,
+          style: NothingStyle(
+            padding: WidgetStatePropertyAll(
+              widget.dialogBuilder == null
+                  ? const EdgeInsets.all(12)
+                  : EdgeInsets.zero,
+            ),
+          ),
+          child: SingleChildScrollView(
+            child: spread ? NothingSpread(child: child) : child,
           ),
         ),
-        child: SingleChildScrollView(
-          child: widget.builder(context, info.close),
-        ),
-      ),
-    ),
+      );
+    },
   );
+
+  // Seven days and the room at their sides: under a field that is narrower the
+  // calendar keeps its own width.
+  double _least(BuildContext context) =>
+      7 * NothingMonths.dayOf(context, dense: widget.dialogBuilder != null) +
+      24;
 }

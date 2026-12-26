@@ -424,6 +424,88 @@ void main() {
     handle.dispose();
   });
 
+  testWidgets('a gap parts the avatars of a group, and no letter is covered', (
+    tester,
+  ) async {
+    const names = ['MR', 'IL', 'WM', 'SO', 'NH'];
+    for (final direction in TextDirection.values) {
+      for (final scale in [1.0, 1.3, 2.0]) {
+        for (final size in [24.0, 28.0, 32.0, 36.0, 40.0]) {
+          await show(
+            tester,
+            NothingAvatarGroup(
+              max: 5,
+              size: size,
+              children: [
+                for (final name in [...names, 'KL', 'JT'])
+                  NothingAvatar(initials: name, size: size),
+              ],
+            ),
+            direction: direction,
+            scale: scale,
+          );
+          final group = tester.getRect(find.byType(NothingAvatarGroup));
+          final discs = [
+            for (final name in [...names, '+2'])
+              tester.getRect(find.widgetWithText(NothingAvatar, name)),
+          ];
+          final letters = [
+            for (final name in [...names, '+2'])
+              tester.getRect(find.text(name)),
+          ];
+          final ltr = direction == TextDirection.ltr;
+          final step = discs[1].center.dx - discs[0].center.dx;
+          for (var i = 0; i < discs.length; i++) {
+            expect(group.inflate(0.1).contains(discs[i].topLeft), isTrue);
+            expect(group.inflate(0.1).contains(discs[i].bottomRight), isTrue);
+            if (i == 0) continue;
+            expect(
+              discs[i].center.dx - discs[i - 1].center.dx,
+              moreOrLessEquals(step, epsilon: 0.01),
+            );
+            expect(
+              ltr
+                  ? letters[i].left - discs[i - 1].right
+                  : discs[i - 1].left - letters[i].right,
+              greaterThanOrEqualTo(2.99),
+              reason: '${names[i - 1]}, $size wide, $direction',
+            );
+          }
+        }
+      }
+    }
+  });
+
+  testWidgets('what lies behind a group shows between its avatars', (
+    tester,
+  ) async {
+    const behind = Color(0xff204060);
+    for (final direction in TextDirection.values) {
+      await show(
+        tester,
+        const ColoredBox(
+          color: behind,
+          child: NothingAvatarGroup(
+            size: 40,
+            children: [
+              NothingAvatar(initials: 'MR', size: 40),
+              NothingAvatar(initials: 'SO', size: 40),
+            ],
+          ),
+        ),
+        direction: direction,
+      );
+      final first = tester.getRect(find.widgetWithText(NothingAvatar, 'MR'));
+      final side = direction == TextDirection.ltr ? 1 : -1;
+      final edge = side == 1 ? first.right : first.left;
+      Future<Color> at(double x) =>
+          pixel(tester, Offset(edge + side * x, first.center.dy));
+      expect(await at(1), behind);
+      expect(await at(-3), isNot(behind));
+      expect(await at(3.5), isNot(behind));
+    }
+  });
+
   testWidgets('a long value goes under its name', (tester) async {
     await show(tester, _quiet['description list']!());
     expect(

@@ -34,6 +34,34 @@ class NothingDivider extends StatelessWidget {
   }
 }
 
+TextStyle _letters(NothingPart part, double size) => part.text(
+  part.type.caption.copyWith(
+    fontSize: size / 3,
+    height: 1.2,
+    fontVariations: const [FontVariation.weight(500)],
+  ),
+  part.ink(part.colors.ink),
+);
+
+/// How wide the letters of [avatar] are. Not exported.
+double nothingInitialsWidth(BuildContext context, NothingAvatar avatar) {
+  final part = NothingPart(context, [
+    avatar.style,
+    NothingTheme.of(context).avatarStyle,
+  ], const {});
+  final letters = TextPainter(
+    text: TextSpan(
+      text: avatar.initials,
+      style: DefaultTextStyle.of(context).style
+          .merge(_letters(part, avatar.size)),
+    ),
+    textDirection: part.direction,
+  )..layout();
+  final width = letters.width;
+  letters.dispose();
+  return width;
+}
+
 /// A person, as a disc with their initials or their picture; a green dot at
 /// its foot while they are [active].
 ///
@@ -93,14 +121,7 @@ class NothingAvatar extends StatelessWidget {
                 child: Text(
                   initials,
                   textScaler: TextScaler.noScaling,
-                  style: part.text(
-                    part.type.caption.copyWith(
-                      fontSize: size / 3,
-                      height: 1.2,
-                      fontVariations: const [FontVariation.weight(500)],
-                    ),
-                    part.ink(c.ink),
-                  ),
+                  style: _letters(part, size),
                 ),
               ),
               if (picture != null)

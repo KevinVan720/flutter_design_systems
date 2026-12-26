@@ -91,6 +91,7 @@ NothingChooser nothingDayChooser({
   );
   return NothingChooser(
     title: title,
+    calendar: true,
     fieldBuilder: fieldBuilder,
     builder: (context, close) => panel(close, asks: false),
     dialogBuilder: (context, close) => panel(close, asks: true),
@@ -199,7 +200,9 @@ class _DayPanelState extends State<_DayPanel> {
       ],
     );
     final wide = SizedBox(
-      width: 7 * NothingMonths.dayOf(context, dense: true) + 24,
+      width: NothingSpread.of(context)
+          ? null
+          : 7 * NothingMonths.dayOf(context, dense: true) + 24,
       child: content,
     );
     if (!asks) return wide;

@@ -1,5 +1,7 @@
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nothing_ui/nothing_ui.dart';
+import 'package:nothing_ui/src/parts/popover.dart' show NothingFloating;
 
 import 'support.dart';
 
@@ -34,6 +36,69 @@ void main() {
     expect(find.text('2'), findsOne);
     expect(_band(), findsNothing);
   });
+
+  for (final (name, field) in [
+    (
+      'a day',
+      NothingDatePicker(
+        labelText: 'Due',
+        value: _day,
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    ),
+    (
+      'a span of days',
+      NothingDateRangePicker(
+        labelText: 'Dates',
+        value: NothingDateRange(start: _day, end: _day),
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    ),
+    (
+      'a day with a time',
+      NothingDateTimePicker(
+        labelText: 'Starts',
+        value: _day,
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    ),
+  ]) {
+    testWidgets('the calendar of $name is as wide as its field in a phone\'s '
+        'window, and keeps its own width in a wide one', (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final (window, phone) in [(402.0, true), (1280.0, false)]) {
+        for (final direction in TextDirection.values) {
+          tester.view.physicalSize = Size(window, 1100);
+          await show(tester, field, width: 350, direction: direction);
+          final box = tester.getRect(find.byType(field.runtimeType));
+          await tester.tap(find.byType(field.runtimeType));
+          await tester.pumpAndSettle();
+          final open = tester.getRect(find.byType(NothingFloating));
+          if (phone) {
+            expect(open.left, moreOrLessEquals(box.left, epsilon: 0.5));
+            expect(open.right, moreOrLessEquals(box.right, epsilon: 0.5));
+            // The days take all of it: a Sunday and its Saturday.
+            final days = [
+              for (final day in ['13', '19'])
+                tester.getRect(find.text(day).last).center.dx,
+            ]..sort();
+            expect(days.last - days.first, greaterThan(270));
+          } else {
+            expect(open.width, isNot(moreOrLessEquals(350, epsilon: 5)));
+          }
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+        }
+      }
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+  }
 
   testWidgets('a date field opens a popover with the day over its month, and '
       'a press takes a day', (tester) async {

@@ -221,6 +221,20 @@ class _NothingCalendarState extends State<NothingCalendar> {
   );
 }
 
+/// Round months that take all the width they are given, their days spread over
+/// it: those under a field on a phone. Not exported.
+class NothingSpread extends InheritedWidget {
+  /// Spreads the months in [child].
+  const NothingSpread({super.key, required super.child});
+
+  /// Whether the months at [context] are spread.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NothingSpread>() != null;
+
+  @override
+  bool updateShouldNotify(NothingSpread oldWidget) => false;
+}
+
 /// The months of [controller], drawn. Not exported.
 class NothingMonths extends StatelessWidget {
   /// The months of [controller].
@@ -290,7 +304,9 @@ class NothingMonths extends StatelessWidget {
     final day = dayOf(context, dense: dense);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: months * day * 7 + (months - 1) * _gap,
+        maxWidth: NothingSpread.of(context)
+            ? double.infinity
+            : months * day * 7 + (months - 1) * _gap,
       ),
       child: RawCalendarDatePicker(
         controller: controller,
