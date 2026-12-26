@@ -33,7 +33,8 @@ export 'package:ui_core/ui_core.dart' show RawTreeController;
 /// numbers under the table once there is more than a page. One Tab stop
 /// for the rows. Narrow tables scroll horizontally, and longer cells wrap.
 /// The arrows walk the rows, Space selects, Shift extends, and Return
-/// opens a row with [onActivate]. ui_core's [RawDataTable] and
+/// opens a row with [onActivate]. With [detailBuilder] a row has something
+/// inside, and an arrow at its start opens it. ui_core's [RawDataTable] and
 /// [RawDataTableController] are the behaviour.
 ///
 /// ```dart
@@ -46,6 +47,7 @@ class FrostedDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.semanticLabel,
     this.style,
     super.key,
@@ -63,6 +65,11 @@ class FrostedDataTable<R> extends StatelessWidget {
 
   /// Called as Return or a double press opens a row.
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. An arrow at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What a screen reader calls the table.
   final String? semanticLabel;
@@ -101,6 +108,8 @@ class FrostedDataTable<R> extends StatelessWidget {
     // theirs.
     const checkInset = FrostedSpacing.s8;
     final target = math.max(_check, FrostedBreakpoints.hitTargetOf(context));
+    // The arrows' column, at the rows' start.
+    final arrow = detailBuilder == null ? 0.0 : target;
     final body = t.textTheme.titleMedium.fontSize ?? 16;
     final scaledBody = MediaQuery.textScalerOf(context).scale(body);
     // A column's words take about five of their ems. At the reader's own text
@@ -113,13 +122,15 @@ class FrostedDataTable<R> extends StatelessWidget {
       builder: (context, box) {
         final full = target + 2 * checkInset;
         if (!selectable) {
-          if (!grown || !box.hasBoundedWidth || box.maxWidth >= words5) {
+          if (!grown ||
+              !box.hasBoundedWidth ||
+              box.maxWidth >= words5 + arrow) {
             return child;
           }
         } else if (!box.hasBoundedWidth) {
           return _CheckColumn(width: full, child: child);
         } else {
-          final room = box.maxWidth - words5;
+          final room = box.maxWidth - words5 - arrow;
           if (!grown || room >= target) {
             return _CheckColumn(width: room.clamp(target, full), child: child);
           }
@@ -127,7 +138,7 @@ class FrostedDataTable<R> extends StatelessWidget {
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: SizedBox(
-            width: (selectable ? full : 0) + words5,
+            width: arrow + (selectable ? full : 0) + words5,
             child: _CheckColumn(width: full, child: child),
           ),
         );
@@ -163,6 +174,41 @@ class FrostedDataTable<R> extends StatelessWidget {
                 controller: controller,
                 selectable: selectable,
                 onActivate: onActivate,
+                detailBuilder: detailBuilder,
+                motion: RawMotion.timed(
+                  duration: t.motion.base,
+                  curve: t.motion.curve,
+                ),
+                detailRowBuilder: (context, row, detail, animation) =>
+                    SizeTransition(
+                      sizeFactor: animation,
+                      alignment: Alignment.topCenter,
+                      child: Container(
+                        width: double.infinity,
+                        padding: EdgeInsetsDirectional.fromSTEB(
+                          FrostedBreakpoints.isWide(context)
+                              ? arrow + FrostedSpacing.s12
+                              : FrostedSpacing.s16,
+                          FrostedSpacing.s12,
+                          FrostedSpacing.s16,
+                          FrostedSpacing.s16,
+                        ),
+                        foregroundDecoration: BoxDecoration(
+                          border: Border(
+                            bottom: BorderSide(color: t.colorScheme.border),
+                          ),
+                        ),
+                        child: DefaultTextStyle.merge(
+                          style: t.textTheme.bodyMedium.c(
+                            t.colorScheme.textPrimary,
+                          ),
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: detail,
+                          ),
+                        ),
+                      ),
+                    ),
                 // The rule under the heads is painted over them, so it takes
                 // nothing from their height.
                 headerRowBuilder: (context, cells) => Container(
@@ -175,6 +221,7 @@ class FrostedDataTable<R> extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
+                      SizedBox(width: arrow),
                       if (selectable)
                         SizedBox(
                           width: _CheckColumn.of(context),
@@ -292,6 +339,16 @@ class FrostedDataTable<R> extends StatelessWidget {
                     ),
                     child: Row(
                       children: [
+                        SizedBox(
+                          width: arrow,
+                          child: switch (row.toggleExpanded) {
+                            null => null,
+                            final toggle => _RowArrow(
+                              open: row.isExpanded,
+                              onTap: toggle,
+                            ),
+                          },
+                        ),
                         if (selectable)
                           SizedBox(
                             width: _CheckColumn.of(context),
@@ -366,7 +423,59 @@ class FrostedDataTable<R> extends StatelessWidget {
         ),
       )
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null));
+  }
+}
+
+// The arrow at a row's start: it turns down as the row opens. The row itself says
+// whether it is open, and opens by the arrow keys.
+class _RowArrow extends StatefulWidget {
+  const _RowArrow({required this.open, required this.onTap});
+
+  final bool open;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowArrow> createState() => _RowArrowState();
+}
+
+class _RowArrowState extends State<_RowArrow> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.frostedTheme;
+    final motion = FrostedMotion.of(context);
+    final turn = Directionality.of(context) == TextDirection.rtl ? -.25 : .25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: SizedBox(
+            height: FrostedBreakpoints.hitTargetOf(context),
+            child: Center(
+              child: AnimatedRotation(
+                turns: widget.open ? turn : 0,
+                duration: motion.base,
+                curve: motion.curve,
+                child: FrostedGlyph(
+                  RawGlyph.chevronEnd,
+                  size: FrostedIconSize.i18,
+                  color: _over || widget.open
+                      ? t.colorScheme.textPrimary
+                      : t.colorScheme.textTertiary,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 
