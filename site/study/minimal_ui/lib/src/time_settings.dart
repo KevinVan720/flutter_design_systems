@@ -7,7 +7,7 @@ extension _TimeAndPreferences on _WorkspaceState {
       topBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          MinimalAppBar(title: w.time, actions: [commandKey]),
+          MinimalAppBar(title: w.time, large: false, actions: [commandKey]),
           MinimalTabBar(
             tabs: [for (final v in TimeView.values) Text(w.timeView(v))],
             selectedIndex: view.index,
@@ -244,8 +244,13 @@ extension _TimeAndPreferences on _WorkspaceState {
     final settings = _Page(
       topBar: MinimalAppBar(
         title: w.settings,
+        large: false,
         leading: phone
-            ? icon(LucideIcons.chevronLeftDir, w.back, () => go(Place.today))
+            ? icon(
+                w.arabic ? LucideIcons.arrowRight : LucideIcons.arrowLeft,
+                w.back,
+                () => go(Place.today),
+              )
             : null,
         actions: [commandKey],
       ),
