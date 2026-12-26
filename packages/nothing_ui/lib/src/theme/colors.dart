@@ -57,7 +57,7 @@ class NothingColors with Diagnosticable {
     page: Color(0xFFF1F1F1),
     card: Color(0xFFFCFCFC),
     panel: Color(0xFFE8E8E8),
-    menu: Color(0xFFEEEEEE),
+    menu: Color(0xFFFCFCFC),
     disc: Color(0xFFD4D4D4),
     line: Color(0xFFE3E3E3),
     rim: Color(0xFFC6C6C6),

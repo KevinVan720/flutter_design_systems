@@ -140,7 +140,7 @@ class _Shadow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const Center(
     child: NothingSurface(
-      face: NothingFace(fill: _clear, radius: 16, lift: 32, opacity: 0.022),
+      face: NothingFace(fill: _clear, radius: 16, lift: 6, opacity: 0.022),
       child: SizedBox(width: 200, height: 160),
     ),
   );

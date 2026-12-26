@@ -349,8 +349,7 @@ class NothingMenuPanel extends StatelessWidget {
       face: NothingFace(
         fill: choices ? part.colors.page : part.colors.menu,
         radius: part.corners.menu,
-        // A choice lies close to what it opened from.
-        lift: choices ? 6 : 32,
+        lift: 6,
       ),
       child: child,
     );
@@ -401,13 +400,13 @@ class NothingMenuRow extends StatelessWidget {
       [style, NothingTheme.of(context).menuStyle],
       {...states, if (chosen ?? false) WidgetState.selected},
     );
-    const tick = NothingIcon(NothingIcons.tick, size: 22);
+    const tick = NothingIcon(NothingIcons.tick, size: 24);
     final lead =
         leading ??
         switch (chosen) {
           null => null,
           true => tick,
-          false => const SizedBox(width: 22),
+          false => const SizedBox(width: 24),
         };
     final c = part.colors;
     final ink = part.ink(isDestructiveAction ? part.danger : c.ink);
@@ -429,7 +428,11 @@ class NothingMenuRow extends StatelessWidget {
                 children: [
                   if (lead case final glyph?) ...[
                     glyph,
-                    SizedBox(width: part.isCompact ? 11 : 15),
+                    SizedBox(
+                      width:
+                          (part.isCompact ? 11 : 15) -
+                          (leading == null ? 2 : 0),
+                    ),
                   ],
                   Expanded(child: label),
                   if (trailing case final end?) ...[
@@ -715,15 +718,18 @@ class NothingMenuLine extends StatelessWidget {
   const NothingMenuLine({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 4),
-    child: SizedBox(
-      height: 1,
-      child: ColoredBox(
-        color: NothingTheme.of(context).colors.ink.withValues(alpha: 0.055),
+  Widget build(BuildContext context) {
+    final colors = NothingTheme.of(context).colors;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: SizedBox(
+        height: 1,
+        child: ColoredBox(
+          color: colors.ink.withValues(alpha: colors.isDark ? 0.055 : 0.11),
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 /// The closed field of a select or a date: what is chosen, and [icon]. Not

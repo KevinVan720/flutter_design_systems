@@ -51,7 +51,7 @@ class NothingFloating extends StatelessWidget {
       part: part,
       animation: animation,
       alignment: alignment,
-      face: NothingFace(fill: c.menu, radius: part.corners.menu, lift: 32),
+      face: NothingFace(fill: c.menu, radius: part.corners.menu, lift: 6),
       child: DefaultTextStyle(
         style: part.text(part.type.body, part.ink(c.ink)),
         child: clip
