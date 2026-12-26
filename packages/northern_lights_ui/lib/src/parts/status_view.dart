@@ -76,69 +76,78 @@ class AuroraStatusView extends StatelessWidget {
         };
     final size = compact ? 40.0 : 52.0;
     final more = message;
-    return Center(
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
-        child: Padding(
-          padding: part.padding(EdgeInsets.all(compact ? 16 : 28)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (glyph != null) ...[
-                part.surface(
-                  AuroraFace(
-                    fill: c.raised,
-                    hairline: 0.09,
-                    radius: compact ? 13 : 16,
-                    reach: 0,
-                    edge: tone == AuroraTone.danger ? c.danger : null,
-                  ),
-                  child: SizedBox.square(
-                    dimension: size,
-                    child: Center(
-                      child: AuroraIcon(
-                        glyph,
-                        size: part.look.iconSize ?? (compact ? 18 : 22),
-                        applyTextScaling: false,
-                        color: part.iconInk(
-                          tone == AuroraTone.neutral ? c.inkMuted : tone.of(c),
+    // A node of its own: heard with what is round it, its words would change
+    // the group that holds them, and on the web a search field in that group
+    // would lose the keyboard as they come.
+    return Semantics(
+      container: true,
+      explicitChildNodes: true,
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 380),
+          child: Padding(
+            padding: part.padding(EdgeInsets.all(compact ? 16 : 28)),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (glyph != null) ...[
+                  part.surface(
+                    AuroraFace(
+                      fill: c.raised,
+                      hairline: 0.09,
+                      radius: compact ? 13 : 16,
+                      reach: 0,
+                      edge: tone == AuroraTone.danger ? c.danger : null,
+                    ),
+                    child: SizedBox.square(
+                      dimension: size,
+                      child: Center(
+                        child: AuroraIcon(
+                          glyph,
+                          size: part.look.iconSize ?? (compact ? 18 : 22),
+                          applyTextScaling: false,
+                          color: part.iconInk(
+                            tone == AuroraTone.neutral
+                                ? c.inkMuted
+                                : tone.of(c),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(height: compact ? 12 : 18),
-              ],
-              Semantics(
-                header: true,
-                child: DefaultTextStyle(
-                  style: part.text(
-                    compact ? type.heading : type.title,
-                    part.ink(c.ink),
+                  SizedBox(height: compact ? 12 : 18),
+                ],
+                Semantics(
+                  header: true,
+                  child: DefaultTextStyle(
+                    style: part.text(
+                      compact ? type.heading : type.title,
+                      part.ink(c.ink),
+                    ),
+                    textAlign: TextAlign.center,
+                    child: title,
                   ),
-                  textAlign: TextAlign.center,
-                  child: title,
                 ),
-              ),
-              if (more != null) ...[
-                const SizedBox(height: 6),
-                DefaultTextStyle(
-                  style: type.body.copyWith(color: c.inkMuted),
-                  textAlign: TextAlign.center,
-                  child: more,
-                ),
+                if (more != null) ...[
+                  const SizedBox(height: 6),
+                  DefaultTextStyle(
+                    style: type.body.copyWith(color: c.inkMuted),
+                    textAlign: TextAlign.center,
+                    child: more,
+                  ),
+                ],
+                if (actions.isNotEmpty) ...[
+                  SizedBox(height: compact ? 14 : 20),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: actions,
+                  ),
+                ],
               ],
-              if (actions.isNotEmpty) ...[
-                SizedBox(height: compact ? 14 : 20),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: actions,
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),

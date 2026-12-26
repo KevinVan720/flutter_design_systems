@@ -238,6 +238,58 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  // On the web a group whose words change is built anew, and a field in it
+  // loses the keyboard in the middle of a word.
+  for (final MapEntry(key: name, value: build) in <String, Widget Function()>{
+    'nothing found': () => AuroraStatusView(
+      title: const Text('No matching tasks'),
+      message: const Text('Try another word.'),
+      actions: [AuroraButton(onPressed: () {}, child: const Text('Clear'))],
+    ),
+    'a list with a name and a note': () => const AuroraListGroup(
+      header: Text('Reminders'),
+      footer: Text('Sent at nine.'),
+      children: [AuroraListTile(title: Text('Water the plants'))],
+    ),
+    'a placeholder': () => const AuroraSkeleton(semanticLabel: 'Loading'),
+    'code': () => AuroraCodeBlock('flutter pub get', label: 'Terminal'),
+    'a banner': () => const AuroraBanner(message: Text('You are offline.')),
+  }.entries) {
+    testWidgets("$name does not change a search field's group", (tester) async {
+      final semantics = tester.ensureSemantics();
+      Future<List<String>> groups(Widget under) async {
+        await show(
+          tester,
+          Semantics(
+            container: true,
+            child: Column(
+              children: [
+                const AuroraSearchField(hintText: 'Search'),
+                under,
+              ],
+            ),
+          ),
+          settle: false,
+        );
+        await tester.pump(const Duration(milliseconds: 500));
+        return [
+          for (
+            var node = tester.getSemantics(find.byType(EditableText)).parent;
+            node != null;
+            node = node.parent
+          )
+            '${node.id} ${node.label}',
+        ];
+      }
+
+      final before = await groups(const SizedBox());
+      expect(await groups(build()), before);
+      semantics.dispose();
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+    });
+  }
+
   group('choices that are searched for', () {
     Future<void> type(WidgetTester tester, String words) async {
       await tester.tap(find.byType(EditableText));
