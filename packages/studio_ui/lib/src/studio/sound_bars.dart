@@ -84,27 +84,26 @@ class StudioSoundBars extends StatelessWidget {
     );
     final dark = c.brightness == Brightness.dark;
     final level = this.level;
-    Widget paint(
-      BuildContext context,
-      RawSoundBarsDetails details,
-    ) => StudioSurface(
-      decoration: glass.copyWith(
-        focus: c.focusRing.withValues(
-          alpha: details.states.contains(WidgetState.focused) ? 1 : 0,
-        ),
-      ),
-      child: CustomPaint(
-        size: Size.infinite,
-        painter: _SignalPainter(
-          details,
-          heard: layered.foregroundColor ?? (dark ? c.indicator : c.litLegend),
-          ahead: layered.sideColor ?? c.disabled,
-          newest: level == null ? null : layered.iconColor ?? c.danger,
-          glows: dark,
-          rtl: Directionality.of(context) == TextDirection.rtl,
-        ),
-      ),
-    );
+    Widget paint(BuildContext context, RawSoundBarsDetails details) =>
+        StudioSurface(
+          decoration: glass.copyWith(
+            focus: c.focusRing.withValues(
+              alpha: details.states.contains(WidgetState.focused) ? 1 : 0,
+            ),
+          ),
+          child: CustomPaint(
+            size: Size.infinite,
+            painter: _SignalPainter(
+              details,
+              heard:
+                  layered.foregroundColor ?? (dark ? c.indicator : c.litLegend),
+              ahead: layered.sideColor ?? c.disabled,
+              newest: level == null ? null : layered.iconColor ?? c.danger,
+              glows: dark,
+              rtl: Directionality.of(context) == TextDirection.rtl,
+            ),
+          ),
+        );
     return level != null
         ? RawSoundBars.recording(
             level: level,
