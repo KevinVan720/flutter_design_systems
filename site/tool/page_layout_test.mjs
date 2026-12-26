@@ -369,9 +369,16 @@ for (const [name, path] of PAGES) {
         }
         const address = await tab.locator('#page-text').evaluate(link => link.href);
         const text = await (await tab.request.get(address)).text();
+        // The note stays two seconds. The page writes down that it was there, so a busy computer can't look too late.
+        await tab.evaluate(() => {
+          const area = document.querySelector('.page-text');
+          new MutationObserver(() => {
+            window.copiedShown ||= area.querySelector('.copy-page.copied') !== null &&
+              area.querySelector('[role="status"]').textContent === 'Copied';
+          }).observe(area, {attributes: true, childList: true, characterData: true, subtree: true});
+        });
         await tab.click('.copy-page');
-        const copied = await tab.waitForFunction(() => document.querySelector('.copy-page.copied') &&
-          document.querySelector('.page-text [role="status"]').textContent === 'Copied', null, {timeout: 15000}).then(() => true, () => false);
+        const copied = await tab.waitForFunction(() => window.copiedShown, null, {timeout: 15000}).then(() => true, () => false);
         const same = await tab.evaluate(() => window.copiedText) === text;
         check(name, width, [...(same ? [] : ['Copy page does not copy ' + address]),
           ...(name === 'component' && !address.endsWith('/frosted.md') ? ['its text is ' + address + ', not the chosen look\'s'] : []),
