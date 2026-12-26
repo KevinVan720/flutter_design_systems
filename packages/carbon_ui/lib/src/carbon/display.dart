@@ -14,8 +14,11 @@ import 'icons.dart';
 import 'parts/styled.dart';
 import 'parts/words.dart';
 import 'layer.dart';
+import 'parts/chart_inks.dart';
 import 'parts/notification.dart';
 import 'theme.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A spinner: an arc running round a faint track while something loads;
 /// with [value] the arc stands at that share instead. A screen
@@ -1441,7 +1444,58 @@ class CarbonMeter extends StatelessWidget {
     this.valueText,
     this.semanticLabel,
     this.style,
-  }) : assert(max > 0, 'max is above 0');
+  }) : assert(max > 0, 'max is above 0'),
+       parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts], one after the other on the track, and under it
+  /// each one's name and value: Carbon Charts' proportional meter.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  ///
+  /// ```dart
+  /// CarbonMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const CarbonMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.semanticLabel,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null;
+
+  /// The parts, in order ([CarbonMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty track.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part's name and value stand under the track.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// The measure.
   final double value;
@@ -1455,7 +1509,8 @@ class CarbonMeter extends StatelessWidget {
   /// From here the measure is high; null: never.
   final double? high;
 
-  /// The measure in words; null: a percentage in the app's words.
+  /// The measure in words; null: a percentage in the app's words, or of [parts]
+  /// nothing.
   final Widget? valueText;
 
   /// What a screen reader hears it named; null: [label]'s words.
@@ -1477,6 +1532,7 @@ class CarbonMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = CarbonTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
@@ -1569,7 +1625,229 @@ class CarbonMeter extends StatelessWidget {
     super.debugFillProperties(properties);
     properties
       ..add(DoubleProperty('value', value))
-      ..add(StringProperty('label', carbonTextOf(label)));
+      ..add(StringProperty('label', carbonTextOf(label)))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(
+        ObjectFlagProperty<String Function(double value)>.has(
+          'formatValue',
+          formatValue,
+        ),
+      )
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'))
+      ..add(
+        ObjectFlagProperty<ValueChanged<int?>>.has(
+          'onActivePartChanged',
+          onActivePartChanged,
+        ),
+      );
+  }
+}
+
+// Carbon Charts' proportional meter: the parts in their track, square and 1
+// apart, under them a square of each one's colour, its name and its value.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final CarbonMeter meter;
+
+  // Between two parts, and the least a part is drawn at.
+  static const double _gap = 1, _least = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([meter.style, theme.meterStyle], const {});
+    final height = carbonIndicatorSize(layered, const Size(0, 8)).height;
+    final track = carbonStyledDecoration(
+      theme,
+      layered,
+      const CarbonDecoration(),
+      corners: const RawCorners.all(RawCorner.none),
+      size: Size(240, height),
+    );
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: meter.semanticLabel ?? carbonTextOf(meter.label) ?? '',
+      motion: const RawMotion.timed(
+        duration: CarbonMotion.moderate02,
+        curve: CarbonMotion.standardCurve,
+      ),
+      builder: (context, details) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: CarbonSpacing.spacing03,
+            children: [
+              carbonText(
+                meter.label,
+                style: theme.textTheme.body01
+                    .merge(layered.textStyle)
+                    .copyWith(color: c.textPrimary),
+              ),
+              if (meter.valueText case final said?)
+                carbonText(
+                  said,
+                  style: theme.textTheme.bodyCompact01.tabular.copyWith(
+                    color: c.textSecondary,
+                  ),
+                ),
+            ],
+          ),
+          RawPartsMeterBar(
+            child: Padding(
+              // More to point at than the track itself.
+              padding: const EdgeInsets.symmetric(
+                vertical: CarbonSpacing.spacing03,
+              ),
+              child: SizedBox(
+                height: height,
+                child: CarbonFrame(
+                  decoration: track,
+                  child: Padding(
+                    padding: carbonPadding(layered, context, EdgeInsets.zero),
+                    child: LayoutBuilder(
+                      builder: (context, box) => _track(
+                        context,
+                        details,
+                        layered.backgroundColor ?? c.layerAccent01,
+                        box.maxWidth,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend)
+            Wrap(
+              spacing: CarbonSpacing.spacing03,
+              children: [
+                for (var i = 0; i < details.parts.length; i++)
+                  _entry(context, details, i),
+                if (details.free != null)
+                  _entry(context, details, details.parts.length),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+
+  Color _colorOf(CarbonColors c, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? carbonSeriesColor(c, i);
+
+  Widget _track(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    Color empty,
+    double width,
+  ) {
+    final c = CarbonTheme.of(context).colors;
+    final active = details.active;
+    Widget at(int? index, double start, double end, Color color) =>
+        PositionedDirectional(
+          start: start,
+          width: math.max(0, end - start),
+          top: 0,
+          bottom: 0,
+          child: AnimatedOpacity(
+            opacity: active == null || active == index ? 1 : .3,
+            duration: rawReduceMotionOf(context)
+                ? Duration.zero
+                : CarbonMotion.fast02,
+            curve: CarbonMotion.standardCurve,
+            child: ColoredBox(color: color),
+          ),
+        );
+    final pieces = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final start = math.max(from, part.start * width);
+      final end = math.max(
+        start + _least,
+        math.min((part.start + part.share) * width - _gap, width),
+      );
+      from = end + _gap;
+      pieces.add(at(i, start, end, _colorOf(c, details, i)));
+    }
+    // What is free, or only empty, is the track after them.
+    if (from < width) {
+      final free = details.free == null ? null : details.parts.length;
+      pieces.add(at(free, from, width, empty));
+    }
+    return Stack(children: pieces);
+  }
+
+  Widget _entry(BuildContext context, RawPartsMeterDetails details, int i) {
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
+    final free = i == details.parts.length;
+    final part = free ? details.free! : details.parts[i];
+    final picked = details.active == i;
+    final square = MediaQuery.textScalerOf(context).scale(12);
+    return RawPartsMeterItem(
+      index: i,
+      child: CarbonFocusBorder(
+        shown: picked && details.states.contains(WidgetState.focused),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: RawTapTargets.of(context).sizeOn().height,
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: CarbonSpacing.spacing02,
+              vertical: CarbonSpacing.spacing02,
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: CarbonSpacing.spacing03,
+              children: [
+                Container(
+                  width: square,
+                  height: square,
+                  decoration: BoxDecoration(
+                    color: free ? null : _colorOf(c, details, i),
+                    // What is free is an empty place, as in the track.
+                    border: free ? Border.all(color: c.borderStrong01) : null,
+                  ),
+                ),
+                Flexible(
+                  child: DefaultTextStyle.merge(
+                    style: theme.textTheme.label01.copyWith(
+                      color: c.textPrimary,
+                    ),
+                    child: Wrap(
+                      spacing: CarbonSpacing.spacing03,
+                      children: [
+                        Text(part.label),
+                        Text(
+                          part.valueText,
+                          style: TextStyle(
+                            color: picked ? c.textPrimary : c.textSecondary,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }
 

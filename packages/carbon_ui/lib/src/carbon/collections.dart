@@ -688,7 +688,9 @@ class CarbonTableController<R> extends RawDataTableController<R> {
 /// A data table: headings that sort on a press (an arrow by the one the
 /// rows are sorted by), a rule under them, rows washed under the
 /// pointer and in the text colour when chosen, a box at each row's start with
-/// [selectable], page keys under it when it pages.
+/// [selectable], page keys under it when it pages. With [detailBuilder] a row
+/// has something inside: a chevron at its start, or the right and left arrow
+/// keys, open it under the row.
 ///
 /// ```dart
 /// CarbonDataTable<Map<String, String>>(controller: books, cell: (book, column) => book[column] ?? '')
@@ -705,6 +707,7 @@ class CarbonDataTable<R> extends StatelessWidget {
     this.onActivate,
     this.emptyText,
     this.cellBuilder,
+    this.detailBuilder,
     this.style,
   });
 
@@ -728,6 +731,11 @@ class CarbonDataTable<R> extends StatelessWidget {
   /// What it says with no rows; null: the app's "No results".
   final String? emptyText;
 
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// Overrides, over [CarbonThemeData.dataTableStyle]: the overlay on a
   /// heading or a row under a pointer, a press or a choice
   /// ([RawStyle.overlayColor]), the cells' words ([RawStyle.foregroundColor],
@@ -741,6 +749,19 @@ class CarbonDataTable<R> extends StatelessWidget {
   /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
   /// `iconSize`.
   final CarbonStyle? style;
+
+  /// The width below which the columns scroll sideways: 160 for each, or less
+  /// where their [CarbonDataColumn.flex] still leaves every column of words 160
+  /// and every column of numbers 88.
+  static double _leastWidth(List<RawDataColumn<Object?>> columns) {
+    int flex(RawDataColumn<Object?> c) => c is CarbonDataColumn ? c.flex : 1;
+    final shares = columns.fold(0, (sum, c) => sum + flex(c));
+    final share = columns.fold(
+      0.0,
+      (most, c) => math.max(most, (c.numeric ? 88 : 160) / flex(c)),
+    );
+    return math.min(160.0 * columns.length, share * shares);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -770,6 +791,8 @@ class CarbonDataTable<R> extends StatelessWidget {
     );
     final side = rest.side;
     const box = 48.0;
+    final chevrons = detailBuilder == null ? 0.0 : box;
+    final lead = chevrons + (selectable ? box : 0);
     Widget mark(bool? value) => IgnorePointer(
       child: ExcludeSemantics(
         child: CarbonCheckbox(
@@ -779,10 +802,41 @@ class CarbonDataTable<R> extends StatelessWidget {
         ),
       ),
     );
-    final table = RawDataTable<R>(
+    Widget tableAt({double? view}) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      viewportWidth: view,
+      motion: const RawMotion.timed(
+        duration: CarbonMotion.moderate01,
+        curve: CarbonMotion.standardCurve,
+      ),
+      // Carbon's expanded row: a layer up from the rows, its content where the
+      // first column's starts.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: ColoredBox(
+          color: CarbonLayer.nextOf(context),
+          child: SizedBox(
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsetsDirectional.fromSTEB(
+                (view == null || view >= 480 ? lead : 0) +
+                    CarbonSpacing.spacing04,
+                CarbonSpacing.spacing05,
+                CarbonSpacing.spacing05,
+                CarbonSpacing.spacing06,
+              ),
+              child: CarbonLayer.above(
+                context,
+                child: DefaultTextStyle.merge(style: body, child: detail),
+              ),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) => CarbonBackground(
         color: wash(states),
         child: ConstrainedBox(
@@ -839,6 +893,7 @@ class CarbonDataTable<R> extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (chevrons > 0) SizedBox(width: chevrons),
                   if (selectable)
                     RawButton(
                       onPressed: controller.pageRows.isEmpty
@@ -881,9 +936,8 @@ class CarbonDataTable<R> extends StatelessWidget {
           ],
         );
       },
-      cellBuilder: (context, row, column) => Padding(
-        padding: pad,
-        child: switch (cellBuilder) {
+      cellBuilder: (context, row, column) {
+        final content = switch (cellBuilder) {
           final build? => carbonText(
             build(context, row, column.id),
             textAlign: column.numeric ? TextAlign.end : TextAlign.start,
@@ -902,8 +956,16 @@ class CarbonDataTable<R> extends StatelessWidget {
                   : null,
             ),
           ),
-        },
-      ),
+        };
+        return Padding(
+          padding: pad,
+          // In large text a number gets smaller before it goes on two lines.
+          child:
+              column.numeric && MediaQuery.textScalerOf(context).scale(1) > 1.5
+              ? FittedBox(fit: BoxFit.scaleDown, child: content)
+              : content,
+        );
+      },
       rowBuilder: (context, row, cells) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -916,6 +978,17 @@ class CarbonDataTable<R> extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    if (chevrons > 0)
+                      SizedBox(
+                        width: chevrons,
+                        child: switch (row.toggleExpanded) {
+                          null => null,
+                          final toggle => _RowChevron(
+                            isOpen: row.isExpanded,
+                            onTap: toggle,
+                          ),
+                        },
+                      ),
                     if (selectable)
                       SizedBox(
                         width: box,
@@ -950,15 +1023,17 @@ class CarbonDataTable<R> extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
-                final least =
-                    160.0 * controller.columns.length + (selectable ? box : 0);
+                final least = _leastWidth(controller.columns) + lead;
                 if (!constraints.hasBoundedWidth ||
                     constraints.maxWidth >= least) {
-                  return table;
+                  return tableAt();
                 }
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
-                  child: SizedBox(width: least, child: table),
+                  child: SizedBox(
+                    width: least,
+                    child: tableAt(view: constraints.maxWidth),
+                  ),
                 );
               },
             ),
@@ -1004,10 +1079,46 @@ class CarbonDataTable<R> extends StatelessWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
-    );
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
   }
+}
+
+// The chevron at a row's start: down while the row is closed, up once it is
+// open. The row itself says which, and opens by the arrow keys.
+class _RowChevron extends StatelessWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Center(
+        child: AnimatedRotation(
+          turns: isOpen ? .5 : 0,
+          duration: rawReduceMotionOf(context)
+              ? Duration.zero
+              : CarbonMotion.moderate01,
+          curve: CarbonMotion.standardCurve,
+          child: CarbonIcon(
+            CarbonIcons.chevronDown,
+            size: 16,
+            color: CarbonTheme.of(context).colors.iconPrimary,
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A scroll area: [child] scrolling inside a hairline frame, its thumb a

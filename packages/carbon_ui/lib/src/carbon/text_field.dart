@@ -212,6 +212,7 @@ class CarbonTextField extends StatefulWidget {
     this.labelText,
     this.label,
     this.hintText,
+    this.suggestion,
     this.hint,
     this.helperText,
     this.helper,
@@ -254,6 +255,13 @@ class CarbonTextField extends StatefulWidget {
 
   /// The text in an empty field.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
@@ -361,6 +369,7 @@ class CarbonTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'));
   }
@@ -497,6 +506,9 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
       maxLines: widget.maxLines,
       minLines: widget.minLines,
       maxLength: widget.maxLength,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textPlaceholder),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       selectionColor: c.interactive.withValues(alpha: 0.26),
       keyboardAppearance: c.brightness,
       contextMenuBuilder: CarbonTextSelectionMenu.editable,
@@ -509,7 +521,10 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
           minHeight: oneLine ? height : height - 2 * CarbonSpacing.spacing04,
           controller: _controller,
           maxLines: widget.maxLines,
-          hint: widget.hint != null
+          // Suggested words stand where the hint would.
+          hint: field.suggested != null
+              ? null
+              : widget.hint != null
               ? carbonText(
                   widget.hint!,
                   maxLines: oneLine ? 1 : widget.maxLines,
@@ -671,6 +686,63 @@ class _CarbonTextFieldState extends State<CarbonTextField> {
           child: CarbonOwnFocus(child: box),
         );
       },
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small button with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = CarbonTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: CarbonSpacing.spacing03,
+          ),
+          child: Container(
+            // No taller than a line of the text.
+            height: 18,
+            width: touch ? 32 : null,
+            padding: EdgeInsets.symmetric(
+              horizontal: touch ? 0 : CarbonSpacing.spacing02,
+            ),
+            color: c.layerAccentAt(CarbonLayer.levelOf(context) + 1),
+            child: Center(
+              widthFactor: touch ? null : 1,
+              child: touch
+                  ? carbonGlyph(
+                      context,
+                      RawGlyph.forward,
+                      size: 14,
+                      color: c.iconPrimary,
+                    )
+                  : Text(
+                      'Tab',
+                      textScaler: TextScaler.noScaling,
+                      style: theme.textTheme.label01.copyWith(
+                        height: 1,
+                        color: c.textSecondary,
+                      ),
+                    ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

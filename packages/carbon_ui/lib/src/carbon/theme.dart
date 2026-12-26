@@ -1185,6 +1185,10 @@ class CarbonThemeData with Diagnosticable {
     this.workMarkStyle,
     this.codeBlockStyle,
     this.soundBarsStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.boardStyle,
+    this.imageViewerStyle,
     this.avatarStyle,
     this.badgeStyle,
     this.mediaStyle,
@@ -1569,6 +1573,18 @@ class CarbonThemeData with Diagnosticable {
   /// [CarbonSoundBars]'s.
   final CarbonStyle? soundBarsStyle;
 
+  /// [CarbonSlideToConfirm] and [CarbonHoldToConfirm].
+  final CarbonStyle? confirmStyle;
+
+  /// [CarbonMentions]'s panel.
+  final CarbonStyle? mentionsStyle;
+
+  /// [CarbonBoard]'s cards.
+  final CarbonStyle? boardStyle;
+
+  /// The bar of [showCarbonImageViewer].
+  final CarbonStyle? imageViewerStyle;
+
   /// [CarbonAvatar] and [CarbonAvatarGroup].
   final CarbonStyle? avatarStyle;
 
@@ -1761,6 +1777,10 @@ class CarbonThemeData with Diagnosticable {
     CarbonStyle? workMarkStyle,
     CarbonStyle? codeBlockStyle,
     CarbonStyle? soundBarsStyle,
+    CarbonStyle? confirmStyle,
+    CarbonStyle? mentionsStyle,
+    CarbonStyle? boardStyle,
+    CarbonStyle? imageViewerStyle,
     CarbonStyle? avatarStyle,
     CarbonStyle? badgeStyle,
     CarbonStyle? mediaStyle,
@@ -1858,6 +1878,10 @@ class CarbonThemeData with Diagnosticable {
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
     codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
     avatarStyle: avatarStyle ?? this.avatarStyle,
     badgeStyle: badgeStyle ?? this.badgeStyle,
     mediaStyle: mediaStyle ?? this.mediaStyle,
@@ -1979,6 +2003,10 @@ class CarbonThemeData with Diagnosticable {
     workMarkStyle,
     codeBlockStyle,
     soundBarsStyle,
+    confirmStyle,
+    mentionsStyle,
+    boardStyle,
+    imageViewerStyle,
     avatarStyle,
     badgeStyle,
     mediaStyle,

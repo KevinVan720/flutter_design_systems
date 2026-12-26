@@ -57,9 +57,9 @@ modal with Undo in a toast, a form in a `RawForm`, and settings for light or dar
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, scaffold, screen, UI shell header, side nav, navigation bar, rail, tabs, breadcrumb, pagination, progress indicator, menu bar, command palette, toolbar and more |
-| Forms | button, icon button, button group, split button, link, checkbox, radio group, toggle, content switcher, text input, text area, password, search, number, select, combobox, date picker, time, slider, file uploader, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | contained list, list row, tile, accordion, table, data table, tree, timeline, swipe rows, reorderable list, carousel, avatar, message bubble, animated rows, followed list, code block, sound bars and more |
-| Overlays | modal, side and bottom sheets, action sheet, menu, context menu, popover, hover card, tooltip, tour |
+| Forms | button, icon button, button group, split button, link, checkbox, radio group, toggle, content switcher, text input, text area, password, search, number, select, combobox, date picker, time, slider, file uploader, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | contained list, list row, tile, accordion, table, data table, tree, timeline, swipe rows, reorderable list, carousel, avatar, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
+| Overlays | modal, side and bottom sheets, action sheet, menu, context menu, popover, hover card, tooltip, tour, image viewer |
 | Feedback | inline and toast notifications, tag, badge, loading, skeleton, meter, progress bar, work mark, swap, counter, arriving text |
 | Charts | bar, line, area and pie charts, sparkline, heatmap, gauge, stat |
 
@@ -149,7 +149,7 @@ final theme = CarbonThemeData.white().copyWith(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0.
 
 ## Licence and notices
 

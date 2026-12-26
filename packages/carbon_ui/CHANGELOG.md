@@ -1,3 +1,22 @@
+## 5.6.0
+
+### Added
+
+- `CarbonSlideToConfirm` and `CarbonHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
+- `CarbonMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `CarbonThumbnail` and `showCarbonImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CarbonBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `CarbonTextField`: how the text could go on, quieter than what is typed.
+- `CarbonDataTable.detailBuilder`: rows that open.
+- `CarbonMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
+  keys.
+
+### Changed
+
+- `CarbonDataTable` scrolls sideways later where its columns have different `flex`: only once a column of words has less
+  than 160 or a column of numbers less than 88. In large text a number gets smaller before it goes on two lines.
+
 ## 5.5.0
 
 ### Added
