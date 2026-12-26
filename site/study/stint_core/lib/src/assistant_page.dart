@@ -391,11 +391,13 @@ class _AssistantPageState extends State<AssistantPage> {
       focusNode: _words,
       selectionControls: emptyTextSelectionControls,
       child: SingleChildScrollView(
+        // Each chat has a list of its own: a browser keeps how far a list had
+        // been scrolled, and a screen reader would find the next chat's
+        // buttons that far below where they stand.
+        key: ValueKey(_chat),
         controller: _scroll,
         padding: kit.talkPadding(context),
-        child: AssistantPage.column(
-          KeyedSubtree(key: ValueKey(_chat), child: _said(context)),
-        ),
+        child: AssistantPage.column(_said(context)),
       ),
     ),
   );
