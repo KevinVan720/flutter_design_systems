@@ -14,11 +14,14 @@
   any text size.
 - The package brings Fantasque Sans Mono along, a typeface with letters all as wide, for `SketchCodeBlock`: a browser
   has none. An app's own still wins, in the theme and at the block.
+- `SketchSegment.badge` puts a small count after the text of a segment or a tab, such as a `SketchBadge`. Say what it
+  counts in `semanticLabel`.
 
 ### Fixed
 
 - A disclosure's title keeps clear of its chevron where it fills the row, as in large text on a phone. One that is no
   plain text (a mark and words) says its own words to a screen reader; it was a button without a name.
+- The count at the end of a `SketchAvatarGroup` reads "+2" from right to left too; it read "2+".
 
 ## 5.3.3
 
