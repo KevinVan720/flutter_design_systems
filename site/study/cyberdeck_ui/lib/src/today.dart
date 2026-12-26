@@ -544,7 +544,8 @@ extension _Today on _WorkspaceState {
     // The list's own padding round its rows.
     const h = CyberdeckSpacing.medium, v = CyberdeckSpacing.small;
     return StintRow(
-      reach: EdgeInsetsDirectional.fromSTEB(beside - h, v, h, v),
+      // Over the list's own padding and the line under each row.
+      reach: EdgeInsetsDirectional.fromSTEB(beside - h, v, h, v + 1),
       row: MergeSemantics(
         key: ValueKey('plan-${task.id}'),
         child: Semantics(
@@ -562,14 +563,15 @@ extension _Today on _WorkspaceState {
             subtitle: Text(project),
             showRule: false,
             onTap: () => c.changeTasks([task.id], done: !task.done),
-            // A row's own padding, past the grip.
+            // A row's own padding, past the grip: as high as a row of the
+            // other panels.
             style: CyberdeckStyle(
               padding: WidgetStatePropertyAll(
                 EdgeInsetsDirectional.fromSTEB(
                   CyberdeckSpacing.regular + beside - h,
-                  v + CyberdeckSpacing.small + 2,
+                  CyberdeckSpacing.small + 2,
                   CyberdeckSpacing.regular + h,
-                  v + CyberdeckSpacing.small + 2,
+                  CyberdeckSpacing.small + 2,
                 ),
               ),
             ),

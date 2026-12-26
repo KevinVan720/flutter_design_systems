@@ -104,7 +104,11 @@ extension _Projects on _WorkspaceState {
                           CyberdeckListTile(
                             title: Text(c.projectName(plan.project)),
                             subtitle: Text(_projectLine(plan)),
-                            trailing: _people(plan, most: 3),
+                            // Its one line: the row is as high as its words.
+                            trailing: SizedBox(
+                              height: 32,
+                              child: _people(plan, most: 3),
+                            ),
                             showRule: plan != c.projectsFor(client.id).last,
                             onTap: () => c.openProject(plan.project),
                           ),
