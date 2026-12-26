@@ -8,6 +8,7 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'calendar.dart';
 import 'chooser.dart';
+import 'common.dart';
 import 'date_field.dart';
 import 'field.dart';
 import 'select.dart';
@@ -491,21 +492,16 @@ class BacklitDateTimePicker extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                Wrap(
-                  alignment: WrapAlignment.end,
-                  spacing: 14,
-                  runSpacing: 14,
-                  children: [
-                    BacklitButton.text(
-                      onPressed: picker.cancel,
-                      child: Text(words.cancelButtonLabel),
-                    ),
-                    BacklitButton.primary(
-                      onPressed: picker.commit,
-                      child: Text(words.okButtonLabel),
-                    ),
-                  ],
-                ),
+                backlitActions([
+                  BacklitButton.text(
+                    onPressed: picker.cancel,
+                    child: Text(words.cancelButtonLabel),
+                  ),
+                  BacklitButton.primary(
+                    onPressed: picker.commit,
+                    child: Text(words.okButtonLabel),
+                  ),
+                ]),
               ],
             ),
           ),

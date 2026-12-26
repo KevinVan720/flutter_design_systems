@@ -263,13 +263,13 @@ Widget? backlitFoot(List<Widget> actions, {double gap = 26}) => actions.isEmpty
     ? null
     : Padding(
         padding: EdgeInsets.only(top: gap),
-        child: Wrap(
-          alignment: WrapAlignment.end,
-          spacing: 14,
-          runSpacing: 14,
-          children: actions,
-        ),
+        child: backlitActions(actions),
       );
+
+/// [children] in a row at its end while they fit, else in one column, the main
+/// one on top; with room between two for the light.
+Widget backlitActions(List<Widget> children) =>
+    RawActionBar(spacing: 14, overflowSpacing: 14, children: children);
 
 /// [layers] of a part as the one style of a part inside it, without the face
 /// and the corner: the nearest value wins, and of the light value by value.

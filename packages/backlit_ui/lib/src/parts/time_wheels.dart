@@ -5,6 +5,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme/style.dart';
 import 'button.dart';
+import 'common.dart';
 import 'pickers.dart';
 
 /// Wheels for the hours, the minutes and AM and PM, in the reader's own order,
@@ -146,23 +147,18 @@ class _BacklitTimeWheelsState extends State<BacklitTimeWheels> {
             ),
           ),
           const SizedBox(height: 18),
-          Wrap(
-            alignment: WrapAlignment.end,
-            spacing: 14,
-            runSpacing: 14,
-            children: [
-              BacklitButton.text(
-                onPressed: widget.onCancel,
-                style: widget.style,
-                child: Text(words.cancelButtonLabel),
-              ),
-              BacklitButton.primary(
-                onPressed: () => widget.onCommit(_time),
-                style: widget.style,
-                child: Text(words.okButtonLabel),
-              ),
-            ],
-          ),
+          backlitActions([
+            BacklitButton.text(
+              onPressed: widget.onCancel,
+              style: widget.style,
+              child: Text(words.cancelButtonLabel),
+            ),
+            BacklitButton.primary(
+              onPressed: () => widget.onCommit(_time),
+              style: widget.style,
+              child: Text(words.okButtonLabel),
+            ),
+          ]),
         ],
       ),
     );

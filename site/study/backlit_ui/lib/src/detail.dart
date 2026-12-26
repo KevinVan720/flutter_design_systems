@@ -128,10 +128,9 @@ class _EditorState extends State<_Editor> {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(side, 14, side, pad.bottom + 20),
                 child: d.isNew || c.taskView == TaskView.details
-                    ? Wrap(
-                        alignment: WrapAlignment.end,
+                    ? RawActionBar(
                         spacing: 14,
-                        runSpacing: 14,
+                        overflowSpacing: 14,
                         children: [
                           BacklitButton.text(
                             onPressed: close,
