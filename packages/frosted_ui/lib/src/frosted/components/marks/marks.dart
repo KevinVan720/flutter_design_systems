@@ -803,7 +803,9 @@ class FrostedCheckbox extends StatelessWidget {
     final tick = mark ?? (inked ? t.colorScheme.onButton : null);
     // Under a finger an empty check takes the strong hairline's ink, and a
     // checked one loses its frost: the press shows on both.
-    Widget disc(bool down) => SizedBox.fromSize(
+    // Under the keyboard the ink disc grows a little lighter, as the main
+    // button does: the light round the check (`lit`) reaches it too.
+    Widget disc(bool down, double lit) => SizedBox.fromSize(
       size: bead,
       child: FrostedGlass(
         material: fill == null
@@ -832,12 +834,16 @@ class FrostedCheckbox extends StatelessWidget {
                 bottom: -FrostedChromeMetrics.outline,
                 child: FrostedFade(
                   opacity: inked ? 1 : 0,
-                  child: FrostedGlass(
-                    material: FrostedMaterial.paint,
-                    radius: BorderRadius.circular(round),
-                    shape: cut,
-                    gradients: [t.colorScheme.buttonFill],
-                    sheen: t.colorScheme.buttonSheen,
+                  child: FrostedClearing(
+                    level: 0,
+                    lit: lit,
+                    child: FrostedGlass(
+                      material: FrostedMaterial.paint,
+                      radius: BorderRadius.circular(round),
+                      shape: cut,
+                      gradients: [t.colorScheme.buttonFill],
+                      sheen: t.colorScheme.buttonSheen,
+                    ),
                   ),
                 ),
               ),
@@ -926,7 +932,10 @@ class FrostedCheckbox extends StatelessWidget {
                       child: Builder(
                         builder: (context) => FrostedDim(
                           off: !live,
-                          child: disc(FrostedPressArea.isDown(context)),
+                          child: disc(
+                            FrostedPressArea.isDown(context),
+                            FrostedClearing.litOf(context),
+                          ),
                         ),
                       ),
                     ),

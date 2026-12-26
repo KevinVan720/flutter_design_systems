@@ -147,9 +147,9 @@ FrostedOnGlass(
   arrow keys move a slider and a rating, and a radio group or a one-at-a-time toggle group is one Tab stop whose
   arrows choose.
 - **Pointer and keyboard, said in glass.** Under a pointer a part's frost clears a little, its rim catches half the
-  light and its face takes one step toward the middle; while the keyboard holds it the frost clears in full and the rim
-  is lit, and by day it lifts a little. A link answers in its words, a page's dot and a slider's knob in their size. No
-  colour and no ring of its own.
+  light and its face takes one step toward the middle; while the keyboard holds it the frost clears in full, the rim is
+  lit, a filled part's solid glass lets more light through, and in light mode the part lifts off the page. A link
+  answers in its words, a page's dot and a slider's knob in their size. No colour and no ring of its own.
 - **Contrast.** Words hold 4.5:1 on their glass (3:1 when large), by day and by night, focused or not.
 - **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
   under the top bar.
