@@ -503,7 +503,7 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showBacklitToast(
       notices.forList(context),
-      Text(w.deleted),
+      Text(w.deleted(removed.length)),
       actionLabel: Text(w.undo),
       onAction: () => c.undoDelete(removed),
     );

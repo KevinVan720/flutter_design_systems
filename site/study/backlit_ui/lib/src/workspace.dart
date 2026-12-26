@@ -5,6 +5,7 @@ const _places = [
   BacklitIcons.check,
   BacklitIcons.folder,
   BacklitIcons.clock,
+  BacklitIcons.chat,
   BacklitIcons.settings,
 ];
 
@@ -219,10 +220,12 @@ class _WorkspaceState extends State<_Workspace> {
   double get gap => phone ? 34 : _gap;
 
   /// A page: its title and what is done on it, over [body] and, where there
-  /// are many, [rows]: a sliver that builds those in view.
+  /// are many, [rows]: a sliver that builds those in view. [back]: it was
+  /// opened from another page, and an arrow leads there.
   Widget screen(
     String title,
     Widget Function(double width) body, {
+    VoidCallback? back,
     String? over,
     String? count,
     List<Widget> actions = const [],
@@ -247,7 +250,15 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             sliver: SliverList.list(
               children: [
-                _Head(title: title, over: over, count: count, actions: actions),
+                if (back != null)
+                  _PageHead(title: title, pushed: true, onClose: back)
+                else
+                  _Head(
+                    title: title,
+                    over: over,
+                    count: count,
+                    actions: actions,
+                  ),
                 SizedBox(height: phone ? 22 : 28),
                 body(width),
               ],
@@ -307,6 +318,8 @@ class _WorkspaceState extends State<_Workspace> {
       final bar =
           BacklitScaffold.modeFor(MediaQuery.sizeOf(ctx).width) ==
           RawNavigationMode.bar;
+      // Settings has no place in a phone's bar: it opens from Today.
+      final places = bar ? Place.bar : Place.values;
       return BacklitTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -326,14 +339,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: BacklitScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               BacklitDestination(
                 icon: BacklitIcon(_places[p.index]),
                 label: bar ? w.placeShort(p) : w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           // On the line of the page's title.
           header: Padding(
@@ -368,6 +381,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.settings => settings(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
             },
           ),
         ),
@@ -383,9 +397,11 @@ String _initials(String name) => name
     .map((part) => part.characters.first.toUpperCase())
     .join();
 
-// A page that goes out softly into the wall over the buttons at its foot.
-class _FadedFoot extends StatelessWidget {
-  const _FadedFoot({required this.child});
+// A page that goes out softly into the wall over the buttons at its foot, and
+// at its [top] under a head that stays.
+class _Faded extends StatelessWidget {
+  const _Faded({this.top = false, required this.child});
+  final bool top;
   final Widget child;
 
   @override
@@ -395,23 +411,25 @@ class _FadedFoot extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         child,
-        Positioned(
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 28,
-          child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomCenter,
-                  end: Alignment.topCenter,
-                  colors: [wall, wall.withValues(alpha: 0)],
+        for (final edge in [
+          Alignment.bottomCenter,
+          if (top) Alignment.topCenter,
+        ])
+          Align(
+            alignment: edge,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: edge,
+                    end: -edge,
+                    colors: [wall, wall.withValues(alpha: 0)],
+                  ),
                 ),
+                child: const SizedBox(width: double.infinity, height: 28),
               ),
             ),
           ),
-        ),
       ],
     );
   }

@@ -62,7 +62,7 @@ class _EditorState extends State<_Editor> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: _FadedFoot(
+          child: _Faded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 side,

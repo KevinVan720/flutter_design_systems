@@ -155,7 +155,9 @@ extension _Settings on _WorkspaceState {
         ],
       ),
     );
-    return screen(w.settings, actions: [command], (width) {
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final back = phone ? () => go(Place.today) : null;
+    final page = screen(w.settings, back: back, actions: [command], (width) {
       Widget column(List<Widget> sections) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: gap,
@@ -174,5 +176,13 @@ extension _Settings on _WorkspaceState {
         ],
       );
     }, over: w.teamName);
+    if (back == null) return page;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) back();
+      },
+      child: page,
+    );
   }
 }

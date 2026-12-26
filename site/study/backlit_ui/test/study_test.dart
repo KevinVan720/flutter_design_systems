@@ -52,6 +52,7 @@ void main() {
             'team',
             'time',
             'report',
+            'assistant',
             'settings',
           ]) {
             await launch(
@@ -168,16 +169,45 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
-  testWidgets('on a phone Settings has its place in the bar', (tester) async {
+  testWidgets('on a phone Settings opens from Today and goes back there', (
+    tester,
+  ) async {
     window(tester, 390);
     await launch(tester, const StintLaunch());
-    await tester.tap(find.text(w.placeShort(Place.settings)));
-    await rest(tester);
-    expect(find.text(w.preferences), findsOneWidget);
-    await tester.tap(find.text(w.placeShort(Place.today)));
-    await rest(tester);
-    expect(find.text(w.greeting), findsOneWidget);
+    expect(find.text(w.placeShort(Place.settings)), findsNothing);
+    for (final back in [
+      () => tester.tap(find.bySemanticsLabel(w.back)),
+      tester.binding.handlePopRoute,
+    ]) {
+      await tester.tap(find.bySemanticsLabel(w.settings));
+      await rest(tester);
+      expect(find.text(w.preferences), findsOneWidget);
+      await back();
+      await rest(tester);
+      expect(find.text(w.greeting), findsOneWidget);
+    }
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the one button beside the field speaks, sends and stops', (
+    tester,
+  ) async {
+    for (final width in [390.0, 1440.0]) {
+      window(tester, width);
+      await launch(tester, const StintLaunch(place: Place.assistant));
+      expect(find.bySemanticsLabel(w.speak), findsOneWidget);
+      await tester.enterText(find.byType(EditableText), 'How was the week?');
+      await rest(tester);
+      expect(find.bySemanticsLabel(w.speak), findsNothing);
+      await tester.tap(find.bySemanticsLabel(w.send));
+      await rest(tester);
+      expect(find.text('How was the week?'), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel(w.stopTimer));
+      await rest(tester);
+      expect(find.bySemanticsLabel(w.speak), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('a search without a match says so and can be reset', (

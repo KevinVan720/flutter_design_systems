@@ -9,6 +9,7 @@ import 'package:stint_backlit/design/theme.dart';
 import 'package:ui_core/ui_core.dart';
 
 part 'src/workspace.dart';
+part 'src/assistant.dart';
 part 'src/today.dart';
 part 'src/tasks.dart';
 part 'src/projects.dart';
@@ -111,7 +112,13 @@ bool _touch(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.touch;
 
 // How tall a button and a field are.
-double _besideHeight(BuildContext context) => _touch(context) ? 46 : 42;
+double _besideHeight(BuildContext context) {
+  final body = BacklitTheme.of(context).textTheme.body;
+  final line = body.fontSize! * body.height!;
+  return (_touch(context) ? 46 : 42) +
+      MediaQuery.textScalerOf(context).scale(line) -
+      line;
+}
 
 // A button in one row with a field is as tall as the field.
 BacklitStyle _besideField(BuildContext context) => BacklitStyle(

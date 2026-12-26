@@ -208,6 +208,10 @@ extension _Projects on _WorkspaceState {
     final chart = c.chartOf(id);
     final sections = [
       _Section(
+        title: w.brief,
+        child: Text(c.briefOf(id), style: type.reading),
+      ),
+      _Section(
         title: w.stage,
         aside: c.clientName(plan.client),
         child: Column(

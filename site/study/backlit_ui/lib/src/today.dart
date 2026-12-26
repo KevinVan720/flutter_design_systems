@@ -5,6 +5,16 @@ extension _Today on _WorkspaceState {
     w.greeting,
     over: '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
     actions: [
+      // A phone's bar has no place for Settings.
+      if (phone)
+        BacklitTooltip(
+          message: w.settings,
+          child: BacklitIconButton.plain(
+            icon: const BacklitIcon(BacklitIcons.settings),
+            semanticLabel: w.settings,
+            onPressed: () => go(Place.settings),
+          ),
+        ),
       KeyedSubtree(key: commandSpot, child: command),
       if (phone)
         BacklitIconButton(
@@ -555,22 +565,53 @@ class _WeekChart extends StatelessWidget {
 
   final List<int> daily;
 
+  @override
+  Widget build(BuildContext context) {
+    final most = daily.fold(1, math.max) * 1.1;
+    return _Levels(
+      nameKey: 'today-day-label',
+      height: height,
+      levels: [
+        for (final (i, minutes) in daily.indexed)
+          (
+            share: minutes / most,
+            now: addDays(week, i) == studyToday,
+            name: words.weekdayShort(addDays(week, i)),
+            spoken:
+                '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+          ),
+      ],
+    );
+  }
+}
+
+/// Openings side by side, each full of light up to its share, over its name.
+class _Levels extends StatelessWidget {
+  const _Levels({required this.levels, this.nameKey, this.height});
+
+  final List<({double share, bool now, String name, String spoken})> levels;
+
+  /// What the keys of the names begin with, before their number.
+  final String? nameKey;
+
+  /// How tall the openings are; null: as tall as there is room.
+  final double? height;
+
   static const double _width = 28;
 
   @override
   Widget build(BuildContext context) {
     final theme = BacklitTheme.of(context);
     final c = theme.colors;
-    final most = daily.fold(1, math.max) * 1.1;
     final slots = Row(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (i, minutes) in daily.indexed)
+        for (final level in levels)
           Expanded(
             child: Center(
               child: BacklitSurface(
-                // The days behind are dimmer than the one that runs.
-                effects: addDays(week, i) == studyToday
+                // What lies behind is dimmer than what goes on now.
+                effects: level.now
                     ? null
                     : BacklitEffects(light: theme.effects.light! * 0.3),
                 face: BacklitFace.opening(
@@ -578,7 +619,7 @@ class _WeekChart extends StatelessWidget {
                   radius: 11,
                   touch: 0,
                   isUpward: true,
-                  level: minutes / most,
+                  level: level.share,
                 ),
                 child: const SizedBox(width: _width, height: double.infinity),
               ),
@@ -588,20 +629,19 @@ class _WeekChart extends StatelessWidget {
     );
     final names = Row(
       children: [
-        for (final (i, minutes) in daily.indexed)
+        for (final (i, level) in levels.indexed)
           Expanded(
             child: Semantics(
-              label:
-                  '${words.weekday(addDays(week, i))}, ${words.duration(minutes)}',
+              label: level.spoken,
               excludeSemantics: true,
               child: Text(
-                words.weekdayShort(addDays(week, i)),
-                key: ValueKey('today-day-label-$i'),
+                level.name,
+                key: nameKey == null ? null : ValueKey('$nameKey-$i'),
                 maxLines: 1,
                 softWrap: false,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.secondary.copyWith(
-                  color: addDays(week, i) == studyToday ? c.ink : null,
+                  color: level.now ? c.ink : null,
                 ),
               ),
             ),
