@@ -102,6 +102,9 @@ the drawing can take away from the behaviour: the six states of a mark told apar
 their own place, words in the app's language, text of 200 % on a narrow phone, right to left, and nothing moving under
 Reduce Motion.
 
+`package:ui_core_test/avatar_group.dart` tests a row of overlapping avatars: `testAvatarGroup` holds that no face covers
+a letter of its neighbour, whatever the letters, the size, the text size and the direction.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root
