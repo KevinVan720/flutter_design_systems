@@ -5,6 +5,7 @@ import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart' as appliance;
+import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
@@ -40,6 +41,7 @@ final editionDesigns =
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,
       ),
+      'backlit': (palettes: backlit.sitePalettes, styles: backlit.siteStyles),
       'brutal': (palettes: brutal.sitePalettes, styles: brutal.siteStyles),
       'carbon': (palettes: carbon.sitePalettes, styles: carbon.siteStyles),
       'liquid_glass': (
@@ -109,7 +111,7 @@ final paletteIds = <String, List<String>>{
   'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
-/// Every edition offers the Stint page's accent menu its look's six named
+/// Every edition offers the Stint page's accent menu its look's named
 /// palettes, the look's own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
 /// thrown (an assert included) and nothing overflowing.
@@ -155,8 +157,15 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       final offered = settings.palettes;
       expect(offered.map((p) => p.id), paletteIds[look]);
-      expect(offered, hasLength(6));
-      expect(offered.map((p) => p.name).toSet(), hasLength(6));
+      // A look whose palettes come with its package has as many as those.
+      final entry =
+          (jsonDecode(File('../looks.json').readAsStringSync()) as Map)[look]
+              as Map;
+      final many = entry['shipsPalettes'] == true
+          ? (entry['paletteOptions'] as List).length
+          : 6;
+      expect(offered, hasLength(many));
+      expect(offered.map((p) => p.name).toSet(), hasLength(many));
       if (editionDesigns[look]?.palettes case final palettes?) {
         expect(offered.map((p) => p.name), [
           for (final p in palettes) p.label,
