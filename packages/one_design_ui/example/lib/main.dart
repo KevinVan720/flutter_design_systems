@@ -41,26 +41,18 @@ class _ExampleState extends State<Example> {
     ),
   );
 
-  Widget page(String title, List<Widget> children) => Builder(
-    builder: (context) => CustomScrollView(
-      slivers: [
-        OneSliverAppBar(title: Text(title)),
-        SliverPadding(
-          padding: EdgeInsets.fromLTRB(
-            10,
-            0,
-            10,
-            MediaQuery.paddingOf(context).bottom + 16,
-          ),
-          sliver: SliverList.separated(
+  Widget page(String title, List<Widget> children, {double? maxWidth}) =>
+      OnePage(
+        maxWidth: maxWidth ?? OnePage.cards,
+        appBar: OneSliverAppBar(title: Text(title)),
+        slivers: [
+          SliverList.separated(
             itemCount: children.length,
             separatorBuilder: (_, _) => const SizedBox(height: 20),
             itemBuilder: (_, index) => children[index],
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      );
 
   Widget today() => page('Today', [
     OneCard(
@@ -84,7 +76,7 @@ class _ExampleState extends State<Example> {
     ),
   ]);
 
-  Widget settings() => page('Settings', [
+  Widget settings() => page('Settings', maxWidth: OnePage.forms, [
     OneListGroup(
       children: [
         OneListTile(

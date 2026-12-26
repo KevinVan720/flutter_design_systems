@@ -36,11 +36,7 @@ class _TakeTourState extends State<TakeTour> {
       runSpacing: 12,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        OneButton(
-          key: _search,
-          onPressed: () {},
-          child: const Text('Search'),
-        ),
+        OneButton(key: _search, onPressed: () {}, child: const Text('Search')),
         OneButton(key: _add, onPressed: () {}, child: const Text('New task')),
         OneButton.primary(
           onPressed: () => setState(() => _step = 0),

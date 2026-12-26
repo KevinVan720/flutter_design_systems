@@ -17,6 +17,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
+import 'page.dart' show OnePage;
 import 'stretch.dart';
 
 /// The width from which One UI lays an app out for a tablet or a desktop: a
@@ -55,7 +56,7 @@ class OneAppBar extends StatelessWidget {
     this.actions = const [],
     this.automaticallyImplyLeading = true,
     this.isOverPage = false,
-    this.maxWidth = double.infinity,
+    this.maxWidth,
     this.style,
   });
 
@@ -76,8 +77,9 @@ class OneAppBar extends StatelessWidget {
   final bool isOverPage;
 
   /// How wide the page's content is at most: in a wide window the name and the
-  /// buttons keep to its sides.
-  final double maxWidth;
+  /// buttons keep to its sides. The [OnePage]'s when null, or [OnePage.cards] on
+  /// none.
+  final double? maxWidth;
 
   /// Its look over [OneThemeData.appBarStyle]: the name's words, the
   /// levers and the padding; a face only where one is given.
@@ -170,7 +172,8 @@ class _Bar extends StatelessWidget {
         child: LayoutBuilder(
           builder: (context, box) {
             // In a wide window it keeps to the sides of what is on the page.
-            final aside = math.max(0.0, (box.maxWidth - bar.maxWidth) / 2 - 10);
+            final most = bar.maxWidth ?? OnePage.maxWidthOf(context);
+            final aside = math.max(0.0, (box.maxWidth - most) / 2 - 12);
             final own = wide
                 ? const EdgeInsets.fromLTRB(12, 14, 12, 14)
                 : const EdgeInsets.fromLTRB(12, 6, 12, 6);
@@ -337,7 +340,7 @@ class OneSliverAppBar extends StatefulWidget {
     this.actions = const [],
     this.automaticallyImplyLeading = true,
     this.isLarge,
-    this.maxWidth = double.infinity,
+    this.maxWidth,
     this.style,
   });
 
@@ -364,7 +367,7 @@ class OneSliverAppBar extends StatefulWidget {
   final bool? isLarge;
 
   /// As [OneAppBar.maxWidth].
-  final double maxWidth;
+  final double? maxWidth;
 
   /// Its look over [OneThemeData.appBarStyle]: the levers, the small name's
   /// words and the padding.

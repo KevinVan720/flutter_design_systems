@@ -22,16 +22,13 @@ import 'package:one_design_ui/one_design_ui.dart';
 void main() => runApp(
   OneApp(
     title: 'Hello',
-    home: CustomScrollView(
+    home: OnePage(
+      appBar: const OneSliverAppBar(title: Text('Today')),
       slivers: [
-        const OneSliverAppBar(title: Text('Today')),
-        SliverPadding(
-          padding: const EdgeInsets.all(10),
-          sliver: OneSliverListGroup(
-            itemCount: tasks.length,
-            itemBuilder: (context, index) =>
-                OneListTile(title: Text(tasks[index])),
-          ),
+        OneSliverListGroup(
+          itemCount: tasks.length,
+          itemBuilder: (context, index) =>
+              OneListTile(title: Text(tasks[index])),
         ),
       ],
     ),
@@ -77,6 +74,9 @@ The theme has three more settings: `bar` puts a phone's bar at its foot in place
 `OneScaffold` holds an app's places. On a phone they are a floating bar as wide as its tabs, with the main action
 beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
 pressed there, and at the foot of a phone.
+
+A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in the middle of the room, and
+`maxWidth: OnePage.forms` makes it 640 for a form or settings. Any other width goes too.
 
 ## Platforms and requirements
 

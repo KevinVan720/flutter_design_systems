@@ -24,10 +24,7 @@ class ComparePets extends StatelessWidget {
           ),
       ],
       formatX: (age) => '${age.round()} y',
-      valueFormat: const OneChartValueFormat(
-        suffix: ' kg',
-        fractionDigits: 1,
-      ),
+      valueFormat: const OneChartValueFormat(suffix: ' kg', fractionDigits: 1),
     ),
   );
 }

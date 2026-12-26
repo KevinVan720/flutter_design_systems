@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-import '../icons/icons.dart';
 import '../face/face.dart';
+import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
@@ -39,6 +39,9 @@ class OneDateRange {
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
 /// A month of days to choose one from, or a span of them.
+///
+/// The chosen day has a line round it, today's figure stands on a dark piece,
+/// and Sundays are red.
 ///
 /// Arrow keys go through the days, Page Up and Page Down through the months.
 ///
@@ -246,6 +249,9 @@ class OneMonths extends StatelessWidget {
 
   static const double _gap = 24;
 
+  // The room between two days.
+  static const double _between = 3;
+
   /// How wide a day is here.
   static double dayOf(BuildContext context) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
@@ -296,8 +302,11 @@ class OneMonths extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsetsDirectional.only(start: 10),
                     child: Text(
-                      header.label,
-                      style: part.text(text.heading, part.ink(c.ink)),
+                      header.label.toUpperCase(),
+                      style: part.text(
+                        text.heading.copyWith(fontWeight: FontWeight.w700),
+                        part.ink(c.ink),
+                      ),
                     ),
                   ),
                 ),
@@ -322,7 +331,13 @@ class OneMonths extends StatelessWidget {
         weekdayBuilder: (context, weekday, label) => SizedBox(
           height: 28,
           child: Center(
-            child: Text(label, style: text.caption.copyWith(color: c.inkMuted)),
+            child: Text(
+              label,
+              style: text.caption.copyWith(
+                color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ),
         monthsBuilder: (context, list) => Row(
@@ -346,109 +361,64 @@ class OneMonths extends StatelessWidget {
     final c = part.colors;
     final chosen =
         day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
-    final whole = switch (controller.selectedRange) {
-      RawDateRange(:final start, :final end?) => start != end,
-      _ => false,
-    };
-    final before = (day.inRange || day.inPreview) && !day.isRangeStart;
-    final after =
-        (day.inRange || day.inPreview) &&
-        !day.isRangeEnd &&
-        !day.isPreviewEnd &&
-        (whole || day.inPreview || !day.isRangeStart);
-    final ink = part.isDisabled
+    final between = day.inRange || day.inPreview;
+    final off = part.isDisabled || !day.inMonth;
+    final ink = off
         ? c.inkOff
-        : chosen
-        ? part.onAccent
-        : day.inMonth
-        ? c.ink
-        : c.inkOff;
-    final face = OneFace(
-      fill: part.accent.withValues(alpha: chosen ? 1 : 0),
-      radius: 12,
-      smooth: OneFace.running,
+        : day.date.weekday == DateTime.sunday
+        ? c.sunday
+        : c.ink;
+    final cell = off ? c.cell.withValues(alpha: c.cell.a / 2) : c.cell;
+    final figure = Text(
+      '${day.date.day}',
+      style: part.text(
+        part.theme.textTheme.secondary.copyWith(
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+        day.isToday ? c.card : ink,
+      ),
     );
     return SizedBox(
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          if (before || after)
-            Positioned.fill(
-              top: 2,
-              bottom: 2,
-              child: CustomPaint(
-                painter: _BandPainter(
-                  color: part.accent.withValues(alpha: 0.14),
-                  left: part.direction == TextDirection.ltr ? before : after,
-                  right: part.direction == TextDirection.ltr ? after : before,
-                ),
-              ),
+      height: size + _between,
+      child: Padding(
+        padding: const EdgeInsets.all(_between / 2),
+        child: OnePressable(
+          minSize: Size.zero,
+          child: part.surface(
+            OneFace(
+              fill: between
+                  ? Color.alphaBlend(part.accent.withValues(alpha: 0.16), cell)
+                  : chosen
+                  ? c.card
+                  : cell,
+              radius: 5.5,
+              edge: chosen ? c.inkMuted : null,
+              edgeWidth: chosen ? 1.3 : 0,
             ),
-          SizedBox.square(
-            dimension: size - 4,
-            child: OnePressable(
-              minSize: Size.zero,
-              child: part.surface(
-                face,
-                child: Center(
-                  child: Text(
-                    '${day.date.day}',
-                    style: part.text(
-                      part.theme.textTheme.bodyStrong.copyWith(
-                        fontFeatures: const [FontFeature.tabularFigures()],
+            child: Center(
+              child: day.isToday
+                  ? DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: off ? c.inkOff : c.ink,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(7),
+                        ),
                       ),
-                      ink,
-                    ),
-                  ),
-                ),
-              ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 2,
+                        ),
+                        child: figure,
+                      ),
+                    )
+                  : figure,
             ),
           ),
-          // Today: a dot under its figure.
-          if (day.isToday)
-            Positioned(
-              bottom: 5,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: chosen ? part.onAccent : part.accent,
-                    shape: BoxShape.circle,
-                  ),
-                  child: const SizedBox.square(dimension: 4),
-                ),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
-}
-
-// A day's share of the band behind a span of days. It reaches half a pixel
-// into the next day, so that no seam shows between two.
-class _BandPainter extends CustomPainter {
-  const _BandPainter({
-    required this.color,
-    required this.left,
-    required this.right,
-  });
-
-  final Color color;
-  final bool left, right;
-
-  @override
-  void paint(Canvas canvas, Size size) => canvas.drawRect(
-    Rect.fromLTRB(
-      left ? -0.5 : size.width / 2,
-      0,
-      right ? size.width + 0.5 : size.width / 2,
-      size.height,
-    ),
-    Paint()..color = color,
-  );
-
-  @override
-  bool shouldRepaint(_BandPainter old) =>
-      old.color != color || old.left != left || old.right != right;
 }

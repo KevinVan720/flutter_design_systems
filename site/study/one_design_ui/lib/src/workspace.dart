@@ -27,11 +27,9 @@ const _faceColors = {
   'leo': Color(0xFFE8A317),
 };
 
-// The room between two cards, how wide a page gets, and a column to read or
-// fill in.
+// The room between two cards, and how wide a column to read or fill in is.
 const double _gap = 20;
-const double _whole = 1040;
-const double _reading = 600;
+const double _reading = OnePage.forms;
 
 // The list beside its detail.
 const double _listWidth = 430;
@@ -313,35 +311,20 @@ class _WorkspaceState extends State<_Workspace> {
     Key? pageKey,
   }) => LayoutBuilder(
     builder: (context, box) {
-      final width = column(box.maxWidth, reading ? _reading : _whole);
-      final side = (box.maxWidth - width) / 2;
+      final most = reading ? OnePage.forms : OnePage.cards;
       return OnePage(
+        key: pageKey ?? PageStorageKey(_under ?? c.place),
+        maxWidth: most,
         foot: foot,
-        child: Builder(
-          builder: (context) => CustomScrollView(
-            key: pageKey ?? PageStorageKey(_under ?? c.place),
-            slivers: [
-              OneSliverAppBar(
-                title: Text(title),
-                largeTitle: largeTitle == null ? null : Text(largeTitle),
-                subtitle: subtitle == null ? null : Text(subtitle),
-                leading: leading,
-                actions: actions,
-                isLarge: small || pane ? false : null,
-                maxWidth: width,
-              ),
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  0,
-                  side,
-                  MediaQuery.paddingOf(context).bottom + 24,
-                ),
-                sliver: SliverMainAxisGroup(slivers: slivers(width)),
-              ),
-            ],
-          ),
+        appBar: OneSliverAppBar(
+          title: Text(title),
+          largeTitle: largeTitle == null ? null : Text(largeTitle),
+          subtitle: subtitle == null ? null : Text(subtitle),
+          leading: leading,
+          actions: actions,
+          isLarge: small || pane ? false : null,
         ),
+        slivers: slivers(column(box.maxWidth, most)),
       );
     },
   );

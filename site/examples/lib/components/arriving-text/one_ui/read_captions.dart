@@ -40,10 +40,7 @@ class _ReadCaptionsState extends State<ReadCaptions> {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 12,
         children: [
-          OneArrivingText(
-            words.substring(0, come),
-            done: come == words.length,
-          ),
+          OneArrivingText(words.substring(0, come), done: come == words.length),
           OneButton(
             onPressed: listen,
             child: Text(come == 0 ? 'Listen' : 'Listen again'),

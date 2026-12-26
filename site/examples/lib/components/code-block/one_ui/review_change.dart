@@ -11,10 +11,7 @@ class ReviewChange extends StatelessWidget {
         const [
           OneCodeLine('void main() {', number: 1),
           OneCodeLine("  print('Hello');", change: OneLineChange.removed),
-          OneCodeLine(
-            "  print('Good morning');",
-            change: OneLineChange.added,
-          ),
+          OneCodeLine("  print('Good morning');", change: OneLineChange.added),
           OneCodeLine('}'),
         ],
         label: 'main.dart',

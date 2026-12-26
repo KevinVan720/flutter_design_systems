@@ -344,32 +344,33 @@ extension _Projects on _WorkspaceState {
   Widget _teamPage(double place) => screen(
     title: w.projects,
     pane: PaneNotices.sideBySideAt(place),
+    reading: true,
     pageKey: const PageStorageKey('team'),
     slivers: (width) => [
       SliverToBoxAdapter(
-        child: TabbedPage(
-          place: place,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: _gap,
-          measure: _reading,
-          listWidth: _projectListWidth(place),
-          tabs: _projectTabs,
-          body: dataBody(
-            () => OneListGroup(
-              children: [
-                for (final person in team)
-                  OneListTile(
-                    leading: face(person.id),
-                    title: Text(c.personName(person.id)),
-                    subtitle: Text(
-                      '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
+          children: [
+            _projectTabs,
+            dataBody(
+              () => OneListGroup(
+                children: [
+                  for (final person in team)
+                    OneListTile(
+                      leading: face(person.id),
+                      title: Text(c.personName(person.id)),
+                      subtitle: Text(
+                        '${c.roleOf(person.id)}\n${_nowOf(person.id)}',
+                      ),
+                      trailing: large
+                          ? null
+                          : Text(w.duration(c.weekMinutesOf(person.id))),
                     ),
-                    trailing: large
-                        ? null
-                        : Text(w.duration(c.weekMinutesOf(person.id))),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     ],

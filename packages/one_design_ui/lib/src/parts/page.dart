@@ -5,34 +5,90 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
+import 'app_bar.dart' show OneSliverAppBar, oneWideWidth;
 
-/// A page whose foot fades out, and what floats there: a search field, the
-/// words that save a form.
+/// A page of an app: its bar, what is on it, and what floats at its foot.
 ///
-/// A list on it ends clear of [foot]: its room is in the page's
-/// [MediaQueryData.padding].
+/// In a wide window the content doesn't run over the whole width: it stays
+/// [maxWidth] wide in the middle of the room there is, and the buttons of the
+/// bar keep to its sides. [cards] is as wide as a page of cards and charts gets,
+/// [forms] is for what is read or filled in line by line. The whole window still
+/// scrolls.
+///
+/// The foot fades into the page. The content ends clear of [foot].
 ///
 /// ```dart
 /// OnePage(
+///   maxWidth: OnePage.forms,
+///   appBar: const OneSliverAppBar(title: Text('Settings')),
 ///   foot: OneSearchField(
 ///     floats: true,
 ///     hintText: 'Search settings',
 ///     onChanged: find,
 ///   ),
-///   child: CustomScrollView(slivers: slivers),
+///   slivers: [
+///     OneSliverListGroup(itemCount: rows.length, itemBuilder: row),
+///   ],
 /// )
 /// ```
 ///
 /// {@category App}
 class OnePage extends StatefulWidget {
-  /// [child] with [foot] over its foot.
-  const OnePage({super.key, this.foot, required this.child});
+  /// A page that scrolls [slivers] under [appBar].
+  const OnePage({
+    super.key,
+    this.appBar,
+    required List<Widget> this.slivers,
+    this.foot,
+    this.maxWidth = cards,
+    this.padding,
+    this.controller,
+  }) : child = null;
+
+  /// A page round a scroll view of your own. It sees to its content's width by
+  /// itself; the bar on it knows [maxWidth].
+  const OnePage.custom({
+    super.key,
+    required Widget this.child,
+    this.foot,
+    this.maxWidth = cards,
+  }) : appBar = null,
+       slivers = null,
+       padding = null,
+       controller = null;
+
+  /// How wide a page of cards and charts gets.
+  static const double cards = 1200;
+
+  /// How wide a form, a list of settings or a text gets.
+  static const double forms = 640;
+
+  /// The page's bar: a [OneSliverAppBar].
+  final Widget? appBar;
+
+  /// What is on the page, from the top.
+  final List<Widget>? slivers;
+
+  /// The scroll view of [OnePage.custom].
+  final Widget? child;
 
   /// What floats in the middle of the page's foot.
   final Widget? foot;
 
-  /// The page: a scroll view.
-  final Widget child;
+  /// How wide the content gets, without the room beside it;
+  /// [double.infinity] for the whole width.
+  final double maxWidth;
+
+  /// The room round the content; when null 10 at a phone's sides, 20 in a wide
+  /// window, and 24 under it.
+  final EdgeInsetsGeometry? padding;
+
+  /// Its scrolling; its own when null.
+  final ScrollController? controller;
+
+  /// How wide the content of the page at [context] gets; [cards] on none.
+  static double maxWidthOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_PageWidth>()?.width ?? cards;
 
   @override
   State<OnePage> createState() => _OnePageState();
@@ -40,10 +96,20 @@ class OnePage extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('foot', value: foot != null, ifTrue: 'with a foot'),
-    );
+    properties
+      ..add(FlagProperty('foot', value: foot != null, ifTrue: 'with a foot'))
+      ..add(DoubleProperty('maxWidth', maxWidth, defaultValue: cards))
+      ..add(DiagnosticsProperty('padding', padding, defaultValue: null));
   }
+}
+
+class _PageWidth extends InheritedWidget {
+  const _PageWidth({required this.width, required super.child});
+
+  final double width;
+
+  @override
+  bool updateShouldNotify(_PageWidth old) => width != old.width;
 }
 
 class _OnePageState extends State<OnePage> {
@@ -54,6 +120,34 @@ class _OnePageState extends State<OnePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) setState(() => _height = height);
     });
+  }
+
+  Widget _scrolls(BuildContext context) {
+    final media = MediaQuery.of(context);
+    final wide = media.size.width >= oneWideWidth;
+    final room =
+        (widget.padding ??
+                EdgeInsets.fromLTRB(wide ? 20 : 10, 0, wide ? 20 : 10, 24))
+            .resolve(Directionality.of(context));
+    return CustomScrollView(
+      controller: widget.controller,
+      slivers: [
+        ?widget.appBar,
+        SliverLayoutBuilder(
+          builder: (context, view) {
+            final free =
+                view.crossAxisExtent - room.horizontal - widget.maxWidth;
+            final aside = math.max(0.0, free / 2);
+            return SliverPadding(
+              padding:
+                  room +
+                  EdgeInsets.fromLTRB(aside, 0, aside, media.padding.bottom),
+              sliver: SliverMainAxisGroup(slivers: widget.slivers!),
+            );
+          },
+        ),
+      ],
+    );
   }
 
   @override
@@ -74,7 +168,10 @@ class _OnePageState extends State<OnePage> {
               : media.copyWith(
                   padding: media.padding.copyWith(bottom: under + _height + 16),
                 ),
-          child: widget.child,
+          child: _PageWidth(
+            width: widget.maxWidth,
+            child: widget.child ?? Builder(builder: _scrolls),
+          ),
         ),
         if (fades)
           Positioned(

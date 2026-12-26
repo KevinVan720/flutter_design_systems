@@ -3,6 +3,8 @@ part of '../stint_one_design.dart';
 extension _Time on _WorkspaceState {
   Widget time() => screen(
     title: w.time,
+    largeTitle: w.duration(c.totalMinutes(c.week)),
+    subtitle: w.toTarget(c.totalMinutes(c.week), c.settings.weekTarget),
     actions: [
       OneTooltip(
         message: w.addEntry,
@@ -23,19 +25,21 @@ extension _Time on _WorkspaceState {
                 constraints: const BoxConstraints(maxWidth: _reading),
                 child: Column(
                   children: [
-                    OneSegmentedButton<TimeView>(
+                    OneTabBar(
                       semanticLabel: w.time,
-                      expanded: true,
-                      segments: [
+                      expand: true,
+                      tabs: [
                         for (final view in TimeView.values)
-                          OneSegment(value: view, label: w.timeView(view)),
+                          OneTab(label: w.timeView(view)),
                       ],
-                      value: c.timeView,
-                      onChanged: c.showTime,
+                      selectedIndex: c.timeView.index,
+                      onChanged: (i) => c.showTime(TimeView.values[i]),
                     ),
                     const SizedBox(height: 8),
-                    _weekSwitch(),
-                    const SizedBox(height: 8),
+                    if (c.timeView == TimeView.report) ...[
+                      _weekSwitch(),
+                      const SizedBox(height: 8),
+                    ],
                   ],
                 ),
               ),
@@ -100,40 +104,21 @@ extension _Time on _WorkspaceState {
     );
   }
 
-  /// The week's hours on the way to their target, and its days.
+  /// The week's hours, day by day, with the way to the weeks beside it.
   Widget _logged() {
-    final week = c.week, total = c.totalMinutes(c.week);
-    final target = c.settings.weekTarget;
-    final colors = theme.colors, type = theme.textTheme;
+    final type = theme.textTheme;
     return OneCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(w.logged, style: type.secondary),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                w.duration(total),
-                maxLines: 1,
-                style: type.largeTitle.copyWith(
-                  color: total == 0 ? colors.inkMuted : colors.ink,
-                ),
-              ),
-            ),
-          ),
+          _weekSwitch(),
           const SizedBox(height: 8),
-          OneProgressBar(
-            value: target == 0 ? 1 : math.min(1, total / target),
-            semanticLabel: w.weekTotal,
-          ),
-          const SizedBox(height: 7),
-          Text(w.toTarget(total, target), style: type.secondary),
+          Text(w.logged, style: type.secondary),
+          Text(w.duration(c.totalMinutes(c.week)), style: type.headline),
           // An empty week has nothing to draw; the days beside it say so.
-          if (c.entriesFor(week).isNotEmpty) ...[
+          if (c.entriesFor(c.week).isNotEmpty) ...[
             const SizedBox(height: 22),
-            _weekBars(week),
+            _weekBars(c.week),
           ],
         ],
       ),
