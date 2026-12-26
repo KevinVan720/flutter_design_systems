@@ -196,6 +196,8 @@ const double _slop = 5;
 const Duration _rest = Duration(milliseconds: 230);
 const double _columnEdge = 44, _columnSpeed = 660;
 const double _boardEdge = 46, _boardSpeed = 720;
+// How long the place is still looked for once nothing moves.
+const Duration _settles = Duration(milliseconds: 500);
 
 /// Columns of cards, which move within a column and from one to another.
 ///
@@ -439,8 +441,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   late final AnimationController _landing = AnimationController(vsync: this)
     ..addListener(_flyHome);
   Offset _landedFrom = Offset.zero;
+  // Runs while a held card moves or moves something on, and a moment longer:
+  // the cards still glide to their places. The time of its last frame, and of
+  // the last one in which something moved.
   late final Ticker _ticker = createTicker(_tick);
-  Duration _last = Duration.zero;
+  Duration _last = Duration.zero, _stirred = Duration.zero;
 
   // The width of a column and whether the board stops at them, as laid out.
   double _width = 0;
@@ -677,15 +682,13 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     _driveLift(1);
     _overlay.show();
     HardwareKeyboard.instance.addHandler(_escape);
-    _last = Duration.zero;
-    _ticker
-      ..stop()
-      ..start();
+    _follow();
     return _BoardDrag(
       onUpdate: (details) {
         if (!identical(_held, held) || held.landing) return;
         held.pointer = details.globalPosition;
         _flying.value = held.pointer - held.grab;
+        _follow();
       },
       onEnd: () => _put(held, commit: true),
       onCancel: () => _put(held, commit: false),
@@ -703,6 +706,25 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     }
     _put(held, commit: false);
     return true;
+  }
+
+  // The card under a pointer has moved, or what is under it.
+  void _follow() {
+    _stirred = _last;
+    if (_ticker.isActive) return;
+    _last = _stirred = Duration.zero;
+    _ticker.start();
+  }
+
+  // Whether a pointer holds a card.
+  bool get _follows => switch (_held) {
+    final held? => !held.byKeys && !held.landing,
+    null => false,
+  };
+
+  bool _scrolled(ScrollUpdateNotification notification) {
+    if (_follows) _follow();
+    return false;
   }
 
   // Each frame of a drag: the column and the board move on near their edges,
@@ -748,6 +770,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       _scroll(_across, rtl ? -by : by);
     }
     _aim(held, nearest, lane);
+    if (elapsed - _stirred > _settles) _ticker.stop();
   }
 
   // How far past the start (below 0) or the end (above) of a strip [reach]
@@ -1341,7 +1364,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     _stops =
         share < widget.columnWidth && room < _width * 2 + widget.columnSpacing;
     final held = _held;
-    return SingleChildScrollView(
+    final board = SingleChildScrollView(
       controller: _across,
       scrollDirection: Axis.horizontal,
       padding: widget.padding,
@@ -1349,7 +1372,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
           ? _ColumnPhysics(
               step: () => _width + widget.columnSpacing,
               // While a card moves it on, it stops nowhere.
-              rests: () => !_ticker.isActive,
+              rests: () => !_follows,
             )
           : null,
       child: SizedBox(
@@ -1385,6 +1408,10 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
           ],
         ),
       ),
+    );
+    return NotificationListener<ScrollUpdateNotification>(
+      onNotification: _scrolled,
+      child: board,
     );
   }
 }

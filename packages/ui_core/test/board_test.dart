@@ -313,6 +313,24 @@ void main() {
       expect(moves.single.to.index, greaterThan(12));
     });
 
+    testWidgets('held still it asks for no frames, and goes on as it moves', (
+      tester,
+    ) async {
+      await tester.pumpWidget(board());
+      final gesture = await drag(tester, 'a', const Offset(210, 0));
+      await tester.pumpAndSettle();
+      expect(tester.binding.hasScheduledFrame, isFalse);
+      expect(columns['doing']!.isTarget, isTrue);
+      for (var i = 0; i < 10; i++) {
+        await gesture.moveBy(const Offset(-21, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await tester.pumpAndSettle();
+      expect(columns['todo']!.isTarget, isTrue);
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('with Reduce Motion it is there at once', (tester) async {
       await tester.pumpWidget(board(still: true));
       final gesture = await drag(tester, 'a', const Offset(0, 55));
