@@ -1132,11 +1132,7 @@ class _StudioSwitchState extends State<StudioSwitch>
                       enabled: enabled,
                       pressed: pressed,
                       cue: cue,
-                      capFocus: studioLitFocus(
-                        c,
-                        states,
-                        lit: widget.value && enabled,
-                      ),
+                      capFocus: studioLitFocus(c, states, lit: enabled),
                       ratio: MediaQuery.maybeDevicePixelRatioOf(context) ?? 1,
                     ),
                   ),
@@ -1186,7 +1182,8 @@ class _SwitchPainter extends CustomPainter {
   final bool enabled;
   final bool pressed;
   final double cue;
-  // An on switch's window is lit already: focus lights the cap's rim.
+  // Focus lights the cap's rim, on or off: an on switch's window is lit
+  // already, and an off one's lit any brighter would read as on.
   final Color capFocus;
   final double ratio;
   // The slot's corners and the cap's, the theme's.

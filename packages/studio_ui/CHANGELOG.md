@@ -12,6 +12,8 @@
 - `StudioSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
   in a `Column` that lines its children up at the start, and in a `Row`.
 - `StudioProgressBar` and `StudioMeter` are 160 wide in a `Row`, which gives them no width. The app stopped responding.
+- A switch that is off lights round its cap under the keyboard, as one that is on does, and light rises from the groove
+  under the focused tab. The focus hardly showed on them.
 
 ## 5.3.2
 
