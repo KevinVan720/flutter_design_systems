@@ -71,7 +71,8 @@ class ExpressiveFollowEnd extends StatelessWidget {
 
   /// This part's style, over [ExpressiveThemeData.followEndTheme].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -82,6 +83,10 @@ class ExpressiveFollowEnd extends StatelessWidget {
         style?.motion ??
         context.expressiveTheme.followEndTheme.motion ??
         expressiveMotionOf(context, ExpressiveMotionKey.fastSpatial);
+    final inset =
+        (style?.padding ?? context.expressiveTheme.followEndTheme.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(ExpressiveSpacing.s16);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -94,7 +99,7 @@ class ExpressiveFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(ExpressiveSpacing.s16),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
