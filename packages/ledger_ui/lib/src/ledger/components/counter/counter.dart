@@ -45,6 +45,7 @@ class LedgerCounter extends StatelessWidget {
     final t = context.ledgerTheme;
     final format = this.format;
     return RawCounter(
+      tabular: true,
       value: value,
       format: format == null ? null : (value) => format(value.toInt()),
       style: (style ?? t.figureMedium).colored(style?.color ?? t.textPrimary),

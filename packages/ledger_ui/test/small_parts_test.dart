@@ -25,6 +25,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => LedgerFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => LedgerWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           LedgerCodeBlock.lines(lines, label: label, lineNumbers: true),
