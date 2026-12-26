@@ -5,6 +5,7 @@ const _places = [
   CarbonIcons.listChecked,
   CarbonIcons.folder,
   CarbonIcons.time,
+  CarbonIcons.chat,
   CarbonIcons.settings,
 ];
 
@@ -198,6 +199,8 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
+      final bar = MediaQuery.sizeOf(context).width < 600;
+      final places = bar ? Place.bar : Place.values;
       return CarbonTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -217,14 +220,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: CarbonScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               CarbonDestination(
                 icon: Icon(_places[p.index]),
                 label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The side column's foot: the account.
@@ -264,6 +267,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
