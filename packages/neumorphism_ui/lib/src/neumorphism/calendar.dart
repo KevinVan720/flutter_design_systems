@@ -815,7 +815,7 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
               const SizedBox(height: 12),
               NeumorphicCalendar(
                 controller: controller,
-                months: box.maxWidth >= 640 ? 2 : 1,
+                months: box.maxWidth >= _twoMonths ? 2 : 1,
                 style: widget.style,
                 onChanged: (_) => onChanged?.call(controller.selectedRange),
               ),
@@ -827,28 +827,47 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
   }
 }
 
+/// The width from which [NeumorphicDateRangePicker] shows two months.
+const double _twoMonths = 640;
+
 /// The range dialog's own style. On a phone its sides give way, from 24 to 12, before the days narrow under 40 each, the
-/// size of a touch; a day's well keeps its shade clear of the slab's edge at either. Null wherever the month has its
-/// room, and under a theme that sets its dialogs' padding.
+/// size of a touch; a day's well keeps its shade clear of the slab's edge at either. From a medium window up the slab is
+/// as wide as its months, two where the window has the room for them and else one, so nothing stands empty beside them.
+/// An app's own padding and width for its dialogs, on the theme, stay.
 NeumorphicStyle? _rangeDialogStyle(BuildContext context) {
   final look = neumorphicStyleOf([
     NeumorphicTheme.of(context).dialogStyle,
   ], const {});
-  if (look.padding(Directionality.of(context)) != null) return null;
+  final own = look.padding(Directionality.of(context));
   final media = MediaQuery.of(context);
   // The slab stands 20 in from the window's sides.
   final room = media.size.width - media.padding.horizontal - 40;
   final side = ((room - 7 * 40) / 2).clamp(12.0, 24.0);
-  if (side == 24) return null;
+  final sides = own?.horizontal ?? 2 * side;
+  double? most;
+  if (look.maximumSize == null &&
+      look.fixedSize == null &&
+      NeumorphicWindow.forWidth(media.size.width) != NeumorphicWindow.compact) {
+    final month =
+        7 * math.max<double>(44, NeumorphicChromeMetrics.lineOf(context));
+    most = sides + (room - sides >= _twoMonths ? 2 * month + 28 : month);
+  }
+  if ((own != null || side == 24) && most == null) return null;
   return NeumorphicStyle(
-    padding: WidgetStatePropertyAll(
-      EdgeInsets.symmetric(horizontal: side, vertical: 24),
-    ),
+    padding: own != null || side == 24
+        ? null
+        : WidgetStatePropertyAll(
+            EdgeInsets.symmetric(horizontal: side, vertical: 24),
+          ),
+    maximumSize: most == null
+        ? null
+        : WidgetStatePropertyAll(Size(most, double.infinity)),
   );
 }
 
 /// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null. [nightsLabel] names
-/// the span as the picker's own does.
+/// the span as the picker's own does. Two months stand side by side where the window has the room for them, and the
+/// dialog is as wide as what it shows.
 ///
 /// ```dart
 /// final stay = await showNeumorphicDateRangePicker(context, firstDate: today, lastDate: nextYear);

@@ -19,6 +19,11 @@
 
 ### Fixed
 
+- The date range dialog is as wide as its months, two side by side where the window has the room for them. On a tablet
+  and a computer one month stood at the start of a wider dialog, with empty room beside it. A `NeumorphicDialog` whose
+  style asks for more than 520 with `maximumSize` gets it.
+- Avatars of one `size` are one size, whatever their letters, alone, in a group and with larger text: broad letters made
+  a small one grow.
 - A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
   without a name.
 

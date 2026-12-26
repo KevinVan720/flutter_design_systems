@@ -15,21 +15,29 @@ import 'theme.dart';
 import 'helpers/moulded.dart';
 
 String _initials(String value) => value.characters.take(3).toString();
-double _diameter(BuildContext context, String initials, double size) {
-  final painter = TextPainter(
-    text: TextSpan(
-      text: initials,
-      style: NeumorphicTheme.of(context).textTheme.micro
-          .copyWith(fontWeight: FontWeight.w700),
+
+// The width two letters are given in [words] at the reader's text size: the same for every pair, so faces of one size
+// are one size whatever their letters.
+double _lettersWidth(BuildContext context, TextStyle words) =>
+    1.75 * MediaQuery.textScalerOf(context).scale(words.fontSize ?? 12);
+
+// A face's diameter: its [size], and with larger text as much more as the letters need.
+double _diameter(BuildContext context, TextStyle words, double size) =>
+    math.max(size, _lettersWidth(context, words) + math.min(16, size - 21));
+
+// Letters wider than most, or three of them, are drawn a little smaller where the face has no room for them.
+Widget _letters(String letters, TextStyle words) => Center(
+  child: FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(
+      letters,
+      maxLines: 1,
+      style: words,
+      // A count is a number with its sign: it reads "+3" in either direction.
+      textDirection: letters.startsWith('+') ? TextDirection.ltr : null,
     ),
-    textDirection: Directionality.of(context),
-    textScaler: MediaQuery.textScalerOf(context),
-    maxLines: 1,
-  )..layout();
-  final result = math.max(size, math.max(painter.width, painter.height) + 16);
-  painter.dispose();
-  return result;
-}
+  ),
+);
 
 /// A portrait in a moulded cap, with initials until the image loads or if it fails.
 ///
@@ -61,7 +69,7 @@ class NeumorphicAvatar extends StatelessWidget {
   /// The optional image provider; failed images fall back to initials.
   final ImageProvider? image;
 
-  /// The avatar face diameter in logical pixels.
+  /// The avatar face diameter in logical pixels, whatever the letters; it grows with the reader's text size.
   final double size;
 
   /// Whether this item is selected.
@@ -79,16 +87,12 @@ class NeumorphicAvatar extends StatelessWidget {
         .copyWith(fontWeight: FontWeight.w700, color: t.colors.text)
         .merge(look.textStyle)
         .copyWith(color: look.foregroundColor);
-    final measure = TextPainter(
-      text: TextSpan(text: letters, style: words),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    var diameter = math.max(size, math.max(measure.width, measure.height) + 16);
-    diameter = math.max(
-      diameter,
-      math.max(look.minimumSize?.width ?? 0, look.minimumSize?.height ?? 0),
-    );
+    final width = _lettersWidth(context, words);
+    var diameter = [
+      _diameter(context, words, size),
+      look.minimumSize?.width ?? 0,
+      look.minimumSize?.height ?? 0,
+    ].reduce(math.max);
     var shape = look.shape;
     final padding =
         look.padding(Directionality.of(context)) ??
@@ -96,28 +100,23 @@ class NeumorphicAvatar extends StatelessWidget {
     if (shape is NeumorphicCircleBorder) {
       diameter = math.max(
         diameter,
-        math.max(
-              measure.width + padding.horizontal,
-              measure.height + padding.vertical,
-            ) *
-            math.sqrt2,
+        (width + math.max(padding.horizontal, padding.vertical)) * math.sqrt2,
       );
     } else if (shape != null) {
       final inset = shape.dimensions.resolve(Directionality.of(context));
       diameter = math.max(
         diameter,
         math.max(
-          measure.width + padding.horizontal + inset.horizontal,
-          measure.height + padding.vertical + inset.vertical,
+          width + padding.horizontal + inset.horizontal,
+          width + padding.vertical + inset.vertical,
         ),
       );
     }
-    measure.dispose();
     // An app's size wins where its style gives one, and its most caps the face.
     final given = neumorphicSizeOf(look, Size.square(diameter));
     diameter = math.max(given.width, given.height);
     if (shape is NeumorphicBorder) shape = shape.fit(Size.square(diameter));
-    final fallback = Center(child: Text(letters, maxLines: 1, style: words));
+    final fallback = _letters(letters, words);
     final portrait = image == null
         ? fallback
         : ClipPath(
@@ -242,7 +241,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
   /// The complete count when only some portraits have been loaded.
   final int? total;
 
-  /// The diameter of each face in logical pixels.
+  /// The diameter of each face in logical pixels, whatever the letters; it grows with the reader's text size.
   final double size;
 
   /// The text identifying this item or control.
@@ -274,11 +273,12 @@ class NeumorphicAvatarGroup extends StatelessWidget {
     final shown = faces.take(most).toList();
     final rest = all - shown.length;
     final count = '+${words.formatNumber(rest, maximumFractionDigits: 0)}';
+    final letters = t.textTheme.micro
+        .copyWith(fontWeight: FontWeight.w700, color: t.colors.text)
+        .merge(look.textStyle)
+        .copyWith(color: look.foregroundColor);
     final diameter = [
-      size,
-      for (final face in shown)
-        _diameter(context, _initials(face.initials), size),
-      if (rest > 0) _diameter(context, count, size),
+      _diameter(context, letters, size),
       look.minimumSize?.width ?? 0,
       look.minimumSize?.height ?? 0,
     ].reduce(math.max);
@@ -290,10 +290,6 @@ class NeumorphicAvatarGroup extends StatelessWidget {
       fillet: diameter / 5,
     );
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final letters = t.textTheme.micro
-        .copyWith(fontWeight: FontWeight.w700, color: t.colors.text)
-        .merge(look.textStyle)
-        .copyWith(color: look.foregroundColor);
     final names = [
       for (final f in faces) f.name ?? f.initials,
       if (all > faces.length)
@@ -304,15 +300,7 @@ class NeumorphicAvatarGroup extends StatelessWidget {
         ? diameter / 2 - inset
         : math.min(diameter / 2 - inset, cluster.step / 2 - inset / 2);
     Widget bump(int i, String initials, ImageProvider? image) {
-      final fallback = Center(
-        // The count is a number with its sign: it reads "+3" in either direction.
-        child: Text(
-          initials,
-          maxLines: 1,
-          style: letters,
-          textDirection: initials.startsWith('+') ? TextDirection.ltr : null,
-        ),
-      );
+      final fallback = _letters(initials, letters);
       return Positioned(
         left: cluster.centre(i, rtl) - own,
         top: diameter / 2 - own,
