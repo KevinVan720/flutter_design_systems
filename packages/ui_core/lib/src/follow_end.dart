@@ -198,6 +198,11 @@ class _RawFollowEndState extends State<RawFollowEnd>
   Offset? _pressedAt;
   bool _dragged = false;
 
+  // How far the list scrolls now, and how far it did when it last became
+  // shorter ([_isEcho]).
+  double? _extent;
+  double? _shrunkTo;
+
   // Close enough to the end to follow it again.
   static const double _near = 24;
 
@@ -235,6 +240,7 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   void _setFollowing(bool following) {
     _held = false;
+    if (!following) _shrunkTo = null;
     if (following == _following) return;
     setState(() => _following = following);
     // The app may build again: not in the middle of a scroll or a layout.
@@ -387,6 +393,9 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+      final extent = notification.metrics.maxScrollExtent;
+      if (_following && extent < (_extent ?? extent)) _shrunkTo = extent;
+      _extent = extent;
       // What was below is gone: the reader is at the end again.
       if (_held && _hiddenBelow(notification.metrics) < _near) {
         _setFollowing(true);
@@ -396,6 +405,17 @@ class _RawFollowEndState extends State<RawFollowEnd>
     return false;
   }
 
+  // For a screen reader the browser scrolls an element of its own. When the
+  // list becomes shorter it moves that to the new end and reports it as a
+  // scroll, late: rows may have come in since, and nobody scrolled.
+  bool _isEcho(ScrollMetrics metrics) {
+    final end = _shrunkTo;
+    if (!_following || end == null || _pointers.isNotEmpty) return false;
+    if ((metrics.pixels - end).abs() > 1.5) return false;
+    _shrunkTo = null;
+    return true;
+  }
+
   bool _onScroll(ScrollNotification notification) {
     if (_scrolling ||
         notification.depth != 0 ||
@@ -403,6 +423,10 @@ class _RawFollowEndState extends State<RawFollowEnd>
       return false;
     }
     if (notification is ScrollUpdateNotification) {
+      if (_isEcho(notification.metrics)) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _follow());
+        return false;
+      }
       _stop();
       _dragged = false;
       final delta = notification.scrollDelta ?? 0;
