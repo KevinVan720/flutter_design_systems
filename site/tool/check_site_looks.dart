@@ -42,7 +42,8 @@ const designSystems = [
 /// looks.json and Flutter's Material and Cupertino, each with its Stint
 /// edition, preview theme and an entry in every component. Every design system
 /// is in one of the groups of look_groups.json, and the repository's README
-/// lists the same groups. Given a built site (`build/site/docs`), it also
+/// lists the same groups. No component page says a look lacks a part its
+/// package has. Given a built site (`build/site/docs`), it also
 /// checks each look's page, its place in the home page's and Stint's groups,
 /// its Stint edition and its part of every component page, and that every page
 /// loads its scripts, styles and icon with the version of their content and,
@@ -114,6 +115,7 @@ void main(List<String> args) {
       }
     }
   }
+  if (problems.isEmpty) problems.addAll(wrongGaps(site, looks, components));
   if (args.isNotEmpty) {
     final docs = Directory(args.single).absolute.path;
     String read(String path) {
@@ -186,6 +188,159 @@ void main(List<String> args) {
   stdout.writeln(
     '${expected.length} looks: ${ours.length} design systems and Flutter’s ${references.values.join(' and ')}, each with its Stint edition and ${components.length} components${args.isEmpty ? '' : ', all in the build'}.',
   );
+}
+
+/// The components a look's page says it lacks ("gap" in its api.json) although
+/// its package has a part of that name: the component's title, or what three
+/// or more of the other looks call theirs. A gap may tell of such a part
+/// itself, as when a split view can't be dragged to size, but not deny it.
+List<String> wrongGaps(
+  Directory site,
+  Map<String, Map> looks,
+  List<String> components,
+) {
+  final folder = site.uri.resolve('examples/lib/components/');
+  Map read(String path) =>
+      jsonDecode(File.fromUri(folder.resolve(path)).readAsStringSync()) as Map;
+  // A name's words, less the last one where some looks leave it out: a
+  // TreeView is a Tree, a RulerPicker a Ruler, a ComboBox a Combobox.
+  String plainName(String name) => name
+      .replaceAll(RegExp(r'[^A-Za-z0-9]'), '')
+      .toLowerCase()
+      .replaceFirst(RegExp(r'(?<=.)(view|picker)$'), '');
+  final apis = {
+    for (final slug in components)
+      slug: {for (final id in looks.keys) id: read('$slug/$id/api.json')},
+  };
+  // What a look's names begin with, such as Frosted or RetroDesktop.
+  final prefixes = <String, String>{};
+  for (final id in looks.keys) {
+    for (final api in apis.values) {
+      if (api[id]!['widget'] case final String widget) {
+        final name = widget.replaceFirst(RegExp('^show'), '');
+        var prefix = prefixes[id] ?? name;
+        while (!name.startsWith(prefix)) {
+          prefix = prefix.substring(0, prefix.length - 1);
+        }
+        prefixes[id] = prefix;
+      }
+    }
+  }
+  String bare(String id, String name) => plainName(
+    name
+        .replaceFirst(RegExp('^show'), '')
+        .replaceFirst(prefixes[id] ?? '', '')
+        .split('.')
+        .first,
+  );
+  final problems = <String>[];
+  final exported = <String, Set<String>>{};
+  for (final MapEntry(key: slug, value: api) in apis.entries) {
+    final used = <String, int>{};
+    for (final MapEntry(key: id, value: config) in api.entries) {
+      if (config['widget'] case final String widget) {
+        final name = bare(id, widget);
+        used[name] = (used[name] ?? 0) + 1;
+      }
+    }
+    final title = plainName(read('$slug/component.json')['title'] as String);
+    final names = {
+      title,
+      for (final MapEntry(key: name, value: count) in used.entries)
+        if (count > 2 && name.isNotEmpty) name,
+    };
+    for (final MapEntry(key: id, value: config) in api.entries) {
+      final gap = config['gap'];
+      if (gap is! String) continue;
+      final package = looks[id]!['package'] as String? ?? '${id}_ui';
+      final parts = exported[package] ??= exports(site, package);
+      for (final part in parts) {
+        if (!part.contains(RegExp('^(?:show)?${prefixes[id] ?? ''}')) ||
+            // Flutter's own names mean other things: its Stepper is a list of steps.
+            !(references.containsKey(id) ? {title} : names).contains(
+              bare(id, part),
+            )) {
+          continue;
+        }
+        final words = part
+            .replaceFirst(RegExp('^show'), '')
+            .replaceFirst(prefixes[id] ?? '', '')
+            .replaceAllMapped(RegExp('(?<=[a-z])[A-Z]'), (m) => ' ${m[0]}')
+            .toLowerCase();
+        final told = RegExp(
+          '(no |without (?:a |an )?)?(?:$words|${part.toLowerCase()})\\b',
+        );
+        final mentions = told.allMatches(gap.toLowerCase());
+        if (mentions.isNotEmpty && mentions.every((m) => m[1] == null)) {
+          continue;
+        }
+        problems.add(
+          'components/$slug/$id says "$gap", but $package has $part',
+        );
+      }
+    }
+  }
+  return problems;
+}
+
+/// The public names of [package]: what its library exports from its own files.
+/// The package is the one the site is built on, or the repository's own before
+/// the site's packages are resolved.
+Set<String> exports(Directory site, String package) {
+  final config = File.fromUri(
+    site.uri.resolve('.dart_tool/package_config.json'),
+  );
+  var root = site.uri.resolve('../packages/$package/');
+  if (config.existsSync()) {
+    for (final entry
+        in (jsonDecode(config.readAsStringSync()) as Map)['packages'] as List) {
+      if ((entry as Map)['name'] == package) {
+        root = config.uri.resolve('${entry['rootUri']}/');
+      }
+    }
+  }
+  final export = RegExp(r"^export\s+'([^']+)'([^;]*);", multiLine: true);
+  final declared = RegExp(
+    r'^(?:(?:abstract|base|final|interface|sealed|mixin) )*(?:class|enum|typedef|mixin|extension type) (\w+)'
+    r'|^[\w<>?., ]+ (show[A-Z]\w*)[<(]',
+    multiLine: true,
+  );
+  final seen = <Uri, Set<String>>{};
+  Set<String> namesOf(Uri library) {
+    if (seen[library] case final names?) return names;
+    final names = seen[library] = <String>{};
+    final file = File.fromUri(library);
+    if (!file.existsSync()) return names;
+    final text = file.readAsStringSync();
+    for (final m in declared.allMatches(text)) {
+      final name = m[1] ?? m[2]!;
+      if (!name.startsWith('_')) names.add(name);
+    }
+    for (final m in export.allMatches(text)) {
+      final uri = Uri.parse(m[1]!);
+      if (uri.hasScheme && !m[1]!.startsWith('package:$package/')) continue;
+      final from = namesOf(
+        uri.hasScheme
+            ? root.resolve('lib/${uri.pathSegments.skip(1).join('/')}')
+            : library.resolveUri(uri),
+      );
+      List<String> listed(String word) => [
+        for (final part in RegExp(
+          '\\b$word\\s+([\\w\\s,]+?)(?=\\bshow\\b|\\bhide\\b|\$)',
+        ).allMatches(m[2]!))
+          ...part[1]!.split(',').map((name) => name.trim()),
+      ];
+      final shown = listed('show'), hidden = listed('hide');
+      names.addAll([
+        for (final name in from)
+          if ((shown.isEmpty || shown.contains(name)) && !hidden.contains(name))
+            name,
+      ]);
+    }
+    return names;
+  }
+
+  return namesOf(root.resolve('lib/$package.dart'));
 }
 
 /// What is wrong with the looks' tables in the repository's README: each of
