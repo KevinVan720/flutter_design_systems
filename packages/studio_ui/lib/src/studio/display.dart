@@ -780,6 +780,17 @@ String _initials(String name, Locale? locale) {
   return letters.first + letters.last;
 }
 
+// An avatar's diameter: one under 40 grows with the reader's text, up to 40.
+double _avatarSide(BuildContext context, double size) => size < 40
+    ? math.min(40.0, MediaQuery.textScalerOf(context).scale(size))
+    : size;
+
+// Initials in a porthole [size] across.
+TextStyle _avatarLetters(StudioThemeData theme, double size) => theme
+    .textTheme
+    .label
+    .copyWith(fontSize: size * 0.36, height: 1, fontWeight: FontWeight.w600);
+
 /// A person: a round porthole of readout glass (pale and lit from behind in
 /// light mode, dark in dark mode) set in a metal bezel, their picture in it or, without
 /// one, their initials in it.
@@ -826,21 +837,14 @@ class StudioAvatar extends StatelessWidget {
   Widget _build(BuildContext context) {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
-    final size = this.size < 40
-        ? math.min(40.0, MediaQuery.textScalerOf(context).scale(this.size))
-        : this.size;
+    final size = _avatarSide(context, this.size);
     final initials = Center(
       // The initials are sized to the disc, which grows with the reader's
       // text: the name is read whole by a screen reader.
       child: Text(
         _initials(name, Localizations.maybeLocaleOf(context)),
         textScaler: TextScaler.noScaling,
-        style: theme.textTheme.label.copyWith(
-          fontSize: size * 0.36,
-          height: 1,
-          color: c.onReadout,
-          fontWeight: FontWeight.w600,
-        ),
+        style: _avatarLetters(theme, size).copyWith(color: c.onReadout),
       ),
     );
     return Semantics(
@@ -935,7 +939,29 @@ class StudioAvatarGroup extends StatelessWidget {
     final c = theme.colors;
     final shown = names.take(max).toList();
     final more = names.length - shown.length;
-    final step = size * 0.68;
+    // It grows with the reader's text as its portholes do.
+    final size = _avatarSide(context, this.size);
+    final countStyle = theme.textTheme.readout.copyWith(
+      fontSize: size * 0.32,
+      height: 1,
+      color: c.readoutLit,
+    );
+    // The first on top, each over a third of the next, less where that would
+    // cover a letter.
+    final step = avatarGroupStep(
+      context,
+      step: size * 0.68,
+      face: size,
+      ring: 0,
+      initials: [
+        for (final name in shown.skip(1))
+          (
+            _initials(name, Localizations.maybeLocaleOf(context)),
+            _avatarLetters(theme, size),
+          ),
+        if (more > 0) ('+$more', countStyle),
+      ],
+    );
     final count = shown.length + (more > 0 ? 1 : 0);
     return Semantics(
       label: names.join(', '),
@@ -963,11 +989,10 @@ class StudioAvatarGroup extends StatelessWidget {
                           child: Center(
                             child: Text(
                               '+$more',
-                              style: theme.textTheme.readout.copyWith(
-                                fontSize: size * 0.32,
-                                height: 1,
-                                color: c.readoutLit,
-                              ),
+                              // "+2" in either direction.
+                              textDirection: TextDirection.ltr,
+                              textScaler: TextScaler.noScaling,
+                              style: countStyle,
                             ),
                           ),
                         ),
@@ -979,7 +1004,7 @@ class StudioAvatarGroup extends StatelessWidget {
             for (var i = shown.length - 1; i >= 0; i--)
               PositionedDirectional(
                 start: step * i,
-                child: StudioAvatar(name: shown[i], size: size),
+                child: StudioAvatar(name: shown[i], size: this.size),
               ),
           ],
         ),

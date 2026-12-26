@@ -25,6 +25,9 @@
   reader: it had no name. So does a `StudioDisclosure` whose title holds a mark beside its words.
 - `StudioGroove` shows: its two lines were laid out without a width, so the grooves between rows, beside a group's name
   and in menus were missing.
+- The faces of a `StudioAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+  The group grows with the reader's text size: at 200 % its letters were cut off. The count at its end reads "+2" from
+  right to left too; it read "2+".
 
 ## 5.3.4
 
