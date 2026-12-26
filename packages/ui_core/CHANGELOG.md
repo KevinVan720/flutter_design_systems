@@ -15,6 +15,9 @@
   `copiedLabel`, `codeLineAddedLabel`, `codeLineRemovedLabel`, `voiceMessageLabel`, `recordingLabel` and
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
+- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
+  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
+  the first swipe.
 
 ## 3.12.0
 
