@@ -69,7 +69,8 @@ class CarbonFollowEnd extends StatelessWidget {
 
   /// This part's style, over [CarbonThemeData.followEndStyle].
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final CarbonStyle? style;
 
   @override
@@ -80,6 +81,10 @@ class CarbonFollowEnd extends StatelessWidget {
         style?.motion ??
         context.carbonTheme.followEndStyle?.motion ??
         context.carbonTheme.motion.panel;
+    final inset =
+        (style?.padding ?? context.carbonTheme.followEndStyle?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(CarbonSpacing.spacing05);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
@@ -92,7 +97,7 @@ class CarbonFollowEnd extends StatelessWidget {
           child,
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsets.all(CarbonSpacing.spacing05),
+              padding: inset,
               child: Align(
                 alignment: details.alignment,
                 child: RawSwap<bool>(
