@@ -38,8 +38,9 @@ class _PackBagState extends State<PackBag> {
   final spare = ['Umbrella', 'Camera', 'Socks'];
   List<String> bag = ['Passport', 'Charger', 'Book'];
 
-  void add() =>
-      setState(() => bag = [...bag.take(1), spare.removeLast(), ...bag.skip(1)]);
+  void add() => setState(
+    () => bag = [...bag.take(1), spare.removeLast(), ...bag.skip(1)],
+  );
 
   void takeOut(String item) => setState(() {
     spare.add(item);
