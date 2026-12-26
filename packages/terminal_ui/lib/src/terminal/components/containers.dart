@@ -1916,6 +1916,8 @@ class TermTimeline extends StatelessWidget {
                       SizedBox(
                         width: grid.cols(2),
                         child: Column(
+                          // The mark stands in the cell its line runs in.
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(
                               height: grid.lineHeight,
