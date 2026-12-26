@@ -1360,6 +1360,14 @@ class NeumorphicThemeData with Diagnosticable {
     this.scaffoldStyle,
     this.railStyle,
     this.listTileStyle,
+    this.swapStyle,
+    this.animatedRowsStyle,
+    this.counterStyle,
+    this.arrivingTextStyle,
+    this.followEndStyle,
+    this.workMarkStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
     this.dividerStyle,
     this.progressIndicatorStyle,
     this.skeletonStyle,
@@ -1432,6 +1440,14 @@ class NeumorphicThemeData with Diagnosticable {
     required this.scaffoldStyle,
     required this.railStyle,
     required this.listTileStyle,
+    required this.swapStyle,
+    required this.animatedRowsStyle,
+    required this.counterStyle,
+    required this.arrivingTextStyle,
+    required this.followEndStyle,
+    required this.workMarkStyle,
+    required this.codeBlockStyle,
+    required this.soundBarsStyle,
     required this.dividerStyle,
     required this.progressIndicatorStyle,
     required this.skeletonStyle,
@@ -1708,6 +1724,30 @@ class NeumorphicThemeData with Diagnosticable {
   /// [NeumorphicReorderableListView]): their text, space and height.
   final NeumorphicStyle? listTileStyle;
 
+  /// The style of every [NeumorphicSwap].
+  final NeumorphicStyle? swapStyle;
+
+  /// The style of every [NeumorphicAnimatedRows].
+  final NeumorphicStyle? animatedRowsStyle;
+
+  /// The style of every [NeumorphicCounter].
+  final NeumorphicStyle? counterStyle;
+
+  /// The style of every [NeumorphicArrivingText].
+  final NeumorphicStyle? arrivingTextStyle;
+
+  /// The style of every [NeumorphicFollowEnd].
+  final NeumorphicStyle? followEndStyle;
+
+  /// The style of every [NeumorphicWorkMark].
+  final NeumorphicStyle? workMarkStyle;
+
+  /// The style of every [NeumorphicCodeBlock].
+  final NeumorphicStyle? codeBlockStyle;
+
+  /// The style of every [NeumorphicSoundBars].
+  final NeumorphicStyle? soundBarsStyle;
+
   /// The engraved line's style ([NeumorphicDivider], [NeumorphicEngraved], [NeumorphicRuled]): its crease's colour and
   /// width, and the space round it.
   final NeumorphicStyle? dividerStyle;
@@ -1888,6 +1928,14 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? scaffoldStyle,
     NeumorphicStyle? railStyle,
     NeumorphicStyle? listTileStyle,
+    NeumorphicStyle? swapStyle,
+    NeumorphicStyle? animatedRowsStyle,
+    NeumorphicStyle? counterStyle,
+    NeumorphicStyle? arrivingTextStyle,
+    NeumorphicStyle? followEndStyle,
+    NeumorphicStyle? workMarkStyle,
+    NeumorphicStyle? codeBlockStyle,
+    NeumorphicStyle? soundBarsStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -1954,6 +2002,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle: scaffoldStyle,
     railStyle: railStyle,
     listTileStyle: listTileStyle,
+    swapStyle: swapStyle,
+    animatedRowsStyle: animatedRowsStyle,
+    counterStyle: counterStyle,
+    arrivingTextStyle: arrivingTextStyle,
+    followEndStyle: followEndStyle,
+    workMarkStyle: workMarkStyle,
+    codeBlockStyle: codeBlockStyle,
+    soundBarsStyle: soundBarsStyle,
     dividerStyle: dividerStyle,
     progressIndicatorStyle: progressIndicatorStyle,
     skeletonStyle: skeletonStyle,
@@ -2022,6 +2078,14 @@ class NeumorphicThemeData with Diagnosticable {
     NeumorphicStyle? scaffoldStyle,
     NeumorphicStyle? railStyle,
     NeumorphicStyle? listTileStyle,
+    NeumorphicStyle? swapStyle,
+    NeumorphicStyle? animatedRowsStyle,
+    NeumorphicStyle? counterStyle,
+    NeumorphicStyle? arrivingTextStyle,
+    NeumorphicStyle? followEndStyle,
+    NeumorphicStyle? workMarkStyle,
+    NeumorphicStyle? codeBlockStyle,
+    NeumorphicStyle? soundBarsStyle,
     NeumorphicStyle? dividerStyle,
     NeumorphicStyle? progressIndicatorStyle,
     NeumorphicStyle? skeletonStyle,
@@ -2090,6 +2154,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle: scaffoldStyle ?? this.scaffoldStyle,
     railStyle: railStyle ?? this.railStyle,
     listTileStyle: listTileStyle ?? this.listTileStyle,
+    swapStyle: swapStyle ?? this.swapStyle,
+    animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    counterStyle: counterStyle ?? this.counterStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    followEndStyle: followEndStyle ?? this.followEndStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     dividerStyle: dividerStyle ?? this.dividerStyle,
     progressIndicatorStyle:
         progressIndicatorStyle ?? this.progressIndicatorStyle,
@@ -2204,6 +2276,34 @@ class NeumorphicThemeData with Diagnosticable {
       scaffoldStyle: NeumorphicStyle.lerp(a.scaffoldStyle, b.scaffoldStyle, t),
       railStyle: NeumorphicStyle.lerp(a.railStyle, b.railStyle, t),
       listTileStyle: NeumorphicStyle.lerp(a.listTileStyle, b.listTileStyle, t),
+      swapStyle: NeumorphicStyle.lerp(a.swapStyle, b.swapStyle, t),
+      animatedRowsStyle: NeumorphicStyle.lerp(
+        a.animatedRowsStyle,
+        b.animatedRowsStyle,
+        t,
+      ),
+      counterStyle: NeumorphicStyle.lerp(a.counterStyle, b.counterStyle, t),
+      arrivingTextStyle: NeumorphicStyle.lerp(
+        a.arrivingTextStyle,
+        b.arrivingTextStyle,
+        t,
+      ),
+      followEndStyle: NeumorphicStyle.lerp(
+        a.followEndStyle,
+        b.followEndStyle,
+        t,
+      ),
+      workMarkStyle: NeumorphicStyle.lerp(a.workMarkStyle, b.workMarkStyle, t),
+      codeBlockStyle: NeumorphicStyle.lerp(
+        a.codeBlockStyle,
+        b.codeBlockStyle,
+        t,
+      ),
+      soundBarsStyle: NeumorphicStyle.lerp(
+        a.soundBarsStyle,
+        b.soundBarsStyle,
+        t,
+      ),
       dividerStyle: NeumorphicStyle.lerp(a.dividerStyle, b.dividerStyle, t),
       progressIndicatorStyle: NeumorphicStyle.lerp(
         a.progressIndicatorStyle,
@@ -2383,6 +2483,14 @@ class NeumorphicThemeData with Diagnosticable {
           other.scaffoldStyle == scaffoldStyle &&
           other.railStyle == railStyle &&
           other.listTileStyle == listTileStyle &&
+          other.swapStyle == swapStyle &&
+          other.animatedRowsStyle == animatedRowsStyle &&
+          other.counterStyle == counterStyle &&
+          other.arrivingTextStyle == arrivingTextStyle &&
+          other.followEndStyle == followEndStyle &&
+          other.workMarkStyle == workMarkStyle &&
+          other.codeBlockStyle == codeBlockStyle &&
+          other.soundBarsStyle == soundBarsStyle &&
           other.dividerStyle == dividerStyle &&
           other.progressIndicatorStyle == progressIndicatorStyle &&
           other.skeletonStyle == skeletonStyle &&
@@ -2453,6 +2561,14 @@ class NeumorphicThemeData with Diagnosticable {
     scaffoldStyle,
     railStyle,
     listTileStyle,
+    swapStyle,
+    animatedRowsStyle,
+    counterStyle,
+    arrivingTextStyle,
+    followEndStyle,
+    workMarkStyle,
+    codeBlockStyle,
+    soundBarsStyle,
     dividerStyle,
     progressIndicatorStyle,
     skeletonStyle,
@@ -2736,6 +2852,62 @@ class NeumorphicThemeData with Diagnosticable {
         DiagnosticsProperty<NeumorphicStyle>(
           'listTileStyle',
           listTileStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'swapStyle',
+          swapStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'animatedRowsStyle',
+          animatedRowsStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'counterStyle',
+          counterStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'arrivingTextStyle',
+          arrivingTextStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'followEndStyle',
+          followEndStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'workMarkStyle',
+          workMarkStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'codeBlockStyle',
+          codeBlockStyle,
+          defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<NeumorphicStyle>(
+          'soundBarsStyle',
+          soundBarsStyle,
           defaultValue: null,
         ),
       )
