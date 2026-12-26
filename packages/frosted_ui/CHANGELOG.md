@@ -21,6 +21,8 @@
   round it.
 - Glass that fades in or out as part of something larger is a tint until it is whole; it drew a grey plate.
 - The faces of a `FrostedAvatarGroup` overlap less where one would cover its neighbour's initials, at any text size.
+- The figure in a `FrostedNumberField` stands in the middle of its box, with its unit or alone. A short one stood to
+  the left.
 
 ## 5.7.0
 

@@ -713,7 +713,7 @@ enum FrostedAmountFieldSize {
 /// placeholder at .22 of the text colour. A small [size] is a form's:
 /// a 48 well, 12 round, the figure 400 16 in the text surface on the centre line.
 /// [centered] is a stepper's: the sign and figure together on
-/// the well's centre, the figure given three characters' space. [showLabel]
+/// the well's centre. [showLabel]
 /// false drops the label, keeping it as the spoken name. Takes digits and one
 /// point; the page owns the text through [value] and [onChanged], or a
 /// [controller]; with neither it is read only. A screen reader hears a text
@@ -999,10 +999,9 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
       ),
     );
     if (widget.centered) {
-      // .stepper .inp--amt { width: 3ch; text-align: left }: a ch is the
-      // zero's own advance, without the figure's tracking or its tabular
-      // figures (taken with them, the room stood 3.6 narrower and the
-      // sign and figure 2.8 right of the source's).
+      // The room the rounds leave the figure where the row is narrow: three
+      // zeros' own advance, without the figure's tracking or its tabular
+      // figures.
       final room = TextPainter(
         text: TextSpan(
           text: '0' * _stepperFigureChars,
@@ -1023,8 +1022,10 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
           floor: width,
           child: IntrinsicWidth(
             child: ConstrainedBox(
+              // As wide as its figure, so the figure stands in the middle;
+              // an empty one keeps a digit's room for the cursor.
               constraints: BoxConstraints(
-                minWidth: width,
+                minWidth: width / _stepperFigureChars,
                 minHeight: FrostedChromeMetrics.stepper,
               ),
               child: input,
