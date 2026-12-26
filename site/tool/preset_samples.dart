@@ -410,25 +410,29 @@ String hyperSample(String style, String palette) {
     'rose': ('0xFFE5407A', '0xFFF05A8E'),
     'graphite': ('0xFF3C4048', '0xFFD5D8DE'),
   };
-  final accent = accents[palette];
-  final compact = style == 'compact';
+  final isPreset = style != 'default';
+  // Square is black and white by itself: there Blue is an accent to give.
+  final accent = style == 'square' && palette == 'blue'
+      ? ('0xFF3482FF', '0xFF4788FF')
+      : accents[palette];
   String theme(String brightness, String? colour) {
-    final feel = [
-      if (colour != null) 'accent: Color($colour)',
-      if (compact) ...['corners: 0.6', 'give: HyperGive.none'],
-    ];
+    final call = isPreset
+        ? 'preset.${style}Theme'
+        : 'HyperThemeData.$brightness';
     final given = [
-      if (feel.isNotEmpty) 'feel: const HyperFeel(${feel.join(', ')})',
-      if (compact) 'bar: HyperBarPlace.fixed',
+      if (isPreset) 'Brightness.$brightness',
+      if (colour != null)
+        isPreset
+            ? 'accent: const Color($colour)'
+            : 'feel: const HyperFeel(accent: Color($colour))',
     ];
-    return given.isEmpty
-        ? 'HyperThemeData.$brightness()'
-        : 'HyperThemeData.$brightness(\n      '
-              '${given.map((line) => '$line,').join('\n      ')}\n    )';
+    return colour == null
+        ? '$call(${given.join()})'
+        : '$call(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
   }
 
   return '''import 'package:hyper_ui/hyper_ui.dart';
-
+${isPreset ? "\nimport 'presets/hyper_presets.dart' as preset;\n" : ''}
 void main() => runApp(
   HyperApp(
     theme: ${theme('light', accent?.$1)},

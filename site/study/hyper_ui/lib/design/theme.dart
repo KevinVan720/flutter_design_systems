@@ -1,22 +1,16 @@
 import 'package:hyper_ui/hyper_ui.dart';
 
 import 'palettes.dart' as colors;
+import 'presets/hyper_presets.dart' as presets;
 
 final sitePalettes = colors.hyperPalettes;
 
-final Map<String, (String, HyperFeel, HyperBarPlace)> _styles = {
-  'default': ('Default', const HyperFeel(), HyperBarPlace.floating),
-  // Tighter corners, a bar at the foot, cards that stay where they are.
-  'compact': (
-    'Compact',
-    const HyperFeel(corners: 0.6, give: HyperGive.none),
-    HyperBarPlace.fixed,
-  ),
-};
-
-final siteStyles = <String, String>{
-  for (final MapEntry(key: id, value: (name, _, _)) in _styles.entries)
-    id: name,
+/// The look as it ships, then the presets.
+const siteStyles = <String, String>{
+  'default': 'Default',
+  'compact': 'Compact',
+  'square': 'Square',
+  'tint': 'Tint',
 };
 
 /// Hyper in [style] with the accent of [palette], for [brightness].
@@ -25,21 +19,36 @@ HyperThemeData siteTheme(
   String? palette,
   Brightness brightness,
 ) {
-  final (_, feel, bar) = _styles[style] ?? _styles['default']!;
-  final own = feel.copyWith(
-    accent: palette == null || palette == 'blue'
-        ? null
-        : colors.hyperPaletteAccent(palette, brightness),
-  );
-  final levers = HyperFeel.standard.merge(own);
+  // Blue is the package's own accent; Square brings black in its place.
+  final own =
+      !sitePalettes.any((entry) => entry.id == palette) ||
+      (palette == 'blue' && style != 'square');
+  final accent = own ? null : colors.hyperPaletteAccent(palette, brightness);
+  switch (style) {
+    case 'compact':
+      return presets.compactTheme(brightness, accent: accent);
+    case 'square':
+      return presets.squareTheme(brightness, accent: accent);
+    case 'tint':
+      return presets.tintTheme(brightness, accent: accent);
+  }
+  final feel = HyperFeel.standard.copyWith(accent: accent);
   return brightness == Brightness.dark
-      ? HyperThemeData.dark(feel: levers, bar: bar)
-      : HyperThemeData.light(feel: levers, bar: bar);
+      ? HyperThemeData.dark(feel: feel)
+      : HyperThemeData.light(feel: feel);
 }
 
-/// The colours a Style or Palette chip draws for [palette].
+/// The colours a Style or Palette chip draws for [style] on [palette]: the
+/// accent, a card and the page.
 List<Color> siteSwatches(
   String? style,
   String? palette,
   Brightness brightness,
-) => colors.paletteSwatches(palette, brightness);
+) {
+  final theme = siteTheme(style, palette, brightness);
+  return [
+    theme.feel.accent ?? theme.colors.accent,
+    theme.colors.card,
+    theme.colors.page,
+  ];
+}

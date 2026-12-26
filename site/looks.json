@@ -1199,7 +1199,9 @@
     "version": "0.1.0",
     "styles": {
       "default": "Default",
-      "compact": "Compact"
+      "compact": "Compact",
+      "square": "Square",
+      "tint": "Tint"
     },
     "paletteOptions": [
       {
@@ -1288,7 +1290,11 @@
       }
     ],
     "parts": {},
-    "recipeSources": {}
+    "recipeSources": {
+      "compact": "hyper_presets.dart#compactTheme",
+      "square": "hyper_presets.dart#squareTheme",
+      "tint": "hyper_presets.dart#tintTheme"
+    }
   },
   "keycap": {
     "name": "Keycap",
