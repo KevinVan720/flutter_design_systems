@@ -92,7 +92,8 @@ extension _Tasks on _WorkspaceState {
     final list = screen(
       title: selecting ? w.selected(c.selected.length) : w.tasks,
       pane: room && !selecting,
-      whole: true,
+      // A table is a page by itself, and no wider than one.
+      whole: !table,
       pageKey: const PageStorageKey('tasks'),
       searchField: HyperSearchField(
         controller: search,

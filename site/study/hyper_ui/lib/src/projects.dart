@@ -354,7 +354,7 @@ extension _Projects on _WorkspaceState {
         child: TabbedPage(
           place: place,
           spacing: _gap,
-          measure: _reading,
+          measure: 720,
           listWidth: _projectListWidth(place),
           tabs: _projectTabs,
           body: dataBody(

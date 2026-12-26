@@ -237,33 +237,34 @@ class _EditorState extends State<_Editor> {
         ),
       ],
     );
-    if (!comments) return page;
     final pad = MediaQuery.paddingOf(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // In one place for both, so that the tabs stay the ones pressed.
         Expanded(child: page),
-        RawToasterKeepClear(
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final side =
-                  (box.maxWidth - widget.studio.column(box.maxWidth)) / 2;
-              return Padding(
-                padding: EdgeInsets.fromLTRB(
-                  side,
-                  8,
-                  side,
-                  math.min(
-                        pad.bottom,
-                        MediaQuery.viewPaddingOf(context).bottom,
-                      ) +
-                      12,
-                ),
-                child: _writeComment(),
-              );
-            },
+        if (comments)
+          RawToasterKeepClear(
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final side =
+                    (box.maxWidth - widget.studio.column(box.maxWidth)) / 2;
+                return Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    side,
+                    8,
+                    side,
+                    math.min(
+                          pad.bottom,
+                          MediaQuery.viewPaddingOf(context).bottom,
+                        ) +
+                        12,
+                  ),
+                  child: _writeComment(),
+                );
+              },
+            ),
           ),
-        ),
       ],
     );
   }
@@ -571,7 +572,7 @@ class _EditorState extends State<_Editor> {
         ),
       ),
     ),
-    title: Text(w.text(a.name)),
+    title: Text(w.fileTitle(a.name), semanticsLabel: w.text(a.name)),
     subtitle: Text(
       a.uploading
           ? w.uploading(a.sent)
