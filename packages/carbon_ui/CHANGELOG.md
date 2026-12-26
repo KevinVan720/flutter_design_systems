@@ -18,6 +18,8 @@
 
 - The tiles of a `CarbonAvatarGroup` stand side by side, two pixels apart; they covered the end of a neighbour's
   initials. The count at its end reads "+2" from right to left too; it read "2+".
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
 
 ## 5.4.2
 
