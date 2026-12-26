@@ -224,6 +224,13 @@ class PixelListTile extends StatelessWidget {
   /// `corners`, `padding`, `minimumSize`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
+  // The ink of a chosen row's words on its fill.
+  Color _inkOn(BuildContext context, Set<WidgetState> states) {
+    final theme = PixelTheme.of(context);
+    final look = PixelStyleOf([style, theme.listTileStyle], states);
+    return look.words(look.ramp(theme.colors.fill).onFace);
+  }
+
   Widget _face(BuildContext context, Set<WidgetState> states) {
     final theme = PixelTheme.of(context);
     final c = theme.colors;
@@ -350,6 +357,8 @@ class PixelListTile extends StatelessWidget {
       builder: (context, states, _) => PixelFocusMark(
         shown: states.contains(WidgetState.focused),
         gap: -2,
+        // On the chosen row's fill the theme's own colour is lost.
+        color: selected ? _inkOn(context, states) : null,
         child: _face(context, states),
       ),
     );

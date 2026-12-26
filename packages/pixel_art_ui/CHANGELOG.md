@@ -1,4 +1,9 @@
-## 5.2.1
+## 5.3.0
+
+### Added
+
+- `PixelFocusMark.color`: the colour of the focus brackets where they lie on a part's own fill. They are drawn longer
+  there and without a shadow.
 
 ### Fixed
 
@@ -15,6 +20,8 @@
   keeps it.
 - `PixelSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. The app stopped responding.
 - `PixelDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- Keyboard focus shows on a chosen list row and a chosen segment: its corner brackets take the colour of the words
+  there. The theme's focus colour was lost on the fill.
 
 ## 5.2.0
 
