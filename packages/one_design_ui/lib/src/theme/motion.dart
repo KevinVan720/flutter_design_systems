@@ -17,6 +17,7 @@ abstract final class OneMotion {
   static const knob = RawMotion.timed(
     duration: Duration(milliseconds: 320),
     curve: curve,
+    reverseCurve: _back,
   );
 
   /// A ring round a knob that is held.
@@ -61,12 +62,14 @@ abstract final class OneMotion {
   static const pill = RawMotion.timed(
     duration: Duration(milliseconds: 200),
     curve: curve,
+    reverseCurve: _back,
   );
 
   /// What folds.
   static const fold = RawMotion.timed(
     duration: Duration(milliseconds: 300),
     curve: curve,
+    reverseCurve: _back,
   );
 
   /// A note at the foot of the page.
@@ -81,6 +84,7 @@ abstract final class OneMotion {
     duration: Duration(milliseconds: 290),
     reverseDuration: Duration(milliseconds: 200),
     curve: curve,
+    reverseCurve: _back,
   );
 
   /// A page coming over another.

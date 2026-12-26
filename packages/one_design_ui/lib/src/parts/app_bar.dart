@@ -363,6 +363,10 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     _page = page
       ?..addListener(_scrolled)
       ..isScrollingNotifier.addListener(_moves);
+    // A page may open where it was left.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _scrolled();
+    });
   }
 
   void _leave() {

@@ -532,7 +532,14 @@ Widget oneChoiceField(
   OneIconData icon = OneIcons.chevronDown,
   bool isCovered = false,
 }) {
-  final part = OnePart(context, layers, states);
+  // Nor does its darker ground.
+  final part = OnePart(
+    context,
+    layers,
+    isCovered
+        ? states.difference(const {WidgetState.pressed, WidgetState.hovered})
+        : states,
+  );
   final c = part.colors;
   final least = part.look.minimumSize;
   return OnePressable(

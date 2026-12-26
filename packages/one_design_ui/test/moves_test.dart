@@ -227,6 +227,38 @@ void main() {
     await clear(tester);
   });
 
+  testWidgets('a page that opens where it was left shows no name on its list', (
+    tester,
+  ) async {
+    final left = ScrollController(initialScrollOffset: 200);
+    addTearDown(left.dispose);
+    await _app(
+      tester,
+      CustomScrollView(
+        controller: left,
+        slivers: [
+          const OneSliverAppBar(title: Text('Tasks'), isLarge: false),
+          SliverList.builder(
+            itemCount: 60,
+            itemBuilder: (context, i) => OneListTile(title: Text('Row $i')),
+          ),
+        ],
+      ),
+    );
+    double shown() => tester
+        .widget<Opacity>(
+          find
+              .ancestor(of: find.text('Tasks'), matching: find.byType(Opacity))
+              .first,
+        )
+        .opacity;
+    expect(shown(), 0);
+
+    left.jumpTo(0);
+    await wait(tester);
+    expect(shown(), 1);
+  });
+
   testWidgets('the end of a list gives way, less and less, and comes back', (
     tester,
   ) async {

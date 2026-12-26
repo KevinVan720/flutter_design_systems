@@ -585,12 +585,12 @@ class OneWheelPicker extends StatelessWidget {
     });
     final c = rest.colors;
     final text = isLarge
-        ? rest.theme.textTheme.display.copyWith(fontSize: 43, height: 1.2)
+        ? rest.theme.textTheme.display.copyWith(fontSize: 48, height: 1.2)
         : rest.theme.textTheme.largeTitle.copyWith(fontSize: 30, height: 1.2);
     // A wheel keeps its rows whole, so past 130 % its figures stay as they are.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final row = math.max(
-      isLarge ? 72.0 : 54.7,
+      isLarge ? 85.0 : 54.7,
       scaler.scale(text.fontSize!) * 1.2 + 6,
     );
     return RawPicker(
@@ -618,10 +618,9 @@ class OneWheelPicker extends StatelessWidget {
               style: rest.text(
                 face.copyWith(
                   // Words beside figures are smaller than they are.
-                  fontSize: !isLarge && !_figure.hasMatch(item.label)
-                      ? text.fontSize! * 0.8
-                      : null,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                  fontSize: _figure.hasMatch(item.label)
+                      ? null
+                      : text.fontSize! * (isLarge ? 0.65 : 0.8),
                 ),
                 c.ink.withValues(alpha: item.enabled ? 1 : 0.4),
               ),

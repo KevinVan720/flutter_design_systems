@@ -7,7 +7,9 @@ import 'face/fading.dart';
 import 'face/surface.dart';
 import 'parts/common.dart';
 import 'parts/pickers.dart';
+import 'parts/progress.dart';
 import 'parts/select.dart';
+import 'parts/slider.dart';
 import 'theme/theme.dart';
 
 // Not exported.
@@ -40,11 +42,13 @@ class OneFirstUse extends StatelessWidget {
     _Piece(_Kind.dialog),
     _Piece(_Kind.side),
     _Words(),
+    _Values(),
   ];
 
   // Drawn right on the window: too faint by themselves.
   static const List<Widget> _onWindow = [
     _Fades(),
+    _Fades(0.4),
     _Piece(_Kind.button, shown: 1 / 255),
     _Piece(_Kind.bar, shown: 1 / 255),
     _Page(0.5),
@@ -201,52 +205,58 @@ class _Fixed extends ValueListenable<Rect?> {
   void removeListener(VoidCallback listener) {}
 }
 
-// How a page goes out at its top and its foot, and a name half gone.
+// How a page goes out at its top and its foot, and a name half gone; while the
+// page comes in they stand [between] two pixels.
 class _Fades extends StatelessWidget {
-  const _Fades();
+  const _Fades([this.between = 0]);
+
+  final double between;
 
   @override
   Widget build(BuildContext context) {
     final theme = OneTheme.of(context);
     final page = theme.colors.page.withValues(alpha: 1 / 255);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Align(
-          alignment: Alignment.topCenter,
-          child: SizedBox(
-            height: 90,
-            width: double.infinity,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [page, page.withValues(alpha: 0)],
-                  stops: const [0.34, 1],
+    return Transform.translate(
+      offset: Offset(between, 0),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: SizedBox(
+              height: 90,
+              width: double.infinity,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [page, page.withValues(alpha: 0)],
+                    stops: const [0.34, 1],
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-        Align(
-          alignment: Alignment.bottomCenter,
-          child: SizedBox(
-            height: 150,
-            width: double.infinity,
-            child: DecoratedBox(decoration: oneFootFade(page)),
-          ),
-        ),
-        Center(
-          child: Opacity(
-            opacity: 1 / 255,
-            child: Transform.translate(
-              offset: const Offset(0, 0.4),
-              child: Text('08', style: theme.textTheme.largeTitle),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: SizedBox(
+              height: 150,
+              width: double.infinity,
+              child: DecoratedBox(decoration: oneFootFade(page)),
             ),
           ),
-        ),
-      ],
+          Center(
+            child: Opacity(
+              opacity: 1 / 255,
+              child: Transform.translate(
+                offset: const Offset(0, 0.4),
+                child: Text('08', style: theme.textTheme.largeTitle),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -300,4 +310,25 @@ class _Words extends StatelessWidget {
   );
 
   static void _nothing(List<int> _) {}
+}
+
+// A slider and a bar, whose values are cut round.
+class _Values extends StatelessWidget {
+  const _Values();
+
+  @override
+  Widget build(BuildContext context) => const Center(
+    child: SizedBox(
+      width: 240,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          OneSlider(value: 0.4, onChanged: _nothing),
+          OneProgressBar(value: 0.4),
+        ],
+      ),
+    ),
+  );
+
+  static void _nothing(double _) {}
 }
