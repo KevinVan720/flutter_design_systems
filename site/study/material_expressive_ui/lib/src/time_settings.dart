@@ -242,9 +242,17 @@ extension _TimeAndSettings on _WorkspaceState {
 
   Widget settings() {
     final prefs = c.settings;
-    return _Page(
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    final phone = MediaQuery.sizeOf(context).width < 600;
+    final settings = _Page(
       narrower: 2 * _settingsColumn + 16 + 2 * ExpressiveChromeMetrics.margin,
-      topBar: ExpressiveAppBar(title: Text(w.settings), actions: [commandKey]),
+      topBar: ExpressiveAppBar(
+        title: Text(w.settings),
+        leading: phone
+            ? icon(ExpressiveSymbols.arrowBack, w.back, () => go(Place.today))
+            : null,
+        actions: [commandKey],
+      ),
       body: Align(
         alignment: AlignmentDirectional.topStart,
         child: ConstrainedBox(
@@ -335,6 +343,11 @@ extension _TimeAndSettings on _WorkspaceState {
                     subtitle: Text(w.aboutDetail),
                     leading: const ExpressiveIcon(ExpressiveSymbols.info),
                   ),
+                  ExpressiveListTile(
+                    title: Text(w.takeTour),
+                    leading: const ExpressiveIcon(ExpressiveSymbols.help),
+                    onTap: takeTour,
+                  ),
                 ],
               ),
               Align(
@@ -366,6 +379,17 @@ extension _TimeAndSettings on _WorkspaceState {
             ],
           ),
         ),
+      ),
+    );
+    if (!phone) return settings;
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) go(Place.today);
+      },
+      child: RawRoutePresentationScope(
+        presentation: RawRoutePresentation.pushed,
+        child: settings,
       ),
     );
   }

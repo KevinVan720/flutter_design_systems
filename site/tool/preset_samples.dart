@@ -16,9 +16,11 @@ final presetSamples = setSamples({
 // may take a colour set, a complete theme, or just a brightness.
 String presetSample(String id, Json look, String style, String palette) {
   if (id == 'carbon') return carbonSample(look, style, palette);
+  if (id == 'backlit') return backlitSample(style, palette);
   if (recipeStyles[id]?.contains(style) ?? false) {
     return recipeStyleSample(look, style, palette);
   }
+  if (id == 'northern_lights') return northernLightsSample(style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -394,6 +396,50 @@ void main() => runApp(
   StreamlineApp(
     theme: themeFor(Brightness.light),
     darkTheme: themeFor(Brightness.dark),
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Backlit: a style is a set of effects, a site palette a pair of lamps; both
+// are the package's own.
+String backlitSample(String style, String palette) {
+  final given = [
+    if (palette != 'preset' && palette != 'daylight')
+      'lamps: BacklitLamps.$palette',
+    if (style != 'default') 'effects: BacklitEffects.$style',
+  ];
+  final settings = given.isEmpty
+      ? '()'
+      : '(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
+  return '''import 'package:backlit_ui/backlit_ui.dart';
+
+void main() => runApp(
+  BacklitApp(
+    theme: BacklitThemeData.light$settings,
+    darkTheme: BacklitThemeData.dark$settings,
+    home: const Center(child: Text('Hello')),
+  ),
+);''';
+}
+
+// Northern Lights: a style is a set of effects, a site palette a set of
+// lights; both are the package's own.
+String northernLightsSample(String style, String palette) {
+  final given = [
+    if (palette != 'preset' && palette != 'boreal')
+      'lights: AuroraLights.$palette',
+    if (style != 'default') 'effects: AuroraEffects.$style',
+  ];
+  final settings = given.isEmpty
+      ? '()'
+      : '(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
+  return '''import 'package:northern_lights_ui/northern_lights_ui.dart';
+
+void main() => runApp(
+  AuroraApp(
+    theme: AuroraThemeData.light$settings,
+    darkTheme: AuroraThemeData.dark$settings,
     home: const Center(child: Text('Hello')),
   ),
 );''';

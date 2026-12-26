@@ -111,6 +111,30 @@ const teammateWeek = <String, int>{
   'leo': 17 * 60 + 45,
 };
 
+/// The workshops' brief with what it says twice taken out, line for line.
+const TeamText shorterWorkshopBrief = (
+  'Six evening workshops for Northgate Arts Centre, from printing to clay.\n'
+      'A guest tutor leads each one.\n'
+      'There are twelve places an evening, with tools and aprons from the studio.\n'
+      'Sign up with the form.\n'
+      'The last evening shows what everyone has made.',
+  'ست ورش مسائية لمركز نورثغيت للفنون، من الطباعة إلى الطين.\n'
+      'يقود كلًّا منها مدرّس ضيف.\n'
+      'في كل أمسية اثنا عشر مكانًا، والأدوات والمرايل من الاستوديو.\n'
+      'التسجيل بالاستمارة.\n'
+      'وفي الأمسية الأخيرة يُعرض ما صنعه الجميع.',
+  '为诺斯盖特艺术中心举办六场晚间工作坊，从版画到陶土。\n'
+      '每场由一位客座讲师带。\n'
+      '每晚十二个名额，工具和围裙由工作室提供。\n'
+      '填表报名。\n'
+      '最后一晚展示大家的作品。',
+  'Seis talleres de tarde para el Centro Northgate, del grabado a la arcilla.\n'
+      'Cada uno lo dirige un profesor invitado.\n'
+      'Hay doce plazas por tarde, con herramientas y delantales del estudio.\n'
+      'La inscripción es con el formulario.\n'
+      'La última tarde enseña lo que ha hecho cada cual.',
+);
+
 /// The projects' plans. The open studio's day is a week off and it has run
 /// past its budget; the field guide is out in the field; the workshops are
 /// still being planned. Two projects from the summer are delivered.
@@ -124,6 +148,20 @@ List<ProjectPlan> seedPlans() => [
     budget: 80 * 60,
     members: const ['maya', 'inez', 'sam'],
     logged: const [360, 540, 720, 900, 960, 720],
+    brief: const (
+      'An open day in the studio, with a map to follow from room to room.\n'
+          'Visitors walk the route, meet the team and see how the work is made.\n'
+          'Prints from the summer hang in the entryway.',
+      'يوم مفتوح في الاستوديو مع خريطة تقود من غرفة إلى أخرى.\n'
+          'يمشي الزوار على المسار ويلتقون بالفريق ويرون كيف يُنجز العمل.\n'
+          'وتُعرض مطبوعات الصيف في المدخل.',
+      '工作室开放一天，访客可以跟着地图逐个房间参观。\n'
+          '沿路线走一圈，认识团队，看看作品是怎么做出来的。\n'
+          '入口处挂着夏天的版画。',
+      'Un día abierto en el estudio, con un mapa para ir de sala en sala.\n'
+          'Los visitantes recorren la ruta, conocen al equipo y ven cómo se hace el trabajo.\n'
+          'En la entrada cuelgan los grabados del verano.',
+    ),
   ),
   ProjectPlan(
     project: 'guide',
@@ -134,6 +172,20 @@ List<ProjectPlan> seedPlans() => [
     budget: 160 * 60,
     members: const ['sam', 'maya', 'leo', 'noor'],
     logged: const [420, 540, 660, 720, 600, 780, 660, 720, 540, 600, 390],
+    brief: const (
+      'A pocket guide to the plants and paths along the river.\n'
+          'A foldout map shows the walking route, with a number at every stop.\n'
+          'Each plant has a photograph and a caption of two lines.',
+      'دليل جيب لنباتات ضفة النهر ومساراتها.\n'
+          'خريطة مطوية تبيّن مسار المشي، ولكل محطة رقم.\n'
+          'ولكل نبتة صورة وشرح من سطرين.',
+      '一本袖珍图鉴，介绍河边的植物和小路。\n'
+          '折页地图标出步行路线，每一站都有编号。\n'
+          '每种植物配一张照片和两行说明。',
+      'Una guía de bolsillo de las plantas y los senderos junto al río.\n'
+          'Un mapa desplegable muestra la ruta a pie, con un número en cada parada.\n'
+          'Cada planta lleva una fotografía y una leyenda de dos líneas.',
+    ),
   ),
   ProjectPlan(
     project: 'workshops',
@@ -144,6 +196,28 @@ List<ProjectPlan> seedPlans() => [
     budget: 120 * 60,
     members: const ['noor', 'inez', 'maya', 'leo', 'sam'],
     logged: const [300, 360, 255],
+    brief: const (
+      'Six evening workshops for Northgate Arts Centre, from printing to clay.\n'
+          'Each of the workshops is led by a guest tutor, and every guest tutor leads the workshop that was given to them.\n'
+          'There are twelve places an evening, with tools and aprons from the studio.\n'
+          'People who would like to come to a workshop can sign up for that workshop by filling in the sign-up form.\n'
+          'The last evening shows what everyone has made.',
+      'ست ورش مسائية لمركز نورثغيت للفنون، من الطباعة إلى الطين.\n'
+          'يقود كل ورشة من هذه الورش مدرّس ضيف، وكل مدرّس ضيف يقود الورشة التي أُسندت إليه.\n'
+          'في كل أمسية اثنا عشر مكانًا، والأدوات والمرايل من الاستوديو.\n'
+          'من يرغب في حضور إحدى الورش يمكنه التسجيل في تلك الورشة عن طريق ملء استمارة التسجيل.\n'
+          'وفي الأمسية الأخيرة يُعرض ما صنعه الجميع.',
+      '为诺斯盖特艺术中心举办六场晚间工作坊，从版画到陶土。\n'
+          '每一场工作坊都由一位客座讲师来带，每位客座讲师负责带分配给自己的那一场工作坊。\n'
+          '每晚十二个名额，工具和围裙由工作室提供。\n'
+          '想要参加某一场工作坊的人，可以通过填写报名表来报名参加那一场工作坊。\n'
+          '最后一晚展示大家的作品。',
+      'Seis talleres de tarde para el Centro Northgate, del grabado a la arcilla.\n'
+          'Cada uno de los talleres lo dirige un profesor invitado, y cada profesor invitado dirige el taller que se le ha asignado.\n'
+          'Hay doce plazas por tarde, con herramientas y delantales del estudio.\n'
+          'Las personas que quieran venir a un taller pueden inscribirse en ese taller rellenando el formulario de inscripción.\n'
+          'La última tarde enseña lo que ha hecho cada cual.',
+    ),
   ),
   ProjectPlan(
     project: 'signs',
@@ -168,6 +242,20 @@ List<ProjectPlan> seedPlans() => [
       240,
       180,
     ],
+    brief: const (
+      'Signs for the river trail, from the car park to the footbridge.\n'
+          'Each one names the next stop and how far it is.\n'
+          'The accessible route has a mark of its own.',
+      'لافتات لمسار النهر، من موقف السيارات إلى جسر المشاة.\n'
+          'تذكر كل لافتة المحطة التالية وكم تبعد.\n'
+          'وللمسار الميسّر علامة خاصة به.',
+      '河边步道的标识，从停车场一直到人行桥。\n'
+          '每块标识写明下一站和距离。\n'
+          '无障碍路线有单独的标记。',
+      'Señales para el sendero del río, desde el aparcamiento hasta la pasarela.\n'
+          'Cada una indica la siguiente parada y a qué distancia está.\n'
+          'La ruta accesible tiene su propia marca.',
+    ),
   ),
   ProjectPlan(
     project: 'fair',
@@ -178,6 +266,16 @@ List<ProjectPlan> seedPlans() => [
     budget: 100 * 60,
     members: const ['inez', 'noor', 'maya'],
     logged: const [360, 420, 480, 540, 600, 660, 720, 780, 660, 540],
+    brief: const (
+      'A weekend fair for printmakers in the centre\'s courtyard.\n'
+          'Twenty tables, a press to try, and a wall of prints for sale.',
+      'معرض في عطلة نهاية الأسبوع لفناني الطباعة في فناء المركز.\n'
+          'عشرون طاولة، ومكبس للتجربة، وجدار من المطبوعات للبيع.',
+      '在艺术中心庭院里为版画作者办的周末市集。\n'
+          '二十张摊位、一台可以试印的压印机，还有一面挂满待售版画的墙。',
+      'Una feria de fin de semana para grabadores en el patio del centro.\n'
+          'Veinte mesas, una prensa para probar y una pared de grabados a la venta.',
+    ),
   ),
 ];
 

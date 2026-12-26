@@ -9,7 +9,9 @@ void main() => checkParts(
   // The edition presents as an iPhone and iPad app, where a pointer resting on a teammate's avatar shows no card: the Team tab has their facts.
   // A task's bar on a wide window holds its two views, and Back alone leads away from it.
   // A task's row has no menu key: a swipe and a long press hold its commands.
-  without: {Without.gauge, Without.segmentedStart, Without.hoverCard, Without.breadcrumb, Without.rowMenu},
+  without: {Without.gauge, Without.segmentedStart, Without.hoverCard, Without.breadcrumb, Without.rowMenu, Without.assistant},
+  // Its help key stands in Today's bar, as an iPhone app's does.
+  tourPage: 'today',
   // Task details open in the list's place on a wide window, as an iPad pushes them.
   detailReplacesList: true,
 );

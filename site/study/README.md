@@ -51,7 +51,7 @@ For a preview, pass `StintLaunch.fromUri(uri)` or construct a `StintLaunch`. The
 
 | Parameter | Values |
 | --- | --- |
-| `page` | `today`, `tasks`, `detail`, `comments`, `projects`, `project`, `team`, `time`, `report`, `settings`. `project` opens the field guide's page. Material and Cupertino have no report and open `time`. |
+| `page` | `today`, `tasks`, `detail`, `comments`, `projects`, `project`, `team`, `time`, `report`, `assistant`, `settings`. `project` opens the field guide's page. Material and Cupertino have no report and open `time`. They and Liquid Glass have no assistant and open `today`. |
 | `brightness` or `theme` | `system`, `day`, `night` |
 | `lang` | `en`, `ar`, `zh`, `es`. Any other opens English. |
 | `dir` | `rtl` opens Arabic, kept for older links |

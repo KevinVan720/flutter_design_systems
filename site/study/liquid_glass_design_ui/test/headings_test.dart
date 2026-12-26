@@ -28,7 +28,7 @@ void main() {
 
   // The headings a page's cards have, by their words: no title of a page or a bar, no greeting and no columns of a table.
   Map<String, (RenderParagraph, Rect)> headings(WidgetTester tester) {
-    final titles = {w.greeting, for (final place in Place.values) w.place(place)};
+    final titles = {w.greeting, for (final place in Place.withoutAssistant) w.place(place)};
     final said = find.byWidgetPredicate((e) => e is Semantics && (e.properties.header ?? false));
     bool within(Element e) {
       var found = false;

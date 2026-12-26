@@ -15,11 +15,13 @@ extension _Today on _WorkspaceState {
     topBar: GlossTopBar(
       title: Text(w.today),
       actions: [
-        GlossIconButton(
-          tooltip: w.takeTour,
-          icon: const Icon(LucideIcons.circleQuestionMark),
-          onPressed: takeTour,
-        ),
+        // A phone's bar has no place for Settings.
+        if (onPhone)
+          GlossIconButton(
+            tooltip: w.settings,
+            icon: const Icon(LucideIcons.settings2),
+            onPressed: () => go(Place.settings),
+          ),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),

@@ -12,6 +12,7 @@ const references = {'material': 'Material', 'cupertino': 'Cupertino'};
 /// so that dropping one from looks.json fails this check too.
 const designSystems = [
   'appliance',
+  'backlit',
   'brutal',
   'carbon',
   'civic',
@@ -29,6 +30,7 @@ const designSystems = [
   'material_expressive',
   'minimal',
   'neumorphism',
+  'northern_lights',
   'pixel_art',
   'polariscope',
   'retro_desktop',

@@ -1,4 +1,7 @@
-import 'package:civic_ui/civic_parts.dart' show CivicSpinnerArc;
+import 'dart:math' as math;
+
+import 'package:civic_ui/civic_parts.dart'
+    show CivicFrameScope, CivicSpinnerArc;
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
 import 'package:flutter/rendering.dart' show RenderProxyBox;
@@ -17,6 +20,7 @@ part 'src/task_form.dart';
 part 'src/fields.dart';
 part 'src/timesheet.dart';
 part 'src/report.dart';
+part 'src/assistant.dart';
 
 /// Stint's frame in a wide window: its places, its list and a task stand
 /// side by side, so the masthead and every page share a frame as wide as a

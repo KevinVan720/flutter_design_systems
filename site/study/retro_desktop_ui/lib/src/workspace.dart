@@ -5,6 +5,7 @@ const _places = [
   RetroDesktopGlyphs.folder,
   LucideIcons.folderKanban,
   RetroDesktopGlyphs.clock,
+  LucideIcons.sparkles,
   LucideIcons.slidersHorizontal,
 ];
 
@@ -185,6 +186,10 @@ class _WorkspaceState extends State<_Workspace> {
     if (mounted) choice?.onPressed?.call();
   }
 
+  /// Whether the places stand along the window's foot: five fill it, and
+  /// Settings opens from Today.
+  bool get onPhone => MediaQuery.sizeOf(context).width < 660;
+
   Widget data(Widget Function() ready) => switch (c.state) {
     DataState.ready => ready(),
     DataState.loading => Semantics(
@@ -217,6 +222,8 @@ class _WorkspaceState extends State<_Workspace> {
         label: w.file,
         children: [
           RawMenuEntry(label: w.addEntry, onPressed: addTime),
+          if (c.place == Place.assistant)
+            RawMenuEntry(label: w.newChat, onPressed: c.assistant.newChat),
           RawMenuEntry(
             label: w.save,
             shortcut: keys(LogicalKeyboardKey.keyS),
@@ -231,16 +238,18 @@ class _WorkspaceState extends State<_Workspace> {
         ],
       ),
     ],
-    // Two keys, apart as a toolbar's tools stand.
+    // Its keys stand apart as a toolbar's tools do.
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       spacing: RetroDesktopSpacing.s8,
       children: [
-        _ToolButton(
-          RetroDesktopGlyphs.info,
-          label: w.takeTour,
-          onPressed: takeTour,
-        ),
+        // A phone's bar has no place for Settings.
+        if (onPhone && c.place == Place.today)
+          _ToolButton(
+            LucideIcons.slidersHorizontal,
+            label: w.settings,
+            onPressed: () => go(Place.settings),
+          ),
         KeyedSubtree(
           key: commandSpot,
           child: RetroDesktopTooltip(
@@ -274,11 +283,12 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
-      final mode = width < 660
+      final mode = onPhone
           ? RawNavigationMode.bar
           : width < 1040
           ? RawNavigationMode.rail
           : RawNavigationMode.sidebar;
+      final places = onPhone ? Place.bar : Place.values;
       return RetroDesktopTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -308,16 +318,16 @@ class _WorkspaceState extends State<_Workspace> {
             ),
             child: RawAdaptiveShell(
               mode: mode,
-              selectedIndex: c.place.index,
+              selectedIndex: places.indexOf(onPhone ? c.place.inBar : c.place),
               showNavigation: c.draft == null && c.openedProject == null,
               destinations: [
-                for (final p in Place.values)
+                for (final p in places)
                   RawNavigationDestination(
                     label: w.place(p),
                     icon: Icon(_places[p.index]),
                   ),
               ],
-              onDestinationSelected: (i) => go(Place.values[i]),
+              onDestinationSelected: (i) => go(places[i]),
               destinationBuilder: (ctx, d, s) {
                 final bar = s.mode == RawNavigationMode.bar,
                     rail = s.mode == RawNavigationMode.rail,
@@ -338,7 +348,7 @@ class _WorkspaceState extends State<_Workspace> {
                   child: d.icon,
                 );
                 final item = Container(
-                  key: ValueKey(Place.values[s.index]),
+                  key: ValueKey(places[s.index]),
                   constraints: const BoxConstraints(minHeight: 44),
                   padding: EdgeInsets.symmetric(
                     horizontal: bar ? 1 : 6,
@@ -382,7 +392,7 @@ class _WorkspaceState extends State<_Workspace> {
                       top: false,
                       child: Row(
                         children: [
-                          for (final p in Place.values)
+                          for (final (i, p) in places.indexed)
                             Expanded(
                               flex:
                                   (TextPainter.computeWidth(
@@ -399,7 +409,7 @@ class _WorkspaceState extends State<_Workspace> {
                                           ) +
                                           16)
                                       .ceil(),
-                              child: n.destinations[p.index],
+                              child: n.destinations[i],
                             ),
                         ],
                       ),
@@ -409,7 +419,7 @@ class _WorkspaceState extends State<_Workspace> {
                 final full = n.mode == RawNavigationMode.sidebar;
                 // As wide as its longest place in large text: the 96 are the
                 // window's own edges, a row's and its icon's.
-                final longest = Place.values
+                final longest = places
                     .map((p) => textWidth(ctx, w.place(p), desk.textTheme.row))
                     .reduce(math.max);
                 return SizedBox(
@@ -481,6 +491,7 @@ class _WorkspaceState extends State<_Workspace> {
                     Place.tasks => tasks(),
                     Place.projects => projectsPlace(),
                     Place.time => time(),
+                    Place.assistant => assistant(),
                     Place.settings => settings(),
                   },
                 ),
