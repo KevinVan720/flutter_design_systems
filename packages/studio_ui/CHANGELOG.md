@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- The line under a page's bar falls on what scrolls there: a card covered it as it passed.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - A `StudioButton` whose words stand in a widget of their own (a `StudioSwap`, a `StudioCounter`) says them to a screen

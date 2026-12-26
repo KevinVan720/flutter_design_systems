@@ -8,6 +8,7 @@
 library;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show FlexParentData, RenderFlex;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -642,9 +643,9 @@ class StudioScreen extends StatelessWidget {
     final framed = width >= StudioMetrics.tablet && !sheet;
     // A drawer sheet hugs its content; a tall sheet, a whole-page one and a
     // page fill their room, the footer at the foot.
-    Widget stack(bool hug) => Column(
+    Widget stack(bool hug) => _BarOverPage(
+      hasBar: bar != null,
       mainAxisSize: hug ? MainAxisSize.min : MainAxisSize.max,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (bar != null) StudioPageMeasure(maxWidth: maxWidth, child: bar),
         if (hug) Flexible(child: content) else Expanded(child: content),
@@ -734,6 +735,64 @@ class StudioScreen extends StatelessWidget {
         ),
       );
   }
+}
+
+// A page's bar, body and foot, one under the other. The bar is painted last:
+// the line and the shadow under its edge fall on what scrolls there.
+class _BarOverPage extends Flex {
+  const _BarOverPage({required this.hasBar, super.mainAxisSize, super.children})
+    : super(
+        direction: Axis.vertical,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+      );
+
+  /// Whether the first child is the bar.
+  final bool hasBar;
+
+  @override
+  RenderFlex createRenderObject(BuildContext context) => _RenderBarOverPage(
+    hasBar: hasBar,
+    mainAxisSize: mainAxisSize,
+    crossAxisAlignment: crossAxisAlignment,
+  );
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    covariant _RenderBarOverPage renderObject,
+  ) {
+    super.updateRenderObject(context, renderObject);
+    renderObject.hasBar = hasBar;
+  }
+}
+
+class _RenderBarOverPage extends RenderFlex {
+  _RenderBarOverPage({
+    required this._hasBar,
+    required super.mainAxisSize,
+    required super.crossAxisAlignment,
+  }) : super(direction: Axis.vertical);
+
+  bool _hasBar;
+  set hasBar(bool value) {
+    if (value == _hasBar) return;
+    _hasBar = value;
+    markNeedsPaint();
+  }
+
+  @override
+  void defaultPaint(PaintingContext context, Offset offset) {
+    final bar = _hasBar ? firstChild : null;
+    var child = bar == null ? firstChild : childAfter(bar);
+    while (child != null) {
+      context.paintChild(child, _offsetOf(child) + offset);
+      child = childAfter(child);
+    }
+    if (bar != null) context.paintChild(bar, _offsetOf(bar) + offset);
+  }
+
+  Offset _offsetOf(RenderBox child) =>
+      (child.parentData! as FlexParentData).offset;
 }
 
 /// The router's page for a route pushed over a root: its screen slid in on
