@@ -24,6 +24,11 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => CivicFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
       workMark: (state, size) => CivicWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           CivicCodeBlock.lines(lines, label: label, lineNumbers: true),
