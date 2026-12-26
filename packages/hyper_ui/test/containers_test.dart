@@ -174,7 +174,7 @@ void main() {
     final handle = tester.ensureSemantics();
     await show(tester, _quiet['section header']!());
     expect(
-      tester.getSemantics(find.text('CONVERSATIONS THIS WEEK')),
+      tester.getSemantics(find.text('Conversations this week')),
       isSemantics(isHeader: true, label: 'Conversations this week'),
     );
     handle.dispose();

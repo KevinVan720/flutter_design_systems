@@ -62,9 +62,8 @@ extension _Today on _WorkspaceState {
       SliverToBoxAdapter(
         // Its words are those of the sky, not of the plain pages.
         child: Builder(
-          builder: (context) => dataBody(
-            () => _todayBody(width, HyperTheme.of(context)),
-          ),
+          builder: (context) =>
+              dataBody(() => _todayBody(width, HyperTheme.of(context))),
         ),
       ),
     ],
@@ -90,7 +89,11 @@ extension _Today on _WorkspaceState {
     // The timer stands on the sky itself, over the cards.
     Widget under(Widget cards) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [timer, SizedBox(height: wide ? 40 : 28), cards],
+      children: [
+        timer,
+        SizedBox(height: wide ? 40 : 28),
+        cards,
+      ],
     );
     if (width >= 940 * em) {
       return under(

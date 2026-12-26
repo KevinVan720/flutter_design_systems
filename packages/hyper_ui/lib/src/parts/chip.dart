@@ -106,18 +106,27 @@ class HyperChip extends StatelessWidget {
             child: ConstrainedBox(
               constraints: BoxConstraints(
                 minWidth: least?.width ?? 0,
-                minHeight: least?.height ?? part.height(39),
+                minHeight: least?.height ?? part.height(40),
               ),
               child: Padding(
                 padding: part.padding(
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                  const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
                 ),
                 child: Center(
                   widthFactor: 1,
                   heightFactor: 1,
                   child: HyperWords(
+                    // Only the chosen one is firm.
                     style: part
-                        .text(theme.textTheme.control, ink)
+                        .text(
+                          selected
+                              ? theme.textTheme.control
+                              : theme.textTheme.secondary.copyWith(
+                                  fontSize: theme.textTheme.control.fontSize,
+                                  height: theme.textTheme.control.height,
+                                ),
+                          ink,
+                        )
                         .copyWith(color: ink),
                     iconSize: part.look.iconSize ?? 20,
                     child: glyph == null

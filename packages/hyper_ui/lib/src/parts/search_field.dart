@@ -153,7 +153,7 @@ class _HyperSearchFieldState extends State<HyperSearchField> {
         widget.style?.borderRadius == null &&
         HyperTheme.of(context).textFieldStyle?.borderRadius == null;
     final field = HyperFieldShape(
-      height: 42.5,
+      height: 44,
       radius: round ? 100 : 16,
       child: HyperTextField(
         controller: _text,
@@ -200,12 +200,20 @@ class _HyperSearchFieldState extends State<HyperSearchField> {
                       child: Opacity(opacity: t.clamp(0.0, 1.0), child: child),
                     ),
                   ),
-            child: HyperButton.text(
-              onPressed: () {
-                _clear();
-                _focus.unfocus();
-              },
-              child: Text(words.cancelButtonLabel),
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 10),
+              child: HyperIconButton(
+                icon: const HyperIcon(HyperIcons.close, size: 23.5, weight: 2),
+                semanticLabel: words.cancelButtonLabel,
+                // As high as the field.
+                style: const HyperStyle(
+                  minimumSize: WidgetStatePropertyAll(Size.square(44)),
+                ),
+                onPressed: () {
+                  _clear();
+                  _focus.unfocus();
+                },
+              ),
             ),
           ),
         ],

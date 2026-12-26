@@ -59,7 +59,7 @@ class HyperDialog extends StatelessWidget {
             fill: c.float,
             material: HyperMaterial.glass,
             radius: 36,
-            smooth: HyperFace.softer,
+            smooth: HyperFace.soft,
             lift: HyperLift.high,
           ),
           child: RawScrollingBody(
@@ -185,7 +185,7 @@ class _Place extends StatelessWidget {
       child: SafeArea(
         minimum: wide
             ? const EdgeInsets.all(24)
-            : const EdgeInsets.fromLTRB(12, 24, 12, 28),
+            : const EdgeInsets.fromLTRB(12, 24, 12, 32),
         child: Align(
           alignment: wide ? Alignment.center : Alignment.bottomCenter,
           child: AnimatedBuilder(

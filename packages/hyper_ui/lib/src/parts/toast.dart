@@ -64,58 +64,61 @@ class _Toast extends StatelessWidget {
     final piece = HyperGround(
       kind: HyperGroundKind.glass,
       child: part.surface(
-      HyperFace(
-        fill: c.menu,
-        material: HyperMaterial.glass,
-        radius: 18,
-        smooth: HyperFace.soft,
-        lift: HyperLift.high,
-      ),
-      washes: false,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 50),
-        child: Padding(
-          padding: part.padding(
-            const EdgeInsetsDirectional.fromSTEB(18, 9, 14, 9),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    if (title != null)
+        HyperFace(
+          fill: c.menu,
+          material: HyperMaterial.glass,
+          radius: 18,
+          smooth: HyperFace.soft,
+          lift: HyperLift.high,
+        ),
+        washes: false,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
+            padding: part.padding(
+              const EdgeInsetsDirectional.fromSTEB(18, 9, 14, 9),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (title != null)
+                        DefaultTextStyle(
+                          style: part.text(type.bodyStrong, part.ink(c.ink)),
+                          child: title,
+                        ),
                       DefaultTextStyle(
-                        style: part.text(type.bodyStrong, part.ink(c.ink)),
-                        child: title,
+                        style: title == null
+                            ? part.text(
+                                type.body.copyWith(
+                                  fontSize: 15,
+                                  height: 20 / 15,
+                                ),
+                                part.ink(c.ink),
+                              )
+                            : type.secondary,
+                        maxLines: 4,
+                        overflow: TextOverflow.ellipsis,
+                        child: toast.messageWidget ?? Text(toast.message),
                       ),
-                    DefaultTextStyle(
-                      style: title == null
-                          ? part.text(
-                              type.body.copyWith(fontSize: 15, height: 20 / 15),
-                              part.ink(c.ink),
-                            )
-                          : type.secondary,
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      child: toast.messageWidget ?? Text(toast.message),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              if (action != null && run != null) ...[
-                const SizedBox(width: 12),
-                HyperButton.text(
-                  size: HyperButtonSize.small,
-                  onPressed: run,
-                  child: action,
-                ),
+                if (action != null && run != null) ...[
+                  const SizedBox(width: 12),
+                  HyperButton.text(
+                    size: HyperButtonSize.small,
+                    onPressed: run,
+                    child: action,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
-      ),
       ),
     );
     return Semantics(

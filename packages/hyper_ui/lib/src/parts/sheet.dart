@@ -93,7 +93,7 @@ Widget? _head(
                   header: true,
                   child: DefaultTextStyle(
                     style: part.text(
-                      part.theme.textTheme.headline,
+                      part.theme.textTheme.title,
                       part.ink(part.colors.ink),
                     ),
                     textAlign: TextAlign.center,
@@ -204,7 +204,7 @@ class HyperSheet extends StatelessWidget {
                 padding: EdgeInsets.only(
                   top: title == null && onClose == null && trailing == null
                       ? 22
-                      : 12,
+                      : 15,
                 ),
                 child: _body(
                   context,

@@ -274,8 +274,9 @@ class _BarVeil extends StatelessWidget {
   Widget build(BuildContext context) {
     if (shown <= 0.002) return const SizedBox.expand();
     final c = part.colors;
+    final onPicture = hyperHasGround(context);
     final (ground, share) = switch (part.ground) {
-      _ when c.isScene => (c.page, 0.4),
+      _ when onPicture => (c.page, 0.4),
       HyperGroundKind.page || HyperGroundKind.glass => (c.page, 1.0),
       HyperGroundKind.card => (c.card, 1.0),
       HyperGroundKind.sheet => (c.sheet, 1.0),
@@ -293,7 +294,7 @@ class _BarVeil extends StatelessWidget {
       child: const SizedBox.expand(),
     );
     final blur = part.feel.glass!.blur!;
-    if (!c.isScene || blur <= 0) return veil;
+    if (!onPicture || blur <= 0) return veil;
     // On a picture it is blurred away, a little at the bar's foot and wholly
     // behind the title, and goes some of the way back into the picture.
     return Stack(
@@ -395,6 +396,7 @@ class HyperSliverAppBar extends StatefulWidget {
     required this.title,
     this.largeTitle,
     this.subtitle,
+    this.searchField,
     this.leading,
     this.actions = const [],
     this.automaticallyImplyLeading = true,
@@ -413,6 +415,11 @@ class HyperSliverAppBar extends StatefulWidget {
 
   /// A line under the large title.
   final Widget? subtitle;
+
+  /// A field to search the page with, a `HyperSearchField`, under the large
+  /// title. As the page goes up the field folds away first, and the title goes
+  /// after it.
+  final Widget? searchField;
 
   /// What stands before the title, in place of the button back.
   final Widget? leading;
@@ -467,8 +474,13 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
   bool _small = false;
 
   // How far a page has gone where the bar gets its ground, and where the
-  // title stands in it.
-  static const double _groundFrom = 3, _titleFrom = 40;
+  // title stands in it, once the field is folded.
+  static const double _groundFrom = 3, _titleAfter = 27;
+
+  // How high the field to search with is.
+  double _field = 0;
+
+  double get _titleFrom => _field + _titleAfter;
 
   @override
   void didChangeDependencies() {
@@ -528,9 +540,28 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
       maxWidth: widget.maxWidth,
       style: widget.style,
     );
+    final field = widget.searchField;
     return _PinnedTitle(
-      bar: _Bar(bar: bar, titleShows: !large || _small, face: _over ? 1 : 0),
+      bar: _Bar(
+        bar: bar,
+        titleShows: !large || _small,
+        // A large title goes in full ink, not under a veil.
+        face: (large ? _small : _over) ? 1 : 0,
+      ),
       large: large ? _large(context) : null,
+      field: field == null
+          ? null
+          : _column(
+              context,
+              widget.maxWidth,
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: hyperPageMargin(context),
+                ),
+                child: _Folding(gone: _gone, child: field),
+              ),
+            ),
+      onField: (height) => _field = height,
     );
   }
 
@@ -539,8 +570,10 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
     final under = widget.subtitle;
     return ValueListenableBuilder(
       valueListenable: _gone,
-      builder: (context, gone, child) =>
-          Opacity(opacity: (1 - (gone - 8) / 40).clamp(0.0, 1.0), child: child),
+      builder: (context, gone, child) => Opacity(
+        opacity: (1 - (gone - _field - 8) / 18).clamp(0.0, 1.0),
+        child: child,
+      ),
       child: SafeArea(
         top: false,
         bottom: false,
@@ -580,16 +613,140 @@ class _HyperSliverAppBarState extends State<HyperSliverAppBar> {
   }
 }
 
-enum _Slot { bar, large }
+// A field under the large title, which gets lower from its foot as the page
+// goes up; its words go first.
+class _Folding extends StatefulWidget {
+  const _Folding({required this.gone, required this.child});
 
-// A bar that stays at the top of the page, with a large title under it that
-// goes with the page.
+  final ValueListenable<double> gone;
+  final Widget child;
+
+  @override
+  State<_Folding> createState() => _FoldingState();
+}
+
+class _FoldingState extends State<_Folding> {
+  late final Animation<double> _words = Animation.fromValueListenable(
+    widget.gone,
+    transformer: (gone) => (1 - (gone - 8) / 16).clamp(0.0, 1.0),
+  );
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: _Fold(
+      gone: widget.gone,
+      child: HyperFolding(words: _words, child: widget.child),
+    ),
+  );
+}
+
+class _Fold extends SingleChildRenderObjectWidget {
+  const _Fold({required this.gone, super.child});
+
+  final ValueListenable<double> gone;
+
+  @override
+  _RenderFold createRenderObject(BuildContext context) => _RenderFold(gone);
+}
+
+class _RenderFold extends RenderProxyBox {
+  _RenderFold(this._gone);
+
+  final ValueListenable<double> _gone;
+  final LayerHandle<ClipRRectLayer> _cut = LayerHandle();
+
+  double get _left => (size.height - _gone.value).clamp(0.0, size.height);
+
+  // The words stay in the middle of what is left.
+  double get _up => (_left - size.height) / 2;
+
+  @override
+  void attach(PipelineOwner owner) {
+    super.attach(owner);
+    _gone.addListener(_moved);
+  }
+
+  @override
+  void detach() {
+    _gone.removeListener(_moved);
+    super.detach();
+  }
+
+  @override
+  void dispose() {
+    _cut.layer = null;
+    super.dispose();
+  }
+
+  void _moved() {
+    markNeedsPaint();
+    markNeedsSemanticsUpdate();
+  }
+
+  @override
+  Rect? describeApproximatePaintClip(RenderObject child) =>
+      Offset.zero & Size(size.width, _left);
+
+  @override
+  void applyPaintTransform(RenderBox child, Matrix4 transform) =>
+      transform.translateByDouble(0, _up, 0, 1);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) =>
+      position.dy < _left && super.hitTest(result, position: position);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      result.addWithPaintOffset(
+        offset: Offset(0, _up),
+        position: position,
+        hitTest: (result, at) => super.hitTestChildren(result, position: at),
+      );
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    final child = this.child;
+    final left = _left;
+    if (child == null || left <= 0.5) {
+      _cut.layer = null;
+      return;
+    }
+    if (left >= size.height) {
+      _cut.layer = null;
+      context.paintChild(child, offset);
+      return;
+    }
+    final box = Offset.zero & Size(size.width, left);
+    _cut.layer = context.pushClipRRect(
+      needsCompositing,
+      offset,
+      box,
+      RRect.fromRectAndRadius(box, Radius.circular(math.min(left / 2, 22))),
+      (context, offset) => context.paintChild(child, offset + Offset(0, _up)),
+      oldLayer: _cut.layer,
+    );
+  }
+}
+
+enum _Slot { bar, large, field }
+
+// A bar that stays at the top of the page, with a large title and a field to
+// search with under it that go with the page.
 class _PinnedTitle
     extends SlottedMultiChildRenderObjectWidget<_Slot, RenderBox> {
-  const _PinnedTitle({required this.bar, required this.large});
+  const _PinnedTitle({
+    required this.bar,
+    required this.large,
+    required this.field,
+    required this.onField,
+  });
 
   final Widget bar;
-  final Widget? large;
+  final Widget? large, field;
+
+  // Told the field's height as it is laid out.
+  final ValueChanged<double> onField;
 
   @override
   Iterable<_Slot> get slots => _Slot.values;
@@ -598,23 +755,37 @@ class _PinnedTitle
   Widget? childForSlot(_Slot slot) => switch (slot) {
     _Slot.bar => bar,
     _Slot.large => large,
+    _Slot.field => field,
   };
 
   @override
   _RenderPinnedTitle createRenderObject(BuildContext context) =>
-      _RenderPinnedTitle();
+      _RenderPinnedTitle()..onField = onField;
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderPinnedTitle renderObject,
+  ) => renderObject.onField = onField;
 }
 
 class _RenderPinnedTitle extends RenderSliver
     with
         RenderSliverHelpers,
         SlottedContainerRenderObjectMixin<_Slot, RenderBox> {
+  late ValueChanged<double> onField;
+
   RenderBox get _bar => childForSlot(_Slot.bar)!;
   RenderBox? get _large => childForSlot(_Slot.large);
+  RenderBox? get _field => childForSlot(_Slot.field);
 
   // The bar is painted last and hit first.
   @override
-  Iterable<RenderBox> get children => [?_large, ?childForSlot(_Slot.bar)];
+  Iterable<RenderBox> get children => [
+    ?_field,
+    ?_large,
+    ?childForSlot(_Slot.bar),
+  ];
 
   @override
   void setupParentData(RenderObject child) {
@@ -631,8 +802,12 @@ class _RenderPinnedTitle extends RenderSliver
     final box = constraints.asBoxConstraints();
     final bar = _bar..layout(box, parentUsesSize: true);
     final large = _large?..layout(box, parentUsesSize: true);
+    final field = _field?..layout(box, parentUsesSize: true);
     final barHeight = bar.size.height;
-    final largeHeight = large?.size.height ?? 0;
+    final titleHeight = large?.size.height ?? 0;
+    final fieldHeight = field?.size.height ?? 0;
+    final largeHeight = titleHeight + fieldHeight;
+    onField(fieldHeight);
     final gone = constraints.scrollOffset;
     final room = math.max(
       0.0,
@@ -654,8 +829,16 @@ class _RenderPinnedTitle extends RenderSliver
       hasVisualOverflow: true,
     );
     _data(bar).paintOffset = Offset.zero;
+    // The field folds in its place, and only then the title goes.
+    final up = math.max(0, gone - fieldHeight);
     if (large != null) {
-      _data(large).paintOffset = Offset(0, barHeight - gone + pulled);
+      _data(large).paintOffset = Offset(0, barHeight - up + pulled);
+    }
+    if (field != null) {
+      _data(field).paintOffset = Offset(
+        0,
+        barHeight + titleHeight - up + pulled,
+      );
     }
   }
 
@@ -663,8 +846,9 @@ class _RenderPinnedTitle extends RenderSliver
   double childMainAxisPosition(RenderBox child) => _data(child).paintOffset.dy;
 
   @override
-  double? childScrollOffset(RenderObject child) =>
-      child == _large ? _bar.size.height : 0;
+  double? childScrollOffset(RenderObject child) => child == _bar
+      ? 0
+      : _bar.size.height + (child == _field ? _large?.size.height ?? 0 : 0);
 
   @override
   void applyPaintTransform(RenderBox child, Matrix4 transform) =>
@@ -676,7 +860,7 @@ class _RenderPinnedTitle extends RenderSliver
     required double mainAxisPosition,
     required double crossAxisPosition,
   }) {
-    for (final child in [_bar, ?_large]) {
+    for (final child in [_bar, ?_large, ?_field]) {
       if (hitTestBoxChild(
         BoxHitTestResult.wrap(result),
         child,

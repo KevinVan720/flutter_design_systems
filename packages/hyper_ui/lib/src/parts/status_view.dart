@@ -91,10 +91,14 @@ class HyperStatusView extends StatelessWidget {
                   weight: 1.4,
                   applyTextScaling: false,
                   color: part.iconInk(
-                    tone == HyperTone.neutral ? c.mark : tone.of(c),
+                    tone == HyperTone.neutral
+                        ? c.mark.withValues(
+                            alpha: c.mark.a * (c.isDark ? 0.5 : 0.8),
+                          )
+                        : tone.of(c),
                   ),
                 ),
-                SizedBox(height: compact ? 10 : 16),
+                SizedBox(height: compact ? 10 : 12),
               ],
               Semantics(
                 header: true,
@@ -103,8 +107,16 @@ class HyperStatusView extends StatelessWidget {
                   style: part.text(
                     compact
                         ? type.bodyStrong
-                        : type.body.copyWith(fontSize: 19, height: 24 / 19),
-                    part.ink(more == null && !compact ? c.inkMuted : c.ink),
+                        : more == null
+                        ? type.reading.copyWith(fontSize: 15, height: 20 / 15)
+                        : type.title,
+                    part.ink(
+                      more != null || compact
+                          ? c.ink
+                          : c.isDark
+                          ? c.ink.withValues(alpha: c.ink.a * 0.74)
+                          : c.inkFaint,
+                    ),
                   ),
                   textAlign: TextAlign.center,
                   child: title,

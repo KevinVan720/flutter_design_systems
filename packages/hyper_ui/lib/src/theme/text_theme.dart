@@ -117,7 +117,7 @@ class HyperTextTheme with Diagnosticable {
       body: face(17, 22, weight: 430),
       bodyStrong: face(17, 22, weight: firm),
       reading: face(16.3, 22, weight: 440),
-      secondary: face(14.3, 18.6, color: colors.inkMuted),
+      secondary: face(13.8, 18, color: colors.inkMuted),
       label: face(17, 22, weight: firm),
       control: face(14.3, 19, weight: firm),
       caption: face(11.5, 14, weight: firm),

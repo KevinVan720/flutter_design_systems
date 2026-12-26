@@ -741,7 +741,11 @@ class _HyperSwitchState extends State<HyperSwitch> {
     final toEnd = part.direction == TextDirection.ltr ? 1.0 : -1.0;
     final track = part.surface(
       value
-          ? hyperAccentFace(part, radius: 14)
+          ? hyperAccentFace(
+              part,
+              radius: 14,
+              color: part.feel.accent ?? c.switchOn,
+            )
           : HyperFace(
               fill: part.isDisabled
                   ? c.off.withValues(alpha: c.off.a * 0.6)
@@ -765,11 +769,10 @@ class _HyperSwitchState extends State<HyperSwitch> {
               ),
               child: HyperKnob(
                 grown: !part.isDisabled && (part.isOver || _held != null),
-                color: (part.look.iconColor ??
-                        (value ? hyperKnobOn(part) : c.knob))
-                    .withValues(
-                  alpha: part.isDisabled ? 0.85 : 1,
-                ),
+                color:
+                    (part.look.iconColor ??
+                            (value ? hyperKnobOn(part) : c.knob))
+                        .withValues(alpha: part.isDisabled ? 0.85 : 1),
               ),
             ),
           ),

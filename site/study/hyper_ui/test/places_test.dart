@@ -12,8 +12,9 @@ void main() {
   // The timer on Today never settles.
   Future<void> rest(WidgetTester tester) async {
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 350));
-    await tester.pump(const Duration(milliseconds: 350));
+    for (var i = 0; i < 4; i++) {
+      await tester.pump(const Duration(milliseconds: 350));
+    }
   }
 
   Future<StintRepository> launch(

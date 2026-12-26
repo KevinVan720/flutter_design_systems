@@ -20,6 +20,7 @@ import 'common.dart';
 import 'edge_fade.dart';
 import 'kit.dart';
 import 'pill_row.dart';
+import 'places.dart';
 
 /// One place of a [HyperScaffold].
 ///
@@ -207,7 +208,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
           navigationBuilder: (context, details) => wide
               ? _list(context, layers, details, open: open, beside: beside)
               : _dock(context, layers, details, place),
-          body: wide ? _page(context, layers, open, beside) : widget.body,
+          body: wide
+              ? _page(context, layers, open, beside)
+              : HyperPlaces(index: widget.selectedIndex, child: widget.body),
         );
       },
     );
@@ -519,7 +522,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
               ),
             ),
           ColoredBox(
-            color: c.isScene ? c.bar : Color.alphaBlend(c.bar, c.page),
+            color: hyperHasGround(context)
+                ? c.bar
+                : Color.alphaBlend(c.bar, c.page),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -545,7 +550,9 @@ class _HyperScaffoldState extends State<HyperScaffold> {
                   end: Alignment.bottomCenter,
                   colors: [
                     c.page.withValues(alpha: 0),
-                    c.page.withValues(alpha: c.isScene ? 0 : 0.62),
+                    c.page.withValues(
+                      alpha: hyperHasGround(context) ? 0 : 0.62,
+                    ),
                   ],
                 ),
               ),

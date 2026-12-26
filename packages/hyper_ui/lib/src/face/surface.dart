@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -14,11 +13,13 @@ import '../theme/feel.dart';
 import '../theme/glass.dart';
 import '../theme/motion.dart';
 import '../theme/theme.dart';
+import 'bend.dart';
 import 'face.dart';
 import 'fading.dart';
 import 'ground.dart';
 import 'light.dart';
 import 'outline.dart';
+import 'scene.dart' show hyperPictureOf;
 import 'touch.dart';
 
 /// One piece of Hyper: a box of one colour, or of glass, with round corners
@@ -47,6 +48,7 @@ class HyperSurface extends StatefulWidget {
     this.tilts = false,
     this.washes = true,
     this.wash,
+    this.pressBy = 1,
     this.corners = HyperCorners.all,
     this.overhang = EdgeInsets.zero,
     this.opacity,
@@ -74,6 +76,9 @@ class HyperSurface extends StatefulWidget {
 
   /// What is laid over it then; the theme's `HyperColors.wash` when null.
   final Color? wash;
+
+  /// How strongly a press darkens it, 1 being as usual.
+  final double pressBy;
 
   /// Which of its corners are round.
   final HyperCorners corners;
@@ -238,7 +243,7 @@ class _HyperSurfaceState extends State<HyperSurface>
     final washTo = !widget.washes || off
         ? 0.0
         : _pressed
-        ? (colors.isDark ? 0.14 : 0.078)
+        ? (colors.isDark ? 0.12 : 0.078) * widget.pressBy
         : states.contains(WidgetState.focused) && face.line > 0
         ? (colors.isDark ? 0.12 : 0.08)
         : states.contains(WidgetState.hovered)
@@ -400,6 +405,26 @@ class _HyperSurfaceState extends State<HyperSurface>
     final fading = HyperFading.maybeOf(context);
     final child = widget.child;
     final material = widget.face.material;
+    final glass =
+        material == HyperMaterial.glass ||
+            material == HyperMaterial.card && colors.isScene
+        ? _feel.glass
+        : null;
+    // Only what lies on the picture itself bends it, and only where it is
+    // clear: nobody sees it through a blur.
+    final picture =
+        glass != null &&
+            material == HyperMaterial.card &&
+            glass.bend! > 0 &&
+            glass.bendDepth! > 0 &&
+            widget.corners == HyperCorners.all
+        ? hyperPictureOf(
+            context,
+            under: context
+                .findAncestorStateOfType<_HyperSurfaceState>()
+                ?.context,
+          )
+        : null;
     return _Piece(
       numbers: _n,
       face: widget.face,
@@ -408,11 +433,10 @@ class _HyperSurfaceState extends State<HyperSurface>
       isDark: colors.isDark,
       isScene: colors.isScene,
       lift: _feel.lift!,
-      glass:
-          material == HyperMaterial.glass ||
-              material == HyperMaterial.card && colors.isScene
-          ? _feel.glass
-          : null,
+      glass: glass,
+      bent: picture == null
+          ? null
+          : _Bent(picture.$1, picture.$2, _scrolls(context)),
       light: _light?.light,
       group: material == HyperMaterial.glass
           ? BackdropGroup.of(context)?.backdropKey
@@ -429,6 +453,37 @@ class _HyperSurfaceState extends State<HyperSurface>
             ),
     );
   }
+
+  // What moves the piece over the picture without building it.
+  static List<Listenable> _scrolls(BuildContext context) {
+    final list = <Listenable>[];
+    var near = Scrollable.maybeOf(context);
+    while (near != null) {
+      list.add(near.position);
+      near = near.context.findAncestorStateOfType<ScrollableState>();
+    }
+    return list;
+  }
+}
+
+// The picture under a piece, the box it fills and what moves the piece on it.
+class _Bent {
+  _Bent(this.picture, this.scene, this.scrolls)
+    : changes = Listenable.merge([picture, HyperBend.isReady, ...scrolls]);
+
+  final HyperPicture picture;
+  final RenderBox? Function() scene;
+  final List<Listenable> scrolls;
+  final Listenable changes;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _Bent &&
+      other.picture == picture &&
+      listEquals(other.scrolls, scrolls);
+
+  @override
+  int get hashCode => Object.hash(picture, Object.hashAll(scrolls));
 }
 
 class _Piece extends SingleChildRenderObjectWidget {
@@ -441,6 +496,7 @@ class _Piece extends SingleChildRenderObjectWidget {
     required this.isScene,
     required this.lift,
     required this.glass,
+    required this.bent,
     required this.light,
     required this.group,
     required this.mirrors,
@@ -458,6 +514,9 @@ class _Piece extends SingleChildRenderObjectWidget {
 
   /// Its glass; null for a piece of one colour.
   final HyperGlass? glass;
+
+  /// The picture its edge bends; null for a flat edge.
+  final _Bent? bent;
 
   /// What falls on it when a finger presses near it.
   final HyperLight? light;
@@ -505,6 +564,8 @@ class RenderHyperSurface extends RenderProxyBox {
   // Whether the light was on it in the last frame.
   bool _lit = false;
 
+  ui.FragmentShader? _shader;
+
   @override
   bool get alwaysNeedsCompositing => _piece.blurs;
 
@@ -525,6 +586,10 @@ class RenderHyperSurface extends RenderProxyBox {
         old.light?.removeListener(_light);
         piece.light?.addListener(_light);
       }
+      if (old.bent != piece.bent) {
+        old.bent?.changes.removeListener(markNeedsPaint);
+        piece.bent?.changes.addListener(markNeedsPaint);
+      }
     }
     if (old.overhang != piece.overhang) markNeedsLayout();
     markNeedsPaint();
@@ -536,10 +601,12 @@ class RenderHyperSurface extends RenderProxyBox {
     _piece.numbers.addListener(markNeedsPaint);
     _piece.opacity?.addListener(markNeedsPaint);
     _piece.light?.addListener(_light);
+    _piece.bent?.changes.addListener(markNeedsPaint);
   }
 
   @override
   void detach() {
+    _piece.bent?.changes.removeListener(markNeedsPaint);
     _piece.numbers.removeListener(markNeedsPaint);
     _piece.opacity?.removeListener(markNeedsPaint);
     _piece.light?.removeListener(_light);
@@ -550,6 +617,7 @@ class RenderHyperSurface extends RenderProxyBox {
   void dispose() {
     _tilt.layer = null;
     _dropGlass();
+    _shader?.dispose();
     super.dispose();
   }
 
@@ -641,10 +709,14 @@ class RenderHyperSurface extends RenderProxyBox {
     if (face.lift != HyperLift.none && _piece.lift > 0 && shows) {
       _paintShadow(context.canvas, outline, shown);
     }
+    var bends = false;
     if (_piece.blurs && shows) {
       _paintBehind(context, outline, color, shown);
     } else {
       _dropGlass();
+      if (glass != null && shows) {
+        bends = _paintBend(context.canvas, outline, shown);
+      }
       if (alpha > 0.002) outline.draw(context.canvas, Paint()..color = color);
     }
     final canvas = context.canvas;
@@ -652,7 +724,8 @@ class RenderHyperSurface extends RenderProxyBox {
     if (glass != null && shows) {
       _paintLight(canvas, outline, glass.light! * shown);
       if (face.edge == null && glass.rim! > 0) {
-        _paintRim(canvas, outline, glass.rim! * shown);
+        // A bent edge has a rim of the picture's own colours already.
+        _paintRim(canvas, outline, glass.rim! * shown * (bends ? 0.15 : 1));
       }
     }
     final edge = face.edge;
@@ -674,7 +747,9 @@ class RenderHyperSurface extends RenderProxyBox {
       outline.draw(
         context.canvas,
         Paint()
-          ..color = _piece.wash.withValues(alpha: n.wash.x.clamp(0.0, 1.0)),
+          ..color = _piece.wash.withValues(
+            alpha: n.wash.x.clamp(0.0, 1.0) * shown,
+          ),
       );
     }
     if (n.line.x > 0.01) {
@@ -690,6 +765,43 @@ class RenderHyperSurface extends RenderProxyBox {
               ),
           );
     }
+  }
+
+  // Its edge, 7.5 wide, shows the picture from up to 45 further inside, and
+  // that much narrower. Drawn before the tint, which then covers all of the
+  // piece alike. Whether it could be drawn.
+  bool _paintBend(Canvas canvas, HyperOutline outline, double shown) {
+    final bent = _piece.bent;
+    final image = bent?.picture.image;
+    final scene = bent?.scene();
+    if (image == null || scene == null || !scene.attached) return false;
+    final shader = _shader ??= HyperBend.shader();
+    if (shader == null) return false;
+    final glass = _piece.glass!;
+    final box = outline.rect;
+    final radius = math.min(outline.radius, box.shortestSide / 2);
+    final deep = math.min(7.5 * glass.bendDepth!, math.max(radius, 1.0));
+    final ground =
+        box.topLeft -
+        _box.topLeft -
+        MatrixUtils.transformPoint(getTransformTo(scene), Offset.zero);
+    shader
+      ..setFloat(0, box.left)
+      ..setFloat(1, box.top)
+      ..setFloat(2, box.width)
+      ..setFloat(3, box.height)
+      ..setFloat(4, ground.dx)
+      ..setFloat(5, ground.dy)
+      ..setFloat(6, scene.size.width)
+      ..setFloat(7, scene.size.height)
+      ..setFloat(8, radius)
+      ..setFloat(9, deep)
+      ..setFloat(10, 45 * glass.bend!)
+      ..setFloat(11, 0.55 * glass.rim!)
+      ..setFloat(12, shown)
+      ..setImageSampler(0, image, filterQuality: FilterQuality.low);
+    outline.draw(canvas, Paint()..shader = shader);
+    return true;
   }
 
   // What lies behind, blurred and a little more vivid, under the tint.
@@ -711,11 +823,12 @@ class RenderHyperSurface extends RenderProxyBox {
           outer: ColorFilter.matrix(
             _under(
               tint,
-              _piece.isScene || !_piece.isDark
-                  ? 1.3
-                  : _piece.face.lift == HyperLift.high
-                  ? 2.4
-                  : 1.6,
+              _piece.glass!.vividness! *
+                  (_piece.isScene || !_piece.isDark
+                      ? 1.3
+                      : _piece.face.lift == HyperLift.high
+                      ? 2.4
+                      : 1.6),
             ),
           ),
           inner: ui.ImageFilter.blur(

@@ -314,7 +314,7 @@ class _HyperTextFieldState extends State<HyperTextField> {
     final shape = HyperFieldShape.maybeOf(context);
     final glyphs = IconThemeData(
       color: part.iconInk(shape == null ? c.inkMuted : c.hint),
-      size: 20,
+      size: shape == null ? 20 : 22,
     );
     final least = part.look.minimumSize;
     final size = BoxConstraints(
@@ -331,7 +331,7 @@ class _HyperTextFieldState extends State<HyperTextField> {
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
         oneLine ? child : Padding(padding: tall, child: child);
-    final row = Padding(
+    Widget row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
       child: Row(
         // A small button stands at the last of several lines.
@@ -392,6 +392,9 @@ class _HyperTextFieldState extends State<HyperTextField> {
         ],
       ),
     );
+    if (HyperFolding.maybeOf(context) case final words?) {
+      row = FadeTransition(opacity: words, child: row);
+    }
     return HyperSurface(
       states: states,
       feel: part.feel,
@@ -486,7 +489,13 @@ HyperFace hyperWellFace(HyperPart part, {double radius = 16}) {
       ? part.accent
       : null;
   // The line inside the box says that it has the caret: no outline round it.
-  return edge == null
+  // A search field shows a finger its caret alone.
+  final caretAlone =
+      radius > 50 &&
+      !part.isError &&
+      !part.isStrong &&
+      FocusManager.instance.highlightMode == FocusHighlightMode.touch;
+  return edge == null || caretAlone
       ? face.copyWith(line: 0)
       : face.copyWith(
           line: 0,

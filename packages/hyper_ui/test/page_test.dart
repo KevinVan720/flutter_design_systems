@@ -149,6 +149,42 @@ void main() {
     );
   });
 
+  testWidgets('a short name keeps its room beside long ones', (tester) async {
+    await show(
+      tester,
+      width: 340,
+      HyperNavigationBar(
+        destinations: [
+          for (final name in const [
+            'Overview',
+            'Time',
+            'Notifications',
+            'Conversations',
+          ])
+            HyperDestination(
+              icon: const HyperIcon(HyperIcons.home),
+              label: name,
+            ),
+        ],
+        selectedIndex: 0,
+        onDestinationSelected: (_) {},
+      ),
+    );
+    final short = tester.renderObject<RenderBox>(find.text('Time'));
+    expect(short.getMaxIntrinsicWidth(double.infinity), greaterThan(10));
+    expect(
+      short.size.width,
+      closeTo(short.getMaxIntrinsicWidth(double.infinity), 0.5),
+    );
+    // Of the long ones the longest gives way.
+    final long = tester.renderObject<RenderBox>(find.text('Conversations'));
+    expect(
+      long.size.width,
+      lessThan(long.getMaxIntrinsicWidth(double.infinity)),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a menu opens from the edge it is given', (tester) async {
     for (final align in [RawPopoverAlign.start, RawPopoverAlign.end]) {
       await show(

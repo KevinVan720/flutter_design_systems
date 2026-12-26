@@ -120,6 +120,8 @@ class _HyperTimeWheelsState extends State<HyperTimeWheels> {
         (row) => _time.replacing(hour: _time.hour % 12 + row * 12),
       ));
     }
+    // A time's own sign between its figures: "12:30", "12.30".
+    final sign = RegExp('[hHkK]+([^a-zA-Z]+)m').firstMatch(pattern)?.group(1);
     final size = MediaQuery.textScalerOf(context).scale(16) / 16;
     return SizedBox(
       // Two wheels are narrower than the buttons under them.
@@ -138,6 +140,12 @@ class _HyperTimeWheelsState extends State<HyperTimeWheels> {
               visibleItemCount: MediaQuery.sizeOf(context).height < 560 ? 3 : 5,
               isLarge: true,
               autofocus: true,
+              separators: [
+                for (var i = 1; i < wheels.length; i++)
+                  halves && (periodFirst ? i == 1 : i == wheels.length - 1)
+                      ? null
+                      : sign?.trim(),
+              ],
               columns: [for (final (column, _, _) in wheels) column],
               selection: [for (final (_, row, _) in wheels) row],
               onChanged: (next) => setState(() {

@@ -54,6 +54,7 @@ class HyperColors with Diagnosticable {
     required this.wash,
     required this.scrim,
     required this.veil,
+    this.switchOn,
     this.isScene = false,
   });
 
@@ -64,8 +65,8 @@ class HyperColors with Diagnosticable {
     card: Color(0xFFFFFFFF),
     sheet: Color(0xFFF3F3F3),
     cardOnSheet: Color(0xFFFFFFFF),
-    float: Color(0xB0FFFFFF),
-    menu: Color(0xB0FFFFFF),
+    float: Color(0xF7FFFFFF),
+    menu: Color(0xEBFFFFFF),
     bar: Color(0x94FFFFFF),
     chosen: Color(0x14000000),
     held: Color(0x29000000),
@@ -118,7 +119,8 @@ class HyperColors with Diagnosticable {
     button: Color(0xFF2D2D2D),
     buttonOnCard: Color(0xFF434343),
     buttonInk: Color(0xFFD9D9D9),
-    off: Color(0xFF505050),
+    // As light a step on a sheet's card as on a page's.
+    off: Color(0x33FFFFFF),
     track: Color(0x26FFFFFF),
     knob: Color(0xFFFFFFFF),
     ink: Color(0xFFF2F2F2),
@@ -128,7 +130,8 @@ class HyperColors with Diagnosticable {
     inkOff: Color(0xFF6A6A6A),
     label: Color(0xFF787E96),
     mark: Color(0xFF6A6A6A),
-    accent: Color(0xFF277AF7),
+    accent: Color(0xFF4788FF),
+    switchOn: Color(0xFF277AF7),
     onAccent: Color(0xFFFFFFFF),
     danger: Color(0xFFFF4D43),
     success: Color(0xFF35C274),
@@ -277,6 +280,10 @@ class HyperColors with Diagnosticable {
   /// What is on, what is chosen and the main action.
   final Color accent;
 
+  /// A switch that is on, where it is another shade than the [accent]; the
+  /// accent itself when null.
+  final Color? switchOn;
+
   /// Words and icons on [accent].
   final Color onAccent;
 
@@ -339,8 +346,10 @@ class HyperColors with Diagnosticable {
       track: toInk(0.42),
       rule: toInk(0.5),
       bars: toInk(0.5),
-      // In the dark a pale accent takes dark words.
-      accent: vivid(accent),
+      // In the dark a pale accent takes dark words. It is read on a grey piece
+      // as well.
+      accent: isDark ? Color.lerp(accent, ink, 0.8) : vivid(accent),
+      switchOn: vivid(switchOn ?? accent),
       onAccent: isDark ? const Color(0xFF000000) : const Color(0xFFFFFFFF),
       danger: vivid(danger),
       success: vivid(success),
@@ -382,6 +391,7 @@ class HyperColors with Diagnosticable {
     Color? label,
     Color? mark,
     Color? accent,
+    Color? switchOn,
     Color? onAccent,
     Color? danger,
     Color? success,
@@ -422,6 +432,8 @@ class HyperColors with Diagnosticable {
     label: label ?? this.label,
     mark: mark ?? this.mark,
     accent: accent ?? this.accent,
+    // A shade of the old accent does not go with a new one.
+    switchOn: switchOn ?? (accent == null ? this.switchOn : null),
     onAccent: onAccent ?? this.onAccent,
     danger: danger ?? this.danger,
     success: success ?? this.success,
@@ -463,6 +475,7 @@ class HyperColors with Diagnosticable {
     label,
     mark,
     accent,
+    switchOn ?? accent,
     onAccent,
     danger,
     success,
@@ -508,6 +521,7 @@ class HyperColors with Diagnosticable {
       label: l(a.label, b.label),
       mark: l(a.mark, b.mark),
       accent: l(a.accent, b.accent),
+      switchOn: l(a.switchOn ?? a.accent, b.switchOn ?? b.accent),
       onAccent: l(a.onAccent, b.onAccent),
       danger: l(a.danger, b.danger),
       success: l(a.success, b.success),

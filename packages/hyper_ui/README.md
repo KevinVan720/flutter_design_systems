@@ -1,7 +1,8 @@
 # hyper_ui
 
 Flutter controls in white groups on pale grey, with one blue for what is on and large, quiet titles that shrink into
-the bar. A card sinks and tilts under a finger, a pill carries what is chosen, and dialogs rise from a phone's foot.
+the bar. Bars, menus and dialogs are glass, a button turns into its menu, and on a picture the cards become clear and
+bend it at their edge.
 
 The look follows Xiaomi's HyperOS as closely as public material allows. The package is independent: it is neither made
 nor endorsed by Xiaomi, and has none of its artwork, icons or typefaces.

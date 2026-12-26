@@ -328,7 +328,7 @@ void main() {
     await clear(tester);
   });
 
-  testWidgets('a sheet\'s head: the grip at 7, the title at 34', (
+  testWidgets('a sheet\'s head: the grip at 7, the title at 37', (
     tester,
   ) async {
     await _app(
@@ -351,7 +351,7 @@ void main() {
     final top = tester.getRect(find.byType(HyperSheet)).top;
     expect(
       tester.getCenter(find.text('Edit folder')).dy - top,
-      closeTo(34, 0.5),
+      closeTo(37, 0.5),
     );
     final grip = find.byWidgetPredicate(
       (v) => v is SizedBox && v.width == 56 && v.height == 3,

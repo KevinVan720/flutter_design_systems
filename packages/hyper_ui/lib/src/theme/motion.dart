@@ -37,13 +37,19 @@ abstract final class HyperMotion {
   /// A card that tilts.
   static const tilt = RawMotion.spring(dampingRatio: 0.6, stiffness: 400);
 
-  /// A menu, a popover or a note: it springs open and goes at once.
+  /// A popover or a note: it springs open and goes at once.
   static const pop = RawMotion.timed(
     duration: Duration(milliseconds: 480),
     reverseDuration: Duration(milliseconds: 150),
     curve: HyperSpringCurve(0.82, 362.5, 0.48),
     reverseCurve: Cubic(0.32, 0, 0.67, 0),
   );
+
+  /// A menu growing out of its button, and going back into it.
+  static const menu = RawMotion.spring(dampingRatio: 0.86, stiffness: 273);
+
+  /// The pages of two places next to each other.
+  static const places = RawMotion.spring(dampingRatio: 0.92, stiffness: 341);
 
   /// A dialog rising from the foot of the screen.
   static const dialog = RawMotion.spring(dampingRatio: 0.82, stiffness: 438.6);

@@ -9,6 +9,7 @@ import '../icons/icons.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'growing.dart' show HyperMenuOpened;
 import 'row_layout.dart';
 
 /// A row of a list: something before it, a line or two of words and something
@@ -206,12 +207,20 @@ class _Row extends StatelessWidget {
     final second = tile.subtitle;
     final hint = tile._kind == _RowKind.hint;
     final mark = tile.showArrow
-        ? const HyperRowArrow()
+        ? HyperRowArrow(isFirm: hint)
         : tile._kind == _RowKind.choice
         ? const HyperRowArrow(opensChoice: true)
         : null;
     final end = tile.trailing;
     final value = part.isDisabled ? c.inkOff : c.inkFaint;
+    // While its choice is open it stays pressed, and the choice stands where
+    // its value did.
+    final opened = tile._kind == _RowKind.choice
+        ? HyperMenuOpened.maybeOf(context)
+        : null;
+    Widget fades(Widget child) => opened == null
+        ? child
+        : FadeTransition(opacity: opened.rest, child: child);
     final words = end == null
         ? null
         : DefaultTextStyle(
@@ -223,12 +232,18 @@ class _Row extends StatelessWidget {
             child: end,
           );
     return HyperSurface(
-      states: part.states,
+      states: {
+        ...part.states,
+        if (opened?.isOpen ?? false) WidgetState.pressed,
+      },
       feel: part.feel,
+      // Under a finger a row gets darker than one whose choice is open.
+      pressBy: opened?.isOpen ?? false ? 1 : 1.55,
       corners: part.isFocused || hint ? HyperCorners.all : place.corners,
       face: part
           .face(
             HyperFace(
+              radius: hint ? 12 : 20,
               fill: hint
                   ? part.ground.fillColor(c)
                   : tile.selected
@@ -253,7 +268,7 @@ class _Row extends StatelessWidget {
                   .scale(
                     second == null
                         ? 9
-                        : 15.5 + part.theme.density.heightDelta / 2,
+                        : 14.7 + part.theme.density.heightDelta / 2,
                   ),
             ),
           ),
@@ -264,10 +279,16 @@ class _Row extends StatelessWidget {
               words: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
                 children: [
                   DefaultTextStyle(
                     style: part.text(
-                      hint ? type.secondary : type.bodyStrong,
+                      hint
+                          ? type.secondary.copyWith(
+                              fontSize: 15,
+                              height: 20 / 15,
+                            )
+                          : type.bodyStrong,
                       part.ink(switch (tile._kind) {
                         _RowKind.link => part.accent,
                         _ => c.ink,
@@ -279,6 +300,7 @@ class _Row extends StatelessWidget {
                     DefaultTextStyle(
                       style: type.secondary.copyWith(
                         color: part.isDisabled ? c.inkOff : c.inkMuted,
+                        height: 16 / type.secondary.fontSize!,
                       ),
                       child: second,
                     ),
@@ -288,13 +310,15 @@ class _Row extends StatelessWidget {
                   ? words
                   : words == null
                   ? mark
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Flexible(child: words),
-                        const SizedBox(width: 8),
-                        mark,
-                      ],
+                  : fades(
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(child: words),
+                          const SizedBox(width: 7),
+                          mark,
+                        ],
+                      ),
                     ),
             ),
           ),
@@ -308,20 +332,27 @@ class _Row extends StatelessWidget {
 /// that opens a choice. Not exported.
 class HyperRowArrow extends StatelessWidget {
   /// The arrow.
-  const HyperRowArrow({super.key, this.opensChoice = false});
+  const HyperRowArrow({
+    super.key,
+    this.opensChoice = false,
+    this.isFirm = false,
+  });
 
   /// Whether it is the double one.
   final bool opensChoice;
 
+  /// Whether it is darker and thicker, as on a hint.
+  final bool isFirm;
+
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.only(end: 4),
-    child: HyperIcon(
-      opensChoice ? HyperIcons.updown : HyperIcons.go,
-      size: 15,
-      color: HyperTheme.of(context).colors.mark,
-      applyTextScaling: false,
-    ),
+  Widget build(BuildContext context) => HyperIcon(
+    opensChoice ? HyperIcons.updown : HyperIcons.go,
+    size: 14,
+    weight: isFirm ? 2.1 : 1.5,
+    color: isFirm
+        ? HyperTheme.of(context).colors.inkMuted
+        : HyperTheme.of(context).colors.mark,
+    applyTextScaling: false,
   );
 }
 

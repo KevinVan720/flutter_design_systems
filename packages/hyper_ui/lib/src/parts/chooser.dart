@@ -78,6 +78,7 @@ class _HyperChooserState extends State<HyperChooser> {
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: hyperOpeningMotion,
+    consumeOutsideTaps: true,
     semanticLabel: widget.semanticLabel ?? widget.title,
     placement: _placement,
     anchorBuilder: (context, anchor) => widget.fieldBuilder(

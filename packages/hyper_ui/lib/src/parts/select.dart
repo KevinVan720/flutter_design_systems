@@ -9,6 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'growing.dart';
 import 'kit.dart';
 import 'opening.dart';
 
@@ -129,7 +130,8 @@ class HyperSelect<T extends Object> extends StatelessWidget {
       isOptionEnabled: (option) =>
           items.firstWhere((item) => item.value == option).enabled,
       presentation: RawSelectPopover<T>(
-        motion: hyperOpeningMotion,
+        motion: HyperMotion.menu,
+        consumeOutsideTaps: true,
         placement: const RawPopoverPlacement(gap: 8),
         surfaceBuilder: (context, info, menu) => HyperMenuPanel(
           info: info,
@@ -209,22 +211,27 @@ class HyperMenuPanel extends StatelessWidget {
       style,
       HyperTheme.of(context).menuStyle,
     ], const {});
-    final opened = info;
-    return HyperOpening(
-      part: part,
-      animation: opened?.animation,
-      from: opened == null
-          ? Alignment.center
-          : hyperGrowsFrom(opened, part.direction),
-      face: HyperFace(
-        fill: part.colors.menu,
-        material: HyperMaterial.glass,
-        radius: 22,
-        smooth: HyperFace.soft,
-        lift: HyperLift.high,
-      ),
-      child: child,
+    final face = HyperFace(
+      fill: part.colors.menu,
+      material: HyperMaterial.glass,
+      radius: 22,
+      smooth: HyperFace.soft,
+      lift: HyperLift.high,
     );
+    return switch (info) {
+      final info? => HyperGrowing(
+        part: part,
+        face: face,
+        info: info,
+        child: child,
+      ),
+      null => HyperOpening(
+        part: part,
+        animation: null,
+        face: face,
+        child: child,
+      ),
+    };
   }
 }
 
@@ -314,11 +321,16 @@ class HyperMenuRow extends StatelessWidget {
                   ],
                   if (chosen) ...[
                     const SizedBox(width: 14),
-                    HyperIcon(
-                      HyperIcons.check,
-                      size: 20,
-                      weight: 2.2,
-                      color: ink,
+                    SizedBox(
+                      width: 20,
+                      child: Center(
+                        child: HyperIcon(
+                          HyperIcons.check,
+                          size: 15,
+                          weight: 3,
+                          color: ink,
+                        ),
+                      ),
                     ),
                   ],
                 ],
@@ -348,6 +360,10 @@ class HyperMenuRow extends StatelessWidget {
 typedef HyperMenuEntry = RawMenuEntry;
 
 /// A menu of actions that opens from what [builder] draws.
+///
+/// A button turns into its menu, which stands in its place while it is open.
+/// From a row, a `HyperListTile.choice`, it opens over the row's end, and from
+/// a [HyperToolbar] beside the bar.
 ///
 /// ```dart
 /// HyperMenu(
@@ -386,8 +402,8 @@ class HyperMenu extends StatelessWidget {
   /// Draws what opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Which edge the menu shares with what opens it: the end, as under a button
-  /// at a bar's end, or the start, as under a button with words.
+  /// Which edge the menu shares with what opens it: the end, as at a button at
+  /// a bar's end, or the start, as at a button with words.
   final RawPopoverAlign align;
 
   /// What a screen reader calls the menu.
@@ -405,18 +421,27 @@ class HyperMenu extends StatelessWidget {
     );
     // An icon on one row gives every row its room: the words line up.
     final icons = entries.any((entry) => entry.leading != null);
+    // Over a bar of tools it stands next to it; else over its button.
+    final beside = HyperToolbarScope.of(context);
     return RawPopover(
-      motion: hyperOpeningMotion,
+      motion: HyperMotion.menu,
       arrowKeyNavigation: true,
+      // A tap beside it closes it and does nothing else.
+      consumeOutsideTaps: true,
       semanticLabel: semanticLabel,
       placement: RawPopoverPlacement(
-        gap: 6,
         margin: 12,
         align: align,
         matchAnchorWidth: false,
         maxWidth: 288,
       ),
-      anchorBuilder: builder,
+      positionDelegate: (at) =>
+          hyperMenuPlace(at, align: align, beside: beside),
+      anchorBuilder: (context, anchor) => HyperMenuOpener(
+        isOpen: anchor.isOpen,
+        goes: !beside,
+        child: Builder(builder: (context) => builder(context, anchor)),
+      ),
       overlayBuilder: (context, info) => hyperMenuList(info, [
         for (final entry in entries)
           if (entry.divider)

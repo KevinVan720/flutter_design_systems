@@ -21,26 +21,56 @@ import 'package:flutter/painting.dart' show ColorProperty;
 @immutable
 class HyperGlass with Diagnosticable {
   /// Glass with the values given; the rest are the next place's.
-  const HyperGlass({this.color, this.tint, this.blur, this.rim, this.light})
-    : assert(tint == null || tint >= 0),
-      assert(blur == null || blur >= 0),
-      assert(rim == null || rim >= 0),
-      assert(light == null || light >= 0);
+  const HyperGlass({
+    this.color,
+    this.tint,
+    this.blur,
+    this.vividness,
+    this.rim,
+    this.light,
+    this.bend,
+    this.bendDepth,
+  }) : assert(tint == null || tint >= 0),
+       assert(blur == null || blur >= 0),
+       assert(vividness == null || vividness >= 0),
+       assert(rim == null || rim >= 0),
+       assert(light == null || light >= 0),
+       assert(bend == null || bend >= 0),
+       assert(bendDepth == null || bendDepth >= 0);
 
   /// Hyper as it was designed.
-  static const HyperGlass full = HyperGlass(tint: 1, blur: 1, rim: 1, light: 1);
+  static const HyperGlass full = HyperGlass(
+    tint: 1,
+    blur: 1,
+    vividness: 1,
+    rim: 1,
+    light: 1,
+    bend: 1,
+    bendDepth: 1,
+  );
 
-  /// Milkier, with half a rim and little light.
+  /// Milkier, with half a rim, little light and a flat edge.
   static const HyperGlass quiet = HyperGlass(
     tint: 1.25,
     blur: 1,
+    vividness: 1,
     rim: 0.5,
     light: 0.4,
+    bend: 0,
+    bendDepth: 1,
   );
 
   /// None: solid pieces with a shadow. Someone who asks their system for more
   /// contrast always gets it.
-  static const HyperGlass off = HyperGlass(tint: 100, blur: 0, rim: 0, light: 0);
+  static const HyperGlass off = HyperGlass(
+    tint: 100,
+    blur: 0,
+    vividness: 1,
+    rim: 0,
+    light: 0,
+    bend: 0,
+    bendDepth: 1,
+  );
 
   /// The colour the glass is tinted with; each piece's own when null.
   final Color? color;
@@ -52,11 +82,21 @@ class HyperGlass with Diagnosticable {
   /// How far what lies behind is blurred.
   final double? blur;
 
+  /// How strong the colours behind it come through; at 0 they are grey.
+  final double? vividness;
+
   /// How bright the thin rim is.
   final double? rim;
 
   /// How bright the light is that wells up under a finger.
   final double? light;
+
+  /// How far the edge of a clear piece bends the picture behind it, as a card
+  /// does on a page with a picture; 0 for a flat edge.
+  final double? bend;
+
+  /// How wide that edge is.
+  final double? bendDepth;
 
   /// This with [other]'s values over it where [other] gives them.
   HyperGlass merge(HyperGlass? other) => other == null
@@ -65,8 +105,11 @@ class HyperGlass with Diagnosticable {
           color: other.color ?? color,
           tint: other.tint ?? tint,
           blur: other.blur ?? blur,
+          vividness: other.vividness ?? vividness,
           rim: other.rim ?? rim,
           light: other.light ?? light,
+          bend: other.bend ?? bend,
+          bendDepth: other.bendDepth ?? bendDepth,
         );
 
   /// This with the values given changed.
@@ -74,14 +117,20 @@ class HyperGlass with Diagnosticable {
     Color? color,
     double? tint,
     double? blur,
+    double? vividness,
     double? rim,
     double? light,
+    double? bend,
+    double? bendDepth,
   }) => HyperGlass(
     color: color ?? this.color,
     tint: tint ?? this.tint,
     blur: blur ?? this.blur,
+    vividness: vividness ?? this.vividness,
     rim: rim ?? this.rim,
     light: light ?? this.light,
+    bend: bend ?? this.bend,
+    bendDepth: bendDepth ?? this.bendDepth,
   );
 
   /// Between [a] and [b].
@@ -97,8 +146,11 @@ class HyperGlass with Diagnosticable {
           : Color.lerp(from, to, t),
       tint: l(a.tint, b.tint),
       blur: l(a.blur, b.blur),
+      vividness: l(a.vividness, b.vividness),
       rim: l(a.rim, b.rim),
       light: l(a.light, b.light),
+      bend: l(a.bend, b.bend),
+      bendDepth: l(a.bendDepth, b.bendDepth),
     );
   }
 
@@ -108,11 +160,15 @@ class HyperGlass with Diagnosticable {
       other.color == color &&
       other.tint == tint &&
       other.blur == blur &&
+      other.vividness == vividness &&
       other.rim == rim &&
-      other.light == light;
+      other.light == light &&
+      other.bend == bend &&
+      other.bendDepth == bendDepth;
 
   @override
-  int get hashCode => Object.hash(color, tint, blur, rim, light);
+  int get hashCode =>
+      Object.hash(color, tint, blur, vividness, rim, light, bend, bendDepth);
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
@@ -121,7 +177,10 @@ class HyperGlass with Diagnosticable {
       ..add(ColorProperty('color', color, defaultValue: null))
       ..add(DoubleProperty('tint', tint, defaultValue: null))
       ..add(DoubleProperty('blur', blur, defaultValue: null))
+      ..add(DoubleProperty('vividness', vividness, defaultValue: null))
       ..add(DoubleProperty('rim', rim, defaultValue: null))
-      ..add(DoubleProperty('light', light, defaultValue: null));
+      ..add(DoubleProperty('light', light, defaultValue: null))
+      ..add(DoubleProperty('bend', bend, defaultValue: null))
+      ..add(DoubleProperty('bendDepth', bendDepth, defaultValue: null));
   }
 }

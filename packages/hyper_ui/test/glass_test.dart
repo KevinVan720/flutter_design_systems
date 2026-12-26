@@ -44,7 +44,7 @@ Widget _glass({HyperMaterial material = HyperMaterial.glass}) => Builder(
   builder: (context) => HyperSurface(
     key: _pane,
     face: HyperFace(
-      fill: HyperTheme.of(context).colors.menu,
+      fill: HyperTheme.of(context).colors.bar,
       material: material,
       radius: 20,
     ),
@@ -174,9 +174,8 @@ void main() {
         body: const SizedBox.expand(),
       ),
     );
-    Color name() => DefaultTextStyle.of(
-      tester.element(find.text('Time')),
-    ).style.color!;
+    Color name() =>
+        DefaultTextStyle.of(tester.element(find.text('Time'))).style.color!;
     await show(tester, app(const HyperBackdrop(shade: _shade)));
     expect(name().computeLuminance(), greaterThan(0.5));
     await show(tester, app(null));
@@ -215,10 +214,7 @@ void main() {
     );
     TextStyle of(String words) =>
         DefaultTextStyle.of(tester.element(find.text(words))).style;
-    expect(
-      of('Finish setting up').fontSize,
-      lessThan(of('Sort by').fontSize!),
-    );
+    expect(of('Finish setting up').fontSize, lessThan(of('Sort by').fontSize!));
     expect(of('Add a place').color, HyperColors.light.accent);
     for (final words in ['Finish setting up', 'Sort by', 'Add a place']) {
       await tester.tap(find.text(words));

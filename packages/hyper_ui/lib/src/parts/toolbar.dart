@@ -111,15 +111,13 @@ class HyperToolbar extends StatelessWidget {
                     : part.ground == HyperGroundKind.page
                     ? part.colors.card
                     : part.ground.fillColor(part.colors),
-                material: isFloating
-                    ? HyperMaterial.glass
-                    : HyperMaterial.card,
+                material: isFloating ? HyperMaterial.glass : HyperMaterial.card,
                 radius: 100,
                 lift: isFloating ? HyperLift.low : HyperLift.none,
               ),
               child: Padding(
                 padding: part.padding(const EdgeInsets.all(4)),
-                child: line,
+                child: HyperToolbarScope(child: line),
               ),
             )
           : line,

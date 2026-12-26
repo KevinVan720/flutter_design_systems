@@ -94,6 +94,13 @@ extension _Tasks on _WorkspaceState {
       pane: room && !selecting,
       whole: true,
       pageKey: const PageStorageKey('tasks'),
+      searchField: HyperSearchField(
+        controller: search,
+        hintText: w.titleOrId,
+        semanticLabel: w.search,
+        showCancel: !room,
+        onChanged: (v) => c.filter((f) => f.search = v),
+      ),
       leading: selecting
           ? HyperIconButton.plain(
               icon: const HyperIcon(HyperIcons.close),
@@ -136,14 +143,7 @@ extension _Tasks on _WorkspaceState {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HyperSearchField(
-                controller: search,
-                hintText: w.titleOrId,
-                semanticLabel: w.search,
-                showCancel: !room,
-                onChanged: (v) => c.filter((f) => f.search = v),
-              ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 8),
               RawChipGroup(
                 spacing: 8,
                 runSpacing: 8,

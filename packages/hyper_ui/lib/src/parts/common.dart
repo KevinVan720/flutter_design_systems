@@ -236,6 +236,36 @@ class HyperDockScope extends InheritedWidget {
   bool updateShouldNotify(HyperDockScope old) => false;
 }
 
+/// A bar of tools: a menu that opens in one stands beside it. Not exported.
+class HyperToolbarScope extends InheritedWidget {
+  /// Tells [child].
+  const HyperToolbarScope({super.key, required super.child});
+
+  /// Whether [context] is in one.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HyperToolbarScope>() != null;
+
+  @override
+  bool updateShouldNotify(HyperToolbarScope old) => false;
+}
+
+/// A field that folds away under a page's title: its words go before it does.
+/// Not exported.
+class HyperFolding extends InheritedWidget {
+  /// Tells [child].
+  const HyperFolding({super.key, required this.words, required super.child});
+
+  /// How much of the words shows.
+  final Animation<double> words;
+
+  /// That of the field at [context]; null for a field that stays.
+  static Animation<double>? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HyperFolding>()?.words;
+
+  @override
+  bool updateShouldNotify(HyperFolding old) => words != old.words;
+}
+
 /// White or black, whichever shows better on [color].
 Color hyperOn(Color color) => color.computeLuminance() > 0.42
     ? const Color(0xFF000000)
@@ -437,6 +467,7 @@ Widget? hyperFoot(List<Widget> actions, {double gap = 23}) => actions.isEmpty
     ? null
     : Padding(
         padding: EdgeInsets.only(top: gap),
+        // Over each other the last, the main one, stands on top.
         child: RawActionBar(
           spacing: 12,
           overflowSpacing: 12,

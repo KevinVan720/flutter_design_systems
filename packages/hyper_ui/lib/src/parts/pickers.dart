@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart' show OverflowBoxFit;
@@ -387,9 +388,8 @@ class HyperDialPicker extends StatelessWidget {
                         !off &&
                         (part.isOver ||
                             part.states.contains(WidgetState.dragged)),
-                    color: (part.look.iconColor ?? hyperKnobOn(part)).withValues(
-                      alpha: off ? 0.8 : 1,
-                    ),
+                    color: (part.look.iconColor ?? hyperKnobOn(part))
+                        .withValues(alpha: off ? 0.8 : 1),
                   ),
                 ),
               ),
@@ -554,6 +554,8 @@ class HyperWheelPicker extends StatelessWidget {
     required this.selection,
     required this.onChanged,
     this.semanticLabel,
+    this.headings,
+    this.separators,
     this.visibleItemCount = 5,
     this.isLarge = false,
     this.autofocus = false,
@@ -571,6 +573,13 @@ class HyperWheelPicker extends StatelessWidget {
 
   /// Its name for a screen reader.
   final String? semanticLabel;
+
+  /// Words over the wheels, one for each: "H" and "M".
+  final List<String>? headings;
+
+  /// What stands between two wheels beside the chosen rows, such as a colon:
+  /// one less than there are wheels, null where there is nothing.
+  final List<String?>? separators;
 
   /// How many rows a wheel shows.
   final int visibleItemCount;
@@ -591,14 +600,22 @@ class HyperWheelPicker extends StatelessWidget {
       if (onChanged == null) WidgetState.disabled,
     });
     final c = rest.colors;
-    final text = isLarge
-        ? rest.theme.textTheme.display
-        : rest.theme.textTheme.largeTitle.copyWith(fontSize: 28, height: 1.2);
+    final type = rest.theme.textTheme;
+    // Figures are large, and words small enough to be read whole.
+    final text = _light(type.display, isLarge ? 55.5 : 39);
+    final words = type.largeTitle.copyWith(
+      fontSize: isLarge ? 30 : 26,
+      height: 1.2,
+    );
+    final isWords = [
+      for (final column in columns)
+        column.itemCount > 0 && !_figure.hasMatch(column.itemLabel(0)),
+    ];
     // A wheel keeps its rows whole, so past 130 % its figures stay as they are.
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
     final row = math.max(
-      isLarge ? 58.0 : 48.0,
-      scaler.scale(text.fontSize!) * 1.2 + 6,
+      isLarge ? 55.0 : 45.5,
+      scaler.scale(text.fontSize!) * text.height! + 0.5,
     );
     return RawPicker(
       columns: (_) => columns,
@@ -618,6 +635,7 @@ class HyperWheelPicker extends StatelessWidget {
         loop: columns[item.column].looping
             ? columns[item.column].itemCount
             : null,
+        blurs: isLarge && !rest.isStrong,
         child: Center(
           child: FittedBox(
             fit: BoxFit.scaleDown,
@@ -626,7 +644,7 @@ class HyperWheelPicker extends StatelessWidget {
               maxLines: 1,
               textScaler: scaler,
               style: rest.text(
-                text,
+                isWords[item.column] ? words : text,
                 rest.isDisabled || !item.enabled ? c.inkOff : c.ink,
               ),
             ),
@@ -641,21 +659,82 @@ class HyperWheelPicker extends StatelessWidget {
         wheel,
         row,
       ),
-      layoutBuilder: (context, list) => Row(
-        children: [
-          for (final (i, wheel) in list.indexed) ...[
-            if (i > 0)
-              SizedBox(
-                width: rest.isStrong ? 1 : 0.5,
-                height: row * 2.4,
-                child: ColoredBox(color: c.rule),
-              ),
-            Expanded(child: wheel),
+      layoutBuilder: (context, list) {
+        final heads = headings;
+        final wheels = Row(
+          children: [
+            for (final (i, wheel) in list.indexed) ...[
+              if (i > 0)
+                SizedBox(
+                  width: 0,
+                  child: switch (separators?.elementAtOrNull(i - 1)) {
+                    final mark? => ExcludeSemantics(
+                      child: OverflowBox(
+                        maxWidth: double.infinity,
+                        fit: OverflowBoxFit.deferToChild,
+                        child: Text(
+                          mark,
+                          textScaler: scaler,
+                          style: rest.text(
+                            type.largeTitle.copyWith(
+                              fontSize: text.fontSize! * 0.8,
+                              // Its dots stand in the middle of the figures.
+                              height: 0.94,
+                            ),
+                            rest.isDisabled ? c.inkOff : c.ink,
+                          ),
+                        ),
+                      ),
+                    ),
+                    null => null,
+                  },
+                ),
+              Expanded(child: wheel),
+            ],
           ],
-        ],
-      ),
+        );
+        if (heads == null) return wheels;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ExcludeSemantics(
+              child: Row(
+                children: [
+                  for (final head in heads)
+                    Expanded(
+                      child: Text(
+                        head,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        style: type.control.copyWith(
+                          color: rest.isDisabled ? c.inkOff : c.ink,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 2),
+            wheels,
+          ],
+        );
+      },
     );
   }
+
+  // One or two digits, in any script.
+  static final RegExp _figure = RegExp(r'^\p{Nd}{1,2}$', unicode: true);
+
+  // Large and thin.
+  static TextStyle _light(TextStyle own, double size) => own.copyWith(
+    fontSize: size,
+    height: 1,
+    letterSpacing: 0,
+    fontWeight: FontWeight.w300,
+    fontVariations: own.fontVariations == null
+        ? null
+        : const [FontVariation.weight(340)],
+  );
 
   Widget _wheel(HyperPart part, Widget wheel, double row) => Stack(
     alignment: Alignment.center,
@@ -703,6 +782,7 @@ class _WheelRow extends StatelessWidget {
     required this.index,
     required this.row,
     required this.loop,
+    required this.blurs,
     required this.child,
   });
 
@@ -711,6 +791,9 @@ class _WheelRow extends StatelessWidget {
 
   // How many rows go round, null when the wheel has ends.
   final int? loop;
+
+  // Whether the rows that are almost gone are blurred too.
+  final bool blurs;
   final Widget child;
 
   @override
@@ -721,9 +804,17 @@ class _WheelRow extends StatelessWidget {
       builder: (context, child) {
         var away = position.hasPixels ? position.pixels / row - index : 0.0;
         if (loop case final rows?) away -= (away / rows).round() * rows;
-        return Transform.scale(
-          scale: math.max(1 - 0.175 * away.abs(), 0.6),
+        final far = away.abs();
+        final size = Transform.scale(
+          scale: math.max(1 - 0.115 * far, 0.7),
           child: child,
+        );
+        if (!blurs) return size;
+        final sigma = 2.4 * (far - 1.1).clamp(0.0, 0.9) / 0.9;
+        return ImageFiltered(
+          enabled: sigma > 0.05,
+          imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+          child: size,
         );
       },
       child: child,
@@ -749,7 +840,7 @@ class _WheelFade extends StatelessWidget {
         double at(double rows) => (0.5 + rows * share).clamp(0.0, 1.0);
         Color dim(double opacity) =>
             const Color(0xFF000000).withValues(alpha: opacity);
-        final next = strong ? 0.7 : 0.2, far = strong ? 0.55 : 0.06;
+        final next = strong ? 0.7 : 0.26, far = strong ? 0.55 : 0.17;
         return LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -766,16 +857,16 @@ class _WheelFade extends StatelessWidget {
             dim(0),
           ],
           stops: [
-            at(-2.6),
-            at(-1.7),
+            at(-3),
+            at(-2.1),
             at(-1.2),
             at(-0.72),
             at(-0.42),
             at(0.42),
             at(0.72),
             at(1.2),
-            at(1.7),
-            at(2.6),
+            at(2.1),
+            at(3),
           ],
         ).createShader(rect);
       },

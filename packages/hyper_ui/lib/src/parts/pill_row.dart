@@ -313,20 +313,25 @@ class _RenderPillRow extends RenderBox
   ];
 
   // Shares [room] out evenly, but gives none less than its own of [minima].
+  // Where that is too much for all, the short ones get theirs and the long ones
+  // share what is left.
   static List<double> _shared(double room, List<double> minima) {
+    final isShort = minima.reduce((a, b) => a + b) > room;
     final widths = List.filled(minima.length, 0.0);
     final open = {for (var i = 0; i < minima.length; i++) i};
     var left = room;
     while (open.isNotEmpty) {
       final each = left / open.length;
-      final wide = open.where((i) => minima[i] > each).toList();
-      if (wide.isEmpty || wide.length == open.length) {
+      final own = open
+          .where((i) => isShort ? minima[i] < each : minima[i] > each)
+          .toList();
+      if (own.isEmpty || own.length == open.length) {
         for (final i in open) {
           widths[i] = math.max(0, each);
         }
         break;
       }
-      for (final i in wide) {
+      for (final i in own) {
         widths[i] = minima[i];
         left -= minima[i];
         open.remove(i);

@@ -7,8 +7,9 @@ import 'package:ui_core/ui_core.dart';
 import 'theme/motion.dart';
 import 'theme/theme.dart';
 
-/// A page of a [HyperApp]: it comes in from the end of the line over the one
-/// before it, which moves a quarter of its width away and gets darker.
+/// A page of a [HyperApp]: it comes in from the end of the line, with round
+/// corners, over the one before it, which moves a quarter of its width away
+/// into the dark.
 ///
 /// A finger that pulls from the edge of the screen takes the page back with it,
 /// and so does Android's own back gesture.
@@ -154,23 +155,52 @@ class _SlideState extends State<_Slide> {
         Tween(begin: const Offset(1, 0), end: Offset.zero),
       ),
       textDirection: direction,
-      child: SlideTransition(
-        position: aside.drive(
-          Tween(begin: Offset.zero, end: const Offset(-0.25, 0)),
-        ),
-        textDirection: direction,
+      child: AnimatedBuilder(
+        animation: inside,
+        // The round corners of a screen, until the page is in its place.
+        builder: (context, child) {
+          final left = ((1 - inside.value) / 0.06).clamp(0.0, 1.0);
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(48 * left),
+            clipBehavior: left > 0 ? Clip.antiAlias : Clip.none,
+            child: child,
+          );
+        },
         child: DecoratedBoxTransition(
-          position: DecorationPosition.foreground,
-          decoration: aside.drive(
-            DecorationTween(
-              begin: const BoxDecoration(color: Color(0x00000000)),
-              end: const BoxDecoration(color: Color(0x1A000000)),
+          // What the page leaves behind on its way aside.
+          decoration: aside.drive(_Dark(const Color(0xFF000000), (p) => p)),
+          child: SlideTransition(
+            position: aside.drive(
+              Tween(begin: Offset.zero, end: const Offset(-0.25, 0)),
+            ),
+            textDirection: direction,
+            child: DecoratedBoxTransition(
+              position: DecorationPosition.foreground,
+              decoration: aside.drive(
+                _Dark(const Color(0xFF000000), (p) => 0.5 + 0.25 * p),
+              ),
+              child: widget.child,
             ),
           ),
-          child: widget.child,
         ),
       ),
     );
+  }
+}
+
+// A colour that is there almost at once when a page leaves its place, and goes
+// only when it is back; [most] says how much of it shows on the way.
+class _Dark extends Animatable<Decoration> {
+  _Dark(this.color, this.most);
+
+  final Color color;
+  final double Function(double p) most;
+
+  @override
+  Decoration transform(double t) {
+    final p = t.clamp(0.0, 1.0);
+    final alpha = most(p) * (p / 0.08).clamp(0.0, 1.0);
+    return BoxDecoration(color: color.withValues(alpha: alpha));
   }
 }
 

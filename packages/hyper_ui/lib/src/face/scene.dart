@@ -5,18 +5,24 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/theme.dart';
+import 'bend.dart';
 
 /// The ground of a page in place of the look's grey: a picture, or a colour.
+///
+/// With a [shade] everything on it is glass of that colour, as on a weather
+/// page. Without one the page keeps its light or dark look over the [picture],
+/// as a gallery does.
 ///
 /// {@category Surfaces}
 @immutable
 class HyperBackdrop with Diagnosticable {
   /// A ground of [picture], or of [shade] alone.
-  const HyperBackdrop({required this.shade, this.picture});
+  const HyperBackdrop({this.shade, this.picture})
+    : assert(shade != null || picture != null, 'A ground needs one of them.');
 
   /// A deep colour out of the picture, on which white words are read. Cards,
-  /// bars and menus are glass tinted with it.
-  final Color shade;
+  /// bars and menus are glass tinted with it; null for the look's own glass.
+  final Color? shade;
 
   /// What fills the page: an image, a gradient, a painter of the app's own. A
   /// screen reader passes over it.
@@ -72,9 +78,7 @@ class HyperScene extends StatefulWidget {
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      DiagnosticsProperty<HyperBackdrop>('backdrop', backdrop),
-    );
+    properties.add(DiagnosticsProperty<HyperBackdrop>('backdrop', backdrop));
   }
 }
 
@@ -82,8 +86,15 @@ class _HyperSceneState extends State<HyperScene> {
   // The theme this one was made from, and the one made.
   HyperThemeData? _plain, _scene;
   Color? _shade;
+  final HyperPicture _picture = HyperPicture();
 
-  HyperThemeData _on(HyperThemeData plain, Color shade) {
+  @override
+  void dispose() {
+    _picture.dispose();
+    super.dispose();
+  }
+
+  HyperThemeData _on(HyperThemeData plain, Color? shade) {
     final known = _scene;
     if (known != null && plain == _plain && shade == _shade) return known;
     _plain = plain;
@@ -99,7 +110,7 @@ class _HyperSceneState extends State<HyperScene> {
       builder: (context, box) => _page(plain, backdrop, box.biggest),
     );
     return AnnotatedRegion(
-      value: backdrop != null || plain.colors.isDark
+      value: backdrop?.shade != null || plain.colors.isDark
           ? SystemUiOverlayStyle.light
           : SystemUiOverlayStyle.dark,
       child: page,
@@ -108,41 +119,41 @@ class _HyperSceneState extends State<HyperScene> {
 
   Widget _page(HyperThemeData plain, HyperBackdrop? backdrop, Size size) =>
       Stack(
-      fit: StackFit.expand,
-      children: [
-        ExcludeSemantics(
-          child: IgnorePointer(
-            child: AnimatedSwitcher(
-              duration: rawReduceMotionOf(context)
-                  ? Duration.zero
-                  : const Duration(milliseconds: 300),
-              layoutBuilder: (now, before) => Stack(
-                fit: StackFit.expand,
-                children: [...before, ?now],
-              ),
-              child: backdrop == null
-                  ? null
-                  : RepaintBoundary(
-                      key: ValueKey(backdrop),
-                      child: ColoredBox(
-                        color: backdrop.shade,
-                        child: backdrop.picture ?? const SizedBox.expand(),
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            child: IgnorePointer(
+              child: AnimatedSwitcher(
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 300),
+                layoutBuilder: (now, before) =>
+                    Stack(fit: StackFit.expand, children: [...before, ?now]),
+                child: backdrop == null
+                    ? null
+                    : HyperKept(
+                        key: ValueKey(backdrop),
+                        picture: _picture,
+                        child: ColoredBox(
+                          color: backdrop.shade ?? plain.colors.page,
+                          child: backdrop.picture ?? const SizedBox.expand(),
+                        ),
                       ),
-                    ),
+              ),
             ),
           ),
-        ),
-        HyperTheme(
-          data: backdrop == null ? plain : _on(plain, backdrop.shade),
-          child: _Ground(
-            backdrop: backdrop,
-            size: size,
-            scene: _box,
-            child: widget.child,
+          HyperTheme(
+            data: backdrop == null ? plain : _on(plain, backdrop.shade),
+            child: _Ground(
+              backdrop: backdrop,
+              size: size,
+              scene: _box,
+              picture: _picture,
+              child: widget.child,
+            ),
           ),
-        ),
-      ],
-    );
+        ],
+      );
 
   RenderBox? _box() => context.findRenderObject() as RenderBox?;
 }
@@ -153,17 +164,38 @@ class _Ground extends InheritedWidget {
     required this.backdrop,
     required this.size,
     required this.scene,
+    required this.picture,
     required super.child,
   });
 
   final HyperBackdrop? backdrop;
   final Size size;
   final RenderBox? Function() scene;
+  final HyperPicture picture;
 
   @override
   bool updateShouldNotify(_Ground old) =>
       backdrop != old.backdrop || size != old.size;
 }
+
+/// The picture right behind [context] and the box it fills; null on a plain
+/// page, on one colour, and where the piece [under] it lies between the two.
+/// Not exported.
+(HyperPicture, RenderBox? Function())? hyperPictureOf(
+  BuildContext context, {
+  BuildContext? under,
+}) {
+  final at = context.getElementForInheritedWidgetOfExactType<_Ground>();
+  if (at == null) return null;
+  final ground = context.dependOnInheritedWidgetOfExactType<_Ground>()!;
+  if (ground.backdrop?.picture == null) return null;
+  if (under != null && (under as Element).depth > at.depth) return null;
+  return (ground.picture, ground.scene);
+}
+
+/// Whether the page at [context] has a ground of its own. Not exported.
+bool hyperHasGround(BuildContext context) =>
+    context.dependOnInheritedWidgetOfExactType<_Ground>()?.backdrop != null;
 
 /// The piece of the scene's ground that lies behind it, painted again: what a
 /// page goes under at its bar. Not exported.
@@ -183,7 +215,7 @@ class HyperGroundSlice extends StatelessWidget {
       extent: ground.size,
       child: ExcludeSemantics(
         child: ColoredBox(
-          color: backdrop.shade,
+          color: backdrop.shade ?? HyperTheme.of(context).colors.page,
           child: backdrop.picture ?? const SizedBox.expand(),
         ),
       ),
