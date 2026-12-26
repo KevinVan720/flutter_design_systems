@@ -384,11 +384,10 @@ class _EditorState extends State<_Editor> {
             checked: t.done,
             end: NothingCheckbox(value: t.done, onChanged: (_) {}),
           ),
-          _Line(
-            title: w.reminder,
-            onTap: () => d.edit(t.copyWith(reminder: !t.reminder)),
-            toggled: t.reminder,
-            end: NothingSwitch(value: t.reminder, onChanged: (_) {}),
+          NothingListTile.toggle(
+            title: Text(w.reminder),
+            value: t.reminder,
+            onChanged: (on) => d.edit(t.copyWith(reminder: on)),
           ),
           if (t.reminder)
             Padding(
@@ -431,28 +430,17 @@ class _EditorState extends State<_Editor> {
   }
 
   /// Its last day, from a calendar.
-  Future<void> _pickDue(TaskDraft d) => showNothingDialog<void>(
-    context: context,
-    builder: (ctx) => NothingDialog(
-      title: Text(w.due),
-      content: NothingCalendar(
-        firstDate: DateTime(2020),
-        lastDate: DateTime(2040, 12, 31),
-        currentDate: studyToday,
-        selectedDate: d.task.due,
-        onDateChanged: (day) {
-          d.setDue(day);
-          Navigator.pop(ctx);
-        },
-      ),
-      actions: [
-        NothingButton(
-          onPressed: () => Navigator.pop(ctx),
-          child: Text(w.cancel),
-        ),
-      ],
-    ),
-  );
+  Future<void> _pickDue(TaskDraft d) async {
+    final day = await showNothingDatePicker(
+      context: context,
+      semanticLabel: w.due,
+      initialDate: d.task.due,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2040, 12, 31),
+      currentDate: studyToday,
+    );
+    if (day != null) d.setDue(day);
+  }
 
   /// The task's facts, to look up rather than edit.
   Widget _facts(Task t) {
@@ -572,18 +560,16 @@ class _Line extends StatelessWidget {
     required this.onTap,
     required this.end,
     this.checked,
-    this.toggled,
   });
   final String title;
   final VoidCallback onTap;
   final Widget end;
-  final bool? checked, toggled;
+  final bool? checked;
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
     child: Semantics(
       checked: checked,
-      toggled: toggled,
       child: NothingListTile(
         title: Text(title),
         trailing: _Shown(child: end),

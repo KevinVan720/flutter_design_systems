@@ -122,7 +122,9 @@ void main() {
     final before = repo.snapshot.tasks.length;
     await press(tester, find.bySemanticsLabel(w.select).last);
     for (final title in ['Proof the studio map', 'Edit the walking route']) {
-      await press(tester, find.text(title).first);
+      // The side list names the task that runs too.
+      await tester.tap(find.widgetWithText(NothingListTile, title).last);
+      await rest(tester);
     }
     await press(tester, find.bySemanticsLabel(w.delete).last);
     expect(repo.snapshot.tasks.length, before - 2);
@@ -175,7 +177,7 @@ void main() {
   for (final width in [390.0, 1440.0]) {
     testWidgets('the tour walks its four stops at $width', (tester) async {
       await launch(tester, width, 'page=settings');
-      await press(tester, button(w.takeTour));
+      await press(tester, find.text(w.takeTour));
       for (final (i, (_, words)) in w.tour.indexed) {
         expect(find.text(words), findsOneWidget, reason: '$i');
         await press(

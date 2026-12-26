@@ -170,25 +170,24 @@ extension _Settings on _WorkspaceState {
             onPressed: () => go(_behind),
           )
         : null;
-    final page = screen(w.settings, leading: way, actions: [command], (width) {
-      Widget column(List<Widget> sections) => Column(
+    final page = screen(
+      w.settings,
+      leading: way,
+      actions: [command],
+      measure: _reading,
+      (width) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: _gap,
-        children: sections,
-      );
-      // A phone has no keyboard to press the shortcuts on.
-      if (width < 700 * em) {
-        return column([prefs, target, account, if (!phone) shortcuts, about]);
-      }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 16,
         children: [
-          Expanded(child: column([prefs, target])),
-          Expanded(child: column([account, shortcuts, about])),
+          prefs,
+          target,
+          account,
+          // A phone has no keyboard to press the shortcuts on.
+          if (!phone) shortcuts,
+          about,
         ],
-      );
-    });
+      ),
+    );
     return PopScope<Object?>(
       canPop: !_settingsOver,
       onPopInvokedWithResult: (didPop, _) {

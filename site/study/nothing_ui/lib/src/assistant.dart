@@ -29,19 +29,12 @@ extension _Assistant on _WorkspaceState {
                 ),
                 command,
               ],
-              // Its name and buttons stand where the other pages have them. A
-              // phone keeps the name small, for the talk under it.
+              // A phone keeps the name small, for the talk under it.
               style: NothingStyle(
                 padding: WidgetStatePropertyAll(
                   phone
                       ? const EdgeInsetsDirectional.fromSTEB(8, 12, 4, 12)
-                      : EdgeInsets.symmetric(
-                          vertical: 18,
-                          horizontal: math.max(
-                            0,
-                            (box.maxWidth - _measure) / 2 - margin,
-                          ),
-                        ).add(const EdgeInsetsDirectional.only(start: 4)),
+                      : const EdgeInsets.symmetric(vertical: 14),
                 ),
                 textStyle: phone
                     ? null

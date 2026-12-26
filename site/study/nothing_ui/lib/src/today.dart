@@ -70,8 +70,11 @@ extension _Today on _WorkspaceState {
     final today = c.dailyMinutes(monday)[studyToday.weekday - 1];
     final week = c.totalMinutes(monday), target = c.settings.weekTarget;
     final open = c.openTasks.length;
+    // Large words have no room in a square: those two are as wide as the page.
+    final full = across == 2 && large;
     final squares = [
       _Widget(
+        wide: full,
         onTap: () => go(Place.time),
         over: w.today,
         middle: Text(
@@ -87,6 +90,7 @@ extension _Today on _WorkspaceState {
         ),
       ),
       _Widget(
+        wide: full,
         onTap: () => go(Place.time),
         over: w.week,
         middle: Text(
@@ -112,9 +116,11 @@ extension _Today on _WorkspaceState {
       ),
     ];
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
-        for (var i = 0; i < squares.length; i += across)
+        if (full) ...squares.take(2),
+        for (var i = full ? 2 : 0; i < squares.length; i += across)
           Row(
             spacing: 12,
             children: [
@@ -283,9 +289,12 @@ extension _Today on _WorkspaceState {
                           style: type.caps.copyWith(fontSize: 13),
                         ),
                       ),
-                      Text(
-                        w.since(timer.start),
-                        style: type.caps.copyWith(fontSize: 13),
+                      Flexible(
+                        child: Text(
+                          w.since(timer.start),
+                          textAlign: TextAlign.end,
+                          style: type.caps.copyWith(fontSize: 13),
+                        ),
                       ),
                     ],
                   ),
@@ -486,14 +495,19 @@ class _Widget extends StatelessWidget {
     required this.over,
     required this.middle,
     required Widget this.under,
+    this.wide = false,
     this.onTap,
   });
   const _Widget.round({required this.over, required this.middle, this.onTap})
-    : under = null;
+    : under = null,
+      wide = false;
 
   final String over;
   final Widget middle;
   final Widget? under;
+
+  /// As wide as the page and as high as its words, for large ones.
+  final bool wide;
   final VoidCallback? onTap;
 
   @override
@@ -507,6 +521,24 @@ class _Widget extends StatelessWidget {
       style: type.caps,
     );
     final foot = under;
+    if (foot != null && wide) {
+      return NothingCard(
+        onTap: onTap,
+        style: NothingStyle(
+          padding: const WidgetStatePropertyAll(EdgeInsets.all(20)),
+          borderRadius: WidgetStatePropertyAll(BorderRadius.circular(28)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 12,
+          children: [
+            name,
+            FittedBox(fit: BoxFit.scaleDown, child: middle),
+            foot,
+          ],
+        ),
+      );
+    }
     return AspectRatio(
       aspectRatio: 1,
       child: NothingCard(

@@ -10,8 +10,8 @@ const _places = [
 ];
 
 // The widest a page's content grows, and a column to read or fill in.
-const double _measure = 1080;
-const double _reading = 640;
+const double _measure = nothingPageWidth;
+const double _reading = 760;
 
 // The room between two groups.
 const double _gap = 13;
@@ -253,9 +253,6 @@ class _WorkspaceState extends State<_Workspace> {
       final width = measure == _reading
           ? column(box.maxWidth)
           : math.min(box.maxWidth - 2 * margin, measure);
-      final pad = MediaQuery.paddingOf(context);
-      final side = (box.maxWidth - width) / 2;
-      final foot = pad.bottom + 32;
       return CustomScrollView(
         // Each page keeps its own place.
         key: PageStorageKey(_under ?? c.place),
@@ -265,26 +262,17 @@ class _WorkspaceState extends State<_Workspace> {
             leading: leading,
             actions: actions,
             automaticallyImplyLeading: false,
-            style: NothingStyle(
-              padding: WidgetStatePropertyAll(
-                EdgeInsets.symmetric(horizontal: side + (phone ? 4 : 0)),
-              ),
+            maxWidth: width,
+          ),
+          NothingSliverPage(
+            maxWidth: width,
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(child: body(width)),
+                ?rows,
+              ],
             ),
           ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(
-              side,
-              0,
-              side,
-              rows == null ? foot : 0,
-            ),
-            sliver: SliverToBoxAdapter(child: body(width)),
-          ),
-          if (rows != null)
-            SliverPadding(
-              padding: EdgeInsets.fromLTRB(side, 0, side, foot),
-              sliver: rows,
-            ),
         ],
       );
     },

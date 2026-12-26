@@ -182,7 +182,7 @@ void main() {
     await rest(tester);
     expect(at(), 0);
     // Settings has no place in a phone's bar, so the bar is away.
-    expect(find.bySemanticsLabel(w.today), findsNothing);
+    expect(find.semantics.byLabel(w.today), findsNothing);
     await tester.tap(find.bySemanticsLabel('Back'));
     await rest(tester);
     expect(at(), before);
