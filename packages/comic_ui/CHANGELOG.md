@@ -16,6 +16,7 @@
 
 ### Fixed
 
+- A scroll view's bar in dark mode is drawn in the light contour: it was black on black.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 - What a `ComicPanelSwitcher` holds goes on once its panel stands: it began again, a field in it losing its text and its
