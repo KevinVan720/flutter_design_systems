@@ -33,6 +33,17 @@ void main() {
     }
 
     await press(find.text(w.switchTask));
+    // The menu opens from the button's start: its words stand 20 inside.
+    expect(
+      tester
+          .getRect(find.text('Edit the walking route').hitTestable().first)
+          .left,
+      closeTo(
+        tester.getRect(find.widgetWithText(HyperButton, w.switchTask)).left +
+            20,
+        1,
+      ),
+    );
     await press(find.text('Edit the walking route').hitTestable().first);
     expect(repo.snapshot.timer?.taskId, 'ST-102');
     await press(find.text(w.stopTimer));

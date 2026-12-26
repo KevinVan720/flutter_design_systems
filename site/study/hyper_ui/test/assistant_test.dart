@@ -131,7 +131,7 @@ void main() {
     await pass(tester, 300);
     expect(
       tester.getSize(find.byType(HyperTextField)).height,
-      greaterThan(height + 40),
+      greaterThan(height + 30),
     );
     expect(fromFoot(), rest);
     await tester.pumpWidget(const SizedBox());

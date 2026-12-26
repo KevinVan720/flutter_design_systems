@@ -92,6 +92,7 @@ extension _Tasks on _WorkspaceState {
     final list = screen(
       title: selecting ? w.selected(c.selected.length) : w.tasks,
       pane: room && !selecting,
+      whole: true,
       pageKey: const PageStorageKey('tasks'),
       leading: selecting
           ? HyperIconButton.plain(

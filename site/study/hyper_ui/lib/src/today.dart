@@ -98,6 +98,7 @@ extension _Today on _WorkspaceState {
 
     // Another task, from a menu of the open ones.
     Widget pick({required bool main}) => HyperMenu(
+      align: RawPopoverAlign.start,
       semanticLabel: active ? w.switchTask : w.startTimer,
       entries: [
         for (final item in choices.take(8))

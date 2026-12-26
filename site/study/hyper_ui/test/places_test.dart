@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
@@ -52,6 +54,125 @@ void main() {
     ),
     matching: find.byType(EditableText),
   );
+
+  testWidgets('every place in a phone\'s bar opens with a tap', (tester) async {
+    await launch(tester, 402, 'page=today', height: 874);
+    int chosen() =>
+        tester.widget<HyperScaffold>(find.byType(HyperScaffold)).selectedIndex;
+    // From the last to the first as well: each is left and come to twice.
+    final order = [...Place.bar, ...Place.bar.reversed];
+    for (final place in order) {
+      final name = find.text(w.placeShort(place)).hitTestable().last;
+      expect(tester.getCenter(name).dy, greaterThan(874 - 90));
+      final finger = await tester.startGesture(tester.getCenter(name));
+      await tester.pump(const Duration(milliseconds: 60));
+      await finger.moveBy(const Offset(3, 1));
+      await tester.pump(const Duration(milliseconds: 60));
+      await finger.up();
+      await rest(tester);
+      expect(tester.takeException(), isNull, reason: place.name);
+      expect(chosen(), Place.bar.indexOf(place));
+    }
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets(
+    'the filters go down to a phone\'s edge, boxes under their name',
+    (tester) async {
+      await launch(tester, 402, 'page=tasks', height: 874);
+      await press(
+        tester,
+        find.byWidgetPredicate(
+          (v) => v is HyperIconButton && v.semanticLabel == w.filters,
+        ),
+      );
+      Rect first(Finder of, Finder what) =>
+          tester.getRect(find.descendant(of: of, matching: what).first);
+      final sheet = first(find.byType(HyperSheet), find.byType(HyperSurface));
+      expect(sheet.left, 0);
+      expect(sheet.right, 402);
+      expect(sheet.bottom, greaterThanOrEqualTo(874));
+      final group = find.byType(HyperCheckboxGroup<String>);
+      expect(
+        first(group, find.byType(HyperSurface)).left,
+        closeTo(first(group, find.text(w.project)).left, 0.5),
+      );
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  for (final width in [402.0, 1440.0, 1920.0, 2560.0]) {
+    testWidgets('a task\'s bar is as wide as its form at $width', (
+      tester,
+    ) async {
+      // Its own letters: what stands beside the title is as wide as in use.
+      await tester.runAsync(hyperLoadFonts);
+      for (final isNew in [false, true]) {
+        await launch(tester, width, isNew ? 'page=today' : 'page=detail');
+        if (isNew) await press(tester, find.bySemanticsLabel(w.newTask).first);
+        final form = tester.getRect(find.byType(HyperTextField).last);
+        final save = find.byWidgetPredicate(
+          (v) => v is HyperButton && v.semanticLabel == w.save,
+        );
+        final title = find
+            .text(isNew ? w.newTask : w.taskDetail)
+            .hitTestable()
+            .last;
+        final reason = isNew ? 'a new task' : 'a task';
+        expect(
+          tester.getRect(save).right,
+          closeTo(form.right, 0.5),
+          reason: reason,
+        );
+        expect(
+          tester.getCenter(title).dx,
+          closeTo(form.center.dx, 1),
+          reason: reason,
+        );
+        expect(tester.takeException(), isNull, reason: reason);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final width in [1440.0, 1920.0, 2560.0]) {
+    testWidgets('Today, the timesheet and the report keep to 1200 at $width', (
+      tester,
+    ) async {
+      for (final (page, action) in [
+        ('today', w.newTask),
+        ('time', w.addEntry),
+        ('report', w.addEntry),
+      ]) {
+        await launch(tester, width, 'page=$page');
+        final all = find.byWidgetPredicate(
+          (v) => v is HyperCard || v is HyperListGroup || v is HyperAccordion,
+        );
+        final cards = [
+          for (final element in all.evaluate())
+            tester.getRect(find.byElementPredicate((e) => e == element)),
+        ].reduce((a, b) => a.expandToInclude(b));
+        final room = math.min(1200, width - 280 - 48);
+        expect(cards.width, closeTo(room, 0.01), reason: page);
+        expect(
+          cards.center.dx,
+          closeTo(280 + (width - 280) / 2, 0.01),
+          reason: page,
+        );
+        final button = tester.getCenter(
+          find
+              .byWidgetPredicate(
+                (v) => v is HyperIconButton && v.semanticLabel == action,
+              )
+              .last,
+        );
+        expect(cards.right - button.dx, inInclusiveRange(12, 20), reason: page);
+        expect(tester.takeException(), isNull, reason: page);
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 
   for (final width in [390.0, 1440.0]) {
     testWidgets('a project moves on and takes a new budget at $width', (
@@ -177,7 +298,8 @@ void main() {
     await rest(tester);
     expect(find.text('Proof the studio map'), findsOneWidget);
     await launch(tester, 800, 'page=today', repo: StintRepository(empty: true));
-    expect(find.text(w.allClear), findsOneWidget);
+    // Up next and later this week.
+    expect(find.text(w.allClear), findsNWidgets(2));
     await tester.pumpWidget(const SizedBox());
   });
 

@@ -75,6 +75,7 @@ extension _Projects on _WorkspaceState {
   Widget _projectList({required bool pane}) => screen(
     title: w.projects,
     pane: pane,
+    whole: true,
     pageKey: const PageStorageKey('projects'),
     slivers: (width) => [
       SliverToBoxAdapter(
@@ -346,6 +347,7 @@ extension _Projects on _WorkspaceState {
   Widget _teamPage(double place) => screen(
     title: w.projects,
     pane: PaneNotices.sideBySideAt(place),
+    whole: true,
     pageKey: const PageStorageKey('team'),
     slivers: (width) => [
       SliverToBoxAdapter(

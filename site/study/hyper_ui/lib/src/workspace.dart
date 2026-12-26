@@ -289,7 +289,7 @@ class _WorkspaceState extends State<_Workspace> {
   double column(double whole) => math.min(whole - 2 * margin, _reading);
 
   /// A page: its title, large on a phone, and [body] under it, given the width
-  /// of its column.
+  /// of its column: [whole] is all there is, for panes side by side.
   Widget screen({
     required String title,
     String? largeTitle,
@@ -298,14 +298,22 @@ class _WorkspaceState extends State<_Workspace> {
     List<Widget> actions = const [],
     bool pane = false,
     bool reading = false,
+    bool whole = false,
     bool small = false,
     required List<Widget> Function(double width) slivers,
     Key? pageKey,
   }) => LayoutBuilder(
     builder: (context, box) {
       final pad = MediaQuery.paddingOf(context);
-      final width = reading ? column(box.maxWidth) : box.maxWidth - 2 * margin;
-      final side = (box.maxWidth - width) / 2;
+      final widest = reading
+          ? _reading
+          : whole
+          ? double.infinity
+          : hyperPageWidth;
+      final width = math.min(
+        box.maxWidth - pad.horizontal - 2 * margin,
+        widest,
+      );
       return CustomScrollView(
         key: pageKey ?? PageStorageKey(_under ?? c.place),
         slivers: [
@@ -317,9 +325,10 @@ class _WorkspaceState extends State<_Workspace> {
             actions: actions,
             centerTitle: !pane,
             isLarge: small ? false : null,
+            maxWidth: widest,
           ),
-          SliverPadding(
-            padding: EdgeInsets.fromLTRB(side, 0, side, pad.bottom + 16),
+          HyperSliverPage(
+            maxWidth: widest,
             sliver: SliverMainAxisGroup(slivers: slivers(width)),
           ),
         ],

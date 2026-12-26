@@ -131,6 +131,14 @@ class _EditorState extends State<_Editor> {
     },
   );
 
+  // On a phone one word leaves the title its place in the middle.
+  String get _save => switch (w.language) {
+    StintLanguage.en => 'Save',
+    StintLanguage.ar => 'حفظ',
+    StintLanguage.zh => '保存',
+    StintLanguage.es => 'Guardar',
+  };
+
   Widget _page(BuildContext context, TaskDraft d) {
     final t = d.task;
     final comments = !d.isNew && c.taskView == TaskView.comments;
@@ -175,7 +183,8 @@ class _EditorState extends State<_Editor> {
         HyperButton.primary(
           size: HyperButtonSize.small,
           onPressed: d.dirty ? widget.studio.save : null,
-          child: Text(w.save),
+          semanticLabel: w.save,
+          child: Text(widget.studio.wide ? w.save : _save),
         ),
       ],
       slivers: (width) => [
