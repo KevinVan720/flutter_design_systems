@@ -37,41 +37,47 @@ void main() {
     ValueChanged<_Bill>? onActivate,
     TextDirection direction = TextDirection.ltr,
     Widget Function(_Bill bill)? inside,
+    double? viewportWidth,
+    Widget Function(Widget table)? place,
   }) => harness(
     textDirection: direction,
-    Column(
-      children: [
-        RawDataTable<_Bill>(
-          controller: table,
-          selectable: selectable,
-          onActivate: onActivate,
-          headerBuilder: (context, column, sort, states) => Text(column.label),
-          cellBuilder: (context, row, column) =>
-              Text(column.id == 'name' ? row.name : '${row.amount}'),
-          rowBuilder: (context, row, cells) {
-            rows[row.row.name] = row;
-            return SizedBox(
-              height: 40,
-              child: Row(
-                children: [
-                  if (row.toggleExpanded case final toggle?)
-                    GestureDetector(
-                      key: ValueKey('arrow ${row.row.name}'),
-                      behavior: HitTestBehavior.opaque,
-                      onTap: toggle,
-                      child: const SizedBox(width: 20, height: 20),
-                    ),
-                  for (final cell in cells) Expanded(child: cell),
-                ],
-              ),
-            );
-          },
-          detailBuilder: (context, bill) => bill.lines.isEmpty
-              ? null
-              : inside?.call(bill) ??
-                    SizedBox(height: 60, child: Text(bill.lines.join(', '))),
-        ),
-      ],
+    (place ?? (table) => table)(
+      Column(
+        children: [
+          RawDataTable<_Bill>(
+            controller: table,
+            selectable: selectable,
+            onActivate: onActivate,
+            viewportWidth: viewportWidth,
+            headerBuilder: (context, column, sort, states) =>
+                Text(column.label),
+            cellBuilder: (context, row, column) =>
+                Text(column.id == 'name' ? row.name : '${row.amount}'),
+            rowBuilder: (context, row, cells) {
+              rows[row.row.name] = row;
+              return SizedBox(
+                height: 40,
+                child: Row(
+                  children: [
+                    if (row.toggleExpanded case final toggle?)
+                      GestureDetector(
+                        key: ValueKey('arrow ${row.row.name}'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: toggle,
+                        child: const SizedBox(width: 20, height: 20),
+                      ),
+                    for (final cell in cells) Expanded(child: cell),
+                  ],
+                ),
+              );
+            },
+            detailBuilder: (context, bill) => bill.lines.isEmpty
+                ? null
+                : inside?.call(bill) ??
+                      SizedBox(height: 60, child: Text(bill.lines.join(', '))),
+          ),
+        ],
+      ),
     ),
   );
 
@@ -110,6 +116,52 @@ void main() {
     expect(find.text('Paper, Ink'), findsNothing);
     expect(tester.getTopLeft(rowOf('Bo')).dy, next);
   });
+
+  for (final direction in TextDirection.values) {
+    testWidgets(
+      'what is inside stays in view while the columns scroll sideways '
+      '(${direction.name})',
+      (tester) async {
+        var presses = 0;
+        final scroll = ScrollController();
+        addTearDown(scroll.dispose);
+        await tester.pumpWidget(
+          view(
+            direction: direction,
+            viewportWidth: 300,
+            inside: (bill) => GestureDetector(
+              key: const ValueKey('inside'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => presses++,
+              child: const SizedBox(height: 60, width: double.infinity),
+            ),
+            place: (table) => Center(
+              child: SizedBox(
+                width: 300,
+                child: SingleChildScrollView(
+                  controller: scroll,
+                  scrollDirection: Axis.horizontal,
+                  child: SizedBox(width: 500, child: table),
+                ),
+              ),
+            ),
+          ),
+        );
+        table.toggleExpanded(_bills[0]);
+        await tester.pumpAndSettle();
+        final room = tester.getRect(find.byType(SingleChildScrollView));
+        Rect inside() => tester.getRect(find.byKey(const ValueKey('inside')));
+        expect((inside().left, inside().right), (room.left, room.right));
+        for (final at in [80.0, 200.0]) {
+          scroll.jumpTo(at);
+          await tester.pump();
+          expect((inside().left, inside().right), (room.left, room.right));
+          await tester.tap(find.byKey(const ValueKey('inside')));
+        }
+        expect(presses, 2);
+      },
+    );
+  }
 
   testWidgets('with motion off it is open at once', (tester) async {
     await tester.pumpWidget(

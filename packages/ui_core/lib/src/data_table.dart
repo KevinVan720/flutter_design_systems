@@ -11,6 +11,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'disclosure.dart';
+import 'internal/in_view.dart';
 import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
@@ -465,6 +466,7 @@ class RawDataTable<R> extends StatefulWidget {
     this.mouseCursor,
     this.detailBuilder,
     this.detailRowBuilder,
+    this.viewportWidth,
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 500),
   });
 
@@ -516,6 +518,11 @@ class RawDataTable<R> extends StatefulWidget {
 
   /// Paints what is inside an open row; null: it grows and shrinks in height.
   final RawDataTableDetailRowBuilder<R>? detailRowBuilder;
+
+  /// How wide the table's place is where its columns are wider than that and
+  /// scroll in it sideways. What is inside a row is then this wide and stays in
+  /// view. Null: it is as wide as the table.
+  final double? viewportWidth;
 
   /// How a row opens and shuts.
   final RawMotion motion;
@@ -592,6 +599,7 @@ class RawDataTable<R> extends StatefulWidget {
           detailRowBuilder,
         ),
       )
+      ..add(DoubleProperty('viewportWidth', viewportWidth, defaultValue: null))
       ..add(
         DiagnosticsProperty<RawMotion>(
           'motion',
@@ -831,18 +839,24 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
               },
               child: button,
             ),
-      bodyBuilder: (context, region) =>
-          widget.detailRowBuilder?.call(
-            context,
-            details(),
-            detail,
-            region.animation,
-          ) ??
-          SizeTransition(
-            sizeFactor: region.animation,
-            alignment: Alignment.topCenter,
-            child: detail,
-          ),
+      bodyBuilder: (context, region) {
+        final inside =
+            widget.detailRowBuilder?.call(
+              context,
+              details(),
+              detail,
+              region.animation,
+            ) ??
+            SizeTransition(
+              sizeFactor: region.animation,
+              alignment: Alignment.topCenter,
+              child: detail,
+            );
+        return switch (widget.viewportWidth) {
+          null => inside,
+          final width => InView(width: width, child: inside),
+        };
+      },
     );
   }
 

@@ -30,7 +30,8 @@
   arrow key takes a word, Escape hides it. `RawTextFieldDetails.suggested` gives the words to a caret that covers a
   letter.
 - `RawDataTable.detailBuilder`: rows that open, what is inside below them over the whole width.
-  `RawDataTableController` keeps which are open through sorting and pages.
+  `RawDataTableController` keeps which are open through sorting and pages. Where the columns scroll sideways,
+  `RawDataTable.viewportWidth` keeps what is inside in view.
 - `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
 - The words of these in the 30 languages.
 
