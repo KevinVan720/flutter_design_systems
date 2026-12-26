@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitTable",
-  "parameters": {
-    "columns": "The columns.",
-    "rows": "The rows, a widget for each column.",
-    "striped": "Whether every other row is tinted.",
-    "semanticLabel": "What a screen reader calls the table."
-  }
-}

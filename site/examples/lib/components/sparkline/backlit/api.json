@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitSparkline",
-  "parameters": {
-    "values": "The values, oldest first; null: a gap.",
-    "semanticLabel": "What the line shows, for a screen reader: say the trend.",
-    "width": "The line's width.",
-    "height": "The line's height."
-  }
-}

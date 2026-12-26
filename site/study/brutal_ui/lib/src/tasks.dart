@@ -371,7 +371,7 @@ extension _Tasks on _StudioState {
     final removed = c.deleteTasks(ids);
     showBrutalToast(
       notices.forList(context),
-      w.deleted(removed.length),
+      w.deleted,
       actionLabel: w.undo,
       onAction: () => c.undoDelete(removed),
     );

@@ -1,7 +1,0 @@
-{
-  "widget": "BacklitDescriptionList",
-  "parameters": {
-    "items": "The terms and descriptions.",
-    "stacked": "Whether each description goes under its term; by the width when null (under it below 360 wide or at large text)."
-  }
-}

@@ -1,7 +1,0 @@
-{
-  "widget": "BacklitBreadcrumb",
-  "parameters": {
-    "crumbs": "The path, from the top to the current page: each a `BacklitCrumb` with a label and, for a parent, `onPressed`.",
-    "semanticLabel": "Names the trail for a screen reader."
-  }
-}

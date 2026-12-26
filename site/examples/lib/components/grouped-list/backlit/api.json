@@ -1,9 +1,0 @@
-{
-  "widget": "BacklitListGroup",
-  "parameters": {
-    "children": "The rows, usually `BacklitListTile`s.",
-    "header": "The section's name, over the panel.",
-    "footer": "A note under the panel.",
-    "divided": "Whether thin lines stand between the rows."
-  }
-}

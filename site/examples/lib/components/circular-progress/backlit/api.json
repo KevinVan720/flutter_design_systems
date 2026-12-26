@@ -1,8 +1,0 @@
-{
-  "widget": "BacklitSpinner",
-  "parameters": {
-    "size": "The ring's diameter.",
-    "semanticLabel": "What is under way, for a screen reader."
-  },
-  "keyboardNote": "A light runs round the ring. With Reduce Motion it stands still."
-}

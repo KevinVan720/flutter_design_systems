@@ -20,7 +20,6 @@ part 'src/queue.dart';
 part 'src/editor.dart';
 part 'src/clock.dart';
 part 'src/report.dart';
-part 'src/assistant.dart';
 
 /// Opens the studio console with Terminal's bundled monospace faces.
 Future<Widget> openStintTerminal(StintLaunch launch) async {
@@ -123,7 +122,6 @@ const _windowKeys = [
   SingleActivator(LogicalKeyboardKey.digit3, alt: true),
   SingleActivator(LogicalKeyboardKey.digit4, alt: true),
   SingleActivator(LogicalKeyboardKey.digit5, alt: true),
-  SingleActivator(LogicalKeyboardKey.digit6, alt: true),
 ];
 
 /// A short form: a sheet at a phone's foot; from 600 px a dialog where it

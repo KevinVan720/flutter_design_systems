@@ -94,14 +94,6 @@ void componentText(
   ]);
 }
 
-/// [lookWords] with whole addresses in place of the links from page to page.
-String? lookWordsText(String id) => lookWords(id)?.replaceAllMapped(
-  RegExp(r'\[([^\]]+)\]\(\.\./([a-z0-9_]+)/\)'),
-  (match) => looks.containsKey(match[2])
-      ? textLink(match[1]!, textPath('looks', match[2]))
-      : throw StateError('look_pages/$id.md links to ${match[2]}, no look'),
-);
-
 /// A look's page as text: how to add its package, a first app, and its styles, palettes and parts by name.
 void lookText(String id) {
   final look = looks[id]!;
@@ -141,7 +133,6 @@ void lookText(String id) {
     lookLine(id),
     '${group.name}: ${group.line[0].toLowerCase()}${group.line.substring(1)}',
     look['note'] as String?,
-    lookWordsText(id),
     [
       '- Package: [`$package`](https://pub.dev/packages/$package)',
       '- Source: [packages/$package]($repository/tree/main/packages/$package)',
@@ -162,11 +153,7 @@ void lookText(String id) {
     ],
     if (palettes.isNotEmpty) ...[
       '## Palettes',
-      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is $name’s own.${look['shipsPalettes'] == true
-          ? ' The others come with the package too.'
-          : palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync()
-          ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.'
-          : ''}',
+      '${palettes.map((palette) => palette['name']).join(', ')}. ${palettes.first['name']} is $name’s own.${palettes.length > 1 && File.fromUri(folder.uri.resolve('palettes.dart')).existsSync() ? ' The others are in ${recipeLinks(['palettes.dart'])}, to copy into the app.' : ''}',
     ],
     if (palettes.length > 1) ...[
       '${palettes[1]['name']}, as an example:',

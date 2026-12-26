@@ -438,7 +438,7 @@ extension _Tasks on _WorkspaceState {
     final removed = c.deleteTasks(ids);
     showGlossToast(
       notices.forList(context),
-      Text(w.deleted(removed.length)),
+      Text(w.deleted),
       actionLabel: Text(w.undo),
       onAction: () => c.undoDelete(removed),
     );

@@ -1,8 +1,0 @@
-{
-  "widget": "BacklitMenuBar",
-  "parameters": {
-    "menus": "The bar's menus: each a `BacklitMenuEntry` whose `children` are its items.",
-    "semanticLabel": "Names the bar for a screen reader."
-  },
-  "keyboardNote": "Arrows move along the bar and through an open menu; each item is a `BacklitMenuEntry` with `onPressed`, an optional `shortcut` and `isDestructiveAction`."
-}

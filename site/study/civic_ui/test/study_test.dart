@@ -74,19 +74,12 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     for (final rtl in [false, true]) {
-      testWidgets('The public-service pages at $width and 200%, Arabic=$rtl', (
+      testWidgets('Five public-service pages at $width and 200%, Arabic=$rtl', (
         t,
       ) async {
         window(t, width);
         final w = StintWords(rtl ? StintLanguage.ar : StintLanguage.en);
-        for (final page in [
-          'today',
-          'tasks',
-          'detail',
-          'time',
-          'assistant',
-          'settings',
-        ]) {
+        for (final page in ['today', 'tasks', 'detail', 'time', 'settings']) {
           await show(
             t,
             StintLaunch.fromUri(
@@ -103,9 +96,7 @@ void main() {
             expect(q.left, rows.left);
             expect(q.right, rows.right);
             expect(
-              find.bySemanticsLabel(
-                RegExp('^${RegExp.escape(w.place(Place.bar.last))}'),
-              ),
+              find.bySemanticsLabel(RegExp('^${RegExp.escape(w.settings)}')),
               findsWidgets,
             );
           }

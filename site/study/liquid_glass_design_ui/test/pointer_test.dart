@@ -93,7 +93,7 @@ void main() {
   Finder within(Finder of, Type type) => find.descendant(of: of, matching: find.byType(type));
   final bar = find.byType(GlassNavigationBar), tabs = find.byType(GlassTabBar);
   List<Finder> each(Finder all) => [for (var i = 0; i < all.evaluate().length; i++) all.at(i)];
-  List<Finder> placesIn(Finder of) => [for (final p in Place.withoutAssistant) find.descendant(of: of, matching: find.text(w.place(p))).first];
+  List<Finder> placesIn(Finder of) => [for (final p in Place.values) find.descendant(of: of, matching: find.text(w.place(p))).first];
   final segments = find.byWidgetPredicate((widget) => widget is GlassSegmentedControl);
 
   // Opens the menu of [opener] with a click and rests on each of its rows.

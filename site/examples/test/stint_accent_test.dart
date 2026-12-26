@@ -5,7 +5,6 @@ import 'package:design_system_examples/generated/studies.dart' as studies;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_appliance/design/theme.dart' as appliance;
-import 'package:stint_backlit/design/theme.dart' as backlit;
 import 'package:stint_brutal/design/theme.dart' as brutal;
 import 'package:stint_carbon/design/theme.dart' as carbon;
 import 'package:stint_civic/design/theme.dart' as civic;
@@ -25,7 +24,6 @@ import 'package:stint_material_expressive/design/theme.dart'
     as material_expressive;
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
-import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -41,7 +39,6 @@ final editionDesigns =
         palettes: appliance.sitePalettes,
         styles: appliance.siteStyles,
       ),
-      'backlit': (palettes: backlit.sitePalettes, styles: backlit.siteStyles),
       'brutal': (palettes: brutal.sitePalettes, styles: brutal.siteStyles),
       'carbon': (palettes: carbon.sitePalettes, styles: carbon.siteStyles),
       'liquid_glass': (
@@ -51,10 +48,6 @@ final editionDesigns =
       'pixel_art': (
         palettes: pixel_art.sitePalettes,
         styles: pixel_art.siteStyles,
-      ),
-      'northern_lights': (
-        palettes: northern_lights.sitePalettes,
-        styles: northern_lights.siteStyles,
       ),
       'polariscope': (
         palettes: polariscope.sitePalettes,
@@ -111,7 +104,7 @@ final paletteIds = <String, List<String>>{
   'cupertino': ['look', for (final a in StintAccent.values) a.name],
 };
 
-/// Every edition offers the Stint page's accent menu its look's named
+/// Every edition offers the Stint page's accent menu its look's six named
 /// palettes, the look's own first, and nothing else; and opens in each of
 /// them, by day and by night, at phone and desktop width, with nothing
 /// thrown (an assert included) and nothing overflowing.
@@ -157,15 +150,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       final offered = settings.palettes;
       expect(offered.map((p) => p.id), paletteIds[look]);
-      // A look whose palettes come with its package has as many as those.
-      final entry =
-          (jsonDecode(File('../looks.json').readAsStringSync()) as Map)[look]
-              as Map;
-      final many = entry['shipsPalettes'] == true
-          ? (entry['paletteOptions'] as List).length
-          : 6;
-      expect(offered, hasLength(many));
-      expect(offered.map((p) => p.name).toSet(), hasLength(many));
+      expect(offered, hasLength(6));
+      expect(offered.map((p) => p.name).toSet(), hasLength(6));
       if (editionDesigns[look]?.palettes case final palettes?) {
         expect(offered.map((p) => p.name), [
           for (final p in palettes) p.label,

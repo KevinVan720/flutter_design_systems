@@ -446,7 +446,7 @@ extension _Register on _BookState {
     final deleted = c.deleteTasks(ids);
     LedgerToast.show(
       context,
-      w.deleted(deleted.length),
+      w.deleted,
       actionLabel: w.undo,
       onActionPressed: () => c.undoDelete(deleted),
     );

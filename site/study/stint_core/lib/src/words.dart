@@ -63,7 +63,6 @@ class StintWords {
   /// word for time alone reads as time in general.
   String get time => _w('Time', 'الوقت', '工时', 'Horas');
 
-  String get assistant => _w('Assistant', 'المساعد', '助手', 'Asistente');
   String get settings => _w('Settings', 'الإعدادات', '设置', 'Ajustes');
 
   /// [settings] for a navigation slot too narrow for Arabic's 'الإعدادات'.
@@ -410,9 +409,8 @@ class StintWords {
       _w('Move to project', 'نقل إلى مشروع', '移到项目', 'Mover a un proyecto');
   String get delete => _w('Delete', 'حذف', '删除', 'Eliminar');
   String get undo => _w('Undo', 'تراجع', '撤销', 'Deshacer');
-  String deleted(int count) => count == 1
-      ? _w('Task deleted', 'حُذفت المهمة', '任务已删除', 'Tarea eliminada')
-      : _w('Tasks deleted', 'حُذفت المهام', '任务已删除', 'Tareas eliminadas');
+  String get deleted =>
+      _w('Tasks deleted', 'حُذفت المهام', '任务已删除', 'Tareas eliminadas');
   String get refresh => _w('Refresh', 'تحديث', '刷新', 'Actualizar');
   String get loading => _w(
     'Loading workspace',
@@ -656,12 +654,12 @@ class StintWords {
       _w('Preferences', 'التفضيلات', '偏好设置', 'Preferencias');
 
   String place(Place value) =>
-      [today, tasks, projects, time, assistant, settings][value.index];
+      [today, tasks, projects, time, settings][value.index];
 
   /// [place] where five names share a phone's width in a wide face: Arabic
   /// drops the article, all but today's, which needs it.
   String placeShort(Place value) => arabic
-      ? ['اليوم', 'مهام', 'مشاريع', 'وقت', 'مساعد', 'ضبط'][value.index]
+      ? ['اليوم', 'مهام', 'مشاريع', 'وقت', 'ضبط'][value.index]
       : place(value);
   String priorityName(Priority p) => [low, normal, high][p.index];
   String labelName(Label l) => [planning, review, fieldwork][l.index];
@@ -1425,9 +1423,6 @@ class StintWords {
     'Etapa ${current.index + 1} de 4, ${stageName(current)}',
   );
   String get budget => _w('Budget', 'الميزانية', '预算', 'Presupuesto');
-
-  /// What a project is about, in a few sentences.
-  String get brief => _w('Brief', 'نبذة', '简介', 'Descripción');
 
   /// The unit after a budget's figure.
   String get hoursUnit => _w('h', 'ساعة', '小时', 'h');

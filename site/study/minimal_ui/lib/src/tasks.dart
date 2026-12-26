@@ -327,7 +327,7 @@ extension _TaskList on _WorkspaceState {
           final lost = c.deleteTasks(ids);
           showMinimalSnackBar(
             notices.forList(context),
-            w.deleted(lost.length),
+            w.deleted,
             actionLabel: w.undo,
             onAction: () => c.undoDelete(lost),
           );

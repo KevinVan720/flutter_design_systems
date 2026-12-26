@@ -1,8 +1,0 @@
-{
-  "widget": "BacklitStepProgress",
-  "parameters": {
-    "steps": "The steps' names, in order.",
-    "current": "The step under way, from 0; the length of `steps` when all are done."
-  },
-  "keyboardNote": "Steps that are done have a check; the current one glows."
-}

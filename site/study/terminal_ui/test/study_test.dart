@@ -69,7 +69,7 @@ void main() {
         window(t, width);
         await show(t, StintLaunch(preset: preset, scale: scale));
         final scaffold = t.widget<TermScaffold>(find.byType(TermScaffold));
-        expect(scaffold.destinations.length, fit ? Place.bar.length : 0);
+        expect(scaffold.destinations.length, fit ? Place.values.length : 0);
         expect(
           find.byType(TermStatusLine),
           fit ? findsOneWidget : findsNothing,
@@ -98,19 +98,12 @@ void main() {
 
   for (final width in [390.0, 1440.0]) {
     for (final rtl in [false, true]) {
-      testWidgets('The console windows at $width and 200%, Arabic=$rtl', (
+      testWidgets('Five console windows at $width and 200%, Arabic=$rtl', (
         t,
       ) async {
         window(t, width);
         final w = StintWords(rtl ? StintLanguage.ar : StintLanguage.en);
-        for (final page in [
-          'today',
-          'tasks',
-          'detail',
-          'time',
-          'assistant',
-          'settings',
-        ]) {
+        for (final page in ['today', 'tasks', 'detail', 'time', 'settings']) {
           await show(
             t,
             StintLaunch.fromUri(
@@ -127,9 +120,7 @@ void main() {
             expect(q.left, rows.left);
             expect(q.right, rows.right);
             expect(
-              find.bySemanticsLabel(
-                RegExp('^${RegExp.escape(w.place(Place.bar.last))}'),
-              ),
+              find.bySemanticsLabel(RegExp('^${RegExp.escape(w.settings)}')),
               findsWidgets,
             );
           }

@@ -438,7 +438,7 @@ extension _TaskDesk on _WorkspaceState {
         final removed = c.deleteTasks(ids);
         showNeumorphicSnackBar(
           notices.forList(context),
-          message: w.deleted(removed.length),
+          message: w.deleted,
           actionLabel: w.undo,
           onAction: () => c.undoDelete(removed),
         );

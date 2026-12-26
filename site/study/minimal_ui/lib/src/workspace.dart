@@ -5,7 +5,6 @@ const _icons = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
-  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -187,8 +186,6 @@ class _WorkspaceState extends State<_Workspace> {
           ),
         );
       }
-      final bar = MediaQuery.sizeOf(context).width < 600;
-      final places = bar ? Place.bar : Place.values;
       return MinimalTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -211,14 +208,14 @@ class _WorkspaceState extends State<_Workspace> {
           child: RawAdaptiveShell(
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in places)
+              for (final p in Place.values)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_icons[p.index]),
                 ),
             ],
-            selectedIndex: places.indexOf(bar ? c.place.inBar : c.place),
-            onDestinationSelected: (i) => go(places[i]),
+            selectedIndex: c.place.index,
+            onDestinationSelected: (i) => go(Place.values[i]),
             destinationBuilder: (ctx, item, details) {
               final selected = details.states.contains(WidgetState.selected);
               final focused = details.states.contains(WidgetState.focused);
@@ -305,10 +302,10 @@ class _WorkspaceState extends State<_Workspace> {
                   child: bar
                       ? Row(
                           children: [
-                            for (final (i, place) in places.indexed)
+                            for (final place in Place.values)
                               Expanded(
                                 flex: tabFlex(place),
-                                child: destinations[i],
+                                child: destinations[place.index],
                               ),
                           ],
                         )
@@ -368,7 +365,6 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
-                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),

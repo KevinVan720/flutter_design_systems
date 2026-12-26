@@ -19,7 +19,6 @@ part 'src/detail.dart';
 part 'src/localizations.dart';
 part 'src/time_settings.dart';
 part 'src/report.dart';
-part 'src/assistant.dart';
 
 Future<Widget> openStintFluent2Design(StintLaunch launch) async {
   await loadStintFluent2Fonts();

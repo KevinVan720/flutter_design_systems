@@ -12,19 +12,7 @@ extension _Today on _StudioState {
   Widget today() {
     final theme = context.brutalTheme;
     return _Page(
-      topBar: bar(
-        w.today,
-        spot: commandSpot,
-        actions: [
-          // A phone's bar has no place for Settings.
-          if (onPhone)
-            BrutalAppBarAction(
-              icon: const Icon(LucideIcons.settings2),
-              semanticLabel: w.settings,
-              onPressed: () => go(Place.settings),
-            ),
-        ],
-      ),
+      topBar: bar(w.today, tour: true),
       body: loaded(
         () => LayoutBuilder(
           builder: (ctx, space) {
