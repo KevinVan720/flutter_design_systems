@@ -81,6 +81,21 @@ final _parts = <String, Widget Function(FrostedStyle? style)>{
     values: const RawRangeValues(.2, .7),
     onChanged: (_) {},
   ),
+  'FrostedSlideToConfirm': (s) =>
+      FrostedSlideToConfirm(style: s, label: 'Slide to pay', onConfirm: () {}),
+  'FrostedHoldToConfirm': (s) =>
+      FrostedHoldToConfirm(style: s, label: 'Hold to delete', onConfirm: () {}),
+  'FrostedBoard': (s) => SizedBox(
+    height: 240,
+    child: FrostedBoard<String>(
+      style: s,
+      columns: const [
+        RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+      ],
+      labelOf: (item) => item,
+      itemBuilder: (context, item) => Text(item),
+    ),
+  ),
   'FrostedSheetHead': (s) =>
       FrostedSheetHead(style: s, title: const Text('Share')),
   'FrostedSheetCard': (s) =>

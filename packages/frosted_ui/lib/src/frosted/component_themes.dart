@@ -111,6 +111,10 @@ class FrostedComponentThemes with Diagnosticable {
     this.soundBars = const FrostedStyle(),
     this.swap = const FrostedStyle(),
     this.workMark = const FrostedStyle(),
+    this.confirm = const FrostedStyle(),
+    this.mentions = const FrostedStyle(),
+    this.imageViewer = const FrostedStyle(),
+    this.board = const FrostedStyle(),
     this.rating = const FrostedStyle(),
     this.fileUpload = const FrostedStyle(),
     this.statusView = const FrostedStyle(),
@@ -330,6 +334,18 @@ class FrostedComponentThemes with Diagnosticable {
   /// Marks for work.
   final FrostedStyle workMark;
 
+  /// A slide or hold to confirm (`FrostedSlideToConfirm`, `FrostedHoldToConfirm`).
+  final FrostedStyle confirm;
+
+  /// The list of a field with mentions (`FrostedMentions`).
+  final FrostedStyle mentions;
+
+  /// An image viewer's buttons (`showFrostedImageViewer`).
+  final FrostedStyle imageViewer;
+
+  /// A board's cards (`FrostedBoard`).
+  final FrostedStyle board;
+
   /// Ratings.
   final FrostedStyle rating;
 
@@ -483,6 +499,10 @@ class FrostedComponentThemes with Diagnosticable {
     'soundBars',
     'swap',
     'workMark',
+    'confirm',
+    'mentions',
+    'imageViewer',
+    'board',
     'rating',
     'fileUpload',
     'statusView',
@@ -578,6 +598,10 @@ class FrostedComponentThemes with Diagnosticable {
     soundBars,
     swap,
     workMark,
+    confirm,
+    mentions,
+    imageViewer,
+    board,
     rating,
     fileUpload,
     statusView,
@@ -674,6 +698,10 @@ class FrostedComponentThemes with Diagnosticable {
     FrostedStyle? soundBars,
     FrostedStyle? swap,
     FrostedStyle? workMark,
+    FrostedStyle? confirm,
+    FrostedStyle? mentions,
+    FrostedStyle? imageViewer,
+    FrostedStyle? board,
     FrostedStyle? rating,
     FrostedStyle? fileUpload,
     FrostedStyle? statusView,
@@ -767,6 +795,10 @@ class FrostedComponentThemes with Diagnosticable {
     soundBars: soundBars ?? this.soundBars,
     swap: swap ?? this.swap,
     workMark: workMark ?? this.workMark,
+    confirm: confirm ?? this.confirm,
+    mentions: mentions ?? this.mentions,
+    imageViewer: imageViewer ?? this.imageViewer,
+    board: board ?? this.board,
     rating: rating ?? this.rating,
     fileUpload: fileUpload ?? this.fileUpload,
     statusView: statusView ?? this.statusView,
@@ -872,6 +904,10 @@ class FrostedComponentThemes with Diagnosticable {
       soundBars: l(a.soundBars, b.soundBars),
       swap: l(a.swap, b.swap),
       workMark: l(a.workMark, b.workMark),
+      confirm: l(a.confirm, b.confirm),
+      mentions: l(a.mentions, b.mentions),
+      imageViewer: l(a.imageViewer, b.imageViewer),
+      board: l(a.board, b.board),
       rating: l(a.rating, b.rating),
       fileUpload: l(a.fileUpload, b.fileUpload),
       statusView: l(a.statusView, b.statusView),

@@ -15,6 +15,7 @@ import '../../parts/cap.dart';
 import '../../parts/face.dart';
 import '../../parts/hit_slop.dart';
 import '../../parts/panel.dart';
+import '../../parts/searching.dart';
 import '../../parts/well.dart';
 import '../../theme.dart';
 import '../forms/forms.dart';
@@ -26,62 +27,6 @@ String _plain(Object option) => '$option';
 // ---------------------------------------------------------------------------
 // Combobox
 // ---------------------------------------------------------------------------
-
-/// A search's list while it runs, on the panel: the text that it is
-/// loading, where the empty list says nothing matches.
-Widget _searching(BuildContext context) {
-  final t = context.frostedTheme;
-  return Padding(
-    padding: const EdgeInsets.all(FrostedSpacing.s24),
-    child: Text(
-      RawWidgetsLocalizations.of(context).loadingLabel,
-      textAlign: TextAlign.center,
-      style: t.textTheme.titleMedium.c(t.colorScheme.textTertiary),
-    ),
-  );
-}
-
-/// A failed search's list, on the panel: what went wrong, in the empty
-/// list's words, over a Try again row, under the tint while the keys hold
-/// it.
-Widget _searchFailed(BuildContext context, RawSearchError failure) {
-  final t = context.frostedTheme;
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          FrostedSpacing.s24,
-          FrostedSpacing.s24,
-          FrostedSpacing.s24,
-          FrostedSpacing.s12,
-        ),
-        child: Text(
-          words.searchFailedMessage,
-          textAlign: TextAlign.center,
-          style: t.textTheme.titleMedium.c(t.colorScheme.textTertiary),
-        ),
-      ),
-      Semantics(
-        button: true,
-        label: words.retryButtonLabel,
-        onTap: failure.retry,
-        excludeSemantics: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: failure.retry,
-          child: FrostedPanelRow(
-            label: Text(words.retryButtonLabel),
-            checkable: false,
-            states: {if (failure.focused) WidgetState.focused},
-          ),
-        ),
-      ),
-    ],
-  );
-}
 
 /// A text field that narrows a list as you type and takes one of its
 /// [options] (Material's Autocomplete, shadcn's Combobox): the field in
@@ -234,8 +179,8 @@ class FrostedCombobox<T extends Object> extends StatelessWidget {
       options: options,
       search: search,
       debounceDuration: debounceDuration,
-      loadingBuilder: _searching,
-      errorBuilder: _searchFailed,
+      loadingBuilder: frostedSearching,
+      errorBuilder: frostedSearchFailed,
       value: value,
       onSelected: onSelected,
       isOptionEnabled: isOptionEnabled,
@@ -616,8 +561,8 @@ class _FrostedMultiSelectState<T extends Object>
         options: widget.options,
         search: widget.search,
         debounceDuration: widget.debounceDuration,
-        loadingBuilder: _searching,
-        errorBuilder: _searchFailed,
+        loadingBuilder: frostedSearching,
+        errorBuilder: frostedSearchFailed,
         isOptionEnabled: widget.isOptionEnabled,
         // One held row, as the combobox's.
         highlightFollowsPointer: true,

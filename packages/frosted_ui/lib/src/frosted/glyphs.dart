@@ -405,4 +405,10 @@ abstract final class FrostedGlyphs {
 
   /// Edits.
   static const IconData edit = LucideIcons.pencil;
+
+  /// Shows a picture larger.
+  static const IconData zoomIn = LucideIcons.zoomIn;
+
+  /// Shows a picture smaller.
+  static const IconData zoomOut = LucideIcons.zoomOut;
 }
