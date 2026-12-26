@@ -731,6 +731,7 @@ class LacquerTimelineEntry {
     this.time,
     this.body,
     this.done = true,
+    this.mark,
   });
 
   /// What happened.
@@ -744,6 +745,10 @@ class LacquerTimelineEntry {
 
   /// Whether it has happened: a solid brass lozenge, or an outlined one.
   final bool done;
+
+  /// A small mark in the lozenge's place, 20 across at the reader's normal
+  /// text size: a `LacquerWorkMark`. [done] isn't shown then.
+  final Widget? mark;
 }
 
 /// Moments down a brass line: each a lozenge on the line (solid once it has
@@ -780,6 +785,10 @@ class LacquerTimeline extends StatelessWidget {
     final theme = LacquerTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.timelineStyle], const {});
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final wide = entries.any((e) => e.mark != null)
+        ? math.max(28.0, mark + 8)
+        : 28.0;
     return lacquerSized(
       layered,
       Column(
@@ -793,9 +802,10 @@ class LacquerTimeline extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(
-                      width: 28,
+                      width: wide,
                       child: CustomPaint(
                         painter: _TimelineMark(
+                          mark: e.mark == null ? null : mark,
                           done: e.done,
                           first: i == 0,
                           last: i == entries.length - 1,
@@ -806,6 +816,12 @@ class LacquerTimeline extends StatelessWidget {
                           open: c.lineStrong,
                           stroke: theme.stroke,
                         ),
+                        child: e.mark == null
+                            ? null
+                            : Align(
+                                alignment: Alignment.topCenter,
+                                child: e.mark,
+                              ),
                       ),
                     ),
                     const SizedBox(width: LacquerSpacing.small),
@@ -880,6 +896,7 @@ class LacquerTimeline extends StatelessWidget {
 
 class _TimelineMark extends CustomPainter {
   const _TimelineMark({
+    required this.mark,
     required this.done,
     required this.first,
     required this.last,
@@ -890,6 +907,8 @@ class _TimelineMark extends CustomPainter {
     required this.stroke,
   });
 
+  /// How tall the mark in the lozenge's place is; null: the lozenge.
+  final double? mark;
   final bool done;
   final bool first;
   final bool last;
@@ -901,8 +920,9 @@ class _TimelineMark extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    const mark = 12.0;
-    final centre = Offset(size.width / 2, 11);
+    final own = this.mark;
+    final mark = own ?? 12.0;
+    final centre = Offset(size.width / 2, own == null ? 11 : own / 2);
     if (!last) {
       canvas.drawLine(
         Offset(centre.dx, centre.dy + mark / 2 + 3),
@@ -912,7 +932,8 @@ class _TimelineMark extends CustomPainter {
           ..strokeWidth = stroke,
       );
     }
-    final path = lacquerLozengePath(centre, const Size.square(mark));
+    if (own != null) return;
+    final path = lacquerLozengePath(centre, Size.square(mark));
     if (done) {
       canvas.drawPath(path, Paint()..color = metal);
     } else {
@@ -928,6 +949,7 @@ class _TimelineMark extends CustomPainter {
 
   @override
   bool shouldRepaint(_TimelineMark old) =>
+      old.mark != mark ||
       old.done != done ||
       old.first != first ||
       old.last != last ||

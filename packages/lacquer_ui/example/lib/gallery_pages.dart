@@ -17,6 +17,7 @@ import 'kit_gallery/demos/navigation.dart';
 import 'kit_gallery/demos/wayfinding.dart';
 import 'kit_gallery/demos/overlays.dart';
 import 'kit_gallery/demos/popovers.dart';
+import 'kit_gallery/demos/changes.dart';
 
 /// One page of the gallery: its title and the screen it shows, by day or by night.
 typedef GalleryPage = ({
@@ -71,4 +72,5 @@ const List<GalleryPage> galleryPages = [
     title: 'Menus, popovers and tooltips',
     build: kitPopoversDemo,
   ),
+  (id: 'changes', title: 'Changes in place', build: kitChangesDemo),
 ];
