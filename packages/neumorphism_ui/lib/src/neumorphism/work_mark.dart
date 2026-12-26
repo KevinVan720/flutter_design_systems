@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import 'component_themes.dart';
 import 'frames.dart';
 import 'helpers/relief.dart';
+import 'helpers/part_layout.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
@@ -68,19 +69,25 @@ class NeumorphicWorkMark extends StatelessWidget {
             curve: theme.motion.standard,
           ),
       turnTime: const Duration(milliseconds: 1400),
-      builder: (context, details) => CustomPaint(
-        size: Size.square(MediaQuery.textScalerOf(context).scale(size)),
-        painter: _GroovePainter(
-          details,
-          colors: c,
-          text: theme.textTheme.title,
-          accent: layered.backgroundColor,
-          ink: layered.foregroundColor,
-          flat: NeumorphicFlatScope.of(context),
-          highContrast: theme.highContrast,
-          elevation: neumorphicElevation(theme, layered),
-        ),
-      ),
+      builder: (context, details) {
+        final side = MediaQuery.textScalerOf(context).scale(size);
+        return neumorphicOwnSize(
+          width: side,
+          height: side,
+          child: CustomPaint(
+            painter: _GroovePainter(
+              details,
+              colors: c,
+              text: theme.textTheme.title,
+              accent: layered.backgroundColor,
+              ink: layered.foregroundColor,
+              flat: NeumorphicFlatScope.of(context),
+              highContrast: theme.highContrast,
+              elevation: neumorphicElevation(theme, layered),
+            ),
+          ),
+        );
+      },
     );
   }
 

@@ -14,17 +14,20 @@ import '../kit.dart';
 Widget kitChangesDemo(Brightness brightness) => kitScreen(
   brightness: brightness,
   title: 'Changes in place',
-  sections: [
-    kitSection('Swap', children: const [_FollowMaker()]),
-    kitSection('Counter', children: const [_ChooseTickets()]),
-    kitSection('Rows that come and go', children: const [_PackBag()]),
-    kitSection('Arriving text', children: const [_ReadCaptions()]),
-    kitSection('A list at its newest row', children: const [_ReadMessages()]),
-    kitSection('Work under way', children: const [_WatchUpload()]),
-    kitSection('Code with a change', children: const [_ReviewChange()]),
-    kitSection('Sound bars', children: const [_PlayMessage()]),
-  ],
+  sections: kitChangesSections(),
 );
+
+/// The page's sections, one a part.
+List<Widget> kitChangesSections() => [
+  kitSection('Swap', children: const [_FollowMaker()]),
+  kitSection('Counter', children: const [_ChooseTickets()]),
+  kitSection('Rows that come and go', children: const [_PackBag()]),
+  kitSection('Arriving text', children: const [_ReadCaptions()]),
+  kitSection('A list at its newest row', children: const [_ReadMessages()]),
+  kitSection('Work under way', children: const [_WatchUpload()]),
+  kitSection('Code with a change', children: const [_ReviewChange()]),
+  kitSection('Sound bars', children: const [_PlayMessage()]),
+];
 
 class _FollowMaker extends StatefulWidget {
   const _FollowMaker();

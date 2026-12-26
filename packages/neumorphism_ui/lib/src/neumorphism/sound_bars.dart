@@ -79,16 +79,17 @@ class NeumorphicSoundBars extends StatelessWidget {
     final layered = RawStyleOf([style, theme.soundBarsStyle], const {});
     final level = this.level;
     Widget paint(BuildContext context, RawSoundBarsDetails details) =>
-        CustomPaint(
-          size: Size.infinite,
-          painter: _GroovesPainter(
-            details,
-            colors: c,
-            heard: layered.backgroundColor ?? c.mark,
-            ahead: layered.sideColor ?? c.quiet,
-            corner: theme.shapes.control,
-            flat: NeumorphicFlatScope.of(context),
-            direction: Directionality.of(context),
+        SizedBox.expand(
+          child: CustomPaint(
+            painter: _GroovesPainter(
+              details,
+              colors: c,
+              heard: layered.backgroundColor ?? c.mark,
+              ahead: layered.sideColor ?? c.quiet,
+              corner: theme.shapes.control,
+              flat: NeumorphicFlatScope.of(context),
+              direction: Directionality.of(context),
+            ),
           ),
         );
     return level != null
