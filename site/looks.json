@@ -1938,6 +1938,122 @@
       "hairline": "neumorphic_presets.dart#hairlineStyle"
     }
   },
+  "northern_lights": {
+    "name": "Northern Lights",
+    "group": "distinctive",
+    "package": "northern_lights_ui",
+    "swatch": "#df48e8",
+    "fontLoader": "loadNorthernLights",
+    "theme": "AuroraThemeData",
+    "sheetOnBar": true,
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "quiet": "Quiet",
+      "line": "Line",
+      "plain": "Plain"
+    },
+    "paletteOptions": [
+      {
+        "id": "boreal",
+        "name": "Boreal",
+        "day": [
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
+        ],
+        "night": [
+          "#3ddb70",
+          "#3a78ff",
+          "#8657ff",
+          "#ff4674"
+        ]
+      },
+      {
+        "id": "storm",
+        "name": "Storm",
+        "day": [
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
+        ],
+        "night": [
+          "#ffca63",
+          "#ff6433",
+          "#a052ff",
+          "#ff4356"
+        ]
+      },
+      {
+        "id": "dusk",
+        "name": "Dusk",
+        "day": [
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
+        ],
+        "night": [
+          "#5796ff",
+          "#3a78ff",
+          "#665dff",
+          "#9d66ff"
+        ]
+      },
+      {
+        "id": "fjord",
+        "name": "Fjord",
+        "day": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ],
+        "night": [
+          "#4be06a",
+          "#0fa58c",
+          "#2e86e8",
+          "#33d49a"
+        ]
+      },
+      {
+        "id": "heather",
+        "name": "Heather",
+        "day": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ],
+        "night": [
+          "#f7a1c4",
+          "#7f5bff",
+          "#9a5bff",
+          "#ff4e8e"
+        ]
+      },
+      {
+        "id": "moon",
+        "name": "Moon",
+        "day": [
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
+        ],
+        "night": [
+          "#f1f2f4",
+          "#a4a9b2",
+          "#8b9099",
+          "#d8dbe1"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
   "pixel_art": {
     "name": "Pixel",
     "group": "themed",
