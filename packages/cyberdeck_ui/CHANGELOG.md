@@ -12,6 +12,8 @@
   in the app's language and has a slot in the theme.
 - `CyberdeckTimelineItem.mark` puts a mark of your own, such as a `CyberdeckWorkMark`, on the line.
   `CyberdeckHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- `CyberdeckLineChart`, `CyberdeckBarChart` and `CyberdeckAreaChart` take `formatY`, which writes a value on the axis,
+  in the readout, in the table and for a screen reader: "3 h", "$1,200".
 
 ### Fixed
 
