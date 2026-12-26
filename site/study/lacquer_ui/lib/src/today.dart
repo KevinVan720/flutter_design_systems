@@ -44,6 +44,23 @@ extension _Today on _WorkspaceState {
                     key: const ValueKey('today-plan'),
                     child: StintGripList(
                       builder: (row) => LacquerReorderableList<Task>(
+                        // In the notched frame of Today's other cards.
+                        style: LacquerStyle(
+                          shape: WidgetStatePropertyAll(
+                            LacquerDecoBorder(
+                              cut: theme.shapeScheme.corners.radius(
+                                RawCorner.medium,
+                              ),
+                              step: theme.ornament.step,
+                            ),
+                          ),
+                          side: WidgetStatePropertyAll(
+                            BorderSide(
+                              color: theme.colors.metal,
+                              width: theme.stroke,
+                            ),
+                          ),
+                        ),
                         items: tasks,
                         labelOf: (task) => w.text(task.title),
                         onReorder: c.movePlan,
@@ -494,17 +511,19 @@ extension _Today on _WorkspaceState {
         final width = box.maxWidth / scale;
         final count = w.number(c.openTasks.length), hours = w.duration(minutes);
         // Each reading is a card: its measure in capitals over its
-        // figure. Pressed, it opens the place the figure comes from.
+        // figure. Pressed, it opens the place the figure comes from. In a
+        // phone's column its words take the room of its glyph.
+        final roomy = width >= 430;
         final open = _Stat(
           key: const ValueKey('today-stat-tasks'),
-          icon: LucideIcons.listChecks,
+          icon: roomy ? LucideIcons.listChecks : null,
           label: w.openTasks,
           value: count,
           onTap: () => go(Place.tasks),
         );
         final logged = _Stat(
           key: const ValueKey('today-stat-hours'),
-          icon: LucideIcons.clock3,
+          icon: roomy ? LucideIcons.clock3 : null,
           label: w.hoursThisWeek,
           value: hours,
           onTap: () => go(Place.time),
@@ -677,7 +696,7 @@ class _Stat extends StatelessWidget {
     required this.value,
     required this.onTap,
   });
-  final IconData icon;
+  final IconData? icon;
   final String label, value;
   final VoidCallback onTap;
 
@@ -691,14 +710,21 @@ class _Stat extends StatelessWidget {
       ornament: LacquerCardOrnament.single,
       onTap: onTap,
       semanticLabel: '$label, $value',
+      padding: icon == null
+          ? const EdgeInsets.symmetric(vertical: 24, horizontal: 20)
+          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        // The figures of two tiles stand on one line, whatever their labels
+        // take.
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         spacing: LacquerSpacing.tight,
         children: [
           Row(
             spacing: LacquerSpacing.small,
             children: [
-              Icon(icon, size: 16, color: theme.colors.textMuted),
+              if (icon != null)
+                Icon(icon, size: 16, color: theme.colors.textMuted),
               Flexible(
                 child: Text(
                   label.toUpperCase(),
