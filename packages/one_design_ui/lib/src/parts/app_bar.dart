@@ -14,6 +14,7 @@ import '../theme/feel.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'bar_reach.dart';
 import 'button.dart';
 import 'common.dart';
 import 'page.dart' show OnePage;
@@ -349,6 +350,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
   final ValueNotifier<double> _gone = ValueNotifier(0);
   // How high the empty part is, as it was laid out.
   double _room = 0;
+  bool _isLarge = false;
   bool _isOver = false;
   Timer? _rests;
 
@@ -380,7 +382,9 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     if (room == _room) return;
     _room = room;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _scrolled();
+      if (!mounted) return;
+      setState(() {});
+      _scrolled();
     });
   }
 
@@ -435,7 +439,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
   ({double shows, double up}) _small(double gone) {
     final past = (1 - (gone - _room - 4) / 34).clamp(0.0, 1.0);
     final comes = _room < 2
-        ? 1.0
+        ? (_isLarge ? 0.0 : 1.0)
         : ((gone - _room * 0.62) / (_room * 0.3)).clamp(0.0, 1.0);
     return (
       shows: math.min(past, comes),
@@ -466,7 +470,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
         (widget.automaticallyImplyLeading &&
             (ModalRoute.canPopOf(context) ?? false));
     final share = part.feel.headroom!;
-    final large = (widget.isLarge ?? !canLeave) && share > 0;
+    final large = _isLarge = (widget.isLarge ?? !canLeave) && share > 0;
     final tall = !large
         ? 0.0
         : wide
@@ -593,6 +597,7 @@ class _RenderTopOfPage extends RenderSliver
   late ValueChanged<double> _onLaid;
 
   double _room = 0;
+  RenderBarReach? _reach;
 
   void _set(_TopOfPage w) {
     _onLaid = w.onLaid;
@@ -622,11 +627,14 @@ class _RenderTopOfPage extends RenderSliver
   void attach(PipelineOwner owner) {
     super.attach(owner);
     _stretch?.addListener(markNeedsPaint);
+    _reach = RenderBarReach.of(this);
   }
 
   @override
   void detach() {
     _stretch?.removeListener(markNeedsPaint);
+    if (_reach?.bar == childForSlot(_Slot.bar)) _reach?.bar = null;
+    _reach = null;
     super.detach();
   }
 
@@ -644,6 +652,7 @@ class _RenderTopOfPage extends RenderSliver
   void performLayout() {
     final box = constraints.asBoxConstraints();
     final bar = _bar..layout(box, parentUsesSize: true);
+    _reach?.bar = bar;
     final large = _large?..layout(box, parentUsesSize: true);
     final name = large?.size.height ?? 0;
     // Large text makes the empty part higher.

@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../scroll_physics.dart';
 import '../theme/theme.dart';
+import 'bar_reach.dart';
 import 'stretch.dart';
 
 /// How the scroll views of a [OneApp] scroll: what is on them stretches at
@@ -30,7 +31,7 @@ class OneScrollBehavior extends ScrollBehavior {
     };
     return RawScrollbar(
       controller: details.controller,
-      thumbColor: OneTheme.of(context).colors.wash.withValues(alpha: 0.2),
+      thumbColor: OneTheme.of(context).colors.ink.withValues(alpha: 0.24),
       thickness: desktop ? 5 : 3.6,
       radius: const Radius.circular(3),
       crossAxisMargin: 3,
@@ -47,5 +48,8 @@ class OneScrollBehavior extends ScrollBehavior {
     BuildContext context,
     Widget child,
     ScrollableDetails details,
-  ) => OneStretch(axis: axisDirectionToAxis(details.direction), child: child);
+  ) => OneStretch(
+    axis: axisDirectionToAxis(details.direction),
+    child: OneBarReach(child: child),
+  );
 }
