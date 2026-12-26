@@ -15,6 +15,8 @@
 - `ApplianceSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It drew nothing.
 - `ApplianceDivider` and `ApplianceProgressBar` show in a `Column` that lines its children up at the start. They drew
   nothing. In a `Row`, which gives it no width, the bar is 160 wide.
+- Keyboard focus shows at a glance on the main button in light mode: the lamp under it shines in its own deep colour.
+  Its pale light was lost on the light housing. A checked box and a chosen chip hold more light too.
 
 ## 5.5.0
 
