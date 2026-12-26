@@ -20,6 +20,10 @@
   round it.
 - A `RetroDesktopButton` draws a label that is no plain text, such as a `RetroDesktopSwap`: it stood empty, without a
   name.
+- The phone's status bar has light signs over a dark page and dark ones over a light page, whatever the system's own
+  mode.
+- On a phone, the window of a `RetroDesktopScaffold` with no menu bar over it stands under the status bar, no longer
+  behind it.
 
 ## 5.5.4
 
