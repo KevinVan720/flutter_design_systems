@@ -59,6 +59,7 @@ class LedgerAppShell extends StatelessWidget {
     required this.onDestinationSelected,
     required Widget this.body,
     this.brand,
+    this.raised = true,
     this.action,
     super.key,
   }) : branches = null,
@@ -77,6 +78,7 @@ class LedgerAppShell extends StatelessWidget {
     this.backBehavior = RawBranchBackBehavior.firstDestination,
     this.hideBarOnPush = true,
     this.brand,
+    this.raised = true,
     this.action,
     super.key,
   }) : body = null;
@@ -111,6 +113,11 @@ class LedgerAppShell extends StatelessWidget {
 
   /// The app's name, for the side bar's wordmark.
   final Widget? brand;
+
+  /// Whether the middle one of five places is raised: the green disc in the tab
+  /// bar, the green action in the rail and the side bar. False draws it as the
+  /// others; an [action] is raised either way.
+  final bool raised;
 
   /// The app's action beside its places.
   final LedgerShellAction? action;
@@ -155,6 +162,7 @@ class LedgerAppShell extends StatelessWidget {
         ),
       )
       ..add(ledgerSlotProperty('brand', brand, defaultValue: null))
+      ..add(FlagProperty('raised', value: raised, ifFalse: 'none raised'))
       ..add(
         DiagnosticsProperty<LedgerShellAction>(
           'action',
@@ -200,6 +208,7 @@ class LedgerAppShell extends StatelessWidget {
             items: destinations,
             selectedIndex: selectedIndex,
             onDestinationSelected: onDestinationSelected,
+            raised: raised,
             action: act,
             brand: brand,
             extended: details.mode == RawNavigationMode.sidebar,
@@ -212,6 +221,7 @@ class LedgerAppShell extends StatelessWidget {
           items: destinations,
           selectedIndex: selectedIndex,
           onDestinationSelected: onDestinationSelected,
+          raised: raised,
           action: act,
         ),
       );

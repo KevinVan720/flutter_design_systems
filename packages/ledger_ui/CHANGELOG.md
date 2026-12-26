@@ -10,6 +10,8 @@
   bars, to move through or as it is made). Each can change again before it is done without a jump, keeps still under
   Reduce Motion, says its own words in the app's language and has a slot in the theme.
 - `LedgerTimelineEntry.mark` puts a mark of your own on the rule, such as a `LedgerWorkMark`.
+- `LedgerNavBar`, `LedgerSideBar` and `LedgerAppShell` take `raised: false` for a bar without the raised disc round
+  the chosen place, all places on one line. The default stays as it was.
 
 ### Fixed
 
