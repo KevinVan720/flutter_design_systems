@@ -337,9 +337,10 @@ Widget backlitSegmentWell(
       : (math.max(target, box) - box) / 2;
   final double start = math.max(1, 13 - math.max(0, room));
   // As tall as a field with a line of text, in large text too.
+  final button = icon == null ? 0.0 : (part.isTouch ? 44.0 : 32.0);
   final above = math.max(
     part.isTouch ? 1.0 : 4.0,
-    (line + 22 - math.max(reach, line + 4)) / 2,
+    (line + 24 - math.max(button, math.max(reach, line + 4))) / 2,
   );
   return BacklitWell(
     layers: layers,
