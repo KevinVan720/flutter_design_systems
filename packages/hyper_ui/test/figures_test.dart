@@ -70,6 +70,53 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     }, variant: TargetPlatformVariant.only(platform));
   }
+
+  testWidgets('from right to left an hour stands at its colon too', (
+    tester,
+  ) async {
+    final text = TextEditingController(text: 'Words');
+    addTearDown(text.dispose);
+    await tester.pumpWidget(
+      HyperApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: SizedBox(
+              width: 300,
+              child: Column(
+                children: [
+                  HyperTextField(controller: text),
+                  HyperTimeField(
+                    value: const HyperTimeOfDay(hour: 9, minute: 15),
+                    onChanged: (_) {},
+                  ),
+                  HyperDateField(
+                    value: DateTime(2026, 11, 12),
+                    onChanged: (_) {},
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final hour = tester.getRect(find.text('9'));
+    final colon = tester.getRect(find.text(':'));
+    expect(colon.left, greaterThanOrEqualTo(hour.right));
+    expect(colon.left - hour.right, lessThan(4));
+    // The figures at the edge stand where a field's words do.
+    final words = tester.getRect(find.byType(EditableText).first);
+    for (final last in ['15', '2026']) {
+      expect(
+        tester.getRect(find.text(last)).right,
+        moreOrLessEquals(words.right, epsilon: 2),
+        reason: last,
+      );
+    }
+    await tester.pumpWidget(const SizedBox());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 }
 
 double _width(String text, TextStyle style) {

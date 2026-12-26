@@ -120,7 +120,13 @@ class HyperDateField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: words.dateFieldPattern.startsWith('y') ? '0000' : '00',
+                // From right to left a date's figures still read from the left:
+                // its last part is the first at the field's edge.
+                first:
+                    words.dateFieldPattern.startsWith('y') ==
+                        (Directionality.of(context) == TextDirection.ltr)
+                    ? '0000'
+                    : '00',
               ),
               literalBuilder: (context, literal) =>
                   hyperDateLiteral(context, layers, literal, enabled: enabled),
@@ -245,7 +251,7 @@ class HyperTimeField extends StatelessWidget {
                 onOpen: open,
                 enabled: enabled,
                 wrong: errorText != null,
-                first: hyperFirstOfTime(words, value, long: long),
+                first: hyperFirstOfTime(context, value, long: long),
               ),
               literalBuilder: (context, literal) =>
                   hyperDateLiteral(context, layers, literal, enabled: enabled),
@@ -272,12 +278,16 @@ class HyperTimeField extends StatelessWidget {
 /// What the first part of a time field that shows [value] is as wide as. Not
 /// exported.
 String hyperFirstOfTime(
-  RawWidgetsLocalizations words,
+  BuildContext context,
   HyperTimeOfDay? value, {
   required bool long,
 }) {
+  final words = RawWidgetsLocalizations.of(context);
   final pattern = words.timeFieldPattern(alwaysUse24HourFormat: long);
   if (pattern.startsWith('a')) return words.anteMeridiemAbbreviation;
+  // From right to left the figures still read from the left: the minutes are
+  // the first at the field's edge.
+  if (Directionality.of(context) == TextDirection.rtl) return '00';
   if (value == null || !RegExp('^[hHkK](?![hHkK])').hasMatch(pattern)) {
     return '00';
   }
@@ -398,7 +408,8 @@ Widget hyperDateSegment(
       segment.type == RawDateSegmentType.hour &&
       segment.text.length == 1;
   return RawTapTargetPadding(
-    alignment: narrow ? AlignmentDirectional.centerEnd : Alignment.center,
+    // The colon is at its right from right to left too.
+    alignment: narrow ? Alignment.centerRight : Alignment.center,
     child: HyperWellSpot(
       active: here,
       child: ConstrainedBox(
