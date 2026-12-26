@@ -2,6 +2,11 @@
   "order": 68,
   "group": "Containers",
   "title": "Tree view",
+  "lookPreviewHeights": {
+    "liquid_glass": {
+      "phonePreviewHeight": 270
+    }
+  },
   "examples": {
     "browse-folders": "Browse folders"
   }
