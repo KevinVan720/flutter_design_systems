@@ -8,6 +8,10 @@
   form in their own place, a card, a panel or a list's row that keeps what it holds, its text field's text and focus
   included, as it comes and moves, words in the app's language, text of 200 % on a narrow phone, right to left, nothing
   moving under Reduce Motion. Asks for the ui_core that has these parts.
+- `package:ui_core_test/large_parts.dart`: `testLargeParts` runs the parts a design system draws on
+  `RawSlideToConfirm`, `RawHoldToConfirm`, `RawMentions`, `RawThumbnail`, `RawBoard` and `RawPartsMeter`, its text
+  fields with a suggestion and its table with rows that open, by mouse, finger and keyboard, right to left, in text of
+  200 % on a narrow phone and under Reduce Motion.
 
 ## 2.4.0
 

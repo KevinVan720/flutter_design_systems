@@ -102,6 +102,12 @@ the drawing can take away from the behaviour: the six states of a mark told apar
 their own place, words in the app's language, text of 200 % on a narrow phone, right to left, and nothing moving under
 Reduce Motion.
 
+## A design system's large parts
+
+`package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
+the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
+app and the parts there are.
+
 ## The checks
 
 What a control says and does, from the semantics tree, layout boxes and hit testing, each run from a screen's root

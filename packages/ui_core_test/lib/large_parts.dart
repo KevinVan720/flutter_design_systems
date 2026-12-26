@@ -1,0 +1,836 @@
+/// Tests a design system runs on its large parts: those it draws on ui_core's
+/// [RawSlideToConfirm], [RawHoldToConfirm], [RawMentions], [RawThumbnail] with
+/// [RawImageViewerRoute], [RawBoard] and [RawPartsMeter], on a text field's
+/// [RawTextField.suggestion] and on a table's [RawDataTable.detailBuilder].
+///
+/// ui_core's own tests hold how the parts behave. These hold what a design
+/// system's drawing can take away from it: a knob that runs the wrong way in
+/// Arabic, a list that leaves a small screen, suggested words that move the
+/// line, words cut off in large text, movement under Reduce Motion.
+///
+/// ```dart
+/// testLargeParts(
+///   LargeParts(
+///     app: (child, {required brightness, required locale}) => PlannerApp(
+///       brightness: brightness,
+///       locale: locale,
+///       home: child,
+///     ),
+///     slideToConfirm: (label, onConfirm) =>
+///         PlannerSlideToConfirm(label: label, onConfirm: onConfirm),
+///   ),
+/// );
+/// ```
+library;
+
+import 'dart:async';
+
+import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+/// A design system's large parts, each as a test asks for it; a part it has
+/// not, null, is not tested.
+class LargeParts {
+  /// The parts of one design system.
+  const LargeParts({
+    required this.app,
+    this.slideToConfirm,
+    this.holdToConfirm,
+    this.mentions,
+    this.thumbnail,
+    this.board,
+    this.textField,
+    this.textArea,
+    this.composer,
+    this.dataTable,
+    this.meter,
+  });
+
+  /// The design system's app round `child`, in `brightness` and `locale`: one
+  /// that supports every locale of [RawWidgetsLocalizations.supportedLocales],
+  /// with a navigator.
+  final Widget Function(
+    Widget child, {
+    required Brightness brightness,
+    required Locale locale,
+  })
+  app;
+
+  /// Its part on [RawSlideToConfirm].
+  final Widget Function(String label, FutureOr<void> Function() onConfirm)?
+  slideToConfirm;
+
+  /// Its part on [RawHoldToConfirm].
+  final Widget Function(String label, FutureOr<void> Function() onConfirm)?
+  holdToConfirm;
+
+  /// Its part on [RawMentions] round `child`, which holds a [textArea] or a
+  /// [textField].
+  final Widget Function(List<RawMentionTrigger> triggers, Widget child)?
+  mentions;
+
+  /// Its part on [RawThumbnail], which opens its image viewer.
+  final Widget Function(List<RawViewerImage> images, int index)? thumbnail;
+
+  /// Its part on [RawBoard], a card's words from `label`.
+  final Widget Function(
+    List<RawBoardColumn<String>> columns,
+    ValueChanged<RawBoardMove<String>>? onMove,
+    bool Function(RawBoardMove<String> move)? canMove,
+  )?
+  board;
+
+  /// Its text field of one line, named `label`.
+  final Widget Function(
+    String label,
+    TextEditingController controller,
+    String? suggestion,
+  )?
+  textField;
+
+  /// Its text field of several lines.
+  final Widget Function(
+    String label,
+    TextEditingController controller,
+    String? suggestion,
+  )?
+  textArea;
+
+  /// Its composer.
+  final Widget Function(TextEditingController controller, String? suggestion)?
+  composer;
+
+  /// Its table on [RawDataTable], a cell's words from the row.
+  final Widget Function(
+    RawDataTableController<String> controller,
+    Widget? Function(BuildContext context, String row) detailBuilder,
+  )?
+  dataTable;
+
+  /// Its meter on [RawPartsMeter], with the names below it.
+  final Widget Function(
+    List<RawMeterPart> parts,
+    double total,
+    String freeLabel,
+    String Function(double value) formatValue,
+    ValueChanged<int?> onActivePartChanged,
+  )?
+  meter;
+}
+
+/// Defines the tests of [parts], to call from a test's `main`.
+///
+/// [loadFonts] loads the design system's own fonts first; without it the text
+/// is set in the test's font, whose letters are all an em wide.
+void testLargeParts(LargeParts parts, {Future<void> Function()? loadFonts}) {
+  if (loadFonts != null) setUpAll(loadFonts);
+  final t = _Tests(parts);
+  if (parts.slideToConfirm case final build?) t.slide(build);
+  if (parts.holdToConfirm case final build?) t.hold(build);
+  if (parts.mentions case final build?) t.mentions(build);
+  if (parts.thumbnail case final build?) t.viewer(build);
+  if (parts.board case final build?) t.board(build);
+  for (final (name, build) in [
+    ('text field', parts.textField),
+    ('text area', parts.textArea),
+  ]) {
+    if (build == null) continue;
+    t.suggestion(name, (text, words) => build('Reply', text, words));
+  }
+  if (parts.composer case final build?) t.suggestion('composer', build);
+  if (parts.dataTable case final build?) t.table(build);
+  if (parts.meter case final build?) t.meter(build);
+}
+
+const _en = Locale('en'), _de = Locale('de'), _ar = Locale('ar');
+const _phone = Size(320, 720), _desk = Size(1100, 800);
+
+class _Tests {
+  const _Tests(this.parts);
+
+  final LargeParts parts;
+
+  Widget page(
+    Widget child, {
+    Brightness brightness = Brightness.light,
+    Locale locale = _en,
+    double scale = 1,
+    bool still = false,
+  }) => MediaQuery(
+    data: MediaQueryData.fromView(
+      WidgetsBinding.instance.platformDispatcher.views.first,
+    ).copyWith(textScaler: TextScaler.linear(scale), disableAnimations: still),
+    child: parts.app(
+      Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: TextScaler.linear(scale),
+            disableAnimations: still,
+          ),
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(padding: const EdgeInsets.all(12), child: child),
+          ),
+        ),
+      ),
+      brightness: brightness,
+      locale: locale,
+    ),
+  );
+
+  static void sized(WidgetTester tester, Size size) {
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  // Large text on a small phone, in the language with the longest words and in
+  // one that runs right to left, light and dark: nothing overflows.
+  void fits(
+    String name,
+    Widget Function() build, {
+    Future<void> Function(WidgetTester tester)? then,
+  }) {
+    for (final (locale, brightness) in [
+      (_en, Brightness.light),
+      (_de, Brightness.dark),
+      (_ar, Brightness.light),
+      (_ar, Brightness.dark),
+    ]) {
+      testWidgets('$name: fits 320 wide in text twice as large, '
+          '${locale.languageCode}, ${brightness.name}', (tester) async {
+        sized(tester, _phone);
+        await tester.pumpWidget(
+          page(build(), locale: locale, brightness: brightness, scale: 2),
+        );
+        await tester.pumpAndSettle();
+        await then?.call(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
+
+  // Drags with a mouse in small steps, as a hand does.
+  static Future<TestGesture> drag(
+    WidgetTester tester,
+    Offset from,
+    Offset by, {
+    PointerDeviceKind kind = PointerDeviceKind.mouse,
+  }) async {
+    final hand = await tester.startGesture(from, kind: kind);
+    for (var i = 0; i < 12; i++) {
+      await hand.moveBy(by / 12);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    return hand;
+  }
+
+  void slide(Widget Function(String, FutureOr<void> Function()) build) {
+    for (final locale in [_en, _ar]) {
+      testWidgets('slide to confirm: the knob goes with the finger, back when '
+          'let go early and to the end, ${locale.languageCode}', (
+        tester,
+      ) async {
+        sized(tester, const Size(402, 800));
+        var count = 0;
+        await tester.pumpWidget(
+          page(build('Slide to pay', () => count++), locale: locale),
+        );
+        await tester.pumpAndSettle();
+        final track = tester.getRect(find.byType(RawSlideToConfirm));
+        final rtl = locale == _ar;
+        final knob = Offset(
+          rtl ? track.right - track.height / 2 : track.left + track.height / 2,
+          track.center.dy,
+        );
+        final all = Offset(rtl ? -track.width : track.width, 0);
+        var hand = await drag(
+          tester,
+          knob,
+          all * .4,
+          kind: PointerDeviceKind.touch,
+        );
+        await hand.up();
+        await tester.pumpAndSettle();
+        expect(count, 0, reason: 'let go early');
+        hand = await drag(tester, knob, all, kind: PointerDeviceKind.touch);
+        await hand.up();
+        await tester.pumpAndSettle();
+        expect(count, 1);
+      });
+    }
+
+    testWidgets('slide to confirm: one press does nothing, a press on the '
+        'knob and one at the end confirm', (tester) async {
+      sized(tester, const Size(402, 800));
+      var count = 0;
+      await tester.pumpWidget(page(build('Slide to pay', () => count++)));
+      await tester.pumpAndSettle();
+      final track = tester.getRect(find.byType(RawSlideToConfirm));
+      final knob = track.centerLeft + Offset(track.height / 2, 0);
+      final end = track.centerRight - Offset(track.height / 2, 0);
+      await tester.tapAt(end);
+      await tester.pumpAndSettle();
+      expect(count, 0, reason: 'the end alone');
+      await tester.tapAt(knob);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(count, 0, reason: 'the knob alone');
+      await tester.tapAt(end);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(count, 1);
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('slide to confirm: back again after a failure', (tester) async {
+      sized(tester, const Size(402, 800));
+      await tester.pumpWidget(
+        page(
+          build('Slide to pay', () async {
+            await Future<void>.delayed(const Duration(milliseconds: 300));
+            throw StateError('no');
+          }),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final track = tester.getRect(find.byType(RawSlideToConfirm));
+      final knob = track.centerLeft + Offset(track.height / 2, 0);
+      final hand = await drag(tester, knob, Offset(track.width, 0));
+      await hand.up();
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isA<StateError>());
+      expect(find.text('Slide to pay'), findsWidgets);
+      expect(tester.getRect(find.byType(RawSlideToConfirm)), track);
+    });
+
+    fits('slide to confirm', () => build('Zum Bezahlen schieben', () {}));
+  }
+
+  void hold(Widget Function(String, FutureOr<void> Function()) build) {
+    testWidgets('hold to confirm: a short press does nothing and says so, a '
+        'long one confirms', (tester) async {
+      sized(tester, const Size(402, 800));
+      var count = 0;
+      await tester.pumpWidget(page(build('Hold to delete', () => count++)));
+      await tester.pumpAndSettle();
+      final button = find.byType(RawHoldToConfirm);
+      final size = tester.getSize(button);
+      var hand = await tester.startGesture(tester.getCenter(button));
+      await tester.pump(const Duration(milliseconds: 200));
+      await hand.up();
+      await tester.pump(const Duration(milliseconds: 50));
+      expect(count, 0);
+      expect(find.text('Keep holding'), findsWidgets);
+      expect(
+        tester.getSize(button).height,
+        size.height,
+        reason: 'its height stays',
+      );
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+      hand = await tester.startGesture(tester.getCenter(button));
+      for (var i = 0; i < 100; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(count, 1);
+    });
+
+    fits('hold to confirm', () => build('Zum Löschen halten', () {}));
+  }
+
+  void mentions(Widget Function(List<RawMentionTrigger>, Widget) build) {
+    final field = (parts.textArea ?? parts.textField)!;
+    const people = [
+      RawMentionTrigger(
+        '@',
+        label: 'People',
+        options: [
+          RawMentionOption(
+            '@Ada Lovelace',
+            title: 'Ada Lovelace',
+            subtitle: 'Printing',
+            value: 1,
+          ),
+          RawMentionOption('@Bo Lind', title: 'Bo Lind', value: 2),
+        ],
+      ),
+      RawMentionTrigger(
+        '/',
+        options: [
+          RawMentionOption.list(
+            'Priority',
+            options: [RawMentionOption('High'), RawMentionOption('Low')],
+          ),
+        ],
+      ),
+    ];
+    RawMentionsController text() {
+      final text = RawMentionsController();
+      addTearDown(text.dispose);
+      return text;
+    }
+
+    testWidgets('mentions: typing narrows the list, Enter puts one piece in '
+        'its own colour into the text', (tester) async {
+      sized(tester, const Size(402, 800));
+      final comment = text();
+      await tester.pumpWidget(
+        page(build(people, field('Comment', comment, null))),
+      );
+      await tester.showKeyboard(find.byType(RawTextField));
+      await tester.enterText(find.byType(RawTextField), '@');
+      await tester.pumpAndSettle();
+      expect(find.text('Ada Lovelace'), findsOneWidget);
+      expect(find.text('People'), findsOneWidget);
+      await tester.enterText(find.byType(RawTextField), '@bo');
+      await tester.pumpAndSettle();
+      expect(find.text('Ada Lovelace'), findsNothing);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(comment.mentions.single.value, 2);
+      expect(find.text('Bo Lind'), findsNothing, reason: 'the list is shut');
+      TextStyle? styleOf(String words) {
+        TextStyle? found;
+        tester
+            .state<EditableTextState>(
+              find.byWidgetPredicate((w) => w is EditableText),
+            )
+            .renderEditable
+            .text!
+            .visitChildren((span) {
+              if (span is! TextSpan || span.text != words) return true;
+              found = span.style;
+              return false;
+            });
+        return found;
+      }
+
+      expect(styleOf('@Bo Lind')?.color, isNotNull);
+    });
+
+    fits(
+      'mentions',
+      () => build(people, field('Kommentar', text(), null)),
+      then: (tester) async {
+        await tester.showKeyboard(find.byType(RawTextField));
+        await tester.enterText(find.byType(RawTextField), '@');
+        await tester.pumpAndSettle();
+        for (final name in ['Ada Lovelace', 'Bo Lind']) {
+          final row = tester.getRect(find.text(name));
+          expect(row.left, greaterThanOrEqualTo(0));
+          expect(row.right, lessThanOrEqualTo(_phone.width));
+        }
+        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+        await tester.pumpAndSettle();
+        expect(find.text('Bo Lind'), findsNothing);
+      },
+    );
+  }
+
+  void viewer(Widget Function(List<RawViewerImage>, int) build) {
+    RawViewerImage picture(String title, Color color) => RawViewerImage.builder(
+      (context) => ColoredBox(color: color),
+      size: const Size(1200, 800),
+      title: title,
+      caption: 'Yellowstone',
+    );
+    final images = [
+      picture('River at sunset', const Color(0xFFB05A3C)),
+      picture('Bison calf', const Color(0xFF7A8450)),
+      picture('Geyser', const Color(0xFF3C6EB0)),
+    ];
+    Widget small([int index = 0]) =>
+        SizedBox(width: 150, height: 100, child: build(images, index));
+
+    testWidgets('image viewer: opens from its small picture, shows its title '
+        'and its place, closes with Escape', (tester) async {
+      sized(tester, _desk);
+      await tester.pumpWidget(page(small()));
+      await tester.pumpAndSettle();
+      final thumbnail = tester.getRect(find.byType(RawThumbnail));
+      await tester.tap(find.byType(RawThumbnail));
+      await tester.pumpAndSettle();
+      expect(find.text('River at sunset'), findsOneWidget);
+      expect(find.textContaining('1 of 3'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pumpAndSettle();
+      expect(find.text('Bison calf'), findsOneWidget);
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('Bison calf'), findsNothing);
+      expect(tester.getRect(find.byType(RawThumbnail)), thumbnail);
+    });
+
+    testWidgets('image viewer: a button closes it, each has a name', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      sized(tester, _desk);
+      await tester.pumpWidget(page(small()));
+      await tester.pumpAndSettle();
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(
+        location: tester.getCenter(find.byType(RawThumbnail)),
+      );
+      addTearDown(mouse.removePointer);
+      await tester.pump();
+      await tester.tap(
+        find.byType(RawThumbnail),
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await tester.tap(
+        find.bySemanticsLabel('Close').last,
+        kind: PointerDeviceKind.mouse,
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('River at sunset'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('image viewer: open at once under Reduce Motion', (
+      tester,
+    ) async {
+      sized(tester, _desk);
+      await tester.pumpWidget(page(small(), still: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(RawThumbnail));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      expect(find.text('River at sunset'), findsOneWidget);
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    fits(
+      'image viewer',
+      small,
+      then: (tester) async {
+        await tester.tap(find.byType(RawThumbnail));
+        await tester.pumpAndSettle();
+        final title = tester.getRect(find.text('River at sunset'));
+        expect(title.left, greaterThanOrEqualTo(0));
+        expect(title.right, lessThanOrEqualTo(_phone.width));
+      },
+    );
+  }
+
+  void board(
+    Widget Function(
+      List<RawBoardColumn<String>>,
+      ValueChanged<RawBoardMove<String>>?,
+      bool Function(RawBoardMove<String>)?,
+    )
+    build,
+  ) {
+    Widget live(
+      Map<String, List<String>> lists, {
+      bool Function(RawBoardMove<String>)? canMove,
+    }) => StatefulBuilder(
+      builder: (context, setState) => build(
+        [
+          for (final MapEntry(key: name, value: items) in lists.entries)
+            RawBoardColumn(id: name, label: name, items: items),
+        ],
+        (move) => setState(() {
+          lists[move.from.column]!.remove(move.item);
+          lists[move.to.column]!.insert(move.to.index, move.item);
+        }),
+        canMove,
+      ),
+    );
+    Map<String, List<String>> lists() => {
+      'To do': ['Order paper', 'Write the invitation'],
+      'Review': ['New price list'],
+      'Done': [],
+    };
+
+    testWidgets('board: a card goes with the mouse into another column, and '
+        'back where it is refused', (tester) async {
+      sized(tester, _desk);
+      final now = lists();
+      await tester.pumpWidget(
+        page(live(now, canMove: (move) => move.to.column != 'Done')),
+      );
+      await tester.pumpAndSettle();
+      final card = tester.getCenter(find.text('Order paper'));
+      final over = tester.getCenter(find.text('New price list'));
+      var hand = await drag(tester, card, over - card);
+      await tester.pumpAndSettle();
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(now['To do'], ['Write the invitation']);
+      expect(now['Review'], contains('Order paper'));
+      final again = tester.getCenter(find.text('Order paper'));
+      hand = await drag(
+        tester,
+        again,
+        Offset(tester.getCenter(find.text('Done')).dx - again.dx, 0),
+      );
+      await hand.up();
+      await tester.pumpAndSettle();
+      expect(now['Done'], isEmpty, reason: 'refused');
+      expect(find.text('Order paper'), findsOneWidget);
+    });
+
+    testWidgets('board: by the keyboard, at once under Reduce Motion', (
+      tester,
+    ) async {
+      sized(tester, _desk);
+      final now = lists();
+      await tester.pumpWidget(page(live(now), still: true));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
+      expect(now['Review'], contains('Order paper'));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
+    testWidgets('board: on a phone a column takes most of the width', (
+      tester,
+    ) async {
+      sized(tester, const Size(402, 800));
+      await tester.pumpWidget(page(live(lists())));
+      await tester.pumpAndSettle();
+      final first = tester.getTopLeft(find.text('To do')).dx;
+      final next = tester.getTopLeft(find.text('Review')).dx;
+      expect(next - first, inInclusiveRange(402 * .55, 402 * .95));
+    });
+
+    fits('board', () => live(lists()));
+  }
+
+  void suggestion(
+    String name,
+    Widget Function(TextEditingController, String?) build,
+  ) {
+    TextEditingController text() {
+      final text = TextEditingController(text: 'See');
+      addTearDown(text.dispose);
+      return text;
+    }
+
+    Widget live(TextEditingController reply) => ListenableBuilder(
+      listenable: reply,
+      builder: (context, _) => build(reply, 'See you on Monday'),
+    );
+    Future<void> enter(WidgetTester tester) async {
+      await tester.showKeyboard(find.byType(RawTextField));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('$name: suggested words stand after the text, quieter, and '
+        'leave the field as tall as it was', (tester) async {
+      sized(tester, const Size(402, 800));
+      final reply = text();
+      await tester.pumpWidget(page(build(reply, null)));
+      await enter(tester);
+      final plain = tester.getSize(find.byType(RawTextField));
+      await tester.pumpWidget(page(build(reply, 'See you on Monday')));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(RawTextField)), plain);
+      final spans = <String, Color?>{};
+      tester
+          .state<EditableTextState>(
+            find.byWidgetPredicate((w) => w is EditableText),
+          )
+          .renderEditable
+          .text!
+          .visitChildren((span) {
+            if (span is TextSpan && span.text != null) {
+              spans[span.text!] = span.style?.color;
+            }
+            return true;
+          });
+      expect(spans, contains(' you on Monday'));
+      expect(spans[' you on Monday'], isNotNull);
+      expect(spans[' you on Monday'], isNot(spans['See']));
+      expect(reply.text, 'See');
+    });
+
+    testWidgets('$name: Tab takes the suggested words', (tester) async {
+      sized(tester, const Size(402, 800));
+      final reply = text();
+      await tester.pumpWidget(page(live(reply)));
+      await enter(tester);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pumpAndSettle();
+      expect(reply.text, 'See you on Monday');
+    });
+
+    testWidgets(
+      '$name: on a phone a button beside the words takes them',
+      (tester) async {
+        sized(tester, const Size(402, 800));
+        final reply = text();
+        await tester.pumpWidget(page(live(reply)));
+        await enter(tester);
+        final field = find.byType(RawTextField);
+        final button = find.descendant(
+          of: field,
+          matching: find.byWidgetPredicate(
+            (w) => w is ExcludeFocus && w.child is! RawTextField,
+          ),
+        );
+        expect(button, findsWidgets);
+        await tester.tapAt(tester.getCenter(button.last));
+        await tester.pumpAndSettle();
+        expect(reply.text, 'See you on Monday');
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    fits('$name with suggested words', () => live(text()), then: enter);
+  }
+
+  void table(
+    Widget Function(
+      RawDataTableController<String>,
+      Widget? Function(BuildContext, String),
+    )
+    build,
+  ) {
+    const inside = 'Paper, ink and a day of work';
+    Widget live() {
+      final rows = RawDataTableController<String>(
+        rows: const ['Front window', 'Cover'],
+        columns: [
+          RawDataColumn(id: 'name', label: 'Name', sortKey: (r) => r),
+          const RawDataColumn(id: 'cost', label: 'Cost', numeric: true),
+        ],
+      );
+      addTearDown(rows.dispose);
+      return build(
+        rows,
+        (context, row) => row == 'Cover' ? null : const Text(inside),
+      );
+    }
+
+    for (final locale in [_en, _ar]) {
+      testWidgets('data table: the arrow at a row’s start opens it, '
+          '${locale.languageCode}', (tester) async {
+        sized(tester, _desk);
+        await tester.pumpWidget(page(live(), locale: locale));
+        await tester.pumpAndSettle();
+        final table = tester.getRect(
+          find.byWidgetPredicate((w) => w is RawDataTable<String>),
+        );
+        final name = tester.getRect(find.text('Front window').first);
+        final rtl = locale == _ar;
+        final gap = rtl ? table.right - name.right : name.left - table.left;
+        expect(gap, greaterThanOrEqualTo(24), reason: 'room for the arrow');
+        await tester.tapAt(
+          Offset(
+            rtl ? table.right - gap / 2 : table.left + gap / 2,
+            name.center.dy,
+          ),
+        );
+        await tester.pump();
+        await tester.pumpAndSettle();
+        expect(find.text(inside), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.text(inside)).dy,
+          greaterThan(name.bottom),
+        );
+        expect(
+          tester.getTopLeft(find.text('Cover').first).dy,
+          greaterThan(tester.getBottomLeft(find.text(inside)).dy),
+        );
+      });
+    }
+
+    fits(
+      'data table with a row open',
+      live,
+      then: (tester) async {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        for (var i = 0; i < 6 && find.text(inside).evaluate().isEmpty; i++) {
+          final rtl =
+              Directionality.of(
+                tester.element(
+                  find.byWidgetPredicate((w) => w is RawDataTable<String>),
+                ),
+              ) ==
+              TextDirection.rtl;
+          await tester.sendKeyEvent(
+            rtl ? LogicalKeyboardKey.arrowLeft : LogicalKeyboardKey.arrowRight,
+          );
+          await tester.pumpAndSettle();
+          if (find.text(inside).evaluate().isNotEmpty) break;
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        expect(find.text(inside), findsOneWidget);
+      },
+    );
+  }
+
+  void meter(
+    Widget Function(
+      List<RawMeterPart>,
+      double,
+      String,
+      String Function(double),
+      ValueChanged<int?>,
+    )
+    build,
+  ) {
+    const all = [
+      RawMeterPart('Photos', 120),
+      RawMeterPart('Videos', 60),
+      RawMeterPart('Music', 20),
+    ];
+    Widget at(ValueChanged<int?> heard) =>
+        build(all, 256, 'Free', (v) => '${v.round()} GB', heard);
+
+    for (final locale in [_en, _ar]) {
+      testWidgets('meter: each part has its name and value, and a pointer on '
+          'it picks it, ${locale.languageCode}', (tester) async {
+        sized(tester, const Size(402, 800));
+        int? active;
+        await tester.pumpWidget(page(at((i) => active = i), locale: locale));
+        await tester.pumpAndSettle();
+        for (final part in all) {
+          expect(find.text(part.label), findsOneWidget);
+          expect(find.text('${part.value.round()} GB'), findsWidgets);
+        }
+        final bar = tester.getRect(find.byType(RawPartsMeterBar).first);
+        final rtl = locale == _ar;
+        double x(double share) =>
+            rtl ? bar.right - bar.width * share : bar.left + bar.width * share;
+        final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+        await mouse.addPointer(location: Offset.zero);
+        addTearDown(mouse.removePointer);
+        for (final (share, part) in [(.2, 0), (.6, 1), (.95, 3)]) {
+          await mouse.moveTo(Offset(x(share), bar.center.dy));
+          await tester.pumpAndSettle();
+          expect(active, part);
+        }
+        await mouse.moveTo(tester.getCenter(find.text('Music')));
+        await tester.pumpAndSettle();
+        expect(active, 2, reason: 'its name');
+      });
+    }
+
+    fits('meter', () => at((_) {}));
+  }
+}
