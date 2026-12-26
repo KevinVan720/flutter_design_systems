@@ -18,6 +18,7 @@ import 'choices.dart' show ClayCheckMark;
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
 import 'shared/menu.dart' show ClayChevronPainter;
+import 'shared/spring.dart';
 import 'shared/words_fit.dart';
 import 'lists.dart' show ClayGroove;
 import 'surface.dart';
@@ -86,7 +87,9 @@ class ClayTableController<R> extends RawDataTableController<R> {
 
 /// A data table on a clay card: headings that sort on a tap (the sorted one
 /// with its arrow), rows between soft grooves that come up under the pointer
-/// and turn pale coral when chosen, and pages under it when there are many.
+/// and turn pale coral when chosen, and pages under it when there are many. With
+/// [detailBuilder] a row has something inside: a chevron at its start opens a
+/// hollow under it.
 ///
 /// ```dart
 /// ClayDataTable<({String name, int days})>(controller: controller, cell: (habit, column) => column == 'name' ? habit.name : '${habit.days} days')
@@ -100,6 +103,7 @@ class ClayDataTable<R> extends StatelessWidget {
     this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.emptyText,
     this.style,
   });
@@ -123,6 +127,11 @@ class ClayDataTable<R> extends StatelessWidget {
 
   /// A row opened (Enter, or a double tap).
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// What it says when no row matches.
   final String? emptyText;
@@ -192,10 +201,52 @@ class ClayDataTable<R> extends StatelessWidget {
         child: ClayCheckMark(value: value, states: const {}),
       ),
     );
-    final table = RawDataTable<R>(
+    // The chevrons' column, at the rows' start: a finger's width.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : RawTapTargets.of(context).touch.width;
+    Widget table({double? room}) => RawDataTable<R>(
       controller: controller,
       selectable: selectable,
       onActivate: onActivate,
+      detailBuilder: detailBuilder,
+      motion: theme.motion.lift,
+      // Under its row a hollow opens, with what is inside lying in it; as wide
+      // as the room the table has, not as the columns that scroll in it.
+      detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.topCenter,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: SizedBox(
+            width: room ?? double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(
+                ClaySpacing.small,
+                ClaySpacing.hairline,
+                ClaySpacing.small,
+                ClaySpacing.small,
+              ),
+              child: ClaySurface(
+                decoration: ClaySurfaceDecoration.well(
+                  c,
+                  radius: clayCornerBetween(theme, 12),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(ClaySpacing.regular),
+                  child: DefaultTextStyle.merge(
+                    style: t.body
+                        .copyWith(color: c.text)
+                        .merge(frame.textStyle),
+                    child: detail,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
       headerBuilder: (context, column, sort, states) => AnimatedClaySurface(
         decoration: _rowFace(
           c,
@@ -251,6 +302,7 @@ class ClayDataTable<R> extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (chevrons > 0) SizedBox(width: chevrons),
               if (selectable)
                 RawButton(
                   onPressed: controller.pageRows.isEmpty
@@ -281,6 +333,8 @@ class ClayDataTable<R> extends StatelessWidget {
                 ),
               for (final (i, cellWidget) in cells.indexed)
                 Expanded(flex: flex(controller.columns[i]), child: cellWidget),
+              // The rows' inset, so that a number ends under its heading.
+              const SizedBox(width: ClaySpacing.tight),
             ],
           ),
         );
@@ -341,6 +395,17 @@ class ClayDataTable<R> extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (chevrons > 0)
+                        SizedBox(
+                          width: chevrons - ClaySpacing.tight,
+                          child: switch (row.toggleExpanded) {
+                            null => null,
+                            final toggle => _RowChevron(
+                              isOpen: row.isExpanded,
+                              onTap: toggle,
+                            ),
+                          },
+                        ),
                       if (selectable)
                         ExcludeSemantics(
                           child: SizedBox(
@@ -397,11 +462,14 @@ class ClayDataTable<R> extends StatelessWidget {
                           arrow,
                         );
                         if (!box.hasBoundedWidth || box.maxWidth >= least) {
-                          return table;
+                          return table();
                         }
                         return SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
-                          child: SizedBox(width: least, child: table),
+                          child: SizedBox(
+                            width: least,
+                            child: table(room: box.maxWidth),
+                          ),
                         );
                       },
                     ),
@@ -486,14 +554,67 @@ class ClayDataTable<R> extends StatelessWidget {
       );
     }
     // The check column, and a row's inset either side.
-    return least + (selectable ? _box : 0) + 2 * ClaySpacing.tight;
+    return least +
+        (selectable ? _box : 0) +
+        (detailBuilder == null ? 0 : RawTapTargets.of(context).touch.width) +
+        2 * ClaySpacing.tight;
   }
 
   @override
   void debugFillProperties(DiagnosticPropertiesBuilder properties) {
     super.debugFillProperties(properties);
-    properties.add(
-      FlagProperty('selectable', value: selectable, ifTrue: 'selectable'),
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder));
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens. The row
+// itself says whether it is open, and opens by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = ClayTheme.of(context).colors;
+    final turn = Directionality.of(context) == TextDirection.rtl ? 0.25 : -0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _over = true),
+        onExit: (_) => setState(() => _over = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onTap,
+          child: Center(
+            child: ClaySpring(
+              target: widget.isOpen ? 0 : 1,
+              builder: (context, shut) => Transform.rotate(
+                angle: 2 * math.pi * turn * shut,
+                child: SizedBox.square(
+                  dimension: 20,
+                  child: CustomPaint(
+                    painter: ClayChevronPainter(
+                      _over ? c.text : c.textSecondary,
+                      0,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

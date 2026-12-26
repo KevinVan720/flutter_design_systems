@@ -25,6 +25,7 @@ export 'src/clay/shared/menu.dart';
 export 'src/clay/shared/page_column.dart';
 export 'src/clay/shared/platform_words.dart';
 export 'src/clay/shared/radio.dart';
+export 'src/clay/shared/searching.dart';
 export 'src/clay/shared/slices.dart';
 export 'src/clay/shared/slot.dart';
 export 'src/clay/shared/spring.dart';

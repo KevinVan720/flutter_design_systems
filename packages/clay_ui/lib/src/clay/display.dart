@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'charts.dart' show claySeriesColor;
 import 'feedback.dart' show ClaySpinner;
 import 'fonts.dart';
 import 'localizations.dart';
@@ -24,6 +25,8 @@ import 'theme.dart';
 import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/mound.dart';
+
+export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 /// A section that opens and closes: its title and a chevron on a row that
 /// dents under a press; what it holds slides open under it on a spring.
@@ -1907,6 +1910,9 @@ class _ClaySkeletonState extends State<ClaySkeleton>
 /// ```dart
 /// const ClayMeter(value: 6, max: 8, label: Text('Glasses today'), valueText: '6 of 8')
 /// ```
+///
+/// What it measures in several parts, each a piece of clay of its own, is a
+/// [ClayMeter.parts].
 class ClayMeter extends StatelessWidget {
   /// A meter at [value] of [max].
   const ClayMeter({
@@ -1917,7 +1923,57 @@ class ClayMeter extends StatelessWidget {
     this.high,
     this.valueText,
     this.style,
-  });
+  }) : parts = null,
+       total = null,
+       freeLabel = null,
+       formatValue = null,
+       legend = false,
+       onActivePartChanged = null;
+
+  /// A meter of several [parts]: pieces of clay lying one after the other in the
+  /// groove, and under it a line for each with its name and its value.
+  ///
+  /// The pointer, a tap or the arrow keys pick a part: it comes up, and the
+  /// others lie back.
+  ///
+  /// ```dart
+  /// ClayMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
+  /// ```
+  const ClayMeter.parts(
+    List<RawMeterPart> this.parts, {
+    super.key,
+    required this.label,
+    this.total,
+    this.freeLabel,
+    this.formatValue,
+    this.legend = true,
+    this.onActivePartChanged,
+    this.valueText,
+    this.style,
+  }) : value = 0,
+       max = 1,
+       high = null;
+
+  /// The parts, in order ([ClayMeter.parts]); null: it measures one thing.
+  final List<RawMeterPart>? parts;
+
+  /// The whole the [parts] are of; null, or less than they are together: their
+  /// sum.
+  final double? total;
+
+  /// What is left of [total], in words ("Free"), which makes it a part to pick
+  /// as the others; null: only the empty groove.
+  final String? freeLabel;
+
+  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  final String Function(double value)? formatValue;
+
+  /// Whether each part has a line under the groove with its name and its value.
+  final bool legend;
+
+  /// Hears the part picked, by its place in [parts], or [parts]' length for what
+  /// is free; null: none.
+  final ValueChanged<int?>? onActivePartChanged;
 
   /// How much.
   final double value;
@@ -1931,11 +1987,12 @@ class ClayMeter extends StatelessWidget {
   /// Past this it turns to the danger red.
   final double? high;
 
-  /// The value in words; null: a percentage in the reader's digits.
+  /// The value in words; null: a percentage in the reader's digits, or of
+  /// [parts] nothing.
   final String? valueText;
 
   /// This meter's own style, over [ClayThemeData.meterStyle]: `fill` the
-  /// run.
+  /// run. [parts] have colours of their own and take none of it.
   ///
   /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
   /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
@@ -1944,6 +2001,7 @@ class ClayMeter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (parts != null) return _PartsMeter(this);
     final theme = ClayTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.meterStyle], const {});
@@ -2029,6 +2087,266 @@ class ClayMeter extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<Widget>('label', label))
+      ..add(DoubleProperty('value', value))
+      ..add(DoubleProperty('max', max, defaultValue: 1.0))
+      ..add(StringProperty('valueText', valueText, defaultValue: null))
+      ..add(IterableProperty<RawMeterPart>('parts', parts, defaultValue: null))
+      ..add(DoubleProperty('total', total, defaultValue: null))
+      ..add(StringProperty('freeLabel', freeLabel, defaultValue: null))
+      ..add(FlagProperty('legend', value: legend, ifTrue: 'legend'));
+  }
+}
+
+// A meter of several parts: its label and value, the pieces in their groove, and
+// a line for each.
+class _PartsMeter extends StatelessWidget {
+  const _PartsMeter(this.meter);
+
+  final ClayMeter meter;
+
+  // The clay between two pieces, and round them in the groove.
+  static const double _seam = 3, _rim = 2;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final layered = RawStyleOf([meter.style, theme.meterStyle], const {});
+    final track = layered.sizeOf(const Size(double.infinity, 18));
+    final groove = clayStyledDecoration(
+      ClaySurfaceDecoration.well(
+        c,
+        color: Color.lerp(c.well, c.track, 0.45),
+        radius: track.height / 2,
+      ),
+      theme,
+      layered,
+      RawCorner.full,
+    );
+    return RawPartsMeter(
+      parts: meter.parts!,
+      total: meter.total,
+      freeLabel: meter.freeLabel,
+      formatValue: meter.formatValue,
+      onActivePartChanged: meter.onActivePartChanged,
+      semanticLabel: clayTextOf(meter.label) ?? '',
+      motion: theme.motion.lift,
+      builder: (context, details) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: ClaySpacing.small,
+            children: [
+              claySlot(
+                meter.label,
+                theme.textTheme.label
+                    .copyWith(color: c.text)
+                    .merge(layered.textStyle),
+                (w, s) => Text(w, style: s),
+              ),
+              if (meter.valueText case final said?)
+                Text(
+                  said,
+                  style: theme.textTheme.secondary
+                      .copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      )
+                      .merge(layered.textStyle),
+                ),
+            ],
+          ),
+          const SizedBox(height: ClaySpacing.tight),
+          RawPartsMeterBar(
+            child: Padding(
+              // A little more to point at than the groove itself.
+              padding: const EdgeInsets.symmetric(vertical: ClaySpacing.tight),
+              child: SizedBox(
+                height: track.height,
+                width: track.width,
+                child: ClaySurface(
+                  decoration: groove,
+                  child: Padding(
+                    padding: const EdgeInsets.all(_rim),
+                    child: LayoutBuilder(
+                      builder: (context, box) =>
+                          _pieces(context, details, groove, box.maxWidth),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (meter.legend) ...[
+            const SizedBox(height: ClaySpacing.tight),
+            _legend(context, details, layered),
+          ],
+        ],
+      ),
+    );
+  }
+
+  Color _clayOf(ClayColors c, RawPartsMeterDetails details, int i) =>
+      details.parts[i].color ?? claySeriesColor(c, i);
+
+  Widget _pieces(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    ClaySurfaceDecoration groove,
+    double width,
+  ) {
+    final c = ClayTheme.of(context).colors;
+    final piece = clayNestedIn(
+      ClaySurfaceDecoration.raised(c),
+      groove,
+      const EdgeInsets.all(_rim),
+    );
+    final children = <Widget>[];
+    var from = 0.0;
+    for (final (i, part) in details.parts.indexed) {
+      if (part.share <= 0) continue;
+      final start = math.max(from, part.start * width);
+      final end = math.max(
+        start + 6,
+        math.min((part.start + part.share) * width - _seam, width),
+      );
+      from = end + _seam;
+      final picked = details.active == i;
+      final back = details.active != null && !picked;
+      final colour = _clayOf(c, details, i);
+      children.add(
+        PositionedDirectional(
+          start: start,
+          width: end - start,
+          top: 0,
+          bottom: 0,
+          child: AnimatedClaySurface(
+            decoration: piece
+                .tinted(
+                  c,
+                  back ? Color.lerp(colour, groove.color, 0.6)! : colour,
+                )
+                .copyWith(
+                  elevation: picked
+                      ? 1.4
+                      : back
+                      ? 0.25
+                      : 0.6,
+                  lift: picked ? 1 : 0,
+                ),
+          ),
+        ),
+      );
+    }
+    return Stack(clipBehavior: Clip.none, children: children);
+  }
+
+  Widget _legend(
+    BuildContext context,
+    RawPartsMeterDetails details,
+    RawStyleOf layered,
+  ) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final scaler = MediaQuery.textScalerOf(context);
+    final words = theme.textTheme.body
+        .copyWith(color: c.text)
+        .merge(layered.textStyle);
+    final all = [...details.parts, ?details.free];
+    final dot = scaler.scale(14);
+    Widget row(int i) {
+      final free = i == details.parts.length;
+      final picked = details.active == i;
+      final keys = picked && details.states.contains(WidgetState.focused);
+      return RawPartsMeterItem(
+        index: i,
+        child: AnimatedClaySurface(
+          decoration: clayMound(
+            c,
+            {if (picked) WidgetState.hovered, if (keys) WidgetState.focused},
+            radius: clayCornerBetween(theme, 12),
+          ).copyWith(focus: keys ? 1 : 0, focusColor: c.focus),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(
+                36,
+                RawTapTargets.of(context).sizeOn().height,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: ClaySpacing.small,
+                vertical: ClaySpacing.tight,
+              ),
+              child: Row(
+                children: [
+                  SizedBox.square(
+                    dimension: dot,
+                    // What is free is a hollow, as in the groove.
+                    child: ClaySurface(
+                      decoration: free
+                          ? ClaySurfaceDecoration.well(
+                              c,
+                              color: c.track,
+                              radius: dot / 2,
+                            )
+                          : ClaySurfaceDecoration.raised(
+                              c,
+                              color: _clayOf(c, details, i),
+                              radius: dot / 2,
+                            ).copyWith(elevation: 0.6),
+                    ),
+                  ),
+                  const SizedBox(width: ClaySpacing.small),
+                  // The value goes under its name where both have no room.
+                  Expanded(
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: ClaySpacing.small,
+                      children: [
+                        Text(all[i].label, style: words),
+                        Text(
+                          all[i].valueText,
+                          style: words.copyWith(
+                            fontWeight: FontWeight.w600,
+                            fontVariations: clayWeight(FontWeight.w600),
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, box) {
+        const gap = ClaySpacing.medium;
+        final two = box.maxWidth >= scaler.scale(198) * 2 + gap;
+        final across = two ? (box.maxWidth - gap) / 2 : box.maxWidth;
+        return Wrap(
+          spacing: gap,
+          children: [
+            for (var i = 0; i < all.length; i++)
+              SizedBox(width: across, child: row(i)),
+          ],
+        );
+      },
     );
   }
 }

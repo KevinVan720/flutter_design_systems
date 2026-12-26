@@ -1410,6 +1410,10 @@ class ClayThemeData with Diagnosticable {
     this.soundBarsStyle,
     this.swapStyle,
     this.workMarkStyle,
+    this.confirmStyle,
+    this.mentionsStyle,
+    this.imageViewerStyle,
+    this.boardStyle,
     this.formFieldStyle,
     this.spinnerStyle,
     this.grooveStyle,
@@ -1988,6 +1992,18 @@ class ClayThemeData with Diagnosticable {
   /// Every work mark's style: fill the ball at work and the pegs, edge the cup.
   final ClayStyle? workMarkStyle;
 
+  /// Every slide and hold to confirm's style: fill the clay that fills it, foreground its words.
+  final ClayStyle? confirmStyle;
+
+  /// Every mentions panel's style: fill its clay.
+  final ClayStyle? mentionsStyle;
+
+  /// Every image viewer's slabs: fill their clay, foreground the title.
+  final ClayStyle? imageViewerStyle;
+
+  /// Every board card's style: fill its clay, foreground its words.
+  final ClayStyle? boardStyle;
+
   /// Every form field's style.
   final ClayStyle? formFieldStyle;
 
@@ -2126,6 +2142,10 @@ class ClayThemeData with Diagnosticable {
     ClayStyle? soundBarsStyle,
     ClayStyle? swapStyle,
     ClayStyle? workMarkStyle,
+    ClayStyle? confirmStyle,
+    ClayStyle? mentionsStyle,
+    ClayStyle? imageViewerStyle,
+    ClayStyle? boardStyle,
     ClayStyle? formFieldStyle,
     ClayStyle? spinnerStyle,
     ClayStyle? grooveStyle,
@@ -2243,6 +2263,10 @@ class ClayThemeData with Diagnosticable {
     soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    mentionsStyle: mentionsStyle ?? this.mentionsStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
     formFieldStyle: formFieldStyle ?? this.formFieldStyle,
     spinnerStyle: spinnerStyle ?? this.spinnerStyle,
     grooveStyle: grooveStyle ?? this.grooveStyle,
@@ -2342,6 +2366,10 @@ class ClayThemeData with Diagnosticable {
     soundBarsStyle,
     swapStyle,
     workMarkStyle,
+    confirmStyle,
+    mentionsStyle,
+    imageViewerStyle,
+    boardStyle,
     formFieldStyle,
     spinnerStyle,
     grooveStyle,
@@ -2441,6 +2469,10 @@ class ClayThemeData with Diagnosticable {
     'soundBarsStyle',
     'swapStyle',
     'workMarkStyle',
+    'confirmStyle',
+    'mentionsStyle',
+    'imageViewerStyle',
+    'boardStyle',
     'formFieldStyle',
     'spinnerStyle',
     'grooveStyle',

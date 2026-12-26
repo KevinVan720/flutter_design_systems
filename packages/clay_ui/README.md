@@ -51,9 +51,9 @@ a dialog answered, and settings with Clay's palette and two of the app's own.
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, scaffold, screen, top bar, destination, navigation bar, navigation rail, sidebar, tab bar, split view, menu bar, breadcrumb, pagination, page dots and more |
-| Forms | button, icon button, button group, toggle, toggle group, split button, link, form, form field, text field, text area, password field, search field, number field, otp field, input group, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | group, list tile, section header, groove, card, icon tile, description list, disclosure, disclosure group, swipe row, reorderable list, pull to refresh, tree, timeline, carousel, data table, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
-| Overlays | dialog, sheet page, menu, context menu, popover, hover card, tooltip, tour |
+| Forms | button, icon button, button group, toggle, toggle group, split button, link, form, form field, text field, text area, password field, search field, number field, otp field, input group, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
+| Lists and data | group, list tile, section header, groove, card, icon tile, description list, disclosure, disclosure group, swipe row, reorderable list, pull to refresh, tree, timeline, carousel, data table, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
+| Overlays | dialog, sheet page, menu, context menu, popover, hover card, tooltip, tour, image viewer |
 | Feedback | banner, state view, tag, badge, skeleton, progress bar, progress ring, spinner, meter, work mark, swap, counter, arriving text |
 | Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, gauge, stat |
 

@@ -13,11 +13,21 @@
   opens the card from a press as well, where there is no pointer.
 - The package brings Sono along, a typeface with letters all as wide, for `ClayCodeBlock`: a browser has none. An app's
   own still wins, in the theme and at the block.
+- `ClaySlideToConfirm` and `ClayHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
+  time and may fail: the part shows both.
+- `ClayMentions` round a text field: people after @, commands after /, each one piece of the text.
+- `ClayThumbnail` and `showClayImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `ClayBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `suggestion` on `ClayTextField` and `ClayTextArea`: how the text could go on, quieter than what is typed.
+- `ClayDataTable.detailBuilder`: rows that open.
+- `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
+  keys.
 
 ### Fixed
 
 - What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu
   in it closed the menu as the mouse moved.
+- A number in `ClayDataTable` ends under its heading: it stood 4 to the side of it.
 - A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
   round it.
 

@@ -11,7 +11,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'button.dart';
-import 'feedback.dart' show ClaySpinner;
 import 'shared/glyph_slot.dart';
 import 'shared/pointed_well.dart';
 import 'shared/corners.dart';
@@ -23,6 +22,7 @@ import 'surface.dart';
 import 'text_field.dart';
 import 'theme.dart';
 import 'shared/own_size_field.dart';
+import 'shared/searching.dart';
 import 'shared/slot.dart';
 
 String _words(Object option) => option.toString();
@@ -103,6 +103,7 @@ class ClayTextArea extends StatelessWidget {
     this.minLines = 3,
     this.maxLines,
     this.maxLength,
+    this.suggestion,
     this.style,
   });
 
@@ -155,6 +156,10 @@ class ClayTextArea extends StatelessWidget {
   /// The most characters it takes; the count shows under it.
   final int? maxLength;
 
+  /// How the text could go on, whole, from its first letter, as on
+  /// [ClayTextField.suggestion]; null: none.
+  final String? suggestion;
+
   /// This area's own style, over [ClayThemeData.textFieldStyle].
   ///
   /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
@@ -180,6 +185,7 @@ class ClayTextArea extends StatelessWidget {
     minLines: minLines,
     maxLines: maxLines == null ? null : math.max(maxLines!, minLines),
     maxLength: maxLength,
+    suggestion: suggestion,
     keyboardType: TextInputType.multiline,
     textInputAction: TextInputAction.newline,
     textCapitalization: TextCapitalization.sentences,
@@ -1212,68 +1218,6 @@ Widget _nothing(BuildContext context) {
   );
 }
 
-// A search on its way: a small spinner and its word.
-Widget _searching(BuildContext context) {
-  final theme = ClayTheme.of(context);
-  return Padding(
-    padding: const EdgeInsets.all(ClaySpacing.medium),
-    child: Row(
-      children: [
-        const ExcludeSemantics(child: ClaySpinner(size: 16)),
-        const SizedBox(width: ClaySpacing.small),
-        Flexible(
-          child: Text(
-            RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.secondary,
-          ),
-        ),
-      ],
-    ),
-  );
-}
-
-// A search that failed: what happened, and Try again as an option row, lit
-// while the keys are on it (the focus stays in the field).
-Widget _failed(BuildContext context, RawSearchError error) {
-  final theme = ClayTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      Padding(
-        padding: const EdgeInsets.fromLTRB(
-          ClaySpacing.medium,
-          ClaySpacing.medium,
-          ClaySpacing.medium,
-          ClaySpacing.small,
-        ),
-        child: Text(
-          words.searchFailedMessage,
-          style: theme.textTheme.secondary,
-        ),
-      ),
-      Semantics(
-        button: true,
-        label: words.retryButtonLabel,
-        onTap: error.retry,
-        excludeSemantics: true,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: error.retry,
-            child: ClayMenuRow(
-              label: Text(words.retryButtonLabel),
-              states: {if (error.focused) WidgetState.focused},
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
 /// A field that suggests as you type: the text field's well with the
 /// options in a clay panel under it, as wide as the field. The pointer's
 /// row and the keys' row are one row; Enter takes the highlighted option and keeps
@@ -1488,8 +1432,8 @@ class ClayCombobox<T extends Object> extends StatelessWidget {
         surfaceBuilder: _optionPanel,
         emptyBuilder: _nothing,
         debounceDuration: debounceDuration,
-        loadingBuilder: _searching,
-        errorBuilder: _failed,
+        loadingBuilder: claySearching,
+        errorBuilder: claySearchFailed,
       ),
     );
   }
@@ -1690,8 +1634,8 @@ class ClayTagInput<T extends Object> extends StatelessWidget {
       ),
       surfaceBuilder: _optionPanel,
       debounceDuration: debounceDuration,
-      loadingBuilder: _searching,
-      errorBuilder: _failed,
+      loadingBuilder: claySearching,
+      errorBuilder: claySearchFailed,
       layoutBuilder: (context, tags, field) => _TagWell(
         enabled: enabled,
         error:

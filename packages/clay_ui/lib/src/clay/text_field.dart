@@ -2,17 +2,21 @@
 /// the label above it and help or an error under it.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'fonts.dart';
 import 'shared/corners.dart';
 import 'shared/error_rims.dart';
 import 'shared/pointed_well.dart';
 import 'shared/entry_parts.dart' show ClayFieldDecorator;
 import 'surface.dart';
 import 'theme.dart';
+import 'shared/glyph_slot.dart';
 import 'shared/slot.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
@@ -256,6 +260,7 @@ class ClayTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.semanticLabel,
     this.style,
   });
@@ -340,6 +345,13 @@ class ClayTextField extends StatefulWidget {
   /// only (a number field takes its limit without a count).
   final int? maxLength;
 
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, quieter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small key beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// What a screen reader calls the field, when not its [labelText].
   final String? semanticLabel;
 
@@ -366,7 +378,8 @@ class ClayTextField extends StatefulWidget {
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
       ..add(IntProperty('maxLines', maxLines, defaultValue: 1))
-      ..add(IntProperty('maxLength', maxLength, defaultValue: null));
+      ..add(IntProperty('maxLength', maxLength, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null));
   }
 }
 
@@ -483,6 +496,9 @@ class _ClayTextFieldState extends State<ClayTextField> {
       autofocus: widget.autofocus,
       maxLines: widget.maxLines,
       minLines: widget.minLines,
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textSecondary),
+      suggestionButtonBuilder: (context, take) => _TakeKey(take: take),
       selectionColor: c.accent.withValues(alpha: 0.32),
       keyboardAppearance: c.brightness,
       contextMenuBuilder: ClayTextSelectionMenu.editable,
@@ -495,8 +511,11 @@ class _ClayTextFieldState extends State<ClayTextField> {
           minHeight: sized.minHeight,
           controller: _controller,
           maxLines: widget.maxLines,
-          hint: switch (widget.hint ??
-              (widget.hintText == null ? null : Text(widget.hintText!))) {
+          // Suggested words stand where the hint would.
+          hint: switch (details.suggested != null
+              ? null
+              : widget.hint ??
+                    (widget.hintText == null ? null : Text(widget.hintText!))) {
             final shown? => claySlot(
               shown,
               words.copyWith(
@@ -642,6 +661,75 @@ class _ClayTextFieldState extends State<ClayTextField> {
           child: box,
         );
       },
+    );
+  }
+}
+
+// What takes the suggested words, behind them: the Tab key's cap, or on a phone
+// a small ball with an arrow.
+class _TakeKey extends StatelessWidget {
+  const _TakeKey({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ClayTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    // No taller than a line of the text.
+    final height = math.min(
+      22.0,
+      MediaQuery.textScalerOf(context).scale(16) * 1.3,
+    );
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: ClaySpacing.small),
+          child: SizedBox(
+            height: height,
+            width: touch ? 36 : null,
+            child: ClaySurface(
+              decoration: ClaySurfaceDecoration.raised(
+                c,
+                radius: touch ? height / 2 : clayCornerBetween(theme, 7),
+              ).copyWith(elevation: 0.6),
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: touch ? 0 : ClaySpacing.small,
+                ),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? clayGlyph(
+                          context,
+                          RawGlyph.forward,
+                          size: 14,
+                          color: c.text,
+                        )
+                      : Text(
+                          'Tab',
+                          textScaler: TextScaler.noScaling,
+                          style: theme.textTheme.caption.copyWith(
+                            color: c.textSecondary,
+                            fontSize: 11,
+                            height: 1,
+                            fontWeight: FontWeight.w600,
+                            fontVariations: clayWeight(FontWeight.w600),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
