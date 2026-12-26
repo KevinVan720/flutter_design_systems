@@ -406,7 +406,7 @@ class _Held<T extends Object> {
 }
 
 // A column as it is laid out: its scrolling, and the cards built in it.
-class _Lane {
+class _Strip {
   final RawRowReveal reveal = RawRowReveal();
   final GlobalKey box = GlobalKey();
   final GlobalKey list = GlobalKey();
@@ -426,7 +426,7 @@ class _Lane {
 
 class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     with TickerProviderStateMixin {
-  final Map<Object, _Lane> _lanes = {};
+  final Map<Object, _Strip> _strips = {};
   final Map<Object, FocusNode> _nodes = {};
   final OverlayPortalController _overlay = OverlayPortalController();
   ScrollController? _ownController;
@@ -472,7 +472,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
 
   Object _keyOf(T item) => widget.keyOf?.call(item) ?? item;
 
-  _Lane _lane(Object column) => _lanes.putIfAbsent(column, _Lane.new);
+  _Strip _strip(Object column) => _strips.putIfAbsent(column, _Strip.new);
 
   FocusNode _node(Object key) => _nodes.putIfAbsent(
     key,
@@ -546,8 +546,8 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     _landing.dispose();
     _flying.dispose();
     _ownController?.dispose();
-    for (final lane in _lanes.values) {
-      lane.reveal.dispose();
+    for (final strip in _strips.values) {
+      strip.reveal.dispose();
     }
     for (final node in _nodes.values) {
       node.dispose();
@@ -567,23 +567,23 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       for (final MapEntry(:key, :value) in _nodes.entries)
         if (!keys.contains(key)) (key, value),
     ];
-    final lanes = [
-      for (final MapEntry(:key, :value) in _lanes.entries)
+    final strips = [
+      for (final MapEntry(:key, :value) in _strips.entries)
         if (!ids.contains(key)) (key, value),
     ];
-    if (nodes.isEmpty && lanes.isEmpty) return;
+    if (nodes.isEmpty && strips.isEmpty) return;
     for (final (key, _) in nodes) {
       _nodes.remove(key);
     }
-    for (final (key, _) in lanes) {
-      _lanes.remove(key);
+    for (final (key, _) in strips) {
+      _strips.remove(key);
     }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       for (final (_, node) in nodes) {
         node.dispose();
       }
-      for (final (_, lane) in lanes) {
-        lane.reveal.dispose();
+      for (final (_, strip) in strips) {
+        strip.reveal.dispose();
       }
     });
   }
@@ -671,7 +671,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final column = from == null ? null : _column(from.column);
     final box = column == null
         ? null
-        : _lane(column.id).items[key]?.context.findRenderObject();
+        : _strip(column.id).items[key]?.context.findRenderObject();
     if (!mounted ||
         _held != null ||
         from == null ||
@@ -752,7 +752,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     RawBoardColumn<T>? nearest;
     var least = double.infinity;
     for (final column in widget.columns) {
-      final rect = _Lane.rectOf(_lane(column.id).box);
+      final rect = _Strip.rectOf(_strip(column.id).box);
       if (rect == null) continue;
       final away = at.dx < rect.left
           ? rect.left - at.dx
@@ -763,11 +763,11 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       }
     }
     if (nearest == null) return;
-    final lane = _lane(nearest.id);
-    final list = _Lane.rectOf(lane.list);
+    final strip = _strip(nearest.id);
+    final list = _Strip.rectOf(strip.list);
     if (list != null) {
       _scroll(
-        lane.reveal.controller,
+        strip.reveal.controller,
         _edge(at.dy, list.top, list.bottom, _columnEdge) *
             _columnSpeed *
             seconds,
@@ -783,7 +783,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       final rtl = Directionality.of(context) == TextDirection.rtl;
       _scroll(_across, rtl ? -by : by);
     }
-    _aim(held, nearest, lane);
+    _aim(held, nearest, strip);
     if (elapsed - _stirred > _settles) _ticker.stop();
   }
 
@@ -807,7 +807,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   }
 
   // The place is before the first card whose middle lies below the held one's.
-  void _aim(_Held<T> held, RawBoardColumn<T> column, _Lane lane) {
+  void _aim(_Held<T> held, RawBoardColumn<T> column, _Strip strip) {
     final middle = _flying.value.dy + held.size.height / 2;
     final cards = [
       for (final item in _shown(column))
@@ -815,7 +815,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     ];
     var index = 0;
     for (var i = 0; i < cards.length; i++) {
-      final box = lane.items[cards[i]]?.context.findRenderObject();
+      final box = strip.items[cards[i]]?.context.findRenderObject();
       if (box is! RenderBox || !box.attached || !box.hasSize) continue;
       final height = box.size.height;
       if (box.localToGlobal(Offset(0, height / 2)).dy > middle) {
@@ -911,7 +911,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final held = _held;
     final to = held?.to;
     if (held == null || to == null || !held.landing) return;
-    final box = _lane(to.column).items[held.key]?.context.findRenderObject();
+    final box = _strip(to.column).items[held.key]?.context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return;
     _home = box.localToGlobal(Offset.zero);
     _flying.value = Offset.lerp(_landedFrom, _home, _landing.value)!;
@@ -1057,7 +1057,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     final column = widget.columns.indexWhere((c) => c.id == place.column);
     if (column < 0) return;
     final row = widget.columns[column].top == null ? 0 : 1;
-    _lane(place.column).reveal.reveal(place.index + row);
+    _strip(place.column).reveal.reveal(place.index + row);
     _showColumn(column);
   }
 
@@ -1217,7 +1217,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
     );
     return _BoardItem(
       key: ValueKey<Object>(key),
-      lane: _lane(column.id),
+      strip: _strip(column.id),
       itemKey: key,
       order: _order,
       // Not a slot, which opens where the card is.
@@ -1243,7 +1243,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
   }
 
   Widget _cards(BuildContext context, RawBoardColumn<T> column) {
-    final lane = _lane(column.id);
+    final strip = _strip(column.id);
     final shown = _shown(column);
     final top = column.top;
     final before = top == null ? 0 : 1;
@@ -1252,9 +1252,9 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
       for (final (i, item) in shown.indexed) ValueKey<Object>(_keyOf(item)): i,
     };
     return KeyedSubtree(
-      key: lane.list,
+      key: strip.list,
       child: ListView.builder(
-        controller: lane.reveal.controller,
+        controller: strip.reveal.controller,
         padding: widget.itemsPadding,
         itemCount: shown.length + before,
         // The cards are layers of their own, inside what moves them.
@@ -1272,7 +1272,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
             padding: EdgeInsets.only(
               bottom: index == last ? 0 : widget.itemSpacing,
             ),
-            child: lane.reveal.row(index, child),
+            child: strip.reveal.row(index, child),
           );
         },
       ),
@@ -1422,7 +1422,7 @@ class _RawBoardState<T extends Object> extends State<RawBoard<T>>
             for (final (i, column) in columns.indexed) ...[
               if (i > 0) SizedBox(width: widget.columnSpacing),
               SizedBox(
-                key: _lane(column.id).box,
+                key: _strip(column.id).box,
                 width: math.max(0, _width),
                 // Tab goes through one column, then the next.
                 child: FocusTraversalGroup(
@@ -1491,7 +1491,7 @@ class _CardOrder extends ReadingOrderTraversalPolicy {
 class _BoardItem extends StatefulWidget {
   const _BoardItem({
     super.key,
-    required this.lane,
+    required this.strip,
     required this.itemKey,
     required this.order,
     required this.motion,
@@ -1499,7 +1499,7 @@ class _BoardItem extends StatefulWidget {
     required this.child,
   });
 
-  final _Lane lane;
+  final _Strip strip;
   final Object itemKey;
   final int order;
   final RawMotion? motion;
@@ -1520,16 +1520,16 @@ class _BoardItemState extends State<_BoardItem>
   @override
   void initState() {
     super.initState();
-    widget.lane.items[widget.itemKey] = this;
+    widget.strip.items[widget.itemKey] = this;
   }
 
   @override
   void didUpdateWidget(_BoardItem oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.lane, widget.lane) ||
+    if (!identical(oldWidget.strip, widget.strip) ||
         oldWidget.itemKey != widget.itemKey) {
       _leave(oldWidget);
-      widget.lane.items[widget.itemKey] = this;
+      widget.strip.items[widget.itemKey] = this;
     }
   }
 
@@ -1541,8 +1541,8 @@ class _BoardItemState extends State<_BoardItem>
   }
 
   void _leave(_BoardItem widget) {
-    if (identical(widget.lane.items[widget.itemKey], this)) {
-      widget.lane.items.remove(widget.itemKey);
+    if (identical(widget.strip.items[widget.itemKey], this)) {
+      widget.strip.items.remove(widget.itemKey);
     }
   }
 
