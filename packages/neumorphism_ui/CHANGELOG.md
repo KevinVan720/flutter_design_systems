@@ -25,6 +25,8 @@
   keeps it.
 - The last line of a `NeumorphicSkeleton` is 60% wide, as in the other design systems here; it was 65%.
 - `NeumorphicDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- A checked box sinks visibly deeper under the keyboard, as an empty one does, in deep and pale tones of its own colour.
+  The colour hid the change.
 
 ## 5.5.1
 
