@@ -115,8 +115,9 @@ class RawFollowEnd extends StatefulWidget {
   final RawFollowEndBuilder builder;
 
   /// The key of the row that following doesn't push out of the view: the last
-  /// question of a chat, not a log's or a feed's row. Null: the list always
-  /// follows its end.
+  /// question of a chat, not a log's or a feed's row. The list lets go of its
+  /// end for it once part of a row below is hidden; the list's own padding under
+  /// its last row is none. Null: the list always follows its end.
   final GlobalKey? keepInView;
 
   /// Where the way back stands over the list, for [builder] to put it there
@@ -269,9 +270,31 @@ class _RawFollowEndState extends State<RawFollowEnd>
     return clampDouble(top, position.minScrollExtent, end);
   }
 
-  // There, with more below the row's view, it lets go of the end.
+  // How much of the rows is hidden below the view: the list's own padding under
+  // its last row hides nothing.
+  double _hiddenBelow(ScrollMetrics metrics) {
+    final RenderObject? view = RenderAbstractViewport.maybeOf(
+      widget.keepInView?.currentContext?.findRenderObject(),
+    );
+    RenderObject? last = switch (view) {
+      RenderViewportBase(:final lastChild) => lastChild,
+      RenderObjectWithChildMixin<RenderBox>(:final child) => child,
+      _ => null,
+    };
+    var padding = 0.0;
+    if (last is RenderPadding) {
+      padding = last.padding.resolve(last.textDirection).bottom;
+    }
+    while (last is RenderSliverEdgeInsetsPadding) {
+      padding += last.resolvedPadding?.bottom ?? 0;
+      last = last.child;
+    }
+    return metrics.extentAfter - padding;
+  }
+
+  // There, with more of the rows below the view, it lets go of the end.
   void _arrive(ScrollPosition position) {
-    if (position.extentAfter <= 1) return;
+    if (_hiddenBelow(position) < _near) return;
     _setFollowing(false);
     _held = true;
   }
@@ -365,7 +388,9 @@ class _RawFollowEndState extends State<RawFollowEnd>
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
       // What was below is gone: the reader is at the end again.
-      if (_held && notification.metrics.extentAfter <= 1) _setFollowing(true);
+      if (_held && _hiddenBelow(notification.metrics) < _near) {
+        _setFollowing(true);
+      }
       _follow();
     }
     return false;
@@ -380,9 +405,10 @@ class _RawFollowEndState extends State<RawFollowEnd>
     if (notification is ScrollUpdateNotification) {
       _stop();
       _dragged = false;
-      final left = notification.metrics.extentAfter;
       final delta = notification.scrollDelta ?? 0;
-      final follows = left <= (delta > 0 ? _near : 1);
+      final follows = delta > 0
+          ? _hiddenBelow(notification.metrics) <= _near
+          : notification.metrics.extentAfter <= 1;
       final position = _position;
       if (follows && position != null) {
         _past = _past || position.pixels > _goalOf(position) + 1;
