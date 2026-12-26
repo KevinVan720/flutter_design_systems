@@ -369,6 +369,7 @@ class _BookState extends State<_Book> {
                     items: items,
                     selectedIndex: at,
                     onDestinationSelected: choose,
+                    raised: false,
                   )
                 : sideNavigation(mode, items, choose),
           ),
