@@ -115,7 +115,7 @@ Color fluent2FieldWell(Fluent2ThemeData t) {
 /// Fluent's `neutralBackgroundDisabled`. On a tinted background
 /// ([fluent2OnTintedBackground]) in light mode its step from white (6% text colour), in dark mode
 /// its `neutralBackground3` step under a card (half text colour), where #141414 all
-/// but vanishes on the tinted night page; the part's disabled stroke and text colour
+/// but vanishes on the tinted dark page; the part's disabled stroke and text colour
 /// say the rest.
 Color fluent2WellDisabled(Fluent2ThemeData t) {
   if (!fluent2OnTintedBackground(t)) return t.colors.neutralBackgroundDisabled;

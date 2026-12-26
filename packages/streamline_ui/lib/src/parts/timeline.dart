@@ -1,10 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../theme/fonts.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'status.dart';
 
 /// Where an entry of a [StreamlineTimeline] stands.
@@ -37,6 +42,7 @@ class StreamlineTimelineEntry {
     this.time,
     this.status = StreamlineTimelineStatus.done,
     this.child,
+    this.mark,
   });
 
   /// What happened.
@@ -53,6 +59,10 @@ class StreamlineTimelineEntry {
 
   /// More under it: a card, a key.
   final Widget? child;
+
+  /// A small mark in the lamp's place, 20 across at the reader's normal text
+  /// size: a `StreamlineWorkMark`. [status] lights no lamp then.
+  final Widget? mark;
 }
 
 /// Events in order down an engraved line, a pilot lamp at each: lit once it
@@ -81,15 +91,29 @@ class StreamlineTimelineEntry {
 /// {@category Lists}
 class StreamlineTimeline extends StatelessWidget {
   /// A timeline of [entries], the first at the top.
-  const StreamlineTimeline({super.key, required this.entries});
+  const StreamlineTimeline({super.key, required this.entries, this.style});
 
   /// The entries.
   final List<StreamlineTimelineEntry> entries;
 
+  /// Its style over [StreamlineThemeData.timelineStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).timelineStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     // A list of what has happened needs no word for it on each entry.
     final mixed = entries.any((e) => e.status != StreamlineTimelineStatus.done);
+    final mark = MediaQuery.textScalerOf(context).scale(20);
+    final rail = entries.any((e) => e.mark != null)
+        ? math.max(24.0, mark + 4)
+        : 24.0;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -97,6 +121,8 @@ class StreamlineTimeline extends StatelessWidget {
         for (final (i, entry) in entries.indexed)
           _Entry(
             entry: entry,
+            rail: rail,
+            mark: mark,
             first: i == 0,
             last: i == entries.length - 1,
             says: mixed,
@@ -115,6 +141,8 @@ class StreamlineTimeline extends StatelessWidget {
 class _Entry extends StatelessWidget {
   const _Entry({
     required this.entry,
+    required this.rail,
+    required this.mark,
     required this.first,
     required this.last,
     required this.says,
@@ -125,8 +153,11 @@ class _Entry extends StatelessWidget {
   final bool last;
   final bool says;
 
-  // The lamps' column.
-  static const double _rail = 24;
+  /// The width of the lamps' column.
+  final double rail;
+
+  /// How wide a mark in a lamp's place is.
+  final double mark;
 
   @override
   Widget build(BuildContext context) {
@@ -150,9 +181,11 @@ class _Entry extends StatelessWidget {
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) *
         (title.height ?? 1.2);
-    return InkPaint(
+    final lamp = InkPaint(
       painter: _Rail(
         m,
+        rail: rail,
+        mark: entry.mark == null ? null : mark,
         status: status,
         at: line / 2,
         first: first,
@@ -161,7 +194,7 @@ class _Entry extends StatelessWidget {
       ),
       child: Padding(
         padding: EdgeInsetsDirectional.only(
-          start: _rail + 12,
+          start: rail + 12,
           bottom: last ? 0 : 20,
         ),
         child: Column(
@@ -208,10 +241,25 @@ class _Entry extends StatelessWidget {
               ),
             ),
             if (entry.child case final child?)
-              Padding(padding: const EdgeInsets.only(top: 10), child: child),
+              Padding(
+                padding: const EdgeInsets.only(top: 10),
+                child: AppContent(child: child),
+              ),
           ],
         ),
       ),
+    );
+    final own = entry.mark;
+    if (own == null) return lamp;
+    return Stack(
+      children: [
+        lamp,
+        PositionedDirectional(
+          start: (rail - mark) / 2,
+          top: math.max(0, (line - mark) / 2),
+          child: own,
+        ),
+      ],
     );
   }
 }
@@ -220,6 +268,8 @@ class _Entry extends StatelessWidget {
 class _Rail extends CustomPainter {
   _Rail(
     this.m, {
+    required this.rail,
+    required this.mark,
     required this.status,
     required this.at,
     required this.first,
@@ -228,6 +278,10 @@ class _Rail extends CustomPainter {
   });
 
   final Metal m;
+  final double rail;
+
+  /// How wide a mark stands in the lamp's place, if one does.
+  final double? mark;
   final StreamlineTimelineStatus status;
 
   /// How far down the lamp stands.
@@ -238,11 +292,12 @@ class _Rail extends CustomPainter {
 
   @override
   void paint(Canvas c, Size s) {
-    final x = rtl ? s.width - _Entry._rail / 2 : _Entry._rail / 2;
+    final x = rtl ? s.width - rail / 2 : rail / 2;
     final large =
         status == StreamlineTimelineStatus.current ||
         status == StreamlineTimelineStatus.problem;
-    final clear = (large ? 10.0 : 7.5) + 4;
+    final mark = this.mark;
+    final clear = (mark != null ? mark / 2 : (large ? 10.0 : 7.5)) + 4;
     void line(double top, double foot) {
       if (foot <= top) return;
       c
@@ -258,6 +313,7 @@ class _Rail extends CustomPainter {
 
     if (!first) line(0, at - clear);
     if (!last) line(at + clear, s.height);
+    if (mark != null) return;
     final o = Offset(x, at);
     final jade = toneColors(m.colors, StreamlineTone.success).glass;
     switch (status) {
@@ -301,6 +357,8 @@ class _Rail extends CustomPainter {
   @override
   bool shouldRepaint(_Rail old) =>
       old.m != m ||
+      old.rail != rail ||
+      old.mark != mark ||
       old.status != status ||
       old.at != at ||
       old.first != first ||

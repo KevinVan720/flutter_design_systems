@@ -261,13 +261,17 @@ class NeumorphicSheetPage<T> extends Page<T> {
         barrierColor: barrier,
         builder: (sheetContext, details) => FadeTransition(
           opacity: details.animation,
-          child: Center(
-            child: SizedBox(
-              width: 560,
-              height: drawer ? null : most(sheetContext),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: most(sheetContext)),
-                child: card(sheetContext, desk: true),
+          child: RawAboveKeyboard(
+            child: Builder(
+              builder: (sheetContext) => Center(
+                child: SizedBox(
+                  width: 560,
+                  height: drawer ? null : most(sheetContext),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(maxHeight: most(sheetContext)),
+                    child: card(sheetContext, desk: true),
+                  ),
+                ),
               ),
             ),
           ),

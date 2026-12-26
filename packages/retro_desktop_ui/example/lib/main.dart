@@ -8,15 +8,15 @@ import 'package:ui_core/ui_core.dart';
 
 void main() => runApp(const ShelfApp());
 
-/// Day or night: the device's, or one the reader picks.
+/// Light or dark: the device's, or one the reader picks.
 enum Appearance {
   /// As the device is.
   system('System', null),
 
-  /// Always by day.
+  /// Always in light mode.
   light('Light', Brightness.light),
 
-  /// Always by night.
+  /// Always in dark mode.
   dark('Dark', Brightness.dark);
 
   const Appearance(this.label, this.brightness);
@@ -28,7 +28,7 @@ enum Appearance {
   final Brightness? brightness;
 }
 
-/// A palette of Shelf's own beside Retro Desktop's: one highlight by day and one by night, the rest derived
+/// A palette of Shelf's own beside Retro Desktop's: one highlight in light mode and one in dark mode, the rest derived
 /// (`RetroDesktopThemeData.from`). Its swatches are that theme's desk, highlight and platinum, so
 /// `RetroDesktopThemeData.fromPalette` builds the same theme back and `RetroDesktopPaletteSwatch` draws it as it is.
 RawNamedPalette shelfPalette(
@@ -197,7 +197,7 @@ class _ShelfAppState extends State<ShelfApp> {
     // in Arabic or Hebrew the app reads right to left. The app loads those words, Retro Desktop's dates and numbers
     // in the app's locale, and a text field's copy and paste words. No flutter_localizations needed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    // The theme by day and by night in the palette.
+    // The theme in light and dark mode in the palette.
     palette: palette,
     brightness: appearance.brightness,
     home: RetroDesktopAppShell.branches(
@@ -727,7 +727,8 @@ class SettingsPage extends StatelessWidget {
           value: appearance,
           onChanged: onAppearance,
         ),
-        // A row a palette: a little desk in its colours, by day or by night, beside its name; the chosen one selected.
+        // A row a palette: a little desk in its colours, in light or dark mode, beside its name; the chosen one
+        // selected.
         RetroDesktopListSection(
           title: Text('Palette'),
           children: [

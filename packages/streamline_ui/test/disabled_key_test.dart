@@ -25,8 +25,8 @@ void main() {
         await tester.pumpWidget(
           StreamlineApp(
             theme: night
-                ? StreamlineThemeData.night()
-                : StreamlineThemeData.day(),
+                ? StreamlineThemeData.dark()
+                : StreamlineThemeData.light(),
             home: Center(
               child: RepaintBoundary(
                 key: key,

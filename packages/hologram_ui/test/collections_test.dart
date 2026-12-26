@@ -275,7 +275,7 @@ void main() {
       for (final style in <RawStyle?>[null, paint(own)]) {
         await tester.pumpWidget(
           HologramApp(
-            theme: HologramThemeData.night().copyWith(
+            theme: HologramThemeData.dark().copyWith(
               sectionHeaderStyle: paint(themed),
             ),
             home: HologramSectionHeader(const Text('Today'), style: style),

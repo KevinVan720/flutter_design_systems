@@ -39,7 +39,7 @@ Future<(ByteData, int)> _draw(
 
 void main() {
   test('is 1 by default, blends and copies', () {
-    final own = CyberdeckThemeData.night();
+    final own = CyberdeckThemeData.dark();
     expect(own.lineGlow, 1);
     expect(own.copyWith(lineGlow: 2), isNot(own));
     expect(
@@ -49,7 +49,7 @@ void main() {
   });
 
   testWidgets("a card's edge blooms as strongly", (tester) async {
-    final glow = CyberdeckThemeData.night().copyWith(
+    final glow = CyberdeckThemeData.dark().copyWith(
       lineStyle: CyberdeckLineStyle.glow,
       effects: CyberdeckEffects.plain,
     );

@@ -393,8 +393,8 @@ class LedgerPerforation extends StatelessWidget {
         width: vertical ? 6 : null,
         child: CustomPaint(
           painter: kind == LedgerSlipEdge.perforated
-              // Ledger's holes of the darker paper alone read as nothing on
-              // the light paper (1.1:1, by day and by lamplight): each is
+              // Ledger's holes of the darker paper alone read as nothing on the
+              // light paper (1.1:1, in light and dark mode): each is
               // shaded by the rule's ink as well, so the tear line is seen.
               ? _PerfPainter(Color.alphaBlend(t.border, t.surfaceAlt), vertical)
               : _EdgePainter(kind, t.textFaint, vertical),

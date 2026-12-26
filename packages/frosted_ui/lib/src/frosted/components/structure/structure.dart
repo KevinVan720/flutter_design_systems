@@ -2549,9 +2549,9 @@ class FrostedBanner extends StatelessWidget {
           colors: [t.colorScheme.coldTint, t.colorScheme.coldTint],
         ),
       ],
-      // Its tone is its tint, its mark and its head's ink; its edge is the
-      // lit hairline by day (never a dark line on glass) and the cold edge by
-      // night.
+      // Its tone is its tint, its mark and its head's ink; its edge is the lit
+      // hairline in light mode (never a dark line on glass) and the cold edge
+      // in dark mode.
       ring: frostedLitEdge(t, t.colorScheme.coldEdge),
       shadows: t.shadows.tile,
       padding:

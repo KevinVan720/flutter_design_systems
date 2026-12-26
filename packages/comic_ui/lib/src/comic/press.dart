@@ -993,7 +993,12 @@ class ComicHighlight extends StatelessWidget {
           final ringed = t.focusForm == ComicFocusForm.ring;
           final dir = direction ?? TextDirection.ltr;
           final lift = popped && !inside && !ringed
-              ? -t.print.step(comicFocusLift * t.depth * r, dir)
+              ? -t.print.step(
+                  (printed ? comicPrintedFocusLift : comicFocusLift) *
+                      t.depth *
+                      r,
+                  dir,
+                )
               : Offset.zero;
           final step = t.focus.width * r;
           // One tree in every state, only its paint and offset change, so the part (a field, a scrolling list) keeps
@@ -1229,7 +1234,7 @@ class ComicPlated extends StatelessWidget {
     return CustomPaint(
       painter: _PrintPainter(
         shape.copyWith(side: BorderSide.none),
-        t.print.plate ?? t.colors.nightLine,
+        t.print.plate ?? t.colors.darkModeLine,
         step,
         direction,
       ),
@@ -1486,7 +1491,7 @@ class _ScreenScope extends InheritedWidget {
 Color _printInk(ComicThemeData t, Color background) {
   double on(Color color) => RawPalette.contrastRatio(color, background);
   return [
-    t.colors.nightLine,
+    t.colors.darkModeLine,
     t.colors.onCaption,
     t.colors.text,
     t.focus.color,

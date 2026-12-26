@@ -584,6 +584,17 @@ final Map<String, DocExample> _examples = {
     const app = Text('App');
     return const RawSpacingScope(spacing: RawSpacing(grid: 2), child: app);
   },
+  'RawPressReach': (context) {
+    final app = SizedBox(key: UniqueKey());
+    return RawPressReachScope(
+      reach: const RawPressReach.beyondEdge(70),
+      child: app,
+    );
+  },
+  'RawPressReachScope': (context) => const RawPressReachScope(
+    reach: RawPressReach.beyondEdge(70),
+    child: Text('App'),
+  ),
   'RawTapTargetScope': (context) {
     const app = Text('App');
     return const RawTapTargetScope(targets: RawTapTargets.material, child: app);
@@ -1317,6 +1328,15 @@ final Map<String, DocExample> _examples = {
   'RawAboveKeyboard': (context) => const RawAboveKeyboard(
     child: SafeArea(child: Center(child: SizedBox())),
   ),
+  'RawSteadyAlign': (context) => const RawAboveKeyboard(
+    child: SafeArea(
+      child: RawSteadyAlign(alignment: Alignment(0, -0.6), child: SizedBox()),
+    ),
+  ),
+  'rawFocusInView': (context) => FocusTraversalGroup(
+    policy: ReadingOrderTraversalPolicy(requestFocusCallback: rawFocusInView),
+    child: const SizedBox(),
+  ),
   'RawScrollingBody': (context) => RawScrollingBody(
     padding: const EdgeInsets.all(24),
     // A field with its label, growing with the text.
@@ -1677,7 +1697,7 @@ final Map<String, DocExample> _examples = {
     );
   },
   'RawPalette.readableTone': (context) {
-    // A navy accent for words on a night page and its raised panel.
+    // A navy accent for words on a dark page and its raised panel.
     final accent = RawPalette.readableTone(
       const Color(0xFF1F3A68),
       on: const [Color(0xFF121212), Color(0xFF1E1E1E)],
@@ -1700,11 +1720,11 @@ final Map<String, DocExample> _examples = {
   },
   'RawNeutralTones': (context) {
     final cream = RawNeutralTones.of(const Color(0xFFFFF4EC));
-    final nightPage = cream.tone(6);
-    final nightPanel = cream.tone(12);
+    final darkPage = cream.tone(6);
+    final darkPanel = cream.tone(12);
     return ColoredBox(
-      color: nightPage,
-      child: ColoredBox(color: nightPanel),
+      color: darkPage,
+      child: ColoredBox(color: darkPanel),
     );
   },
   'RawFocusShown': (context) => const LookPressable(child: Text('Row')),

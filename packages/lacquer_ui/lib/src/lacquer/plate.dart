@@ -285,7 +285,8 @@ abstract interface class LacquerStateLike {
 }
 
 /// [child]'s text in tracked capitals, its own text kept for a screen
-/// reader; any other child as it is. The capitals are those of the language
+/// reader; any other child as it is, a word that changes in it
+/// (`LacquerSwap`) in capitals too. The capitals are those of the language
 /// in force there, the text's own locale or else the app's ([upperCaseFor]).
 Widget lacquerCaps(Widget child) {
   if (child is Text && child.data != null) {
@@ -306,7 +307,23 @@ Widget lacquerCaps(Widget child) {
       ),
     );
   }
-  return child;
+  return LacquerCapsScope(child: child);
+}
+
+/// Where words are set in tracked capitals, for a part inside that changes its
+/// words.
+class LacquerCapsScope extends InheritedWidget {
+  /// The words in [child] are set in capitals.
+  const LacquerCapsScope({super.key, required super.child});
+
+  /// [piece] in capitals ([lacquerCaps]) where the words round it are.
+  static Widget piece(BuildContext context, Widget piece) =>
+      context.dependOnInheritedWidgetOfExactType<LacquerCapsScope>() == null
+      ? piece
+      : lacquerCaps(piece);
+
+  @override
+  bool updateShouldNotify(LacquerCapsScope old) => false;
 }
 
 /// [child] set in [style]: a [Text] of a string in tracked capitals when

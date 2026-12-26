@@ -4063,3 +4063,41 @@ transforms:
     changes:
       - kind: 'rename'
         newName: 'highlightsOf'
+  # light and dark
+  - title: "Rename to 'darkModeLine'"
+    date: 2026-12-25
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      getter: 'nightLine'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'rename'
+        newName: 'darkModeLine'
+  - title: "Rename to 'darkModeLine'"
+    date: 2026-12-25
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      constructor: ''
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'nightLine'
+        newName: 'darkModeLine'
+  - title: "Rename to 'darkModeLine'"
+    date: 2026-12-25
+    element:
+      uris: ['comic_ui.dart', 'comic_parts.dart']
+      method: 'copyWith'
+      inClass: 'ComicColors'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'nightLine'
+        newName: 'darkModeLine'
+  - title: "Rename to 'comicLampDarkModeLine'"
+    date: 2026-12-25
+    element:
+      uris: ['comic_parts.dart']
+      function: 'comicLampNightLine'
+    changes:
+      - kind: 'rename'
+        newName: 'comicLampDarkModeLine'

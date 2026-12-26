@@ -1,7 +1,7 @@
 // One piece of plastic has one stressed edge: ink printed on it has no
 // fringed rim of its own. On a filled key, a chosen segment, a chosen rail
 // place and a chosen day, at rest, just inside the ink's edge is the ink
-// itself, by night and by day.
+// itself, in dark and light mode.
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -15,8 +15,8 @@ import 'package:polariscope_ui/src/material/surface.dart';
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();

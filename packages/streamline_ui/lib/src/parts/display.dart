@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
@@ -11,6 +12,7 @@ import '../material/part.dart';
 import '../material/touch.dart';
 import '../theme/fonts.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 import 'entries.dart' show FocusWithin;
@@ -34,7 +36,7 @@ import 'status.dart';
 /// {@category Display}
 class StreamlineKbd extends StatelessWidget {
   /// A cap reading [label].
-  const StreamlineKbd(this.label, {super.key, this.semanticLabel});
+  const StreamlineKbd(this.label, {super.key, this.semanticLabel, this.style});
 
   /// What the cap reads.
   final String label;
@@ -42,8 +44,21 @@ class StreamlineKbd extends StatelessWidget {
   /// What a screen reader hears ("Control").
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.kbdStyle]: `backgroundColor` (the
+  /// catalin of its cap), `foregroundColor` and `textStyle` (its words), and
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).kbdStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
     final m = Metal.of(context);
     return Semantics(
@@ -142,6 +157,7 @@ class StreamlineStat extends StatelessWidget {
     this.footnote,
     this.history,
     this.historySummary,
+    this.style,
   });
 
   /// What it counts.
@@ -171,8 +187,16 @@ class StreamlineStat extends StatelessWidget {
   /// What the trace says, for a screen reader.
   final String? historySummary;
 
+  /// Its style over [StreamlineThemeData.statStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) => RawStat(
+  Widget build(BuildContext context) =>
+      dressed(context, [style, StreamlineTheme.of(context).statStyle], _build);
+
+  Widget _build(BuildContext context) => RawStat(
     label: label,
     value: value,
     change: change,
@@ -358,6 +382,7 @@ class StreamlineAvatar extends StatelessWidget {
     this.child,
     this.size = 40,
     this.semanticLabel,
+    this.style,
   }) : assert(initials != null || child != null);
 
   /// One or two letters, enamelled when there is no [child].
@@ -372,8 +397,21 @@ class StreamlineAvatar extends StatelessWidget {
   /// Who it is, for a screen reader.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.avatarStyle]: `backgroundColor` (the
+  /// catalin of its disc), `foregroundColor` and `textStyle` (its words), and
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).avatarStyle],
+    _build,
+    ground: DressedGround.cast,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final picture = child;
@@ -387,7 +425,9 @@ class StreamlineAvatar extends StatelessWidget {
         foregroundPainter: _Glass(m, rim),
         child: Padding(
           padding: EdgeInsets.all(rim),
-          child: ClipOval(child: SizedBox.expand(child: picture)),
+          child: ClipOval(
+            child: SizedBox.expand(child: AppContent(child: picture)),
+          ),
         ),
       );
     } else {
@@ -405,7 +445,7 @@ class StreamlineAvatar extends StatelessWidget {
               theme.textTheme.legend.copyWith(
                 fontSize: d * 0.34,
                 letterSpacing: d * 0.02,
-                // The plate is cream enamel by day and by night.
+                // The plate is cream enamel in light and dark mode.
                 color: theme.colors.onNeutral,
               ),
               letters,
@@ -631,6 +671,7 @@ class StreamlineDescriptionList extends StatelessWidget {
     this.stacked,
     this.termFlex = 2,
     this.detailsFlex = 3,
+    this.style,
   });
 
   /// The lines.
@@ -646,8 +687,18 @@ class StreamlineDescriptionList extends StatelessWidget {
   /// The details' share of the width, side by side.
   final int detailsFlex;
 
+  /// Its style over [StreamlineThemeData.descriptionListStyle]:
+  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).descriptionListStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
     final c = theme.colors;
     final termStyle = theme.textTheme.small.copyWith(
@@ -678,7 +729,7 @@ class StreamlineDescriptionList extends StatelessWidget {
                             const SizedBox(height: 2),
                             DefaultTextStyle.merge(
                               style: detailStyle,
-                              child: item.details,
+                              child: AppContent.orWords(item.details),
                             ),
                           ],
                         )
@@ -695,7 +746,7 @@ class StreamlineDescriptionList extends StatelessWidget {
                               flex: detailsFlex,
                               child: DefaultTextStyle.merge(
                                 style: detailStyle,
-                                child: item.details,
+                                child: AppContent.orWords(item.details),
                               ),
                             ),
                           ],
@@ -737,6 +788,7 @@ class StreamlinePageDots extends StatelessWidget {
     required this.page,
     this.onPageChanged,
     this.pageLabel,
+    this.style,
   });
 
   /// How many pages.
@@ -755,8 +807,17 @@ class StreamlinePageDots extends StatelessWidget {
   /// Each lamp's cell: wide enough for a finger between its neighbours.
   static const double _cell = 24;
 
+  /// Its style over [StreamlineThemeData.pageDotsStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).pageDotsStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     String label(int i) =>
         pageLabel?.call(i, pageCount) ?? words.carouselSlideLabel(i, pageCount);
@@ -861,6 +922,7 @@ class StreamlineRating extends StatelessWidget {
     this.semanticLabel,
     this.focusNode,
     this.autofocus = false,
+    this.style,
   });
 
   /// The score, from 0 to [count].
@@ -890,8 +952,17 @@ class StreamlineRating extends StatelessWidget {
   /// Whether it takes focus when first shown.
   final bool autofocus;
 
+  /// Its style over [StreamlineThemeData.ratingStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).ratingStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final off = onChanged == null && !readOnly;
     final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -1044,6 +1115,7 @@ class StreamlineCarousel extends StatelessWidget {
     this.semanticLabel,
     this.showControls = true,
     this.height,
+    this.style,
   });
 
   /// How many slides.
@@ -1085,12 +1157,25 @@ class StreamlineCarousel extends StatelessWidget {
   /// The chrome round the window.
   static const double _rim = 5;
 
+  /// Its style over [StreamlineThemeData.carouselStyle]: `borderRadius`, and
+  /// its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).carouselStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     return RawCarousel(
       itemCount: itemCount,
-      itemBuilder: itemBuilder,
+      itemBuilder: (context, index) =>
+          AppContent.builder(builder: (context) => itemBuilder(context, index)),
       controller: controller,
       initialPage: initialPage,
       viewportFraction: viewportFraction,

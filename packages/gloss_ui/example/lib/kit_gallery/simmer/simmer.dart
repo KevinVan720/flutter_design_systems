@@ -77,10 +77,10 @@ const simmerSplitWidth = 1280.0;
 
 /// Light, dark, or the system's.
 enum SimmerAppearance {
-  /// By day.
+  /// In light mode.
   light,
 
-  /// By night.
+  /// In dark mode.
   dark,
 
   /// As the system is.

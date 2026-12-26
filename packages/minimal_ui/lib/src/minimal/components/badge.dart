@@ -178,8 +178,8 @@ class MinimalBadge extends StatelessWidget {
     MinimalTone.primary => t.primaryForeground,
     MinimalTone.success => t.onSuccess,
     MinimalTone.destructive => t.destructiveForeground,
-    // A plain count stands on the muted fill: the ink, about 17:1 by day
-    // and 15:1 by night.
+    // A plain count stands on the muted fill: the ink, about 17:1 in light mode
+    // and 15:1 in dark mode.
     MinimalTone.neutral => t.foreground,
     // Amber takes the dark ink in either mode.
     MinimalTone.warning => t.isLightAppearance ? t.foreground : t.textInverse,

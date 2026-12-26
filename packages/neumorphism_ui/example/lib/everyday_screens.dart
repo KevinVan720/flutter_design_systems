@@ -1,5 +1,5 @@
-// The ten everyday screens of Hearth, the gallery's app: each one is the whole app, opened at that screen, by day or
-// by night and in either reading direction. The example's tests open every one.
+// The ten everyday screens of Hearth, the gallery's app: each one is the whole app, opened at that screen, in light or
+// dark mode and in either reading direction. The example's tests open every one.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/hearth.dart';
@@ -65,8 +65,8 @@ final everydayScreens =
         ),
       ),
       (id: 'settings', app: (b, dir) => _hearth('settings', b, dir)),
-      // The look and feel: day and night and Customize, in a sheet on a phone or a tablet, at the pilaster's foot on
-      // a desk.
+      // The look and feel: light and dark mode and Customize, in a sheet on a phone or a tablet, at the pilaster's foot
+      // on a desk.
       (
         id: 'look-and-feel',
         app: (b, dir) => _hearth('home', b, dir, const HearthStart(ways: true)),

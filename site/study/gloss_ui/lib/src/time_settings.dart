@@ -381,10 +381,20 @@ extension _TimeAndSettings on _WorkspaceState {
           title: Text(w.aboutDetail),
           leading: const Icon(LucideIcons.info),
         ),
+        GlossListTile(
+          title: Text(w.takeTour),
+          leading: const Icon(LucideIcons.circleQuestionMark),
+          showChevron: false,
+          onTap: takeTour,
+        ),
       ],
     );
-    return GlossScreen(
-      topBar: GlossTopBar(title: Text(w.settings), actions: [command]),
+    final settings = GlossScreen(
+      topBar: GlossTopBar(
+        title: Text(w.settings),
+        onBack: onPhone ? () => go(Place.today) : null,
+        actions: [command],
+      ),
       fullBleed: _desk,
       body: _underStrip(
         LayoutBuilder(
@@ -412,6 +422,19 @@ extension _TimeAndSettings on _WorkspaceState {
         ),
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

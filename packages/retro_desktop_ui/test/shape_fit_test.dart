@@ -16,6 +16,7 @@ import '../example/lib/kit_gallery/demos/entries.dart';
 import '../example/lib/kit_gallery/demos/foundations.dart';
 import '../example/lib/kit_gallery/demos/frames.dart';
 import '../example/lib/kit_gallery/demos/lists.dart';
+import '../example/lib/kit_gallery/demos/live.dart';
 import '../example/lib/kit_gallery/demos/objects.dart';
 import '../example/lib/kit_gallery/demos/raised.dart';
 import '../example/lib/kit_gallery/demos/rows.dart';
@@ -196,6 +197,13 @@ final shapeSpecimens = <String, Widget Function()>{
   'kitSpecimenHeatmap': kitSpecimenHeatmap,
   'kitSpecimenScatterChart': kitSpecimenScatterChart,
   'kitSpecimenTour': kitSpecimenTour,
+  'kitSpecimenWork': kitSpecimenWork,
+  'kitSpecimenChanges': kitSpecimenChanges,
+  'kitSpecimenArriving': kitSpecimenArriving,
+  'kitSpecimenMovingRows': kitSpecimenMovingRows,
+  'kitSpecimenNewest': kitSpecimenNewest,
+  'kitSpecimenCodeBlock': kitSpecimenCodeBlock,
+  'kitSpecimenSound': kitSpecimenSound,
 };
 
 /// A gallery page as published: a host's own specimens, between a pair of `-only-begin` and `-only-end` marks (the

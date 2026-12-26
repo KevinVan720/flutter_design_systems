@@ -1,5 +1,5 @@
-// Jotter's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left, by its id, at any width.
+// Jotter's everyday screens, each the whole app opened on it, in light or dark
+// mode, left to right or right to left, by its id, at any width.
 import 'package:flutter/widgets.dart';
 
 import 'kit_gallery/jotter/jotter.dart';

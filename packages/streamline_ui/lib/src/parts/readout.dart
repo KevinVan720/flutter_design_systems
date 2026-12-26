@@ -1,8 +1,11 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
+import '../material/dressed.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 
 /// How far above the baseline the middle of Jost's figures stands, in ems:
@@ -30,6 +33,7 @@ class StreamlineReadout extends StatelessWidget {
     required this.child,
     this.lit = true,
     this.padding = const EdgeInsets.fromLTRB(20, 12, 20, 12),
+    this.style,
   });
 
   /// The value shown, usually a [Text].
@@ -42,8 +46,17 @@ class StreamlineReadout extends StatelessWidget {
   /// The room between the glass's edge and [child].
   final EdgeInsetsGeometry padding;
 
+  /// Its style over [StreamlineThemeData.readoutStyle]: its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(context, [
+    style,
+    StreamlineTheme.of(context).readoutStyle,
+  ], _build);
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final style = m.theme.textTheme.display.copyWith(
       color: m.figures(lit: lit),

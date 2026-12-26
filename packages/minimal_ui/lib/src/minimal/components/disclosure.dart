@@ -289,7 +289,9 @@ class _MinimalDisclosureState extends State<MinimalDisclosure> {
       shape: face,
       style: so.press,
       semanticLabel: words,
+      // A title that is more than words says itself.
       child: ExcludeSemantics(
+        excluding: words != null,
         child: ConstrainedBox(
           constraints: so.boxConstraints(
             BoxConstraints(

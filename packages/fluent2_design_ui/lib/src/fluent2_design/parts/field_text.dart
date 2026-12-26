@@ -21,8 +21,9 @@ TextStyle _body(
   required double height,
 }) => TextStyle(
   inherit: false,
-  fontFamily: theme.typeface.family,
-  package: theme.typeface.package,
+  fontFamily: theme.typeface
+      .style(fontSize, fontSize * height, 400, theme.textPrimary)
+      .fontFamily,
   fontFamilyFallback: theme.fontFamilyFallback.isEmpty
       ? null
       : theme.fontFamilyFallback,

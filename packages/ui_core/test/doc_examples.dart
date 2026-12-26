@@ -24,6 +24,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart' show RawRadioGroupTraversal;
 
 /// One doc example, as its entry writes it: a widget to show, a route to
 /// push, or a call to run.
@@ -71,12 +72,28 @@ void testDocExamples({
       await tester.pumpWidget(
         wrap(
           Center(
-            child: SizedBox.fromSize(size: size, child: _Once(example)),
+            child: SizedBox.fromSize(
+              size: size,
+              child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: _requestFocus,
+                ),
+                child: _Once(example),
+              ),
+            ),
           ),
         ),
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
+      expect(
+        _ownRequests(),
+        isEmpty,
+        reason:
+            "a part's own FocusTraversalGroup hands on the "
+            'requestFocusCallback of the group round it, so that Tab out of '
+            'the part scrolls the page as the app does',
+      );
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -205,6 +222,49 @@ List<String> unformattedExamples(List<DocExampleBlock> blocks) {
     dir.deleteSync(recursive: true);
   }
   return misfits.toList()..sort();
+}
+
+// The callback of the group round each example, told from Flutter's own.
+void _requestFocus(
+  FocusNode node, {
+  ScrollPositionAlignmentPolicy? alignmentPolicy,
+  double? alignment,
+  Duration? duration,
+  Curve? curve,
+}) => FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
+  node,
+  alignmentPolicy: alignmentPolicy,
+  alignment: alignment,
+  duration: duration,
+  curve: curve,
+);
+
+// The traversal groups an example's parts make that fall back to Flutter's
+// callback, by what makes each. An app in an example has a group of its own,
+// and Flutter's RadioGroup makes one that ours stands inside.
+List<String> _ownRequests() {
+  final found = <String>[];
+  for (final group in find.byType(FocusTraversalGroup).evaluate()) {
+    final policy = (group.widget as FocusTraversalGroup).policy;
+    if (policy.requestFocusCallback !=
+        FocusTraversalPolicy.defaultTraversalRequestFocusCallback) {
+      continue;
+    }
+    var inExample = false;
+    final above = <Widget>[];
+    group.visitAncestorElements((element) {
+      if (element.widget is WidgetsApp) return false;
+      if (element.widget is _Once) inExample = true;
+      if (!inExample) above.add(element.widget);
+      return !inExample;
+    });
+    if (!inExample) continue;
+    final flutters = above.indexWhere((widget) => widget is RadioGroup);
+    final ours = above.indexWhere((widget) => widget is RawRadioGroupTraversal);
+    if (flutters >= 0 && (ours < 0 || flutters < ours)) continue;
+    found.add(above.take(12).map((w) => w.runtimeType).join(' < '));
+  }
+  return found;
 }
 
 /// Runs [example] once, in the tree, and shows it when it is a widget.

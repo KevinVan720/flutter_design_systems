@@ -26,15 +26,15 @@ const shelfPalettes = [
   ),
 ];
 
-/// How the app is lit: as the device is, by day or by night.
+/// How the app is lit: as the device is, in light or dark mode.
 enum Appearance {
   /// As the device is.
   system('System', null),
 
-  /// By day.
+  /// In light mode.
   light('Light', Brightness.light),
 
-  /// By night.
+  /// In dark mode.
   dark('Dark', Brightness.dark);
 
   const Appearance(this.label, this.brightness);
@@ -169,7 +169,7 @@ class _ShelfAppState extends State<ShelfApp> {
   Widget build(BuildContext context) => BrutalApp(
     title: 'Shelf',
     debugShowCheckedModeBanner: false,
-    // Brutal over the whole app: the theme by day and by night in the palette chosen, the page's ground, the toasts,
+    // Brutal over the whole app: the theme in light and dark mode in the palette chosen, the page's ground, the toasts,
     // Brutal's page change and its scroll bar.
     palette: palette,
     brightness: appearance.brightness,
@@ -687,7 +687,7 @@ class SettingsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const BrutalFieldLabel(Text('Palette')),
-              // A row a palette: its swatch, by day or by night, beside its name; the chosen one inked.
+              // A row a palette: its swatch, in light or dark mode, beside its name; the chosen one inked.
               BrutalListGroup(
                 children: [
                   for (final option in shelfPalettes)

@@ -378,7 +378,7 @@ class CyberdeckSpinner extends StatefulWidget {
   /// Outer square side in logical pixels.
   final double size;
 
-  /// Segment text colour; defaults to [CyberdeckColors.fill] in night or
+  /// Segment text colour; defaults to [CyberdeckColors.fill] in dark or
   /// [CyberdeckColors.fillEdge] in light mode.
   final Color? color;
 
@@ -537,7 +537,8 @@ class CyberdeckSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Block width; null fills available width.
+  /// Block width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Block height in logical pixels.
@@ -611,15 +612,18 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
             final color =
                 layered.backgroundColor ??
                 Color.lerp(c.well, c.rule, 0.35 + _pulse.value * 0.45)!;
-            return SizedBox(
-              width: widget.width ?? double.infinity,
-              height: widget.height,
-              child: DecoratedBox(
-                decoration: ShapeDecoration(
-                  color: color,
-                  shape: layered.side == null
-                      ? border
-                      : border.copyWith(side: layered.side),
+            return LimitedBox(
+              maxWidth: widget.width ?? 160,
+              child: SizedBox(
+                width: widget.width ?? double.infinity,
+                height: widget.height,
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: color,
+                    shape: layered.side == null
+                        ? border
+                        : border.copyWith(side: layered.side),
+                  ),
                 ),
               ),
             );

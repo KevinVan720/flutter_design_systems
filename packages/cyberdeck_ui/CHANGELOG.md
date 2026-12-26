@@ -1,3 +1,48 @@
+## 5.7.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `CyberdeckSwap` (a word or an icon
+  changes where it stands), `CyberdeckAnimatedRows` (rows come, go and move over), `CyberdeckCounter` (a number moves
+  to its new value digit by digit), `CyberdeckArrivingText` (text that comes in pieces, what is there never moving),
+  `CyberdeckFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `CyberdeckWorkMark` (waiting, working, needs you, paused, done, failed), `CyberdeckCodeBlock` (lines with numbers,
+  additions, removals and copying) and `CyberdeckSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- `CyberdeckTimelineItem.mark` puts a mark of your own, such as a `CyberdeckWorkMark`, on the line.
+  `CyberdeckHoverCard.controller` opens the card from a press as well, where there is no pointer.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
+## 5.6.0
+
+### Deprecated
+
+- `CyberdeckThemeData.night` and `.day`, and `CyberdeckColors.night` and `.day`, are `.dark` and `.light`, as in the
+  other looks. The old names still work, and `dart fix --apply` renames them.
+
+### Fixed
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room.
+  Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Cyberdeck: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `cyberdeck_ui` and drawn in another font. To name one
+  of Cyberdeck's own fonts, write it in full: `packages/cyberdeck_ui/Share Tech Mono`.
+- What a dialog holds keeps its state once the dialog is open. It began again: a field in it lost its text and its
+  focus.
+- `CyberdeckSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error.
+- The corner brackets of the keyboard's focus are longer and thicker on a chosen list row. Its own frame hid most of
+  them.
+
 ## 5.5.0
 
 ### Added

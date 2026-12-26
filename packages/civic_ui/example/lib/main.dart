@@ -1,11 +1,11 @@
-// Shelf, a reading list built on Civic: one app you can copy. CivicApp
-// holds Civic over the whole app (by day, by night or as the device is, in
-// Civic's palette or one of Shelf's own), CivicAppShell with three places (a bar along a phone's
-// foot, a rail from 600 wide, the side navigation from 1024), each keeping
-// its own pages; the list of books with a pushed page for each, a form that
-// checks its answers, a dialog popped with its answer, and the settings.
-// Civic's gallery, every part on a page of its own, is lib/gallery.dart:
-// `flutter run -t lib/gallery.dart`.
+// Shelf, a reading list built on Civic: one app you can copy. CivicApp holds
+// Civic over the whole app (in light mode, in dark mode or as the device is, in
+// Civic's palette or one of Shelf's own), CivicAppShell with three places (a
+// bar along a phone's foot, a rail from 600 wide, the side navigation from
+// 1024), each keeping its own pages; the list of books with a pushed page for
+// each, a form that checks its answers, a dialog popped with its answer, and
+// the settings. Civic's gallery, every part on a page of its own, is
+// lib/gallery.dart: `flutter run -t lib/gallery.dart`.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart';
@@ -13,7 +13,7 @@ import 'package:ui_core/ui_core.dart';
 void main() => runApp(ShelfApp(shelf: Shelf.sample()));
 
 /// The palettes a reader picks from: Civic's own, then two of Shelf's, each
-/// an action colour of its own by day and by night on Civic's page
+/// an action colour of its own in light and dark mode on Civic's page
 /// (CivicThemeData.fromPalette builds Civic round the first swatch).
 const shelfPalettes = [
   CivicThemeData.defaultPalette,

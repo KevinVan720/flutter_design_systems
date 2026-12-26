@@ -17,3 +17,4 @@ export 'src/cyberdeck/frame.dart';
 export 'src/cyberdeck/group_radio.dart';
 export 'src/cyberdeck/label.dart';
 export 'src/cyberdeck/navigation.dart';
+export 'src/cyberdeck/scan.dart';

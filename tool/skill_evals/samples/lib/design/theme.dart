@@ -8,7 +8,7 @@ import 'package:ui_core/ui_core.dart';
 /// [RawStyle] under the design's own name.
 typedef TendStyle = RawStyle;
 
-/// The design's colours for one preset, by day or by night.
+/// The design's colours for one preset, in light or dark mode.
 @immutable
 class TendColors with Diagnosticable {
   /// Colours given one by one.
@@ -24,8 +24,8 @@ class TendColors with Diagnosticable {
     required this.onDanger,
   });
 
-  /// The day colours.
-  static const TendColors day = TendColors(
+  /// The light colours.
+  static const TendColors light = TendColors(
     ground: Color(0xFFF7F5F0),
     surface: Color(0xFFFFFFFF),
     ink: Color(0xFF1C1B19),
@@ -37,9 +37,9 @@ class TendColors with Diagnosticable {
     onDanger: Color(0xFFFFFFFF),
   );
 
-  /// The night colours: the same roles, chosen for a dark ground, not
-  /// inverted from the day's.
-  static const TendColors night = TendColors(
+  /// The dark colours: the same roles, chosen for a dark ground, not
+  /// inverted from the light ones.
+  static const TendColors dark = TendColors(
     ground: Color(0xFF151413),
     surface: Color(0xFF201F1D),
     ink: Color(0xFFEDEAE3),
@@ -178,19 +178,19 @@ class TendThemeData with Diagnosticable {
     this.buttonStyle,
   });
 
-  /// The design by day.
-  factory TendThemeData.day() => const TendThemeData(colors: TendColors.day);
+  /// The design in light mode.
+  factory TendThemeData.light() =>
+      const TendThemeData(colors: TendColors.light);
 
-  /// The design by night.
-  factory TendThemeData.night() =>
-      const TendThemeData(colors: TendColors.night);
+  /// The design in dark mode.
+  factory TendThemeData.dark() => const TendThemeData(colors: TendColors.dark);
 
   /// The design for [brightness]: what an app passes from
   /// `MediaQuery.platformBrightnessOf(context)`.
   factory TendThemeData.of(Brightness brightness) =>
       brightness == Brightness.dark
-      ? TendThemeData.night()
-      : TendThemeData.day();
+      ? TendThemeData.dark()
+      : TendThemeData.light();
 
   /// The colours.
   final TendColors colors;
@@ -264,7 +264,7 @@ class TendThemeData with Diagnosticable {
   );
 
   /// Between [a] and [b], as `ThemeData.lerp`: what an animated theme
-  /// change (day to night) draws on the way.
+  /// change (light to dark) draws on the way.
   static TendThemeData lerp(TendThemeData a, TendThemeData b, double t) =>
       TendThemeData(
         colors: TendColors.lerp(a.colors, b.colors, t),
@@ -320,7 +320,7 @@ class TendThemeData with Diagnosticable {
 ///
 /// ```dart
 /// WidgetsApp(
-///   color: TendColors.day.accent,
+///   color: TendColors.light.accent,
 ///   pageRouteBuilder: <T>(settings, builder) => TendPageRoute<T>(settings: settings, builder: builder),
 ///   builder: (context, child) => TendTheme(
 ///     data: TendThemeData.of(MediaQuery.platformBrightnessOf(context)),
@@ -339,9 +339,9 @@ class TendTheme extends StatelessWidget {
   /// What stands under it.
   final Widget child;
 
-  /// The nearest theme, or the day theme when there is none.
+  /// The nearest theme, or the light theme when there is none.
   static TendThemeData of(BuildContext context) =>
-      maybeOf(context) ?? TendThemeData.day();
+      maybeOf(context) ?? TendThemeData.light();
 
   /// The nearest theme, or null.
   static TendThemeData? maybeOf(BuildContext context) =>

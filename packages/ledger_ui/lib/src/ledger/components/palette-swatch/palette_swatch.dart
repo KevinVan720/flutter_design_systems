@@ -7,8 +7,8 @@ import '../../theme.dart';
 /// One of an app's palettes ([LedgerThemeData.defaultPalette], Ledger's own,
 /// or a [RawNamedPalette] of the app's) as a palette choice draws it beside
 /// the palette's name: a slip of the
-/// palette's paper with its seal pressed in the middle, as they show in light mode
-/// or by lamplight.
+/// palette's paper with its seal pressed in the middle, as they show in light
+/// or dark mode.
 ///
 /// The slip is ruled round in the secondary text colour
 /// ([LedgerThemeData.textSecondary]), 3:1 or more against every paper a
@@ -53,7 +53,7 @@ class LedgerPaletteSwatch extends StatelessWidget {
   /// Its height; the slip is 1.4 times as wide.
   final double size;
 
-  /// Whether it shows the palette in light mode or by lamplight; null follows the
+  /// Whether it shows the palette in light or dark mode; null follows the
   /// theme in scope.
   final Brightness? brightness;
 

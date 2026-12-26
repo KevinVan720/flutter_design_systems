@@ -52,7 +52,6 @@ class CivicSwap<T> extends StatelessWidget {
         style?.motion ??
         context.civicTheme.swapStyle?.motion ??
         context.civicTheme.motion.panel,
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
         civicFadeThrough(details.presence, child),
   );

@@ -42,6 +42,12 @@ void main() {
         alignment: alignment,
         child: child,
       ),
+      followEndInset: (controller, alignment, inset, child) => FrostedFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: FrostedStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => FrostedWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           FrostedCodeBlock.lines(lines, label: label, lineNumbers: true),

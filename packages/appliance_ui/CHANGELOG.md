@@ -1,3 +1,43 @@
+## 5.6.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `ApplianceSwap` (a word or an icon
+  changes where it stands), `ApplianceAnimatedRows` (rows come, go and move over), `ApplianceCounter` (a number moves
+  to its new value digit by digit), `ApplianceArrivingText` (text that comes in pieces, what is there never moving),
+  `ApplianceFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `ApplianceWorkMark` (waiting, working, needs you, paused, done, failed), `ApplianceCodeBlock` (lines with numbers,
+  additions, removals and copying) and `ApplianceSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- `ApplianceTimelineEntry.mark` puts a mark of your own, such as an `ApplianceWorkMark`, on the line.
+  `ApplianceHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Overpass Mono along, a typeface with letters all as wide, for `ApplianceCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
+## 5.5.2
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog, a sheet or a side
+  sheet scroll together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Appliance: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`,
+  a part's `textStyle` or a part's theme. They were looked for in `appliance_ui` and drawn in another font.
+- What stands on a key, a panel or a row keeps its state as it springs back from a press. It began again, more than
+  once: a field on a pressed panel lost its text and its focus.
+- `ApplianceSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It drew nothing.
+- `ApplianceDivider` and `ApplianceProgressBar` show in a `Column` that lines its children up at the start. They drew
+  nothing. In a `Row`, which gives it no width, the bar is 160 wide.
+- Keyboard focus shows at a glance on the main button in light mode: the lamp under it shines in its own deep colour.
+  Its pale light was lost on the light housing. A checked box and a chosen chip hold more light too.
+
 ## 5.5.1
 
 ### Fixed

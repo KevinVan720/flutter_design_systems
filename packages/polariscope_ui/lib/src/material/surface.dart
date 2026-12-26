@@ -72,13 +72,15 @@ class MouldOptics {
   /// The luminance a face printed in [ink] keeps on the far side of, so the
   /// words on it read at 4.5:1, and whether that is a floor (the ink is
   /// lighter than its words) or a ceiling.
-  (double, {bool floor}) boundOf(Color ink) {
+  (double, {bool floor}) boundOf(Color ink, [Color? given]) {
     final i = ink.computeLuminance();
-    final words = ink == key
-        ? onKey
-        : ink == danger
-        ? onDanger
-        : null;
+    final words =
+        given ??
+        (ink == key
+            ? onKey
+            : ink == danger
+            ? onDanger
+            : null);
     final w = words?.computeLuminance() ?? (i > 0.18 ? 0.004 : 0.96);
     const least = 4.6;
     return w < i
@@ -86,7 +88,7 @@ class MouldOptics {
         : (math.max((w + 0.05) / least - 0.05, i), floor: false);
   }
 
-  /// Parallel polarisers (day) rather than crossed (night).
+  /// Parallel polarisers (light mode) rather than crossed (dark mode).
   final bool lightField;
 
   /// Orders a full press shows.
@@ -135,10 +137,13 @@ class MouldOptics {
 @immutable
 class MouldPrint {
   /// Ink of [color] over the whole part, out to its one outline.
-  const MouldPrint({required this.color, this.keepsHue = false});
+  const MouldPrint({required this.color, this.words, this.keepsHue = false});
 
   /// The ink.
   final Color color;
+
+  /// The words on it, where they are not the theme's for that ink.
+  final Color? words;
 
   /// Whether the ink's colour is its meaning (danger): the ink filters the
   /// fringes, which show through it as bands of lighter and deeper ink and
@@ -147,19 +152,23 @@ class MouldPrint {
 
   @override
   bool operator ==(Object other) =>
-      other is MouldPrint && other.color == color && other.keepsHue == keepsHue;
+      other is MouldPrint &&
+      other.color == color &&
+      other.words == words &&
+      other.keepsHue == keepsHue;
 
   @override
-  int get hashCode => Object.hash(color, keepsHue);
+  int get hashCode => Object.hash(color, words, keepsHue);
 }
 
 /// The width of the line a part's [Mould.outline] draws inside its outline,
 /// logical pixels: the look's fine rim.
 const double kOutlineWidth = 1.4;
 
-/// The colour of a line that reads 3.5:1 against [ground]: darker by day
-/// ([light]), lighter by night, the same hue. A part's [Mould.outline] takes
-/// it where the material is not drawn; the material works it out per pixel.
+/// The colour of a line that reads 3.5:1 against [ground]: darker in light mode
+/// ([light]), lighter in dark mode, the same hue. A part's [Mould.outline]
+/// takes it where the material is not drawn; the material works it out per
+/// pixel.
 Color outlineAgainst(Color ground, {required bool light}) {
   double lin(double c) =>
       c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -245,10 +254,11 @@ class Mould {
     this.outline = 0,
   });
 
-  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside
-  /// the outline reads 3.5:1 against the plastic beside it, darker by day and
-  /// lighter by night. For a control known by its outline alone: an empty
-  /// check box, a radio's ring, a switch at off. An annealed part has none.
+  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside the
+  /// outline reads 3.5:1 against the plastic beside it, darker in light mode
+  /// and lighter in dark mode. For a control known by its outline alone: an
+  /// empty check box, a radio's ring, a switch at off. An annealed part has
+  /// none.
   final double outline;
 
   /// The colour the piece holds at rest, or null for the theme's.
@@ -320,6 +330,32 @@ class Mould {
   /// Opacity, applied inside the material's own coverage.
   final double opacity;
 
+  /// This mould with [bands] of its own and corners of [radius].
+  Mould dressed({required PolariscopeBands? bands, required double radius}) =>
+      Mould(
+        ground: ground,
+        shape: shape,
+        radius: radius,
+        rim: rim,
+        ringInner: ringInner,
+        plate: plate,
+        residual: residual,
+        thickness: thickness,
+        annealed: annealed,
+        grooves: grooves,
+        slot: slot,
+        notch: notch,
+        print: print,
+        loads: loads,
+        inherit: inherit,
+        opacity: opacity,
+        nested: nested,
+        clear: clear,
+        dyed: dyed,
+        outline: outline,
+        bands: bands,
+      );
+
   @override
   bool operator ==(Object other) =>
       other is Mould &&
@@ -386,7 +422,7 @@ const double kNotchRingReach = 2.75;
 const double _kTintDark = 640;
 const double _kTintLight = 350;
 
-/// The share of the tint over a part's face, by night and by day: a faint
+/// The share of the tint over a part's face, in dark and light mode: a faint
 /// face, so focus reads as the lit edge band and never as a fill. The edge's
 /// own fringe band takes all of it: a small part (a box, a radio, a switch)
 /// shows its focus in its edge round a face that keeps its look, so an
@@ -395,7 +431,7 @@ const double _kTintFaceDark = 0.04;
 const double _kTintFaceLight = 0.06;
 
 /// The share over a focused item's box inside a part (a place on a bar, a
-/// page's dot, a group's key, an accordion's heading), by night and by day:
+/// page's dot, a group's key, an accordion's heading), in dark and light mode:
 /// an item has no moulded edge of its own, so its box's tint is all that
 /// shows its focus.
 const double _kTintItemDark = 0.15;
@@ -447,6 +483,11 @@ Color polariscopeTintedFace(
 /// How far printed ink pulls back under focus, so the tint shows round it
 /// as an even band, never under it.
 const double kTintPull = 3;
+
+/// How far the ink of a print [shortest] on its shorter side pulls back:
+/// [kTintPull] on a small one (a checkbox), up to 5 on a button's or a row's,
+/// whose band is then wide enough to find at a glance.
+double tintPullOf(double shortest) => (shortest / 8).clamp(kTintPull, 5.0);
 
 /// A piece of Polariscope plastic, as it makes itself known to the parts
 /// inside it: [maybeOf] finds the one a part lies in. Every Polariscope part
@@ -1452,10 +1493,11 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         u[66 + i * 4] = e.$3;
         u[67 + i * 4] = e.$4;
         var band = _edgeBand(p, l.core, gw, gh, radius, e.$3);
-        // By day the light field shows a soft load's first order faintly. A
-        // small round piece (a calendar's day, a page dot, an icon key) is
-        // shallower than the band, which would fade the load everywhere in
-        // it: there its field fades from the load's own depth to the outline.
+        // In light mode the light field shows a soft load's first order
+        // faintly. A small round piece (a calendar's day, a page dot, an icon
+        // key) is shallower than the band, which would fade the load everywhere
+        // in it: there its field fades from the load's own depth to the
+        // outline.
         if (o.lightField &&
             (gw - gh).abs() < 1 &&
             radius >= gw / 2 - 0.5 &&
@@ -1471,7 +1513,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       u[84] = gw / 2;
       u[85] = gh / 2;
       // Focused, the ink pulls back: the tint shows round it, never under it.
-      final pull = kTintPull * focus;
+      final pull = tintPullOf(math.min(gw, gh)) * focus;
       u[86] = math.max(0.5, gw / 2 - pull);
       u[87] = math.max(0.5, gh / 2 - pull);
       u[88] = ink.color.r;
@@ -1482,7 +1524,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
       // neutral ink, and 2 more where that is a floor. An ink with a hue
       // (danger, a dye's, a key of one's own) keeps it.
       final hued = ink.keepsHue || (o.dye != null && ink.color == o.key);
-      final (least, :floor) = o.boundOf(ink.color);
+      final (least, :floor) = o.boundOf(ink.color, ink.words);
       final bound = math.max(least, 0.001) + (floor ? 2 : 0);
       u[94] = hued || polariscopeHueOf(ink.color).$2 ? bound : -bound;
     }
@@ -1493,7 +1535,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _writeResting(u);
     u[15] *= _presence;
     // The moulded edge draws a part's outline: a small control's, and a
-    // window's, dark enough to find by day.
+    // window's, dark enough to find in light mode.
     if (o.lightField) {
       final least = size.shortestSide;
       u[15] *= m.shape == MouldShape.window || least <= 32 && !m.plate

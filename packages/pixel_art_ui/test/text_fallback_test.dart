@@ -36,7 +36,7 @@ void main() {
     late PixelTextTheme type;
     await tester.pumpWidget(
       PixelApp(
-        theme: PixelThemeData.day().copyWith(
+        theme: PixelThemeData.light().copyWith(
           textTheme: PixelTextTheme.standard().apply(
             fontFamilyFallback: const [_cjk],
           ),

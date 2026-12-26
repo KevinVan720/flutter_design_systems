@@ -275,6 +275,11 @@ class CivicApp extends StatefulWidget {
 }
 
 class _CivicAppState extends State<CivicApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   @override
@@ -318,9 +323,12 @@ class _CivicAppState extends State<CivicApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       platform: widget.platform,
-      child: own == null
-          ? app
-          : Builder(builder: (context) => own(context, app)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: own == null
+            ? app
+            : Builder(builder: (context) => own(context, app)),
+      ),
     );
   }
 

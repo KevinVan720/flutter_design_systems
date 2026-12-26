@@ -55,12 +55,12 @@ enum ShelfScene {
   progress,
 }
 
-/// Day, night, or the system's.
+/// Light, dark, or the system's.
 enum ShelfAppearance {
-  /// Day.
+  /// Light.
   light,
 
-  /// Night.
+  /// Dark.
   dark,
 
   /// The system's.
@@ -85,7 +85,7 @@ class ShelfPrefs extends ChangeNotifier {
                : const Locale('en')),
        direction = locale?.languageCode == 'ar' ? TextDirection.rtl : direction;
 
-  /// Day, night, or the system's.
+  /// Light, dark, or the system's.
   ShelfAppearance appearance;
 
   /// The app's language: English (`en`) or Arabic (`ar`).
@@ -175,7 +175,7 @@ class ShelfApp extends StatefulWidget {
   /// The moment it opens on.
   final ShelfScene? initialScene;
 
-  /// Day or night at first.
+  /// Light or dark at first.
   final ShelfAppearance initialAppearance;
 
   /// The reading direction at first.

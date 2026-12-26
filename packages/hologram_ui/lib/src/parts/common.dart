@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../material/light.dart';
 import '../material/surface.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 
 /// A part's corner radius from its style layers: the style's
@@ -13,13 +14,44 @@ double hologramRadiusOf(RawStyleOf look, double fallback) {
   return r.resolve(TextDirection.ltr).topLeft.x;
 }
 
+/// Round a button that lies over what scrolls under it: its key is raised
+/// ([HologramSurface.raised]), so the rows never show through its words.
+class RaisedKeys extends InheritedWidget {
+  /// The buttons in [child] are raised.
+  const RaisedKeys({super.key, required super.child});
+
+  /// Whether the button at [context] is raised.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<RaisedKeys>() != null;
+
+  @override
+  bool updateShouldNotify(RaisedKeys old) => false;
+}
+
+/// The part [build] draws again under its own effects, when its style's
+/// [layers] give it other ones than the theme's: for a part whose light is
+/// drawn with a pen of the theme, or by several surfaces. Null when it
+/// wears the theme's. Not exported.
+Widget? hologramOwnEffects(
+  HologramThemeData theme,
+  List<RawStyle?> layers,
+  WidgetBuilder build,
+) {
+  final own = RawStyleOf(layers, const {}).effects;
+  if (own == null || own == theme.effects) return null;
+  return HologramTheme(
+    data: theme.copyWith(effects: own),
+    child: Builder(builder: build),
+  );
+}
+
 /// The words' colour of a quiet part: dim while disabled. Not exported.
 Color hologramWords(
   HologramThemeData theme,
   Set<WidgetState> states,
   Color rest,
 ) => states.contains(WidgetState.disabled)
-    ? theme.colors.inkFaint.withValues(alpha: theme.isNight ? 0.62 : 0.7)
+    ? theme.colors.inkFaint.withValues(alpha: theme.isDark ? 0.62 : 0.7)
     : rest;
 
 /// Where a control under [child] stands its box in its tap target: a row's
@@ -190,7 +222,8 @@ class MenuColumn extends StatelessWidget {
 /// unlit line, and over it the lit run from [litFrom] to [litTo] (fractions
 /// of the span between the insets). Both part round each knob at [knobs]
 /// (fractions too), [gap] clear of its [knob] diameter, so a knob of light
-/// never shows the track through it.
+/// never shows the track through it. [effects] are the part's own, or null
+/// for the theme's.
 Widget hologramTrack({
   required double width,
   required double inset,
@@ -200,6 +233,7 @@ Widget hologramTrack({
   required Set<WidgetState> states,
   required bool rtl,
   Color? color,
+  HologramEffects? effects,
   double knob = 20,
   double gap = 3,
 }) {
@@ -234,6 +268,7 @@ Widget hologramTrack({
         kind: HologramSurfaceKind.track,
         states: on,
         color: color,
+        effects: effects,
         radius: half,
         child: const SizedBox(height: 2 * half),
       ),

@@ -2,12 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../theme/fonts.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
 import 'common.dart';
 import 'entries.dart' show StreamlineFieldButton;
 import 'menus.dart' show ListKey;
@@ -118,7 +120,7 @@ class FieldFrame extends StatelessWidget {
   Widget? _label(BuildContext context, Widget? given) {
     final words = label;
     if (given == null || words == null) return null;
-    final theme = StreamlineTheme.of(context);
+    final theme = pageThemeOf(context);
     final shown = theme.textTheme.caps(
       words,
       Localizations.maybeLocaleOf(context),
@@ -144,7 +146,8 @@ class FieldFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = StreamlineTheme.of(context);
+    // Its name and its note stand on the page, not on the window.
+    final theme = pageThemeOf(context);
     final c = theme.colors;
     return RawInputDecorator(
       labelText: semanticLabel ?? label,
@@ -312,6 +315,7 @@ class StreamlineTextField extends StatelessWidget {
     this.trailing,
     this.semanticLabel,
     this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
+    this.style,
   });
 
   /// The text; the field keeps its own when null.
@@ -391,11 +395,28 @@ class StreamlineTextField extends StatelessWidget {
   /// The menu shown for a selection.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
+  /// Its style over [StreamlineThemeData.textFieldStyle]: `backgroundColor`
+  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).textFieldStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = StreamlineTheme.of(context);
     final c = theme.colors;
-    final style = theme.textTheme.body.copyWith(fontSize: 16, color: c.ink);
+    final look = RawStyleOf([this.style, theme.textFieldStyle], const {});
+    final style = theme.textTheme.body.copyWith(
+      fontSize: look.textStyle?.fontSize ?? 16,
+      color: c.ink,
+    );
     final multi = (maxLines ?? 2) > 1;
     return FieldFrame(
       label: label,
@@ -443,7 +464,11 @@ class StreamlineTextField extends StatelessWidget {
             // A field of several lines starts at as many as [minLines] asks
             // for: a composer of one line grows as it is written.
             constraints: BoxConstraints(
-              minHeight: multi && (minLines ?? 2) > 1 ? 96 : fieldHeight,
+              minHeight: heightOf(
+                context,
+                look,
+                multi && (minLines ?? 2) > 1 ? 96 : fieldHeight,
+              ),
             ),
             child: MetalPart(
               states: field.states,
@@ -474,11 +499,14 @@ class StreamlineTextField extends StatelessWidget {
                         ? CrossAxisAlignment.start
                         : CrossAxisAlignment.center,
                     children: [
-                      if (leading != null) ...[leading!, const Gap(10)],
+                      if (leading != null) ...[
+                        AppContent.orWords(leading!),
+                        const Gap(10),
+                      ],
                       Expanded(
                         child: Padding(
                           padding: EdgeInsets.symmetric(
-                            vertical: multi ? 0 : fieldAir,
+                            vertical: multi ? 0 : airOf(theme),
                           ),
                           child: FieldList.say(
                             context,
@@ -496,7 +524,15 @@ class StreamlineTextField extends StatelessWidget {
                           ),
                         ),
                       ),
-                      if (trailing != null) ...[const Gap(8), trailing!],
+                      if (trailing != null) ...[
+                        const Gap(8),
+                        AppContent.orWords(
+                          trailing!,
+                          key:
+                              trailing is StreamlineFieldButton ||
+                              trailing is ListKey,
+                        ),
+                      ],
                     ],
                   ),
                 ),

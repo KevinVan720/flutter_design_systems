@@ -756,7 +756,7 @@ class ComicPrint with Diagnosticable {
   /// How far the plate stands off, as a share of Comic's own; null: the theme's shape scheme's depth.
   final double? depth;
 
-  /// The plate's colour; null: the line that reads on any background (`colors.nightLine`).
+  /// The plate's colour; null: the line that reads on any background (`colors.darkModeLine`).
   final Color? plate;
 
   /// How far a part's colour stands off its line, in logical pixels (x toward the end).

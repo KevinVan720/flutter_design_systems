@@ -1,7 +1,7 @@
 /// Terminal's foundations: its palettes ([TermThemeData.fromPalette]), the
-/// sixteen colours of the night and paper palettes ([TermPalette]) and the roles [TermThemeData] draws from them,
-/// the cell grid ([TermGrid]) every size is counted in, the faces
-/// ([TermFont.jetBrainsMono]), and a part's own overrides
+/// sixteen colours of the dark and paper palettes ([TermPalette]) and the roles
+/// [TermThemeData] draws from them, the cell grid ([TermGrid]) every size is
+/// counted in, the faces ([TermFont.jetBrainsMono]), and a part's own overrides
 /// ([TermStyle]).
 library;
 
@@ -34,7 +34,7 @@ const kitOwnPalette = RawNamedPalette(
 
 const _palettes = [TermThemeData.defaultPalette, kitOwnPalette];
 
-/// The palettes ([TermThemeData.fromPalette]), each by night and by day: a
+/// The palettes ([TermThemeData.fromPalette]), each in dark and light mode: a
 /// prompt in its words, the cursor in its accent and its four tones (one,
 /// in a palette of one ink).
 class _Presets extends StatelessWidget {
@@ -60,7 +60,7 @@ class _Presets extends StatelessWidget {
         for (final palette in _palettes) ...[
           Text(palette.label, style: theme.boldStyle),
           Text(_about[palette.id] ?? '', style: theme.dimStyle),
-          // A palette's night and day together, a line before the next.
+          // A palette's dark and light mode together, a line before the next.
           Wrap(
             spacing: grid.cellWidth,
             children: [
@@ -179,8 +179,8 @@ class _Palette extends StatelessWidget {
             child: Row(
               children: [
                 ExcludeSemantics(
-                  // Framed in the rule, so black on the night's ground and
-                  // white on the day's still show.
+                  // Framed in the rule, so black on dark mode's ground and
+                  // white on light mode's still show.
                   child: Container(
                     width: grid.cols(3),
                     height: grid.fontSize,

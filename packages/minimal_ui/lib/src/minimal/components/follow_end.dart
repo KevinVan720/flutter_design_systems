@@ -27,6 +27,7 @@ class MinimalFollowEnd extends StatelessWidget {
     required this.controller,
     required this.child,
     this.keepInView,
+    this.alignment = Alignment.bottomCenter,
     this.newCount = 0,
     this.onFollowingChanged,
     this.semanticLabel,
@@ -46,6 +47,11 @@ class MinimalFollowEnd extends StatelessWidget {
   /// log or a feed does.
   final GlobalKey? keepInView;
 
+  /// Where the button stands over the list; its distance to the edges stays the
+  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
+  /// rows with buttons of their own.
+  final AlignmentGeometry alignment;
+
   /// How many rows came since the reader let go of the end
   /// ([onFollowingChanged]); 0 shows no count.
   final int newCount;
@@ -63,7 +69,8 @@ class MinimalFollowEnd extends StatelessWidget {
 
   /// This part's style, over `components.followEnd`.
   ///
-  /// Reads only `motion`.
+  /// Reads only `motion` and `padding`: the button's distance to the edges, for
+  /// a page whose column stands further in than this part's own.
   final MinimalStyle? style;
 
   @override
@@ -74,53 +81,59 @@ class MinimalFollowEnd extends StatelessWidget {
         style?.motion ??
         context.minimalTheme.components.followEnd?.motion ??
         minimalTimed(context.minimalTheme, context.minimalTheme.motion.slow);
+    final inset =
+        (style?.padding ?? context.minimalTheme.components.followEnd?.padding)
+            ?.resolve(const {}) ??
+        const EdgeInsets.all(MinimalSpacing.s12);
     return RawFollowEnd(
       controller: controller,
       keepInView: keepInView,
+      alignment: alignment,
       onFollowingChanged: onFollowingChanged,
       motion: motion,
       builder: (context, details, child) => Stack(
         fit: StackFit.passthrough,
         children: [
           child,
-          PositionedDirectional(
-            start: MinimalSpacing.s12,
-            end: MinimalSpacing.s12,
-            bottom: MinimalSpacing.s12,
-            child: Center(
-              child: RawSwap<bool>(
-                value: details.isFollowing,
-                motion: motion,
-                sizeMotion: RawMotion.none,
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                transitionBuilder: (context, details, child) =>
-                    minimalFadeThrough(details.presence, child),
-                builder: (context, following) => following
-                    ? const SizedBox.shrink()
-                    : newCount == 0
-                    ? MinimalIconButton(
-                        const Icon(LucideIcons.arrowDown),
-                        semanticLabel: name,
-                        size: MinimalButtonSize.small,
-                        variant: MinimalIconButtonVariant.outline,
-                        style: _lifted(context),
-                        onPressed: details.toEnd,
-                      )
-                    : Semantics(
-                        hint: name,
-                        child: MinimalButton(
+          Positioned.fill(
+            child: Padding(
+              padding: inset,
+              child: Align(
+                alignment: details.alignment,
+                child: RawSwap<bool>(
+                  value: details.isFollowing,
+                  motion: motion,
+                  sizeMotion: RawMotion.none,
+                  alignment: details.alignment,
+                  clipBehavior: Clip.none,
+                  transitionBuilder: (context, details, child) =>
+                      minimalFadeThrough(details.presence, child),
+                  builder: (context, following) => following
+                      ? const SizedBox.shrink()
+                      : newCount == 0
+                      ? MinimalIconButton(
+                          const Icon(LucideIcons.arrowDown),
+                          semanticLabel: name,
                           size: MinimalButtonSize.small,
-                          variant: MinimalButtonVariant.secondary,
-                          icon: const Icon(LucideIcons.arrowDown),
+                          variant: MinimalIconButtonVariant.outline,
                           style: _lifted(context),
                           onPressed: details.toEnd,
-                          child: Text(
-                            newLabel?.call(newCount) ??
-                                words.newCountLabel(newCount),
+                        )
+                      : Semantics(
+                          hint: name,
+                          child: MinimalButton(
+                            size: MinimalButtonSize.small,
+                            variant: MinimalButtonVariant.secondary,
+                            icon: const Icon(LucideIcons.arrowDown),
+                            style: _lifted(context),
+                            onPressed: details.toEnd,
+                            child: Text(
+                              newLabel?.call(newCount) ??
+                                  words.newCountLabel(newCount),
+                            ),
                           ),
                         ),
-                      ),
+                ),
               ),
             ),
           ),
@@ -140,6 +153,13 @@ class MinimalFollowEnd extends StatelessWidget {
           'keepInView',
           keepInView,
           defaultValue: null,
+        ),
+      )
+      ..add(
+        DiagnosticsProperty<AlignmentGeometry>(
+          'alignment',
+          alignment,
+          defaultValue: Alignment.bottomCenter,
         ),
       )
       ..add(IntProperty('newCount', newCount, defaultValue: 0))

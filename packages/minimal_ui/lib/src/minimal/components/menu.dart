@@ -989,6 +989,10 @@ class _MenuSurfaceState extends State<_MenuSurface> {
       includeSemantics: false,
       onKeyEvent: _key,
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: Padding(
           padding: room,
           child: Column(

@@ -234,8 +234,8 @@ void neumorphicPaintRaised(
   } else if (!flat && elevation.depth > 0) {
     Color strength(Color color) =>
         color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
-    // By night the light side stays close to the surface, a innerHighlight and not a halo: it never reaches further than the dark
-    // side's own offset.
+    // In dark mode the light side stays close to the surface, a innerHighlight and not a halo: it never reaches further
+    // than the dark side's own offset.
     final lit = c.dark && lightColor == null
         ? (light.$1 * .4, light.$2 * .45)
         : light;
@@ -259,6 +259,31 @@ void neumorphicPaintRaised(
     _facePaint(c.background, _formed(box, c, elevation, surface, base)),
   );
   if (!flat && innerHighlight) _paintEdges(canvas, shape, box, c);
+  if (!flat) _paintOutline(canvas, shape, c, elevation, base);
+}
+
+/// The fine line round a surface whose relief is turned low ([NeumorphicReliefDepth.outline]), in the quiet ink a flat
+/// control's outline has. A surface of a colour of its own ([own]) shows without it.
+void _paintOutline(
+  Canvas canvas,
+  Path shape,
+  NeumorphicColors c,
+  NeumorphicReliefDepth elevation,
+  Color? own,
+) {
+  if (elevation.outline <= 0 || neumorphicIsColourSurface(own, c)) return;
+  // A pixel wide, all of it inside the edge: half of one on each side of it would be half as dark.
+  canvas
+    ..save()
+    ..clipPath(shape)
+    ..drawPath(
+      shape,
+      neumorphicStrokePaint(
+        c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+        2,
+      ),
+    )
+    ..restore();
 }
 
 void _paintEdges(
@@ -325,7 +350,10 @@ void neumorphicPaintPressed(
     canvas.restore();
     return;
   }
-  if (elevation.depth == 0) return;
+  if (elevation.depth == 0) {
+    _paintOutline(canvas, shape, c, elevation, tone ?? base);
+    return;
+  }
   Color strength(Color color) =>
       color.withValues(alpha: math.min(1.0, color.a * elevation.strength));
   // A coloured surface keeps its colour: its light and shade inside are its own lighter and darker tones, never the
@@ -361,6 +389,7 @@ void neumorphicPaintPressed(
     pad: pad,
   );
   canvas.restore();
+  _paintOutline(canvas, shape, c, elevation, tone ?? base);
 }
 
 /// A coloured surface's own lighter and darker tones, for the light and shade inside it: the pigment's own when the surface
@@ -543,13 +572,13 @@ void neumorphicPaintFocusLift(
   canvas.clipPath(_outside(shape, box, Offset.zero, 40 * d + 16));
   final shade = c.shadowDeep;
   final white = const Color(0xFFFFFFFF);
-  // The lit side: the day's white, and at night the wall lit toward its ink, without the pigment's hue.
+  // The lit side: light mode's white, and in dark mode the wall lit toward its ink, without the pigment's hue.
   final lit = c.dark ? Color.lerp(c.background, c.text, .7)! : white;
   // A small part (a checkbox's box) rises a little less, so its lit copy never reads as a second box beside it.
   final near = (math.min(box.width, box.height) * .22)
       .clamp(least, math.max(least, 9 * depth * math.sqrt(reach)))
       .toDouble();
-  // At night the light round a long part (a stepper's groove, a wide button) stays close to its edge, with only a
+  // In dark mode the light round a long part (a stepper's groove, a wide button) stays close to its edge, with only a
   // breath of the wide light: a wide soft light read as a glow beside its keys, and a light thrown further as a second
   // pill above it. It is blurred as every relief light is, so it falls off over several pixels: never a hard copy of
   // the outline, with a notch where that copy ends. A round or small part keeps its longer throw, which a clear focus needs,
@@ -590,9 +619,9 @@ void neumorphicPaintFocusLift(
   canvas.restore();
 }
 
-/// How far toward the wall's light a socket's lip lifts at rest by night (1 is the light as given): a box or a radio
-/// found by its edge reads by night as by day.
-const double _nightSocketLip = 2.4;
+/// How far toward the wall's light a socket's lip lifts at rest in dark mode (1 is the light as given): a box or a
+/// radio found by its edge reads in dark mode as in light mode.
+const double _darkSocketLip = 2.4;
 
 /// The lit lip of a well that deepens for focus, by [focus]. In light mode the light is already strong and the deeper shade
 /// carries the depth. In dark mode that shade is lost on the dark background, so the lip along the bottom and end lifts from
@@ -604,11 +633,15 @@ Color? _deeperLip(NeumorphicColors c, double focus) => c.dark && focus > 0
 /// Keyboard focus on a hollow that has no deeper inset of its own (a switch's slot, a slider's groove): it stays a
 /// hollow and goes a little deeper, one more long, soft shade inside its edge, as a field's well deepens. No light pair
 /// and no line, and nothing outside the edge, so a focused hollow never reads as a slab. [amount] eases it in and out.
+///
+/// [alone]: the hollow is all that shows the focus, with no knob that rises in it. In dark mode, where a shade is lost, its
+/// far edge then takes the light, as a focused field's does.
 void neumorphicPaintHollowFocus(
   Canvas canvas,
   Path shape,
   NeumorphicColors c, {
   double amount = 1,
+  bool alone = false,
 }) {
   if (amount <= 0) return;
   final box = shape.getBounds();
@@ -616,6 +649,20 @@ void neumorphicPaintHollowFocus(
   final shade = c.shadowInset;
   canvas.save();
   canvas.clipPath(shape);
+  if (alone && c.dark) {
+    neumorphicPaintInside(
+      canvas,
+      shape,
+      c.lit(Offset(-reach, -reach)),
+      Color.lerp(
+        c.background,
+        c.highlight,
+        _darkSocketLip + 2.6,
+      )!.withValues(alpha: amount),
+      blur: reach * 2.5 / 2,
+      pad: reach * 3 + 2,
+    );
+  }
   neumorphicPaintInside(
     canvas,
     shape,
@@ -627,17 +674,50 @@ void neumorphicPaintHollowFocus(
   canvas.restore();
 }
 
-/// Eases a surface's focus, depth and tint together.
-class _FaceTween extends Tween<(double, double, double)> {
+// A pigmented hollow (a checked box) deepened for focus by [f]: the wall's side in the shade in a deep tone of its own
+// [pigment], the far side catching the light in a pale one, so it reads as pressed further in, as an empty box does, and
+// stays one clean colour.
+void _paintPigmentDeeper(
+  Canvas canvas,
+  Path shape,
+  NeumorphicColors c,
+  Color pigment,
+  double f,
+) {
+  final reach = shape.getBounds().shortestSide * .2;
+  final hsl = HSLColor.fromColor(pigment.withValues(alpha: 1));
+  Color tone(double lightness) =>
+      hsl.withLightness(lightness.clamp(0.0, 1.0)).toColor();
+  canvas.save();
+  canvas.clipPath(shape);
+  for (final (way, color) in [
+    (-1.0, tone(hsl.lightness + (1 - hsl.lightness) * .45)),
+    (1.0, tone(hsl.lightness * .55)),
+  ]) {
+    neumorphicPaintInside(
+      canvas,
+      shape,
+      c.lit(Offset(reach, reach)) * way,
+      color.withValues(alpha: .9 * f),
+      blur: reach * .9,
+      pad: reach * 3 + 2,
+    );
+  }
+  canvas.restore();
+}
+
+/// Eases a surface's focus, depth, tint and the keyboard's own share of the focus together.
+class _FaceTween extends Tween<(double, double, double, double)> {
   _FaceTween({super.end});
 
   @override
-  (double, double, double) lerp(double t) {
+  (double, double, double, double) lerp(double t) {
     final a = begin ?? end!, b = end!;
     return (
       a.$1 + (b.$1 - a.$1) * t,
       a.$2 + (b.$2 - a.$2) * t,
       a.$3 + (b.$3 - a.$3) * t,
+      a.$4 + (b.$4 - a.$4) * t,
     );
   }
 }
@@ -659,6 +739,7 @@ class _CastPainter extends CustomPainter {
     this.side,
     this.elevation = const NeumorphicReliefDepth(),
     this.focus = 0,
+    this.keyed = 0,
   });
   final NeumorphicDraw draw;
   final double radius;
@@ -674,8 +755,11 @@ class _CastPainter extends CustomPainter {
   final BorderSide? side;
   final NeumorphicReliefDepth elevation;
 
-  /// How far a focused groove or well has deepened, 0 to 1.
+  /// How far a focused groove or well has deepened, 0 to 1; a pointer over or on it deepens it the same way.
   final double focus;
+
+  /// How much of that the keyboard's focus asked for, 0 to 1.
+  final double keyed;
   @override
   void paint(Canvas canvas, Size size) {
     final box = Offset.zero & size;
@@ -694,11 +778,11 @@ class _CastPainter extends CustomPainter {
         : neumorphicLinearGradient(box, 145, [fill!, fill!]);
     if (depression == 0 && boundary && draw == NeumorphicDraw.groove) {
       // A control found by its edge, with no line to find it by: a tighter, darker inset, so the well's rim reads
-      // as an edge at a glance, day and night.
+      // as an edge at a glance, light and dark mode.
       // Focus deepens it: a longer, softer, darker inset (it stays a hollow, never raised: a raised field read as a
       // slab), and the caret does the rest.
-      // By night the wall's light and shade both sit close to the dark wall: the socket's lip lifts further and its
-      // shade goes deeper than by day, so its edge (and each state's change of it) reads as the day's does.
+      // In dark mode the wall's light and shade both sit close to the dark wall: the socket's lip lifts further and its
+      // shade goes deeper than in light mode, so its edge (and each state's change of it) reads as light mode's does.
       final f = focus;
       neumorphicPaintPressed(
         canvas,
@@ -706,7 +790,7 @@ class _CastPainter extends CustomPainter {
         c,
         light: (Offset(-3 - 2 * f, -3 - 2 * f), 5 + 5 * f),
         lightColor: c.dark
-            ? Color.lerp(c.background, c.highlight, _nightSocketLip + 2.6 * f)
+            ? Color.lerp(c.background, c.highlight, _darkSocketLip + 2.6 * f)
             : _deeperLip(c, f),
         dark: (Offset(3 + 3 * f, 3 + 3 * f), 5 + 7 * f),
         darkColor: c.shadowInset.withValues(
@@ -722,6 +806,11 @@ class _CastPainter extends CustomPainter {
         flat: flat,
         elevation: elevation,
       );
+      // The wall's shade is lost on the pigment of a checked box: its deepening is said in the pigment's own tones.
+      // A coloured field has room for that shade, and words on it.
+      if (tone != null && keyed > 0 && size.shortestSide < 32) {
+        _paintPigmentDeeper(canvas, shape, c, tone, keyed);
+      }
     } else if (depression == 0 &&
         focus > 0 &&
         (draw == NeumorphicDraw.groove || draw == NeumorphicDraw.well)) {
@@ -852,6 +941,7 @@ class _CastPainter extends CustomPainter {
       o.boundary != boundary ||
       o.depression != depression ||
       o.focus != focus ||
+      o.keyed != keyed ||
       o.pressedDraw != pressedDraw ||
       o.border != border ||
       o.fill != fill ||
@@ -1226,7 +1316,7 @@ class NeumorphicSurface extends StatelessWidget {
             cast == NeumorphicSurfaceLevel.groove;
         final pressedDraw = resolve(NeumorphicSurfaceLevel.groove, standing);
         final raisedDraw = resolve(NeumorphicSurfaceLevel.part, standing);
-        final face = TweenAnimationBuilder<(double, double, double)>(
+        final face = TweenAnimationBuilder<(double, double, double, double)>(
           tween: _FaceTween(
             end: (
               focused || held
@@ -1236,12 +1326,13 @@ class NeumorphicSurface extends StatelessWidget {
                   : 0,
               cast == NeumorphicSurfaceLevel.groove ? 1 : 0,
               live ? 1 : 0,
+              focused && !held ? 1 : 0,
             ),
           ),
           duration: motion.state,
           curve: motion.standard,
           builder: (context, value, child) {
-            final (focus, sink, wash) = value;
+            final (focus, sink, wash, keyed) = value;
             final moving = sinks && sink > 0 && sink < 1;
             return CustomPaint(
               painter: _CastPainter(
@@ -1260,6 +1351,7 @@ class NeumorphicSurface extends StatelessWidget {
                 side: edge,
                 elevation: elevation,
                 focus: focus.clamp(0.0, 1.0),
+                keyed: keyed.clamp(0.0, 1.0),
               ),
               child: child,
             );

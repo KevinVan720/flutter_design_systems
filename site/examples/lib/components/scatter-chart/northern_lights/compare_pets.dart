@@ -25,7 +25,10 @@ class ComparePets extends StatelessWidget {
           ),
       ],
       formatX: (age) => '${age.round()} y',
-      valueFormat: const AuroraChartValueFormat(suffix: ' kg', fractionDigits: 1),
+      valueFormat: const AuroraChartValueFormat(
+        suffix: ' kg',
+        fractionDigits: 1,
+      ),
     ),
   );
 }

@@ -6,11 +6,13 @@ part of '../stint_comic.dart';
 extension _Today on _WorkspaceState {
   Widget today() {
     final week = mondayOf(studyToday);
-    return ComicScaffold(
+    return _Page(
       topBar: ComicAppBar(
         title: Text(w.today),
         actions: [
-          icon(ComicGlyphs.info, w.takeTour, takeTour),
+          // A phone's bar has no place for Settings.
+          if (onPhone)
+            icon(ComicGlyphs.settings, w.settings, () => go(Place.settings)),
           KeyedSubtree(key: commandSpot, child: commands),
         ],
       ),

@@ -5,7 +5,7 @@ library;
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 /// The package that bundles Keycap's surface, or null when the app does. Every
-/// Keycap text style passes it as `TextStyle.package`.
+/// Keycap text style names its family under it, as Flutter registers it.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? keycapFontPackage = 'keycap_ui';
 
@@ -24,6 +24,10 @@ const Map<int, String> _weights = {
   500: 'Rubik-Medium.ttf',
   600: 'Rubik-SemiBold.ttf',
 };
+
+/// The typeface of code, every letter as wide as the next: Sono, with the soft ends of a key's legend, in one weight (400). It holds
+/// Latin with its accents, punctuation, arrows and box lines; other scripts fall back as in every Keycap text.
+const String keycapCodeFontFamily = 'Sono';
 
 /// [family] under the name Flutter registers it by: `Rubik` when the app
 /// bundles it, `packages/keycap_ui/Rubik` from the package. A test that loads
@@ -55,6 +59,11 @@ Future<void> keycapLoadFonts() => rawLoadFonts({
       keycapFontPackage == null
           ? 'assets/fonts/$file'
           : 'packages/$keycapFontPackage/assets/fonts/$file',
+  ],
+  keycapRegisteredFamily(keycapCodeFontFamily): const [
+    keycapFontPackage == null
+        ? 'assets/fonts/Sono-Regular.ttf'
+        : 'packages/$keycapFontPackage/assets/fonts/Sono-Regular.ttf',
   ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [

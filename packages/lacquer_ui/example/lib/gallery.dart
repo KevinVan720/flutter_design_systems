@@ -1,14 +1,14 @@
-// The gallery: run it with `flutter run -t lib/gallery.dart`. Folio, a reading log set in Lacquer: the look's Overview, then the Library, Notes and Settings, moved between by the
-// look's own navigation (the places at a phone's foot, the rail from 600, the side column from 1024). The Overview ends
-// in the index of every part's page. A link opens it as the looks' galleries share: `/#/<page>?theme=light&dir=rtl&text=200`,
-// where the page is a part's page by its id (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`,
-// `library`, `notes`, `settings`), or a scene (`/#/scene/book`, `add`, `addError`, `delete`, `move`, `progress`); Lacquer is
-// night first, so `theme=light` is the day; `palette=indigo` a lacquer of the app's own; `lang=ar` (or `dir=rtl`) Arabic right to
-// left, `dir=rtl&lang=en` English right to left; `text=200`
-// the words at twice the size; `frame=ribbed|chevron|pearl|diamondChain|cloudScroll` the large surfaces' border,
-// `pitch=dense` its band's pitch, `mount=palmette|mitredCap` its corners, `structure=splitRail` its strings, and
-// `trim=restrained|rich` the small parts' (the border prototype). `?slow=8` runs every animation eight times slower; `?a11y=1` turns the semantics on
-// from the start.
+// The gallery: run it with `flutter run -t lib/gallery.dart`. Folio, a reading log set in Lacquer: the look's Overview,
+// then the Library, Notes and Settings, moved between by the look's own navigation (the places at a phone's foot, the
+// rail from 600, the side column from 1024). The Overview ends in the index of every part's page. A link opens it as
+// the looks' galleries share: `/#/<page>?theme=light&dir=rtl&text=200`, where the page is a part's page by its id
+// (`buttons`, `fields`, `choices`...) or a screen by its name (`overview`, `library`, `notes`, `settings`), or a scene
+// (`/#/scene/book`, `add`, `addError`, `delete`, `move`, `progress`); Lacquer is dark first, so `theme=light` is light
+// mode; `palette=indigo` a lacquer of the app's own; `lang=ar` (or `dir=rtl`) Arabic right to left, `dir=rtl&lang=en`
+// English right to left; `text=200` the words at twice the size; `frame=ribbed|chevron|pearl|diamondChain|cloudScroll`
+// the large surfaces' border, `pitch=dense` its band's pitch, `mount=palmette|mitredCap` its corners,
+// `structure=splitRail` its strings, and `trim=restrained|rich` the small parts' (the border prototype). `?slow=8` runs
+// every animation eight times slower; `?a11y=1` turns the semantics on from the start.
 import 'package:flutter/scheduler.dart' show timeDilation;
 import 'package:lacquer_ui/lacquer_ui.dart';
 

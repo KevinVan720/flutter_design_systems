@@ -1,11 +1,17 @@
 part of '../stint_material_expressive.dart';
 
 extension _Today on _WorkspaceState {
-  Widget today() => ExpressiveScaffold(
+  Widget today() => _Page(
     topBar: ExpressiveAppBar(
       title: Text(w.today),
       actions: [
-        icon(ExpressiveSymbols.help, w.takeTour, takeTour),
+        // A phone's bar has no place for Settings.
+        if (MediaQuery.sizeOf(context).width < 600)
+          icon(
+            ExpressiveSymbols.settings,
+            w.settings,
+            () => go(Place.settings),
+          ),
         KeyedSubtree(key: commandSpot, child: commandKey),
       ],
     ),
@@ -66,7 +72,7 @@ extension _Today on _WorkspaceState {
                     ),
                   ),
                   // A done row is selected, which would brighten its
-                  // project line past the other rows' at night.
+                  // project line past the other rows' in dark mode.
                   subtitle: Text(
                     c.projectName(task.project),
                     style: TextStyle(color: theme.colors.onSurfaceVariant),
@@ -610,14 +616,14 @@ extension _Today on _WorkspaceState {
         : w.eventAction(logged, c.personName('maya'));
     final choices = c.openTasks.where((t) => t.id != timer?.taskId).toList();
     final pick = choices.isEmpty ? null : () => palette(timerTasks: choices);
-    // The running timer's well: by day the primary container, Expressive's
-    // tint for the moment in hand; at night the card's own container washed
-    // with the primary as Material's surface tint washes a raised surface
-    // (its highest, 14%): the palette's hue, kept deep. The primary
-    // container cannot serve at night: the 2025 vibrant and expressive
-    // schemes light it for small parts (a FAB), a glare as a card (ember,
-    // bloom); the secondary container, another role, turned ember's orange
-    // blue. Its words in the surface's ink, its time in the primary.
+    // The running timer's well: in light mode the primary container,
+    // Expressive's tint for the moment in hand; in dark mode the card's own
+    // container washed with the primary as Material's surface tint washes a
+    // raised surface (its highest, 14%): the palette's hue, kept deep. The
+    // primary container cannot serve in dark mode: the 2025 vibrant and
+    // expressive schemes light it for small parts (a FAB), a glare as a card
+    // (ember, bloom); the secondary container, another role, turned ember's
+    // orange blue. Its words in the surface's ink, its time in the primary.
     final night = theme.brightness == Brightness.dark;
     final fill = !active
         ? colors.surfaceContainerHigh

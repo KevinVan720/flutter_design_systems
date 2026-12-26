@@ -1,4 +1,4 @@
-/// Clay's foundations: the palette by day and by night, the type scale, the
+/// Clay's foundations: the palette in light and dark mode, the type scale, the
 /// clay itself at each depth, and its motion.
 library;
 
@@ -158,14 +158,14 @@ class _Palette extends StatelessWidget {
   }
 }
 
-/// The light a palette swatch of [fill] catches by night, or null when it
-/// needs none. A deep night pastel, or the night clay, sinks into the dark
-/// ground; the light inside its top-leading edge (Clay's first law) is
-/// brought up to the tone of the night's quiet words ([ClayColors.textQuiet]),
-/// so it reads as its colour and apart. A pastel's light is its own hue,
-/// lifted; the clay's, the clay lifted toward the ink, without a hue of its
-/// own. The accent and the danger colour stand apart on their own. By day
-/// each swatch's float, in its own hue, sets it apart.
+/// The light a palette swatch of [fill] catches in dark mode, or null when it
+/// needs none. A deep pastel of dark mode, or its clay, sinks into the dark
+/// ground; the light inside its top-leading edge (Clay's first law) is brought
+/// up to the tone of dark mode's quiet words ([ClayColors.textQuiet]), so it
+/// reads as its colour and apart. A pastel's light is its own hue, lifted; the
+/// clay's, the clay lifted toward the ink, without a hue of its own. The accent
+/// and the danger colour stand apart on their own. In light mode each swatch's
+/// float, in its own hue, sets it apart.
 Color? paletteRim(ClayColors colors, Color fill) {
   final lit = RawHct.fromColor(colors.textQuiet).tone;
   if (colors.brightness != Brightness.dark ||

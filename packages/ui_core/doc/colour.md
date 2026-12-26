@@ -4,7 +4,7 @@ People name a palette (navy and white, black and gold, a pastel), and a design s
 words. `RawPalette` gives that API its numbers in HCT, the colour space `ColorScheme.fromSeed` builds its
 tones in: `readableTone` walks a colour in its own hue until it reads on every background it is painted on,
 `accentFill` gives a filled control's colour and its label's foreground colour (the foreground following the brightness, as Material's
-on-primary does, or keeping the named colour as the fill, by `RawAccentRule`), and `RawNeutralTones` gives the tones of a tinted background, a cream's night
+on-primary does, or keeping the named colour as the fill, by `RawAccentRule`), and `RawNeutralTones` gives the tones of a tinted background, a cream's dark mode
 a charcoal, never brown. `mostReadable` picks the foreground of a few that reads best on a background. ui_core holds no contrast
 number of its own and never moves a colour an app sets: `readableTone` and `accentFill` take the ratio the caller
 chose. ui_core_test's `DesignContrastCheck` measures a screen on request, a report with no default minimum.
@@ -31,7 +31,7 @@ final foreground = RawPalette.mostReadable(
 ```
 
 A design system offers its palettes by name as `RawNamedPalette`s: an `id` the app stores, a `label` a picker shows, and a few
-swatches by day and by night. An app builds its own picker from them:
+swatches in light and dark mode. An app builds its own picker from them:
 
 ```dart
 import 'package:flutter/widgets.dart';

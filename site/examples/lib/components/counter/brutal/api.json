@@ -1,3 +1,7 @@
 {
-  "gap": "not drawn in this look yet"
+  "widget": "BrutalCounter",
+  "parameters": {
+    "value": "The number it goes to.",
+    "format": "Writes the number, with a currency or a unit."
+  }
 }

@@ -452,6 +452,11 @@ class Fluent2App extends StatefulWidget {
 }
 
 class _Fluent2AppState extends State<Fluent2App> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -492,7 +497,7 @@ class _Fluent2AppState extends State<Fluent2App> {
       density: widget.density,
       flavor: widget.flavor,
       customize: widget.customize,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

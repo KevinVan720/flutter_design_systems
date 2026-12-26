@@ -27,10 +27,10 @@ ui_core_test ^2.2.0 on pub.dev, and Flutter 3.47 or later.
    [rubric.md](rubric.md) on the copy, and prints one line per gate with its
    log. G3 runs [sweep.dart](sweep.dart), which pumps every screen of the
    app's `lib/screens.dart` under each of sixteen conditions (390 and 1024
-   wide, day and night, left to right and right to left, 1x and 2x text)
+   wide, light and dark mode, left to right and right to left, 1x and 2x text)
    and runs ui_core_test's checks over it.
 5. Read the pictures `score.sh` draws with `shootScreens`: every screen in
-   six conditions, and under keyboard focus by day and by night, all at
+   six conditions, and under keyboard focus in light and dark mode, all at
    twice their size with the app's fonts. Score the review items R1 to R9.
 
 A brief passes with every gate and 80 or more review points. The skill passes

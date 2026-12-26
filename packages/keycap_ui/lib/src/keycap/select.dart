@@ -467,9 +467,9 @@ class KeycapMenuPanel extends StatelessWidget {
 }
 
 /// One row of an open list: its text on the panel, the [highlighted] row on a
-/// plate inset in it (modifier plastic by day; by night, when the panel is as
-/// dark as a modifier key, alpha plastic, a step lighter than the panel), the
-/// [chosen] row in medium weight with a tick at its end.
+/// plate inset in it (modifier plastic in light mode; in dark mode, when the
+/// panel is as dark as a modifier key, alpha plastic, a step lighter than the
+/// panel), the [chosen] row in medium weight with a tick at its end.
 ///
 /// ```dart
 /// KeycapMenuRow(label: const Text('Markdown'), height: 40, chosen: true)
@@ -592,8 +592,8 @@ class KeycapMenuRow extends StatelessWidget {
       ),
     );
     const glyph = 18 + KeycapSpacing.medium;
-    // On the night plate a row's end takes a key's hint, which reads on alpha
-    // plastic; by day the two are the same.
+    // On the dark plate a row's end takes a key's hint, which reads on alpha
+    // plastic; in light mode the two are the same.
     final muted = highlighted && enabled ? c.hintOnKey : c.textMuted;
     return [
       if (leading != null) ...[
@@ -662,9 +662,9 @@ class KeycapMenuRow extends StatelessWidget {
   }
 }
 
-/// The plate under an open list's highlighted row: modifier plastic by day
-/// (darker than the panel); by night alpha plastic, a step lighter than the
-/// panel, since there the panel is already as light as a modifier key.
+/// The plate under an open list's highlighted row: modifier plastic in light
+/// mode (darker than the panel); in dark mode alpha plastic, a step lighter
+/// than the panel, since there the panel is already as light as a modifier key.
 Color _menuPlate(KeycapColors c) => c.brightness == Brightness.light
     ? Color.lerp(c.panel, c.modifier.top, 0.42)!
     : Color.lerp(c.panel, c.alpha.top, 0.9)!;

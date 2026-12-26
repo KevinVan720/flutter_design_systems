@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'light.dart';
 import 'program.dart';
@@ -67,6 +68,7 @@ class HologramSurface extends StatefulWidget {
     this.states = const <WidgetState>{},
     this.tone,
     this.color,
+    this.effects,
     this.radius,
     this.light,
     this.build,
@@ -87,6 +89,10 @@ class HologramSurface extends StatefulWidget {
   /// The light's colour, in place of the theme's (or [tone]'s): a style's
   /// `sideColor`. An error still speaks in danger.
   final Color? color;
+
+  /// Its own effects, in place of the theme's: a style's
+  /// ([HologramEffects.asStyle]).
+  final HologramEffects? effects;
 
   /// Its corner radius; the kind's own when null (a chip is a capsule).
   final double? radius;
@@ -170,7 +176,7 @@ class _HologramSurfaceState extends State<HologramSurface>
       widget.kind,
       widget.states,
       colors: theme.colors,
-      effects: theme.effects,
+      effects: widget.effects ?? theme.effects,
       tone: widget.tone,
       radius: widget.radius,
     );
@@ -228,7 +234,7 @@ class _HologramSurfaceState extends State<HologramSurface>
         ..forward(from: 0);
     }
     if (reduced) return;
-    final effects = theme.effects;
+    final effects = widget.effects ?? theme.effects;
     if (added(WidgetState.pressed)) {
       _pulse.forward(from: 0);
       if (effects.dropsOnPress) {
@@ -273,7 +279,7 @@ class _HologramSurfaceState extends State<HologramSurface>
           _seed = step + 1.0;
           jitter =
               1.6 *
-              math.min(2.0, theme.effects.instability) *
+              math.min(2.0, (widget.effects ?? theme.effects).instability) *
               (1 - _jitter.value);
         }
         return _SurfacePaint(
@@ -541,7 +547,7 @@ class RenderHologramSurface extends RenderProxyBox {
     u[39] = 0;
     u[40] = m.drop;
     u[41] = m.dropRow + (rect.top / pitch).floorToDouble();
-    u[42] = l.inkByDay && !l.night ? 1 : 0;
+    u[42] = l.inkInLightMode && !l.night ? 1 : 0;
     u[43] = hologramEmitter(size, l.radius).width / 2;
     u[44] = l.panel.r;
     u[45] = l.panel.g;

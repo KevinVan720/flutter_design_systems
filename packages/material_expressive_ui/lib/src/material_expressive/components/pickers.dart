@@ -905,6 +905,10 @@ class _DateEntryContainer extends StatelessWidget {
               SizedBox(
                 width: header,
                 child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(
+                    requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                        ?.requestFocusCallback,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: <Widget>[
@@ -932,6 +936,10 @@ class _DateEntryContainer extends StatelessWidget {
               ),
               Expanded(
                 child: FocusTraversalGroup(
+                  policy: ReadingOrderTraversalPolicy(
+                    requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                        ?.requestFocusCallback,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: <Widget>[

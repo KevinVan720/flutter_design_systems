@@ -1,20 +1,34 @@
-## next
+## 5.5.0
 
 ### Added
 
-- Small parts for what changes in front of the reader: `LedgerSwap` (a word or an icon changes where it stands and its
-  width follows), `LedgerAnimatedRows` (rows come, go and move over), `LedgerArrivingText` (text that comes in pieces,
-  what is there never moving), `LedgerFollowEnd` (a list that stays at its newest row until the reader scrolls away,
-  with a way back), `LedgerWorkMark` (waiting, working, needs you, paused, done, failed), `LedgerCodeBlock` (lines with
-  numbers, additions, removals and copying) and `LedgerSoundBars` (a recording drawn as bars, to move through or as it
-  is made). Each turns round half way, keeps still under Reduce Motion, says its own words in the app's language and has
-  a slot in the theme.
+- Small parts for chats, agents and whatever else changes as it is read: `LedgerSwap` (a word or an icon changes where
+  it stands and its width follows), `LedgerAnimatedRows` (rows come, go and move over), `LedgerArrivingText` (text
+  that comes in pieces, what is there never moving), `LedgerFollowEnd` (a list that stays at its newest row until the
+  reader scrolls away, with a way back), `LedgerWorkMark` (waiting, working, needs you, paused, done, failed),
+  `LedgerCodeBlock` (lines with numbers, additions, removals and copying) and `LedgerSoundBars` (a recording drawn as
+  bars, to move through or as it is made). Each can change again before it is done without a jump, keeps still under
+  Reduce Motion, says its own words in the app's language and has a slot in the theme.
 - `LedgerTimelineEntry.mark` puts a mark of your own on the rule, such as a `LedgerWorkMark`.
 
 ### Fixed
 
 - `LedgerCounter` grows with the reader's text size. It kept its own.
 - `LedgerCounter` with a unit reads in order in Arabic and Hebrew. It stood backwards, letter by letter.
+
+## 5.4.3
+
+- The on-screen keyboard no longer covers part of a dialog, a side sheet or the command palette. Where the window is too
+  short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a side sheet scroll
+  together, and the field being typed in stays in view. Asks for ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- An app's own fonts work inside Ledger: `TextStyle(fontFamily: 'Inter')`, and its `fontFamilyFallback`, in a `Text`, a
+  part's `textStyle` or a part's theme. They were looked for in `ledger_ui` and drawn in another font. To name one of
+  Ledger's own fonts, write it in full: `packages/ledger_ui/Instrument Serif`.
+- `LedgerSkeleton` without a `width` is 160 wide in a `Row`, which gives it none. It failed with an error. The last of
+  its lines is 60% wide, as in the other design systems here; it was 55%.
 
 ## 5.4.2
 

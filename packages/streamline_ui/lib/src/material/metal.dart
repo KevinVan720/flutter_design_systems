@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
+import 'dressed.dart' show lampOf;
 import '../theme/colors.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
@@ -14,22 +15,31 @@ import 'touch.dart';
 /// The painters for one theme.
 class Metal {
   /// The painters for [theme], lit from the top start of [rtl]'s reading.
-  Metal(this.theme, {this.rtl = false})
+  Metal(this.theme, {this.rtl = false, this.lampGlass})
     : colors = theme.colors,
       night = theme.colors.brightness == Brightness.dark;
 
-  /// The [Metal] for the theme and the reading direction in force.
-  factory Metal.of(BuildContext context) {
-    final theme = StreamlineTheme.of(context);
+  /// The [Metal] for the theme and the reading direction in force, or for a
+  /// part with [effects] of its own.
+  factory Metal.of(BuildContext context, [StreamlineEffects? effects]) {
+    var theme = StreamlineTheme.of(context);
+    if (effects != null && effects != theme.effects) {
+      theme = theme.copyWith(effects: effects);
+    }
     final rtl = Directionality.maybeOf(context) == TextDirection.rtl;
-    final key = (theme, rtl);
+    final lamp = lampOf(context);
+    final key = (theme, rtl, lamp);
     final cached = _cache[key];
     if (cached != null) return cached;
-    if (_cache.length > 8) _cache.clear();
-    return _cache[key] = Metal(theme, rtl: rtl);
+    if (_cache.length > 48) _cache.clear();
+    return _cache[key] = Metal(theme, rtl: rtl, lampGlass: lamp);
   }
 
-  static final Map<(StreamlineThemeData, bool), Metal> _cache = {};
+  static final Map<(StreamlineThemeData, bool, Color?), Metal> _cache = {};
+
+  /// The glass of the lamps that show what is on, from the part's style;
+  /// null for the look's own.
+  final Color? lampGlass;
 
   /// Whether the page reads right to left: the light then falls from the
   /// top right, so chrome's glints sit at the top-right corner.
@@ -41,7 +51,7 @@ class Metal {
   /// The theme's palette.
   final StreamlineColors colors;
 
-  /// Whether this is the Space night.
+  /// Whether this is the dark theme.
   final bool night;
 
   /// The theme's effects.
@@ -63,7 +73,7 @@ class Metal {
   Color get focusLamp => colors.lamp;
 
   /// The lamp's core, where it lights a light surface most (cream, chrome,
-  /// catalin, enamel): deep amber by day.
+  /// catalin, enamel): deep amber in light mode.
   Color get focusCore => colors.lampCore;
 
   /// The colour of on and chosen.
@@ -72,16 +82,40 @@ class Metal {
   /// Custard catalin.
   Color get neutral => colors.neutral;
 
-  /// What chrome's speculars are made of: the sun by day, the cream lamps by
-  /// Space night.
+  /// What chrome's speculars are made of: the sun in light mode, the cream
+  /// lamps in dark mode.
   Color get spec => colors.highlight;
 
   // ---- chrome
 
+  /// [c], a tone of the look's metal, in the palette's own
+  /// ([StreamlineColors.chrome]): that colour's hue and saturation at [c]'s
+  /// light.
+  Color steel(Color c) {
+    final own = colors.chrome;
+    if (own == null) return c;
+    final tint = HSLColor.fromColor(own);
+    return HSLColor.fromColor(c)
+        .withHue(tint.hue)
+        .withSaturation(tint.saturation)
+        .toColor();
+  }
+
+  List<Color> _steel(List<Color> tones) =>
+      colors.chrome == null ? tones : [for (final c in tones) steel(c)];
+
+  final Map<StreamlineFinish, (List<Color>, List<double>)> _ramps = {};
+
   /// Chrome trim's reflection from top to foot: sky, an eased horizon, the
   /// dark ground, one warm bounce.
   (List<Color>, List<double>) chromeRamp([StreamlineFinish? f]) =>
-      switch (f ?? finish) {
+      _ramps[f ?? finish] ??= () {
+        final (tones, stops) = _chromeRamp(f ?? finish);
+        return (_steel(tones), stops);
+      }();
+
+  (List<Color>, List<double>) _chromeRamp(StreamlineFinish finish) =>
+      switch (finish) {
         StreamlineFinish.mirror => (
           night
               ? const [
@@ -345,8 +379,8 @@ class Metal {
     if (focus > 0) footLamp(c, r, focus);
     final face = seated ? seat(c, r) : bezel(c, r, w, shadow: shadow);
     if (focus > 0) {
-      // A seat's chrome lip is thin: its lamp spills a little onto the
-      // ground round it, so that it reads at 3:1 there too. By day a small
+      // A seat's chrome lip is thin: its lamp spills a little onto the ground
+      // round it, so that it reads at 3:1 there too. In light mode a small
       // part's lamp would be only a lip at its foot: it climbs higher up the
       // rim and spills a little further below, still from below.
       final small = !night && r.height < 40;
@@ -394,7 +428,7 @@ class Metal {
         [
           withA(focusLamp, 0),
           withA(focusLamp, 0.4 * focus),
-          // The core at the lower edge: what reads at 3:1 by day.
+          // The core at the lower edge: what reads at 3:1 in light mode.
           withA(focusCore, 0.95 * focus),
         ],
         [from, (1 + from) / 2, 1],
@@ -528,6 +562,11 @@ class Metal {
   /// A chrome plate's reflection; [shift] moves its horizon (a press drops
   /// it).
   (List<Color>, List<double>) plateRamp(double shift) {
+    final (tones, stops) = _plateRamp(shift);
+    return (_steel(tones), stops);
+  }
+
+  (List<Color>, List<double>) _plateRamp(double shift) {
     switch (finish) {
       case StreamlineFinish.satin:
         final h = (0.66 + shift).clamp(0.4, 0.86);
@@ -632,7 +671,7 @@ class Metal {
   /// In chrome, a mirror, each band of the face is lifted toward the lamp in
   /// one pass: lifting by s and fading that in by the bell is the lamp's
   /// colour at s times the bell. Cream on navy shows far more than white on
-  /// silver, so by Space night it is half as strong.
+  /// silver, so in dark mode it is half as strong.
   ///
   /// In a key's [gloss] its light adds to the face's own (see [_glossDose]).
   /// In a window's [glass], over a dial that fills most of a field, it is the
@@ -699,7 +738,7 @@ class Metal {
   }
 
   // The opacity of the lamp's light added to a glossy face [width] wide. Its
-  // peak lifts a pale face and a dark one alike, by day and by night: 24
+  // peak lifts a pale face and a dark one alike, in light and dark mode: 24
   // levels of 255 where the face is 40 wide or less, 17 where it is 120 or
   // more, since a small key shows less of the reflection.
   double _glossDose(double width) {
@@ -786,7 +825,8 @@ class Metal {
     double glow = 1,
     RRect? within,
   }) {
-    final col = color ?? (night ? accent : const Color(0xFFE0362C));
+    final col =
+        color ?? lampGlass ?? (night ? accent : const Color(0xFFE0362C));
     if (lit > 0 && glow > 0) {
       c.disc(
         o,
@@ -815,7 +855,7 @@ class Metal {
     );
     c.disc(o, r + 0.5, Ink(darken(gapColor, 0.1)));
     final smoke = Color.lerp(
-      night ? const Color(0xFF3E4458) : const Color(0xFF62656C),
+      steel(night ? const Color(0xFF3E4458) : const Color(0xFF62656C)),
       col,
       0.08,
     )!;
@@ -1041,7 +1081,7 @@ class Metal {
       r,
       Paint()
         ..shader = SweepGradient(
-          colors: [mid, hi, mid, lo, mid, hi, mid, lo, mid],
+          colors: _steel([mid, hi, mid, lo, mid, hi, mid, lo, mid]),
           stops: const [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875, 1],
           transform: const GradientRotation(-math.pi * 0.62),
         ).createShader(Rect.fromCircle(center: o, radius: r)),
@@ -1214,8 +1254,8 @@ class Metal {
     if (v.focus > 0) {
       const warm = Color(0xFFFFB347);
       final deep = night ? accent : const Color(0xFFFF8A3D);
-      // By day the lower edge deepens to the lamp's core, which reads at
-      // 3:1 on the dial in greyscale; by Space night the accent glows, as
+      // In light mode the lower edge deepens to the lamp's core, which reads at
+      // 3:1 on the dial in greyscale; in dark mode the accent glows, as
       // strongly as reads at 3:1 on the navy dial.
       c.rrect(
         face,
@@ -1414,7 +1454,7 @@ class Metal {
     final n = math.max(1, ((face.width + 2) / 9).floor());
     final w = (face.width - 2 - (n - 1) * 2) / n;
     final dark = fill(
-      night ? const Color(0xFF1A2138) : const Color(0xFF3A4452),
+      steel(night ? const Color(0xFF1A2138) : const Color(0xFF3A4452)),
     );
     for (var i = 0; i < n; i++) {
       final at = rtl ? n - 1 - i : i;
@@ -1523,7 +1563,9 @@ class Metal {
       Radius.circular(r + 2),
     );
     c.rrect(ring, chromePaint(ring.outerRect));
-    final dark = night ? const Color(0xFF3E4866) : const Color(0xFF6E6A62);
+    final dark = steel(
+      night ? const Color(0xFF3E4866) : const Color(0xFF6E6A62),
+    );
     final glass = Color.lerp(dark, col, lit)!;
     c
       ..disc(
@@ -1547,7 +1589,7 @@ class Metal {
       );
   }
 
-  /// How deep the shade on a held piano key is by day.
+  /// How deep the shade on a held piano key is in light mode.
   static const double heldShadeDay = 0.56;
 
   /// The colour of a legend lit from behind through the key: the lamp,
@@ -1655,8 +1697,8 @@ class Metal {
       strength: 1 - held,
     );
     if (held > 0) {
-      // Held down, the key is in the shade of the bank's mouth: by day deep
-      // enough that its backlit legend reads (see [pianoLegend]).
+      // Held down, the key is in the shade of the bank's mouth: in light mode
+      // deep enough that its backlit legend reads (see [pianoLegend]).
       c.rrect(
         face,
         Ink(Color.fromRGBO(0, 0, 0, (night ? 0.3 : heldShadeDay) * held)),
@@ -1804,9 +1846,9 @@ class Metal {
     final lit = ((lean + 1) / 2).clamp(0.0, 1.0);
     final legend = engraved(size: 13).copyWith(letterSpacing: 0);
     label(c, 'O', Offset(mid - dir * p.width / 4, p.center.dy), legend);
-    // On, the I is lit from behind: a clean lamp colour by day, glowing by
-    // Space night. By day its engraved slot outlines it dark, so it reads at
-    // 3:1 or better on the sunk half.
+    // On, the I is lit from behind: a clean lamp colour in light mode, glowing
+    // in dark mode. In light mode its engraved slot outlines it dark, so it
+    // reads at 3:1 or better on the sunk half.
     final at = Offset(mid + dir * p.width / 4, p.center.dy);
     final lamp = legend.copyWith(fontWeight: FontWeight.w700);
     if (!night && lit > 0) {
@@ -1827,11 +1869,11 @@ class Metal {
       'I',
       at,
       lamp.copyWith(
-        color: Color.lerp(engraveInk, colors.lit, lit),
+        color: Color.lerp(engraveInk, lampGlass ?? colors.lit, lit),
         shadows: [
           if (night && lit > 0)
             Shadow(
-              color: withA(accent, 0.85 * lit * effects.lampGlow),
+              color: withA(lampGlass ?? accent, 0.85 * lit * effects.lampGlow),
               blurRadius: 8,
             ),
         ],

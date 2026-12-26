@@ -344,4 +344,79 @@ void main() {
       Offset.zero & const Size(390, 844),
     );
   });
+
+  testWidgets('a side sheet stands on the higher of the bar and the '
+      'keyboard, and is told of no keyboard', (tester) async {
+    var builds = 0;
+    late double keyboard;
+    await _pump(
+      tester,
+      open: () => RawSideSheetRoute<void>(
+        builder: (context, sheet) {
+          builds++;
+          return Builder(
+            builder: (context) {
+              keyboard = MediaQuery.viewInsetsOf(context).bottom;
+              return const SizedBox.expand(key: _card);
+            },
+          );
+        },
+      ),
+    );
+    double bottom() => tester.getRect(find.byKey(_card)).bottom;
+    final bar = _barTop(tester);
+    expect(bottom(), bar);
+    final before = builds;
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pump();
+    expect(bottom(), 844 - 336);
+    expect(keyboard, 0);
+    // A hardware keyboard's row of keys, lower than the bar.
+    tester.view.viewInsets = const FakeViewPadding(bottom: 55);
+    await tester.pump();
+    expect(bottom(), bar);
+    tester.view.viewInsets = FakeViewPadding.zero;
+    await tester.pump();
+    expect(bottom(), bar);
+    expect(builds, before, reason: 'moved, not built anew');
+  });
+
+  testWidgets("a side sheet of an app's own that keeps clear of the "
+      'keyboard itself is lifted once, at the start of a page that reads '
+      'right to left', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      harness(
+        Builder(
+          builder: (context) => GestureDetector(
+            onTap: () => Navigator.of(context).push(
+              RawSideSheetRoute<void>(
+                edge: RawSheetEdge.start,
+                width: 300,
+                builder: (context, sheet) => Padding(
+                  padding: EdgeInsets.only(
+                    bottom: MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: const RawAboveKeyboard(
+                    child: SizedBox.expand(key: _card),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    Rect card() => tester.getRect(find.byKey(_card));
+    expect(card(), const Rect.fromLTRB(90, 0, 390, 844));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 336);
+    await tester.pump();
+    expect(card(), const Rect.fromLTRB(90, 0, 390, 844 - 336));
+  });
 }

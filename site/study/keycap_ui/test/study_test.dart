@@ -32,10 +32,17 @@ void main() {
   for (final width in [390.0, 1440.0]) {
     for (final ar in [false, true]) {
       testWidgets(
-        'Five places at $width, ${ar ? "Arabic night 2x" : "English day"}',
+        'All the places at $width, ${ar ? "Arabic dark 2x" : "English light"}',
         (tester) async {
           window(tester, width);
-          for (final page in ['today', 'tasks', 'detail', 'time', 'settings']) {
+          for (final page in [
+            'today',
+            'tasks',
+            'detail',
+            'time',
+            'assistant',
+            'settings',
+          ]) {
             await launch(
               tester,
               StintLaunch.fromUri(
@@ -432,7 +439,7 @@ void main() {
         await press(tester, find.widgetWithText(KeycapButton, apply).last);
       }
 
-      await pick(en.appearance, en.appearanceName(Appearance.night), en.apply);
+      await pick(en.appearance, en.appearanceName(Appearance.dark), en.apply);
       await pick(en.density, en.compact, en.apply);
       await pick(en.languageLabel, 'العربية', en.apply);
       const ar = StintWords(StintLanguage.ar);
@@ -540,7 +547,7 @@ void main() {
   ) async {
     window(tester, 390);
     for (final accent in sitePalettes.map((p) => p.id)) {
-      for (final appearance in [Appearance.day, Appearance.night]) {
+      for (final appearance in [Appearance.light, Appearance.dark]) {
         await launch(
           tester,
           StintLaunch(accent: accent, appearance: appearance),

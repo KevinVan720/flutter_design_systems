@@ -111,10 +111,10 @@ class FrostedRadio<T> extends StatelessWidget {
       final side = s.side;
       // The opening is a small bead of glass in a field's language: a well a
       // step deeper than the glass it stands on, shaded along its top inside
-      // edge, its rim the lit hairline by day and the night glass's rim by
-      // night, never a dark line. Chosen, the bead takes a little more frost
-      // and a dot is printed at its centre in the words' ink. The keyboard's
-      // focus lights its rim, and by day it rises.
+      // edge, its rim the lit hairline in light mode and the dark glass's rim
+      // in dark mode, never a dark line. Chosen, the bead takes a little more
+      // frost and a dot is printed at its centre in the words' ink. The
+      // keyboard's focus lights its rim, and in light mode it rises.
       final mark = SizedBox.fromSize(
         size: box,
         child: FrostedGlass(
@@ -599,12 +599,12 @@ class FrostedChip extends StatelessWidget {
       final ink =
           s.foreground ??
           (on ? FrostedChosenPlate.foregroundOf(t) : t.colorScheme.textPrimary);
-      // Chosen, the chip, a part of its own, turns to thicker, brighter
-      // glass raised a little off the row, with a check printed where its
-      // glyph stands: never a fill of ink. Unchosen, a choice is an empty
-      // opening, its glass a step deeper by day, as a segmented track's: the
-      // white plate would stand on white glass by its check alone. A tag
-      // that is no choice keeps the plain glass.
+      // Chosen, the chip, a part of its own, turns to thicker, brighter glass
+      // raised a little off the row, with a check printed where its glyph
+      // stands: never a fill of ink. Unchosen, a choice is an empty opening,
+      // its glass a step deeper in light mode, as a segmented track's: the
+      // white plate would stand on white glass by its check alone. A tag that
+      // is no choice keeps the plain glass.
       final lead = on ? const FrostedGlyph(RawGlyph.check) : icon;
       final fill = s.fill;
       final side = s.side;
@@ -866,7 +866,7 @@ class FrostedRating extends StatelessWidget {
           band: t.hues.iris.band,
           // An empty star is glass in a field's language: its body a well's
           // step deeper (its raised tone), its rim the
-          // lit hairline by day and the night glass's rim by night.
+          // lit hairline in light mode and the dark glass's rim in dark mode.
           body: t.materials.well.raised,
           ring: frostedLitEdge(t, t.controlEdge),
           rtl: rtl,
@@ -1864,6 +1864,10 @@ class FrostedChoices<T> extends StatelessWidget {
       label: semanticLabel,
       explicitChildNodes: true,
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         // The chips stand 8 apart, their targets taking the room between
         // them (ui_core's chip group), so a run reads as one group.
         child: FrostedOneChoice(

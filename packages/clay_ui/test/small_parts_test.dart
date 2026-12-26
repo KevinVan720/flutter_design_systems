@@ -36,6 +36,17 @@ void main() {
         newCount: newCount,
         child: child,
       ),
+      followEndAt: (controller, alignment, child) => ClayFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        child: child,
+      ),
+      followEndInset: (controller, alignment, inset, child) => ClayFollowEnd(
+        controller: controller,
+        alignment: alignment,
+        style: ClayStyle(padding: WidgetStatePropertyAll(inset)),
+        child: child,
+      ),
       workMark: (state, size) => ClayWorkMark(state: state, size: size),
       codeBlock: (lines, label) =>
           ClayCodeBlock.lines(lines, label: label, lineNumbers: true),

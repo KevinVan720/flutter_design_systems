@@ -122,14 +122,16 @@ class StudioButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = StudioTheme.of(context);
+    final name = studioPlainText(label);
     return RawButton(
       onPressed: onPressed,
       onLongPress: onLongPress,
       focusNode: focusNode,
       autofocus: autofocus,
-      // One node named by its words, a glyph beside them or not.
-      semanticLabel: studioPlainText(label),
-      excludeSemantics: true,
+      // One node named by its words, a glyph beside them or not. Words in a
+      // widget of their own (a [StudioSwap], a [StudioCounter]) say themselves.
+      semanticLabel: name,
+      excludeSemantics: name != null,
       builder: (context, states, _) {
         final layered = RawStyleOf(_layers(theme), states);
         final face = layered.on(

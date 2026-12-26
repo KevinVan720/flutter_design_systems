@@ -64,12 +64,12 @@ class ComicKeysMark {
     return ComicKeysMark(
       lift: ring ? Offset.zero : -t.print.step(comicFocusLift * t.depth, dir),
       print: t.print.step(t.focus.width, dir),
-      // The print takes the ink that reads best on the page: dark by day,
-      // light by night.
+      // The print takes the ink that reads best on the page: dark in light
+      // mode, light in dark mode.
       ink:
           t.print.focusColor ??
           [
-            t.colors.nightLine,
+            t.colors.darkModeLine,
             t.colors.onCaption,
             t.colors.text,
             t.focus.color,

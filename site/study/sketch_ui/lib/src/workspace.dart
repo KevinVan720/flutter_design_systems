@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -206,6 +207,9 @@ class _WorkspaceState extends State<_Workspace> {
           onPressed: addTime,
         ),
       );
+      // A phone's bar has room for five: Settings opens from Today there.
+      final phone = MediaQuery.sizeOf(ctx).width < _tabletWidth;
+      final places = phone ? Place.bar : Place.values;
       return SketchTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -225,14 +229,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: SketchScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               SketchDestination(
                 icon: Icon(_places[p.index]),
                 label: w.place(p),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // Sketch's one main action is its primary key: a new time entry,
@@ -261,6 +265,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -520,6 +525,53 @@ class _FieldError extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// One of Stint's pages on Sketch's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = SketchScreen.pageWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * SketchSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        return SketchScreen(
+          topBar: switch (topBar) {
+            final bar? => WideBar.across(
+              start: beside.start,
+              strip: const SketchAppBar(),
+              child: bar,
+            ),
+            null => null,
+          },
+          scroll: scroll,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: footer,
+          body: Padding(
+            padding: EdgeInsetsDirectional.only(start: beside.start),
+            child: body,
+          ),
+        );
+      },
     );
   }
 }

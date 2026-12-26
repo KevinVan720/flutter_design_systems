@@ -16,6 +16,7 @@ import '../icons/icons.dart';
 import 'button.dart';
 import 'common.dart';
 import 'dialog.dart';
+import 'field_room.dart';
 import 'focus.dart';
 import 'select.dart';
 
@@ -94,7 +95,7 @@ class PixelPopoverWindow extends StatelessWidget {
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
         pixelInsetsFor(Directionality.of(context), 6, 6, 6, 6);
-    final drop = theme.effects.light ? 2 : 0;
+    final drop = look.relief(theme.relief).drop;
     final inside = Padding(
       padding: EdgeInsets.fromLTRB(
         room.left * u,
@@ -113,7 +114,7 @@ class PixelPopoverWindow extends StatelessWidget {
         if (h <= 0) return;
         canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.medium,
@@ -502,7 +503,8 @@ class _OverlayCard extends StatelessWidget {
         animation: animation,
         side: side,
         style: style,
-        child: SingleChildScrollView(
+        child: RawScrollingBody(
+          minChildHeight: pixelFieldRoom(context),
           child: DefaultTextStyle.merge(
             style: theme.textTheme.body.copyWith(color: theme.colors.text),
             child: child,
@@ -847,7 +849,7 @@ class PixelSheet extends StatelessWidget {
         // The frame's foot runs past the screen's.
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.large,
@@ -856,42 +858,47 @@ class PixelSheet extends StatelessWidget {
         ),
         child: SafeArea(
           top: false,
-          child: Padding(
+          child: RawScrollingBody(
             padding: EdgeInsets.fromLTRB(
               room.left * u,
               0,
               room.right * u,
               room.bottom * u,
             ),
-            child: Column(
+            controller: scrollController,
+            minChildHeight: pixelFieldRoom(context),
+            top: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const _Grip(),
                 if (heading != null || close != null)
                   _PanelHeading(title: heading, onClose: close, look: look),
-                Flexible(
-                  child: SingleChildScrollView(
-                    controller: scrollController,
-                    padding: EdgeInsets.only(
-                      top: grid.art(heading != null || close != null ? 4 : 0),
-                    ),
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.text),
-                      child: child,
-                    ),
-                  ),
-                ),
-                if (footer.isNotEmpty) ...[
-                  const PixelGapY(8),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: grid.art(4),
-                    runSpacing: grid.art(3),
-                    children: footer,
-                  ),
-                ],
               ],
+            ),
+            bottom: footer.isEmpty
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const PixelGapY(8),
+                      Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: grid.art(4),
+                        runSpacing: grid.art(3),
+                        children: footer,
+                      ),
+                    ],
+                  ),
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: grid.art(heading != null || close != null ? 4 : 0),
+              ),
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.copyWith(color: c.text),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -956,7 +963,7 @@ class _PanelHeading extends StatelessWidget {
     final titleStyle = look.text(theme.textTheme.title);
     // The close key's middle on the title's first line: whichever is the
     // shorter stands down by half the difference.
-    final key = math.max(18, pixelLineArt(context, theme.textTheme.label) + 6);
+    final key = pixelKeyFace(context, theme);
     final line = pixelLineArt(context, titleStyle);
     final grid = PixelGrid.of(context);
     return Row(
@@ -1140,7 +1147,7 @@ class PixelSideSheet extends StatelessWidget {
       child: PixelPaint(
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: look.relief(theme.relief),
           ramp: look.ramp(c.surface),
           edge: look.sideColor,
           corner: PixelCorners.large,
@@ -1156,31 +1163,42 @@ class PixelSideSheet extends StatelessWidget {
               room.right * u,
               room.bottom * u,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null || onClose != null) ...[
-                  _PanelHeading(title: title, onClose: onClose, look: look),
-                  const PixelGapY(6),
-                ],
-                Expanded(
-                  child: SingleChildScrollView(
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.text),
-                      child: child,
+            child: RawScrollingBody(
+              minChildHeight: pixelFieldRoom(context),
+              expand: true,
+              top: title != null || onClose != null
+                  ? Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _PanelHeading(
+                          title: title,
+                          onClose: onClose,
+                          look: look,
+                        ),
+                        const PixelGapY(6),
+                      ],
+                    )
+                  : null,
+              bottom: footer.isEmpty
+                  ? null
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const PixelGapY(8),
+                        Wrap(
+                          alignment: WrapAlignment.end,
+                          spacing: grid.art(4),
+                          runSpacing: grid.art(3),
+                          children: footer,
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                if (footer.isNotEmpty) ...[
-                  const PixelGapY(8),
-                  Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: grid.art(4),
-                    runSpacing: grid.art(3),
-                    children: footer,
-                  ),
-                ],
-              ],
+              child: DefaultTextStyle.merge(
+                style: theme.textTheme.body.copyWith(color: c.text),
+                child: child,
+              ),
             ),
           ),
         ),
@@ -1308,7 +1326,7 @@ class PixelActionSheet extends StatelessWidget {
     final look = PixelStyleOf([style, theme.actionSheetStyle], const {});
     final heading = title;
     final says = message;
-    final drop = theme.effects.light ? 2 : 0;
+    final drop = look.relief(theme.relief).drop;
     return SafeArea(
       top: false,
       child: Padding(
@@ -1322,7 +1340,7 @@ class PixelActionSheet extends StatelessWidget {
               PixelPaint(
                 painter: (canvas) => canvas.window(
                   colors: c,
-                  effects: theme.effects,
+                  effects: look.relief(theme.relief),
                   ramp: look.ramp(c.surface),
                   edge: look.sideColor,
                   corner: PixelCorners.medium,

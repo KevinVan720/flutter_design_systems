@@ -352,7 +352,7 @@ class ComicEventPanel extends StatelessWidget {
             child: art,
           )
         : null;
-    final line = BorderSide(color: c.nightLine, width: t.borderWidth(3));
+    final line = BorderSide(color: c.darkModeLine, width: t.borderWidth(3));
     final caption = ComicCaption(Text(when), icon: whenIcon);
     final Widget body;
     if (picture == null) {
@@ -1014,7 +1014,7 @@ class ComicChapterPanel extends StatelessWidget {
     final t = ComicTheme.of(context);
     final c = t.colors;
     final desk = t.desk;
-    final line = BorderSide(color: c.nightLine, width: t.borderWidth(3));
+    final line = BorderSide(color: c.darkModeLine, width: t.borderWidth(3));
     return ComicPanel(
       style: style,
       bleed: true,

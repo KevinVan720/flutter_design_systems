@@ -1,3 +1,41 @@
+## 5.4.0
+
+### Added
+
+- Eight small parts for chats, agents and whatever else changes as it is read: `BrutalSwap` (a word or an icon changes
+  where it stands), `BrutalAnimatedRows` (rows come, go and move over), `BrutalCounter` (a number moves to its new
+  value digit by digit), `BrutalArrivingText` (text that comes in pieces, what is there never moving),
+  `BrutalFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `BrutalWorkMark` (waiting, working, needs you, paused, done, failed), `BrutalCodeBlock` (lines with numbers,
+  additions, removals and copying) and `BrutalSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- `BrutalTimelineEntry.mark` puts a mark of your own, such as a `BrutalWorkMark`, on the line.
+  `BrutalHoverCard.controller` opens the card from a press as well, where there is no pointer.
+- The package brings Space Mono along, a typeface with letters all as wide, for `BrutalCodeBlock`: a browser has none.
+  An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A link in a sentence keeps the line's height: it was as tall as its touch target. It is scaled once with the words
+  round it.
+
+## 5.3.5
+
+- The on-screen keyboard no longer covers part of a side sheet or the command palette. Where the window is too short, as
+  on a phone on its side with the keyboard up, the title, the content and the buttons of a dialog or a sheet scroll
+  together, and the field being typed in stays in view. A popover's content scrolls where it has no room. Asks for
+  ui_core ^3.14.0.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- `BrutalSkeleton` without a `width` fills the width it is given (160 in a `Row`, which gives it none). It drew nothing
+  in a `Column` that lines its children up at the start, and in a `Row`. `BrutalSkeleton.lines` failed with an error in
+  a `Row`.
+- `BrutalRule` shows in a `Column` that lines its children up at the start. It drew nothing.
+- The focus bar is 4 px thick, twice as thick as before, so the part the keyboard is on stands out from its neighbours.
+  A `width` in your `BrutalFocusStyle` is kept, and the outline stays 2 px.
+
 ## 5.3.4
 
 ### Fixed

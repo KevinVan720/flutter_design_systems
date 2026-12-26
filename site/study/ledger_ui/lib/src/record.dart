@@ -311,7 +311,7 @@ class _RecordState extends State<_Record> {
             onPopInvokedWithResult: (popped, _) {
               if (!popped) close();
             },
-            child: LedgerScreen.form(
+            child: _Page.form(
               // On a desk the wide screen's room, as the empty pane and every
               // page keep (its 20 ran the rules to the window's edge and set
               // the header 24 above the list's).

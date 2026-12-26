@@ -64,7 +64,7 @@ const List<RawNamedPalette> termPalettes = [
 /// `TermHost(theme:, darkTheme:)` or `TermApp(theme:, darkTheme:)` takes.
 TermThemeData termPaletteTheme(RawNamedPalette palette, Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final own = dark ? TermPalette.night : TermPalette.paper;
+  final own = dark ? TermPalette.dark : TermPalette.paper;
   TermThemeData of(TermPalette screen, TermAnsi accent) =>
       TermThemeData.from(screen, brightness: brightness, accentSlot: accent);
   return switch (palette.id) {

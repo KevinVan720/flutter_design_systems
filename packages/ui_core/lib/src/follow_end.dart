@@ -115,8 +115,9 @@ class RawFollowEnd extends StatefulWidget {
   final RawFollowEndBuilder builder;
 
   /// The key of the row that following doesn't push out of the view: the last
-  /// question of a chat, not a log's or a feed's row. Null: the list always
-  /// follows its end.
+  /// question of a chat, not a log's or a feed's row. The list lets go of its
+  /// end for it once part of a row below is hidden; the list's own padding under
+  /// its last row is none. Null: the list always follows its end.
   final GlobalKey? keepInView;
 
   /// Where the way back stands over the list, for [builder] to put it there
@@ -197,6 +198,12 @@ class _RawFollowEndState extends State<RawFollowEnd>
   Offset? _pressedAt;
   bool _dragged = false;
 
+  // How far the list scrolls, and, for a few frames after it became shorter,
+  // from where to where ([_isEcho]).
+  double? _extent;
+  (double from, double to)? _shrunk;
+  int _shrunkFrames = 0;
+
   // Close enough to the end to follow it again.
   static const double _near = 24;
 
@@ -269,9 +276,31 @@ class _RawFollowEndState extends State<RawFollowEnd>
     return clampDouble(top, position.minScrollExtent, end);
   }
 
-  // There, with more below the row's view, it lets go of the end.
+  // How much of the rows is hidden below the view: the list's own padding under
+  // its last row hides nothing.
+  double _hiddenBelow(ScrollMetrics metrics) {
+    final RenderObject? view = RenderAbstractViewport.maybeOf(
+      widget.keepInView?.currentContext?.findRenderObject(),
+    );
+    RenderObject? last = switch (view) {
+      RenderViewportBase(:final lastChild) => lastChild,
+      RenderObjectWithChildMixin<RenderBox>(:final child) => child,
+      _ => null,
+    };
+    var padding = 0.0;
+    if (last is RenderPadding) {
+      padding = last.padding.resolve(last.textDirection).bottom;
+    }
+    while (last is RenderSliverEdgeInsetsPadding) {
+      padding += last.resolvedPadding?.bottom ?? 0;
+      last = last.child;
+    }
+    return metrics.extentAfter - padding;
+  }
+
+  // There, with more of the rows below the view, it lets go of the end.
   void _arrive(ScrollPosition position) {
-    if (position.extentAfter <= 1) return;
+    if (_hiddenBelow(position) < _near) return;
     _setFollowing(false);
     _held = true;
   }
@@ -364,11 +393,45 @@ class _RawFollowEndState extends State<RawFollowEnd>
 
   bool _onMetrics(ScrollMetricsNotification notification) {
     if (notification.depth == 0 && notification.metrics.axis == Axis.vertical) {
+      _measure(notification.metrics.maxScrollExtent);
       // What was below is gone: the reader is at the end again.
-      if (_held && notification.metrics.extentAfter <= 1) _setFollowing(true);
+      if (_held && _hiddenBelow(notification.metrics) < _near) {
+        _setFollowing(true);
+      }
       _follow();
     }
     return false;
+  }
+
+  // Notes from where to where the list became shorter.
+  void _measure(double extent) {
+    final before = _extent;
+    _extent = extent;
+    if (before == null || extent >= before) return;
+    final waiting = _shrunk != null;
+    _shrunk = (_shrunk?.$1 ?? before, extent);
+    _shrunkFrames = 4;
+    if (!waiting) WidgetsBinding.instance.addPostFrameCallback(_forget);
+  }
+
+  void _forget(Duration _) {
+    if (--_shrunkFrames > 0) {
+      WidgetsBinding.instance.addPostFrameCallback(_forget);
+    } else {
+      _shrunk = null;
+    }
+  }
+
+  // For a screen reader the browser scrolls an element of its own, in whole
+  // pixels. When the list becomes shorter the browser moves that element to
+  // the new end and reports it as a scroll, a frame late: the end is
+  // elsewhere by then, and nobody scrolled.
+  bool _isEcho(ScrollMetrics metrics) {
+    final shrunk = _shrunk;
+    if (shrunk == null || !_following || _pointers.isNotEmpty) return false;
+    if (!SemanticsBinding.instance.semanticsEnabled) return false;
+    final (from, to) = shrunk;
+    return metrics.pixels > to - 1.5 && metrics.pixels < from + 1.5;
   }
 
   bool _onScroll(ScrollNotification notification) {
@@ -378,11 +441,27 @@ class _RawFollowEndState extends State<RawFollowEnd>
       return false;
     }
     if (notification is ScrollUpdateNotification) {
+      if (_isEcho(notification.metrics)) {
+        // Nor does it spring back from past its end.
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted || !_following) return;
+          final position = _position;
+          if (position != null && !_ticker.isActive) {
+            _jump(
+              position,
+              math.min(position.pixels, position.maxScrollExtent),
+            );
+          }
+          _follow();
+        });
+        return false;
+      }
       _stop();
       _dragged = false;
-      final left = notification.metrics.extentAfter;
       final delta = notification.scrollDelta ?? 0;
-      final follows = left <= (delta > 0 ? _near : 1);
+      final follows = delta > 0
+          ? _hiddenBelow(notification.metrics) <= _near
+          : notification.metrics.extentAfter <= 1;
       final position = _position;
       if (follows && position != null) {
         _past = _past || position.pixels > _goalOf(position) + 1;

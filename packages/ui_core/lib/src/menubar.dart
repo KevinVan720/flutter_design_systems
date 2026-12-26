@@ -346,6 +346,10 @@ class _RawMenuBarState extends State<RawMenuBar> {
       child: RawMenuAnchorGroup(
         controller: _group,
         child: FocusTraversalGroup(
+          policy: ReadingOrderTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
           child:
               widget.barBuilder?.call(context, items) ??
               Row(mainAxisSize: MainAxisSize.min, children: items),

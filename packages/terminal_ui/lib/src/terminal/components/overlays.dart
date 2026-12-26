@@ -17,6 +17,7 @@ import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 import '../localizations.dart';
+import '../primitives/field_room.dart';
 import 'dialog.dart';
 import 'key_hint.dart';
 import 'pane.dart';
@@ -325,7 +326,10 @@ Widget _surface(
         raised: true,
         focused: true,
         style: layered,
-        child: SingleChildScrollView(child: child),
+        child: RawScrollingBody(
+          minChildHeight: termFieldRoom(context),
+          child: child,
+        ),
       ),
     ),
   );

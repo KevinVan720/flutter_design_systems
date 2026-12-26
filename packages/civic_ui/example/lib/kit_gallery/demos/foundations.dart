@@ -229,7 +229,7 @@ class _Customise extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.civicTheme;
-    // An app's own green, darkened (or lightened by night) to 7:1.
+    // An app's own green, darkened (or lightened in dark mode) to 7:1.
     final brand = CivicThemeData.from(
       brightness: t.brightness,
       action: const Color(0xFF0A7D4F),

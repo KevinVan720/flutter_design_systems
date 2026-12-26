@@ -5,6 +5,7 @@ const _destinations = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -137,6 +138,9 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
+  /// Whether the places stand in a bar at the window's foot, as on a phone.
+  bool get onBar => MediaQuery.sizeOf(context).width < 660;
+
   // A phone has no keyboard to press K on: the key shows the look's search
   // glyph there, as the palette searches the app's commands.
   Widget get command {
@@ -190,6 +194,8 @@ class _WorkspaceState extends State<_Workspace> {
         );
       }
       final width = MediaQuery.sizeOf(ctx).width;
+      // A phone's bar has room for five: Settings opens from Today there.
+      final places = onBar ? Place.bar : Place.values;
       return NeumorphicTour(
         steps: [
           for (final (i, (spot, side)) in [
@@ -210,21 +216,21 @@ class _WorkspaceState extends State<_Workspace> {
         child: ColoredBox(
           color: plaster.colors.background,
           child: RawAdaptiveShell(
-            mode: width < 660
+            mode: onBar
                 ? RawNavigationMode.bar
                 : width < 1040
                 ? RawNavigationMode.rail
                 : RawNavigationMode.sidebar,
             showNavigation: c.draft == null && c.openedProject == null,
             destinations: [
-              for (final p in Place.values)
+              for (final p in places)
                 RawNavigationDestination(
                   label: w.place(p),
                   icon: Icon(_destinations[p.index]),
                 ),
             ],
-            selectedIndex: c.place.index,
-            onDestinationSelected: (i) => go(Place.values[i]),
+            selectedIndex: places.indexOf(onBar ? c.place.inBar : c.place),
+            onDestinationSelected: (i) => go(places[i]),
             destinationBuilder: (ctx, d, state) {
               final side = state.mode == RawNavigationMode.sidebar,
                   rail = state.mode == RawNavigationMode.rail;
@@ -288,12 +294,17 @@ class _WorkspaceState extends State<_Workspace> {
             navigationBuilder: (ctx, nav) {
               if (nav.mode == RawNavigationMode.bar) {
                 return NeumorphicSlab(
+                  style: (plaster.relief.intensity ?? 1) < 0.5
+                      ? const NeumorphicStyle(
+                          shape: WidgetStatePropertyAll(_WallBorder.foot()),
+                        )
+                      : null,
                   padding: const EdgeInsets.fromLTRB(8, 8, 8, 8),
                   child: SafeArea(
                     top: false,
                     child: Row(
                       children: [
-                        for (final p in Place.values)
+                        for (final (i, p) in places.indexed)
                           Expanded(
                             flex:
                                 (TextPainter.computeWidth(
@@ -308,7 +319,7 @@ class _WorkspaceState extends State<_Workspace> {
                                         ) +
                                         18)
                                     .ceil(),
-                            child: nav.destinations[p.index],
+                            child: nav.destinations[i],
                           ),
                       ],
                     ),
@@ -322,9 +333,11 @@ class _WorkspaceState extends State<_Workspace> {
                 // sidebar stands, part of the wall: its round corner showed
                 // its shade beside it, cut where the page starts.
                 child: NeumorphicSlab(
-                  style: const NeumorphicStyle(
+                  style: NeumorphicStyle(
                     shape: WidgetStatePropertyAll(
-                      NeumorphicRoundedBorder(radius: 0),
+                      (plaster.relief.intensity ?? 1) < 0.5
+                          ? const _WallBorder.side()
+                          : const NeumorphicRoundedBorder(radius: 0),
                     ),
                   ),
                   padding: const EdgeInsets.fromLTRB(8, 0, 8, 18),
@@ -372,6 +385,7 @@ class _WorkspaceState extends State<_Workspace> {
                   Place.tasks => tasks(),
                   Place.projects => projectsPlace(),
                   Place.time => time(),
+                  Place.assistant => assistant(),
                   Place.settings => settings(),
                 },
               ),
@@ -380,5 +394,79 @@ class _WorkspaceState extends State<_Workspace> {
         ),
       );
     },
+  );
+}
+
+/// The outline of a slab flush with the window, past the window on every side but the page's: a line round it shows
+/// there alone.
+class _WallBorder extends RoundedRectangleBorder {
+  /// A sidebar's: the line stands at its end.
+  const _WallBorder.side() : _foot = false;
+
+  /// A bar's at the window's foot: the line runs over it, round at the corners as the bar is.
+  const _WallBorder.foot() : _foot = true;
+
+  final bool _foot;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) {
+    if (_foot) {
+      return Path()..addRRect(
+        RRect.fromLTRBR(
+          rect.left - 2,
+          rect.top,
+          rect.right + 2,
+          rect.bottom + 24,
+          const Radius.circular(20),
+        ),
+      );
+    }
+    final rtl = textDirection == TextDirection.rtl;
+    return Path()..addRect(
+      Rect.fromLTRB(
+        rtl ? rect.left : rect.left - 2,
+        rect.top - 2,
+        rtl ? rect.right + 2 : rect.right,
+        rect.bottom + 2,
+      ),
+    );
+  }
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+}
+
+/// One of Stint's pages on Neumorphism's scaffold: in a wide window in the
+/// middle of its room, its bar and its foot with it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => WidePage(
+    widest: neumorphicPageMaxWidth,
+    builder: (_, beside, width) => NeumorphicScaffold(
+      // Over a page that doesn't scroll the scaffold's bar keeps to no measure.
+      topBar: switch (topBar) {
+        final bar? when !scroll => Padding(
+          padding: beside.start == 0 ? EdgeInsets.zero : beside,
+          child: bar,
+        ),
+        final bar => bar,
+      },
+      scroll: scroll,
+      maxWidth: beside.start == 0 ? neumorphicPageMaxWidth : width,
+      footer: footer,
+      body: body,
+    ),
   );
 }

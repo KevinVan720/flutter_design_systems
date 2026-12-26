@@ -53,7 +53,6 @@ class MinimalSwap<T> extends StatelessWidget {
         style?.motion ??
         context.minimalTheme.components.swap?.motion ??
         minimalTimed(context.minimalTheme, context.minimalTheme.motion.base),
-    clipBehavior: Clip.none,
     transitionBuilder: (context, details, child) =>
         minimalFadeThrough(details.presence, child),
   );

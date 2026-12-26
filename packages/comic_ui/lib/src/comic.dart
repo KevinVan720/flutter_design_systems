@@ -102,6 +102,15 @@ export 'comic/overlays.dart';
 export 'comic/reading.dart';
 export 'comic/structure.dart';
 
+export 'comic/animated_rows.dart';
+export 'comic/arriving_text.dart';
+export 'comic/code_block.dart';
+export 'comic/counter.dart';
+export 'comic/follow_end.dart';
+export 'comic/sound_bars.dart';
+export 'comic/swap.dart';
+export 'comic/work_mark.dart';
+
 // ui_core's value types a Comic row takes or gives.
 export 'package:ui_core/ui_core.dart'
     show RawPopoverAlign, RawOverlayAnchor, RawPopoverSide;

@@ -217,6 +217,9 @@ abstract final class PolariscopeIcons {
   /// Play.
   static const play = PolariscopeIconData('M7 4v16l13-8Z');
 
+  /// Pause.
+  static const pause = PolariscopeIconData('M6 5h4v14H6ZM14 5h4v14h-4Z');
+
   /// Stop.
   static const stop = PolariscopeIconData('M6 6h12v12H6Z');
 

@@ -11,6 +11,7 @@ import 'package:ui_core/ui_core.dart';
 import 'button.dart';
 import 'cap.dart';
 import 'parts/backlight.dart';
+import 'parts/field_room.dart';
 import 'parts/spring_value.dart';
 import 'theme.dart';
 
@@ -59,16 +60,6 @@ class KeycapDialog extends StatelessWidget {
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.dialogStyle], const {});
     final narrow = MediaQuery.widthOf(context) < 600;
-    // In its route (showKeycapDialog) the dialog stands within the screen, so
-    // words taller than the room scroll between the title and the keys; shown
-    // at rest in a page it takes its words' height.
-    final routed = ModalRoute.of(context) is RawModalDialogRoute;
-    final body = content == null
-        ? null
-        : DefaultTextStyle.merge(
-            style: theme.textTheme.body.copyWith(color: c.textMuted),
-            child: content!,
-          );
     return ConstrainedBox(
       constraints: keycapConstraints(layered, maxWidth: maxWidth),
       child: Semantics(
@@ -80,7 +71,7 @@ class KeycapDialog extends StatelessWidget {
             : null,
         child: KeycapPanel(
           color: layered.backgroundColor,
-          child: Padding(
+          child: RawScrollingBody(
             padding:
                 layered.padding(Directionality.of(context)) ??
                 const EdgeInsets.fromLTRB(
@@ -89,39 +80,38 @@ class KeycapDialog extends StatelessWidget {
                   KeycapSpacing.large,
                   KeycapSpacing.regular + 4,
                 ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    namesRoute: true,
-                    child: keycapText(
-                      title!,
-                      style: theme.textTheme.title
-                          .copyWith(fontSize: 20, height: 26 / 20)
-                          .merge(layered.textStyle),
+            minChildHeight: keycapFieldRoom(context),
+            top: title == null
+                ? null
+                : Padding(
+                    padding: EdgeInsets.only(
+                      bottom: content == null ? 0 : KeycapSpacing.small,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      namesRoute: true,
+                      child: keycapText(
+                        title!,
+                        style: theme.textTheme.title
+                            .copyWith(fontSize: 20, height: 26 / 20)
+                            .merge(layered.textStyle),
+                      ),
                     ),
                   ),
-                if (body != null) ...[
-                  if (title != null)
-                    const SizedBox(height: KeycapSpacing.small),
-                  if (routed)
-                    Flexible(child: SingleChildScrollView(child: body))
-                  else
-                    body,
-                ],
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(height: KeycapSpacing.large),
-                  RawActionBar(
-                    spacing: KeycapSpacing.small,
-                    overflowSpacing: KeycapSpacing.small,
-                    expanded: narrow,
-                    children: actions,
+            bottom: actions.isEmpty
+                ? null
+                : Padding(
+                    padding: const EdgeInsets.only(top: KeycapSpacing.large),
+                    child: RawActionBar(
+                      spacing: KeycapSpacing.small,
+                      overflowSpacing: KeycapSpacing.small,
+                      expanded: narrow,
+                      children: actions,
+                    ),
                   ),
-                ],
-              ],
+            child: DefaultTextStyle.merge(
+              style: theme.textTheme.body.copyWith(color: c.textMuted),
+              child: content ?? const SizedBox.shrink(),
             ),
           ),
         ),
@@ -165,7 +155,7 @@ Future<T?> showKeycapDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => KeycapTheme(
         data: theme,
-        child: _ClearOfKeyboard(
+        child: RawAboveKeyboard(
           child: SafeArea(
             child: Center(
               child: Padding(
@@ -179,22 +169,6 @@ Future<T?> showKeycapDialog<T>({
           ),
         ),
       ),
-    ),
-  );
-}
-
-class _ClearOfKeyboard extends StatelessWidget {
-  const _ClearOfKeyboard({required this.child});
-
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: child,
     ),
   );
 }
@@ -323,93 +297,95 @@ class KeycapSheet extends StatelessWidget {
             padding: EdgeInsets.only(bottom: media.padding.bottom),
             child: Stack(
               children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: KeycapSpacing.regular),
-                    Padding(
-                      // The close key ends on the content's edge.
-                      padding: const EdgeInsetsDirectional.fromSTEB(
-                        KeycapSpacing.large,
-                        KeycapSpacing.small,
-                        KeycapSpacing.large,
-                        0,
-                      ),
-                      // As high as the close key's finger floor, so the
-                      // row never squeezes its target.
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: RawTapTargets.of(context).touch.height,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: title == null
-                                  ? const SizedBox()
-                                  : Semantics(
-                                      header: true,
-                                      child: keycapText(
-                                        title!,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: theme.textTheme.title
-                                            .copyWith(
-                                              fontSize: 20,
-                                              height: 26 / 20,
-                                            )
-                                            .merge(layered.textStyle),
-                                      ),
-                                    ),
-                            ),
-                            if (onClose != null)
-                              KeycapIconButton(
-                                icon: keycapGlyph(context, RawGlyph.close),
-                                semanticLabel: words.closeButtonLabel,
-                                onPressed: onClose,
-                                // A finger's floor even in the sheet's head.
-                                style: RawStyle(
-                                  minimumSize: WidgetStatePropertyAll(
-                                    RawTapTargets.of(context).touch,
-                                  ),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        controller: _SheetScroll.of(context),
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            const EdgeInsets.fromLTRB(
-                              KeycapSpacing.large,
-                              KeycapSpacing.regular,
-                              KeycapSpacing.large,
-                              KeycapSpacing.large,
-                            ),
-                        child: child,
-                      ),
-                    ),
-                    if (footer.isNotEmpty)
+                RawScrollingBody(
+                  controller: _SheetScroll.of(context),
+                  minChildHeight: keycapFieldRoom(context),
+                  top: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: KeycapSpacing.regular),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(
+                        // The close key ends on the content's edge.
+                        padding: const EdgeInsetsDirectional.fromSTEB(
+                          KeycapSpacing.large,
+                          KeycapSpacing.small,
                           KeycapSpacing.large,
                           0,
-                          KeycapSpacing.large,
-                          KeycapSpacing.large,
                         ),
-                        // Sharing the foot while they fit, else stacked, the
-                        // main key on top.
-                        child: RawActionBar(
-                          spacing: KeycapSpacing.small,
-                          overflowSpacing: KeycapSpacing.small,
-                          expanded: true,
-                          children: footer,
+                        // As high as the close key's finger floor, so the
+                        // row never squeezes its target.
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: RawTapTargets.of(context).touch.height,
+                          ),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: title == null
+                                    ? const SizedBox()
+                                    : Semantics(
+                                        header: true,
+                                        child: keycapText(
+                                          title!,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: theme.textTheme.title
+                                              .copyWith(
+                                                fontSize: 20,
+                                                height: 26 / 20,
+                                              )
+                                              .merge(layered.textStyle),
+                                        ),
+                                      ),
+                              ),
+                              if (onClose != null)
+                                KeycapIconButton(
+                                  icon: keycapGlyph(context, RawGlyph.close),
+                                  semanticLabel: words.closeButtonLabel,
+                                  onPressed: onClose,
+                                  // A finger's floor even in the sheet's head.
+                                  style: RawStyle(
+                                    minimumSize: WidgetStatePropertyAll(
+                                      RawTapTargets.of(context).touch,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
-                  ],
+                    ],
+                  ),
+                  bottom: footer.isNotEmpty
+                      ? Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            KeycapSpacing.large,
+                            0,
+                            KeycapSpacing.large,
+                            KeycapSpacing.large,
+                          ),
+                          // Sharing the foot while they fit, else stacked, the
+                          // main key on top.
+                          child: RawActionBar(
+                            spacing: KeycapSpacing.small,
+                            overflowSpacing: KeycapSpacing.small,
+                            expanded: true,
+                            children: footer,
+                          ),
+                        )
+                      : null,
+                  child: Padding(
+                    padding:
+                        layered.padding(Directionality.of(context)) ??
+                        const EdgeInsets.fromLTRB(
+                          KeycapSpacing.large,
+                          KeycapSpacing.regular,
+                          KeycapSpacing.large,
+                          KeycapSpacing.large,
+                        ),
+                    child: child,
+                  ),
                 ),
                 // The grip: a short slot cut into the panel, ui_core's
                 // handle. Its target, the look's floor, sits over its middle.

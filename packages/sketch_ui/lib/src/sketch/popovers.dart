@@ -350,11 +350,15 @@ class _Card extends StatelessWidget {
           context,
           const EdgeInsets.all(SketchSpacing.regular),
         ),
-        child: DefaultTextStyle(
-          style: theme.textTheme.body
-              .merge(style.textStyle)
-              .copyWith(color: style.foregroundColor ?? theme.colors.text),
-          child: child,
+        child: RawScrollingBody(
+          childMayScroll: true,
+          minChildHeight: sketchFieldRoom(context),
+          child: DefaultTextStyle(
+            style: theme.textTheme.body
+                .merge(style.textStyle)
+                .copyWith(color: style.foregroundColor ?? theme.colors.text),
+            child: child,
+          ),
         ),
       ),
     );

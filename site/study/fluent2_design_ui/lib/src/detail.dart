@@ -233,7 +233,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: Fluent2Scaffold(
+            child: _Page(
               topBar: Fluent2AppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: studio.icon(Fluent2Icons.arrowLeft, w.back, close),

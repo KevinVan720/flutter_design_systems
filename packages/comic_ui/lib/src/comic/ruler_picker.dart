@@ -119,7 +119,7 @@ class ComicRulerPicker extends StatelessWidget {
     final look = comicStyleOf([t.components.textFieldStyle], const {});
     final shape = comicPartShape(t, look, RawCorner.small);
     final frame = shape
-        .copyWith(side: comicBorderSide(t, look, c.nightLine))
+        .copyWith(side: comicBorderSide(t, look, c.darkModeLine))
         .dimensions
         .resolve(Directionality.of(context));
     // The ticks hang in an inked strip; their numbers are lettered under
@@ -178,7 +178,7 @@ class ComicRulerPicker extends StatelessWidget {
                     width: tick.isMajor ? 2.5 : 1.5,
                     height: tick.isMajor ? 18 : 9,
                     decoration: BoxDecoration(
-                      color: live ? c.nightLine : c.textSecondary,
+                      color: live ? c.darkModeLine : c.textSecondary,
                       borderRadius: const BorderRadius.vertical(
                         bottom: Radius.circular(1),
                       ),
@@ -214,7 +214,7 @@ class ComicRulerPicker extends StatelessWidget {
           final edge = comicBorderSide(
             t,
             framed,
-            error ? c.tones.danger : c.nightLine,
+            error ? c.tones.danger : c.darkModeLine,
           );
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -299,7 +299,7 @@ class ComicRulerPicker extends StatelessWidget {
                                       ? c.tones.danger
                                       : c.primaryText,
                                   border: Border.all(
-                                    color: c.nightLine,
+                                    color: c.darkModeLine,
                                     width: 2,
                                   ),
                                   borderRadius: const BorderRadius.vertical(

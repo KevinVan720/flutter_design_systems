@@ -76,6 +76,8 @@ void main() {
           // The whole screen fills a view, not a scroll: its parts are compared
           // alone.
           if (specimen.key == 'kitSpecimenScreen') continue;
+          // A mark at work never rests, and nothing on it takes a press.
+          if (specimen.key == 'kitSpecimenWork') continue;
           final key = GlobalKey();
           await tester.pumpWidget(
             WidgetsApp(

@@ -18,7 +18,9 @@ extension _Today on _WorkspaceState {
     topBar: HologramAppBar(
       title: Text(w.today),
       actions: [
-        glyphKey(LucideIcons.circleQuestionMark, w.takeTour, takeTour),
+        // A phone's bar has no place for Settings.
+        if (phone)
+          glyphKey(LucideIcons.settings2, w.settings, () => go(Place.settings)),
         KeyedSubtree(key: commandSpot, child: command),
       ],
     ),

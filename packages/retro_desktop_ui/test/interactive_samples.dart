@@ -538,6 +538,37 @@ final retroDesktopInteractiveSamples = <String, Widget Function(VoidCallback?)>{
     status: RawChatStatus.failed,
     onRetry: hit,
   ),
+  // Its press is the copy key; with nothing to copy it has none.
+  'RetroDesktopCodeBlock': (hit) =>
+      RetroDesktopCodeBlock('dir *.txt', copyable: hit != null, onCopy: hit),
+  // The rows are the app's; its own button comes when the list is scrolled up.
+  'RetroDesktopFollowEnd': (hit) => SizedBox(
+    height: 160,
+    child: Builder(
+      builder: (context) {
+        final lines = _owned(ScrollController());
+        return RetroDesktopFollowEnd(
+          controller: lines,
+          onFollowingChanged: (_) {},
+          child: ListView(
+            controller: lines,
+            children: [
+              RetroDesktopListTile(
+                title: const Text('Read me'),
+                onPressed: hit,
+              ),
+            ],
+          ),
+        );
+      },
+    ),
+  ),
+  'RetroDesktopSoundBars': (hit) => RetroDesktopSoundBars(
+    levels: const [.3, .8, .5, .9],
+    position: const Duration(seconds: 3),
+    duration: const Duration(seconds: 9),
+    onSeek: hit == null ? null : (_) => hit(),
+  ),
   'RetroDesktopRulerPicker': (hit) => RetroDesktopRulerPicker(
     value: 72,
     min: 40,

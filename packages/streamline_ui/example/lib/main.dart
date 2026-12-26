@@ -1,6 +1,8 @@
 import 'package:streamline_ui/streamline_ui.dart';
 
+import 'changes.dart';
 import 'instruments.dart';
+import 'presets/streamline_presets.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -8,16 +10,22 @@ Future<void> main() async {
   runApp(const Example());
 }
 
-/// Streamline's gallery: every part, by day or by night.
+/// Streamline's gallery: every part, in light or dark mode.
 class Example extends StatelessWidget {
   /// The gallery.
   const Example({super.key});
 
+  // ?preset=brushed draws one of presets/streamline_presets.dart.
+  static final StreamlinePreset _preset = streamlinePresets.firstWhere(
+    (p) => p.id == Uri.base.queryParameters['preset'],
+    orElse: () => streamlinePresets.first,
+  );
+
   @override
   Widget build(BuildContext context) => StreamlineApp(
     title: 'Streamline',
-    theme: StreamlineThemeData.day(),
-    darkTheme: StreamlineThemeData.night(),
+    theme: _preset.theme(Brightness.light),
+    darkTheme: _preset.theme(Brightness.dark),
     // ?b=day or ?b=night picks one; the platform's otherwise.
     brightness: switch (Uri.base.queryParameters['b']) {
       'day' => Brightness.light,
@@ -1109,6 +1117,8 @@ class _GalleryState extends State<Gallery> {
                   ),
                 ),
               ], align: WrapCrossAlignment.start),
+              for (final (title, sample) in changeSamples)
+                section(title, [SizedBox(width: 440, child: sample)]),
               section('Accordion, disclosure, media, split view, scroll area', [
                 SizedBox(
                   width: 360,

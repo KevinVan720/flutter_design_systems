@@ -103,7 +103,7 @@ class ComicButtonGroup extends StatelessWidget {
           WidgetState.disabled,
       },
     );
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
     return comicSized(
@@ -275,7 +275,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
       [style, t.components.segmentedButtonStyle],
       {if (onSelectionChanged == null) WidgetState.disabled},
     );
-    final rim = comicBorderSide(t, look, c.nightLine);
+    final rim = comicBorderSide(t, look, c.darkModeLine);
     final outer = comicPartShape(t, look, RawCorner.extraSmall);
     final inner = ComicTrack.cellShape(outer, rim);
     final lit = comicStyleOf(
@@ -458,7 +458,7 @@ class ComicSplitButton extends StatelessWidget {
       {if (onPressed == null) WidgetState.disabled},
     );
     final outer = comicPartShape(t, look, RawCorner.small);
-    final rim = comicFilledBorderSide(t, look, c.nightLine);
+    final rim = comicFilledBorderSide(t, look, c.darkModeLine);
     final inner = comicInsetShape(outer, rim.width + 3);
     final side = t.density.height(48);
     // Taller as its words grow with the reader's text size, as an act is.
@@ -688,11 +688,11 @@ class ComicKbd extends StatelessWidget {
       look,
     );
     // The cap stands on its edge: the same shape in the line's colour, two pixels taller, drawn under it (the look draws
-    // no shadow). The line is the night issue's cream at night, as a field's contour is, so a cap reads on the black
+    // no shadow). The line is the dark issue's cream in dark mode, as a field's contour is, so a cap reads on the black
     // ground.
     Widget cap(String key) => DecoratedBox(
       decoration: ShapeDecoration(
-        color: c.nightLine,
+        color: c.darkModeLine,
         shape: comicShapeOr(look, t.shapes.small, t, RawCorner.small),
       ),
       child: Padding(
@@ -706,7 +706,7 @@ class ComicKbd extends StatelessWidget {
                   side:
                       look.side ??
                       BorderSide(
-                        color: look.sideColor ?? c.nightLine,
+                        color: look.sideColor ?? c.darkModeLine,
                         width: t.borderWidth(2),
                       ),
                 ),

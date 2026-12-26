@@ -89,7 +89,7 @@ class ShelfPrefs extends ChangeNotifier {
        direction = locale?.languageCode == 'ar' ? TextDirection.rtl : direction,
        palette = palette ?? CyberdeckThemeData.defaultPalette.id;
 
-  /// Night or day; null: the platform's.
+  /// Dark or light; null: the platform's.
   Brightness? brightness;
 
   /// The app's active locale (`en`, `ar`, or regional English such as `en_GB`).
@@ -169,7 +169,7 @@ class ShelfApp extends StatefulWidget {
   /// The moment it opens on.
   final ShelfScene? initialScene;
 
-  /// Night or day at first; null: the device's.
+  /// Dark or light at first; null: the device's.
   final Brightness? initialBrightness;
 
   /// The palette at first, one of [shelfPalettes]' ids.
@@ -197,7 +197,7 @@ class ShelfApp extends StatefulWidget {
   /// A part page to open over the Overview.
   final int? initialPart;
 
-  /// The theme by night and by day, in place of the palette's: a style
+  /// The theme in dark and light mode, in place of the palette's: a style
   /// preset's.
   final CyberdeckThemeData Function(Brightness brightness)? theme;
 

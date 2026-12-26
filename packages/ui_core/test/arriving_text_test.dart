@@ -297,16 +297,16 @@ void main() {
         painter: _Painter(seen),
       ),
     );
-    const day = Color(0xFF111111), night = Color(0xFFEEEEEE);
-    await tester.pumpWidget(styled('one ', day));
-    expect(ink(), day);
-    await tester.pumpWidget(styled('one ', night));
-    expect(ink(), night);
-    await tester.pumpWidget(styled('one two three ', night));
+    const dark = Color(0xFF111111), light = Color(0xFFEEEEEE);
+    await tester.pumpWidget(styled('one ', dark));
+    expect(ink(), dark);
+    await tester.pumpWidget(styled('one ', light));
+    expect(ink(), light);
+    await tester.pumpWidget(styled('one two three ', light));
     await tester.pump(const Duration(milliseconds: 60));
-    await tester.pumpWidget(styled('one two three ', day));
+    await tester.pumpWidget(styled('one two three ', dark));
     await tester.pump(const Duration(milliseconds: 16));
-    expect(ink(), day);
+    expect(ink(), dark);
     await tester.pumpAndSettle();
   });
 

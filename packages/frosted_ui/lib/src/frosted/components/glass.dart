@@ -163,13 +163,13 @@ class FrostedBackdropView extends StatelessWidget {
 
 /// Where words stand straight on [backdrop] (the theme's when null): a page's
 /// own words, a heading, a field's label, a bare row, a tab bar's other tabs.
-/// They take the text colour of the appearance that reads on it: over the night sky,
-/// a dark picture or a dark decoration in light mode, the night's light text colour; over a
-/// light one in dark mode, the day's dark text colour. Words on a surface with a fill (glass,
-/// a chosen plate) keep the theme's own, and a backdrop of the theme's own
-/// appearance keeps the theme's own throughout. [FrostedScaffold] puts it
-/// round its page; an app that paints a [FrostedBackdropView] of its own puts
-/// it round what stands on it.
+/// They take the text colour of the appearance that reads on it: over the night
+/// sky, a dark picture or a dark decoration in light mode, dark mode's light
+/// text colour; over a light one in dark mode, light mode's dark text colour.
+/// Words on a surface with a fill (glass, a chosen plate) keep the theme's own,
+/// and a backdrop of the theme's own appearance keeps the theme's own
+/// throughout. [FrostedScaffold] puts it round its page; an app that paints a
+/// [FrostedBackdropView] of its own puts it round what stands on it.
 ///
 /// A picture is measured once it is decoded, its colours over the theme's
 /// background; until then, and for a picture neither clearly light nor clearly
@@ -467,7 +467,7 @@ class _LightBackdropPainter extends CustomPainter {
       ),
       (Offset(size.width * .86, size.height * .96), .42, lights.lilac, .6),
     ];
-    final strength = lights.strength * FrostedLights.backdropBoost(night: dark);
+    final strength = lights.strength * FrostedLights.backdropBoost(dark: dark);
     for (final (centre, reach, colour, share) in glows) {
       final r = span * reach;
       final alpha = math.min(1.0, colour.a * share * strength);

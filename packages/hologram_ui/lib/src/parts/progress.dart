@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/theme.dart';
 
 /// A progress bar: a thin track, lit up to [value]. With a null [value] a
@@ -53,46 +54,51 @@ class HologramProgress extends StatelessWidget {
       semanticLabel: semanticLabel,
       builder: (context, details) {
         final fraction = details.fraction;
-        return SizedBox(
-          height: height,
-          child: LayoutBuilder(
-            builder: (context, box) {
-              final w = box.maxWidth;
-              Widget lit(double start, double width) {
-                final rtl = Directionality.of(context) == TextDirection.rtl;
-                return Positioned(
-                  left: rtl ? null : start,
-                  right: rtl ? start : null,
-                  top: 0,
-                  bottom: 0,
-                  width: math.max(width, height),
-                  child: HologramSurface(
-                    kind: HologramSurfaceKind.track,
-                    states: const {WidgetState.selected},
-                    tone: tone,
-                    color: look.sideColor,
-                    radius: height / 2,
-                  ),
-                );
-              }
-
-              return Stack(
-                children: [
-                  Positioned.fill(
+        return LimitedBox(
+          maxWidth: 160,
+          child: SizedBox(
+            height: height,
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth;
+                Widget lit(double start, double width) {
+                  final rtl = Directionality.of(context) == TextDirection.rtl;
+                  return Positioned(
+                    left: rtl ? null : start,
+                    right: rtl ? start : null,
+                    top: 0,
+                    bottom: 0,
+                    width: math.max(width, height),
                     child: HologramSurface(
                       kind: HologramSurfaceKind.track,
+                      states: const {WidgetState.selected},
                       tone: tone,
                       color: look.sideColor,
+                      effects: look.effects,
                       radius: height / 2,
                     ),
-                  ),
-                  if (fraction != null && fraction > 0)
-                    lit(0, w * fraction)
-                  else if (fraction == null)
-                    _Sweep(width: w, builder: lit),
-                ],
-              );
-            },
+                  );
+                }
+
+                return Stack(
+                  children: [
+                    Positioned.fill(
+                      child: HologramSurface(
+                        kind: HologramSurfaceKind.track,
+                        tone: tone,
+                        color: look.sideColor,
+                        effects: look.effects,
+                        radius: height / 2,
+                      ),
+                    ),
+                    if (fraction != null && fraction > 0)
+                      lit(0, w * fraction)
+                    else if (fraction == null)
+                      _Sweep(width: w, builder: lit),
+                  ],
+                );
+              },
+            ),
           ),
         );
       },

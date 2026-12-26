@@ -4,6 +4,7 @@ import 'dart:async';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
+import '../theme/theme.dart';
 import 'ink.dart';
 import 'metal.dart';
 import 'touch.dart';
@@ -12,8 +13,8 @@ import 'touch.dart';
 typedef MetalPaint = void Function(Canvas c, Size s, PV v);
 
 /// A part's material, animated from the [states] its ui_core behaviour
-/// reports: press travel (70 ms in, 240 ms back with a small spring), the
-/// focus lamp (only while the focus should show), and [on] (latched, chosen,
+/// reports: press travel (in and back, with a small spring, as fast as the
+/// theme's motion says), the focus lamp (only while the focus should show), and [on] (latched, chosen,
 /// thrown) with its own timing. A mouse pointer over it brings the lamp's
 /// reflection; it repaints on its own layer, so a hover or press repaints
 /// only this part. With Reduce Motion every state comes at once. Disabled, it
@@ -74,11 +75,8 @@ class MetalPart extends StatefulWidget {
 }
 
 class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
-  late final AnimationController _press = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 70),
-    reverseDuration: const Duration(milliseconds: 240),
-  );
+  // Its times come from the theme's motion.
+  late final AnimationController _press = AnimationController(vsync: this);
   late final CurvedAnimation _pressC = CurvedAnimation(
     parent: _press,
     curve: Curves.easeOut,
@@ -117,6 +115,10 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
   void didChangeDependencies() {
     super.didChangeDependencies();
     _still = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+    final motion = StreamlineTheme.of(context).motion;
+    _press
+      ..duration = motion.press
+      ..reverseDuration = motion.release;
     _touch
       ?..still = _still
       ..behind = context.getInheritedWidgetOfExactType<_Behind>()?.touch;

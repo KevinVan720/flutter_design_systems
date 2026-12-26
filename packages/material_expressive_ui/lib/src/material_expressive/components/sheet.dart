@@ -294,6 +294,14 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
   /// The status bar's inset, and the part of it the sheet pads as it
   /// reaches it (Compose's `SheetWindowInsets` consumes the rest).
   double _topInset = 0;
+
+  /// What the on-screen keyboard takes off the screen's foot. A sheet at its
+  /// partial height stands as much higher.
+  double _keyboard = 0;
+
+  /// Whether the anchors stand as laid out over the keyboard, where the
+  /// partial one may meet the expanded one for as long as it is up.
+  bool _overKeyboard = false;
   final ValueNotifier<double> _topPadding = ValueNotifier<double>(0);
 
   late final _SheetScrollController _scroll = _SheetScrollController(this);
@@ -391,7 +399,8 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
         ExpressiveSheetValue.partiallyExpanded:
             fullHeight -
             math.min(
-              fullHeight * ExpressiveBottomSheetBehavior.partialHeightFraction,
+              fullHeight * ExpressiveBottomSheetBehavior.partialHeightFraction +
+                  _keyboard,
               sheetHeight,
             ),
       if (sheetHeight != 0)
@@ -403,7 +412,10 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     final changed = !mapEquals(previous, anchors);
     final partial = previous?[ExpressiveSheetValue.partiallyExpanded];
     final converged =
-        partial != null && partial == previous?[ExpressiveSheetValue.expanded];
+        !_overKeyboard &&
+        partial != null &&
+        partial == previous?[ExpressiveSheetValue.expanded];
+    _overKeyboard = _keyboard > 0;
     final target = changed
         ? _retarget(_target, anchors, promote: converged)
         : _target;
@@ -691,6 +703,7 @@ class _ExpressiveBottomSheetState extends State<ExpressiveBottomSheet>
     final t = context.expressiveTheme;
     final media = MediaQuery.of(context);
     _topInset = media.padding.top;
+    _keyboard = media.viewInsets.bottom;
     // Compose's modal window insets: the safe drawing area's bottom, the
     // keyboard included.
     final bottomInset = math.max(media.padding.bottom, media.viewInsets.bottom);

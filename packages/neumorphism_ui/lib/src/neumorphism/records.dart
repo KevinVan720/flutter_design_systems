@@ -35,6 +35,7 @@ class NeumorphicTimelineStop {
     this.time,
     this.body,
     this.state = NeumorphicStepStatus.past,
+    this.mark,
   });
 
   /// What happened, or happens.
@@ -48,6 +49,10 @@ class NeumorphicTimelineStop {
 
   /// Behind, current or ahead.
   final NeumorphicStepStatus state;
+
+  /// A small mark in the dot's place, 20 across at the reader's normal text size: a `NeumorphicWorkMark`. The dot isn't
+  /// drawn then; a screen reader still hears [state].
+  final Widget? mark;
 }
 
 /// What happened in order: each stop a dot on one engraved line, the current one in the pigment, those ahead an
@@ -87,6 +92,12 @@ class NeumorphicTimeline extends StatelessWidget {
       style,
       t.listTileStyle,
     ], NeumorphicStatesScope.of(context));
+    // The line stands in the middle of the marks, and the words clear of them.
+    final marked = stops.any((stop) => stop.mark != null)
+        ? MediaQuery.textScalerOf(context).scale(20)
+        : 0.0;
+    final lineX = math.max(_TimelineRail.lineX, marked / 2);
+    final gutter = math.max(_TimelineRail.gutter, marked + 12);
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -115,79 +126,99 @@ class NeumorphicTimeline extends StatelessWidget {
                     NeumorphicStepStatus.live => words.current,
                     NeumorphicStepStatus.next => words.upcoming,
                   };
+                  final dotY = math.max(
+                    8 + grown * (first.height ?? 1.2) / 2,
+                    stop.mark == null ? 0.0 : marked / 2,
+                  );
                   return MergeSemantics(
                     child: Semantics(
                       value: spoken,
                       child: CustomPaint(
                         painter: _TimelineRail(
+                          x: lineX,
+                          mark: stop.mark == null ? null : marked,
                           colors: c,
                           state: stop.state,
                           first: i == 0,
                           last: i == stops.length - 1,
                           flat: flat,
                           rtl: rtl,
-                          dotY: 8 + grown * (first.height ?? 1.2) / 2,
+                          dotY: dotY,
                           k: (grown / fontSize).clamp(1.0, 1.5),
                         ),
-                        child: Padding(
-                          // The rail's gutter stays; a style's padding is the room round the stop's words.
-                          padding:
-                              const EdgeInsetsDirectional.only(
-                                start: _TimelineRail.gutter,
-                              ).add(
-                                look.padding(Directionality.of(context)) ??
-                                    EdgeInsetsDirectional.only(
-                                      top: 8,
-                                      bottom: i == stops.length - 1 ? 0 : 16,
+                        child: Stack(
+                          children: [
+                            if (stop.mark != null)
+                              PositionedDirectional(
+                                start: lineX - marked / 2,
+                                top: dotY - marked / 2,
+                                child: stop.mark!,
+                              ),
+                            Padding(
+                              // The rail's gutter stays; a style's padding is the room round the stop's words.
+                              padding: EdgeInsetsDirectional.only(start: gutter)
+                                  .add(
+                                    look.padding(Directionality.of(context)) ??
+                                        EdgeInsetsDirectional.only(
+                                          top: 8,
+                                          bottom: i == stops.length - 1
+                                              ? 0
+                                              : 16,
+                                        ),
+                                  ),
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (stop.time != null)
+                                    neumorphicText(
+                                      stop.time!,
+                                      style: t.textTheme.micro.tabular
+                                          .copyWith(
+                                            color: live
+                                                ? c.pigmentText
+                                                : c.textTertiary,
+                                            fontWeight: FontWeight.w700,
+                                          )
+                                          .merge(look.textStyle)
+                                          .copyWith(
+                                            color: look.foregroundColor,
+                                          ),
                                     ),
+                                  neumorphicText(
+                                    stop.title,
+                                    style: t.textTheme.body
+                                        .copyWith(
+                                          color: switch (stop.state) {
+                                            NeumorphicStepStatus.live =>
+                                              c.pigmentText,
+                                            NeumorphicStepStatus.past => c.text,
+                                            NeumorphicStepStatus.next =>
+                                              c.textSecondary,
+                                          },
+                                          fontWeight: live
+                                              ? FontWeight.w700
+                                              : FontWeight.w600,
+                                        )
+                                        .merge(look.textStyle)
+                                        .copyWith(color: look.foregroundColor),
+                                  ),
+                                  if (stop.body != null) ...[
+                                    const SizedBox(height: 2),
+                                    neumorphicText(
+                                      stop.body!,
+                                      style: t.textTheme.caption
+                                          .copyWith(color: c.textSecondary)
+                                          .merge(look.textStyle)
+                                          .copyWith(
+                                            color: look.foregroundColor,
+                                          ),
+                                    ),
+                                  ],
+                                ],
                               ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              if (stop.time != null)
-                                neumorphicText(
-                                  stop.time!,
-                                  style: t.textTheme.micro.tabular
-                                      .copyWith(
-                                        color: live
-                                            ? c.pigmentText
-                                            : c.textTertiary,
-                                        fontWeight: FontWeight.w700,
-                                      )
-                                      .merge(look.textStyle)
-                                      .copyWith(color: look.foregroundColor),
-                                ),
-                              neumorphicText(
-                                stop.title,
-                                style: t.textTheme.body
-                                    .copyWith(
-                                      color: switch (stop.state) {
-                                        NeumorphicStepStatus.live =>
-                                          c.pigmentText,
-                                        NeumorphicStepStatus.past => c.text,
-                                        NeumorphicStepStatus.next =>
-                                          c.textSecondary,
-                                      },
-                                      fontWeight: live
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                    )
-                                    .merge(look.textStyle)
-                                    .copyWith(color: look.foregroundColor),
-                              ),
-                              if (stop.body != null) ...[
-                                const SizedBox(height: 2),
-                                neumorphicText(
-                                  stop.body!,
-                                  style: t.textTheme.caption
-                                      .copyWith(color: c.textSecondary)
-                                      .merge(look.textStyle)
-                                      .copyWith(color: look.foregroundColor),
-                                ),
-                              ],
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
                     ),
@@ -214,6 +245,8 @@ class NeumorphicTimeline extends StatelessWidget {
 
 class _TimelineRail extends CustomPainter {
   const _TimelineRail({
+    required this.x,
+    required this.mark,
     required this.colors,
     required this.state,
     required this.first,
@@ -226,7 +259,15 @@ class _TimelineRail extends CustomPainter {
 
   /// The text starts this far in: the line and its dots stand in the gap.
   static const gutter = 32.0;
-  static const _x = 11.0;
+
+  /// Where the line stands, from the start.
+  static const lineX = 11.0;
+
+  /// Where this one stands: further in beside large marks.
+  final double x;
+
+  /// How tall the mark in the dot's place is; null: the dot.
+  final double? mark;
 
   final NeumorphicColors colors;
   final NeumorphicStepStatus state;
@@ -240,7 +281,8 @@ class _TimelineRail extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final x = rtl ? size.width - _x : _x;
+    final x = rtl ? size.width - this.x : this.x;
+    final gap = mark == null ? 8 * k : mark! / 2 + 2;
     final c = colors;
     // The engraved line: a crease and its lit edge, as the look's rules are, stood on end. The cut's far wall takes the
     // light: the lit edge stands past the crease, away from the light.
@@ -259,14 +301,15 @@ class _TimelineRail extends CustomPainter {
       }
     }
 
-    if (!first) line(0, dotY - 8 * k);
-    if (!last) line(dotY + 8 * k, size.height);
+    if (!first) line(0, dotY - gap);
+    if (!last) line(dotY + gap, size.height);
+    if (mark != null) return;
     final mid = Offset(x, dotY);
     switch (state) {
       case NeumorphicStepStatus.past:
         canvas.drawCircle(mid, 5 * k, neumorphicFillPaint(c.textTertiary));
       case NeumorphicStepStatus.live:
-        canvas.drawCircle(mid, 7 * k, neumorphicFillPaint(c.pigment));
+        canvas.drawCircle(mid, 7 * k, neumorphicFillPaint(c.mark));
         canvas.drawCircle(mid, 2.5 * k, neumorphicFillPaint(c.onPigment));
       case NeumorphicStepStatus.next:
         canvas.drawCircle(
@@ -279,6 +322,8 @@ class _TimelineRail extends CustomPainter {
 
   @override
   bool shouldRepaint(_TimelineRail old) =>
+      old.x != x ||
+      old.mark != mark ||
       old.colors != colors ||
       old.state != state ||
       old.first != first ||
@@ -583,7 +628,7 @@ class _MeterPainter extends CustomPainter {
     // than the groove beside it. Painted before the mirror: the groove's light is already where the light stands.
     final reach = value * size.width;
     if (reach > 0) {
-      final colour = off ? colors.text : tone ?? colors.pigment;
+      final colour = off ? colors.text : tone ?? colors.mark;
       final span = Rect.fromLTWH(
         rtl ? size.width - reach : 0,
         0,

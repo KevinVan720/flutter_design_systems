@@ -41,7 +41,10 @@ extension _Projects on _WorkspaceState {
                   emptyDetailBuilder: (_) => Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      PixelAppBar(title: Text(w.projects), style: barRoom),
+                      besideBar(
+                        (room) =>
+                            PixelAppBar(title: Text(w.projects), style: room),
+                      ),
                       Expanded(
                         child: _centred(
                           Visibility(
@@ -124,9 +127,12 @@ extension _Projects on _WorkspaceState {
                                     c.projectName(plan.project),
                                     maxLines: 2,
                                   ),
-                                  subtitle: Text(_projectLine(plan)),
-                                  // In large text the row is its words'; the project's page
-                                  // shows its people.
+                                  subtitle: large
+                                      ? _withPeople(
+                                          Text(_projectLine(plan)),
+                                          _people(plan, most: 3),
+                                        )
+                                      : Text(_projectLine(plan)),
                                   trailing: large
                                       ? null
                                       : _people(plan, most: 3),
@@ -165,6 +171,21 @@ extension _Projects on _WorkspaceState {
         ),
     ],
   );
+
+  /// [words] with [people] at their end; under them where the letters are large.
+  Widget _withPeople(Widget words, Widget people) => large
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 8,
+          children: [words, people],
+        )
+      : Row(
+          spacing: 16,
+          children: [
+            Expanded(child: words),
+            people,
+          ],
+        );
 
   /// [child], with [person]'s facts in a card as a pointer rests on it.
   Widget _personCard(String person, Widget child) => KeyedSubtree(
@@ -272,20 +293,22 @@ extension _Projects on _WorkspaceState {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            PixelAppBar(
-              title: Text(c.projectName(id)),
-              style: barRoom,
-              automaticallyImplyLeading: false,
-              leading: pushed
-                  ? PixelIconButton(
-                      flat: true,
-                      icon: const PixelIcon(PixelIcons.back),
-                      semanticLabel: RawWidgetsLocalizations.of(context)
-                          .backButtonTooltip,
-                      onPressed: () => c.openProject(null),
-                    )
-                  : null,
-              actions: [if (pushed) command],
+            besideBar(
+              (room) => PixelAppBar(
+                title: Text(c.projectName(id)),
+                style: room,
+                automaticallyImplyLeading: false,
+                leading: pushed
+                    ? PixelIconButton(
+                        flat: true,
+                        icon: const PixelIcon(PixelIcons.back),
+                        semanticLabel: RawWidgetsLocalizations.of(context)
+                            .backButtonTooltip,
+                        onPressed: () => c.openProject(null),
+                      )
+                    : null,
+                actions: [if (pushed) command],
+              ),
             ),
             Expanded(
               child: scrolled(
@@ -297,19 +320,14 @@ extension _Projects on _WorkspaceState {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       spacing: 16,
                       children: [
-                        Row(
-                          spacing: 16,
-                          children: [
-                            Expanded(
-                              child: Text(
-                                c.clientName(plan.client),
-                                style: type.caption.copyWith(
-                                  color: colors.textMuted,
-                                ),
-                              ),
+                        _withPeople(
+                          Text(
+                            c.clientName(plan.client),
+                            style: type.caption.copyWith(
+                              color: colors.textMuted,
                             ),
-                            _people(plan),
-                          ],
+                          ),
+                          _people(plan),
                         ),
                         PixelStepProgress(
                           steps: [
@@ -455,6 +473,7 @@ extension _Projects on _WorkspaceState {
       _projectsBar,
       Expanded(
         child: scrolled(
+          edge: true,
           (_) => TabbedPage(
             place: place,
             spacing: 16,

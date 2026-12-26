@@ -146,7 +146,8 @@ class CivicSkeletonBlock extends StatelessWidget {
     this.circle = false,
   });
 
-  /// Its width; null: its space's.
+  /// Its width; null fills the width it is given (160 in a [Row], which gives
+  /// none).
   final double? width;
 
   /// Its height.
@@ -156,18 +157,21 @@ class CivicSkeletonBlock extends StatelessWidget {
   final bool circle;
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width ?? double.infinity,
-    height: height,
-    child: DecoratedBox(
-      decoration: BoxDecoration(
-        color: _fillOf(context),
-        shape: circle ? BoxShape.circle : BoxShape.rectangle,
-        borderRadius: circle
-            ? null
-            : BorderRadius.circular(
-                context.civicTheme.shapeScheme.corners.small,
-              ),
+  Widget build(BuildContext context) => LimitedBox(
+    maxWidth: width ?? 160,
+    child: SizedBox(
+      width: width ?? double.infinity,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: _fillOf(context),
+          shape: circle ? BoxShape.circle : BoxShape.rectangle,
+          borderRadius: circle
+              ? null
+              : BorderRadius.circular(
+                  context.civicTheme.shapeScheme.corners.small,
+                ),
+        ),
       ),
     ),
   );
@@ -202,19 +206,22 @@ class CivicSkeletonText extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final size = scaler.scale(body.fontSize ?? 18);
     final line = size * (body.height ?? 1.3);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < lines; i++)
-          Padding(
-            padding: EdgeInsets.symmetric(vertical: (line - size * 0.7) / 2),
-            child: FractionallySizedBox(
-              widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
-              child: CivicSkeletonBlock(height: size * 0.7),
+    return LimitedBox(
+      maxWidth: 160,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < lines; i++)
+            Padding(
+              padding: EdgeInsets.symmetric(vertical: (line - size * 0.7) / 2),
+              child: FractionallySizedBox(
+                widthFactor: i == lines - 1 && lines > 1 ? 0.6 : 1,
+                child: CivicSkeletonBlock(height: size * 0.7),
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 

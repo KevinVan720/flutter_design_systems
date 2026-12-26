@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../chrome_metrics.dart';
 import '../../parts/corners.dart';
+import '../../parts/field_room.dart';
 import '../../parts/field_text.dart';
 import '../../parts/relief.dart';
 import '../../parts/route_motion.dart';
@@ -97,7 +98,12 @@ class Fluent2Dialog extends StatelessWidget {
             ? Fluent2WinColors.of(t).smokeFillColorDefault
             : t.overlay,
         builder: (dialogContext, details) => themes.wrap(
-          fluent2DialogRise(details.animation, Builder(builder: dialog)),
+          RawAboveKeyboard(
+            child: fluent2DialogRise(
+              details.animation,
+              Builder(builder: dialog),
+            ),
+          ),
         ),
       ),
     );
@@ -194,60 +200,56 @@ class Fluent2Dialog extends StatelessWidget {
                     const EdgeInsets.all(Fluent2ChromeMetrics.dialogPadding),
                 child: DefaultTextStyle(
                   style: t.body1.merge(look.textStyle),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      if (fluent2PlainText(title) != '')
-                        Semantics(
-                          header: true,
-                          child: fluent2Text(title, style: t.subtitle1),
-                        ),
-                      if (message != null || content != null) ...[
-                        if (fluent2PlainText(title) != '')
-                          const SizedBox(
-                            height: Fluent2ChromeMetrics.dialogGap,
+                  child: RawScrollingBody(
+                    minChildHeight: fluent2FieldRoom(context),
+                    top: fluent2PlainText(title) == ''
+                        ? null
+                        : Padding(
+                            padding: EdgeInsets.only(
+                              bottom: message == null && content == null
+                                  ? 0
+                                  : Fluent2ChromeMetrics.dialogGap,
+                            ),
+                            child: Semantics(
+                              header: true,
+                              child: fluent2Text(title, style: t.subtitle1),
+                            ),
                           ),
-                        Flexible(
-                          child: SingleChildScrollView(
-                            child: message == null
-                                ? content
-                                : Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
-                                    spacing: Fluent2ChromeMetrics.dialogGap,
-                                    children: [fluent2Text(message!), ?content],
+                    bottom: actions.isEmpty
+                        ? null
+                        : Padding(
+                            padding: const EdgeInsets.only(
+                              top: Fluent2ChromeMetrics.dialogActionsGap,
+                            ),
+                            child: // Under 480 Fluent stacks a dialog's acts, the
+                                // primary on top; wider they stand at the end at
+                                // their own widths while they fit, and stack once
+                                // they don't (long words, large text).
+                                narrow
+                                ? Fluent2ActsFill(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      spacing: t.spacing.s,
+                                      children: actions.reversed.toList(),
+                                    ),
+                                  )
+                                : Fluent2ActsFill(
+                                    child: RawActionBar(
+                                      spacing: t.spacing.s,
+                                      overflowSpacing: t.spacing.s,
+                                      children: actions,
+                                    ),
                                   ),
                           ),
-                        ),
-                      ],
-                      if (actions.isNotEmpty) ...[
-                        const SizedBox(
-                          height: Fluent2ChromeMetrics.dialogActionsGap,
-                        ),
-                        // Under 480 Fluent stacks a dialog's acts, the
-                        // primary on top; wider they stand at the end at
-                        // their own widths while they fit, and stack once
-                        // they don't (long words, large text).
-                        if (narrow)
-                          Fluent2ActsFill(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              spacing: t.spacing.s,
-                              children: actions.reversed.toList(),
-                            ),
-                          )
-                        else
-                          Fluent2ActsFill(
-                            child: RawActionBar(
-                              spacing: t.spacing.s,
-                              overflowSpacing: t.spacing.s,
-                              children: actions,
-                            ),
+                    child: message == null
+                        ? content ?? const SizedBox.shrink()
+                        : Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: Fluent2ChromeMetrics.dialogGap,
+                            children: [fluent2Text(message!), ?content],
                           ),
-                      ],
-                    ],
                   ),
                 ),
               ),
@@ -303,87 +305,78 @@ class Fluent2Dialog extends StatelessWidget {
                     borderRadius: radius,
                     child: DefaultTextStyle(
                       style: t.body1.c(w.textFillColorPrimary),
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Flexible(
-                            child: SingleChildScrollView(
-                              child: DecoratedBox(
-                                decoration: BoxDecoration(
-                                  color: w.layerFillColorAlt,
-                                  border: actions.isEmpty
-                                      ? null
-                                      : Border(
-                                          bottom: BorderSide(
-                                            color: w.cardStrokeColorDefault,
-                                          ),
-                                        ),
+                      child: RawScrollingBody(
+                        minChildHeight: fluent2FieldRoom(context),
+                        bottom: acts.isNotEmpty
+                            ? Padding(
+                                padding: const EdgeInsets.all(
+                                  Fluent2WinMetrics.dialogPadding,
                                 ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(
-                                    Fluent2WinMetrics.dialogPadding,
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.stretch,
+                                child: Fluent2ActsFill(
+                                  child: Row(
+                                    spacing:
+                                        Fluent2WinMetrics.dialogButtonSpacing,
                                     children: [
-                                      if (fluent2PlainText(title) != '')
-                                        Semantics(
-                                          header: true,
-                                          child: fluent2Text(
-                                            title,
-                                            style: t.subtitle1.c(
-                                              w.textFillColorPrimary,
-                                            ),
-                                          ),
-                                        ),
-                                      if (message != null ||
-                                          content != null) ...[
-                                        if (fluent2PlainText(title) != '')
-                                          const SizedBox(
-                                            height: Fluent2WinMetrics
-                                                .dialogTitleGap,
-                                          ),
-                                        ?message == null
-                                            ? content
-                                            : Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.stretch,
-                                                spacing: Fluent2ChromeMetrics
-                                                    .dialogGap,
-                                                children: [
-                                                  fluent2Text(message!),
-                                                  ?content,
-                                                ],
-                                              ),
-                                      ],
+                                      if (acts.length == 1) const Spacer(),
+                                      for (final act in acts)
+                                        Expanded(child: act),
                                     ],
                                   ),
                                 ),
-                              ),
+                              )
+                            : null,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: w.layerFillColorAlt,
+                            border: actions.isEmpty
+                                ? null
+                                : Border(
+                                    bottom: BorderSide(
+                                      color: w.cardStrokeColorDefault,
+                                    ),
+                                  ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.all(
+                              Fluent2WinMetrics.dialogPadding,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                if (fluent2PlainText(title) != '')
+                                  Semantics(
+                                    header: true,
+                                    child: fluent2Text(
+                                      title,
+                                      style: t.subtitle1.c(
+                                        w.textFillColorPrimary,
+                                      ),
+                                    ),
+                                  ),
+                                if (message != null || content != null) ...[
+                                  if (fluent2PlainText(title) != '')
+                                    const SizedBox(
+                                      height: Fluent2WinMetrics.dialogTitleGap,
+                                    ),
+                                  ?message == null
+                                      ? content
+                                      : Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          spacing:
+                                              Fluent2ChromeMetrics.dialogGap,
+                                          children: [
+                                            fluent2Text(message!),
+                                            ?content,
+                                          ],
+                                        ),
+                                ],
+                              ],
                             ),
                           ),
-                          if (acts.isNotEmpty)
-                            Padding(
-                              padding: const EdgeInsets.all(
-                                Fluent2WinMetrics.dialogPadding,
-                              ),
-                              child: Fluent2ActsFill(
-                                child: Row(
-                                  spacing:
-                                      Fluent2WinMetrics.dialogButtonSpacing,
-                                  children: [
-                                    if (acts.length == 1) const Spacer(),
-                                    for (final act in acts)
-                                      Expanded(child: act),
-                                  ],
-                                ),
-                              ),
-                            ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

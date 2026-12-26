@@ -55,15 +55,15 @@ class Book {
   final String notes;
 }
 
-/// How the app is lit: as the platform is, by day or by night.
+/// How the app is lit: as the platform is, in light or dark mode.
 enum Appearance {
   /// The platform's.
   system(null),
 
-  /// By day.
+  /// In light mode.
   light(Brightness.light),
 
-  /// By night.
+  /// In dark mode.
   dark(Brightness.dark);
 
   const Appearance(this.brightness);
@@ -73,7 +73,8 @@ enum Appearance {
 }
 
 /// The palettes Settings offers: Comic's own and five of the app's own, each a [RawNamedPalette] whose swatches are its
-/// act, its captions, its group colour and its page, by day and by night. [ComicThemeData.fromPalette] makes each theme.
+/// act, its captions, its group colour and its page, in light and dark mode. [ComicThemeData.fromPalette] makes each
+/// theme.
 const List<RawNamedPalette> shelfPalettes = [
   ComicThemeData.defaultPalette,
   RawNamedPalette(
@@ -235,7 +236,7 @@ class _ShelfAppState extends State<ShelfApp> {
     // ui_core's shared words (Cancel, Close, Today) in its 30 languages, right to left in Arabic or Hebrew; ComicApp
     // gives them, and Comic's own words, with no delegate listed.
     supportedLocales: RawWidgetsLocalizations.supportedLocales,
-    // The theme by day and by night from the palette, the page's ground and the toasts.
+    // The theme in light and dark mode from the palette, the page's ground and the toasts.
     palette: palette,
     brightness: mode.brightness,
     home: ComicAppShell.branches(
@@ -734,7 +735,7 @@ class SettingsPage extends StatelessWidget {
         ComicRadioGroup<RawNamedPalette>(
           labelText: 'Palette',
           options: [
-            // Each palette's colours, by day or by night, beside its name.
+            // Each palette's colours, in light or dark mode, beside its name.
             for (final option in shelfPalettes)
               ComicRadio(
                 option,

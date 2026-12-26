@@ -537,13 +537,13 @@ class ShelfLocalizations {
   /// How the notebook looks.
   String get appearance => _pick('Appearance', 'المظهر');
 
-  /// Day, night or the system's.
+  /// Light, dark, or the system's.
   String get theme => _pick('Theme', 'السمة');
 
-  /// Day.
+  /// Light.
   String get day => _pick('Day', 'نهار');
 
-  /// Night.
+  /// Dark.
   String get night => _pick('Night', 'ليل');
 
   /// The system's.

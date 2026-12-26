@@ -51,7 +51,7 @@ class ApplianceHost extends StatelessWidget {
   /// The theme in dark mode; null builds [palette]'s.
   final ApplianceThemeData? dark;
 
-  /// Day or night; a preview frame's, else the platform's, when null.
+  /// Light or dark; a preview frame's, else the platform's, when null.
   final Brightness? brightness;
 
   /// The density of both brightnesses, at every window width; null keeps
@@ -374,6 +374,11 @@ class ApplianceApp extends StatefulWidget {
 }
 
 class _ApplianceAppState extends State<ApplianceApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   @override
@@ -416,9 +421,12 @@ class _ApplianceAppState extends State<ApplianceApp> {
       palette: widget.palette,
       brightness: widget.brightness,
       density: widget.density,
-      child: own == null
-          ? app
-          : Builder(builder: (context) => own(context, app)),
+      child: FocusTraversalGroup(
+        policy: _order,
+        child: own == null
+            ? app
+            : Builder(builder: (context) => own(context, app)),
+      ),
     );
   }
 

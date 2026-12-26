@@ -237,7 +237,10 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
           math.min(cell - 4, (wide && !touch ? 28.0 : 40.0) + growth),
         );
         return FocusTraversalGroup(
-          policy: OrderedTraversalPolicy(),
+          policy: OrderedTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
           child: SizedBox(
             width: cell * 7,
             child: FocusTraversalOrder(

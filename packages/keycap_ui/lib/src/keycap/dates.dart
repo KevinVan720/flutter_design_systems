@@ -232,7 +232,7 @@ Widget _day(
     );
   } else {
     // Held, the day is a small well pressed into the case, as a row's
-    // background darkens under the finger. By night a well is lighter than
+    // background darkens under the finger. In dark mode a well is lighter than
     // the case (the plastic's wall shade): a darker one vanished into it.
     final down = c.brightness == Brightness.dark ? c.alpha.wall : c.wellPressed;
     final floor = pressed && day.enabled ? down : down.withValues(alpha: 0);
@@ -297,10 +297,10 @@ Widget _day(
   );
 }
 
-/// A month of days printed on the case, with keys to the months either
-/// side: the chosen day a small accent key, a range's days a well its two
-/// ends stand in, today underlined. The arrows move by day and week, Page
-/// Up and Page Down by month. Built on ui_core's `RawCalendarDatePicker`.
+/// A month of days printed on the case, with keys to the months either side:
+/// the chosen day a small accent key, a range's days a well its two ends stand
+/// in, today underlined. The arrows move by day and week, Page Up and
+/// Page Down by month. Built on ui_core's `RawCalendarDatePicker`.
 ///
 /// ```dart
 /// KeycapCalendar(controller: RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027)))

@@ -94,8 +94,8 @@ void main() {
         tester.view.devicePixelRatio = 2;
         addTearDown(tester.view.reset);
         final colors = brightness == Brightness.dark
-            ? CyberdeckColors.night
-            : CyberdeckColors.day;
+            ? CyberdeckColors.dark
+            : CyberdeckColors.light;
         await tester.pumpWidget(
           CyberdeckApp(
             debugShowCheckedModeBanner: false,

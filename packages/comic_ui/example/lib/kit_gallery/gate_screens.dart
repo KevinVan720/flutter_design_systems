@@ -339,7 +339,8 @@ Widget gateLibrary() => kitState(0, (context, tab, change) {
   final covers = <Widget>[
     for (final (title, number, state, mark) in shown)
       ComicPictureCard(
-        // The fourth ground is the navy issue by day too: its mark is inked for a dark ground, so the cup's steam reads.
+        // The fourth ground is the navy issue in light mode too: its mark is inked for a dark ground, so the cup's
+        // steam reads.
         placeholder: ComicArtBand(
           background: number,
           leading: ComicMark(mark, onNight: number == 4),

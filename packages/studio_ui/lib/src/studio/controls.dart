@@ -1262,30 +1262,34 @@ class StudioMeter extends StatelessWidget {
       value: '${(level * 100).round()}%',
       child: ConstrainedBox(
         constraints: sized,
-        child: SizedBox(
-          height: along ? sized.constrainHeight(thickness) : null,
-          width: along ? null : sized.constrainWidth(thickness),
-          child: StudioSurface(
-            decoration: layered.frameOn(
-              c.readoutDecoration.copyWith(radius: theme.radiusCap),
-            ),
-            child: Padding(
-              padding:
-                  layered.padding(Directionality.of(context)) ??
-                  const EdgeInsets.all(StudioSpacing.hair),
-              child: RepaintBoundary(
-                child: CustomPaint(
-                  size: Size.infinite,
-                  painter: _MeterPainter(
-                    level: level,
-                    peak: peak,
-                    segments: segments,
-                    clip: clip,
-                    axis: axis,
-                    rtl: Directionality.of(context) == TextDirection.rtl,
-                    lit: layered.backgroundColor ?? c.readoutLit,
-                    danger: c.litReadout ? c.dangerLegend : c.danger,
-                    off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
+        child: LimitedBox(
+          maxWidth: 160,
+          maxHeight: 160,
+          child: SizedBox(
+            height: along ? sized.constrainHeight(thickness) : null,
+            width: along ? null : sized.constrainWidth(thickness),
+            child: StudioSurface(
+              decoration: layered.frameOn(
+                c.readoutDecoration.copyWith(radius: theme.radiusCap),
+              ),
+              child: Padding(
+                padding:
+                    layered.padding(Directionality.of(context)) ??
+                    const EdgeInsets.all(StudioSpacing.hair),
+                child: RepaintBoundary(
+                  child: CustomPaint(
+                    size: Size.infinite,
+                    painter: _MeterPainter(
+                      level: level,
+                      peak: peak,
+                      segments: segments,
+                      clip: clip,
+                      axis: axis,
+                      rtl: Directionality.of(context) == TextDirection.rtl,
+                      lit: layered.backgroundColor ?? c.readoutLit,
+                      danger: c.litReadout ? c.dangerLegend : c.danger,
+                      off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
+                    ),
                   ),
                 ),
               ),

@@ -40,10 +40,10 @@ void main() {
 
   test('series colours turn from the light, each 3:1 on the room', () {
     for (final colors in [
-      HologramColors.night(),
-      HologramColors.day(),
-      HologramColors.night(hue: 293, chroma: 0.14),
-      HologramColors.day(hue: 25, chroma: 0.12),
+      HologramColors.dark(),
+      HologramColors.light(),
+      HologramColors.dark(hue: 293, chroma: 0.14),
+      HologramColors.light(hue: 25, chroma: 0.12),
     ]) {
       final series = hologramSeriesColors(colors);
       expect(series.first, colors.light);

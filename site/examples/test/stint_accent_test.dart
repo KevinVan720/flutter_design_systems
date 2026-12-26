@@ -187,7 +187,7 @@ void main() {
         final styles = (entry['styles'] as Map?) ?? const {'default': ''};
         for (final style in styles.keys.cast<String>()) {
           for (final palette in [null, ...paletteIds[look]!]) {
-            for (final mode in [Appearance.day, Appearance.night]) {
+            for (final mode in [Appearance.light, Appearance.dark]) {
               final original = FlutterError.onError;
               final route = '$look / $style / $palette / $mode';
               FlutterError.onError = (details) {
@@ -231,7 +231,7 @@ void main() {
           ..devicePixelRatio = 1;
         addTearDown(tester.view.reset);
         for (final accent in paletteIds[look]!) {
-          for (final appearance in [Appearance.day, Appearance.night]) {
+          for (final appearance in [Appearance.light, Appearance.dark]) {
             final settings = StintSettings(
               StintLaunch(accent: accent, appearance: appearance),
             );

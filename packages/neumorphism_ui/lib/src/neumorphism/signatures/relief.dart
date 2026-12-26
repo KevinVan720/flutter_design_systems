@@ -17,6 +17,7 @@ import '../frames.dart';
 import '../helpers/geometry.dart';
 import '../heads.dart';
 import '../helpers/part_layout.dart';
+import '../helpers/relief.dart' show NeumorphicReliefDepth, neumorphicElevation;
 import '../ornaments.dart';
 import '../theme.dart';
 import '../component_themes.dart';
@@ -81,6 +82,7 @@ void _paintBand(
   NeumorphicThrow light = (const Offset(-3, -2), 6),
   NeumorphicThrow dark = (const Offset(4, 5), 10),
   Color? darkColor,
+  NeumorphicReliefDepth elevation = const NeumorphicReliefDepth(),
 }) {
   final shape = Path()
     ..addRRect(
@@ -99,9 +101,13 @@ void _paintBand(
     light: light,
     dark: dark,
     darkColor: darkColor,
-    surface: neumorphicLinearGradient(box, 180, [c.surfaceStart, c.surfaceEnd]),
+    surface: neumorphicLinearGradient(box, 180, [
+      elevation.wall(c.surfaceStart, c),
+      elevation.wall(c.surfaceEnd, c),
+    ]),
     flat: flat,
     innerHighlight: false,
+    elevation: elevation,
   );
   if (flat) {
     canvas.drawPath(shape, neumorphicStrokePaint(c.quiet, 1));
@@ -125,11 +131,13 @@ class _BandPainter extends CustomPainter {
     this.c,
     this.flat,
     this.r, {
+    required this.elevation,
     this.r2 = -1,
     this.light = (const Offset(-3, -2), 6),
     this.dark = (const Offset(4, 5), 10),
     this.deep = false,
   });
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat, deep;
   final double r, r2;
@@ -145,6 +153,7 @@ class _BandPainter extends CustomPainter {
     light: light,
     dark: dark,
     darkColor: deep ? c.shadowDeep : null,
+    elevation: elevation,
   );
   @override
   bool shouldRepaint(_BandPainter o) =>
@@ -154,41 +163,59 @@ class _BandPainter extends CustomPainter {
       o.r2 != r2 ||
       o.light != light ||
       o.dark != dark ||
-      o.deep != deep;
+      o.deep != deep ||
+      o.elevation != elevation;
 }
 
 class _WallPainter extends CustomPainter {
-  _WallPainter(this.c, this.flat, this.side, this.top, this.bottom);
+  _WallPainter(
+    this.c,
+    this.flat,
+    this.side,
+    this.top,
+    this.bottom,
+    this.elevation,
+  );
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat;
   final double side, top, bottom;
   @override
   void paint(Canvas canvas, Size s) {
     final box = Rect.fromLTRB(side, top, s.width - side, s.height - bottom);
-    if (!flat) {
-      canvas.drawRect(
-        box.shift(c.lit(const Offset(18, 16))),
+    if (!flat && elevation.depth > 0) {
+      void cast(Color color, Offset offset, double blur) => canvas.drawRect(
+        box.shift(c.lit(offset) * elevation.depth),
         Paint()
-          ..color = c.shadowDeep
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 20),
+          ..color = color.withValues(
+            alpha: math.min(1.0, color.a * elevation.strength),
+          )
+          ..maskFilter = MaskFilter.blur(
+            BlurStyle.normal,
+            blur * elevation.depth * elevation.blur,
+          ),
       );
-      canvas.drawRect(
-        box.shift(c.lit(const Offset(-12, -4))),
-        Paint()
-          ..color = c.highlight
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 13),
-      );
+      cast(c.shadowDeep, const Offset(18, 16), 20);
+      cast(c.highlight, const Offset(-12, -4), 13);
     }
     canvas.drawRect(
       box,
       Paint()
         ..shader = neumorphicLinearGradient(box, c.litAngle(145), [
-          c.surfaceStart,
-          c.surfaceEnd,
+          elevation.wall(c.surfaceStart, c),
+          elevation.wall(c.surfaceEnd, c),
         ]),
     );
     if (flat) {
       canvas.drawRect(box.deflate(.5), neumorphicStrokePaint(c.quiet, 1));
+    } else if (elevation.outline > 0) {
+      canvas.drawRect(
+        box.deflate(.5),
+        neumorphicStrokePaint(
+          c.quiet.withValues(alpha: c.quiet.a * elevation.outline),
+          1,
+        ),
+      );
     } else {
       // The catch-light on the side toward the light, the crease on the side away from it.
       final fromLeft = c.light.x <= 0;
@@ -219,12 +246,14 @@ class _WallPainter extends CustomPainter {
       o.flat != flat ||
       o.side != side ||
       o.top != top ||
-      o.bottom != bottom;
+      o.bottom != bottom ||
+      o.elevation != elevation;
 }
 
 /// The pressed window: a full round head on a small foot, lamplight in it by how lit it is, and nothing written in it.
 class _WindowPainter extends CustomPainter {
-  _WindowPainter(this.c, this.flat, this.lit, this.foot);
+  _WindowPainter(this.c, this.flat, this.lit, this.foot, this.elevation);
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat;
   final double lit, foot;
@@ -266,6 +295,7 @@ class _WindowPainter extends CustomPainter {
       light: (const Offset(-5, -5), 11),
       dark: (const Offset(5, 5), 12),
       flat: flat,
+      elevation: elevation,
     );
     if (lit > 0) {
       final alpha = (.16 + lit * .46).clamp(0.0, .62);
@@ -292,8 +322,9 @@ class _WindowPainter extends CustomPainter {
 }
 
 class _BayCell extends StatelessWidget {
-  const _BayCell(this.bay);
+  const _BayCell(this.bay, this.elevation);
   final NeumorphicBay bay;
+  final NeumorphicReliefDepth elevation;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -318,7 +349,7 @@ class _BayCell extends StatelessWidget {
       children: [
         Positioned.fill(
           child: CustomPaint(
-            painter: _WindowPainter(c, flat, bay.windowLight, foot),
+            painter: _WindowPainter(c, flat, bay.windowLight, foot, elevation),
           ),
         ),
         if (bay.flag != null)
@@ -496,8 +527,9 @@ class _RenderWindowAbove extends RenderBox
 }
 
 class _Floor extends StatelessWidget {
-  const _Floor(this.bays);
+  const _Floor(this.bays, this.elevation);
   final List<NeumorphicBay> bays;
+  final NeumorphicReliefDepth elevation;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -513,7 +545,9 @@ class _Floor extends StatelessWidget {
             gap: gap,
             children: [
               for (var j = 0; j < columns; j++)
-                j < line.length ? _BayCell(line[j]) : const SizedBox.shrink(),
+                j < line.length
+                    ? _BayCell(line[j], elevation)
+                    : const SizedBox.shrink(),
             ],
           ),
         ),
@@ -524,8 +558,9 @@ class _Floor extends StatelessWidget {
 }
 
 class _Sill extends StatelessWidget {
-  const _Sill(this.name);
+  const _Sill(this.name, this.elevation);
   final String name;
+  final NeumorphicReliefDepth elevation;
   @override
   Widget build(BuildContext context) {
     final t = NeumorphicTheme.of(context);
@@ -535,6 +570,7 @@ class _Sill extends StatelessWidget {
         t.colors,
         NeumorphicFlatScope.of(context),
         desk ? NeumorphicRadii.cap : 6,
+        elevation: elevation,
       ),
       child: ConstrainedBox(
         constraints: BoxConstraints(minHeight: desk ? 26 : 20),
@@ -546,7 +582,8 @@ class _Sill extends StatelessWidget {
 
 /// The small elevation for a phone's compact band: a gable, a wall, a window per bay, lit by how lit it is.
 class _MiniElevation extends CustomPainter {
-  _MiniElevation(this.c, this.flat, this.courses);
+  _MiniElevation(this.c, this.flat, this.courses, this.elevation);
+  final NeumorphicReliefDepth elevation;
   final NeumorphicColors c;
   final bool flat;
   final List<NeumorphicCourse> courses;
@@ -567,6 +604,7 @@ class _MiniElevation extends CustomPainter {
       dark: (const Offset(4, 4), 9),
       darkColor: c.shadowDeep,
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawPath(sil, neumorphicStrokePaint(c.quiet, 1));
     final wall = Rect.fromLTRB(5, gableH, s.width - 5, s.height);
@@ -582,6 +620,7 @@ class _MiniElevation extends CustomPainter {
       dark: (const Offset(5, 5), 11),
       darkColor: c.shadowDeep,
       flat: flat,
+      elevation: elevation,
     );
     if (flat) canvas.drawRRect(walled, neumorphicStrokePaint(c.quiet, 1));
     final floors = courses.where((e) => e.bays.isNotEmpty).toList();
@@ -622,6 +661,7 @@ class _MiniElevation extends CustomPainter {
           light: (const Offset(-1, -1), 2),
           dark: (const Offset(1, 1), 3),
           flat: flat,
+          elevation: elevation,
         );
         if (bays[b].windowLight > 0 || bays[b].flag != null) {
           canvas.drawPath(
@@ -638,7 +678,10 @@ class _MiniElevation extends CustomPainter {
 
   @override
   bool shouldRepaint(_MiniElevation o) =>
-      o.c != c || o.flat != flat || o.courses != courses;
+      o.c != c ||
+      o.flat != flat ||
+      o.courses != courses ||
+      o.elevation != elevation;
 }
 
 /// The hero of a home page: a set of grouped things as one moulded casting, on the wall and not in a card. Each
@@ -716,16 +759,19 @@ class NeumorphicRelief extends StatelessWidget {
       style,
       t.heroStyle,
     ], NeumorphicStatesScope.of(context));
+    final elevation = neumorphicElevation(t, look, ofPieces: true);
 
     if (compact && !desk) {
       final under = [?subtitle, ?count?.replaceAll('*', '')].join(' · ');
       final band = NeumorphicHeroBand(
         style: style,
-        object: neumorphicPaint(112, 120, (
-          c,
-          flat,
-          courses,
-        ), (canvas, s) => _MiniElevation(c, flat, courses).paint(canvas, s)),
+        object: neumorphicPaint(
+          112,
+          120,
+          (c, flat, courses, elevation),
+          (canvas, s) =>
+              _MiniElevation(c, flat, courses, elevation).paint(canvas, s),
+        ),
         // The title is the band's heading and the subtitle stays a line under it, as in the pediment; the live count
         // follows the subtitle.
         title: title,
@@ -863,7 +909,7 @@ class NeumorphicRelief extends StatelessWidget {
         NeumorphicGrow(
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: inner),
-            child: _Floor(courses[i].bays),
+            child: _Floor(courses[i].bays, elevation),
           ),
         ),
       );
@@ -876,13 +922,13 @@ class NeumorphicRelief extends StatelessWidget {
               sillInset,
               desk ? 14 : 8,
             ),
-            child: _Sill(courses[i].name),
+            child: _Sill(courses[i].name, elevation),
           ),
         );
       }
     }
     final block = CustomPaint(
-      painter: _WallPainter(c, flat, side, corniceH, plinthH),
+      painter: _WallPainter(c, flat, side, corniceH, plinthH, elevation),
       child: NeumorphicColumn(
         children: [
           CustomPaint(
@@ -893,6 +939,7 @@ class NeumorphicRelief extends StatelessWidget {
               light: (const Offset(-5, -3), 10),
               dark: (const Offset(7, 8), 16),
               deep: true,
+              elevation: elevation,
             ),
             child: SizedBox(height: corniceH),
           ),
@@ -914,6 +961,7 @@ class NeumorphicRelief extends StatelessWidget {
               light: (const Offset(-5, -3), 10),
               dark: (const Offset(8, 10), 20),
               deep: true,
+              elevation: elevation,
             ),
             child: ConstrainedBox(
               constraints: BoxConstraints(minHeight: plinthH),

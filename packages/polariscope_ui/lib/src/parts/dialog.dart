@@ -1,9 +1,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../material/moulding.dart';
 import '../material/surface.dart';
 import '../theme/theme.dart';
+import '../theme/style.dart';
+import 'field_room.dart';
 
 /// A dialog: a plate set down over the page. Its title, its words and its
 /// actions, the main one last.
@@ -35,6 +38,7 @@ class PolariscopeDialog extends StatelessWidget {
     this.content,
     this.actions = const [],
     this.maxWidth = 400,
+    this.style,
   });
 
   /// Its title, usually a [Text].
@@ -50,8 +54,21 @@ class PolariscopeDialog extends StatelessWidget {
   /// a wide form takes more; the window still bounds it.
   final double maxWidth;
 
+  /// Its style over [PolariscopeThemeData.dialogStyle]: `backgroundColor` (its
+  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `padding`, and its own light ([PolariscopeBands.asStyle],
+  /// [PolariscopeEffects.asStyle]).
+  final PolariscopeStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, PolariscopeTheme.of(context).dialogStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
     return ConstrainedBox(
@@ -62,9 +79,15 @@ class PolariscopeDialog extends StatelessWidget {
           radius: theme.shapes.dialog,
           plate: true,
         ),
-        child: Padding(
-          padding: const EdgeInsets.all(22),
-          child: Column(
+        child: RawScrollingBody(
+          padding:
+              RawStyleOf([
+                style,
+                theme.dialogStyle,
+              ], const {}).padding(Directionality.of(context)) ??
+              const EdgeInsets.all(22),
+          minChildHeight: polariscopeFieldRoom(context),
+          top: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -77,28 +100,27 @@ class PolariscopeDialog extends StatelessWidget {
                   ),
                 ),
               if (title != null && content != null) const SizedBox(height: 10),
-              if (content != null)
-                Flexible(
-                  child: SingleChildScrollView(
-                    child: DefaultTextStyle.merge(
-                      style: theme.textTheme.body.copyWith(color: c.inkSoft),
-                      child: content!,
+            ],
+          ),
+          bottom: actions.isEmpty
+              ? null
+              : Padding(
+                  padding: const EdgeInsets.only(top: 22),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Wrap(
+                      alignment: WrapAlignment.end,
+                      spacing: 10,
+                      runSpacing: 10,
+                      children: AppContent.all(actions),
                     ),
                   ),
                 ),
-              if (actions.isNotEmpty) ...[
-                const SizedBox(height: 22),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: Wrap(
-                    alignment: WrapAlignment.end,
-                    spacing: 10,
-                    runSpacing: 10,
-                    children: actions,
-                  ),
-                ),
-              ],
-            ],
+          child: DefaultTextStyle.merge(
+            style: theme.textTheme.body.copyWith(color: c.inkSoft),
+            child: content == null
+                ? const SizedBox.shrink()
+                : AppContent(child: content!),
           ),
         ),
       ),
@@ -127,20 +149,22 @@ Future<T?> showPolariscopeDialog<T>({
       barrierColor: theme.colors.scrim,
       builder: (context, details) => PolariscopeTheme(
         data: theme,
-        child: SafeArea(
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: reduce
-                  ? Builder(builder: builder)
-                  // It rises into place rather than growing: text under a
-                  // changing scale is drawn at a new size every frame.
-                  : SlideTransition(
-                      position: details.animation.drive(
-                        Tween(begin: const Offset(0, 0.04), end: Offset.zero),
+        child: RawAboveKeyboard(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: reduce
+                    ? Builder(builder: builder)
+                    // It rises into place rather than growing: text under a
+                    // changing scale is drawn at a new size every frame.
+                    : SlideTransition(
+                        position: details.animation.drive(
+                          Tween(begin: const Offset(0, 0.04), end: Offset.zero),
+                        ),
+                        child: Builder(builder: builder),
                       ),
-                      child: Builder(builder: builder),
-                    ),
+              ),
             ),
           ),
         ),

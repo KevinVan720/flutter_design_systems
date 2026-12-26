@@ -9,11 +9,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import '../material/dressed.dart';
 import '../icons.dart';
 import '../material/metal.dart';
 import '../material/paint.dart';
 import '../material/part.dart';
 import '../material/touch.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 import 'rim_scroll.dart';
@@ -24,8 +27,12 @@ import 'rim_scroll.dart';
 /// {@category Overlays}
 class StreamlineMenuSurface extends StatelessWidget {
   /// A plate holding [child], opening with [animation].
-  const StreamlineMenuSurface({super.key, required this.child, this.animation})
-    : _rowExtent = null;
+  const StreamlineMenuSurface({
+    super.key,
+    required this.child,
+    this.animation,
+    this.style,
+  }) : _rowExtent = null;
 
   // Rows of one height, padded by 8 in their scroll view: a list that does not
   // fit ends through a row's words.
@@ -33,6 +40,7 @@ class StreamlineMenuSurface extends StatelessWidget {
     this._rowExtent, {
     required this.child,
     this.animation,
+    this.style,
   });
 
   /// The rows.
@@ -43,8 +51,21 @@ class StreamlineMenuSurface extends StatelessWidget {
 
   final double? _rowExtent;
 
+  /// Its style over [StreamlineThemeData.menuStyle]: `backgroundColor` (its
+  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).menuStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     Widget plate = InkPaint(
       painter: _PlatePainter(m, m.theme.shapes.menu),
@@ -253,6 +274,8 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   /// The options, in order.
@@ -281,8 +304,24 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
 
+  /// Its style over [StreamlineThemeData.selectStyle]: `backgroundColor` (its
+  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
+  /// `minimumSize` (its height), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
+  /// The list's style over [StreamlineThemeData.menuStyle].
+  final StreamlineStyle? menuStyle;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).selectStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final enabled = onChanged != null;
     return FieldFrame(
       label: label,
@@ -301,10 +340,13 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
         isOptionEnabled: (o) => items.firstWhere((i) => i.value == o).enabled,
         presentation: RawSelectPopover<T>(
           placement: const RawPopoverPlacement(gap: 6),
-          surfaceBuilder: (context, info, menu) => StreamlineMenuSurface._rows(
-            menuRowHeight,
-            animation: info.animation,
-            child: menu.buildList(context, padding: const EdgeInsets.all(8)),
+          surfaceBuilder: (context, info, menu) => AppContent(
+            child: StreamlineMenuSurface._rows(
+              menuRowHeight,
+              animation: info.animation,
+              style: menuStyle,
+              child: menu.buildList(context, padding: const EdgeInsets.all(8)),
+            ),
           ),
         ),
         optionBuilder: (context, option, states) => StreamlineMenuItem(
@@ -332,6 +374,7 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
               text: field.label,
               hintText: hintText,
               error: errorText != null,
+              style: style,
             ),
           ),
         ),
@@ -427,6 +470,7 @@ class StreamlineMenu extends StatelessWidget {
     required this.entries,
     required this.builder,
     this.semanticLabel,
+    this.style,
   });
 
   /// The entries, in order.
@@ -437,6 +481,10 @@ class StreamlineMenu extends StatelessWidget {
 
   /// What a screen reader calls the menu.
   final String? semanticLabel;
+
+  /// Its style over [StreamlineThemeData.menuStyle]: as
+  /// [StreamlineMenuSurface.style].
+  final StreamlineStyle? style;
 
   @override
   Widget build(BuildContext context) {
@@ -465,6 +513,7 @@ class StreamlineMenu extends StatelessWidget {
       child: StreamlineMenuSurface._rows(
         menuRowHeight,
         animation: info.animation,
+        style: style,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 320),
           child: IntrinsicWidth(
@@ -617,7 +666,10 @@ Widget _row(RawMenuEntry entry, Set<WidgetState> states) => _Highlit(
 );
 
 class _MenuPlate extends StatelessWidget {
-  const _MenuPlate({required this.info, required this.items});
+  const _MenuPlate({required this.info, required this.items, this.style});
+
+  /// The menu's own style.
+  final StreamlineStyle? style;
 
   final RawPopoverInfo info;
   final List<Widget> items;
@@ -629,6 +681,7 @@ class _MenuPlate extends StatelessWidget {
     child: StreamlineMenuSurface._rows(
       menuRowHeight,
       animation: info.animation,
+      style: style,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 320),
         child: IntrinsicWidth(
@@ -674,7 +727,12 @@ Widget _menuRule(BuildContext context) => const Padding(
 /// {@category Menus}
 class StreamlineMenuBar extends StatelessWidget {
   /// A bar of [menus], each an entry with [StreamlineMenuEntry.children].
-  const StreamlineMenuBar({super.key, required this.menus, this.semanticLabel});
+  const StreamlineMenuBar({
+    super.key,
+    required this.menus,
+    this.semanticLabel,
+    this.style,
+  });
 
   /// The menus, in order.
   final List<StreamlineMenuEntry> menus;
@@ -682,8 +740,20 @@ class StreamlineMenuBar extends StatelessWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.menuBarStyle]: `foregroundColor` and
+  /// `textStyle` (its words), and its own light
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  final StreamlineStyle? style;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).menuBarStyle],
+    _build,
+    ground: DressedGround.plate,
+  );
+
+  Widget _build(BuildContext context) {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
@@ -748,8 +818,9 @@ class StreamlineMenuBar extends StatelessWidget {
         );
       },
       dividerBuilder: _menuRule,
-      surfaceBuilder: (context, info, items) =>
-          _MenuPlate(info: info, items: items),
+      surfaceBuilder: (context, info, items) => AppContent(
+        child: _MenuPlate(info: info, items: items),
+      ),
     );
   }
 
@@ -782,6 +853,7 @@ class StreamlineContextMenu extends StatelessWidget {
     required this.entries,
     required this.child,
     this.semanticLabel,
+    this.style,
   });
 
   /// The menu's entries.
@@ -793,6 +865,10 @@ class StreamlineContextMenu extends StatelessWidget {
   /// What a screen reader calls the menu.
   final String? semanticLabel;
 
+  /// Its style over [StreamlineThemeData.menuStyle]: as
+  /// [StreamlineMenuSurface.style].
+  final StreamlineStyle? style;
+
   @override
   Widget build(BuildContext context) => RawContextMenu(
     menuChildren: [for (final e in entries) e._entry()],
@@ -800,7 +876,7 @@ class StreamlineContextMenu extends StatelessWidget {
     itemBuilder: (context, entry, level, states) => _row(entry, states),
     dividerBuilder: _menuRule,
     surfaceBuilder: (context, info, items) =>
-        _MenuPlate(info: info, items: items),
+        _MenuPlate(info: info, items: items, style: style),
     child: MouseRegion(cursor: SystemMouseCursors.contextMenu, child: child),
   );
 
@@ -916,7 +992,10 @@ class _SelectWindow extends StatelessWidget {
     required this.text,
     required this.hintText,
     required this.error,
+    required this.style,
   });
+
+  final StreamlineStyle? style;
 
   // The kind of part it is drawn for, whose choice to sit in a seat it
   // follows (StreamlineMerges.byKind).
@@ -933,11 +1012,14 @@ class _SelectWindow extends StatelessWidget {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
+    final look = RawStyleOf([style, theme.selectStyle], const {});
     final seated = streamlineSeated(context, kind);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     return PartHover(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: fieldHeight),
+        constraints: BoxConstraints(
+          minHeight: heightOf(context, look, fieldHeight),
+        ),
         child: MetalPart(
           states: {...states, if (open) WidgetState.focused},
           // Its key answers the mouse, not its glass.
@@ -962,21 +1044,23 @@ class _SelectWindow extends StatelessWidget {
               children: [
                 Expanded(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: fieldAir),
+                    padding: EdgeInsets.symmetric(vertical: airOf(theme)),
                     child: Text(
                       text ?? hintText ?? '',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.body.copyWith(
-                        fontSize: 16,
+                        fontSize: look.textStyle?.fontSize ?? 16,
                         color: text == null ? c.inkSoft : c.ink,
                       ),
                     ),
                   ),
                 ),
                 const Gap(8),
-                DropKey(
-                  v: PV(press: open ? 1 : v.press, enabled: v.enabled),
+                AppContent.lit(
+                  child: DropKey(
+                    v: PV(press: open ? 1 : v.press, enabled: v.enabled),
+                  ),
                 ),
               ],
             ),
@@ -1020,6 +1104,8 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
     this.helperText,
     this.errorText,
     this.focusNode,
+    this.style,
+    this.menuStyle,
   });
 
   /// The items, in order.
@@ -1046,8 +1132,22 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
   /// Its focus.
   final FocusNode? focusNode;
 
+  /// Its style over [StreamlineThemeData.selectStyle]: as
+  /// [StreamlineSelect.style].
+  final StreamlineStyle? style;
+
+  /// The list's style over [StreamlineThemeData.menuStyle].
+  final StreamlineStyle? menuStyle;
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => dressed(
+    context,
+    [style, StreamlineTheme.of(context).selectStyle],
+    _build,
+    ground: DressedGround.window,
+  );
+
+  Widget _build(BuildContext context) {
     final enabled = onChanged != null;
     final chosen = [
       for (final i in items)
@@ -1082,33 +1182,37 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
               text: text,
               hintText: hintText,
               error: errorText != null,
+              style: style,
             ),
           ),
         ),
         // The room bounds the plate, so the rows can end through a row's words.
         overlayBuilder: (context, info) => ConstrainedBox(
           constraints: BoxConstraints(maxHeight: info.maxSize.height),
-          child: StreamlineMenuSurface._rows(
-            _latchRowHeight,
-            animation: info.animation,
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(8),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final item in items)
-                    _LatchRow(
-                      label: item.label,
-                      checked: values.contains(item.value),
-                      enabled: enabled && item.enabled,
-                      onPressed: () {
-                        final next = {...values};
-                        if (!next.remove(item.value)) next.add(item.value);
-                        onChanged?.call(next);
-                      },
-                    ),
-                ],
+          child: AppContent(
+            child: StreamlineMenuSurface._rows(
+              _latchRowHeight,
+              animation: info.animation,
+              style: menuStyle,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(8),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final item in items)
+                      _LatchRow(
+                        label: item.label,
+                        checked: values.contains(item.value),
+                        enabled: enabled && item.enabled,
+                        onPressed: () {
+                          final next = {...values};
+                          if (!next.remove(item.value)) next.add(item.value);
+                          onChanged?.call(next);
+                        },
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

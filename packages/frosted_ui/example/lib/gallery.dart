@@ -1,5 +1,5 @@
-// The Frosted gallery: every page of the look's gallery, in every preset, by
-// day and by night, over each backdrop, and made yours. The glass bar at the
+// The Frosted gallery: every page of the look's gallery, in every preset, in
+// light and dark mode, over each backdrop, and made yours. The glass bar at the
 // top goes back to the list of pages and sets the appearance and what stands
 // behind the glass (the light, the night sky, a plain ground; below the
 // desktop both wait in the Customize panel, so the bar stays one row); Customize opens
@@ -93,7 +93,7 @@ class GalleryCustom {
 /// The gallery: its list of pages, the page it shows, the preset, the
 /// appearance and the Customize panel.
 class GalleryApp extends StatefulWidget {
-  /// The gallery, opening on its list of pages in opal by day, or where
+  /// The gallery, opening on its list of pages in opal in light mode, or where
   /// [link] says.
   const GalleryApp({super.key, this.link});
 
@@ -168,7 +168,7 @@ class _GalleryAppState extends State<GalleryApp> {
     // Each page is its own app, whose localizations would lay it out left
     // to right: the panel's direction reaches them through this.
     kitShownDirection = custom.direction;
-    // Frosted's own app: the theme by day and by night, its pushes (Harbor
+    // Frosted's own app: the theme in light and dark mode, its pushes (Harbor
     // over the gallery) on Frosted's page motion, and an ordinary app's
     // locales: Frosted's own words and the ones every design system shares
     // (ui_core speaks 30 languages, so a device in one of them hears Cancel,
@@ -321,8 +321,8 @@ class _GalleryAppState extends State<GalleryApp> {
                     ),
                   ),
                 ),
-              // The bar's foot: the lit hairline by day, the night glass's rule
-              // by night.
+              // The bar's foot: the lit hairline in light mode, the dark
+              // glass's rule in dark mode.
               Container(
                 height: 1,
                 color: t.isDark

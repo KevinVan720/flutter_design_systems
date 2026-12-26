@@ -37,23 +37,23 @@ double _dyeOf(RenderPolariscopeSurface s) => s.debugUniforms[95];
 Widget _dyed(Widget child, {bool day = false, PolariscopeDye? dye}) => Builder(
   builder: (context) => PolariscopeApp(
     brightness: day ? Brightness.light : Brightness.dark,
-    theme: PolariscopeThemeData.day(dye: dye ?? PolariscopeDye.amber),
-    darkTheme: PolariscopeThemeData.night(dye: dye ?? PolariscopeDye.amber),
+    theme: PolariscopeThemeData.light(dye: dye ?? PolariscopeDye.amber),
+    darkTheme: PolariscopeThemeData.dark(dye: dye ?? PolariscopeDye.amber),
     home: Center(child: child),
   ),
 );
 
 void main() {
   test('clear plastic is the default, with the field\'s own key ink', () {
-    expect(PolariscopeThemeData.day().dye, PolariscopeDye.clear);
-    expect(PolariscopeThemeData.night().dye.isClear, isTrue);
+    expect(PolariscopeThemeData.light().dye, PolariscopeDye.clear);
+    expect(PolariscopeThemeData.dark().dye.isClear, isTrue);
     expect(
-      PolariscopeThemeData.day().colors.key,
-      const PolariscopeColors.day().key,
+      PolariscopeThemeData.light().colors.key,
+      const PolariscopeColors.light().key,
     );
     expect(
-      PolariscopeThemeData.night(dye: PolariscopeDye.clear).colors,
-      PolariscopeThemeData.night().colors,
+      PolariscopeThemeData.dark(dye: PolariscopeDye.clear).colors,
+      PolariscopeThemeData.dark().colors,
     );
   });
 
@@ -68,8 +68,8 @@ void main() {
     ];
     for (final dye in dyes) {
       for (final t in [
-        PolariscopeThemeData.night(dye: dye),
-        PolariscopeThemeData.day(dye: dye),
+        PolariscopeThemeData.dark(dye: dye),
+        PolariscopeThemeData.light(dye: dye),
       ]) {
         final c = t.colors;
         expect(
@@ -92,22 +92,22 @@ void main() {
   test('danger keeps its red under any dye', () {
     for (final dye in [PolariscopeDye.amber, PolariscopeDye.blue]) {
       expect(
-        PolariscopeThemeData.day(dye: dye).colors.danger,
-        PolariscopeThemeData.day().colors.danger,
+        PolariscopeThemeData.light(dye: dye).colors.danger,
+        PolariscopeThemeData.light().colors.danger,
       );
       expect(
-        PolariscopeThemeData.night(dye: dye).colors.danger,
-        PolariscopeThemeData.night().colors.danger,
+        PolariscopeThemeData.dark(dye: dye).colors.danger,
+        PolariscopeThemeData.dark().colors.danger,
       );
     }
   });
 
   test('a new dye brings its key ink; given colours and a given key win', () {
-    final t = PolariscopeThemeData.day().copyWith(dye: PolariscopeDye.blue);
+    final t = PolariscopeThemeData.light().copyWith(dye: PolariscopeDye.blue);
     expect(t.colors.key, PolariscopeDye.blue.inkFor(Brightness.light)!.$1);
-    const own = PolariscopeColors.day();
+    const own = PolariscopeColors.light();
     expect(
-      PolariscopeThemeData.day()
+      PolariscopeThemeData.light()
           .copyWith(dye: PolariscopeDye.blue, colors: own)
           .colors,
       own,
@@ -127,8 +127,8 @@ void main() {
       'steps aside', () {
     for (final dye in [PolariscopeDye.amber, PolariscopeDye.blue]) {
       for (final t in [
-        PolariscopeThemeData.night(dye: dye),
-        PolariscopeThemeData.day(dye: dye),
+        PolariscopeThemeData.dark(dye: dye),
+        PolariscopeThemeData.light(dye: dye),
       ]) {
         final c = t.colors;
         expect(polariscopeSeriesInk(c, 0), c.key);
@@ -147,7 +147,7 @@ void main() {
       }
     }
     // Clear: the status inks in their order.
-    const c = PolariscopeColors.day();
+    const c = PolariscopeColors.light();
     expect(polariscopeSeriesInk(c, 1), c.info);
     expect(polariscopeSeriesInk(c, 3), c.warning);
   });
@@ -196,7 +196,7 @@ void main() {
 
     testWidgets('a primary key and a chosen segment print in the dye; a plain '
         'key and a card stay clear', (tester) async {
-      final theme = PolariscopeThemeData.night(dye: PolariscopeDye.amber);
+      final theme = PolariscopeThemeData.dark(dye: PolariscopeDye.amber);
       await tester.pumpWidget(
         _dyed(
           Column(
@@ -235,7 +235,7 @@ void main() {
     testWidgets('a link\'s underline is printed in the dye, its words in ink', (
       tester,
     ) async {
-      final theme = PolariscopeThemeData.day(dye: PolariscopeDye.blue);
+      final theme = PolariscopeThemeData.light(dye: PolariscopeDye.blue);
       await tester.pumpWidget(
         _dyed(
           PolariscopeLink(onPressed: () {}, child: const Text('Terms')),

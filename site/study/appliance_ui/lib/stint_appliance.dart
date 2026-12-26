@@ -7,6 +7,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
+part 'src/assistant.dart';
 part 'src/workspace.dart';
 part 'src/today.dart';
 part 'src/week_summary.dart';
@@ -67,8 +68,8 @@ class _AppState extends State<StintAppliance> {
         darkTheme: themed(Brightness.dark),
         brightness: switch (prefs.appearance) {
           Appearance.system => null,
-          Appearance.day => Brightness.light,
-          Appearance.night => Brightness.dark,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
         },
         debugShowCheckedModeBanner: false,
         title: 'Stint',

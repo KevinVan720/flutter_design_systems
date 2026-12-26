@@ -15,8 +15,8 @@ import 'package:polariscope_ui/polariscope_ui.dart';
 
 // What this file pins is the press, the hover and the marks on their own, as
 // they were tuned: the bands every piece holds at rest are off.
-final _day = PolariscopeThemeData.day(effects: _noBands);
-final _night = PolariscopeThemeData.night(effects: _noBands);
+final _day = PolariscopeThemeData.light(effects: _noBands);
+final _night = PolariscopeThemeData.dark(effects: _noBands);
 const _noBands = PolariscopeEffects(bands: PolariscopeBands.none);
 
 final _root = GlobalKey();
@@ -158,8 +158,9 @@ void main() {
           lessThan(1),
           reason: '$field: the knob is under the pointer',
         );
-        // Hover about 31 by night and 3 by day; the press at the pointer
-        // 145 to 160 and 88 to 103, 30 px behind it 55 to 65 and 18 to 26.
+        // Hover about 31 in dark mode and 3 in light mode; the press at the
+        // pointer 145 to 160 and 88 to 103, 30 px behind it 55 to 65 and 18 to
+        // 26.
         expect(
           at,
           greaterThan(night ? 110 : 60),

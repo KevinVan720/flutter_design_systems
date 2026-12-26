@@ -3,7 +3,7 @@ part of '../stint_appliance.dart';
 extension _TimesheetAndSettings on _WorkspaceState {
   Widget time() {
     final view = c.timeView;
-    return ApplianceScreen(
+    return _Page(
       topBar: ApplianceAppBar(title: Text(w.time), actions: [commandKey]),
       body: dataBody(
         () => LayoutBuilder(
@@ -229,8 +229,13 @@ extension _TimesheetAndSettings on _WorkspaceState {
 
   Widget settings() {
     final p = c.settings;
-    return ApplianceScreen(
-      topBar: ApplianceAppBar(title: Text(w.settings), actions: [commandKey]),
+    final settings = _Page(
+      narrower: 680,
+      topBar: ApplianceAppBar(
+        title: Text(w.settings),
+        onBack: onPhone ? () => go(Place.today) : null,
+        actions: [commandKey],
+      ),
       // The settings' measure on the page's start line, under the title, as
       // Today's, Tasks' and Time's content (centred, it began at 500).
       body: Align(
@@ -380,13 +385,34 @@ extension _TimesheetAndSettings on _WorkspaceState {
               ),
               ApplianceListGroup(
                 header: Text(w.about),
-                children: [ApplianceListTile(title: Text(w.aboutDetail))],
+                children: [
+                  ApplianceListTile(title: Text(w.aboutDetail)),
+                  ApplianceListTile(
+                    title: Text(w.takeTour),
+                    leading: const Icon(LucideIcons.circleQuestionMark),
+                    showChevron: false,
+                    onTap: takeTour,
+                  ),
+                ],
               ),
             ],
           ),
         ),
       ),
     );
+    // Not in a phone's bar: it opens from Today, and goes back there.
+    return onPhone
+        ? PopScope<Object?>(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, _) {
+              if (!didPop) go(Place.today);
+            },
+            child: RawRoutePresentationScope(
+              presentation: RawRoutePresentation.pushed,
+              child: settings,
+            ),
+          )
+        : settings;
   }
 }
 

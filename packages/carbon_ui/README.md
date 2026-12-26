@@ -49,7 +49,7 @@ device). A widget test that draws text in Plex (a golden, say) calls `setUpAll(c
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three places in `CarbonScaffold.branches`, a
 list of books that opens each book beside it on a wide window and on its own page on a phone, a removal asked in a
-modal with Undo in a toast, a form in a `RawForm`, and settings for day or night and two interactive colours.
+modal with Undo in a toast, a form in a `RawForm`, and settings for light or dark and two interactive colours.
 `example/lib/gallery.dart` has a page for every group of parts.
 
 ## What's inside
@@ -75,7 +75,7 @@ wheel picker, pull to refresh) are drawn from Carbon's tokens, as Carbon would h
 `CarbonColors` holds Carbon's colour tokens under their Carbon names (`background`, `layer01`..`layer03`,
 `field01`, `borderSubtle01`, `textPrimary`, `interactive`, `focus`, `supportError` and the rest, with their hover,
 active and selected states). The four themes are `CarbonThemeData.white()`, `.g10()`, `.g90()` and `.g100()`; White
-by day and Gray 100 by night unless the app says otherwise.
+in light mode and Gray 100 in dark mode unless the app says otherwise.
 
 - **Layers.** A `CarbonLayer` raises the level for what it holds, as Carbon's `<Layer>` does, and `CarbonCard`,
   `CarbonListGroup`, modals and menus raise it themselves; a part takes its fill, field and border from the level it
@@ -141,16 +141,15 @@ final theme = CarbonThemeData.white().copyWith(
   the field and the message below.
 - **Focus and accessibility.** Carbon's 2 px `focus` border inside the part, shown after a key. Every part answers its
   keys, pointer and screen reader, holds up at 200% text, and stays still under Reduce Motion.
-- **Where it departs from Carbon.** A badge's square is Red 60 in every theme: Carbon's badge indicator takes
-  `support-error`, Red 50 in Gray 90 and Gray 100, where its white figure reads 3.4:1; a count is text and keeps
-  4.5:1.
+- **Where it departs from Carbon.** A badge's square is Red 60 in every theme, so that its white count reads well.
+  Carbon's badge indicator takes `support-error`, which is the lighter Red 50 in Gray 90 and Gray 100.
 - **Languages and right to left.** Give `CarbonApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it
   brings ui_core's words, dates and digits in its 30 languages and reads Arabic, Hebrew, Persian and Urdu right to
   left.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.12.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0.
 
 ## Licence and notices
 

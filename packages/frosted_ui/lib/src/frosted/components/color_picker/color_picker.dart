@@ -116,7 +116,7 @@ class _FrostedColorPickerState extends State<FrostedColorPicker> {
         child: FrostedGlass(
           material: FrostedMaterial.paint,
           radius: BorderRadius.circular(11),
-          // The slider's pearl: a dark knob by night (made for a switch's
+          // The slider's pearl: a dark knob in dark mode (made for a switch's
           // light ink) takes the light ink, as FrostedSlider's does; dark,
           // the thumbs read as holes in the tracks.
           color:

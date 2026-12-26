@@ -6,7 +6,7 @@
 // where the page is a part's page by its id (`buttons`, `fields`,
 // `choices`...) or a screen by its name (`overview`, `home`, `notes`,
 // `folders`, `settings`), or a scene of one (`/#/scene/editor`, `delete`,
-// `move`); `theme=dark` at night, `dir=rtl` right to left, `text=200` the
+// `move`); `theme=dark` in dark mode, `dir=rtl` right to left, `text=200` the
 // words at twice the size, `density=comfortable|compact` that density.
 // `?slow=8` runs every animation eight times slower; `?a11y=1` turns the
 // semantics on from the start.

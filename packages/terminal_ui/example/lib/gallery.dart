@@ -24,7 +24,7 @@ const _screens = {
 
 /// The example: the Overview, and the parts' pages it opens.
 class TerminalExample extends StatefulWidget {
-  /// The example, at night.
+  /// The example, in dark mode.
   const TerminalExample({super.key});
 
   @override

@@ -280,7 +280,7 @@ class _EditorState extends State<_Editor> {
             onPopInvokedWithResult: (didPop, _) {
               if (!didPop) close();
             },
-            child: ExpressiveScaffold(
+            child: _Page(
               topBar: ExpressiveAppBar(
                 title: Text(d.isNew ? w.newTask : w.taskDetail),
                 leading: studio.icon(

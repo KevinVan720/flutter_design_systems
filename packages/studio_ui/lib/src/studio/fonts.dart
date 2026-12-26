@@ -38,6 +38,11 @@ Future<void> studioLoadFonts() => rawLoadFonts({
         ? 'assets/fonts/NotoSansArabic-400.ttf'
         : 'packages/$studioFontPackage/assets/fonts/NotoSansArabic-400.ttf',
   ],
+  studioRegisteredFamily(studioCodeFontFamily): const [
+    studioFontPackage == null
+        ? 'assets/fonts/OverpassMono-Regular.ttf'
+        : 'packages/$studioFontPackage/assets/fonts/OverpassMono-Regular.ttf',
+  ],
   // The family `LucideIcons` names, as Flutter registers a package's font.
   'packages/lucide_icons_flutter/Lucide': const [
     'packages/lucide_icons_flutter/assets/lucide.ttf',

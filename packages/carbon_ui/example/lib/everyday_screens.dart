@@ -1,5 +1,5 @@
-// Shelf's everyday screens, each the whole app opened on it, by day or by
-// night, left to right or right to left (in Arabic, unless a [Locale] says
+// Shelf's everyday screens, each the whole app opened on it, in light or dark
+// mode, left to right or right to left (in Arabic, unless a [Locale] says
 // otherwise): a way to open the example on one screen and look at it, or
 // check it, at any width.
 import 'package:carbon_ui/carbon_ui.dart';

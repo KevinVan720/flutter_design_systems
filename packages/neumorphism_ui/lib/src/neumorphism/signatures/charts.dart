@@ -111,7 +111,7 @@ class NeumorphicLegend extends StatelessWidget {
                   neumorphicOwnSize(
                     width: 14,
                     height: 10,
-                    child: CustomPaint(painter: _LineSwatch(c.pigment)),
+                    child: CustomPaint(painter: _LineSwatch(c.mark)),
                   )
                 else
                   Container(
@@ -121,7 +121,7 @@ class NeumorphicLegend extends StatelessWidget {
                     decoration: shaped
                         ? ShapeDecoration(
                             color: k.kind == NeumorphicLegendSwatch.live
-                                ? c.pigment
+                                ? c.mark
                                 : c.textSecondary,
                             shape: neumorphicCut(
                               context,
@@ -131,7 +131,7 @@ class NeumorphicLegend extends StatelessWidget {
                           )
                         : BoxDecoration(
                             color: k.kind == NeumorphicLegendSwatch.live
-                                ? c.pigment
+                                ? c.mark
                                 : c.textSecondary,
                             shape: BoxShape.circle,
                           ),
@@ -212,6 +212,7 @@ void _raisePicked(
   NeumorphicColors c, {
   required bool focused,
   required bool flat,
+  required double relief,
 }) => neumorphicChartRaised(
   canvas,
   shape,
@@ -220,6 +221,7 @@ void _raisePicked(
   lifted: true,
   risen: focused,
   flat: flat,
+  relief: relief,
 );
 
 class _Xaxis extends StatelessWidget {
@@ -289,6 +291,7 @@ class _TwoWayPainter extends CustomPainter {
     this.below,
     this.slots,
     this.now, {
+    this.relief = 1,
     this.round = true,
     this.rtl = false,
     this.picked,
@@ -296,6 +299,9 @@ class _TwoWayPainter extends CustomPainter {
   });
   final NeumorphicColors c;
   final bool flat;
+
+  /// How much relief the raised marks keep.
+  final double relief;
 
   /// Round-ended bars; false in the square corner family.
   final bool round;
@@ -361,6 +367,7 @@ class _TwoWayPainter extends CustomPainter {
             c,
             focused: focused,
             flat: flat,
+            relief: relief,
           );
           marked = true;
         } else {
@@ -400,7 +407,7 @@ class _TwoWayPainter extends CustomPainter {
         final end = Radius.circular(round ? math.min(barW / 2, b * k) : 0);
         mark(
           RRect.fromRectAndCorners(r, bottomLeft: end, bottomRight: end),
-          c.pigment,
+          c.mark,
         );
       }
       if (lit && !marked) {
@@ -417,6 +424,7 @@ class _TwoWayPainter extends CustomPainter {
           c,
           focused: focused,
           flat: flat,
+          relief: relief,
         );
       }
     }
@@ -430,9 +438,9 @@ class _TwoWayPainter extends CustomPainter {
           2,
           3,
         ),
-        neumorphicStrokePaint(c.pigment, 1.5, round: false),
+        neumorphicStrokePaint(c.mark, 1.5, round: false),
       );
-      canvas.drawCircle(Offset(nx, 12), 4.5, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(Offset(nx, 12), 4.5, neumorphicFillPaint(c.mark));
     }
     canvas.restore();
   }
@@ -440,6 +448,7 @@ class _TwoWayPainter extends CustomPainter {
   @override
   bool shouldRepaint(_TwoWayPainter o) =>
       o.c != c ||
+      o.relief != relief ||
       o.flat != flat ||
       !listEquals(o.above, above) ||
       !mapEquals(o.below, below) ||
@@ -586,6 +595,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
       style,
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
+    final relief = NeumorphicFlatScope.reliefOf(context) * t.chartRelief;
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
     final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     Widget chartOf(VoidCallback showTable) => neumorphicSized(
@@ -638,6 +648,7 @@ class NeumorphicTwoWayBars extends StatelessWidget {
                                   below,
                                   count,
                                   now,
+                                  relief: relief,
                                   round: true,
                                   rtl:
                                       Directionality.of(context) ==
@@ -785,6 +796,7 @@ class _ColumnPainter extends CustomPainter {
     required this.high,
     required this.ticks,
     required this.flat,
+    this.relief = 1,
     this.round = true,
     this.rtl = false,
     this.picked,
@@ -813,6 +825,9 @@ class _ColumnPainter extends CustomPainter {
   /// The gridlines' values, each a round step.
   final List<double> ticks;
   final bool flat;
+
+  /// How much relief the grooves and the columns keep.
+  final double relief;
   @override
   void paint(Canvas canvas, Size s) {
     if (s.width <= 0) return;
@@ -858,6 +873,7 @@ class _ColumnPainter extends CustomPainter {
           ),
           c,
           flat: flat,
+          relief: relief,
         );
       }
       for (var i = 0; i < values.length; i++) {
@@ -879,10 +895,10 @@ class _ColumnPainter extends CustomPainter {
               3,
               3,
             ),
-            neumorphicStrokePaint(c.pigment, 1.5, round: false),
+            neumorphicStrokePaint(c.mark, 1.5, round: false),
           );
         }
-        final ink = i == now ? c.pigment : _barInk(c);
+        final ink = i == now ? c.mark : _barInk(c);
         if (h > 0) {
           // In the bars' one flat ink, never a lit, shaded tube: only its edges catch the light and cast a shadow.
           final r = Rect.fromLTWH(x, base - h, w, h);
@@ -891,7 +907,15 @@ class _ColumnPainter extends CustomPainter {
               RRect.fromRectAndRadius(r, Radius.circular(round ? w / 2 : 0)),
             );
           if (i == picked) {
-            _raisePicked(canvas, shape, ink, c, focused: focused, flat: flat);
+            _raisePicked(
+              canvas,
+              shape,
+              ink,
+              c,
+              focused: focused,
+              flat: flat,
+              relief: relief,
+            );
           } else {
             neumorphicChartRaised(
               canvas,
@@ -900,6 +924,7 @@ class _ColumnPainter extends CustomPainter {
               c,
               lifted: i == now,
               flat: flat,
+              relief: relief,
             );
           }
         } else if (i == picked) {
@@ -916,6 +941,7 @@ class _ColumnPainter extends CustomPainter {
             c,
             focused: focused,
             flat: flat,
+            relief: relief,
           );
         }
       }
@@ -926,6 +952,7 @@ class _ColumnPainter extends CustomPainter {
   @override
   bool shouldRepaint(_ColumnPainter o) =>
       o.c != c ||
+      o.relief != relief ||
       !listEquals(o.values, values) ||
       o.now != now ||
       o.forecast != forecast ||
@@ -1045,6 +1072,7 @@ class NeumorphicColumnBars extends StatelessWidget {
       style,
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
+    final relief = NeumorphicFlatScope.reliefOf(context) * t.chartRelief;
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
     final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     final tickStyle = t.textTheme.micro.tabular
@@ -1186,6 +1214,7 @@ class NeumorphicColumnBars extends StatelessWidget {
                                             flat: NeumorphicFlatScope.of(
                                               context,
                                             ),
+                                            relief: relief,
                                             round: true,
                                             rtl:
                                                 Directionality.of(context) ==
@@ -1327,6 +1356,7 @@ class _StepPainter extends CustomPainter {
   _StepPainter({
     required this.c,
     required this.flat,
+    this.relief = 1,
     required this.readings,
     required this.steps,
     required this.now,
@@ -1341,6 +1371,9 @@ class _StepPainter extends CustomPainter {
   });
   final NeumorphicColors c;
   final bool flat;
+
+  /// How much relief the picked knob keeps.
+  final double relief;
 
   /// Whether the day runs right to left, its start at the right.
   final bool rtl;
@@ -1399,7 +1432,7 @@ class _StepPainter extends CustomPainter {
     final nowAt = now != null && readings.isNotEmpty ? readings.last : null;
     if (nowAt != null && nowAt != mark) {
       final at = Offset(_x(nowAt.$1), _y(nowAt.$2));
-      canvas.drawCircle(at, 5.5, neumorphicFillPaint(c.pigment));
+      canvas.drawCircle(at, 5.5, neumorphicFillPaint(c.mark));
       canvas.drawCircle(at, 5.5, neumorphicStrokePaint(c.surfaceStart, 2.5));
     }
     if (mark != null) {
@@ -1409,10 +1442,11 @@ class _StepPainter extends CustomPainter {
         Path()..addOval(
           Rect.fromCircle(center: Offset(_x(mark.$1), _y(mark.$2)), radius: 6),
         ),
-        mark == nowAt ? c.pigment : c.text,
+        mark == nowAt ? c.mark : c.text,
         c,
         focused: focused,
         flat: flat,
+        relief: relief,
       );
     }
     canvas.restore();
@@ -1448,16 +1482,17 @@ class _StepPainter extends CustomPainter {
         futureOn = true;
       }
     }
-    canvas.drawPath(past, neumorphicStrokePaint(c.pigment, 2, round: false));
+    canvas.drawPath(past, neumorphicStrokePaint(c.mark, 2, round: false));
     canvas.drawPath(
       neumorphicDashed(future, 4, 5),
-      neumorphicStrokePaint(c.pigment.withValues(alpha: .8), 2, round: false),
+      neumorphicStrokePaint(c.mark.withValues(alpha: .8), 2, round: false),
     );
   }
 
   @override
   bool shouldRepaint(_StepPainter o) =>
       o.c != c ||
+      o.relief != relief ||
       o.flat != flat ||
       !listEquals(o.readings, readings) ||
       !listEquals(o.steps, steps) ||
@@ -1577,6 +1612,7 @@ class NeumorphicStepLine extends StatelessWidget {
       style,
       t.chartStyle,
     ], NeumorphicStatesScope.of(context));
+    final relief = NeumorphicFlatScope.reliefOf(context) * t.chartRelief;
     // The chart's well takes the style's face (fill, rim, corners, room, relief); the chart keeps its sizes and words.
     final well = neumorphicSurfaceStyle([style, t.chartStyle]);
     final tick = t.textTheme.micro.tabular
@@ -1686,6 +1722,7 @@ class NeumorphicStepLine extends StatelessWidget {
                                       painter: _StepPainter(
                                         c: t.colors,
                                         flat: NeumorphicFlatScope.of(context),
+                                        relief: relief,
                                         readings: readings,
                                         steps: steps,
                                         now: now,
@@ -2037,7 +2074,16 @@ class NeumorphicShareBars extends StatelessWidget {
                               ? groove.width
                               : chart.size.width,
                           groove.height,
-                          (c, flat, share, border, bar, rtl, focused),
+                          (
+                            c,
+                            flat,
+                            share,
+                            border,
+                            bar,
+                            rtl,
+                            focused,
+                            t.chartRelief,
+                          ),
                           (canvas, s) {
                             final fill = fillOf(s, share);
                             if (fill.width <= 0) return;
@@ -2050,6 +2096,7 @@ class NeumorphicShareBars extends StatelessWidget {
                               risen: focused,
                               flat: flat,
                               rtl: rtl,
+                              relief: t.chartRelief,
                             );
                           },
                         ),

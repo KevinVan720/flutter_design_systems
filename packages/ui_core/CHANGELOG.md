@@ -1,4 +1,4 @@
-## next
+## 3.15.0
 
 ### Added
 
@@ -16,6 +16,53 @@
   `playbackPositionLabel`. An app's own words override them; words of an app's own that extend `RawWidgetsLocalizations`
   say these in English until it translates them.
 
+## 3.14.0
+
+### Added
+
+- `RawAboveKeyboard`: its child stands above the on-screen keyboard and moves with it, for a dialog's, a panel's or a
+  palette's route of your own. Inside it `MediaQuery` tells of no keyboard, so nothing makes room for it twice.
+- `RawScrollingBody`: the inside of a dialog, a sheet or a popover, with a `top`, a `child` that scrolls and a
+  `bottom`. Where less than `minChildHeight` is left for the child (a phone on its side with its keyboard up, very
+  large text), all three scroll together, so that a field is never squeezed away between the title and the buttons. It
+  is one tree in both arrangements: the field keeps its focus, its text and its caret, and comes into view with its
+  label.
+- `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
+  less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
+- `RawSteadyAlign`: a child stands where its `alignment` puts it as it opens, and its top stays there while its height
+  changes, for a palette's route of your own.
+- `rawFocusInView`: a `requestFocusCallback` for an app's `FocusTraversalPolicy` that scrolls to the control Tab goes
+  to, whichever way that is. Flutter's own scrolls only the way the key goes, so after a turn of the wheel the focus
+  could go to a control above the view and stay out of sight. A control it scrolls to stands 12 px from the edge of the
+  view, so its focus ring is whole.
+
+### Fixed
+
+- `showRawCommandPalette` stands above the on-screen keyboard, its list giving up the height. The last commands were
+  behind the keyboard.
+- A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
+  It was given more, and part of it was behind the keyboard.
+- A side sheet (`RawSideSheetRoute`) stands on the on-screen keyboard while it is up, or on the shell's bar if that is
+  higher, and its panel hears of no keyboard, as a bottom sheet's. Its lower part was behind the keyboard.
+- The field of `showRawCommandPalette` stays where it opened as the list gets shorter. The panel was placed by its
+  middle, so the line being typed moved down.
+- The parts with a traversal group of their own (a calendar, a date field, a table, a tree, a toolbar, a radio group)
+  hand on the `requestFocusCallback` of the group round them. Tab out of one used Flutter's own.
+
+## 3.13.0
+
+### Added
+
+- `RawPressReach` and `RawPressReachScope`: how far a press may slide off a `RawButton` before it is let go, set by a
+  design system for its tree and by a part on `RawButton.reach`. `RawPressReach.fromDown` counts from where the press
+  came down and does not bring it back, as before: `RawPressReach.fallback`, 18 points, is what a design system that
+  sets none keeps. `RawPressReach.beyondEdge` lets it go past the edge of the box that takes the taps and presses it
+  again when the pointer comes back, a mouse by a figure of its own, as iOS's buttons keep a finger's press to some 70
+  points past their edge and a desktop's controls track the mouse by their bounds. In a scroll view that can take the
+  pointer, and under a pull that takes it (a sheet's), the press is let go where they take it, whatever the reach.
+- `RawToolbarOverflow.squeezesLast`: false lets a control that is too wide for the line even alone fold too, for a
+  design system that offers what has folded outside the line. By default it stays, squeezed into the line, as before.
+
 ## 3.12.0
 
 ### Added
@@ -26,23 +73,10 @@
 - `RawWholeLetters`: a label that ends in an ellipsis keeps the feet of its letters. Flutter clips a text cut short to
   its lines, and a line set lower than the font's letters, as a control's is, took the feet of a g or a y with it. The
   label keeps its size and its place, and one that fits is drawn as it was.
-- `RawAboveKeyboard`: its child stands above the on-screen keyboard and moves with it, for a dialog's, a panel's or a
-  palette's route of your own. Inside it `MediaQuery` tells of no keyboard, so nothing makes room for it twice.
-- `RawScrollingBody`: the inside of a dialog, a sheet or a popover, with a `top`, a `child` that scrolls and a
-  `bottom`. Where less than `minChildHeight` is left for the child (a phone on its side with its keyboard up, very
-  large text), all three scroll together, so that a field is never squeezed away between the title and the buttons. It
-  is one tree in both arrangements: the field keeps its focus, its text and its caret, and comes into view with its
-  label.
-- `RawAlertDialog.minContentHeight`: the least height the title and the content must have to scroll by themselves; with
-  less, the actions scroll with them. It is 0 unless given, and the actions stand as before.
 
 ### Fixed
 
 - A label cut short in a `RawCapCenter` keeps the feet of its letters as well.
-- `showRawCommandPalette` stands above the on-screen keyboard, its list giving up the height. The last commands were
-  behind the keyboard.
-- A popover, menu or select list whose anchor is behind the on-screen keyboard is at most as tall as the room over it.
-  It was given more, and part of it was behind the keyboard.
 
 ## 3.11.0
 

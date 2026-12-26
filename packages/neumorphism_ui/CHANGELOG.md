@@ -1,3 +1,76 @@
+## 5.7.0
+
+### Added
+
+- Small parts for chats, agents and whatever else changes as it is read: `NeumorphicSwap` (a word or an icon changes
+  where it stands and its width follows), `NeumorphicAnimatedRows` (rows come, go and move over), `NeumorphicCounter`
+  (a number that moves on digit by digit), `NeumorphicArrivingText` (text that comes in pieces, what is there never
+  moving), `NeumorphicFollowEnd` (a list that stays at its newest row until the reader scrolls away, with a way back),
+  `NeumorphicWorkMark` (waiting, working, needs you, paused, done, failed), `NeumorphicCodeBlock` (lines with numbers,
+  additions, removals and copying) and `NeumorphicSoundBars` (a recording drawn as bars, to move through or as it is
+  made). Each can change again before it is done without a jump, keeps still under Reduce Motion, says its own words
+  in the app's language and has a slot in the theme.
+- A timeline's entry takes a `mark`, a `NeumorphicWorkMark` for one, in place of its dot. The line makes room for it,
+  at any text size.
+- `NeumorphicTextField.minLines`: a field of several lines starts at as many and grows to `maxLines` as it is written,
+  as a chat's does.
+- The package brings Red Hat Mono along, a typeface with letters all as wide, for `NeumorphicCodeBlock`: a browser has
+  none. An app's own still wins, in the theme and at the block.
+
+### Fixed
+
+- A `NeumorphicDisclosure` whose title is a row or another widget that is no plain text is heard by it. It was a button
+  without a name.
+
+## 5.6.0
+
+### Added
+
+- `NeumorphicLocalizations.chooseDates`: the date range dialog's title. It comes in every language ui_core speaks; words
+  of your own say their `chooseDate` until they give it.
+- Where `NeumorphicThemeData.relief` is turned below a fifth, a fine outline takes its place on buttons, fields,
+  switches, cards and the rest, and at 0 still shows where each one is. They disappeared into the page before.
+  `NeumorphicReliefDepth.outline` carries it for a part of your own.
+- `NeumorphicColors.accentMark`, set with `copyWith(pigmentMark:)`: the accent where it is a mark of its own on the
+  material, with no words on it (a chosen icon, a switch's slot, a slider's fill, a radio's dot, a dial's scale and
+  point, a rating, a progress bar, a chart's series). For an accent that sinks into the wall there. Without it they are
+  drawn in the accent, as before.
+- The example's Hairline preset: a tenth of the relief, and a fine line round every part in its place.
+
+### Fixed
+
+- `NeumorphicNavigationDrawer` always leaves a phone at least 56 of the page beside it, to press on. On a phone 320
+  wide it left 40.
+- The date and date range pickers show the whole week on narrow phones. At 320 wide Friday was cut and Saturday out of
+  view, at 360 the range dialog hid Saturday, and on phones up to 395 wide it cut the arrow to the next month. The seven
+  days now share the width, and the range dialog's sides give way first. A `NeumorphicCalendar` or
+  `NeumorphicDatePicker` in a narrow box does the same.
+- A chosen range is one smooth channel at every width. A faint light line stood between its days on many phones.
+- The date range dialog is titled "Choose dates" and says "Start – End" until a day is chosen. It said "Choose a date"
+  twice.
+- The on-screen keyboard no longer covers part of a side sheet, a popover or the command palette. Where the window is
+  too short, as on a phone on its side with the keyboard up, the title, the content and the buttons of a side sheet
+  scroll together, and the field being typed in stays in view. A popover's content scrolls where it has no room. Asks
+  for ui_core ^3.14.0.
+- The dials, the knobs, the day's rail, the wall (`NeumorphicRelief`), the charts' bars, rings and picked marks, the
+  navigation bar, the rail and the drawer follow `NeumorphicThemeData.relief` and `shapeScheme`'s depth. They were
+  always drawn at full relief. A chart's thin marks fade more slowly than its well, so they still show in a low relief.
+- In the example's Linen and Pebble presets the chosen item can be seen in dark mode: its icon, a radio's dot, a dial's
+  and a slider's marks sank into the wall.
+- The command palette's search field stays in place as you type. It moved down as the list got shorter.
+- Tab scrolls the page to the control it goes to. A control above the view got the focus and stayed out of sight. An app
+  that sets a traversal policy of its own in its `builder` keeps it.
+- The last name under a chart moves in from the chart's side where it has no room there. It broke onto a second line while
+  the others stood on one.
+- The last line of a `NeumorphicSkeleton` is 60% wide, as in the other design systems here; it was 65%.
+- `NeumorphicDivider` shows in a `Column` that lines its children up at the start. It drew nothing.
+- A checked box sinks visibly deeper under the keyboard, as an empty one does, in deep and pale tones of its own colour.
+  The colour hid the change.
+
+## 5.5.2
+
+- The API reference on pub.dev is whole again. It broke off in 5.5.0 and 5.5.1, and most classes had no page.
+
 ## 5.5.1
 
 ### Fixed

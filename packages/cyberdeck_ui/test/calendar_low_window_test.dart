@@ -98,11 +98,14 @@ Future<void> _open(
 }
 
 // What scrolls: the date picker's month in its frame, or the date and time
-// panel.
-Finder get _scroll => find.descendant(
-  of: find.byType(SingleChildScrollView),
-  matching: find.byType(Scrollable),
-);
+// panel. The panel stands in one that scrolls only with less room than a
+// field takes.
+Finder get _scroll => find
+    .descendant(
+      of: find.byType(SingleChildScrollView),
+      matching: find.byType(Scrollable),
+    )
+    .last;
 
 // Whether a press on the middle of [finder] lands on it.
 bool _inReach(WidgetTester tester, Finder finder) {

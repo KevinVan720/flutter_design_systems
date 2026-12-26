@@ -380,7 +380,9 @@ class _WorkspaceState extends State<_Workspace> {
             subtitle: Text(w.teamName),
             onTap: () => go(Place.settings),
           ),
+          // Every page here stands in the middle of its room.
           body: StintPane.body(
+            centred: true,
             child: switch (c.place) {
               Place.today => today(),
               Place.tasks => tasks(),

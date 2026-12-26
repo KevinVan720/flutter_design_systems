@@ -15,7 +15,7 @@ extension _Report on _WorkspaceState {
               _stats([..._weekStats(), ?estimate]),
               const PixelGapY(8),
               StintColumns(
-                minWidth: 300 * em,
+                minWidth: 300 * letters,
                 spacing: grid.art(8),
                 children: [hours, _estimateChart(height: 132)],
               ),
@@ -31,8 +31,11 @@ extension _Report on _WorkspaceState {
     );
   }
 
-  Widget _stats(List<Widget> stats) =>
-      StintColumns(minWidth: 150 * em, spacing: grid.art(8), children: stats);
+  Widget _stats(List<Widget> stats) => StintColumns(
+    minWidth: 150 * letters,
+    spacing: grid.art(8),
+    children: stats,
+  );
 
   List<PixelStat> _weekStats() {
     final (:total, :change, :average, :days) = c.weekReview;

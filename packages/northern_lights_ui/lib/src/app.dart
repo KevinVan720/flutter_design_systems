@@ -398,37 +398,10 @@ class AuroraHost extends StatefulWidget {
 }
 
 class _AuroraHostState extends State<AuroraHost> {
+  // Tab brings the control it goes to into view, whichever way that is.
   final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
-    requestFocusCallback: _focusInView,
+    requestFocusCallback: rawFocusInView,
   );
-
-  // Flutter scrolls only the way the keyboard goes, so Tab would leave the
-  // focus out of sight on what a scrolled page holds above its view.
-  static void _focusInView(
-    FocusNode node, {
-    ScrollPositionAlignmentPolicy? alignmentPolicy,
-    double? alignment,
-    Duration? duration,
-    Curve? curve,
-  }) {
-    FocusTraversalPolicy.defaultTraversalRequestFocusCallback(
-      node,
-      alignmentPolicy: alignmentPolicy,
-      alignment: alignment,
-      duration: duration,
-      curve: curve,
-    );
-    final other = switch (alignmentPolicy) {
-      ScrollPositionAlignmentPolicy.keepVisibleAtEnd =>
-        ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ScrollPositionAlignmentPolicy.keepVisibleAtStart =>
-        ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-      _ => null,
-    };
-    if (other != null) {
-      Scrollable.ensureVisible(node.context!, alignmentPolicy: other);
-    }
-  }
 
   @override
   void initState() {

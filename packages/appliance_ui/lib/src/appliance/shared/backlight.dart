@@ -96,18 +96,15 @@ void paintApplianceBacklightPath(
   Canvas canvas,
   Path outline,
   Rect bounds,
-  Color light,
-) {
+  Color light, {
+  double wash = applianceBacklightWash,
+}) {
   if (light.a <= 0) return;
   final reach = math.min(applianceBacklightReach * 2, bounds.height * 0.6);
   canvas
     ..save()
     ..clipPath(outline)
-    ..drawRect(
-      bounds,
-      Paint()
-        ..color = light.withValues(alpha: light.a * applianceBacklightWash),
-    )
+    ..drawRect(bounds, Paint()..color = light.withValues(alpha: light.a * wash))
     ..drawRect(
       Rect.fromLTRB(
         bounds.left,
@@ -139,13 +136,18 @@ void paintApplianceBacklightPath(
 }
 
 /// [paintApplianceBacklightPath] in a rounded window [r].
-void paintApplianceBacklight(Canvas canvas, RRect r, Color light) =>
-    paintApplianceBacklightPath(
-      canvas,
-      Path()..addRRect(r),
-      r.outerRect,
-      light,
-    );
+void paintApplianceBacklight(
+  Canvas canvas,
+  RRect r,
+  Color light, {
+  double wash = applianceBacklightWash,
+}) => paintApplianceBacklightPath(
+  canvas,
+  Path()..addRRect(r),
+  r.outerRect,
+  light,
+  wash: wash,
+);
 
 /// Where the lamp beside a printed part [rect] sits: in a slide's or a
 /// card's top start corner, in a row's own start margin, in a text key's

@@ -67,6 +67,10 @@ class FrostedPickerSides extends InheritedWidget {
     Widget part(double order, Widget child) => FocusTraversalOrder(
       order: NumericFocusOrder(order),
       child: FocusTraversalGroup(
+        policy: ReadingOrderTraversalPolicy(
+          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+              ?.requestFocusCallback,
+        ),
         child: Semantics(
           container: true,
           explicitChildNodes: true,
@@ -76,7 +80,10 @@ class FrostedPickerSides extends InheritedWidget {
       ),
     );
     return FocusTraversalGroup(
-      policy: OrderedTraversalPolicy(),
+      policy: OrderedTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
       child: SizedBox(
         height: room,
         child: Row(

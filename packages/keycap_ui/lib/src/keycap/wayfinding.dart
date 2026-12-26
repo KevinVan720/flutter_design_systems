@@ -710,8 +710,8 @@ class KeycapPageDots extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final layered = RawStyleOf([style, theme.pageDotsStyle], const {});
     // A page not showing is a small well, its floor in the quiet ink's
-    // tone so it reads at 3:1 on the case and on a panel (a dialog's), day
-    // and night: the well's own shades vanished there (1.2:1 by night).
+    // tone so it reads at 3:1 on the case and on a panel (a dialog's), light
+    // and dark mode: the well's own shades vanished there (1.2:1 in dark mode).
     final rest =
         layered.sideColor ?? Color.lerp(c.textDisabled, c.textMuted, 0.4)!;
     final shown = layered.backgroundColor ?? c.accent.top;

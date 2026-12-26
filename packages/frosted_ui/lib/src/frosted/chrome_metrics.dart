@@ -355,20 +355,40 @@ abstract final class FrostedChromeMetrics {
   /// The share of the page's text colour a glass button on another glass (a sheet,
   /// a dialog, a card) is shaded by in a light theme: the capsule parts from
   /// the glass it stands on, whatever that glass shows.
-  static const double glassStepDay = .07;
+  static const double glassStepLight = .07;
 
   /// An empty opening's step in light mode (an unchosen radio, an unchecked box, a
   /// switch turned off): the text colour at 16% over its well, so the opening
   /// reads on a pale canvas.
-  static const double openingStepDay = .16;
+  static const double openingStepLight = .16;
 
   /// A disabled empty opening's step in light mode: the text colour at 8% over paint, then
   /// drawn at [disabledOpacity] as every part that takes no input, so it
   /// stands fainter than a live empty opening and the live one reads first.
-  static const double openingStepOffDay = .08;
+  static const double openingStepOffLight = .08;
 
-  /// [glassStepDay] in a dark theme, the text colour being light.
-  static const double glassStepNight = .12;
+  /// [glassStepLight] in a dark theme, the text colour being light.
+  static const double glassStepDark = .12;
+
+  /// The old name of [glassStepLight].
+  @Deprecated('Use glassStepLight. This was deprecated after frosted_ui 5.6.0.')
+  static const double glassStepDay = glassStepLight;
+
+  /// The old name of [glassStepDark].
+  @Deprecated('Use glassStepDark. This was deprecated after frosted_ui 5.6.0.')
+  static const double glassStepNight = glassStepDark;
+
+  /// The old name of [openingStepLight].
+  @Deprecated(
+    'Use openingStepLight. This was deprecated after frosted_ui 5.6.0.',
+  )
+  static const double openingStepDay = openingStepLight;
+
+  /// The old name of [openingStepOffLight].
+  @Deprecated(
+    'Use openingStepOffLight. This was deprecated after frosted_ui 5.6.0.',
+  )
+  static const double openingStepOffDay = openingStepOffLight;
 
   /// What cannot be used is drawn at this share, once: a control alone, or a row that is off as one thing, its
   /// words and its control together, the control inside it then at full

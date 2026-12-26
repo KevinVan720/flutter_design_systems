@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+import 'package:ui_core/ui_core.dart'
+    show RawWidgetsLocalizations, rawFocusInView;
 
 import '../knobs.dart' show MinimalDensity;
 import '../theme.dart';
@@ -173,7 +174,7 @@ class MinimalApp extends StatefulWidget {
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the day theme's accent.
+  /// The app's colour in the task switcher; null is the light theme's accent.
   final Color? color;
 
   /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard]
@@ -430,6 +431,11 @@ class MinimalApp extends StatefulWidget {
 }
 
 class _MinimalAppState extends State<MinimalApp> {
+  // Tab brings the control it goes to into view, whichever way that is.
+  final FocusTraversalPolicy _order = ReadingOrderTraversalPolicy(
+    requestFocusCallback: rawFocusInView,
+  );
+
   final HeroController _heroes = HeroController();
 
   bool get _usesRouter =>
@@ -467,7 +473,7 @@ class _MinimalAppState extends State<MinimalApp> {
       brightness: widget.brightness,
       density: widget.density,
       customize: widget.customize,
-      child: app,
+      child: FocusTraversalGroup(policy: _order, child: app),
     );
   }
 

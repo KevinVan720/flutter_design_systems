@@ -57,7 +57,7 @@ void main() {
       expect(
         t.accent,
         TermThemeData.from(
-          b == Brightness.dark ? TermPalette.night : TermPalette.paper,
+          b == Brightness.dark ? TermPalette.dark : TermPalette.paper,
           brightness: b,
           accent: own.swatchesFor(b).first,
         ).accent,

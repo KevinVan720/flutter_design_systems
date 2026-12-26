@@ -40,7 +40,7 @@ class ApplianceChartSeries {
   final Color? color;
 }
 
-// Whether the display is a pale LCD (by day) rather than smoked glass.
+// Whether the display is a pale LCD (in light mode) rather than smoked glass.
 bool _lcd(ApplianceColors c) => c.display.computeLuminance() > 0.4;
 
 /// The display's inks, in order: its own ink ([ApplianceColors.onDisplay])
@@ -59,10 +59,11 @@ List<Color> _traces(ApplianceColors c) {
   return [c.onDisplay, c.ready, softer(c.onDisplay), softer(c.ready)];
 }
 
-// The display's faint words (the scale, a caption): [night]'s strength on
+// The display's faint words (the scale, a caption): [strength] on
 // the glass, stronger on the LCD, where dark ink fades faster.
-Color _faint(ApplianceColors c, double night) =>
-    c.onDisplay.withValues(alpha: _lcd(c) ? math.max(night, 0.76) : night);
+Color _faint(ApplianceColors c, double strength) => c.onDisplay.withValues(
+  alpha: _lcd(c) ? math.max(strength, 0.76) : strength,
+);
 
 /// How the charts write a value with no words of the caller's: in the
 /// reader's digits, at its scale's decimals on the axis and its own (up to

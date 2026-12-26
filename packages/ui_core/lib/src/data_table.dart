@@ -712,6 +712,10 @@ class _RawDataTableState<R> extends State<RawDataTable<R>> {
               includeSemantics: false,
               onKeyEvent: _key,
               child: FocusTraversalGroup(
+                policy: ReadingOrderTraversalPolicy(
+                  requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                      ?.requestFocusCallback,
+                ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.stretch,

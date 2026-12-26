@@ -296,6 +296,14 @@ extension _Projects on _WorkspaceState {
                         ),
                     ],
                   ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12.0,
+                    children: [
+                      _heading(w.brief),
+                      Text(c.briefOf(id), style: t.textTheme.read),
+                    ],
+                  ),
                   if (wide)
                     // Budget and Dates side by side, level, and the hours used under
                     // them across the whole width: nothing stands alone in a half.
@@ -409,6 +417,7 @@ extension _Projects on _WorkspaceState {
 
   /// The team: each teammate's role, what they are on now and their week.
   Widget _teamPage(double place) => _Pane(
+    edge: true,
     active: c.openedProject == null,
     window: RetroDesktopWindow(
       title: Text(w.projects),

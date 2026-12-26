@@ -347,10 +347,10 @@ class _NeumorphicDisclosureState extends State<NeumorphicDisclosure> {
           by: bleed,
           child: NeumorphicTap(
             autofocus: widget.autofocus,
-            semanticLabel: [
-              ?words,
-              ?neumorphicStringOf(widget.subtitle),
-            ].join(', '),
+            // Words that are no plain text say themselves.
+            semanticLabel: words == null
+                ? null
+                : [words, ?neumorphicStringOf(widget.subtitle)].join(', '),
             focusNode: _headFocus,
             onPressed: details.toggle,
             style: widget.style,

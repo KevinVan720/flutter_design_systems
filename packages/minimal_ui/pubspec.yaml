@@ -1,7 +1,7 @@
 name: minimal_ui
 description: >-
-  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, by day and by night, in its own palette or yours.
-version: 5.3.1
+  A precise, quiet design system for Flutter: hairlines, dense rows, mono tabular figures and one primary colour, in light and dark mode, in its own palette or yours.
+version: 5.4.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/minimal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/minimal_ui
@@ -13,13 +13,13 @@ topics:
   - theme
   - minimalism
 screenshots:
-  - description: "Minimal on a 1024 × 768 desktop by day: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
+  - description: "Minimal on a 1024 × 768 desktop in light mode: the book list on hairlines beside the open book's form, and the sidebar with its destinations."
     path: screenshots/desktop_light.webp
-  - description: "Minimal on a 375 × 812 phone by day: the book list with status tags on hairline rows, above the tab bar."
+  - description: "Minimal on a 375 × 812 phone in light mode: the book list with status tags on hairline rows, above the tab bar."
     path: screenshots/phone_light.webp
-  - description: "Minimal on a 1024 × 768 desktop by night: the same list and form on near-black neutrals with one blue accent."
+  - description: "Minimal on a 1024 × 768 desktop in dark mode: the same list and form on near-black neutrals with one blue accent."
     path: screenshots/desktop_dark.webp
-  - description: "Minimal on a 375 × 812 phone by night: the book list and the tab bar on near-black neutrals."
+  - description: "Minimal on a 375 × 812 phone in dark mode: the book list and the tab bar on near-black neutrals."
     path: screenshots/phone_dark.webp
 
 environment:
@@ -31,7 +31,7 @@ resolution: workspace
 dependencies:
   flutter:
     sdk: flutter
-  ui_core: ^3.12.0
+  ui_core: ^3.15.0
   lucide_icons_flutter: ">=3.1.25 <5.0.0"
 
 dev_dependencies:
@@ -41,7 +41,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   leak_tracker_flutter_testing: any
-  ui_core_test: ^2.2.0
+  ui_core_test: ^2.6.0
 
   cupertino_ui: any
 flutter:

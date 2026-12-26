@@ -258,7 +258,8 @@ class _Channel extends CustomPainter {
       c.background,
     );
     canvas.save();
-    canvas.clipRect(Offset.zero & size);
+    // Whole pixels: where a day ends inside one, two soft edges left a light seam across the channel.
+    canvas.clipRect(Offset.zero & size, doAntiAlias: false);
     neumorphicPaintPressed(
       canvas,
       channel,
@@ -339,7 +340,7 @@ Widget _figure(
               width: 8,
               height: 2,
               child: ColoredBox(
-                color: day.isToday ? c.pigment : const Color(0x00000000),
+                color: day.isToday ? c.mark : const Color(0x00000000),
               ),
             ),
           ),
@@ -412,9 +413,9 @@ class NeumorphicCalendar extends StatefulWidget {
   /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The narrowest a month is laid out: seven cells of 44, space for a day's cap with its figure and dash at a 1.3 text
-  /// scale. A column narrower than the months scrolls them sideways instead of crushing them.
-  static const double minMonthWidth = 7 * 44;
+  /// The narrowest a month is laid out: seven cells of 36, space for a day's well round its figure at a 1.3 text scale.
+  /// A column narrower than the months scrolls them sideways instead of crushing them.
+  static const double minMonthWidth = 7 * 36;
 
   @override
   State<NeumorphicCalendar> createState() => _NeumorphicCalendarState();
@@ -579,12 +580,10 @@ class _NeumorphicCalendarState extends State<NeumorphicCalendar>
       ),
     );
     final least = NeumorphicCalendar.minMonthWidth * months + 28 * (months - 1);
-    // The widest a month is laid out from a medium window up: seven days of the medium line, never under the least.
+    // The widest a month is laid out from a medium window up: seven days of the medium line, never under 44 each.
     final most =
-        math.max(
-              NeumorphicCalendar.minMonthWidth,
-              7 * NeumorphicChromeMetrics.lineOf(context),
-            ) *
+        7 *
+            math.max<double>(44, NeumorphicChromeMetrics.lineOf(context)) *
             months +
         28 * (months - 1);
     // A month's figures grow with the text only so far (1.3), as Material's date picker's do: at twice the text on a
@@ -802,7 +801,7 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
               ? null
               : r.end!.difference(r.start).inDays;
           final span = r == null
-              ? words.chooseDate
+              ? '${words.startDate} – ${words.endDate}'
               : '${words.formatFullDate(r.start)} – ${r.end == null ? '…' : words.formatFullDate(r.end!)}'
                     '${nights == null ? '' : ', ${nightsLabel?.call(nights) ?? words.nights(nights)}'}';
           return Column(
@@ -826,6 +825,26 @@ class _NeumorphicDateRangePickerState extends State<NeumorphicDateRangePicker>
       ),
     );
   }
+}
+
+/// The range dialog's own style. On a phone its sides give way, from 24 to 12, before the days narrow under 40 each, the
+/// size of a touch; a day's well keeps its shade clear of the slab's edge at either. Null wherever the month has its
+/// room, and under a theme that sets its dialogs' padding.
+NeumorphicStyle? _rangeDialogStyle(BuildContext context) {
+  final look = neumorphicStyleOf([
+    NeumorphicTheme.of(context).dialogStyle,
+  ], const {});
+  if (look.padding(Directionality.of(context)) != null) return null;
+  final media = MediaQuery.of(context);
+  // The slab stands 20 in from the window's sides.
+  final room = media.size.width - media.padding.horizontal - 40;
+  final side = ((room - 7 * 40) / 2).clamp(12.0, 24.0);
+  if (side == 24) return null;
+  return NeumorphicStyle(
+    padding: WidgetStatePropertyAll(
+      EdgeInsets.symmetric(horizontal: side, vertical: 24),
+    ),
+  );
 }
 
 /// Raises a [NeumorphicDateRangePicker] in a dialog; completes with the range on Done, or null. [nightsLabel] names
@@ -853,7 +872,8 @@ Future<RawDateRange?> showNeumorphicDateRangePicker(
   return showNeumorphicDialog<RawDateRange>(
     context,
     builder: (context) => NeumorphicDialog(
-      title: Text(title ?? words.chooseDate),
+      style: _rangeDialogStyle(context),
+      title: Text(title ?? words.chooseDates),
       content: [
         NeumorphicDateRangePicker(
           controller: controller,

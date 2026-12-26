@@ -8,7 +8,7 @@ import 'package:flutter/widgets.dart';
 ///
 /// Polariscope's own is [clear]: clear plastic and neutral ink. A dye goes on
 /// the states that carry meaning: the ink of primary actions and selections
-/// (derived from the dye by night and by day, its words held at 4.5:1 or
+/// (derived from the dye in dark and light mode, its words held at 4.5:1 or
 /// better), a switch that is on and a chosen radio (moulded of the dyed
 /// resin), the focus glow (seen through the dye), a link's underline and a
 /// chart's first series. All light through dyed resin passes the dye, so a
@@ -19,8 +19,8 @@ import 'package:flutter/widgets.dart';
 /// [amber] and [blue] are ready; any colour makes one:
 ///
 /// ```dart
-/// PolariscopeThemeData.day(dye: PolariscopeDye.amber)
-/// PolariscopeThemeData.night(dye: const PolariscopeDye(Color(0xFF2FB38A)))
+/// PolariscopeThemeData.light(dye: PolariscopeDye.amber)
+/// PolariscopeThemeData.dark(dye: const PolariscopeDye(Color(0xFF2FB38A)))
 /// ```
 ///
 /// {@category Theme}
@@ -49,9 +49,9 @@ class PolariscopeDye with Diagnosticable {
   static const Color _dark = Color(0xFF0B0D10);
   static const Color _light = Color(0xFFFFFFFF);
 
-  /// The ink printed in this dye in [brightness] and the words on it, or
-  /// null for [clear]. By night the ink is the dye lifted to a light tone
-  /// under dark words; by day a light dye keeps its tone under dark words and
+  /// The ink printed in this dye in [brightness] and the words on it, or null
+  /// for [clear]. In dark mode the ink is the dye lifted to a light tone under
+  /// dark words; in light mode a light dye keeps its tone under dark words and
   /// a darker one deepens until white words read at 4.5:1.
   (Color ink, Color words)? inkFor(Brightness brightness) {
     final c = color;

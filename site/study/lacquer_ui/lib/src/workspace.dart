@@ -5,6 +5,7 @@ const _places = [
   LucideIcons.listChecks,
   LucideIcons.folderKanban,
   LucideIcons.clock3,
+  LucideIcons.sparkles,
   LucideIcons.settings2,
 ];
 
@@ -191,10 +192,10 @@ class _WorkspaceState extends State<_Workspace> {
       fontWeight: FontWeight.w500,
       letterSpacing: 0.3,
     );
-    final longest = Place.values
+    final longest = Place.bar
         .map((p) => textWidth(context, w.place(p), style))
         .reduce(math.max);
-    final room = width / Place.values.length - 9;
+    final room = width / Place.bar.length - 9;
     return longest <= room
         ? null
         : TextStyle(fontSize: size * room / longest, letterSpacing: 0);
@@ -204,7 +205,10 @@ class _WorkspaceState extends State<_Workspace> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c,
     builder: (ctx, _) {
-      final places = _barWords(ctx);
+      final words = _barWords(ctx);
+      // A phone's bar has room for five: Settings opens from Today there.
+      final phone = MediaQuery.sizeOf(ctx).width < _tabletWidth;
+      final places = phone ? Place.bar : Place.values;
       if (!c.signedIn) {
         return LacquerScreen(
           body: LacquerStatusView(
@@ -238,14 +242,14 @@ class _WorkspaceState extends State<_Workspace> {
         onStepChanged: c.showTourStep,
         child: LacquerScaffold(
           destinations: [
-            for (final p in Place.values)
+            for (final p in places)
               LacquerDestination(
                 icon: Icon(_places[p.index]),
-                label: Text(w.place(p), style: places),
+                label: Text(w.place(p), style: words),
               ),
           ],
-          selectedIndex: c.place.index,
-          onDestinationSelected: (i) => go(Place.values[i]),
+          selectedIndex: places.indexOf(phone ? c.place.inBar : c.place),
+          onDestinationSelected: (i) => go(places[i]),
           showNavigation: c.draft == null && c.openedProject == null,
           header: const _StintMark(),
           // The side column's foot: the account.
@@ -265,6 +269,7 @@ class _WorkspaceState extends State<_Workspace> {
               Place.tasks => tasks(),
               Place.projects => projectsPlace(),
               Place.time => time(),
+              Place.assistant => assistant(),
               Place.settings => settings(),
             },
           ),
@@ -332,3 +337,50 @@ const double _tabletWidth = 600;
 
 /// A coming row's height while the data loads.
 const double _rowHeight = 56;
+
+/// One of Stint's pages on Lacquer's screen: in a wide window in the middle of its
+/// room, with the foot under it.
+class _Page extends StatelessWidget {
+  const _Page({
+    this.topBar,
+    this.scroll = true,
+    this.maxWidth = LacquerScreen.pageWidth,
+    this.footer,
+    required this.body,
+  });
+  final Widget? topBar;
+  final bool scroll;
+  final double maxWidth;
+  final Widget? footer;
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) {
+    final margins =
+        2 * LacquerSpacing.pageMargin(MediaQuery.sizeOf(context).width);
+    return WidePage(
+      widest: maxWidth + margins,
+      builder: (context, beside, width) {
+        return LacquerScreen(
+          topBar: switch (topBar) {
+            final bar? => WideBar.across(
+              start: beside.start,
+              strip: const LacquerAppBar(title: SizedBox.shrink()),
+              child: bar,
+            ),
+            null => null,
+          },
+          scroll: scroll,
+          maxWidth: beside.start == 0
+              ? maxWidth
+              : beside.start + width - margins,
+          footer: footer,
+          body: Padding(
+            padding: EdgeInsetsDirectional.only(start: beside.start),
+            child: body,
+          ),
+        );
+      },
+    );
+  }
+}

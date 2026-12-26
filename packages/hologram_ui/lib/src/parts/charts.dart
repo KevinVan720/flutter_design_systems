@@ -7,8 +7,10 @@ import 'package:ui_core/ui_core.dart';
 import '../material/light.dart';
 import '../material/surface.dart';
 import '../theme/colors.dart';
+import '../theme/effects.dart';
 import '../theme/oklch.dart';
 import '../theme/theme.dart';
+import 'common.dart';
 import 'light_paint.dart';
 
 /// How a chart takes touches and clicks: a tap that picks, a drag that
@@ -281,10 +283,10 @@ HologramLight _barLight(
   );
   final core = color == theme.colors.light
       ? theme.colors.core
-      : hologramCoreOf(color, night: theme.isNight);
-  final day = !theme.isNight;
-  // By day a bar is a mark to read on a lit page: a denser body, and a rim
-  // that holds 3:1 against it.
+      : hologramCoreOf(color, night: theme.isDark);
+  final day = !theme.isDark;
+  // In light mode a bar is a mark to read on a lit page: a denser body, and a
+  // rim that holds 3:1 against it.
   final body = day ? math.min(1.0, light.ink * 1.7) : light.ink;
   final rim = day ? math.min(1.25, light.edge * 1.45) : light.edge;
   if (strength >= 1) {
@@ -301,7 +303,7 @@ HologramLight _barLight(
 }
 
 // A heatmap cell of [step] 1 to 4: the bars' light, from a faint plane to
-// the densest light (by day, the vivid body).
+// the densest light (in light mode, the vivid body).
 HologramLight _heatLight(
   HologramThemeData theme,
   Color color, {
@@ -318,15 +320,15 @@ HologramLight _heatLight(
     radius: 3,
   );
   final edge = const [0.6, 0.75, 0.9, 1.0][i];
-  if (theme.isNight) {
+  if (theme.isDark) {
     return light.copyWith(
       fill: light.fill * const [0.45, 0.95, 1.6, 2.4][i],
       edge: light.edge * edge,
       bloom: light.bloom * const [0.5, 0.8, 1.1, 1.5][i],
     );
   }
-  // By day the steps deepen from a pale film to a deep body of the light,
-  // so the least and the most stand apart from the page (3:1 and more).
+  // In light mode the steps deepen from a pale film to a deep body of the
+  // light, so the least and the most stand apart from the page (3:1 and more).
   final (_, chroma, hue) = hologramOklchOf(color);
   return light.copyWith(
     core: hologramOklch(
@@ -353,7 +355,7 @@ HologramLight _emptyCell(HologramThemeData theme, Color color) {
     light: color,
     core: color == theme.colors.light
         ? theme.colors.core
-        : hologramCoreOf(color, night: theme.isNight),
+        : hologramCoreOf(color, night: theme.isDark),
     fill: track.fill * 0.45,
     ink: track.ink * 0.45,
     edge: track.edge * 0.8,
@@ -406,6 +408,8 @@ class _Plot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.chartStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.chartStyle], const {});
@@ -710,7 +714,7 @@ class _Plot extends StatelessWidget {
               ink,
               emitterY: z,
               farY: math.min(top, z - 1),
-              fill: theme.isNight ? 0.16 : 0.6,
+              fill: theme.isDark ? 0.16 : 0.6,
               body: 0.5,
             );
           }
@@ -1376,6 +1380,7 @@ class HologramSparkline extends StatelessWidget {
     this.color,
     this.area = false,
     this.semanticLabel,
+    this.style,
   });
 
   /// Its values, oldest first.
@@ -1397,9 +1402,15 @@ class HologramSparkline extends StatelessWidget {
   /// What a screen reader says for it; nothing when null.
   final String? semanticLabel;
 
+  /// Its style over [HologramThemeData.chartStyle]: its own light
+  /// ([HologramEffects.asStyle]).
+  final RawStyle? style;
+
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.chartStyle], build);
+    if (own != null) return own;
     final ink = color ?? theme.colors.light;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final picture = SizedBox(
@@ -1437,7 +1448,7 @@ class HologramSparkline extends StatelessWidget {
               ink,
               emitterY: rect.bottom,
               farY: r.top,
-              fill: theme.isNight ? 0.16 : 0.6,
+              fill: theme.isDark ? 0.16 : 0.6,
               body: 0.5,
             );
           }
@@ -1557,10 +1568,18 @@ class HologramDonutChart extends StatelessWidget {
   final RawStyle? style;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    // No wider than the room it is given.
-    builder: (context, box) => _build(context, box.maxWidth),
-  );
+  Widget build(BuildContext context) {
+    final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [
+      style,
+      theme.donutChartStyle,
+    ], build);
+    if (own != null) return own;
+    return LayoutBuilder(
+      // No wider than the room it is given.
+      builder: (context, box) => _build(context, box.maxWidth),
+    );
+  }
 
   Widget _build(BuildContext context, double room) {
     final theme = HologramTheme.of(context);
@@ -1622,7 +1641,7 @@ class HologramDonutChart extends StatelessWidget {
                         c.light,
                         emitterY: rect.bottom,
                         farY: rect.top,
-                        fill: theme.isNight ? 0.05 : 0.3,
+                        fill: theme.isDark ? 0.05 : 0.3,
                         edge: 0.3,
                       );
                     },
@@ -1688,12 +1707,10 @@ class HologramDonutChart extends StatelessWidget {
                       inks[i],
                       emitterY: centre.dy + outer,
                       farY: centre.dy - outer,
-                      fill: theme.isNight
+                      fill: theme.isDark
                           ? (lit ? 0.46 : 0.3)
                           : (lit ? 0.5 : 0.55),
-                      body: theme.isNight
-                          ? (lit ? 0.9 : 0.55)
-                          : (lit ? 1 : 0.6),
+                      body: theme.isDark ? (lit ? 0.9 : 0.55) : (lit ? 1 : 0.6),
                       edge: lit ? 1 : 0.85,
                       bloom: lit ? 1.4 : 0.6,
                     );
@@ -1855,6 +1872,8 @@ class HologramGauge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.gaugeStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final t = theme.textTheme;
     final look = RawStyleOf([style, theme.gaugeStyle], const {});
@@ -1930,8 +1949,8 @@ class HologramGauge extends StatelessWidget {
                           run,
                           emitterY: centre.dy + r,
                           farY: centre.dy - r,
-                          fill: theme.isNight ? 0.08 : 0.5,
-                          edge: theme.isNight ? 0.36 : 0.45,
+                          fill: theme.isDark ? 0.08 : 0.5,
+                          edge: theme.isDark ? 0.36 : 0.45,
                         );
                         final sweep = d.valueAngle - d.startAngle;
                         if (sweep.abs() > 0.002) {
@@ -1947,7 +1966,7 @@ class HologramGauge extends StatelessWidget {
                             run,
                             emitterY: centre.dy + r,
                             farY: centre.dy - r,
-                            fill: theme.isNight ? 0.3 : 0.3,
+                            fill: theme.isDark ? 0.3 : 0.3,
                             body: 1,
                             edge: 0.95,
                             bloom: 1,
@@ -2099,6 +2118,8 @@ class HologramHeatmap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = HologramTheme.of(context);
+    final own = hologramOwnEffects(theme, [style, theme.heatmapStyle], build);
+    if (own != null) return own;
     final c = theme.colors;
     final l = RawWidgetsLocalizations.of(context);
     final look = RawStyleOf([style, theme.heatmapStyle], const {});
@@ -2434,6 +2455,7 @@ class HologramStat extends StatelessWidget {
             kind: HologramSurfaceKind.plane,
             states: states,
             color: look.sideColor,
+            effects: look.effects,
             radius: theme.panelRadius,
             child: Padding(
               padding:

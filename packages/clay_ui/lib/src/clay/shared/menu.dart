@@ -141,7 +141,7 @@ class _ClayMenuListState<T> extends State<ClayMenuList<T>> {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    // The menu floats a shade lighter than the clay at night, so it stands
+    // The menu floats a shade lighter than the clay in dark mode, so it stands
     // off the page it covers without a glow ([clayMenuFace]); an app's fill
     // tints it as a context menu's.
     final layered = RawStyleOf([widget.style, theme.menuStyle], const {});

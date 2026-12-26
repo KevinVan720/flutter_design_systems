@@ -11,8 +11,20 @@ extension _Today on _StudioState {
 
   Widget today() {
     final theme = context.brutalTheme;
-    return BrutalScreen(
-      topBar: bar(w.today, tour: true),
+    return _Page(
+      topBar: bar(
+        w.today,
+        spot: commandSpot,
+        actions: [
+          // A phone's bar has no place for Settings.
+          if (onPhone)
+            BrutalAppBarAction(
+              icon: const Icon(LucideIcons.settings2),
+              semanticLabel: w.settings,
+              onPressed: () => go(Place.settings),
+            ),
+        ],
+      ),
       body: loaded(
         () => LayoutBuilder(
           builder: (ctx, space) {
@@ -643,7 +655,7 @@ extension _Today on _StudioState {
           // to the hard focus shadow so its shape stays visible. The face is
           // the signal itself under its own words (onSignal holds 4.5:1 on
           // it); the eased signal is the focus and hover shadow's colour only:
-          // by night it lightened a green face under white words to 3.71:1.
+          // in dark mode it lightened a green face under white words to 3.71:1.
           final signalFace = signal && !focus;
           return AnimatedBrutalSurface(
             decoration: BrutalSurfaceDecoration(

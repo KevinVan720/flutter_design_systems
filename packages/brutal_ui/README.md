@@ -2,15 +2,15 @@
 
 Brutal is a neo-brutalist design system for Flutter: square controls on a 4-pixel grid, 2-pixel rules, one flat block
 of colour a screen and hard shadows under what you can press, across a full set of navigation, forms, lists, overlays
-and charts, in its own palette or yours, by day and by night.
+and charts, in its own palette or yours, in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop by day: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="25.2%" alt="Brutal on a 375 × 812 phone by day: the book list in ruled rows with flat colour tags, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="25.2%" alt="Brutal on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop by night: the same list and form on a near-black page, rules and shadows kept.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Brutal on a 375 × 812 phone by night: the book list and the bar of places on a near-black page.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Brutal on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in
@@ -52,14 +52,14 @@ dialog answered, and settings with Brutal's palette and two of the app's own.
 |---|---|
 | Shell and navigation | app, host, page route, app shell, shell action, screen, scaffold, app bar, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, pagination and more |
 | Forms | button, icon button, floating button, split button, button group, link, form field, field label, field message, text field, password field, search field, code field, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble and more |
+| Lists and data | list group, list tile, section header, swipe row, reorderable list, table, data table, description list, tree, block, surface, disclosure, rule, media, carousel, avatar, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, menu, popover, tooltip, hover card, tour |
-| Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline |
+| Feedback | tag, badge, notice, state view, progress bar, spinner, skeleton, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, bar chart, area chart, pie chart, sparkline, heatmap, gauge, stat |
 
 ## Colour
 
-Brutal ships one palette, its own, by day and by night: a signal orange and a lime lead block on a white page, black
+Brutal ships one palette, its own, in light and dark mode: a signal orange and a lime lead block on a white page, black
 words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeData.light()` and `.dark()`).
 
 - **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds Brutal round your signal (the
@@ -116,7 +116,7 @@ Every value Brutal draws is open.
   types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:brutal_ui/brutal_parts.dart` carries what a part is built
   from, for parts of your own.
-- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme by day and by night, the palette,
+- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme in light and dark mode, the palette,
   the page, the toasts), Brutal's page change, Brutal's scroll bar on a desktop (`BrutalScrollBehavior`), the default
   text style, ui_core's words and Flutter's widget words in the reader's language. Material or Cupertino widgets of your
   own under it read their own words: give `BrutalApp` their localization delegates.
@@ -141,10 +141,11 @@ Every value Brutal draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.7.0 and
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0 and
 lucide_icons_flutter.
 
 ## Licence and notices
 
-The package uses the BSD 3-Clause License. Space Grotesk uses the SIL Open Font License 1.1. Lucide icons use the ISC
-license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`.
+The package uses the BSD 3-Clause License. Space Grotesk and Space Mono use the SIL Open Font License 1.1. Lucide
+icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
+`THIRD_PARTY_NOTICES/`.

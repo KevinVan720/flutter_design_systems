@@ -34,6 +34,7 @@ void pixelRowGround(
   PixelThemeData theme,
   Set<WidgetState> states, {
   PixelRamp? selectedRamp,
+  PixelRelief? relief,
   bool selected = false,
 }) {
   final c = theme.colors;
@@ -42,7 +43,7 @@ void pixelRowGround(
   if (selected) {
     final r = selectedRamp ?? c.fill;
     canvas.shape(s, pressed ? r.shade : r.face);
-    if (theme.effects.bevels) {
+    if ((relief ?? theme.relief).bevels) {
       final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
       canvas
         ..runs(light, r.light)
@@ -167,7 +168,7 @@ class PixelDisclosure extends StatelessWidget {
           final glyph = off ? c.textFaint : look.glyph(c.textMuted);
           final room =
               look.artPadding(grid, Directionality.of(context)) ??
-              (left: 3, top: 3, right: 3, bottom: 3);
+              pixelRoom(theme, (left: 3, top: 3, right: 3, bottom: 3));
           final words = pixelLabel(
             title,
             style: look.text(theme.textTheme.label),
@@ -180,7 +181,7 @@ class PixelDisclosure extends StatelessWidget {
               shown: states.contains(WidgetState.focused),
               gap: -2,
               child: PixelPaint(
-                minSize: (0, 20),
+                minSize: (0, pixelLeast(theme, 20)),
                 painter: (canvas) => pixelRowGround(
                   canvas,
                   theme,
@@ -356,7 +357,7 @@ class PixelAccordion<T> extends StatelessWidget {
           ? PixelPaint(
               painter: (canvas) => canvas.window(
                 colors: c,
-                effects: theme.effects,
+                effects: look.relief(theme.relief),
                 ramp: look.ramp(c.surface),
                 corner: look.cornerSteps(
                   PixelCorners.medium,
@@ -449,7 +450,7 @@ class PixelTable extends StatelessWidget {
     final look = PixelStyleOf([style, theme.tableStyle], const {});
     final room =
         look.artPadding(grid, Directionality.of(context)) ??
-        (left: 3, top: 2, right: 3, bottom: 2);
+        pixelRoom(theme, (left: 3, top: 2, right: 3, bottom: 2));
     final rule = look.outline(c.edge);
     Widget cell(int i, Widget child, {required bool header}) => KeyedSubtree(
       child: Semantics(
@@ -625,7 +626,7 @@ class PixelDataTable<R> extends StatelessWidget {
     final base = PixelStyleOf(layers, const {});
     final room =
         base.artPadding(grid, Directionality.of(context)) ??
-        (left: 3, top: 2, right: 3, bottom: 2);
+        pixelRoom(theme, (left: 3, top: 2, right: 3, bottom: 2));
     final pad = EdgeInsets.fromLTRB(
       room.left * u,
       room.top * u,
@@ -640,7 +641,7 @@ class PixelDataTable<R> extends StatelessWidget {
       painter: (canvas) {
         canvas.well(
           colors: c,
-          effects: theme.effects,
+          effects: base.relief(theme.relief),
           corner: PixelCorners.small,
           fill: mark == RawDataTableSelection.none
               ? null
@@ -804,6 +805,7 @@ class PixelDataTable<R> extends StatelessWidget {
                   row.states,
                   selected: row.selected,
                   selectedRamp: ramp,
+                  relief: look.relief(theme.relief),
                 ),
                 foregroundPainter: (canvas) {
                   if (!last && !row.selected) {
@@ -931,6 +933,7 @@ class PixelTree<T extends Object> extends StatelessWidget {
       rowBuilder: (context, item) {
         final look = PixelStyleOf(layers, item.states);
         final ramp = look.ramp(c.fill);
+        final up = pixelRoom(theme, (left: 3, top: 2, right: 3, bottom: 2)).top;
         final off = item.states.contains(WidgetState.disabled);
         final ink = off
             ? c.textFaint
@@ -945,20 +948,21 @@ class PixelTree<T extends Object> extends StatelessWidget {
             shown: item.states.contains(WidgetState.focused),
             gap: -2,
             child: PixelPaint(
-              minSize: (0, 16),
+              minSize: (0, pixelLeast(theme, 16)),
               painter: (canvas) => pixelRowGround(
                 canvas,
                 theme,
                 item.states,
                 selected: item.selected,
                 selectedRamp: ramp,
+                relief: look.relief(theme.relief),
               ),
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   (3 + item.row.depth * 8) * u,
-                  2 * u,
+                  up * u,
                   3 * u,
-                  2 * u,
+                  up * u,
                 ),
                 child: IconTheme.merge(
                   data: IconThemeData(color: glyph),
@@ -1114,7 +1118,7 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
       proxyDecorator: (child, index, animation) => PixelPaint(
         painter: (canvas) => canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: base.relief(theme.relief),
           ramp: base.ramp(c.surface),
           corner: PixelCorners.small,
         ),
@@ -1271,7 +1275,7 @@ class PixelSwipeActions extends StatelessWidget {
                           ? Color.lerp(ramp.face, ramp.light, 0.5)!
                           : ramp.face),
               );
-              if (theme.effects.bevels) {
+              if (look.relief(theme.relief).bevels) {
                 final (light, shade) = s.erode().bevel(rtl: canvas.rtl);
                 canvas
                   ..runs(light, pressed ? ramp.band : ramp.light)
@@ -1378,6 +1382,7 @@ class PixelRefreshIndicator extends StatelessWidget {
                 mode: details.mode,
                 progress: details.progress,
                 ramp: look.ramp(theme.colors.surface),
+                relief: look.relief(theme.relief),
                 ink: look.words(theme.colors.linkText),
               ),
             ),
@@ -1400,6 +1405,7 @@ class PixelRefreshPips extends StatefulWidget {
     required this.mode,
     required this.progress,
     this.ramp,
+    this.relief,
     this.ink,
   });
 
@@ -1411,6 +1417,9 @@ class PixelRefreshPips extends StatefulWidget {
 
   /// The tile's ramp; the surface's when null.
   final PixelRamp? ramp;
+
+  /// How far the tile stands out; the theme's when null.
+  final PixelRelief? relief;
 
   /// The lit pips' colour; the link colour when null.
   final Color? ink;
@@ -1481,7 +1490,7 @@ class _PixelRefreshPipsState extends State<PixelRefreshPips>
       painter: (canvas) {
         canvas.window(
           colors: c,
-          effects: theme.effects,
+          effects: widget.relief ?? theme.relief,
           ramp: widget.ramp,
           corner: PixelCorners.medium,
           raised: false,
@@ -1642,7 +1651,7 @@ class PixelListGroup extends StatelessWidget {
         PixelPaint(
           painter: (canvas) => canvas.well(
             colors: c,
-            effects: theme.effects,
+            effects: look.relief(theme.relief),
             corner: PixelCorners.small,
           ),
           child: Padding(

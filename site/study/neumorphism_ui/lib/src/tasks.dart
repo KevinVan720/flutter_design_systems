@@ -49,7 +49,7 @@ extension _TaskDesk on _WorkspaceState {
                             ),
                     ),
                   ),
-                  emptyDetailBuilder: (_) => NeumorphicScaffold(
+                  emptyDetailBuilder: (_) => _Page(
                     scroll: false,
                     body: _centred(
                       SizedBox(
@@ -184,10 +184,7 @@ extension _TaskDesk on _WorkspaceState {
       if (c.selecting) _selectionBar(),
     ];
     if (c.state != DataState.ready) {
-      return NeumorphicScaffold(
-        topBar: topBar,
-        body: data(() => const SizedBox()),
-      );
+      return _Page(topBar: topBar, body: data(() => const SizedBox()));
     }
     // An empty list stands in the same page as a full one, so the search
     // field the reader is typing in stays where it is (rebuilt elsewhere,
@@ -299,7 +296,7 @@ extension _TaskDesk on _WorkspaceState {
         ),
         if (!c.selecting)
           PositionedDirectional(
-            end: t.desk ? 48 : 20,
+            end: (t.desk ? 48 : 20) + (table ? WideWindow.sideOf(context) : 0),
             bottom: t.desk ? 32 : 20,
             child: NeumorphicButton.filled(
               icon: Icon(LucideIcons.listPlus),

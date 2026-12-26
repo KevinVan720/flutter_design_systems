@@ -1,6 +1,14 @@
 # Work mark: `FrostedWorkMark`
 
-A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag. Use it where several things go on beside each other; use circular progress for one thing whose end is known.
+A work mark says how a piece of work stands: waiting, working, needs you, paused, done or failed. It is small enough for a list row, a timeline, a button or a tag.
+
+**Use it** where several things go on beside each other, such as files being sent.
+
+**Use instead:**
+
+- [`FrostedLinearProgressIndicator`](linear-progress.md) when it is known how much is left.
+- [`FrostedStatusView`](status-view.md) when a part of the page could not be shown.
+- [`FrostedTag`](tag.md) for a state that isn’t work, such as Draft or Paid.
 
 ## How it is made
 

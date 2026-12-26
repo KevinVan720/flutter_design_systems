@@ -22,7 +22,7 @@ import 'theme.dart';
 /// danger colour. Built on ui_core's RawInputDecorator.
 ///
 /// ```dart
-/// LacquerFieldset(labelText: 'Reading', children: [LacquerSwitchListTile(title: const Text('Night pages'), value: night, onChanged: setNight, contentPadding: EdgeInsets.zero)])
+/// LacquerFieldset(labelText: 'Reading', children: [LacquerSwitchListTile(title: const Text('Dark pages'), value: night, onChanged: setNight, contentPadding: EdgeInsets.zero)])
 /// ```
 class LacquerFieldset extends StatelessWidget {
   /// A fieldset round [children].

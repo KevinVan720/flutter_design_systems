@@ -49,6 +49,10 @@ import 'package:design_system_examples/components/toggle-group/lacquer/choose_la
 import 'package:design_system_examples/ledger/theme.dart' as ledger_look;
 import 'package:design_system_examples/components/toggle-group/ledger/choose_layout.dart'
     as ledger;
+import 'package:design_system_examples/liquid_glass/theme.dart'
+    as liquid_glass_look;
+import 'package:design_system_examples/components/toggle-group/liquid_glass/choose_layout.dart'
+    as liquid_glass;
 import 'package:design_system_examples/material/theme.dart' as material_look;
 import 'package:design_system_examples/components/toggle-group/material/choose_layout.dart'
     as material;
@@ -101,6 +105,10 @@ final _examples = <String, (_Wrap, Widget Function())>{
   'keycap': (keycap_look.wrapLook, () => const keycap.ChooseLayout()),
   'lacquer': (lacquer_look.wrapLook, () => const lacquer.ChooseLayout()),
   'ledger': (ledger_look.wrapLook, () => const ledger.ChooseLayout()),
+  'liquid_glass': (
+    liquid_glass_look.wrapLook,
+    () => const liquid_glass.ChooseLayout(),
+  ),
   'material': (material_look.wrapLook, () => const material.ChooseLayout()),
   'material_expressive': (
     material_expressive_look.wrapLook,

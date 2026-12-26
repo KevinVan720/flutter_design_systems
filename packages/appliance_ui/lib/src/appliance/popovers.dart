@@ -167,6 +167,7 @@ class ApplianceHoverCard extends StatelessWidget {
     required this.card,
     this.width = 280,
     this.style,
+    this.controller,
   });
 
   /// What it is about.
@@ -185,6 +186,10 @@ class ApplianceHoverCard extends StatelessWidget {
   /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
+  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
+  /// one of its own.
+  final MenuController? controller;
+
   @override
   Widget build(BuildContext context) => RawPopover(
     motion: RawMotion.spring(
@@ -193,6 +198,7 @@ class ApplianceHoverCard extends StatelessWidget {
       stiffness: applianceSpringOf(ApplianceTheme.of(context).motion.lid)
           .stiffness,
     ),
+    controller: controller,
     trigger: RawPopoverTrigger.hover,
     focusOnOpen: false,
     placement: RawPopoverPlacement(
@@ -327,9 +333,9 @@ class ApplianceTooltip extends StatelessWidget {
   }
 }
 
-// A tooltip's glass: by night smoked glass in a metal bezel; by day a pale
-// LCD in a dark bezel, standing off the panel on a soft shadow.
-// A tooltip's glass: its corner two under a small key's ([radius]), or the
+// A tooltip's glass: in dark mode smoked glass in a metal bezel; in light mode
+// a pale LCD in a dark bezel, standing off the panel on a soft shadow. A
+// tooltip's glass: its corner two under a small key's ([radius]), or the
 // corners a style gives it ([radii]), its bezel drawn round them.
 Decoration _tooltipGlass(
   ApplianceColors c,

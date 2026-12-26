@@ -3,8 +3,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'kit.dart';
 
-/// The core parts in their states, with the view's controls on top: by day
-/// or by night, and the effects preset.
+/// The core parts in their states, with the view's controls on top: in light
+/// or dark mode, and the effects preset.
 class CoreSheet extends StatefulWidget {
   /// The sheet, showing [night] and [effects] and changing them through
   /// [onNight] and [onEffects].
@@ -16,13 +16,13 @@ class CoreSheet extends StatefulWidget {
     required this.onEffects,
   });
 
-  /// Whether the gallery is by night.
+  /// Whether the gallery is in dark mode.
   final bool night;
 
   /// The effects preset.
   final HologramEffects effects;
 
-  /// Called to switch between night and day.
+  /// Called to switch between dark and light mode.
   final ValueChanged<bool> onNight;
 
   /// Called with a preset chosen.

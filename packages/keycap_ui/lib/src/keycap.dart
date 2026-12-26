@@ -6,7 +6,9 @@ export 'keycap/charts.dart';
 export 'keycap/localizations.dart';
 export 'keycap/stat_message.dart';
 export 'keycap/data_views.dart';
+export 'keycap/animated_rows.dart';
 export 'keycap/app.dart';
+export 'keycap/arriving_text.dart';
 export 'keycap/button.dart';
 export 'keycap/cap.dart'
     hide
@@ -26,13 +28,16 @@ export 'keycap/cap.dart'
         keycapTextOf,
         keycapWellStyle;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
+export 'keycap/code_block.dart';
 export 'keycap/containers.dart';
+export 'keycap/counter.dart';
 export 'keycap/dates.dart';
 export 'keycap/display.dart';
 export 'keycap/editing.dart';
 export 'keycap/feedback.dart';
 export 'keycap/fields.dart';
 export 'keycap/fieldset.dart';
+export 'keycap/follow_end.dart';
 export 'keycap/fonts.dart'
     hide keycapCapHeightFactor, keycapFontPackage, keycapRegisteredFamily;
 export 'keycap/lists.dart' hide KeycapValueCap;
@@ -46,7 +51,10 @@ export 'keycap/select.dart'
     hide KeycapMenuLayer, KeycapMenuPanel, KeycapMenuReveal, KeycapMenuRow;
 export 'keycap/sheets.dart';
 export 'keycap/sliders.dart';
+export 'keycap/sound_bars.dart';
+export 'keycap/swap.dart';
 export 'keycap/text_field.dart';
 export 'keycap/theme.dart' hide keycapGivenBack;
 export 'keycap/tour.dart';
 export 'keycap/wayfinding.dart';
+export 'keycap/work_mark.dart';
