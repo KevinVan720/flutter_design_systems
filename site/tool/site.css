@@ -267,7 +267,7 @@ code { font-family: var(--mono); }
 .hljs-string, .hljs-subst { color: #2b6845; }
 .hljs-title, .hljs-type, .hljs-built_in { color: #325e89; }
 .hljs-comment { color: #646e5d; }
-.reference, .behaviour, .example + .example { margin-top: 35px; }
+.reference, .behaviour, .example + .example, .without { margin-top: 35px; }
 .api { overflow-wrap: anywhere; text-align: right; font-size: 13px; }
 dl { margin-top: 12px; border-top: 1px solid var(--line); }
 dl div { display: grid; grid-template-columns: minmax(100px,30%) 1fr; padding: 10px 0; gap: 15px; border-bottom: 1px solid var(--line); font-size: 14px; }

@@ -7,5 +7,8 @@
     "onActivate": "Called when a row is opened (Enter, or a double tap).",
     "flexOf": "A column's share of the width; 1 when null.",
     "selectAllLabel": "What a screen reader calls the box that chooses the page."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

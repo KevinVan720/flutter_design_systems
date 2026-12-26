@@ -9,5 +9,8 @@
     "optimum": "The best measure, which decides which range is good.",
     "semanticLabel": "What is measured, for a screen reader.",
     "semanticValue": "How a screen reader says the measure."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

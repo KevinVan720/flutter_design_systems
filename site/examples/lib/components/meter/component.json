@@ -1,8 +1,12 @@
 {
-  "order": 99,
+  "order": 103,
   "group": "Feedback",
   "title": "Meter",
   "examples": {
-    "check-capacity": "Check room capacity"
+    "check-capacity": "Check room capacity",
+    "split-storage": "Show what uses the storage"
+  },
+  "examplePreviewHeights": {
+    "split-storage": { "phonePreviewHeight": 290 }
   }
 }

@@ -6,5 +6,8 @@
     "label": "Names the measured quantity.",
     "high": "Sets the threshold for a high reading.",
     "valueLabel": "Supplies the text used to describe the amount."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

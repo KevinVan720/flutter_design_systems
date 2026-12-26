@@ -227,7 +227,15 @@ class Component {
       },
       opens = data['opens'] as String?,
       openText = data['openText'] as String?,
-      examples = (data['examples'] as Json).cast<String, String>();
+      examples = (data['examples'] as Json).cast<String, String>(),
+      examplePreviewHeights = {
+        for (final MapEntry(:key, :value)
+            in ((data['examplePreviewHeights'] as Json?) ?? const {}).entries)
+          key: (
+            previewHeight: (value! as Json)['previewHeight'] as int?,
+            phonePreviewHeight: value['phonePreviewHeight'] as int?,
+          ),
+      };
 
   final String slug;
   final Directory folder;
@@ -245,6 +253,12 @@ class Component {
   final Map<String, ({int? previewHeight, int? phonePreviewHeight})>
   lookPreviewHeights;
 
+  /// An example's own heights where it needs another room than the page's
+  /// other examples. They hold in every look; `look/example` names one in one
+  /// look.
+  final Map<String, ({int? previewHeight, int? phonePreviewHeight})>
+  examplePreviewHeights;
+
   /// How the part opens, for a part that does ('click' or 'hover'): its frame holds it open too, which
   /// site/tool/preview_fit_test.mjs checks.
   final String? opens;
@@ -252,18 +266,29 @@ class Component {
   /// What the check types into the part's field when a click opens nothing (a combobox that suggests as you type).
   final String? openText;
 
-  /// The preview's height in [look].
-  int? previewHeightIn(String look) =>
-      lookPreviewHeights[look]?.previewHeight ?? previewHeight;
+  /// The preview's height of [example] in [look].
+  int? previewHeightIn(String look, String example) =>
+      examplePreviewHeights['$look/$example']?.previewHeight ??
+      examplePreviewHeights[example]?.previewHeight ??
+      lookPreviewHeights[look]?.previewHeight ??
+      previewHeight;
 
-  /// The preview's height at phone width in [look].
-  int? phonePreviewHeightIn(String look) =>
-      lookPreviewHeights[look]?.phonePreviewHeight ?? phonePreviewHeight;
+  /// The preview's height of [example] at phone width in [look].
+  int? phonePreviewHeightIn(String look, String example) =>
+      examplePreviewHeights['$look/$example']?.phonePreviewHeight ??
+      examplePreviewHeights[example]?.phonePreviewHeight ??
+      lookPreviewHeights[look]?.phonePreviewHeight ??
+      phonePreviewHeight;
   final Map<String, String> examples;
   late final api = {
     for (final look in looks.keys)
       look: readJson(folder.uri.resolve('$look/api.json')),
   };
+
+  /// Why [look] has no such [example] ("without" in its api.json); null: it
+  /// has one.
+  String? without(String look, String example) =>
+      (api[look]!['without'] as Json?)?[example] as String?;
 }
 
 Map<String, Component> discoverComponents() {
@@ -317,6 +342,22 @@ Map<String, Component> discoverComponents() {
         );
       }
     }
+    for (final MapEntry(key: name, value: own)
+        in component.examplePreviewHeights.entries) {
+      final [...look, example] = name.split('/');
+      if (!component.examples.containsKey(example) ||
+          look.length > 1 ||
+          !look.every(looks.containsKey) ||
+          (own.previewHeight == null && own.phonePreviewHeight == null) ||
+          [
+            own.previewHeight,
+            own.phonePreviewHeight,
+          ].any((height) => height != null && height <= 0)) {
+        throw StateError(
+          '$slug: examplePreviewHeights needs one of its examples, or look/example, with a positive previewHeight or phonePreviewHeight: $name',
+        );
+      }
+    }
     for (final entry in component.api.entries) {
       final config = entry.value;
       if (config.containsKey('gap')) {
@@ -326,10 +367,26 @@ Map<String, Component> discoverComponents() {
           continue;
         }
       } else if (config['widget'] is String && config['parameters'] is Json) {
-        continue;
+        final without = (config['without'] as Json?) ?? const {};
+        if (without.length < component.examples.length &&
+            without.entries.every(
+              (e) =>
+                  component.examples.containsKey(e.key) &&
+                  e.value is String &&
+                  (e.value! as String).trim().isNotEmpty,
+            ) &&
+            ((config['also'] as List?) ?? const []).every(
+              (part) =>
+                  part is Json &&
+                  part['widget'] is String &&
+                  part['parameters'] is Json,
+            )) {
+          continue;
+        }
       }
       throw StateError(
-        '$slug/${entry.key}/api.json needs widget and parameters, or a gap reason',
+        '$slug/${entry.key}/api.json needs widget and parameters, or a gap reason; '
+        '"without" gives a reason for some of the examples, "also" more widgets with their parameters',
       );
     }
     entries.add(component);
@@ -483,6 +540,7 @@ void generateRoutes([String build = 'all']) {
       final config = component.api[id]!;
       if (config.containsKey('gap')) continue;
       for (final example in component.examples.keys) {
+        if (component.without(id, example) != null) continue;
         final alias = 'example${builders.length}';
         final path = sourcePath(id, slug, example);
         if (!File.fromUri(libraries.uri.resolve(path)).existsSync()) {
@@ -638,6 +696,13 @@ String apiReference(Json look, Json entry) {
   return 'https://pub.dev/documentation/$package/latest/${entry['apiPath'] ?? '$library/${widget.contains('.') ? '${widget.replaceAll('.', '/')}.html' : '$widget$suffix'}'}';
 }
 
+/// Why the look [id] has no such part, or no such example.
+String gapText(String id, String reason) =>
+    '<p class="gap">${escape(gapWords(id, reason))}</p>';
+
+String gapWords(String id, String reason) =>
+    isReference(id) ? reason : 'Not in ${looks[id]!['name']}: $reason';
+
 String bodyFor(
   String id,
   String slug,
@@ -646,15 +711,20 @@ String bodyFor(
 ) {
   final look = looks[id]!;
   final entry = component.api[id]!;
-  if (entry['gap'] case final String reason) {
-    return isReference(id)
-        ? '<p class="gap">${escape(reason)}</p>'
-        : '<p class="gap">Not in ${escape(look['name'])}: ${escape(reason)}</p>';
-  }
-  final keyboardNote = entry['keyboardNote'] as String?;
+  if (entry['gap'] case final String reason) return gapText(id, reason);
   final result = StringBuffer();
   for (final MapEntry(key: example, value: heading)
       in component.examples.entries) {
+    if (component.without(id, example) case final reason?) {
+      result.write('''
+<section class="without" id="$example">
+  <div class="section-title"><h2>${escape(heading)}</h2><a class="permalink" href="#$example" aria-label="Link to ${escape(heading)}">#</a></div>
+  ${gapText(id, reason)}
+</section>
+''');
+      continue;
+    }
+    final keyboardNote = noteFor(entry, example);
     final (:path, code: source) = exampleSource(id, slug, example);
     final code = highlight.parse(source, language: 'dart').toHtml();
     result.write('''
@@ -676,7 +746,7 @@ String bodyFor(
         <button type="button" data-setting="scale" aria-label="Double text size" aria-pressed="false"><span aria-hidden="true" class="type-icon">Aa</span><span data-value>100%</span></button>
       </div>
     </div>
-    <div class="stage"><div class="viewport"${component.previewHeightIn(id) == null ? '' : ' data-height="${component.previewHeightIn(id)}"'}${component.phonePreviewHeightIn(id) == null ? '' : ' data-phone-height="${component.phonePreviewHeightIn(id)}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
+    <div class="stage"><div class="viewport"${component.previewHeightIn(id, example) == null ? '' : ' data-height="${component.previewHeightIn(id, example)}"'}${component.phonePreviewHeightIn(id, example) == null ? '' : ' data-phone-height="${component.phonePreviewHeightIn(id, example)}"'}><div class="frame"><iframe loading="lazy" title="${escape(look['name'])} ${escape(component.title)} interactive example"></iframe></div></div></div>
     <div class="caption"><span><i class="status-dot" aria-hidden="true"></i>Flutter preview <span class="frame-size"></span></span><a class="open-preview" target="_blank" rel="noopener">Open preview <span aria-hidden="true">↗</span></a></div>
     </div>
     <div class="source" role="tabpanel" id="$example-code" aria-labelledby="$example-code-tab" hidden>
@@ -687,16 +757,32 @@ String bodyFor(
 </section>
 ''');
   }
-  final params = entry['parameters'] as Json;
-  final widget = entry['widget'] as String;
-  final reference = apiReference(look, entry);
-  result.write('''
-<section class="reference" id="parameters">
-  <div class="section-title"><h2>Parameters</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
+  for (final (i, part) in apiParts(entry).indexed) {
+    final params = part['parameters'] as Json;
+    final widget = part['widget'] as String;
+    final reference = apiReference(look, part);
+    result.write('''
+<section class="reference" id="parameters${i == 0 ? '' : '-${i + 1}'}">
+  <div class="section-title"><h2>${i == 0 ? 'Parameters' : 'Parameters of ${escape(widget)}'}</h2><a class="api" href="${escape(reference)}">$widget API ↗</a></div>
   <dl>${params.entries.map((p) => '<div><dt><code>${escape(p.key)}</code></dt><dd>${inlineCode(p.value)}</dd></div>').join()}</dl>
 </section>''');
+  }
   return result.toString();
 }
+
+/// The look's note to [example]: its keyboardNote, one for every example or a
+/// map from an example to its own.
+String? noteFor(Json entry, String example) => switch (entry['keyboardNote']) {
+  final Json notes => notes[example] as String?,
+  final note => note as String?,
+};
+
+/// The widgets a component's page lists the parameters of: the one its
+/// api.json names, and those under "also".
+List<Json> apiParts(Json entry) => [
+  entry,
+  ...((entry['also'] as List?) ?? const []).cast<Json>(),
+];
 
 /// When to use a component, and what to use in its place.
 String whenToUse(PageWords words, String root) {

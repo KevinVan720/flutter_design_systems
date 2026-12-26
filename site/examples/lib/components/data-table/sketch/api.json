@@ -6,5 +6,8 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Called when a row is opened (Enter, a double press).",
     "emptyText": "What it says with no rows; null: the app's \"No results\"."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

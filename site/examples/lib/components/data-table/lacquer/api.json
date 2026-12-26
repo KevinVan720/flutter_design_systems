@@ -6,5 +6,8 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "A row opened (Enter, or a double tap).",
     "empty": "The widget shown when there are no results."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

@@ -3,5 +3,9 @@
   "parameters": {
     "labelText": "The label above the field.",
     "onChanged": "Called when the text changes."
+  },
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
   }
 }

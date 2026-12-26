@@ -1,9 +1,10 @@
 {
-  "order": 59,
+  "order": 61,
   "group": "Containers",
   "title": "Data table",
   "phonePreviewHeight": 270,
   "examples": {
-    "sort-stock": "Sort the stock list"
+    "sort-stock": "Sort the stock list",
+    "open-order": "Open a row"
   }
 }

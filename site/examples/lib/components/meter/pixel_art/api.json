@@ -7,5 +7,8 @@
     "high": "Past this the bar turns to the danger colour; never when null.",
     "low": "Under this the bar warns; never when null.",
     "optimum": "Where the reading is best: it decides which side of low and high is good."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

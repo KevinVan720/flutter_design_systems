@@ -27,5 +27,9 @@
     "maxLines": "The most lines the field grows to; null for no limit.",
     "minLines": "The fewest lines it shows.",
     "style": "Overrides, over `SketchThemeData.textFieldStyle`: `RawStyle.backgroundColor` the background inside, `RawStyle.sideColor` the line, `RawStyle.foregroundColor` the text, `RawStyle.textStyle` their style, `RawStyle.minimumSize` its height, `RawStyle.corners` each corner's step (one per corner)."
+  },
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
   }
 }

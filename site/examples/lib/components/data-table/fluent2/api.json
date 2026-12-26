@@ -5,6 +5,7 @@
     "cell": "A cell's text.",
     "semanticLabel": "What a screen reader calls it.",
     "selectable": "Whether rows can be ticked.",
-    "onActivate": "Told a row Enter or a press opens."
+    "onActivate": "Told a row Enter or a press opens.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }

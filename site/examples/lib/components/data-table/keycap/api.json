@@ -6,5 +6,8 @@
     "onActivate": "Opens a row.",
     "style": "Overrides, over KeycapThemeData.tableStyle.",
     "cellText": "A cell's text."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

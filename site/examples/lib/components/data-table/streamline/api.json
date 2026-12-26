@@ -8,5 +8,8 @@
     "flexOf": "A column's share of the width; 1 when null.",
     "selectAllLabel": "What a screen reader calls the latch that chooses the page.",
     "emptyLabel": "What shows when there are no rows."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

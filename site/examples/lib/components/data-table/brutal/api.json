@@ -7,5 +7,8 @@
     "onActivate": "A row's Enter, or its press when the table does not select.",
     "emptyText": "What it says when no row matches.",
     "style": "Its style, over BrutalThemeData.dataTableStyle."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

@@ -4,5 +4,8 @@
     "value": "Occupied fraction between zero and one.",
     "label": "Names the measured quantity.",
     "high": "Sets the threshold for a high reading."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

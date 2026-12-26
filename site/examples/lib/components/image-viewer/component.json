@@ -1,0 +1,11 @@
+{
+  "order": 93,
+  "group": "Overlays",
+  "title": "Image viewer",
+  "examples": {
+    "open-photos": "Open a photo"
+  },
+  "opens": "click",
+  "previewHeight": 560,
+  "phonePreviewHeight": 560
+}

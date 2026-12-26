@@ -6,5 +6,8 @@
     "aspectRatio": "Its width over its height.",
     "placeholder": "What shows until the picture loads.",
     "style": "Overrides the component’s themed appearance for this instance."
+  },
+  "without": {
+    "compare-edit": "It comes with the next version."
   }
 }

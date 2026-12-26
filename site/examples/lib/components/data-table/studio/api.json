@@ -7,5 +7,8 @@
     "onActivate": "Opens a row (Enter, a double press).",
     "emptyText": "What it says with no rows.",
     "style": "Its style, over StudioThemeData.dataTableStyle."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

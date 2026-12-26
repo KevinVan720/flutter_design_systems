@@ -8,5 +8,8 @@
     "sortedHint": "What a screen reader hears after a sorted header's name.",
     "style": "Overrides, over `HologramThemeData.dataTableStyle`, for each state: the rows' and the rules' light (`sideColor`), the cells' words (`foregroundColor`, `textStyle`), the corners (`borderRadius`) and the cells' padding (`padding`)."
   },
-  "keyboardNote": "A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last."
+  "keyboardNote": "A sortable header is a key: Enter or Space sorts by it. The rows are one Tab stop: Up and Down move between them, Home and End go to the first and last.",
+  "without": {
+    "open-order": "It comes with the next version."
+  }
 }

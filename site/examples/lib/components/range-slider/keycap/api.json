@@ -8,5 +8,8 @@
     "endLabel": "The upper key's.",
     "onChanged": "Called as it changes; null turns it off.",
     "divisions": "How many steps the track has; smooth when null."
+  },
+  "without": {
+    "show-prices": "It comes with the next version."
   }
 }

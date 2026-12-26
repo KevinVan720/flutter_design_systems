@@ -6,5 +6,8 @@
     "caption": "Words under the frame.",
     "placeholderIcon": "Shown while there is no `child`.",
     "semanticLabel": "What the picture shows, for a screen reader."
+  },
+  "without": {
+    "compare-edit": "It comes with the next version."
   }
 }

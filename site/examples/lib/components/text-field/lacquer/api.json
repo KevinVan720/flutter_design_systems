@@ -28,5 +28,9 @@
     "leading": "An icon at its start.",
     "trailing": "An icon or a button at its end.",
     "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+  },
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
   }
 }

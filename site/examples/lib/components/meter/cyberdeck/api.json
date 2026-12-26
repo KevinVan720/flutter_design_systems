@@ -7,5 +7,8 @@
     "warningAt": "Threshold above which the gauge turns to `CyberdeckColors.warning`.",
     "dangerAt": "Threshold above which the gauge turns to `CyberdeckColors.danger`.",
     "style": "Overrides, over `CyberdeckThemeData.progressStyle`."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

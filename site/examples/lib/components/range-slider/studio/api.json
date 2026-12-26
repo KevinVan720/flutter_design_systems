@@ -7,5 +7,8 @@
     "startLabel": "Names the lower price.",
     "endLabel": "Names the upper price.",
     "onChanged": "Receives the updated bounds."
+  },
+  "without": {
+    "show-prices": "It comes with the next version."
   }
 }

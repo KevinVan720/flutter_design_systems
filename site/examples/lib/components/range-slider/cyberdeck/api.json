@@ -9,5 +9,8 @@
     "startLabel": "Semantic label for the start thumb.",
     "endLabel": "Semantic label for the end thumb.",
     "style": "Overrides, over `CyberdeckThemeData.sliderStyle`."
+  },
+  "without": {
+    "show-prices": "It comes with the next version."
   }
 }

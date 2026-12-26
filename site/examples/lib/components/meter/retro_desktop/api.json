@@ -4,5 +4,8 @@
     "value": "Current number of occupants.",
     "max": "The maximum value.",
     "label": "Names the measured quantity."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

@@ -8,5 +8,9 @@
     "onChanged": "Called on every change.",
     "controller": "The text's controller; the field keeps its own when null.",
     "style": "Overrides, over `HologramThemeData.textFieldStyle`."
+  },
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
   }
 }

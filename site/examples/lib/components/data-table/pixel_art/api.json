@@ -6,5 +6,8 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Opens a row.",
     "style": "Overrides, over PixelThemeData.dataTableStyle."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

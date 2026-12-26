@@ -9,5 +9,8 @@
     "fit": "How the image is fitted into its allotted area.",
     "alignment": "Which part of the image remains visible when cropped.",
     "width": "Sets the width of the media frame."
+  },
+  "without": {
+    "compare-edit": "It comes with the next version."
   }
 }

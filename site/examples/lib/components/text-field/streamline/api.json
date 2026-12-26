@@ -8,5 +8,9 @@
     "helperText": "Help under the field.",
     "errorText": "An error under the field; the red jewel at the window's end lights."
   },
-  "keyboardNote": "The window is cut into the enamel; focus lights a lamp round the window's rim."
+  "keyboardNote": "The window is cut into the enamel; focus lights a lamp round the window's rim.",
+  "without": {
+    "take-suggestion": "It comes with the next version.",
+    "edit-in-place": "It comes with the next version."
+  }
 }

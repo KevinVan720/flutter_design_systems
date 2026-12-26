@@ -11,5 +11,8 @@
     "semanticLabel": "What a screen reader calls it.",
     "semanticValue": "The reading's words for a screen reader; its percentage when null.",
     "style": "Overrides, over `HologramThemeData.meterStyle`: the lit cells' light (`sideColor`, over the tone of how good the value is)."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

@@ -74,20 +74,26 @@ void componentText(
         : 'The code and the parameters below are those of ${textLink(name, textPath('looks', id))}, package [`$package`](https://pub.dev/packages/$package), added with `flutter pub add $package`. The same page in another look: $others.',
     if (entry['gap'] case final String reason) ...[
       '## ${component.examples.values.first}',
-      isReference(id) ? reason : 'Not in $name: $reason',
+      gapWords(id, reason),
     ] else ...[
       for (final MapEntry(key: example, value: heading)
           in component.examples.entries) ...[
         '## $heading',
-        entry['keyboardNote'] as String?,
-        codeBlock(exampleSource(id, slug, example).code),
+        if (component.without(id, example) case final reason?)
+          gapWords(id, reason)
+        else ...[
+          noteFor(entry, example),
+          codeBlock(exampleSource(id, slug, example).code),
+        ],
       ],
-      '## Parameters',
-      [
-        for (final p in (entry['parameters'] as Json).entries)
-          '- `${p.key}`: ${p.value}',
-      ].join('\n'),
-      'API: [${entry['widget']}](${apiReference(look, entry)})',
+      for (final (i, part) in apiParts(entry).indexed) ...[
+        i == 0 ? '## Parameters' : '## Parameters of ${part['widget']}',
+        [
+          for (final p in (part['parameters'] as Json).entries)
+            '- `${p.key}`: ${p.value}',
+        ].join('\n'),
+        'API: [${part['widget']}](${apiReference(look, part)})',
+      ],
     ],
     '## Shared behaviour',
     words.sections['Shared behaviour'],

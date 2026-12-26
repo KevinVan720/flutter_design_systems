@@ -4,5 +4,8 @@
     "level": "Lights segments up to this fraction.",
     "semanticLabel": "Names the quantity being shown.",
     "peak": "Marks the peak level alongside the present level."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

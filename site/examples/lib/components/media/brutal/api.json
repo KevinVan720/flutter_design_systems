@@ -6,5 +6,8 @@
     "aspectRatio": "Width over height.",
     "fit": "How the picture fills the frame.",
     "style": "Its style, over BrutalThemeData.mediaStyle."
+  },
+  "without": {
+    "compare-edit": "It comes with the next version."
   }
 }

@@ -7,5 +7,8 @@
     "fit": "How the image or drawing fits its allocated bounds.",
     "width": "Sets the width of the media frame.",
     "bare": "Draws the image without its usual frame."
+  },
+  "without": {
+    "compare-edit": "It comes with the next version."
   }
 }

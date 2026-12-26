@@ -14,5 +14,8 @@
     "semanticFormatterCallback": "A value's words for a screen reader.",
     "style": "Overrides, over `HologramThemeData.rangeSliderStyle`, for each state: the light (`sideColor`)."
   },
-  "keyboardNote": "Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross."
+  "keyboardNote": "Each knob is a Tab stop: the arrow keys step it, Page Up and Page Down move a tenth of the range, Home and End go to the ends. The knobs never cross.",
+  "without": {
+    "show-prices": "It comes with the next version."
+  }
 }

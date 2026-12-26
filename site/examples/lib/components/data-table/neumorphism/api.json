@@ -6,5 +6,8 @@
     "selectable": "Whether the rows have checks.",
     "onActivate": "Called by Enter or a double press on a row.",
     "semanticLabel": "What a screen reader calls the table."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

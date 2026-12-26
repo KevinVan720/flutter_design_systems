@@ -13,5 +13,8 @@
     "onChangeStart": "Called as a drag starts.",
     "onChangeEnd": "Called as it ends.",
     "style": "Overrides, over `SketchThemeData.sliderStyle`: `RawStyle.backgroundColor` the colour of the stretch and the thumbs, `RawStyle.sideColor` the line."
+  },
+  "without": {
+    "show-prices": "It comes with the next version."
   }
 }
