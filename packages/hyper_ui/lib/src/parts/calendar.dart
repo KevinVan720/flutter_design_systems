@@ -9,6 +9,7 @@ import '../face/face.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'pickers.dart';
 import 'well.dart';
 
 /// The days from [start] to [end], both of them in it.
@@ -220,7 +221,7 @@ class _HyperCalendarState extends State<HyperCalendar> {
 }
 
 /// The months of [controller], drawn. Not exported.
-class HyperMonths extends StatelessWidget {
+class HyperMonths extends StatefulWidget {
   /// The months of [controller].
   const HyperMonths({
     super.key,
@@ -246,18 +247,39 @@ class HyperMonths extends StatelessWidget {
   /// Its look over [HyperThemeData.calendarStyle].
   final HyperStyle? style;
 
-  static const double _gap = 24;
-
   /// How wide a day is here.
-  static double dayOf(BuildContext context) {
-    // Seven days have to fit a phone, so past 130 % the figures stay as they
-    // are.
-    final figures = MediaQuery.textScalerOf(context)
-        .clamp(maxScaleFactor: 1.3)
-        .scale(16);
-    final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
-    return (touch ? 46.0 : 42.0) + math.max(0, figures - 18);
-  }
+  static double dayOf(BuildContext context) =>
+      (_onTouch(context) ? 49.0 : 42.0) + math.max(0, _figures(context) - 18);
+
+  static bool _onTouch(BuildContext context) =>
+      RawTapTargets.of(context).inputOn() == RawInput.touch;
+
+  // Seven days have to fit a phone, so past 130 % the figures stay as they are.
+  static double _figures(BuildContext context) =>
+      MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(17);
+
+  @override
+  State<HyperMonths> createState() => _HyperMonthsState();
+}
+
+class _HyperMonthsState extends State<HyperMonths> {
+  static const double _gap = 24;
+  static const double _names = 28;
+
+  // How high the wheels for the month and the year are; null while the days
+  // show. They keep the days' height, so that nothing moves.
+  double? _wheels;
+
+  RawCalendarController get controller => widget.controller;
+
+  int get months => widget.months;
+
+  // From one week to the next: wide apart on a phone held upright, as long as
+  // six weeks leave room for what stands round them.
+  static double _weekOf(BuildContext context, double day) =>
+      HyperMonths._onTouch(context) && MediaQuery.sizeOf(context).height >= 760
+      ? math.max(day, 64)
+      : day;
 
   @override
   Widget build(BuildContext context) => MediaQuery.withClampedTextScaling(
@@ -270,81 +292,199 @@ class HyperMonths extends StatelessWidget {
     return (month.year - first.year) * 12 + month.month - first.month;
   }
 
+  void _turnWheels(double week, int firstWeekday) => setState(
+    () => _wheels = _wheels == null
+        ? controller.weeksOf(controller.month, firstWeekday).length * week +
+              _names
+        : null,
+  );
+
   Widget _build(BuildContext context) {
-    final layers = [style, HyperTheme.of(context).calendarStyle];
+    final layers = [widget.style, HyperTheme.of(context).calendarStyle];
     final part = HyperPart(context, layers, const {});
-    final c = part.colors;
-    final text = part.theme.textTheme;
     final words = RawWidgetsLocalizations.of(context);
-    final day = dayOf(context);
+    final day = HyperMonths.dayOf(context);
+    final week = _weekOf(context, day);
+    final wheels = _wheels;
+    void turn() => _turnWheels(week, words.firstDayOfWeek);
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxWidth: months * day * 7 + (months - 1) * _gap,
       ),
-      child: RawCalendarDatePicker(
-        controller: controller,
-        months: months,
-        autofocus: autofocus,
-        onChanged: onChanged,
-        // Where seven days do not fit, a finger still finds each.
-        minDayWidth: math.min(day, 44),
-        headerBuilder: (context, header) {
-          final place = _placeOf(header.month);
-          return Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(
+      child: wheels != null
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 10),
-                    child: Text(
-                      header.label,
-                      style: part.text(text.heading, part.ink(c.ink)),
+                ListenableBuilder(
+                  listenable: controller,
+                  builder: (context, _) => _head(
+                    part,
+                    words.formatMonthYear(controller.month),
+                    onTurn: turn,
+                  ),
+                ),
+                SizedBox(
+                  height: wheels,
+                  child: Center(child: _monthAndYear(words, wheels)),
+                ),
+              ],
+            )
+          : RawCalendarDatePicker(
+              controller: controller,
+              months: months,
+              autofocus: widget.autofocus,
+              onChanged: widget.onChanged,
+              // Where seven days do not fit, a finger still finds each.
+              minDayWidth: math.min(day, 44),
+              showOutsideDays: false,
+              headerBuilder: (context, header) {
+                final place = _placeOf(header.month);
+                // Months side by side share one pair of arrows: back over the
+                // first, on over the last.
+                return _head(
+                  part,
+                  header.label,
+                  back: place <= 0
+                      ? HyperFieldButton(
+                          icon: const HyperIcon(HyperIcons.chevronStart),
+                          semanticLabel: words.previousMonthTooltip,
+                          onPressed: header.previous,
+                        )
+                      : null,
+                  on: place >= months - 1
+                      ? HyperFieldButton(
+                          icon: const HyperIcon(HyperIcons.chevronEnd),
+                          semanticLabel: words.nextMonthTooltip,
+                          onPressed: header.next,
+                        )
+                      : null,
+                  onTurn: months == 1 ? turn : null,
+                );
+              },
+              weekdayBuilder: (context, weekday, label) => SizedBox(
+                height: _names,
+                child: Center(
+                  child: Text(
+                    words.formatNarrowWeekday(weekday),
+                    semanticsLabel: label,
+                    style: part.theme.textTheme.secondary.copyWith(
+                      fontSize: 12.5,
+                      height: 1.3,
+                      color: part.colors.inkMuted,
                     ),
                   ),
                 ),
-                // Months side by side share one pair of arrows: back over the
-                // first, on over the last.
-                if (place <= 0)
-                  HyperFieldButton(
-                    icon: const HyperIcon(HyperIcons.chevronStart),
-                    semanticLabel: words.previousMonthTooltip,
-                    onPressed: header.previous,
-                  ),
-                if (place >= months - 1)
-                  HyperFieldButton(
-                    icon: const HyperIcon(HyperIcons.chevronEnd),
-                    semanticLabel: words.nextMonthTooltip,
-                    onPressed: header.next,
-                  ),
-              ],
+              ),
+              monthsBuilder: (context, list) => Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: _gap,
+                children: [for (final month in list) Expanded(child: month)],
+              ),
+              dayBuilder: (context, details, states) => _day(
+                HyperPart(context, layers, {
+                  ...states,
+                  if (!details.enabled) WidgetState.disabled,
+                }),
+                details,
+                math.min(day, 44) - 4,
+                week,
+              ),
             ),
-          );
-        },
-        weekdayBuilder: (context, weekday, label) => SizedBox(
-          height: 28,
-          child: Center(
-            child: Text(label, style: text.caption.copyWith(color: c.inkFaint)),
-          ),
-        ),
-        monthsBuilder: (context, list) => Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: _gap,
-          children: [for (final month in list) Expanded(child: month)],
-        ),
-        dayBuilder: (context, details, states) => _day(
-          HyperPart(context, layers, {
-            ...states,
-            if (!details.enabled) WidgetState.disabled,
-          }),
-          details,
-          day,
+    );
+  }
+
+  // The month's name in the middle, an arrow over the first day and one over
+  // the last. The name opens the wheels.
+  Widget _head(
+    HyperPart part,
+    String label, {
+    Widget? back,
+    Widget? on,
+    VoidCallback? onTurn,
+  }) {
+    final style = part.text(
+      part.theme.textTheme.body,
+      part.ink(part.colors.ink),
+    );
+    final name = Text(label, textAlign: TextAlign.center, style: style);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 44),
+        child: Row(
+          children: [
+            Expanded(child: Center(child: back)),
+            Expanded(
+              flex: 5,
+              child: Center(
+                child: onTurn == null
+                    ? name
+                    : _MonthButton(
+                        name: name,
+                        isOpen: _wheels != null,
+                        onPressed: onTurn,
+                      ),
+              ),
+            ),
+            Expanded(child: Center(child: on)),
+          ],
         ),
       ),
     );
   }
 
-  Widget _day(HyperPart part, RawCalendarDayDetails day, double size) {
+  // Two wheels, in the order the reader writes a month and a year.
+  Widget _monthAndYear(RawWidgetsLocalizations words, double height) {
+    final month = controller.month;
+    final first = controller.firstDate.year;
+    final years = controller.lastDate.year - first + 1;
+    final yearFirst = words
+        .formatMonthYear(month)
+        .startsWith(words.formatYear(month));
+    final columns = [
+      HyperWheelColumn(
+        itemCount: 12,
+        itemLabel: (index) => words.formatMonth(DateTime(2024, index + 1)),
+      ),
+      HyperWheelColumn(
+        itemCount: years,
+        itemLabel: (index) => words.formatYear(DateTime(first + index)),
+      ),
+    ];
+    final turned = [month.month - 1, month.year - first];
+    return HyperWheelPicker(
+      semanticLabel: words.selectYearSemanticsLabel,
+      visibleItemCount: height < 228 ? 3 : 5,
+      autofocus: true,
+      style: widget.style,
+      columns: yearFirst ? columns.reversed.toList() : columns,
+      selection: yearFirst ? turned.reversed.toList() : turned,
+      onChanged: (rows) {
+        final [m, y] = yearFirst ? rows.reversed.toList() : rows;
+        // The calendar has no month before its first or after its last.
+        final to = DateTime(first + y, m + 1);
+        final low = DateTime(first, controller.firstDate.month);
+        final high = DateTime(
+          controller.lastDate.year,
+          controller.lastDate.month,
+        );
+        final next = to.isBefore(low)
+            ? low
+            : to.isAfter(high)
+            ? high
+            : to;
+        setState(() => controller.turn(_placeOf(next)));
+      },
+    );
+  }
+
+  // A day: [size] is its face, [week] the height it stands in.
+  Widget _day(
+    HyperPart part,
+    RawCalendarDayDetails day,
+    double size,
+    double week,
+  ) {
     final c = part.colors;
     final chosen =
         day.selected || day.isRangeStart || day.isRangeEnd || day.isPreviewEnd;
@@ -362,25 +502,22 @@ class HyperMonths extends StatelessWidget {
         ? c.inkOff
         : chosen
         ? part.onAccent
-        : day.inMonth
-        ? c.ink
-        : part.isStrong
-        ? c.inkFaint
-        : c.inkOff;
+        : c.ink;
     final face = HyperFace(
       fill: part.accent.withValues(alpha: chosen ? 1 : 0),
-      radius: 12,
+      radius: 9,
       smooth: HyperFace.softer,
     );
+    final above = (week - size) / 2;
     return SizedBox(
-      height: size,
+      height: week,
       child: Stack(
         alignment: Alignment.center,
         children: [
           if (before || after)
             Positioned.fill(
-              top: 2,
-              bottom: 2,
+              top: above,
+              bottom: above,
               child: CustomPaint(
                 painter: _BandPainter(
                   color: part.accent.withValues(alpha: 0.14),
@@ -390,7 +527,7 @@ class HyperMonths extends StatelessWidget {
               ),
             ),
           SizedBox.square(
-            dimension: size - 4,
+            dimension: size,
             child: HyperPressable(
               minSize: Size.zero,
               child: part.surface(
@@ -399,7 +536,7 @@ class HyperMonths extends StatelessWidget {
                   child: Text(
                     '${day.date.day}',
                     style: part.text(
-                      part.theme.textTheme.bodyStrong.copyWith(
+                      part.theme.textTheme.body.copyWith(
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                       ink,
@@ -412,7 +549,7 @@ class HyperMonths extends StatelessWidget {
           // Today: a dot under its figure.
           if (day.isToday)
             Positioned(
-              bottom: 5,
+              bottom: above + 3,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -427,6 +564,81 @@ class HyperMonths extends StatelessWidget {
       ),
     );
   }
+}
+
+// The name of the month, which opens the wheels for it and the year.
+class _MonthButton extends StatelessWidget {
+  const _MonthButton({
+    required this.name,
+    required this.isOpen,
+    required this.onPressed,
+  });
+
+  final Widget name;
+  final bool isOpen;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    expanded: isOpen,
+    hint: RawWidgetsLocalizations.of(context).selectYearSemanticsLabel,
+    child: RawButton(
+      onPressed: onPressed,
+      builder: (context, states, _) {
+        final part = HyperPart(context, [
+          HyperTheme.of(context).calendarStyle,
+        ], states);
+        return HyperPressable(
+          child: part.surface(
+            HyperFace(
+              fill: part.colors.wash.withValues(alpha: 0),
+              radius: 12,
+              smooth: HyperFace.softer,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 5,
+                children: [
+                  Flexible(child: name),
+                  AnimatedRotation(
+                    turns: isOpen ? 0.5 : 0,
+                    duration: rawReduceMotionOf(context)
+                        ? Duration.zero
+                        : const Duration(milliseconds: 200),
+                    child: CustomPaint(
+                      size: const Size(10, 6),
+                      painter: _PointPainter(part.ink(part.colors.ink)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+// A small filled point, down.
+class _PointPainter extends CustomPainter {
+  const _PointPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawPath(
+    Path()
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..close(),
+    Paint()..color = color,
+  );
+
+  @override
+  bool shouldRepaint(_PointPainter old) => old.color != color;
 }
 
 // A day's share of the band behind a span of days. Its ends are hard, so that
