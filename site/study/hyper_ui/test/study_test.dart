@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hyper_ui/hyper_ui.dart';
@@ -195,6 +197,32 @@ void main() {
     expect(edge, greaterThan(300));
     expect(find.byType(HyperListTile), findsWidgets);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the team begins where the tabs do, as wide as a page', (
+    tester,
+  ) async {
+    for (final width in [1440.0, 1920.0, 2560.0]) {
+      window(tester, width);
+      await launch(tester, const StintLaunch(place: Place.projects));
+      await tester.tap(find.text(w.team).first);
+      await rest(tester);
+      final tabs = tester.getRect(find.byType(HyperTabBar));
+      final card = tester.getRect(
+        find.ancestor(
+          of: find.text('Maya Reed'),
+          matching: find.byType(HyperListGroup),
+        ),
+      );
+      final page = tester.getRect(find.byType(CustomScrollView).last);
+      expect(card.left, tabs.left, reason: '$width');
+      expect(
+        card.width,
+        math.min(hyperPageWidth, page.right - 24 - tabs.left),
+        reason: '$width',
+      );
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('each page keeps its own place', (tester) async {

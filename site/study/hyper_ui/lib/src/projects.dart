@@ -354,29 +354,36 @@ extension _Projects on _WorkspaceState {
         child: TabbedPage(
           place: place,
           spacing: _gap,
-          measure: 720,
           listWidth: _projectListWidth(place),
           tabs: _projectTabs,
           body: dataBody(
-            () => HyperListGroup(
-              children: [
-                for (final person in team)
-                  HyperListTile(
-                    leading: face(person.id),
-                    title: Text(c.personName(person.id)),
-                    // In large text the hours stand under the words.
-                    subtitle: Text(
-                      [
-                        c.roleOf(person.id),
-                        _nowOf(person.id),
-                        if (large) w.duration(c.weekMinutesOf(person.id)),
-                      ].join('\n'),
-                    ),
-                    trailing: large
-                        ? null
-                        : Text(w.duration(c.weekMinutesOf(person.id))),
-                  ),
-              ],
+            // It begins where the tabs do, and is as wide as a page.
+            () => Align(
+              alignment: AlignmentDirectional.topStart,
+              heightFactor: 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: hyperPageWidth),
+                child: HyperListGroup(
+                  children: [
+                    for (final person in team)
+                      HyperListTile(
+                        leading: face(person.id),
+                        title: Text(c.personName(person.id)),
+                        // In large text the hours stand under the words.
+                        subtitle: Text(
+                          [
+                            c.roleOf(person.id),
+                            _nowOf(person.id),
+                            if (large) w.duration(c.weekMinutesOf(person.id)),
+                          ].join('\n'),
+                        ),
+                        trailing: large
+                            ? null
+                            : Text(w.duration(c.weekMinutesOf(person.id))),
+                      ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
