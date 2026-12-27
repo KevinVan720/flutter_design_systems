@@ -1282,6 +1282,21 @@ void main() {
       expect(sent, ['Ship it']);
     });
 
+    testWidgets('Enter sends in a narrow window; for long texts it starts a '
+        'line', (tester) async {
+      final sent = <String>[];
+      for (final sendOnEnter in [true, false]) {
+        await pump(
+          tester,
+          Fluent2Composer(onSend: sent.add, sendOnEnter: sendOnEnter),
+        );
+        await tester.enterText(find.byType(RawTextField), 'Ship it');
+        await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+        await tester.pump();
+        expect(sent, ['Ship it']);
+      }
+    });
+
     testWidgets('Shift+Enter, and Enter on a word being composed, send '
         'nothing', (tester) async {
       final sent = <String>[];

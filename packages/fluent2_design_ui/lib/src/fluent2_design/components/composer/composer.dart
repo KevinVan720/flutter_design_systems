@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawEnterToSend;
 
 import '../../icons.dart';
 import '../../localizations.dart';
@@ -24,8 +25,8 @@ enum Fluent2ComposerAppearance {
 }
 
 /// A multiline message field with a send button and optional attachment,
-/// emoji, and custom actions. Enter sends on desktop and Shift+Enter
-/// inserts a new line. Sending clears the draft.
+/// emoji, and custom actions. Enter on a computer's keyboard sends and
+/// Shift+Enter starts a line ([sendOnEnter]). Sending clears the draft.
 ///
 /// Set [onSend] to null to disable the composer. Use [hintText] to explain
 /// why the user cannot send a message.
@@ -37,6 +38,7 @@ class Fluent2Composer extends StatefulWidget {
   /// A composer: a field for a message, with its send button.
   const Fluent2Composer({
     required this.onSend,
+    this.sendOnEnter = true,
     this.controller,
     this.hintText,
     this.suggestion,
@@ -55,6 +57,12 @@ class Fluent2Composer extends StatefulWidget {
 
   /// Called with the trimmed message when the user sends it.
   final ValueChanged<String>? onSend;
+
+  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
+  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
+  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
+  /// starts a line.
+  final bool sendOnEnter;
 
   /// {@template fluent2.textController}
   /// The controller that holds the text; null makes its own.
@@ -109,6 +117,13 @@ class Fluent2Composer extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(ObjectFlagProperty<ValueChanged<String>?>.has('onSend', onSend))
+      ..add(
+        FlagProperty(
+          'sendOnEnter',
+          value: sendOnEnter,
+          ifFalse: 'sendOnEnter: false',
+        ),
+      )
       ..add(
         DiagnosticsProperty<TextEditingController>(
           'controller',
@@ -188,25 +203,6 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     if (mounted) setState(() {});
   }
 
-  /// On a wide window Enter sends, with no other key held; Shift+Enter
-  /// starts a line. Enter on a word still being composed (as Japanese is
-  /// typed) ends the word: it stays with the input method.
-  KeyEventResult _enter(FocusNode _, KeyEvent event) {
-    final keys = HardwareKeyboard.instance;
-    if ((event.logicalKey != LogicalKeyboardKey.enter &&
-            event.logicalKey != LogicalKeyboardKey.numpadEnter) ||
-        event is KeyUpEvent ||
-        keys.isShiftPressed ||
-        keys.isControlPressed ||
-        keys.isAltPressed ||
-        keys.isMetaPressed ||
-        _text.value.composing.isValid) {
-      return KeyEventResult.ignored;
-    }
-    if (event is KeyDownEvent) _send();
-    return KeyEventResult.handled;
-  }
-
   void _send() {
     final send = widget.onSend;
     if (send == null || !_draft) return;
@@ -223,7 +219,6 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
     final c = t.colors;
     final live = widget.onSend != null;
     final assistant = widget.style == Fluent2ComposerAppearance.assistant;
-    final wide = Fluent2Layout.isWide(context);
     final draft = _draft;
     final type = t.body1;
     final own = Fluent2Localizations.of(context);
@@ -253,14 +248,12 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
             : 1,
       ),
     );
-    final field = !wide
-        ? words
-        : Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onKeyEvent: _enter,
-            child: words,
-          );
+    final field = RawEnterToSend(
+      controller: _text,
+      onSend: _send,
+      sendOnEnter: widget.sendOnEnter,
+      child: words,
+    );
     final commands = <Widget>[
       if (widget.onAttach != null)
         Fluent2IconButton(
