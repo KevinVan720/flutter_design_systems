@@ -134,7 +134,45 @@ class Sizes {
     stepper: Size(70, 24),
   );
 
+  /// A Mac's on a list's card ([FormRows]): those of a grouped form, whose rows are higher and whose switch is smaller than on a page.
+  static const form = Sizes._(
+    body: 13,
+    words: 13,
+    second: 11,
+    note: 11,
+    key: 36,
+    check: 17,
+    checkRoom: 24,
+    field: 28,
+    row: 38,
+    rowTwo: 40,
+    inset: 12,
+    corner: 12,
+    segments: 28,
+    track: (toggle: 16 / 28, slider: 20 / 28),
+    stepper: Size(70, 24),
+  );
+
   /// Those at [context].
-  static Sizes of(BuildContext context) =>
-      GlassSizes.isDesktopOf(context) ? desktop : touch;
+  static Sizes of(BuildContext context) => !GlassSizes.isDesktopOf(context)
+      ? touch
+      : FormRows.of(context)
+      ? form
+      : desktop;
+}
+
+/// Round the rows of a list's card, which on a Mac are a form's; and round what lies on such a card but is no form, as a table is.
+class FormRows extends InheritedWidget {
+  /// Marks [child] as a form's rows, or as none.
+  const FormRows({super.key, this.form = true, required super.child});
+
+  /// Whether they are a form's.
+  final bool form;
+
+  /// Whether [context] is in a form's rows.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FormRows>()?.form ?? false;
+
+  @override
+  bool updateShouldNotify(FormRows old) => old.form != form;
 }

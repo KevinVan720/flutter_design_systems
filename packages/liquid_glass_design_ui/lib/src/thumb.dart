@@ -39,6 +39,9 @@ const Size _macSwitchKnob = Size(
   20,
 ); // 2 points in from each edge of its track of 54 by 24
 const double _macSwitchWay = 18; // from the middle of one place to the other
+// In a form's row, 1.5 in from each edge of a track of 36 by 16: the same shape two thirds as large, but for the knob.
+const Size _macFormKnob = Size(21, 13);
+const double _macFormWay = 12;
 const Size _macSwitchGrowth = Size(
   9,
   9,
@@ -210,18 +213,23 @@ typedef _Dots = ({
 class _Form {
   _Form.toggle(BuildContext context)
     : mac = GlassSizes.isDesktopOf(context),
+      row = FormRows.of(context),
       by = Sizes.of(context).track.toggle;
   _Form.slider(BuildContext context)
     : mac = GlassSizes.isDesktopOf(context),
+      row = false,
       by = Sizes.of(context).track.slider;
 
-  final bool mac;
+  // Whether it is a Mac's, and whether it lies in a form's row, where a Mac's switch is smaller.
+  final bool mac, row;
 
   // The share of its points it is drawn at.
   final double by;
 
-  Size get switchKnob => mac ? _macSwitchKnob / by : _thumb;
-  double get switchWay => mac ? _macSwitchWay / by : GlassSwitch._pitch;
+  Size get switchKnob =>
+      mac ? (row ? _macFormKnob : _macSwitchKnob) / by : _thumb;
+  double get switchWay =>
+      mac ? (row ? _macFormWay : _macSwitchWay) / by : GlassSwitch._pitch;
   LensFeel get switchFeel => mac ? _macSwitchFeel : _switchFeel;
   Size get sliderKnob => mac ? _macKnob / by : _thumb;
   LensFeel get sliderFeel => mac ? _macSliderFeel : _sliderFeel;
@@ -866,6 +874,10 @@ class _GlassSwitchState extends State<GlassSwitch>
                     ..onUp = _up
                     ..onCancel = _cancel,
             child: RawTapTargetPadding(
+              // A form's small one is as large to click as any control.
+              minSize: form.row
+                  ? RawTapTargets.of(context).sizeOn() / form.by
+                  : null,
               child: Faint(
                 off: change == null,
                 child: Ring(

@@ -5,6 +5,8 @@ It needs ui_core 3.18.
 - **With a Mac's sizes cards look as in a Mac's window**: a `GlassListSection`, a `GlassCard` and a `GlassBoard`'s cards are a light grey on a
   white page and a step lighter than a window's dark grey in dark mode, where they were an iPhone's and all but vanished. On a page you make
   grey they are white. Tell the page's colour with `GlassHost.color` or `GlassApp.color`, `Color(0xFF1E1E1E)` for a Mac's dark window.
+- **With a Mac's sizes a list's card is a form of the Mac's**: its rows are 38 points high, and a `GlassSwitch` in one is the small switch of a
+  Mac's settings, 36 by 16. Lists in a column, sidebars and tables keep their rows of 32, and a switch outside a card its size.
 - **Five examples in the API docs compile again**: `GlassTour`, `GlassStepProgress`, `GlassTimeline` and its entry, and `GlassRefreshControl`
   used names that are gone.
 - **A `GlassBoard`'s cards show on a grey page**: on a grouped list's grey they had the page's own colour on an iPhone and an iPad.

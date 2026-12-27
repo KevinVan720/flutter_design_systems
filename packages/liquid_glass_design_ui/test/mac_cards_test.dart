@@ -124,4 +124,43 @@ void main() {
       expect((await look(t, page(null, desk: false))).last, 243);
     },
   );
+
+  testWidgets('a message that came in shows on a Mac\'s card in the dark', (
+    t,
+  ) async {
+    await ready(t);
+    Widget message() => const GlassChatBubble(
+      side: RawChatSide.incoming,
+      text: 'The footbridge. The path leads right to it.',
+    );
+    await t.pumpWidget(
+      MediaQuery(
+        data: const MediaQueryData(size: Size(440, 480)),
+        child: GlassSizes.desktop(
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: GlassHost(
+              color: window,
+              brightness: Brightness.dark,
+              child: Column(
+                children: [
+                  message(),
+                  GlassListSection(children: [message()]),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    final seen = await seeLast(t, 30);
+    int fill(int i) => seen
+        .colour(
+          t.getRect(find.byType(GlassChatBubble).at(i)).topLeft +
+              const Offset(24, 3),
+        )
+        .first;
+
+    expect([fill(0), fill(1)], [38, 45]);
+  });
 }
