@@ -583,6 +583,8 @@ class RawButtonState extends State<RawButton> {
     return widget.button ? RawButtonRole.button : RawButtonRole.none;
   }
 
+  final GlobalKey _face = GlobalKey();
+
   WidgetStatesController? _own;
 
   WidgetStatesController get _controller =>
@@ -970,7 +972,12 @@ class RawButtonState extends State<RawButton> {
     final cursor =
         widget.mouseCursor ??
         (presses && enabled ? SystemMouseCursors.click : MouseCursor.defer);
-    Widget face = widget.builder(context, current, widget.child);
+    // The same face wherever it stands: what is in it keeps its state as a name
+    // for screen readers, a hint or a key handler comes or goes round it.
+    Widget face = KeyedSubtree(
+      key: _face,
+      child: widget.builder(context, current, widget.child),
+    );
     if (widget.minimumSize != Size.zero) {
       face = ConstrainedBox(
         constraints: BoxConstraints(
