@@ -6,16 +6,30 @@ void main() {
   late StintController c;
   late StintCrew crew;
 
+  final opened = <StintController>[];
+
   Future<void> open(WidgetTester tester) async {
-    final opened = c = StintController(
-      StintRepository(clock: () => studyMorning),
-    );
-    addTearDown(opened.dispose);
+    c = StintController(StintRepository(clock: () => studyMorning));
+    opened.add(c);
     final loaded = c.refresh();
     await tester.pump(const Duration(milliseconds: 300));
     await loaded;
     crew = c.crew;
   }
+
+  // A test of the studio. Its clock stops before the test ends: Flutter 3.47
+  // counts a timer that only a tear-down would stop.
+  void studioTest(String what, WidgetTesterCallback body) =>
+      testWidgets(what, (tester) async {
+        try {
+          await body(tester);
+        } finally {
+          for (final studio in opened) {
+            studio.dispose();
+          }
+          opened.clear();
+        }
+      });
 
   // An agent's work takes a few seconds, step by step.
   Future<void> work(WidgetTester tester) async {
@@ -30,7 +44,7 @@ void main() {
 
   Task task(String id) => c.data.tasks.firstWhere((t) => t.id == id);
 
-  testWidgets('a question stands on Today and in its talk, and one answer '
+  studioTest('a question stands on Today and in its talk, and one answer '
       'settles both, the board too', (tester) async {
     await open(tester);
     expect(crew.needs, hasLength(3));
@@ -45,7 +59,7 @@ void main() {
     expect(task('ST-142').done, isFalse);
   });
 
-  testWidgets('entries kept are in the timesheet, and undone they are gone', (
+  studioTest('entries kept are in the timesheet, and undone they are gone', (
     tester,
   ) async {
     await open(tester);
@@ -59,7 +73,7 @@ void main() {
     expect(c.data.entries, hasLength(before));
   });
 
-  testWidgets('the Trust is asked, answers, and the guide is sent', (
+  studioTest('the Trust is asked, answers, and the guide is sent', (
     tester,
   ) async {
     await open(tester);
@@ -75,7 +89,7 @@ void main() {
     expect(task('ST-143').done, isTrue);
   });
 
-  testWidgets('what an agent is asked for, it does: offered or written, in '
+  studioTest('what an agent is asked for, it does: offered or written, in '
       'every language', (tester) async {
     for (final (language, agent, text, card) in [
       (
@@ -106,7 +120,7 @@ void main() {
     }
   });
 
-  testWidgets('every offer of every agent has an answer of its own', (
+  studioTest('every offer of every agent has an answer of its own', (
     tester,
   ) async {
     await open(tester);
@@ -129,7 +143,7 @@ void main() {
     }
   });
 
-  testWidgets('Tally finds the hours that are missing, until they are not', (
+  studioTest('Tally finds the hours that are missing, until they are not', (
     tester,
   ) async {
     await open(tester);
@@ -144,7 +158,7 @@ void main() {
     expect(w.text(talk.last!.text), w.noHoursMissing);
   });
 
-  testWidgets('a plan kept adds its tasks, and undone takes them away', (
+  studioTest('a plan kept adds its tasks, and undone takes them away', (
     tester,
   ) async {
     await open(tester);
@@ -177,7 +191,7 @@ void main() {
     expect(c.projects.map((p) => p.id), isNot(contains(id)));
   });
 
-  testWidgets('a task given to an agent is worked on, comes back with a '
+  studioTest('a task given to an agent is worked on, comes back with a '
       'question, and is accepted', (tester) async {
     await open(tester);
     final given = crew.give(task('ST-106'), 'quill');
@@ -195,7 +209,7 @@ void main() {
     expect(crew.stageOf(task('ST-106')), Stage.needsYou);
   });
 
-  testWidgets('a reminder sent stands on the task, and undone it is gone', (
+  studioTest('a reminder sent stands on the task, and undone it is gone', (
     tester,
   ) async {
     await open(tester);
@@ -210,7 +224,7 @@ void main() {
     expect(c.data.comments.last.text.$1, isNot('Sam, the route, please.'));
   });
 
-  testWidgets('a talk follows the language, what was typed stays', (
+  studioTest('a talk follows the language, what was typed stays', (
     tester,
   ) async {
     await open(tester);
