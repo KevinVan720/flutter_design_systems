@@ -595,11 +595,12 @@ class BrutalStepProgress extends StatelessWidget {
         : now
         ? (layered.foregroundColor ?? c.foreground)
         : c.textMuted;
+    final digits = RawWidgetsLocalizations.of(context);
     final number = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          '${i + 1}'.padLeft(2, '0'),
+          digits.formatDecimal(i + 1).padLeft(2, digits.formatDecimal(0)),
           style: theme.textTheme.caption.copyWith(color: ink),
         ),
         if (done) ...[

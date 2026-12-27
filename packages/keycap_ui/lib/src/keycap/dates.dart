@@ -74,7 +74,10 @@ double _dayExtent(BuildContext context) =>
 double _dayHeightOf(BuildContext context) {
   final theme = KeycapTheme.of(context);
   final painter = TextPainter(
-    text: TextSpan(text: '28', style: theme.textTheme.body),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(28),
+      style: theme.textTheme.body,
+    ),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     maxLines: 1,

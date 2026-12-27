@@ -702,7 +702,14 @@ class PolariscopeAvatarGroup extends StatelessWidget {
     final rest = children.length - shown.length;
     final discs = [
       ...shown,
-      if (rest > 0) PolariscopeAvatar(initials: '+$rest', size: size),
+      // The count reads "+2" right to left too (the mark keeps it left to
+      // right).
+      if (rest > 0)
+        PolariscopeAvatar(
+          initials:
+              '\u{200E}+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+          size: size,
+        ),
     ];
     final theme = PolariscopeTheme.of(context);
     // The disc on top ends short of the letters of the one under it.

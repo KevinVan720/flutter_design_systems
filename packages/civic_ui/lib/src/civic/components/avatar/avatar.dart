@@ -255,7 +255,7 @@ class CivicAvatarGroup extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.all(CivicSpacing.s2),
                       child: Text(
-                        '+$others',
+                        '+${RawWidgetsLocalizations.of(context).formatDecimal(others)}',
                         // "+2" in either direction.
                         textDirection: TextDirection.ltr,
                         textScaler: TextScaler.noScaling,

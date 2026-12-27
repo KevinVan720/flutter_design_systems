@@ -570,11 +570,29 @@ class _FrostedLocalizationsShared extends FrostedLocalizationsEn {
   @override
   String get selectAll => _shared.selectAllButtonLabel;
 
-  // Unread ones stay English for want of a ui_core phrase; none is the
-  // notifications alone.
   @override
-  String unreadNotifications(int count) =>
-      count > 0 ? super.unreadNotifications(count) : notifications;
+  String unreadNotifications(int count) => count > 0
+      ? '$notifications${_shared.listSeparator}${_shared.newCountLabel(count)}'
+      : notifications;
+
+  @override
+  String namesAndMore(String names, int more) =>
+      '$names${_shared.listSeparator}+${_shared.formatDecimal(more)}';
+
+  @override
+  String seriesSummary({
+    required String name,
+    required String first,
+    required String last,
+    required String high,
+    required String low,
+  }) =>
+      '$name: ${_shared.chartRangeLabel(first, last)}'
+      '${_shared.listSeparator}${_shared.chartExtremesLabel(low, high)}';
+
+  @override
+  String sliceShare(String name, int percent) =>
+      '$name${_shared.listSeparator}${_shared.formatPercent(percent / 100)}';
 
   @override
   String get working => _shared.loadingLabel;

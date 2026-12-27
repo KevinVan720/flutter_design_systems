@@ -346,12 +346,14 @@ class ExpressiveCounter extends StatelessWidget {
       ? step.round()
       : double.parse(step.toStringAsFixed(fractionDigits));
 
-  String _render(num step) =>
-      format?.call(step) ?? step.toStringAsFixed(fractionDigits);
+  String _render(BuildContext context, num step) =>
+      format?.call(step) ??
+      RawWidgetsLocalizations.of(context)
+          .formatDecimal(step, fractionDigits: fractionDigits);
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: semanticsLabel ?? _render(_rounded(value.toDouble())),
+    label: semanticsLabel ?? _render(context, _rounded(value.toDouble())),
     child: ExcludeSemantics(
       child: ExpressiveSpringValue(
         value: value.toDouble(),
@@ -362,7 +364,11 @@ class ExpressiveCounter extends StatelessWidget {
           heightFactor: 1,
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(_render(_rounded(step)), style: style, maxLines: 1),
+            child: Text(
+              _render(context, _rounded(step)),
+              style: style,
+              maxLines: 1,
+            ),
           ),
         ),
       ),
@@ -531,7 +537,9 @@ class ExpressiveStat extends StatelessWidget {
       ExpressiveTrend.flat || null => null,
     };
     final rendered =
-        format?.call(value) ?? value.toStringAsFixed(fractionDigits);
+        format?.call(value) ??
+        RawWidgetsLocalizations.of(context)
+            .formatDecimal(value, fractionDigits: fractionDigits);
     final labelStyle = theme.type.labelLarge.copyWith(color: quiet);
     final own = ExpressivePartStyle(theme.statTheme, style);
     Widget framed(Widget child) {
@@ -675,7 +683,11 @@ class ExpressiveStat extends StatelessWidget {
                   child: ExpressiveSparkline(
                     points: <ExpressiveChartPoint>[
                       for (var i = 0; i < series.length; i++)
-                        ExpressiveChartPoint('${i + 1}', series[i]),
+                        ExpressiveChartPoint(
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(i + 1),
+                          series[i],
+                        ),
                     ],
                     color: signed != null ? trendColor : colors.primary,
                   ),
@@ -988,9 +1000,9 @@ class ExpressiveRating extends StatelessWidget {
   /// The accessible name of the rating. Its current score is announced separately.
   final String? semanticLabel;
 
-  static String _number(double value) => value == value.roundToDouble()
-      ? value.round().toString()
-      : value.toStringAsFixed(1);
+  static String _number(BuildContext context, double value) =>
+      RawWidgetsLocalizations.of(context)
+          .formatDecimal((value * 10).roundToDouble() / 10);
 
   @override
   Widget build(BuildContext context) {
@@ -1026,7 +1038,8 @@ class ExpressiveRating extends StatelessWidget {
           container: true,
           explicitChildNodes: true,
           label: semanticLabel,
-          value: ExpressiveLocalizations.of(context).rated(_number(value), max),
+          value: ExpressiveLocalizations.of(context)
+              .rated(_number(context, value), max),
           child: row,
         ),
       );
@@ -1035,7 +1048,8 @@ class ExpressiveRating extends StatelessWidget {
       image: true,
       label:
           semanticLabel ??
-          ExpressiveLocalizations.of(context).rated(_number(value), max),
+          ExpressiveLocalizations.of(context)
+              .rated(_number(context, value), max),
       child: ExcludeSemantics(child: row),
     );
   }

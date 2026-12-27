@@ -11,6 +11,8 @@
 - `ClayDataTable.detailBuilder`: rows that open.
 - `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
   keys.
+- `ClayRelief.edgeSoftness`: how soft the light and the shade inside a part's edges are, apart from its shadow. 0 draws
+  them as crisp bands, like the seam of a cushion; left out, they follow `softness` as before.
 
 ### Changed
 
@@ -21,6 +23,8 @@
 - What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu
   in it closed the menu as the mouse moved.
 - A number in `ClayDataTable` ends under its heading: it stood 4 to the side of it.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.5.0
 

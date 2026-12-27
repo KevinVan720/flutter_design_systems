@@ -154,8 +154,9 @@ class _Star extends StatelessWidget {
   }
 }
 
-String _figure(double v) =>
-    v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+String _figure(BuildContext context, double v) =>
+    RawWidgetsLocalizations.of(context)
+        .formatDecimal((v * 10).roundToDouble() / 10);
 
 /// Fluent 2's Rating: a row of [max] stars (28 by default, Fluent's
 /// extra-large; 12, 16 and 20 too) to give a score: the chosen stars
@@ -250,7 +251,8 @@ class Fluent2Rating extends StatelessWidget {
       focusNode: focusNode,
       autofocus: autofocus,
       semanticLabel: semanticLabel,
-      semanticFormatterCallback: (v) => say.ratingValue(_figure(v), max),
+      semanticFormatterCallback: (v) =>
+          say.ratingValue(_figure(context, v), max),
       itemBuilder: (context, item) {
         focused = item.states.contains(WidgetState.focused);
         return _Star(size: star, fill: item.fill, inks: inks, filled: false);
@@ -403,13 +405,16 @@ class Fluent2RatingDisplay extends StatelessWidget {
     final counted = n == null
         ? null
         : RawWidgetsLocalizations.of(context).formatDecimal(n);
-    final words = <String>[if (showValue || compact) _figure(value), ?counted];
+    final words = <String>[
+      if (showValue || compact) _figure(context, value),
+      ?counted,
+    ];
     final say = Fluent2Localizations.of(context);
     return Semantics(
       container: true,
       image: true,
       label: [
-        say.ratedOutOf(_figure(value), max),
+        say.ratedOutOf(_figure(context, value), max),
         if (n != null) say.ratingsCount(n, counted!),
       ].join(', '),
       child: ExcludeSemantics(
@@ -434,7 +439,10 @@ class Fluent2RatingDisplay extends StatelessWidget {
                     TextSpan(
                       children: [
                         if (showValue || compact)
-                          TextSpan(text: _figure(value), style: type.strong),
+                          TextSpan(
+                            text: _figure(context, value),
+                            style: type.strong,
+                          ),
                         if (counted != null)
                           TextSpan(
                             text: (showValue || compact)

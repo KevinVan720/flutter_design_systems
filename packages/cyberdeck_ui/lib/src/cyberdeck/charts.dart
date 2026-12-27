@@ -826,6 +826,7 @@ class _DeckCartesianChart extends StatelessWidget {
                     : null,
                 onPicked: c.onFocus,
                 say: formatY ?? _sayIn(context),
+                words: RawWidgetsLocalizations.of(context),
                 inks: inks,
                 // The first series a column of the fill text colour, edged
                 // in the colour that holds it on paper; the reading picked
@@ -867,6 +868,7 @@ class _CartesianPainter extends CustomPainter {
     required this.focusMark,
     required this.onPicked,
     required this.say,
+    required this.words,
   });
 
   final RawChartDetails details;
@@ -887,6 +889,9 @@ class _CartesianPainter extends CustomPainter {
 
   /// A value in words.
   final String Function(double value) say;
+
+  /// The reader's digits, for a place with no name.
+  final RawWidgetsLocalizations words;
 
   /// Whether the category names are set in capitals, as the theme's
   /// lettering sets its labels (a script without capitals keeps its
@@ -1061,7 +1066,7 @@ class _CartesianPainter extends CustomPainter {
                 ? categories![i]
                 : (i < details.xTicks.length
                       ? details.xTicks[i].label
-                      : '${i + 1}'),
+                      : words.formatDecimal(i + 1)),
             slotCentre(i),
           ),
       ], size.width);
@@ -1271,6 +1276,7 @@ class _CartesianPainter extends CustomPainter {
       old.focusMark != focusMark ||
       old.onPicked != onPicked ||
       old.capitals != capitals ||
+      old.words != words ||
       old.locale != locale;
 }
 

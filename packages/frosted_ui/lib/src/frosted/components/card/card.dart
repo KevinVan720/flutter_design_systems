@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../../chrome_metrics.dart';
 import '../../format.dart';
 import '../../localizations.dart';
+import '../../parts/amount_words.dart';
 import '../../parts/css_gradient.dart';
 import '../../parts/ellipse.dart';
 import '../../parts/face.dart';
@@ -273,12 +274,12 @@ class FrostedPane extends StatelessWidget {
     final pct = budget > 0 ? FrostedFormat.percent(spent, budget) : 0;
     final share = FrostedLocalizations.of(context).partOf(
       RawWidgetsLocalizations.of(context).formatPercent(pct / 100),
-      FrostedFormat.money(budget, cents: budget % 1 != 0),
+      frostedAmountText(context, budget, cents: budget % 1 != 0),
     );
     final floorNote = alert ?? meta;
     final words = [
       ?frostedPlainText(name),
-      FrostedFormat.money(spent),
+      frostedAmountText(context, spent),
       share,
       ?frostedPlainText(floorNote),
       ?frostedPlainText(paid),
@@ -298,7 +299,13 @@ class FrostedPane extends StatelessWidget {
         spacing: FrostedSpacing.s8,
         children: [
           _lineOf(context, name, line),
-          if (!small || wide) _line(small ? '$pct%' : share, line.c(hue.quiet)),
+          if (!small || wide)
+            _line(
+              small
+                  ? RawWidgetsLocalizations.of(context).formatPercent(pct / 100)
+                  : share,
+              line.c(hue.quiet),
+            ),
         ],
       );
       if (width == null) return row;

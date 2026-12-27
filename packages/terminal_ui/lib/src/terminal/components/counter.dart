@@ -50,7 +50,9 @@ class TermCounter extends StatelessWidget {
         TermTheme.of(context).components.counter?.motion ??
         termTypingOf(context);
     final whole = value is int;
-    String write(num value) => format?.call(value) ?? '$value';
+    String write(num value) =>
+        format?.call(value) ??
+        RawWidgetsLocalizations.of(context).formatDecimal(value);
     return Semantics(
       label: write(value),
       excludeSemantics: true,

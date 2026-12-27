@@ -443,7 +443,8 @@ class ComicAvatarGroup extends StatelessWidget {
     for (final initials in [
       for (final (i, member) in shown.indexed)
         if (i > 0 && member.image == null) member.initials,
-      if (rest > 0) '+$rest',
+      if (rest > 0)
+        '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
     ]) {
       final scale = _fitted(
         initials,
@@ -470,7 +471,11 @@ class ComicAvatarGroup extends StatelessWidget {
               if (rest > 0)
                 PositionedDirectional(
                   start: shown.length * step,
-                  child: ComicAvatar(style: style, '+$rest', size: size),
+                  child: ComicAvatar(
+                    style: style,
+                    '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                    size: size,
+                  ),
                 ),
               for (var i = shown.length - 1; i >= 0; i--)
                 PositionedDirectional(

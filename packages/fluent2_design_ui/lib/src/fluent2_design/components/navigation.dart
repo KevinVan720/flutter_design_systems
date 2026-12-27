@@ -261,7 +261,7 @@ class Fluent2Pagination extends StatelessWidget {
                     ),
             ),
             child: Text(
-              '$p',
+              RawWidgetsLocalizations.of(context).formatDecimal(p),
               style: (current ? t.body1Strong : t.body1)
                   .figuresIn(t)
                   .c(

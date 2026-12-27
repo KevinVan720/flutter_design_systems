@@ -58,15 +58,19 @@ extension _Today on _WorkspaceState {
                     // The plan in Maya's order: a row moves by its grip, a
                     // long press anywhere on it, or Alt and an arrow. Tab
                     // walks the whole list before the row under it.
-                    : FocusTraversalGroup(
-                        key: const ValueKey('today-plan'),
-                        child: StintGripList(
-                          builder: (row) => MinimalReorderableListView<Task>(
-                            items: tasks,
-                            labelOf: (task) => w.text(task.title),
-                            onReorder: c.movePlan,
-                            itemBuilder: (_, task) =>
-                                row((beside) => _planRow(task, beside)),
+                    : _Group(
+                        // Its grips bring room of their own.
+                        inset: MinimalSpacing.s4,
+                        child: FocusTraversalGroup(
+                          key: const ValueKey('today-plan'),
+                          child: StintGripList(
+                            builder: (row) => MinimalReorderableListView<Task>(
+                              items: tasks,
+                              labelOf: (task) => w.text(task.title),
+                              onReorder: c.movePlan,
+                              itemBuilder: (_, task) =>
+                                  row((beside) => _planRow(task, beside)),
+                            ),
                           ),
                         ),
                       ),
@@ -110,9 +114,11 @@ extension _Today on _WorkspaceState {
             );
             final people = MinimalSection(
               title: w.teamActivity,
-              child: MinimalListSection(
-                gutter: false,
-                children: [for (final person in team) _personRow(person)],
+              child: _Group(
+                child: MinimalListSection(
+                  gutter: false,
+                  children: [for (final person in team) _personRow(person)],
+                ),
               ),
             );
             final feed = MinimalSection(
@@ -123,20 +129,22 @@ extension _Today on _WorkspaceState {
                 // The team's last moves down a timeline, newest first.
                 builder: (_, snapshot) => c.data.activity.isEmpty
                     ? Text(w.noActivity, style: t.bodySmall)
-                    : MinimalTimeline(
-                        key: const ValueKey('today-feed'),
-                        entries: [
-                          for (final event in c.data.activity)
-                            MinimalActivity(
-                              at: event.at,
-                              text: w.eventAction(
-                                event,
-                                c.personName(event.person),
+                    : _Group(
+                        child: MinimalTimeline(
+                          key: const ValueKey('today-feed'),
+                          entries: [
+                            for (final event in c.data.activity)
+                              MinimalActivity(
+                                at: event.at,
+                                text: w.eventAction(
+                                  event,
+                                  c.personName(event.person),
+                                ),
+                                detail: w.text(event.subject),
+                                stamp: w.timeAgo(event.at, snapshot.data!),
                               ),
-                              detail: w.text(event.subject),
-                              stamp: w.timeAgo(event.at, snapshot.data!),
-                            ),
-                        ],
+                          ],
+                        ),
                       ),
               ),
             );
@@ -487,9 +495,11 @@ extension _Today on _WorkspaceState {
       );
     }
 
-    return MinimalListSection(
-      gutter: false,
-      children: [for (final (i, item) in rows.indexed) row(i, item)],
+    return _Group(
+      child: MinimalListSection(
+        gutter: false,
+        children: [for (final (i, item) in rows.indexed) row(i, item)],
+      ),
     );
   }
 

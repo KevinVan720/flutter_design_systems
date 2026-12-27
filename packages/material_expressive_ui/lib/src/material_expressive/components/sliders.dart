@@ -237,8 +237,15 @@ double _handleOffset(
     ? (length - corner * 2) * fraction + corner
     : length * fraction;
 
-/// Compose's `formatForSemantics`: two decimals.
-String _semanticValue(double value) => ((value * 100).round() / 100).toString();
+/// Compose's `formatForSemantics`: one decimal, or two where it has them, in
+/// the reader's digits.
+String _semanticValue(BuildContext context, double value) {
+  final hundredths = (value * 100).round();
+  return RawWidgetsLocalizations.of(context).formatDecimal(
+    hundredths / 100,
+    fractionDigits: hundredths % 10 == 0 ? 1 : 2,
+  );
+}
 
 /// One arrow-key step over [min]…[max] (`slideOnKeyEvents`).
 double _keyDelta(double min, double max, int steps) =>
@@ -1474,7 +1481,7 @@ class _SingleSliderState extends State<_SingleSlider> {
   }
 
   String _describe(double value) =>
-      widget.valueLabel?.call(value) ?? _semanticValue(value);
+      widget.valueLabel?.call(value) ?? _semanticValue(context, value);
 
   @override
   Widget build(BuildContext context) {
@@ -2064,7 +2071,7 @@ class _RangeSliderState extends State<ExpressiveRangeSlider> {
   }
 
   String _describe(double value) =>
-      widget.valueLabel?.call(value) ?? _semanticValue(value);
+      widget.valueLabel?.call(value) ?? _semanticValue(context, value);
 
   /// One handle with its own focus, keys and slider semantics.
   Widget _handleNode({
@@ -2632,7 +2639,9 @@ class _QuantityStepperState extends State<ExpressiveNumberField> {
 
   Widget _stepper(BuildContext context) {
     final t = context.expressiveTheme;
-    final text = widget.format?.call(widget.value) ?? '${widget.value}';
+    final text =
+        widget.format?.call(widget.value) ??
+        RawWidgetsLocalizations.of(context).formatDecimal(widget.value);
     final resolved = t.numberFieldTheme.layeredUnder(widget.style);
     // Its own error, or the error of a field round it.
     final wrong = RawInputDecorator.isErrorOf(context);

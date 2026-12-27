@@ -145,7 +145,9 @@ class _Framed extends StatelessWidget {
         : series.fold(0, (a, s) => math.max(a, s.values.length));
     String name(double x) {
       final i = x.round();
-      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+      return i >= 0 && i < labels.length
+          ? labels[i]
+          : words.formatDecimal(i + 1);
     }
 
     final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
@@ -339,6 +341,7 @@ Widget _table(
   RawChartValueFormat format,
   String? labelHeader,
   String semanticLabel,
+  RawWidgetsLocalizations words,
 ) {
   final n = labels.isNotEmpty
       ? labels.length
@@ -356,7 +359,8 @@ Widget _table(
     ],
     xAxis: RawChartXAxis.band,
     categories: [
-      for (var i = 0; i < n; i++) i < labels.length ? labels[i] : '${i + 1}',
+      for (var i = 0; i < n; i++)
+        i < labels.length ? labels[i] : words.formatDecimal(i + 1),
     ],
     valueFormat: format,
     xHeader: labelHeader ?? '',
@@ -493,7 +497,7 @@ String _readOut(
   RawChartValueFormat format,
 ) => [
   for (final s in series)
-    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i + 1} ${format.format(v, words)}'].join(', ')}',
+    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatDecimal(i + 1)} ${format.format(v, words)}'].join(', ')}',
 ].join('. ');
 
 /// What the axes charts share: the engraved grid, the figures up the start
@@ -1106,6 +1110,7 @@ class GlossLineChart extends StatelessWidget {
         _formatOf(valueFormat),
         labelHeader,
         semanticLabel,
+        RawWidgetsLocalizations.of(context),
       ),
       chart: (showTable) => _Grow(
         builder: (context, t) => _Framed(
@@ -1277,6 +1282,7 @@ class GlossBarChart extends StatelessWidget {
         _formatOf(valueFormat),
         labelHeader,
         semanticLabel,
+        RawWidgetsLocalizations.of(context),
       ),
       chart: (showTable) => _Grow(
         builder: (context, t) => _Framed(

@@ -101,5 +101,8 @@ class _CivicLocalizationsShared extends CivicLocalizations {
   @override
   String avatarsLabel(List<String> shown, int others) => others == 0
       ? shown.join(_shared.listSeparator)
-      : super.avatarsLabel(shown, others);
+      : [
+          ...shown,
+          '+${_shared.formatDecimal(others)}',
+        ].join(_shared.listSeparator);
 }

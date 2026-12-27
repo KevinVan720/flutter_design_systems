@@ -269,7 +269,9 @@ class _MinimalSliderState extends State<MinimalSlider> {
     widget.onChangeEnd?.call(next);
   }
 
-  String _percent(double v) => '${((v - widget.min) / _span * 100).round()}%';
+  String _percent(double v) =>
+      RawWidgetsLocalizations.of(context)
+          .formatPercent((v - widget.min) / _span);
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
   // given one at the state; else the arrow while off, grabbing while dragged
@@ -313,7 +315,8 @@ class _MinimalSliderState extends State<MinimalSlider> {
     final format =
         widget.format ??
         (unit != null && widget.valueLabel == null
-            ? (double at) => '${at.round()}'
+            ? (double at) =>
+                  RawWidgetsLocalizations.of(context).formatDecimal(at.round())
             : null);
     final valueLabel = format != null ? format(v) : widget.valueLabel;
     // What a screen reader hears for a value, in the line's units. A fixed

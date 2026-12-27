@@ -89,6 +89,7 @@ void main() {
       still: still,
       RawCounter(
         value: value,
+        format: (n) => '$n',
         stagger: stagger,
         motion: RawMotion.timed(duration: time, curve: Curves.linear),
         widthMotion: const RawMotion.spring(dampingRatio: 1, stiffness: 700),
@@ -306,6 +307,33 @@ void main() {
       tester.getTopLeft(find.text('-')).dx,
       lessThan(tester.getTopLeft(find.text('5')).dx),
     );
+  });
+
+  testWidgets("a number with no format stands in the reader's digits", (
+    tester,
+  ) async {
+    for (final (locale, shown) in const [
+      (Locale('en'), '1,284'),
+      (Locale('de'), '1.284'),
+      (Locale('ar'), '١٬٢٨٤'),
+    ]) {
+      await tester.pumpWidget(
+        Localizations(
+          locale: locale,
+          delegates: RawWidgetsLocalizations.delegates,
+          child: RawCounter(
+            value: 1284,
+            transitionBuilder: (context, details, isUp, child) => child,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final piece in shown.characters) {
+        expect(find.text(piece), findsOne);
+      }
+      expect(find.bySemanticsLabel(shown), findsOne);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 
   testWidgets('from right to left a place comes and goes at the front', (

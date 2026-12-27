@@ -1,4 +1,4 @@
-// Brutal's five style presets (example/lib/presets): each builds, by day and
+// Brutal's six style presets (example/lib/presets): each builds, by day and
 // by night, differs from Brutal's own, and is drawn on the same screen at a
 // phone's width and a desk's (goldens/presets), the presets sheet; each style
 // also takes colours not its own, and reads in Brutal's and a brand's pink.
@@ -143,9 +143,23 @@ void main() {
     }
   }
 
+  test("a preset's palettes begin with its own colours, each its own", () {
+    for (final preset in brutalPresets) {
+      if (preset.palettes.isEmpty) continue;
+      for (final b in Brightness.values) {
+        final colors = [
+          for (final palette in preset.palettes)
+            brutalPresetPalette(palette.id, b),
+        ];
+        expect(colors.first, preset.colors(b), reason: preset.name);
+        expect(colors.toSet(), hasLength(colors.length), reason: preset.name);
+      }
+    }
+  });
+
   test('every preset builds by day and by night, each its own', () {
-    expect(brutalPresets, hasLength(6));
-    expect(brutalPresets.map((p) => p.id).toSet(), hasLength(6));
+    expect(brutalPresets, hasLength(7));
+    expect(brutalPresets.map((p) => p.id).toSet(), hasLength(7));
     for (final b in Brightness.values) {
       final own = brutalPresets.first.theme(b);
       expect(

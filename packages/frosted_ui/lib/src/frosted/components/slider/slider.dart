@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
 import '../../chrome_metrics.dart';
 import '../../parts/dim.dart';
@@ -118,9 +119,10 @@ class FrostedSlider extends StatelessWidget {
     return min + (max - min) * snapped;
   }
 
-  String _spoken(double v) =>
+  String _spoken(BuildContext context, double v) =>
       semanticFormatterCallback?.call(v) ??
-      '${(((v - min) / (max - min)) * 100).round()}%';
+      RawWidgetsLocalizations.of(context)
+          .formatPercent((v - min) / (max - min));
 
   /// The cursor over the track and the knob; a [WidgetStateMouseCursor]
   /// resolves per state (disabled, dragged), as material_ui's `Slider`
@@ -338,13 +340,13 @@ class FrostedSlider extends StatelessWidget {
       focused: live && node.hasFocus,
       onFocus: live ? node.requestFocus : null,
       label: semanticLabel,
-      value: _spoken(value),
+      value: _spoken(context, value),
       increasedValue: up == null
           ? null
-          : _spoken(_at(_fraction + step / (max - min))),
+          : _spoken(context, _at(_fraction + step / (max - min))),
       decreasedValue: down == null
           ? null
-          : _spoken(_at(_fraction - step / (max - min))),
+          : _spoken(context, _at(_fraction - step / (max - min))),
       onIncrease: up,
       onDecrease: down,
       enabled: live,

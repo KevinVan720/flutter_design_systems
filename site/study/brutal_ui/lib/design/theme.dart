@@ -8,6 +8,27 @@ final sitePalettes = <RawNamedPalette>[
   for (final entry in colors.brutalPalettes) entry.named,
 ];
 final _styles = {for (final p in recipes.brutalPresets) p.id: p};
+
+/// The palettes drawn for one style, by the style's id: they stand in place
+/// of [sitePalettes] there. The style's own colours come before them.
+final siteStylePalettes = <String, List<RawNamedPalette>>{
+  for (final MapEntry(key: id, value: style) in _styles.entries)
+    if (style.palettes.isNotEmpty)
+      id: [
+        for (final palette in style.palettes.skip(1))
+          RawNamedPalette(
+            id: palette.id,
+            label: palette.name,
+            swatches: _swatches(palette.colors(Brightness.light)),
+            darkSwatches: _swatches(palette.colors(Brightness.dark)),
+          ),
+      ],
+};
+List<Color> _swatches(BrutalColors colors) => [
+  colors.signal,
+  colors.lead,
+  colors.paper,
+];
 final siteStyles = <String, String>{
   'default': 'Default',
   for (final MapEntry(key: id, value: p) in _styles.entries.skip(1)) id: p.name,
@@ -19,13 +40,17 @@ BrutalThemeData siteTheme(
   Brightness brightness,
 ) {
   final p = siteStyles.containsKey(style) ? _styles[style] : null;
-  if (!sitePalettes.any((entry) => entry.id == palette)) {
+  final own = siteStylePalettes[style];
+  if (!(own ?? sitePalettes).any((entry) => entry.id == palette)) {
     return p == null
         ? BrutalThemeData.fromPalette(
             BrutalThemeData.defaultPalette,
             brightness,
           )
         : p.theme(brightness);
+  }
+  if (own != null) {
+    return p!.style(recipes.brutalPresetPalette(palette!, brightness));
   }
   final base = colors.brutalPalettes
       .firstWhere((entry) => entry.id == palette)
@@ -39,7 +64,4 @@ List<Color> siteSwatches(
   String? style,
   String? palette,
   Brightness brightness,
-) {
-  final theme = siteTheme(style, palette, brightness);
-  return [theme.colors.signal, theme.colors.lead, theme.colors.paper];
-}
+) => _swatches(siteTheme(style, palette, brightness).colors);

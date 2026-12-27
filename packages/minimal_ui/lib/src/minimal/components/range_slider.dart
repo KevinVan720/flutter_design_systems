@@ -104,12 +104,17 @@ class MinimalRangeSlider extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
-  String _figure(double v) {
+  String _figure(BuildContext context, double v) {
     final own = format;
     if (own != null) return own(v);
     final span = (max - min).abs();
-    if (span >= 10) return '${v.round()}';
-    return v.toStringAsFixed(span >= 1 ? 1 : 2);
+    final digits = span >= 10
+        ? 0
+        : span >= 1
+        ? 1
+        : 2;
+    return RawWidgetsLocalizations.of(context)
+        .formatDecimal(v, fractionDigits: digits);
   }
 
   @override
@@ -147,8 +152,9 @@ class MinimalRangeSlider extends StatelessWidget {
       ),
       startLabel: '$named${words.minimum}',
       endLabel: '$named${words.maximum}',
-      semanticFormatterCallback: (v) =>
-          unitWords == null ? _figure(v) : '${_figure(v)} $unitWords',
+      semanticFormatterCallback: (v) => unitWords == null
+          ? _figure(context, v)
+          : '${_figure(context, v)} $unitWords',
       onChanged: onChanged,
       onChangeEnd: onChangeEnd,
       trackBuilder: (context, track) => CustomPaint(
@@ -250,8 +256,8 @@ class MinimalRangeSlider extends StatelessWidget {
                         // An en dash, unspaced, as every range in the
                         // look prints (12:00–18:00).
                         text:
-                            '${_figure(values.start)}–'
-                            '${_figure(values.end)}',
+                            '${_figure(context, values.start)}–'
+                            '${_figure(context, values.end)}',
                         style: t.monoValue.c(t.mutedForeground),
                       ),
                       if (unitWords != null)

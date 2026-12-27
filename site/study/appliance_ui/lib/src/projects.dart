@@ -334,12 +334,12 @@ extension _Projects on _WorkspaceState {
                       ApplianceChartSeries(
                         w.budget,
                         chart.budget,
-                        color: colors.textMuted,
+                        color: colors.onDisplay.withValues(alpha: .7),
                       ),
                       ApplianceChartSeries(
                         w.hoursSeries,
                         chart.hours,
-                        color: colors.signal,
+                        color: colors.displaySignal,
                       ),
                     ],
                     valueText: (hours) => w.wholeHours((hours * 60).round()),

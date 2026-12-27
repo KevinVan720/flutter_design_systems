@@ -251,7 +251,7 @@ class _Figure extends StatelessWidget {
                   alignment: Alignment.center,
                   children: [
                     Text(
-                      '$page',
+                      RawWidgetsLocalizations.of(context).formatDecimal(page),
                       style: so.textStyleIn(t.amount, s.foregroundColor),
                     ),
                     // The page shown: the accountant's double rule under it.

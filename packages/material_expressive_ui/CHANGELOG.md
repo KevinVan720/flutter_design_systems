@@ -23,6 +23,8 @@
 - A control keeps the state of what is inside it when it gets or loses the keyboard focus.
 - A data table's words go on to the next line in large text and its numbers and headings stay whole; they were cut after
   a few letters.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.4.0
 

@@ -256,7 +256,7 @@ class _CyberdeckCalendarState extends State<CyberdeckCalendar> {
                       ).height,
                       child: Center(
                         child: Text(
-                          '${day.date.day}',
+                          day.label,
                           style: cyberdeckTextOf(
                             theme.textTheme.mono.copyWith(
                               fontSize: 13,
@@ -1154,7 +1154,8 @@ class CyberdeckWheelPicker extends StatelessWidget {
             RawPickerColumn(
               itemCount: items.length,
               itemLabel: (i) =>
-                  cyberdeckSemanticLabelOf(items[i]) ?? '${i + 1}',
+                  cyberdeckSemanticLabelOf(items[i]) ??
+                  RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
             ),
           ],
           onChanged: onChanged == null ? null : (sel) => onChanged!(sel.first),

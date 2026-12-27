@@ -266,7 +266,7 @@ class _PageNumber extends StatelessWidget {
         child: square(
           fill: so.backgroundColor ?? t.action,
           child: Text(
-            '$number',
+            RawWidgetsLocalizations.of(context).formatDecimal(number),
             style: text.label.copyWith(color: so.foregroundColor ?? t.onAction),
           ),
         ),
@@ -326,7 +326,8 @@ class _PageNumber extends StatelessWidget {
                       child: square(
                         fill: t.focus.withValues(alpha: 0),
                         child: Text(
-                          '$number',
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(number),
                           style: text.label.copyWith(
                             color: ink,
                             decoration: disabled

@@ -21,8 +21,12 @@ import 'touched.dart';
 // The width a finger reaches the thumb by.
 const double _reach = 40;
 
-String _plain(double v) =>
-    v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(2);
+/// A value as a screen reader hears it, in the reader's digits.
+String Function(double value) _plain(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 2);
+}
 
 /// A slider: a ruler, its centre line ticked every tenth, filled from its
 /// start to the value with a 4 px bar of the fill text colour, the value held by a
@@ -316,7 +320,8 @@ class _CyberdeckSliderState extends State<CyberdeckSlider> {
                           dragging: _dragging,
                           mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback: widget.valueText ?? _plain,
+                          semanticFormatterCallback:
+                              widget.valueText ?? _plain(context),
                           focusNode: _node,
                           autofocus: widget.autofocus,
                           minimumSize: Size(_reach, sliderHeight),
@@ -627,7 +632,7 @@ class CyberdeckProgressBar extends StatelessWidget {
     final night = c.brightness == Brightness.dark;
     return Semantics(
       label: semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(v),
       child: cyberdeckSized(
         layered,
         SizedBox(
@@ -1269,7 +1274,8 @@ class CyberdeckMeter extends StatelessWidget {
         : v >= warningAt
         ? c.warning
         : (c.brightness == Brightness.dark ? c.fill : c.fillEdge);
-    final readout = valueText ?? '${(v * 100).round()}%';
+    final readout =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(v);
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -8,6 +8,7 @@ import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
+import 'fonts.dart';
 
 part 'src/workspace.dart';
 part 'src/today.dart';
@@ -22,7 +23,7 @@ part 'src/assistant.dart';
 
 /// Loads the bundled look typography before a host app mounts its study.
 Future<Widget> openStintMinimal(StintLaunch launch) async {
-  await minimalLoadFonts();
+  await loadMinimalSiteFonts();
   return StintMinimal(launch: launch);
 }
 
@@ -45,6 +46,7 @@ class _AppState extends State<StintMinimal> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
+    stylePalettes: _stylePalettes,
   )..refresh();
   final workspace = GlobalKey<_WorkspaceState>();
 
@@ -132,7 +134,12 @@ class _Workspace extends StatefulWidget {
   State<_Workspace> createState() => _WorkspaceState();
 }
 
-final _palettes = [
-  for (final palette in sitePalettes)
+List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
+  for (final palette in palettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+final _palettes = _offered(sitePalettes);
+final _stylePalettes = {
+  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
+    style: _offered(palettes),
+};

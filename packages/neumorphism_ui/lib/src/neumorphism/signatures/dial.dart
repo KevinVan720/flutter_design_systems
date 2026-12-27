@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart'
-    show RawChartBounds, RawDialPicker, RawGauge;
+    show RawChartBounds, RawDialPicker, RawGauge, RawWidgetsLocalizations;
 
 import '../helpers/icon_slot.dart';
 
@@ -1734,7 +1734,9 @@ class NeumorphicKnob extends StatelessWidget {
         // It turns clockwise either way round, as the ticks light.
         matchTextDirection: false,
         tickCount: 10,
-        format: (v, _) => semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
+        format: (v, _) =>
+            semanticFormatter?.call(v) ??
+            RawWidgetsLocalizations.of(context).formatPercent(v),
         semanticLabel: semanticLabel,
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,

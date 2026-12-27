@@ -111,7 +111,7 @@ class CyberdeckScatter extends StatelessWidget {
     String writtenX(double v) => formatX?.call(v) ?? l.formatDecimal(v);
     String writtenY(double v) =>
         valueFormat?.format(v, l) ?? formatY?.call(v) ?? l.formatDecimal(v);
-    final line = _label('0', labels, direction, scaler);
+    final line = _label(l.formatDecimal(0), labels, direction, scaler);
     final lineHeight = line.height;
     line.dispose();
     const inset = CyberdeckSpacing.small;

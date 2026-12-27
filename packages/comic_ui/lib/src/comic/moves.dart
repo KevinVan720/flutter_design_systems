@@ -864,7 +864,8 @@ class ComicStepProgress extends StatelessWidget {
                       ),
                       child: ComicCapLabel(
                         child: Text(
-                          '${i + 1}',
+                          RawWidgetsLocalizations.of(context)
+                              .formatDecimal(i + 1),
                           style: t.type.body.copyWith(
                             color: i <= currentStep
                                 ? t.colors.onCaption
@@ -1292,7 +1293,7 @@ class ComicPagination extends StatelessWidget {
         // Its capitals on the cell's middle, as the arrows' glyphs are (ui_core's checks read them 0.2 px apart).
         child: ComicCapLabel(
           child: Text(
-            '${i + 1}',
+            RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
             style: t.type
                 .text(
                   15,

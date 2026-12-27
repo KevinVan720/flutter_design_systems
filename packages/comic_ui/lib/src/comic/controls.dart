@@ -3185,7 +3185,7 @@ class ComicNumberField extends StatelessWidget {
   /// How far one press moves the count.
   final int step;
 
-  /// Writes the count, `'$value'` when null.
+  /// Writes the count; null: the number in the reader's digits.
   final String Function(int value)? format;
 
   /// The word under the number, when the row around it hasn't said.
@@ -3310,7 +3310,9 @@ class ComicNumberField extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Text(
-                        format?.call(value) ?? '$value',
+                        format?.call(value) ??
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(value),
                         maxLines: 1,
                         style: number,
                       ),

@@ -292,7 +292,9 @@ class CyberdeckPagination extends StatelessWidget {
                         height: size.height,
                         child: Center(
                           child: Text(
-                            p.toString().padLeft(2, '0'),
+                            words
+                                .formatDecimal(p)
+                                .padLeft(2, words.formatDecimal(0)),
                             style: cyberdeckTextOf(
                               theme.textTheme.mono.copyWith(
                                 fontWeight: FontWeight.w700,
@@ -382,6 +384,7 @@ class CyberdeckStepProgress extends StatelessWidget {
       layered,
       layered.minimumSize ?? const Size.square(28),
     );
+    final words = RawWidgetsLocalizations.of(context);
     return Wrap(
       spacing: CyberdeckSpacing.medium,
       runSpacing: CyberdeckSpacing.small,
@@ -421,7 +424,9 @@ class CyberdeckStepProgress extends StatelessWidget {
                             color: c.onFill,
                           )
                         : Text(
-                            '${i + 1}'.padLeft(2, '0'),
+                            words
+                                .formatDecimal(i + 1)
+                                .padLeft(2, words.formatDecimal(0)),
                             style: theme.textTheme.mono.copyWith(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,

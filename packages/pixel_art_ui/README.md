@@ -72,8 +72,9 @@ theme.copyWith(cardStyle: PixelEffects.plain.asStyle());
 PixelButton(style: const PixelRelief(band: 4).asStyle(), onPressed: start, child: const Text('Start'))
 ```
 
-`example/lib/presets/pixel_presets.dart` builds four presets from these settings, as code to copy: Quiet, Plain, Chunky
-(a pixel of 3) and Handheld (the four greens of a handheld console's screen).
+`example/lib/presets/pixel_presets.dart` builds five presets from these settings, as code to copy: Quiet, Plain, Chunky
+(a pixel of 3), Handheld (the four greens of a handheld console's screen) and One ink (a receipt printer's one ink on
+bare paper).
 
 ## Tap targets
 
@@ -125,7 +126,7 @@ PixelApp(
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.17.0.
 
 ## Licence
 

@@ -41,13 +41,13 @@ class FrostedChartSeries {
   int get hashCode => Object.hash(label, color, Object.hashAll(values));
 }
 
-/// A value as a chart's axis prints it: 950, 1.2k, 3.4M.
-String _short(double v) {
-  String trim(double x) {
-    var s = x.toStringAsFixed(x.abs() >= 100 ? 0 : 1);
-    if (s.contains('.')) s = s.replaceFirst(RegExp(r'\.?0+$'), '');
-    return s;
-  }
+/// A value as a chart's axis prints it, in the reader's digits: 950, 1.2k,
+/// 3.4M.
+String _short(RawWidgetsLocalizations digits, double v) {
+  // A tenth where it has one, under a hundred.
+  String trim(double x) => digits.formatDecimal(
+    x.abs() >= 100 ? x.roundToDouble() : (x * 10).roundToDouble() / 10,
+  );
 
   final a = v.abs();
   if (a >= 1e9) return '${trim(v / 1e9)}B';
@@ -464,7 +464,8 @@ class _XYChart extends StatelessWidget {
   Widget _chart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     final words = FrostedLocalizations.of(context);
-    final fmt = format ?? _short;
+    final digits = RawWidgetsLocalizations.of(context);
+    final fmt = format ?? (double v) => _short(digits, v);
     final lone = series.length == 1;
     final hues = <FrostedHue>[
       for (var i = 0; i < series.length; i++)
@@ -484,7 +485,9 @@ class _XYChart extends StatelessWidget {
     );
     String name(double x) {
       final i = x.round();
-      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+      return i >= 0 && i < labels.length
+          ? labels[i]
+          : digits.formatDecimal(i + 1);
     }
 
     final names = [for (var i = 0; i < n; i++) name(i.toDouble())];
@@ -851,7 +854,7 @@ class _XYPainter extends CustomPainter {
     canvas.restore();
     // A value's name every line, or every second or third line where names
     // at the reader's text size would stand on each other.
-    final probe = _text('0', note);
+    final probe = _text(format(0), note);
     final line = probe.height;
     probe.dispose();
     final pitch = gridYs.length < 2
@@ -1210,6 +1213,8 @@ class FrostedPieChart extends StatelessWidget {
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     final inks = [for (final (i, s) in slices.indexed) s.color ?? t.hue(i).a];
     int pct(double v) => total == 0 ? 0 : (v / total * 100).round();
+    final digits = RawWidgetsLocalizations.of(context);
+    String share(double v) => digits.formatPercent(pct(v) / 100);
     final summary = total == 0
         ? words.noData
         : [for (final s in slices) words.sliceShare(s.label, pct(s.value))]
@@ -1262,7 +1267,7 @@ class FrostedPieChart extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${pct(picked.value)}%',
+                          share(picked.value),
                           style: t.textTheme.titleLarge.tabular,
                         ),
                         Text(
@@ -1292,7 +1297,7 @@ class FrostedPieChart extends StatelessWidget {
                     ),
                     child: _Readout(
                       title: picked.label,
-                      rows: [(inks[at], '${pct(picked.value)}%')],
+                      rows: [(inks[at], share(picked.value))],
                     ),
                   ),
                 )
@@ -1330,7 +1335,7 @@ class FrostedPieChart extends StatelessWidget {
                 child: _Legend(
                   entries: [
                     for (final (i, s) in slices.indexed)
-                      (s.label, inks[i], '${pct(s.value)}%'),
+                      (s.label, inks[i], share(s.value)),
                   ],
                 ),
               ),
@@ -1602,9 +1607,11 @@ class FrostedSparkline extends StatelessWidget {
     return Semantics(
       container: true,
       label: label,
-      value: _describe(words, [
-        FrostedChartSeries(label, values),
-      ], format ?? _short).replaceFirst('$label: ', ''),
+      value: _describe(
+        words,
+        [FrostedChartSeries(label, values)],
+        format ?? (v) => _short(RawWidgetsLocalizations.of(context), v),
+      ).replaceFirst('$label: ', ''),
       child: ExcludeSemantics(
         child: LimitedBox(
           maxWidth: width ?? 160,

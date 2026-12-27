@@ -147,7 +147,8 @@ class LedgerGauge extends StatelessWidget {
       value: ratio,
       max: budgetAt > 0 ? 1 / budgetAt : 1,
       semanticLabel: semanticLabel ?? LedgerLocalizations.of(context).spent,
-      semanticValue: '$percent%',
+      semanticValue: RawWidgetsLocalizations.of(context)
+          .formatPercent(percent / 100),
       builder: (context, gauge) => RawChartBounds(
         child: LayoutBuilder(
           builder: (context, box) {
@@ -546,16 +547,15 @@ class LedgerStackBar extends StatelessWidget {
     );
   }
 
-  String _amount(double value) {
+  String _amount(BuildContext context, double value) {
     for (final part in parts) {
       if (part.value == value && part.valueText != null) {
         return part.valueText!;
       }
     }
     return formatValue?.call(value) ??
-        (value == value.roundToDouble()
-            ? '${value.round()}'
-            : value.toStringAsFixed(1));
+        RawWidgetsLocalizations.of(context)
+            .formatDecimal((value * 10).roundToDouble() / 10);
   }
 
   Widget _named(BuildContext context) {
@@ -567,7 +567,7 @@ class LedgerStackBar extends StatelessWidget {
       ],
       total: total,
       freeLabel: freeLabel,
-      formatValue: _amount,
+      formatValue: (value) => _amount(context, value),
       onActivePartChanged: onActivePartChanged,
       semanticLabel:
           semanticLabel ?? LedgerLocalizations.of(context).allocation,
