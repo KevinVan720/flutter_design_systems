@@ -4,8 +4,8 @@
 
 - `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob shows where to take hold, pressed for
   a moment and a step out of its place; it confirms nothing and offers nothing. A mouse shows the click cursor there.
-- `RawCounter`: a number with no `format` is written as `RawWidgetsLocalizations.formatDecimal` writes it, in the reader's
-  digits and marks: 1284 reads 1,284, and ١٬٢٨٤ in Arabic. It stood as Dart writes a number.
+- Counts are grouped from a thousand on: a `RawCounter` with no `format` shows 1284 as 1,284, and as ١٬٢٨٤ in Arabic
+  (`RawWidgetsLocalizations.formatDecimal`). Give it a `format` for a number that is no count: a year, a code, an ID.
 
 ### Fixed
 
