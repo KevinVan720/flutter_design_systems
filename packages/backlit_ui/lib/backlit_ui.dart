@@ -3,6 +3,7 @@
 library;
 
 export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 export 'src/app.dart';
 export 'src/icons/icons.dart' show BacklitIcon, BacklitIconData, BacklitIcons;
