@@ -293,7 +293,8 @@ class _Heading extends StatelessWidget {
                   if (column.labelWidget == null) ...[
                     const SizedBox.square(dimension: MinimalSpacing.s8),
                     Text(
-                      '${details.count}',
+                      RawWidgetsLocalizations.of(context)
+                          .formatDecimal(details.count),
                       style: t.mono.c(t.mutedForeground),
                     ),
                   ],

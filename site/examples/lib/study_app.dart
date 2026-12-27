@@ -110,12 +110,15 @@ class _Host extends ChangeNotifier {
       'reader': reader ? '1' : '0',
       // What reaches the controls here and the floor in effect for it,
       // against which the tap-target overlay judges them, the touch floor
-      // beside it, the look's own touch floor, and whether the app raised it.
+      // beside it, the look's own touch floor (its height too, where the two
+      // differ), and whether the app raised it.
       'input': s.targets.inputOn().name,
       'floor': '${s.targets.sizeOn().width.round()}',
       'touchFloor': '${s.targets.touch.width.round()}',
       'lookTouchFloor':
           '${(s.lookTargets ?? RawTapTargets.fallback).touch.width.round()}',
+      'lookTouchFloorHeight':
+          '${(s.lookTargets ?? RawTapTargets.fallback).touch.height.round()}',
       'raised': s.raisesTargets ? '1' : '0',
     };
   }

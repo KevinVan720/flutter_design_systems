@@ -90,7 +90,9 @@ class RawContextMenu extends StatefulWidget {
     this.highlightFollowsPointer = true,
     this.enableFeedback = true,
     this.useRootOverlay = false,
+    this.consumeOutsideTaps = false,
     this.motion,
+    this.closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -181,6 +183,11 @@ class RawContextMenu extends StatefulWidget {
   /// default: the nearest overlay.
   final bool useRootOverlay;
 
+  /// Whether a tap that closes the menu goes no further: one outside it, and
+  /// one on [child], whose controls take no press while the menu is open.
+  /// False by default ([RawPopover.consumeOutsideTaps]).
+  final bool consumeOutsideTaps;
+
   /// The cursor over the menu's rows; a [WidgetStateMouseCursor] resolves per state.
   /// Null: a click cursor over a row that presses, the one under it over one that does not.
   final MouseCursor? mouseCursor;
@@ -190,6 +197,9 @@ class RawContextMenu extends StatefulWidget {
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
+
+  /// How the menu goes; null: [motion] ([RawPopover.closeMotion]).
+  final RawMotion? closeMotion;
 
   /// The open and close spring's damping ratio (a design system's motion
   /// token); 1 by default, critically damped.
@@ -296,7 +306,21 @@ class RawContextMenu extends StatefulWidget {
         ),
       )
       ..add(
+        FlagProperty(
+          'consumeOutsideTaps',
+          value: consumeOutsideTaps,
+          ifTrue: 'consumes outside taps',
+        ),
+      )
+      ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 1400));
@@ -471,6 +495,8 @@ class _RawContextMenuState extends State<RawContextMenu> {
   void _openChanged(bool open) {
     if (_open && !open) _holdThroughPress();
     _open = open;
+    // What is under the menu takes no press while it is open.
+    if (widget.consumeOutsideTaps && mounted) setState(() {});
     _holdBrowser();
     widget.onOpenChanged?.call(open);
   }
@@ -482,7 +508,10 @@ class _RawContextMenuState extends State<RawContextMenu> {
       excludeFromSemantics: true,
       supportedDevices: _touchKinds,
       onLongPressStart: enabled ? _longPress : null,
-      child: widget.child,
+      child: AbsorbPointer(
+        absorbing: _open && widget.consumeOutsideTaps,
+        child: widget.child,
+      ),
     );
     region = GestureDetector(
       key: _region,
@@ -570,7 +599,9 @@ class _RawContextMenuState extends State<RawContextMenu> {
       onOpenChanged: _openChanged,
       onOpenChangeRequested: widget.onOpenChangeRequested,
       useRootOverlay: widget.useRootOverlay,
+      consumeOutsideTaps: widget.consumeOutsideTaps,
       motion: widget._token,
+      closeMotion: widget.closeMotion,
       anchorBuilder: (context, anchor) => _regionOf(context),
       overlayBuilder: (context, info) => RawMenuItems(
         info: info,

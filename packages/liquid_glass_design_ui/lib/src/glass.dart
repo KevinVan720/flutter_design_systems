@@ -154,7 +154,7 @@ Color controlTint(
   Tinted what = Tinted.fill,
 ]) => tint == GlassScope.accentOf(context) ? greyed(context, tint, what) : tint;
 
-/// What glass a control dyes in [tint] is on its way to, as [controlTint] says: a grey, on which [words] read at 4.5:1 where they are given.
+/// What glass a control dyes in [tint] is on its way to, as [controlTint] says: a grey, on which [words] read well where they are given.
 GlassFade? controlFade(BuildContext context, Color tint, [Color? words]) {
   if (tint != GlassScope.accentOf(context)) return null;
   final fade = greyedGlass(context);
@@ -1587,6 +1587,7 @@ class GlassLayer extends PaneLayer {
   }
 
   static bool _holdsToned(ContainerLayer layer) {
+    if (layer is OwnWordsLayer && layer.draws) return false;
     for (
       var child = layer.firstChild;
       child != null;

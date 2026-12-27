@@ -11,7 +11,7 @@ import 'scene.dart';
 
 // Secondary and tertiary words on glass are a step from the glass under them, each channel on its own and stopping at 0 and 255, measured on
 // SwiftUI's .secondary and .tertiary over 18 flat pages and three photographs. With more contrast both are 137
-// and 117, past Apple's, so that words hold 4.5:1 on every plain glass.
+// and 117, past Apple's, so that words read well on every plain glass.
 const _steps = {
   (false, false): (-102, -76),
   (true, false): (77, 51),
@@ -31,7 +31,7 @@ double _contrast(int a, int b) {
 void main() {
   SceneBinding.instance;
 
-  test('with more contrast, words on any plain glass hold 4.5:1', () {
+  test('with more contrast, words on any plain glass read well', () {
     for (final dark in [false, true]) {
       for (final step in [_steps[(dark, true)]!.$1, _steps[(dark, true)]!.$2]) {
         // Light glass of every grey from 200 to 255, dark glass of every grey from 0 to 70.

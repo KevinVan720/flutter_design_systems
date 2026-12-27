@@ -346,6 +346,73 @@ void main() {
       const TextSelection(baseOffset: 8, extentOffset: 11),
     );
   });
+  testWidgets("at a caret a phone's menu offers to select the word there", (
+    t,
+  ) async {
+    final field = GlobalKey<EditableTextState>(),
+        text = TextEditingController(text: 'Meet at  the station '),
+        focus = FocusNode();
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    await show(
+      t,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(10, 289, 0, 0),
+          child: SizedBox(
+            width: 380,
+            child: EditableText(
+              key: field,
+              controller: text,
+              focusNode: focus,
+              style: const TextStyle(fontSize: 17, color: Color(0xFF000000)),
+              cursorColor: const Color(0xFF0088FF),
+              backgroundCursorColor: const Color(0xFF888888),
+              selectionControls: _Handles(),
+              contextMenuBuilder: (context, state) =>
+                  GlassEditMenu.editableText(editableTextState: state),
+            ),
+          ),
+        ),
+      ),
+    );
+    focus.requestFocus();
+    await t.pump();
+    // The caret, and the word that Select takes: in a word, at its end, between two, past the last.
+    for (final (caret, word) in [
+      (1, 'Meet'),
+      (4, 'Meet'),
+      (8, 'the'),
+      (21, 'station'),
+    ]) {
+      field.currentState!.userUpdateTextEditingValue(
+        text.value.copyWith(selection: TextSelection.collapsed(offset: caret)),
+        SelectionChangedCause.longPress,
+      );
+      field.currentState!.showToolbar();
+      await t.pumpAndSettle();
+      expect(find.text('Select All'), findsOneWidget);
+      await t.tap(find.text('Select'));
+      await t.pumpAndSettle();
+      expect(text.selection.textInside(text.text), word, reason: '$caret');
+      // What can be done with the word is offered next.
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Select'), findsNothing);
+      field.currentState!.hideToolbar();
+      await t.pumpAndSettle();
+    }
+    // Nothing but spaces: nothing to select.
+    text.value = const TextEditingValue(
+      text: '  ',
+      selection: TextSelection.collapsed(offset: 1),
+    );
+    await t.pump();
+    field.currentState!.showToolbar();
+    await t.pumpAndSettle();
+    expect(find.text('Select'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   group('items of its own', () {
     GlassEditMenuItem mine(String label, {bool red = false}) =>
         GlassEditMenuItem(
@@ -661,3 +728,7 @@ void main() {
     });
   });
 }
+
+// As the package's own fields have them: the menu's entries are the builder's.
+class _Handles extends EmptyTextSelectionControls
+    with TextSelectionHandleControls {}

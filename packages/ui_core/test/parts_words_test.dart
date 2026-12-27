@@ -21,6 +21,8 @@ Map<String, String> _said(RawWidgetsLocalizations words) => {
   for (final state in RawWorkState.values)
     state.name: words.workStateLabel(state),
   'followEnd': words.followEndLabel,
+  'showSidebar': words.showSidebarTooltip,
+  'hideSidebar': words.hideSidebarTooltip,
   'copied': words.copiedLabel,
   'added': words.codeLineAddedLabel,
   'removed': words.codeLineRemovedLabel,
@@ -54,6 +56,8 @@ void main() {
     'done': 'Done',
     'failed': 'Failed',
     'followEnd': 'Go to the newest',
+    'showSidebar': 'Show the side list',
+    'hideSidebar': 'Hide the side list',
     'copied': 'Copied',
     'added': 'Added',
     'removed': 'Removed',

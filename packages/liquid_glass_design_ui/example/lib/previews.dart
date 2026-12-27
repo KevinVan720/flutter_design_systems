@@ -349,7 +349,7 @@ class _Conversation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ColoredBox(
-    // Off a black page by night.
+    // Off a black page in the dark.
     color: MediaQuery.platformBrightnessOf(context) == Brightness.dark
         ? const Color(0xFF1C1C1E)
         : const Color(0xFFFFFFFF),

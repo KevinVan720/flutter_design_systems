@@ -74,15 +74,15 @@ const _ink = Tones(
   Color(0xFFFFFFFF),
 );
 // The words of an answer that destroys: the system red, whose hue they keep while their shade follows the glass, as on Apple's answers (235
-// to 242, 42 to 47, 45 to 50 over a white page and 206, 17, 21 over a photograph by day; 254, 96, 99 over a black page and 255, 146, 151
-// over the photograph by night); with more contrast as Apple's shows them (218 to 222, 12 to 14, 35 to 38 and 255, 121, 125).
+// to 242, 42 to 47, 45 to 50 over a white page and 206, 17, 21 over a photograph in the light; 254, 96, 99 over a black page and 255, 146, 151
+// over the photograph in the dark); with more contrast as Apple's shows them (218 to 222, 12 to 14, 35 to 38 and 255, 121, 125).
 const _red = Tones(
   Color(0xFFFF383C),
   Color(0xFFFF4245),
   Color(0xFFDC0D24),
   Color(0xFFFF797D),
 );
-// What fills an answer that destroys where it is the one suggested: the red of its words over a white page by day and a black one by night.
+// What fills an answer that destroys where it is the one suggested: the red of its words over a white page in the light and a black one in the dark.
 const _redFill = Tones(
   Color(0xFFEE2C2F),
   Color(0xFFFE6063),
@@ -1214,7 +1214,7 @@ class GlassBanner extends StatelessWidget {
       final ink = _bannerInk.at(dark, strong),
           accent = accentTone(context, dark, strong),
           words = RawWidgetsLocalizations.of(context);
-      // With more contrast the action's words go a quarter of the way to the ink, to hold 4.5:1 on the deeper wash.
+      // With more contrast the action's words go a quarter of the way to the ink, to read well on the deeper wash.
       final act = Color.lerp(accent, ink, .25 * strong)!;
       final wash = accent.withValues(
         alpha: lerpDouble(

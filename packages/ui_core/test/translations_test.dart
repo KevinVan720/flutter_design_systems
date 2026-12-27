@@ -165,6 +165,8 @@ final Map<String, String Function(RawWidgetsLocalizations l)> _valueWords = {
     'work${state.name[0].toUpperCase()}${state.name.substring(1)}Label': (l) =>
         l.workStateLabel(state),
   'followEndLabel': (l) => l.followEndLabel,
+  'showSidebarTooltip': (l) => l.showSidebarTooltip,
+  'hideSidebarTooltip': (l) => l.hideSidebarTooltip,
   'copiedLabel': (l) => l.copiedLabel,
   'codeLineAddedLabel': (l) => l.codeLineAddedLabel,
   'codeLineRemovedLabel': (l) => l.codeLineRemovedLabel,

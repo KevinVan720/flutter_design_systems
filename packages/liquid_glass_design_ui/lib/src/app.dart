@@ -11,6 +11,7 @@ import 'concentric.dart';
 import 'dim.dart';
 import 'glass.dart';
 import 'hand.dart';
+import 'moving_page.dart';
 import 'page_beneath.dart';
 import 'page_zoom.dart';
 import 'programs.dart';
@@ -1436,6 +1437,9 @@ class _PageMovesState extends State<_PageMoves> {
       );
     }
     final side = Directionality.of(context) == TextDirection.rtl ? -1.0 : 1.0,
+            // How far the page beneath goes, of its width.
+            beneath =
+            .3,
         zoom = widget.zoom,
         // Out of a card it doesn't come from the side, and the page under one that does isn't pushed there.
         into = _Unless(
@@ -1492,7 +1496,7 @@ class _PageMovesState extends State<_PageMoves> {
             child: SlideTransition(
               position: Tween(
                 begin: Offset.zero,
-                end: Offset(-side * .3, 0),
+                end: Offset(-side * beneath, 0),
               ).animate(back),
               child: AnimatedBuilder(
                 animation: back,
@@ -1526,7 +1530,13 @@ class _PageMovesState extends State<_PageMoves> {
                     ],
                   );
                 },
-                child: widget.child,
+                child: MovingPage(
+                  away: (size) {
+                    final way = side * (1 - into.value - beneath * back.value);
+                    return way == 0 ? null : Offset(way * size.width, 0);
+                  },
+                  child: widget.child,
+                ),
               ),
             ),
           ),
@@ -1534,6 +1544,65 @@ class _PageMovesState extends State<_PageMoves> {
       ),
     );
     return zoom == null ? page : ZoomedPage(zoom: zoom, child: page);
+  }
+}
+
+/// The page that comes over the one [context] is on, from a tap on: a row that has opened it is grey by it.
+class PageOver {
+  /// Watches for one. [_moved] is called as it sets off, whenever it moves and as it is gone.
+  PageOver(BuildContext context, this._moved) {
+    // A page may come over this one's own navigator too, as one that covers the tabs does.
+    for (BuildContext? at = context; at != null;) {
+      final route = ModalRoute.of(at), way = route?.secondaryAnimation;
+      if (way == null) break;
+      _ways.add((
+        route: route!,
+        seen: _PageMovesState._curved(way)
+          ..addListener(_moved)
+          ..addStatusListener(_told),
+      ));
+      at = route.navigator?.context;
+    }
+  }
+
+  final VoidCallback _moved;
+  void _told(AnimationStatus _) => _moved();
+  final _ways = <({ModalRoute<dynamic> route, CurvedAnimation seen})>[];
+
+  ({ModalRoute<dynamic> route, CurvedAnimation seen})? get _now => _ways
+      .where((w) => w.route.secondaryAnimation!.status != .dismissed)
+      .firstOrNull;
+
+  /// Whether one is on its way or there.
+  bool get comes => _now != null;
+
+  /// Whether it grew out of something on this page, and doesn't come from the side.
+  bool get zooms => switch (_now?.route) {
+    final GlassPageRoute<dynamic> route => route._overZooms() != null,
+    _ => false,
+  };
+
+  /// How much of its way it has gone, from 0 to 1, as it is seen.
+  double get there {
+    final now = _now;
+    if (now == null) return 0;
+    final way = switch (now.route) {
+      GlassPageRoute<dynamic>(:final _byHand, :final _over)
+          when !_byHand(_over) =>
+        now.seen,
+      _ => now.route.secondaryAnimation!,
+    };
+    return way.value.clamp(0.0, 1.0);
+  }
+
+  /// Watches no longer.
+  void dispose() {
+    for (final (route: _, :seen) in _ways) {
+      seen
+        ..removeListener(_moved)
+        ..removeStatusListener(_told)
+        ..dispose();
+    }
   }
 }
 

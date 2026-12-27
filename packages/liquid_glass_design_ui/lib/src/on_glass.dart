@@ -87,8 +87,8 @@ class SheetGround extends ChangeNotifier {
 /// over the glass instead, the page showing through it, and turns into the opaque card as the grouped page colour comes ([ground]).
 //
 // On a large sheet: 44, 44, 46 on the sheet's 28, 28, 30; white on the grouped 242, 242, 247 in the light, as on the page. On a
-// medium one: 203 on the glass's 226 in the light (black at .10), 72, 72, 74 on 47, 47, 49 in the dark (white at .12); it turns as the ground
-// does: at once on the way up, fading with it on the way down.
+// medium one 15 levels darker than the glass in the light and 15 lighter in the dark, over white, black and three greys, as a card on a
+// column's glass; it turns as the ground does.
 class OnSheet extends InheritedNotifier<SheetGround> {
   /// Marks [child] as lying on a sheet that turns opaque with [ground], in the grouped page colour where it is [grouped].
   const OnSheet({
@@ -116,6 +116,10 @@ class OnSheet extends InheritedNotifier<SheetGround> {
       context.dependOnInheritedWidgetOfExactType<OnSheet>()?.notifier?.shown ??
       false;
 
+  /// Whether [context] lies on a grouped sheet that is glass now, as one is short of its full height.
+  static bool glassOf(BuildContext context) =>
+      groundOf(context) != null && !opaqueOf(context);
+
   @override
   bool updateShouldNotify(OnSheet old) =>
       super.updateShouldNotify(old) || old.grouped != grouped;
@@ -129,21 +133,25 @@ class OnSheet extends InheritedNotifier<SheetGround> {
   );
 
   /// The fill of a card on a grouped sheet's glass. With more contrast: not measured, as in the light.
-  static const tint = Tones(
-    Color(0x1A000000),
-    Color(0x1FFFFFFF),
-    Color(0x1A000000),
-    Color(0x1FFFFFFF),
-  );
+  static const tint = OnGlass.card;
 
   /// The separators of a card on a grouped sheet's glass. With more contrast: not measured, as without.
   //
-  // A step darker than the card by day and lighter by night: 193 on its 214, and 89.5 on its 61.
+  // A step darker than the card in the light (195 on its 216, 104 on 118) and lighter in the dark (79 on 47, 102 on 77, 147 on 135).
   static const rule = Tones(
     Color(0x19000000),
-    Color(0x25FFFFFF),
+    Color(0x3ABBBBBB),
     Color(0x19000000),
-    Color(0x25FFFFFF),
+    Color(0x3ABBBBBB),
+  );
+
+  /// The separators of an opaque card on a sheet: in the dark a step lighter than on the page, as the card is. With more contrast: not
+  /// measured, as without.
+  static const line = Tones(
+    Color(0xFFE8E8E8),
+    Color(0xFF404043),
+    Color(0xFFE8E8E8),
+    Color(0xFF404043),
   );
 
   /// The fill of a card on [context]'s sheet: the tint over the glass, and the opaque card over it as far as the grouped colour has come;

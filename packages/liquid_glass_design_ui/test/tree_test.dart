@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui/src/float.dart' show MenuChevron;
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 
 import 'scene.dart';
 
@@ -90,11 +91,6 @@ void main() {
     return rtl ? tree.right - at.right : at.left - tree.left;
   }
 
-  double ratio(Color a, Color b) {
-    final x = a.computeLuminance(), y = b.computeLuminance();
-    return ((x > y ? x : y) + .05) / ((x > y ? y : x) + .05);
-  }
-
   testWidgets(
     'on a phone each node is a row of the list, 52 high, a level 20 further in',
     (t) async {
@@ -165,7 +161,7 @@ void main() {
   });
 
   testWidgets(
-    'the chosen node is grey on a phone; on an iPad it lies on the accent with white words at 4.5:1',
+    'the chosen node is grey on a phone; on an iPad it lies on the accent with white words',
     (t) async {
       for (final (size, lit) in [
         (phone, false),
@@ -191,7 +187,7 @@ void main() {
         );
         final band = Color.fromARGB(255, c[0], c[1], c[2]);
         if (lit) {
-          expect(ratio(band, ink), greaterThanOrEqualTo(4.5), reason: '$size');
+          expect(band, GlassAccent.blue.light, reason: '$size');
         } else {
           // Grey across the card.
           expect(c[0], lessThan(235), reason: '$size');
@@ -317,7 +313,7 @@ void main() {
   );
 
   testWidgets(
-    'with a Mac\'s sizes the chosen node lies on the accent with white words at 4.5:1 while the tree has the keys, grey without',
+    'with a Mac\'s sizes the chosen node lies on a chosen row\'s accent with white words while the tree has the keys, grey without',
     (t) async {
       for (final brightness in Brightness.values) {
         await show(t, desk: true, size: mac, brightness: brightness);
@@ -338,13 +334,10 @@ void main() {
         );
         final lit = capsule().color!;
         expect(ink.text.style!.color, const Color(0xFFFFFFFF));
-        // As AppKit's outline in a window's content: regular words, a capsule of 5.4:1 by
-        // day, the other nodes' pictures grey.
+        // As AppKit's outline in a window's content: regular words, the other nodes' pictures grey.
         expect(ink.text.style!.fontWeight, FontWeight.w400);
-        expect(
-          ratio(lit, const Color(0xFFFFFFFF)),
-          greaterThanOrEqualTo(brightness == Brightness.light ? 5.4 : 4.5),
-        );
+        final chosen = GlassAccent.blue.chosenRow;
+        expect(lit, brightness == Brightness.dark ? chosen.dark : chosen.light);
         expect(pictures['Hills'], const Color(0xFFFFFFFF));
         final grey = pictures['Walks']!;
         expect((grey.r - grey.b).abs(), lessThan(.01), reason: brightness.name);

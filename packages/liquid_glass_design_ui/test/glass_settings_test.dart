@@ -440,7 +440,8 @@ void main() {
       final rest = off.at(middle);
       final finger = await t.startGesture(middle);
       await t.pump(const Duration(milliseconds: 300));
-      expect((await see(t)).at(middle), isNot(closeTo(rest, 8)));
+      // A fifth of its strength is left, as in UIKit's bar.
+      expect((await see(t)).at(middle), closeTo(rest + .8 * (128 - rest), 6));
       await finger.up();
       await t.pumpAndSettle();
     },
@@ -466,7 +467,7 @@ void main() {
   });
 
   testWidgets(
-    'on a button that is not glass the words and the sign read at 4.5:1, by day and by night, on a grey page and over a photograph',
+    'on a button that is not glass the words and the sign read well, in light and dark mode, on a grey page and over a photograph',
     (t) async {
       await ready(t);
       final low = <String>[];
@@ -536,7 +537,7 @@ void main() {
         final seen = await see(t),
             chosen = t.getRect(find.text('Tasks').first),
             other = t.getRect(find.text('Time').first);
-        // The mark of glass with Reduce Transparency on the opaque fill: 237 on white by day, black on 20 by night.
+        // The mark of glass with Reduce Transparency on the opaque fill: 237 on white in the light, black on 20 in the dark.
         final (mark, fill) = brightness == Brightness.dark
             ? (0, 20)
             : (237, 255);
@@ -560,7 +561,7 @@ void main() {
       await ready(t);
       final low = <String>[];
       for (final brightness in Brightness.values) {
-        // A sheet's ground: white by day, a sheet's dark by night.
+        // A sheet's ground: white in the light, a sheet's dark in dark mode.
         final ground = brightness == Brightness.dark
             ? const Color(0xFF1C1C1E)
             : const Color(0xFFFFFFFF);

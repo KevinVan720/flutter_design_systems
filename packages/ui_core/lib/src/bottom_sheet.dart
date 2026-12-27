@@ -155,7 +155,8 @@ abstract interface class _SheetHost {
 /// barrier, and the panel covers it; so does a key floating over the bar.
 /// The keyboard, where taller, lifts it. Pushed where the bar is not under
 /// it (a place's own navigator, a pushed page with the bar gone, an app
-/// with no toaster) it stands on the screen's foot.
+/// with no toaster) it stands on the screen's foot, and so does one that
+/// [coversNavigationBar], over the bar.
 ///
 /// With [snapSizes] it rests at one of them, each a share of the room it has
 /// (the screen less the on-screen keyboard or the bars it stands on, and the
@@ -209,6 +210,7 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
     this.sheetController,
     this.enableDrag = true,
     this.useSafeArea = false,
+    this.coversNavigationBar = false,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -293,6 +295,11 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
   /// Whether its room stops under the screen's top inset (a status bar, a
   /// notch). Defaults to false.
   final bool useSafeArea;
+
+  /// Whether it stands on the screen's foot, over `RawAdaptiveShell`'s
+  /// navigation bar, for a design system whose sheets cover the bar. Defaults
+  /// to false: it stands on the bar.
+  final bool coversNavigationBar;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
   /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
@@ -756,7 +763,8 @@ class RawBottomSheetRoute<T> extends PopupRoute<T>
       onEscape: () => _close(RawOpenChangeReason.escape),
       KeptFloorBuilder(
         route: this,
-        builder: (context, floor) {
+        builder: (context, kept) {
+          final floor = coversNavigationBar ? 0.0 : kept;
           _under = math.max(media.viewInsets.bottom, floor);
           return Padding(
             padding: EdgeInsets.only(top: top, bottom: _under),
@@ -829,6 +837,7 @@ class RawBottomSheetPage<T> extends Page<T> {
     this.sheetController,
     this.enableDrag = true,
     this.useSafeArea = false,
+    this.coversNavigationBar = false,
     this.motion,
     this.closeMotion,
     @Deprecated(
@@ -880,6 +889,10 @@ class RawBottomSheetPage<T> extends Page<T> {
   /// Whether its room stops under the screen's top inset. Defaults to
   /// false.
   final bool useSafeArea;
+
+  /// Whether it stands on the screen's foot, over the navigation bar
+  /// ([RawBottomSheetRoute.coversNavigationBar]). Defaults to false.
+  final bool coversNavigationBar;
 
   /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
   /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
@@ -958,6 +971,7 @@ class _PageBasedRawBottomSheetRoute<T> extends RawBottomSheetRoute<T> {
         sheetController: page.sheetController,
         enableDrag: page.enableDrag,
         useSafeArea: page.useSafeArea,
+        coversNavigationBar: page.coversNavigationBar,
         motion: page.motion,
         closeMotion: page.closeMotion,
         dampingRatio: page.dampingRatio,

@@ -29,6 +29,8 @@ import 'tones.dart';
 const Size _thumb = Size(37, 24);
 const double _bar = 28; // how high the two are laid out
 const double _rate = 11.4; // how fast a thrown knob comes to rest
+// A finger that rests this long before it leaves still throws a slider's knob.
+const _rests = Duration(milliseconds: 500);
 
 // A Mac draws its own switch and slider, not an iPhone's made smaller. These are Apple's, in a Mac's points; the two are laid out in an
 // iPhone's points and drawn at the share of them that [Sizes.track] gives ([Scaled]), so each is taken back by that share where it is used.
@@ -1162,7 +1164,7 @@ class _GlassSliderState extends State<GlassSlider>
   late _Form _form; // how it is drawn, as it was last built
 
   // The knob moves once the finger has gone this far, in points. Thrown, it runs on for this many seconds of its speed, if it is this fast.
-  static const _slack = 10.0, _run = .083, _fast = 200.0;
+  static const _slack = 10.0, _run = .083, _fast = 100.0;
 
   _Stops _places() => _Stops(widget.min, widget.max, widget.step, widget.ticks);
   double get _share => _stops.place(_value);
@@ -1393,6 +1395,7 @@ class _GlassSliderState extends State<GlassSlider>
           ? null
           : (r) => r
               ..leaves = false
+              ..rest = _rests
               ..reach = ((event) {
                 _mouse = event.kind == PointerDeviceKind.mouse;
                 return _base == null &&
@@ -1629,7 +1632,7 @@ class _SliderTrack extends CustomPainter {
   final double? neutral;
   final _Dots? dots;
 
-  // Apple's: the track stands 6 high, by day and night, on an iPhone and on a Mac.
+  // Apple's: the track stands 6 high, in light and dark mode, on an iPhone and on a Mac.
   static const _high = 6.0;
 
   // Without a knob an iPhone's is 7 high, and 15 under a finger.
@@ -1801,8 +1804,8 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
   final _states = WidgetStatesController();
   late _Form _form; // how it is drawn, as it was last built
 
-  // As the slider's: a knob moves once the finger has gone 10 points; thrown faster than 200 a second, it runs on by .083 s of its speed.
-  static const _slack = 10.0, _run = .083, _fast = 200.0;
+  // As the slider's: a knob moves once the finger has gone 10 points; thrown faster than 100 a second, it runs on by .083 s of its speed.
+  static const _slack = 10.0, _run = .083, _fast = 100.0;
 
   _Stops _places() => _Stops(widget.min, widget.max, widget.step, widget.ticks);
   double _share(int i) => _stops.place(_at[i]);
@@ -2154,6 +2157,7 @@ class _GlassRangeSliderState extends State<GlassRangeSlider>
               ? null
               : (r) => r
                   ..leaves = false
+                  ..rest = _rests
                   ..reach = ((event) =>
                       _held == null &&
                       (event.kind == PointerDeviceKind.mouse && fetches ||

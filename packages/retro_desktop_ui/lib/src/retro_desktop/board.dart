@@ -283,7 +283,8 @@ class _Heading extends StatelessWidget {
                       if (column.labelWidget == null)
                         RetroDesktopCaps(
                           Text(
-                            '${details.count}',
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(details.count),
                             style: t.textTheme.caption.copyWith(
                               color: lit ? c.onHighlight : c.textSecondary,
                             ),

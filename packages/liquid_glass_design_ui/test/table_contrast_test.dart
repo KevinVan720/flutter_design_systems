@@ -7,7 +7,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'scene.dart';
 
 // The chosen row of a wide table: white words on the accent capsule, the other columns at half as Apple's;
-// with more contrast every column holds 4.5:1, where Apple's pale blue of the dark would leave white at 2.2:1.
+// with more contrast every column reads well, where on Apple's pale blue of the dark white would hardly show.
 void main() {
   double luminance(Color c) {
     double lin(double v) =>
@@ -100,7 +100,7 @@ void main() {
     );
 
     testWidgets(
-      '${brightness.name}, more contrast: every column white at 4.5:1 or more on the capsule',
+      '${brightness.name}, more contrast: every column white reads well on the capsule',
       (t) async {
         final (fill, first, other) = await chosen(
           t,

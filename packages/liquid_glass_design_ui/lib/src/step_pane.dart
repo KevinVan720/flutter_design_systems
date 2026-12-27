@@ -7,20 +7,21 @@ import 'package:flutter/widgets.dart';
 import 'mac_bezel.dart';
 import 'tones.dart';
 
-// Measured on Apple's stepper: a grey that lets the page through (226 on 242 in the light, 18 on black in the dark).
+// Measured on Apple's stepper: a grey that lets the page through, over a photograph as well as over 242 and black (226 and 18 there): .914 of
+// the page and 5 of 255 in the light, .92 and 18 in the dark. With more contrast it is as strong as Apple's over those two.
 const _trough = Tones(
-  Color(0x1F767680),
-  Color(0x26767680),
-  Color(0x99767680),
-  Color(0x66767680),
+  Color(0x163C3C43),
+  Color(0x14EBEBF5),
+  Color(0x663C3C43),
+  Color(0x33EBEBF5),
 );
 // A half held down: darker in the light; in the dark its grey goes, to the black of the page. With more contrast it darkens in both: light
 // 169 to 148 on 242, dark 47 to 26 on black (mapped onto our stills).
 const _held = Tones(
-  Color(0x4D767680),
-  Color(0x00767680),
-  Color(0xC4767680),
-  Color(0x38767680),
+  Color(0x343C3C43),
+  Color(0x00EBEBF5),
+  Color(0x843C3C43),
+  Color(0x1CEBEBF5),
 );
 const _divider = Tones(
   Color(0x4D3C3C43),

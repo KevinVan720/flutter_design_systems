@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'change.dart' show ReadGlass;
 import 'glass.dart';
@@ -63,7 +62,7 @@ class SuggestionPanel extends StatelessWidget {
     final panel = kind._panel;
     return Padding(
       padding: EdgeInsets.symmetric(vertical: panel.gap),
-      // Dark enough at night for its words over a white page or a photograph, as a menu's.
+      // Dark enough in dark mode for its words over a white page or a photograph, as a menu's.
       child: ReadGlass(
         child: Glass(
           shape: GlassShape.rounded(panel.round),
@@ -193,11 +192,7 @@ class SuggestionRow extends StatelessWidget {
     bool marked,
     bool off,
   ) {
-    final accent = RawPalette.readableTone(
-      accentTone(context, dark, strong),
-      on: [dark > .5 ? const Color(0xFF1C1C1E) : _white],
-      ratio: 4.6,
-    );
+    final accent = accentTone(context, dark, strong);
     final color = off ? accent.withValues(alpha: .35) : accent;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -293,13 +288,7 @@ class SuggestionRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 5),
       child: DecoratedBox(
         decoration: ShapeDecoration(
-          color: marked
-              ? RawPalette.readableTone(
-                  accentUnderWhite(context, dark, strong),
-                  on: const [_white],
-                  ratio: 4.6,
-                )
-              : null,
+          color: marked ? accentRow(context, dark, strong) : null,
           shape: RoundedSuperellipseBorder(
             borderRadius: BorderRadius.circular(5),
           ),

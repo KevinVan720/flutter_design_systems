@@ -91,20 +91,19 @@ void main() {
         await t.pumpAndSettle();
       }
 
-      testWidgets(
-        'with more contrast the words of a $form read at 4.5:1, $how',
-        (t) async {
-          await ready(t, size: size);
-          for (final MapEntry(key: name, value: (day, night))
-              in colours.entries) {
-            await show(t, dark ? night : day, more: true);
-            if (form != 'group') {
-              expect(words(t).text.style!.color, white, reason: name);
-            }
-            expect(await read(t), greaterThanOrEqualTo(4.5), reason: name);
+      testWidgets('with more contrast the words of a $form read well, $how', (
+        t,
+      ) async {
+        await ready(t, size: size);
+        for (final MapEntry(key: name, value: (day, night))
+            in colours.entries) {
+          await show(t, dark ? night : day, more: true);
+          if (form != 'group') {
+            expect(words(t).text.style!.color, white, reason: name);
           }
-        },
-      );
+          expect(await read(t), greaterThanOrEqualTo(4.5), reason: name);
+        }
+      });
 
       // A bar's are black on a light colour, and take no colour of their own.
       if (form == 'group') continue;

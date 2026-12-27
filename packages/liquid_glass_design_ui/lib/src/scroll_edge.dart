@@ -15,7 +15,7 @@ enum GlassScrollEdgeStyle {
   /// itself under a navigation bar, over a list, a grouped list or a photograph, light or dark.
   hard,
 
-  /// A veil of the page's own colour that thins out on past the bar's foot, with no line where it ends: nothing over a black page by night,
+  /// A veil of the page's own colour that thins out on past the bar's foot, with no line where it ends: nothing over a black page in the dark,
   /// and what lies under the bar runs on up to the top unbroken. Take it over a page of one colour, or one picture, that should read as one
   /// piece up to the status bar; give the page's colour as the bar's `scrollEdgeColor` where it isn't white or black.
   soft,
@@ -26,11 +26,10 @@ enum GlassScrollEdgeStyle {
 /// What scrolls under a bar, blurred and veiled so that the bar's words and buttons stand clear of it, as on iOS. Every bar that has one
 /// uses this one.
 ///
-/// A veil lies evenly over the band: .69 of it on a light page, .72 on a dark one, so that about a third of what scrolls under shows
-/// through. Its colour is the page's, a fifth of the way to what scrolls under it taken as a whole: whiter over a light list, darker over
-/// dark photos. What lies under it is blurred by 4.4 points near the top (4.1 dark), easing to 2.45
-/// (2.0) over the last 39 points; the band ends 54 points under the safe area, 10 under the bar's glass, and stops there. Apple's bottom
-/// toolbar and tab bar have none over rows; with less transparency they lie on [GlassScrollEdge.backing].
+/// An even veil of the page's colour lets half of what scrolls under show through on a light page and .4 of it on a dark one. That is blurred by
+/// 4.4 points near the top (4.1 dark) and by 2 over the last 31, and .64 of it (.52) by 31 points: colours spread to the sides of the band, and
+/// words melt away. The band ends 54 points under the safe area, 10 under the bar's glass, and stops there with a line. Apple's bottom toolbar
+/// and tab bar have none over rows; with less transparency they lie on [GlassScrollEdge.backing].
 class GlassScrollEdge extends StatelessWidget {
   /// The edge under a top bar, [shown] as far as it has come in.
   const GlassScrollEdge({
@@ -175,8 +174,8 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // The blur that leaves what is under it all but flat.
   static const _flat = 10.0;
 
-  // The blur that takes what scrolls under the band as a whole: for a hard edge's veil, and under a soft one's near blur.
-  static const _wide = 48.0, _softWide = 31.0;
+  // The wide blur, which spreads colours over the band.
+  static const _wide = 31.0;
 
   // It is blurred more above the last 31 points: the middle of the ease, 23 points under the safe area.
   static const _foot = 31.0;
@@ -184,7 +183,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   bool get _flatly => _look.flat || _look.backing;
   bool get _soft => _look.soft;
   double get _low =>
-      _flatly ? _flat : ui.lerpDouble(_soft ? 2.2 : 2.45, 2.0, _look.dark)!;
+      _flatly ? _flat : ui.lerpDouble(_soft ? 2.2 : 2.0, 2.0, _look.dark)!;
   double get _high => _flatly
       ? _flat
       : ui.lerpDouble(_soft ? 3.95 : 4.4, _soft ? 3.65 : 4.1, _look.dark)!;
@@ -192,32 +191,41 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // The bar's foot: a soft edge reaches on past it.
   double get _footAt => _rect.bottom - (_soft ? GlassScrollEdge.beyond : 0);
 
-  // What shows is (1 - a) of what scrolls under, blurred, and a of a veil a fifth of the way from the page to the whole of it: 232 over
-  // columns of black, white and grey on white, 27 on black; 251 over a grouped Form's F2F2F7, 254 over its cards, 10 over a dark one's
-  // black. The whole is a wide blur laid over the near one, the page over both.
-  // A soft edge's veil is the page's own colour alone, .50 of it at the top on a light page and .60 on a dark one, as measured.
+  // How much of the veil's colour, which is the page's, lies over what scrolls under: all over a hard edge's band, at the top of a soft one's.
   double get _cover =>
       (_soft
           ? ui.lerpDouble(.497, .597, _look.dark)!
-          : ui.lerpDouble(.69, .72, _look.dark)!) *
+          : ui.lerpDouble(.5, .602, _look.dark)!) *
       _look.shown;
+
+  // A hard edge on a light page is lighter than that by this much of the page's colour: 136 over black, where the veil alone makes 128.
+  double get _light => ui.lerpDouble(.034, 0, _look.dark)! * _look.shown;
 
   // How much of the page a soft edge shows as a whole where its veil is full. It thins out as the veil does.
   double get _melt => ui.lerpDouble(.62, .49, _look.dark)! * _look.shown;
 
-  // Glass on a soft edge sees as much of that as there is behind the buttons, 32 points over the bar's foot.
+  // Glass on a soft edge sees as much of that as there is behind the buttons, 32 points over the bar's foot. A hard edge's sees nothing that
+  // lies outside the band.
   @override
-  (double, double) get whole => _flatly
-      ? (_wide, 0)
+  (double, double, Rect?) wholeOn(PageLayer page) => _flatly
+      ? (_wide, 0, null)
       : _soft
-      ? (_softWide, .77 * _melt)
-      : (_wide, .2 * _cover / (1 - .8 * _cover));
+      ? (_wide, .77 * _melt, null)
+      : (_wide, ui.lerpDouble(.64, .52, _look.dark)! * _look.shown, box(page));
 
   Rect? get _upper => _flatly || _footAt - _rect.top <= _foot
       ? null
       : Rect.fromLTRB(_rect.left, _rect.top, _rect.right, _footAt - _foot);
 
-  // Under a hard edge the colours are 1.25 times as far from their grey as on the page, as on iOS, where red under it by night reads 130, 2,
+  // The part that is blurred less, or all of it alike.
+  Rect get _lower => Rect.fromLTRB(
+    _rect.left,
+    _upper?.bottom ?? _rect.top,
+    _rect.right,
+    _rect.bottom,
+  );
+
+  // Under a hard edge the colours are 1.25 times as far from their grey as on the page, as on iOS, where red under it in the dark reads 130, 2,
   // 2 and not 116, 8, 8. The grey is Rec. 709's .2126, .7152 and .0722, each taken -.25 times, and the colour's own 1.25 times.
   static const _stronger = ui.ColorFilter.matrix([
     1.19685, -.1788, -.01805, 0, 0, //
@@ -233,7 +241,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // after both.
   ui.ColorFilter? get _folded {
     if (tone == null) return null;
-    final v = .8 * _cover, k = 1 - v, page = _look.page;
+    final v = _cover + _light, k = 1 - _cover, page = _look.page;
     return ui.ColorFilter.matrix([
       k * 1.19685, k * -.1788, k * -.01805, 0, v * page.r * 255, //
       k * -.05315, k * 1.0712, k * -.01805, 0, v * page.g * 255, //
@@ -242,7 +250,7 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     ]);
   }
 
-  // Apple's soft edge as it thins out, at points from the bar's foot, as a share of its veil at the top: the same by day and by night.
+  // Apple's soft edge as it thins out, at points from the bar's foot, as a share of its veil at the top: the same in light and dark mode.
   static const _thin = [
     (-72.0, 1.0),
     (-56.0, .936),
@@ -298,9 +306,9 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   @override
   Iterable<GlassProgram> get programs => const [.blur];
 
-  Matrix4 _turn(PageLayer page) =>
+  Matrix4 _turn(PageLayer page, [MovingPageLayer? ground]) =>
       Matrix4.diagonal3Values(page.dpr, page.dpr, 1)
-        ..multiply(wayUp(this, page));
+        ..multiply(wayUp(this, ground ?? page.ground));
 
   Rect _around(Rect r, double margin, PageLayer page) =>
       MatrixUtils.transformRect(_turn(page), r.inflate(margin));
@@ -309,8 +317,14 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   Rect box(PageLayer page) => _around(_rect, 0, page);
 
   @override
-  Rect sight(PageLayer page) =>
-      _around(_rect, 3 * (whole.$2 > 0 ? whole.$1 : _high), page);
+  Rect sight(PageLayer page) {
+    final (wide, share, within) = wholeOn(page);
+    return _around(
+      _rect,
+      3 * (share > 0 && within == null ? wide : _high),
+      page,
+    );
+  }
 
   @override
   Rect focus(PageLayer page) => _around(_rect, 3 * _high, page);
@@ -321,16 +335,22 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
   // A point more on each side, and as much as one of its pixels: between two of them it is drawn right up to the edge.
   @override
   List<PageLook> looks(PageLayer page, Rect area) {
-    PageLook look(Rect r, double sigma, {bool mirrored = false}) => (
+    PageLook look(
+      Rect r,
+      double sigma, {
+      bool mirrored = false,
+      Rect? within,
+    }) => (
       part: _around(r, 1 + sigma / 3, page),
       sigma: sigma,
-      within: null,
+      within: within,
       mirrored: mirrored,
     );
+    final (wide, share, within) = wholeOn(page);
     return [
-      look(_rect, _low),
+      look(_lower, _low),
       if (_upper case final upper?) look(upper, _high),
-      if (whole.$2 > 0) look(_rect, whole.$1, mirrored: true),
+      if (share > 0) look(_rect, wide, mirrored: true, within: within),
     ];
   }
 
@@ -375,9 +395,17 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
         stops,
       );
     } else {
-      paint.color = color.withValues(alpha: .8 * _cover);
+      paint.color = color.withValues(alpha: _cover);
     }
     c.drawRect(to, paint);
+    if (!flat && !_soft && _light > 0) {
+      c.drawRect(
+        to,
+        Paint()
+          ..color = color.withValues(alpha: _light)
+          ..blendMode = BlendMode.plus,
+      );
+    }
     if (lift) c.drawRect(to, Paint()..color = const Color(0x09FFFFFF));
   }
 
@@ -397,18 +425,37 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
     }
     if (!builder.sees(this)) return _drop();
     final page = builder.page,
-        turn = _turn(page),
         shot = builder.shot(this),
+        turn = _turn(page, shot.of),
         now = (shot, _look, _rect, turn);
     if (_picture == null || now != _drawn) {
       _drop();
       _drawn = now;
-      _picture = _draw(shot, turn);
+      _picture = _draw(shot, page, turn);
     }
     builder.edge(_rect, _picture!);
   }
 
-  ui.Picture _draw(PageShot shot, Matrix4 turn) {
+  // The line that a hard edge ends with: the last row of the screen's pixels in it, a tenth black, on a dark page a tenth white.
+  void _line(Canvas c, double dpr) {
+    if (_flatly || _soft) return;
+    c.drawRect(
+      Rect.fromLTRB(
+        _rect.left,
+        _rect.bottom - 1 / dpr,
+        _rect.right,
+        _rect.bottom,
+      ),
+      Paint()
+        ..color = Color.lerp(
+          const Color(0xFF000000),
+          const Color(0xFFFFFFFF),
+          _look.dark,
+        )!.withValues(alpha: .1 * _look.shown),
+    );
+  }
+
+  ui.Picture _draw(PageShot shot, PageLayer page, Matrix4 turn) {
     final rec = ui.PictureRecorder(),
         c = Canvas(rec)..clipRect(_rect, doAntiAlias: false),
         back = Matrix4.tryInvert(turn),
@@ -420,20 +467,17 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       c
         ..save()
         ..transform(back.storage);
-      shot.look(0).draw(c, paint());
-      if (upper != null) {
+      for (final (i, part) in [_lower, ?upper].indexed) {
         c
           ..save()
-          ..clipRect(
-            MatrixUtils.transformRect(turn, upper),
-            doAntiAlias: false,
-          );
-        shot.look(1).draw(c, paint());
+          ..clipRect(MatrixUtils.transformRect(turn, part), doAntiAlias: false);
+        shot.look(i).draw(c, paint());
         c.restore();
       }
-      final wide = whole.$2 > 0 ? shot.look(upper == null ? 1 : 2) : null;
+      final (_, share, _) = wholeOn(page);
+      final wide = share > 0 ? shot.look(upper == null ? 1 : 2) : null;
       if (wide != null && !_soft) {
-        wide.draw(c, paint()..color = Color.fromRGBO(0, 0, 0, whole.$2));
+        wide.draw(c, paint()..color = Color.fromRGBO(0, 0, 0, share));
       }
       c.restore();
       if (_soft) {
@@ -483,12 +527,14 @@ class _EdgeLayer extends PaneLayer implements SoftEdge {
       }
     }
     if (folded == null) _veil(c, _rect);
+    _line(c, page.dpr);
     return rec.endRecording();
   }
 
   void _behind(ui.SceneBuilder builder) {
-    final rec = ui.PictureRecorder();
-    _veil(Canvas(rec), _rect);
+    final rec = ui.PictureRecorder(), over = Canvas(rec);
+    _veil(over, _rect);
+    if (builder is PageRecorder) _line(over, builder.page.dpr);
     final sigma = math.max(_low, _high),
         blur = ui.ImageFilter.blur(
           sigmaX: sigma,

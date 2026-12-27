@@ -1,7 +1,7 @@
-// The system's blue and the five accents an app builds on the public API (test/palettes.dart), each by day and by night, with and without
+// The system's blue and the five accents an app builds on the public API (test/palettes.dart), each in light and dark mode, with and without
 // more contrast, as the parts draw them: words in the accent (a link) on the page, the grouped page and a row; white words on it (a chosen
-// row of a table); the keyboard's ring against the page. Each holds 3:1, as the system's blue does (words on the grouped page at 3.15:1),
-// and with more contrast 4.5:1 for words, on the rows under them.
+// row of a table); the keyboard's ring against the page. Each stands out as far as the system's blue does,
+// and with more contrast words read well, on the rows under them.
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
@@ -20,7 +20,7 @@ const _white = Color(0xFFFFFFFF),
 void main() {
   SceneBinding.instance;
 
-  test('six accents, the system\'s blue first, each plainly its own colour by day and by night', () {
+  test('six accents, the system\'s blue first, each plainly its own colour in light and dark mode', () {
     expect(glassAccents.keys, [
       'blue',
       'indigo',
@@ -33,16 +33,16 @@ void main() {
     for (var i = 0; i < names.length; i++) {
       for (var j = i + 1; j < names.length; j++) {
         final a = glassAccents[names[i]]!, b = glassAccents[names[j]]!;
-        // Apple's pink and red stand 3.3 apart by day and look the same on a bar; twice that tells them apart.
+        // Apple's pink and red stand 3.3 apart in the light and look the same on a bar; twice that tells them apart.
         expect(
           _apart(a.light, b.light),
           greaterThan(6),
-          reason: '${names[i]} and ${names[j]} by day',
+          reason: '${names[i]} and ${names[j]} in the light',
         );
         expect(
           _apart(a.dark, b.dark),
           greaterThan(6),
-          reason: '${names[i]} and ${names[j]} by night',
+          reason: '${names[i]} and ${names[j]} in the dark',
         );
       }
     }
@@ -84,7 +84,7 @@ void main() {
                 ? (dark ? accent.highContrastDark : accent.highContrastLight)
                 : (dark ? accent.dark : accent.light),
           );
-          // With more contrast the words sit on rows; Apple's own blue for more contrast holds 4.1:1 on the grouped page.
+          // With more contrast the words sit on rows; Apple's own blue for more contrast is a little fainter on the grouped page.
           final grounds = dark ? [_black, _row] : [_white, if (!more) _grouped];
           for (final ground in grounds) {
             expect(
@@ -137,7 +137,7 @@ void main() {
                     (p as dynamic).fill != null,
               );
           final fill = (painter as dynamic).fill as Color;
-          // With more contrast the day's deeper tone by night too.
+          // With more contrast light mode's deeper tone in the dark too.
           expect(
             fill,
             more

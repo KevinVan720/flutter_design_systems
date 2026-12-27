@@ -65,23 +65,23 @@ extension _Projects on _Desk {
       column: column,
       body: (room) => Align(
         alignment: AlignmentDirectional.topStart,
-        child: c.state != DataState.ready
+        child: !hasData
             ? null
             // The room over it is in what rides: a finger finds it only within its own box, wherever that has gone.
             : _Riding(
                 scroll: scroll,
-                clear: GlassNavigationBar.largeHeightOf(context),
+                clear: _titleHigh(context),
                 child: Padding(
                   padding: room.copyWith(bottom: 0),
                   child: SizedBox(
                     width: _tabsFor(context) == _Tabs.sidebar ? _listWide : double.infinity,
                     child: _Measured(
                       onSize: (size) {
-                        if (mounted && size.height != projectViewsHigh) redraw(() => projectViewsHigh = size.height);
+                        if (mounted && size.height != projectViewsHigh) redraw(() => projectViewsSeen = size.height);
                       },
                       child: Padding(
-                        padding: _sides(context).copyWith(bottom: 16),
-                        child: Center(heightFactor: 1, child: _projectViews()),
+                        padding: _sides(context).copyWith(bottom: _tabsFor(context) == _Tabs.bar ? 4 : 16),
+                        child: _viewsLine(_projectViews()),
                       ),
                     ),
                   ),
@@ -118,7 +118,8 @@ extension _Projects on _Desk {
           controller: scroll,
           padding: room,
           children: [
-            SizedBox(height: projectViewsHigh),
+            // On a phone the first client's name is as far under the control as the first thing on the other pages is.
+            SizedBox(height: projectViewsHigh + (_tabsFor(context) == _Tabs.bar ? 3 : 0)),
             if (column)
               _outline()
             else
@@ -215,15 +216,17 @@ extension _Projects on _Desk {
   List<Widget> _projectParts(String id) {
     final plan = c.planOf(id), used = c.minutesOn(id), next = plan.stage.next;
     final over = used > plan.budget, red = _Ink.red.at(context), muted = _Ink.secondary.at(context);
-    final lead = plan.members.first;
+    final lead = plan.members.first, phone = _tabsFor(context) == _Tabs.bar;
+    final steps = GlassStepProgress(steps: [for (final stage in ProjectStage.values) w.stageName(stage)], index: plan.stage.index);
     return [
       GlassListSection(
         header: Text(c.clientName(plan.client)),
         children: [
-          GlassListRow(title: Text(w.stage), additionalInfo: Text(w.stageName(plan.stage))),
+          if (!phone) GlassListRow(title: Text(w.stage), additionalInfo: Text(w.stageName(plan.stage))),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            child: GlassStepProgress(steps: [for (final stage in ProjectStage.values) w.stageName(stage)], index: plan.stage.index),
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: phone ? 16 : 12),
+            // On a phone the steps alone say the stage, and are heard as it.
+            child: phone ? Semantics(label: w.stageOf(plan.stage), excludeSemantics: true, child: steps) : steps,
           ),
           if (next != null) GlassListRow(title: Text(w.moveTo(next)), role: GlassRowRole.action, onTap: () => c.advanceStage(id)),
         ],
@@ -282,13 +285,26 @@ extension _Projects on _Desk {
       ),
       GlassListSection(
         header: Text(w.tasks),
-        children: [
-          GlassListRow(title: Text(w.openTaskCount(c.openTasksIn(id)))),
-          GlassListRow(title: Text(w.showTasks), role: GlassRowRole.action, onTap: () => c.showProjectTasks(id)),
-        ],
+        children: phone
+            // On a phone the count is the row that goes there.
+            ? [
+                GlassListRow(
+                  title: Text(w.openTaskCount(c.openTasksIn(id))),
+                  accessory: GlassRowAccessory.chevron,
+                  onTap: () => c.showProjectTasks(id),
+                ),
+              ]
+            : [
+                GlassListRow(title: Text(w.openTaskCount(c.openTasksIn(id)))),
+                GlassListRow(title: Text(w.showTasks), role: GlassRowRole.action, onTap: () => c.showProjectTasks(id)),
+              ],
       ),
     ];
   }
+
+  /// How large a teammate's face is before a row's words, [wide] on a window with room: on a phone it starts where the words of other rows do,
+  /// as the picture of the account in Apple's Settings.
+  double _faceSize(double wide) => _tabsFor(context) == _Tabs.bar ? 44 : wide;
 
   /// A teammate's initials on a disc.
   Widget _avatar(String person, double size) =>
@@ -486,7 +502,7 @@ extension _Projects on _Desk {
               children: [
                 for (final person in team)
                   GlassListRow(
-                    leading: _avatar(person.id, 40),
+                    leading: _avatar(person.id, _faceSize(40)),
                     title: Text(c.personName(person.id)),
                     subtitle: Text(
                       '${w.metaLine([c.roleOf(person.id), w.weekHours(c.weekMinutesOf(person.id))])}\n'

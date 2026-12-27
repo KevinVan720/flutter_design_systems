@@ -296,7 +296,8 @@ class _Heading extends StatelessWidget {
                   ),
                   if (column.labelWidget == null)
                     Text(
-                      '${details.count}',
+                      RawWidgetsLocalizations.of(context)
+                          .formatDecimal(details.count),
                       style: theme.textTheme.secondary.copyWith(
                         color: c.legendMuted,
                         fontFeatures: const [FontFeature.tabularFigures()],

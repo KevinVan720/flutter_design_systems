@@ -14,5 +14,5 @@
     "style": "Overrides for this row's look.",
     "focusNode": "Supplies a focus node owned and disposed by the caller."
   },
-  "keyboardNote": "Civic exposes the whole row as a link. Press Enter to change the message’s read status."
+  "keyboardNote": "{civic} exposes the whole row as a link. Press Enter to change the message’s read status."
 }

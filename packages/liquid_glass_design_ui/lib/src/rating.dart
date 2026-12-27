@@ -222,7 +222,7 @@ class _WhilePressedState extends State<_WhilePressed> {
   bool _down = false;
 
   void _set(bool down) {
-    if (down != _down) setState(() => _down = down);
+    if (mounted && down != _down) setState(() => _down = down);
   }
 
   @override

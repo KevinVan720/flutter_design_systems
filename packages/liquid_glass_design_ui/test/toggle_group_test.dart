@@ -4,8 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 import 'package:liquid_glass_design_ui/src/ring.dart' show Ring;
-import 'package:ui_core/ui_core.dart' show RawPalette;
 
 import 'scene.dart';
 
@@ -281,7 +281,7 @@ void main() {
     }
   }
 
-  // Apple's on a Mac's page: 236 to 196 by day and 44 to 82 by night where it is off, a tenth darker or an eighth lighter where it is on.
+  // Apple's on a Mac's page: 236 to 196 in the light and 44 to 82 in the dark where it is off, a tenth darker or an eighth lighter where it is on.
   for (final dark in [false, true]) {
     for (final way in TextDirection.values) {
       testWidgets(
@@ -344,7 +344,8 @@ void main() {
             await t.pump();
             final held = await see(t, const Duration(milliseconds: 1));
             expect(
-              beside(held, 1)[2] - beside(on, 1)[2],
+              // In the dark the accent's blue is full already.
+              beside(held, 1)[dark ? 1 : 2] - beside(on, 1)[dark ? 1 : 2],
               dark ? greaterThan(3) : lessThan(-18),
             );
             expect(beside(held, 0), beside(on, 0), reason: 'only its part');
@@ -380,9 +381,7 @@ void main() {
     ('light, more contrast', Brightness.light, true),
     ('dark, more contrast', Brightness.dark, true),
   ]) {
-    testWidgets('white words on one that is on read at 4.5:1, $name', (
-      t,
-    ) async {
+    testWidgets('one that is on lies on the accent itself, $name', (t) async {
       for (final accent in [
         GlassAccent.blue,
         GlassAccent.from(const Color(0xFF34C759)),
@@ -400,9 +399,8 @@ void main() {
         final on = marks(t);
         expect(on, hasLength(1));
         expect(
-          RawPalette.contrastRatio(const Color(0xFFFFFFFF), on.single),
-          greaterThanOrEqualTo(4.5),
-          reason: '${accent.light} ${on.single}',
+          on.single,
+          contrast ? accent.highContrastLight : accent.resolve(brightness),
         );
       }
     });

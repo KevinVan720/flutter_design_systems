@@ -153,6 +153,7 @@ const List<Type> rawTypes = [
   RawDisclosureDetails,
   RawDisclosureLayoutBuilder,
   RawDividerBuilder,
+  RawDrawAhead,
   RawEnterToSend,
   RawFocusShown,
   RawFollowEnd,

@@ -272,11 +272,13 @@ void main() {
 
   testWidgets('on a phone it lies over the menu', (t) async {
     await show(t, size: const Size(390, 844));
+    // Where the menu was: under its submenu it draws back towards its button.
+    final menu = glass(t, 'Copy');
     await tap(t, 'Sort By');
     expect(find.text('Sort By'), findsNWidgets(2));
     expect(
       glass(t, 'Date').center.dx,
-      moreOrLessEquals(glass(t, 'Copy').center.dx, epsilon: 1),
+      moreOrLessEquals(menu.center.dx, epsilon: 1),
     );
   });
 }

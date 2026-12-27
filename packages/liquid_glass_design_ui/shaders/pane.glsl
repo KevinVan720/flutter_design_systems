@@ -64,7 +64,7 @@ uniform vec4 uAll[39];
 #define uLens uAll[13].xyz      // depth, width, lean to the middle
 #define uOut uAll[13].w         // how far outside the glass the rim's light comes from; 0 takes the bent page itself
 #define uMix uAll[14]           // take up of brighter detail, of darker detail, of the surroundings' colour; that goes with this power of the glass's brightness where it is below 0, of its darkness where it is above
-#define uScatter uAll[15]       // regular: detail blur; take up of brighter surroundings, of darker ones, and the power those go with. clear: sharp share at the rim, its fall, its dip
+#define uScatter uAll[15]       // regular: detail blur; take up of brighter surroundings, of darker ones, and the power those go with. clear: sharp share at the rim, its fall, its dip, how far it has gone over to its soft colours
 #define uToneL uAll[16]        // brightness: up to the third power
 #define uToneC uAll[17]        // colour: quadratic in brightness; then brightness to the fourth power
 #define uLine uAll[18]         // bright line at the rim: strength, plus with the brightness of its source and of the glass, width
@@ -336,8 +336,8 @@ float calmFor(vec2 at0, vec2 size0, vec2 origin, float pt, out float carries) {
 float paneNow = 0.0;
 
 // The brightness words keep on glass, over [w] from 0 to 1: light glass no darker than a luminance of .21 and dark glass no lighter than
-// .15, whatever the page: a little over 4.5:1, so that what blurs into the letters' edges keeps it. A large pane keeps .62 by day and .035
-// by night, on which the second rank of its words and coloured ones hold 4.5:1 too (our own rule).
+// .15, whatever the page, with a little to spare for what blurs into the letters' edges. A large pane keeps .62 in the light and .035
+// in the dark, on which the second rank of its words and coloured ones read well too (our own rule).
 vec3 legible(vec3 glass, float w) {
   if (w <= 0.0) return glass;
   vec3 lin = pow(glass, vec3(2.2)), kept;
@@ -460,6 +460,7 @@ vec4 pane(vec2 p) {
   if (clear > 0.5) {
     float share = (uScatter.x - uScatter.y * clamp(ti / uHeld.z, 0.0, 1.0)) * (1.0 - uScatter.z * s);
     x = mix(detailAt(at), fine(at, 0.213 * pt), share);
+    if (uScatter.w > 0.0) x = mix(x, softAt(p), uScatter.w);
   } else {
     vec3 soft = softAt(p);
     vec3 far = wideAt(p) - soft;
@@ -530,7 +531,7 @@ vec4 pane(vec2 p) {
   float yc = dot(c, LUMA);
   vec3 glass = c;
 #ifdef MATERIAL
-  // How far it keeps behind its words a brightness they read on at 4.5:1 whatever the page, from 0 to 1, kept for what touches the glass
+  // How far it keeps behind its words a brightness they read well on whatever the page, from 0 to 1, kept for what touches the glass
   // later: in its own colour, lighter under dark words and darker under light ones. Dyed glass keeps it all over, all but its rim, 3 to 6
   // points in, so that nothing on it shows as a shape of its own; other glass over its calm stretch, further on.
   float wordsNear = 0.0;
@@ -539,7 +540,7 @@ vec4 pane(vec2 p) {
     glass = legible(glass, wordsNear);
   }
   if (uBacks > 0.0 && !dyedGlass) {
-    // Other glass frosts over its calm stretch and turns towards the opposite of its words' ink as far as they need to read at 4.5:1, but
+    // Other glass frosts over its calm stretch and turns towards the opposite of its words' ink as far as they need to read well, but
     // not in its rim (our own rule).
     wordsNear = calm * wordsIn;
     float frosted = max(wordsNear, along);

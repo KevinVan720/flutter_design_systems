@@ -141,7 +141,8 @@ void main() {
   Finder handle() => find.bySemanticsLabel('Drag handle');
   // Where it is with its glass so many points high, and at a height in points: above the safe area.
   double topOf(double high) => 874 - 8 - high;
-  double points(double high) => 874 - 34 - high;
+  // What lies on it, the safe area's strip too, is drawn as much smaller as the sheet stands in from the screen's sides.
+  double points(double high) => 874 - 8 - (high + 34) * (402 - 16) / 402;
   const half = .5 * (874 - 16 - 62);
 
   // How dark the page beside it is.

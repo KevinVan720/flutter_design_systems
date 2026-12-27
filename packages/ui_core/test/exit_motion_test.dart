@@ -1,6 +1,7 @@
 // Each ui_core overlay runs its look's exit motion before it unmounts: asked
 // to close, its surface stays drawn while its animation runs down, and
 // leaves the tree only once the motion has ended, never at once.
+import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
@@ -72,6 +73,121 @@ void main() {
     );
     await tester.tap(find.text('Open'));
     await _leavesWithItsMotion(tester);
+  });
+
+  testWidgets('a popover, a menu and a select leave on closeMotion, and on '
+      'motion where none is given', (tester) async {
+    const quick = RawMotion.spring(dampingRatio: 1, stiffness: 4000);
+    const slow = RawMotion.spring(dampingRatio: 1, stiffness: 100);
+    // The frames from the call to close until the surface is gone.
+    Future<int> framesOut(Widget overlay, {int button = kPrimaryButton}) async {
+      await tester.pumpWidget(harness(Center(child: overlay)));
+      await tester.tap(find.text('Open'), buttons: button);
+      await tester.pumpAndSettle();
+      expect(find.byKey(_surface), findsOneWidget);
+      _close();
+      var frames = 0;
+      while (find.byKey(_surface).evaluate().isNotEmpty && frames < 300) {
+        await tester.pump(const Duration(milliseconds: 16));
+        frames++;
+      }
+      await tester.pumpWidget(const SizedBox());
+      return frames;
+    }
+
+    Widget popover(RawMotion? closing) => RawPopover(
+      motion: quick,
+      closeMotion: closing,
+      semanticLabel: 'Options',
+      anchorBuilder: (context, anchor) => RawButton(
+        onPressed: anchor.open,
+        builder: (context, states, _) => plainFace('Open'),
+      ),
+      overlayBuilder: (context, info) => _drawn(info.animation, info.close),
+    );
+    Widget select(RawMotion? closing) => RawSelect<String>(
+      value: 'Open',
+      options: const ['Open'],
+      onChanged: (_) {},
+      semanticLabel: 'State',
+      presentation: RawSelectPresentation.popover(
+        motion: quick,
+        closeMotion: closing,
+        surfaceBuilder: (context, info, menu) =>
+            _drawn(info.animation, info.close),
+      ),
+      fieldBuilder: (context, field) => RawButton(
+        focusNode: field.focusNode,
+        onPressed: field.toggle,
+        builder: (context, states, _) => plainFace('Open'),
+      ),
+      optionBuilder: (context, option, states) => Text(option),
+    );
+    Widget region(RawMotion? closing) => RawContextMenu(
+      motion: quick,
+      closeMotion: closing,
+      menuChildren: const [RawMenuEntry(label: 'Copy')],
+      surfaceBuilder: (context, info, items) =>
+          _drawn(info.animation, info.close),
+      itemBuilder: (context, entry, level, states) => Text(entry.label),
+      child: plainFace('Open'),
+    );
+    for (final (overlay, button) in [
+      (popover, kPrimaryButton),
+      (select, kPrimaryButton),
+      (region, kSecondaryButton),
+    ]) {
+      final asItCame = await framesOut(overlay(null), button: button);
+      final slower = await framesOut(overlay(slow), button: button);
+      expect(asItCame, lessThan(15));
+      expect(slower, greaterThan(asItCame * 3));
+    }
+  });
+
+  testWidgets('a surface going on a closeMotion of its own lets a tap beside '
+      'it through; the tap that closed it stays consumed', (tester) async {
+    var behind = 0;
+    await tester.pumpWidget(
+      harness(
+        Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => behind++,
+              ),
+            ),
+            Center(
+              child: RawPopover(
+                closeMotion: const RawMotion.spring(
+                  dampingRatio: 1,
+                  stiffness: 100,
+                ),
+                consumeOutsideTaps: true,
+                semanticLabel: 'Options',
+                anchorBuilder: (context, anchor) => RawButton(
+                  onPressed: anchor.toggle,
+                  builder: (context, states, _) => plainFace('Open'),
+                ),
+                overlayBuilder: (context, info) =>
+                    _drawn(info.animation, info.close),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(behind, 0);
+    expect(find.byKey(_surface), findsOneWidget, reason: 'on its way out');
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pump(const Duration(milliseconds: 32));
+    expect(behind, 1);
+    await tester.pumpAndSettle();
+    expect(find.byKey(_surface), findsNothing);
   });
 
   testWidgets('a dialog', (tester) async {

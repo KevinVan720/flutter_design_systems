@@ -244,6 +244,7 @@ class _GlassRulerState extends State<GlassRuler>
   }
 
   void _press(bool down) {
+    if (!mounted) return;
     if (down) _coast.stop();
     if (down != _down) setState(() => _down = down);
   }

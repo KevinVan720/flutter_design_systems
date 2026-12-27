@@ -35,6 +35,7 @@ import 'ring.dart';
 import 'rows.dart';
 import 'run.dart';
 import 'sizes.dart';
+import 'source.dart' show boxIn;
 import 'submenu.dart';
 import 'tone.dart' show ColourOnGlass, GlassTextTone, glassTextStyle;
 import 'tones.dart';
@@ -222,6 +223,9 @@ class _GlassContextMenuState extends State<GlassContextMenu>
   DeskAnchor? _deskAt;
   // Where it was in the page when it was lifted, and where that place is now.
   Rect _rest = Rect.zero, _home = Rect.zero;
+
+  // How large it is laid out, which isn't how large it is drawn on a sheet short of its full height.
+  Size _laid = Size.zero;
   Offset? _point;
   double _pressed = 1, _from = 1;
   List<GlassMenuItem> _items = const [];
@@ -307,7 +311,8 @@ class _GlassContextMenuState extends State<GlassContextMenu>
     final overlay = Overlay.of(context).context.findRenderObject(),
         box = context.findRenderObject();
     if (overlay is! RenderBox || box is! RenderBox || !box.hasSize) return null;
-    return box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
+    _laid = box.size;
+    return boxIn(box, overlay);
   }
 
   // It flies back to its place, also when that has moved meanwhile.
@@ -607,6 +612,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
                           close: _close,
                           rest: _rest,
                           home: _home,
+                          laid: _laid,
                           pressed: _pressed,
                           going: _going,
                           from: _from,
@@ -714,7 +720,7 @@ class _GlassContextMenuState extends State<GlassContextMenu>
             ],
           ),
           child: _away || _over.isShowing
-              ? SizedBox.fromSize(size: _rest.size)
+              ? SizedBox.fromSize(size: _laid)
               : held,
         );
         region = RawGestureDetector(
@@ -811,6 +817,7 @@ class _Lifted extends StatefulWidget {
     required this.close,
     required this.rest,
     required this.home,
+    required this.laid,
     required this.pressed,
     required this.going,
     required this.from,
@@ -832,6 +839,7 @@ class _Lifted extends StatefulWidget {
   final bool whole;
   final VoidCallback close;
   final Rect rest, home;
+  final Size laid;
   final double pressed;
   // Going, and how far it had come out when it began to go.
   final bool going;
@@ -1067,8 +1075,7 @@ class _LiftedState extends State<_Lifted>
     child: LiftedBox(
       animation: widget.animation,
       spot: _spot,
-      // Back in a page that has been turned it is as large as it is there.
-      rest: (widget.going ? widget.home : widget.rest).size,
+      rest: widget.laid,
       going: widget.going,
       from: widget.from,
       shape: widget.shape,

@@ -9,5 +9,5 @@
     "edgePadding": "Insets both ends of a scrollable tab row.",
     "style": "Overrides the component’s themed appearance."
   },
-  "keyboardNote": "In Material Expressive, use Tab or Shift+Tab to move between tabs. Press Enter or Space to select the focused tab."
+  "keyboardNote": "Use Tab or Shift+Tab to move between tabs. Press Enter or Space to select the focused tab."
 }
