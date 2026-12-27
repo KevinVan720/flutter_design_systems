@@ -632,7 +632,13 @@ class SpectrumMenuRow extends StatelessWidget {
                               },
                               width: tick,
                               color: part.iconInk(
-                                part.isDisabled ? c.disabled : c.accent[900],
+                                // A row the pointer is on may only be where
+                                // the menu begins.
+                                part.isDisabled
+                                    ? c.disabled
+                                    : part.isFocused || part.isPressed
+                                    ? c.accent.after(900)
+                                    : c.accent[900],
                               ),
                             ),
                           )

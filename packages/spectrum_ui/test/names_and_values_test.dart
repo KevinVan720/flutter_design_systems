@@ -1,7 +1,10 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
+import 'package:spectrum_ui/src/icons/icons.dart';
+import 'package:spectrum_ui/src/icons/marks.dart';
 
 void main() {
   setUpAll(spectrumLoadFonts);
@@ -168,5 +171,46 @@ void main() {
       tester.getCenter(find.text('Fieldwork')).dy,
       tester.getCenter(find.text('Planning')).dy,
     );
+  });
+
+  testWidgets("a menu's tick is a step stronger under the keyboard", (
+    tester,
+  ) async {
+    late SpectrumColors colors;
+    await tester.pumpWidget(
+      SpectrumApp(
+        home: Center(
+          child: Builder(
+            builder: (context) {
+              colors = SpectrumTheme.of(context).colors;
+              return SpectrumPicker<String>(
+                labelText: 'City',
+                value: 'Lisbon',
+                items: const [
+                  SpectrumPickerItem(value: 'Lisbon', label: 'Lisbon'),
+                  SpectrumPickerItem(value: 'Porto', label: 'Porto'),
+                ],
+                onChanged: (_) {},
+              );
+            },
+          ),
+        ),
+      ),
+    );
+    Color? tick() => tester
+        .widgetList<SpectrumMark>(find.byType(SpectrumMark))
+        .where((mark) => mark.mark == SpectrumMarks.checkmark100)
+        .single
+        .color;
+
+    await tester.tap(find.text('Lisbon'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(tick(), colors.accent[900]);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(tick(), colors.accent[1000]);
   });
 }
