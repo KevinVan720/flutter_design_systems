@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawMentionsController;
 
 import '../../stint_core.dart';
 import 'entry.dart';
@@ -73,6 +74,13 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   /// The words Tasks is searched for.
   final search = TextEditingController();
 
+  final _begun = <String, RawMentionsController>{};
+
+  /// What Maya writes in a chat or under a task, by its ID: words she hasn't sent
+  /// are there again when she comes back.
+  RawMentionsController wordsFor(String id) =>
+      _begun[id] ??= RawMentionsController();
+
   /// The stage Tasks shows on a phone.
   Stage stage = Stage.todo;
 
@@ -133,6 +141,9 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
   @override
   void dispose() {
     search.dispose();
+    for (final words in _begun.values) {
+      words.dispose();
+    }
     super.dispose();
   }
 
@@ -448,7 +459,11 @@ mixin StudioHost<T extends StatefulWidget> on State<T> {
         (null, w.cancel, StudioAct.plain),
       ],
     );
-    if (mounted && sure == true) c.signIn(false);
+    if (!mounted || sure != true) return;
+    for (final words in _begun.values) {
+      words.clear();
+    }
+    c.signIn(false);
   }
 
   Future<void> takeTour() async {

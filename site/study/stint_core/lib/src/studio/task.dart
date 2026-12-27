@@ -26,11 +26,21 @@ class _TaskPageState extends State<TaskPage> {
   StintController get c => host.c;
   StintWords get w => c.words;
   StudioKit get kit => host.kit;
-  late final title = TextEditingController(text: w.text(c.draft!.task.title)),
-      notes = TextEditingController(text: w.text(c.draft!.task.notes));
+  final title = TextEditingController(), notes = TextEditingController();
 
   /// Saves what was changed, a moment after the last change.
   Timer? _saves;
+
+  // Now, while the task is open: a page that shows its comments first may leave
+  // before it has shown them.
+  @override
+  void initState() {
+    super.initState();
+    if (c.draft?.task case final task?) {
+      title.text = w.text(task.title);
+      notes.text = w.text(task.notes);
+    }
+  }
 
   @override
   void dispose() {
@@ -382,6 +392,7 @@ class _TaskPageState extends State<TaskPage> {
 
   // Enter sends and Shift+Enter starts a line, as in every look.
   Widget _writeComment(BuildContext context) => CommentField(
+    controller: widget.host.wordsFor(widget.id),
     onSend: (text) => c.comment(widget.id, text),
     builder: (context, text, _) => kit.field(
       context,

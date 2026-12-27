@@ -304,6 +304,48 @@ void checkPages({
       expect(kept.snapshot.attachments, hasLength(before + 1));
     });
 
+    testWidgets('words begun in a chat and under a task are there again, $at', (
+      tester,
+    ) async {
+      // Through Search, which every look has.
+      Future<void> goTo(String name) async {
+        await command(tester, LogicalKeyboardKey.keyK);
+        await tester.enterText(find.byType(EditableText).last, name);
+        await settle(tester);
+        await press(tester, starting(name));
+      }
+
+      Finder begun(String words) => find.byWidgetPredicate(
+        (widget) => widget is EditableText && widget.controller.text == words,
+      );
+
+      for (final (page, name, said) in [
+        ('page=chat&id=noor', 'Noor Haddad', 'About the plates'),
+        (
+          width == phone ? 'page=comments' : 'page=detail',
+          'Proof the studio map',
+          'The door is',
+        ),
+      ]) {
+        await studio.open(tester, page, width: width, height: 2400);
+        final field = page.startsWith('page=chat')
+            ? find.byType(EditableText).last
+            : find.descendant(
+                of: find.bySemanticsLabel(starting(w.writeComment)).last,
+                matching: find.byType(EditableText),
+              );
+        await tester.enterText(field, said);
+        await tester.pump();
+        await goTo(w.today);
+        expect(begun(said), findsNothing, reason: page);
+        await goTo(name);
+        if (width == phone && begun(said).evaluate().isEmpty) {
+          await press(tester, starting(w.comments));
+        }
+        expect(begun(said), findsOne, reason: page);
+      }
+    });
+
     testWidgets('a comment joins the others, $at', (tester) async {
       final kept = await studio.open(
         tester,

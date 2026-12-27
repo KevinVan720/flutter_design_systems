@@ -401,14 +401,13 @@ class NewChat extends StatefulWidget {
 }
 
 class _NewChatState extends State<NewChat> {
-  final field = RawMentionsController();
+  RawMentionsController get field => context.host.wordsFor('new');
   final focus = FocusNode();
   List<String> to = [];
   bool missing = false;
 
   @override
   void dispose() {
-    field.dispose();
     focus.dispose();
     super.dispose();
   }
@@ -425,6 +424,8 @@ class _NewChatState extends State<NewChat> {
       setState(() => missing = true);
       return;
     }
+    // The chat takes this page's place, and its field with it.
+    field.clear();
     context.host.crew.chatWith(members, text: text);
   }
 
