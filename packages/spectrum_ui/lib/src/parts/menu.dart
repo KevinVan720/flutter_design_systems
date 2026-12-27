@@ -508,6 +508,7 @@ class SpectrumMenuRow extends StatelessWidget {
     this.columns = const SpectrumMenuColumns(),
     required this.size,
     this.style,
+    this.isRingInside = false,
   });
 
   /// The row of [entry].
@@ -521,6 +522,7 @@ class SpectrumMenuRow extends StatelessWidget {
   }) : label = entry.labelWidget ?? Text(entry.label),
        description = entry is SpectrumMenuEntry ? entry.description : null,
        leading = entry.leading,
+       isRingInside = false,
        trailing = entry.isSubmenu
            ? const SpectrumMenuBeside()
            : entry.shortcut == null
@@ -559,6 +561,10 @@ class SpectrumMenuRow extends StatelessWidget {
   /// The menu's look over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? style;
 
+  /// Whether the ring of focus is inside its edge: in a list that is cut at its
+  /// rows' edges.
+  final bool isRingInside;
+
   @override
   Widget build(BuildContext context) {
     final part = SpectrumPart(
@@ -596,6 +602,7 @@ class SpectrumMenuRow extends StatelessWidget {
         SpectrumFace(
           fill: c.gray[200].withValues(alpha: part.isActive ? null : 0),
           radius: part.radius,
+          focusGap: isRingInside ? -2 : 2,
         ),
         fades: false,
         child: Padding(
@@ -636,7 +643,12 @@ class SpectrumMenuRow extends StatelessWidget {
                 if (columns.icons) ...[
                   SizedBox(
                     width: sign,
-                    child: leading == null ? null : first(leading!),
+                    // A larger face is as large as an icon here.
+                    child: leading == null
+                        ? null
+                        : first(
+                            FittedBox(fit: BoxFit.scaleDown, child: leading),
+                          ),
                   ),
                   SizedBox(width: part.gap),
                 ],

@@ -173,6 +173,7 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
         columns: columns,
         size: own,
         style: menuStyle,
+        isRingInside: true,
       ),
       surfaceBuilder: (context, list) =>
           SpectrumOptionsPiece(style: menuStyle, child: list),

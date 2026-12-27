@@ -80,6 +80,7 @@ Widget spectrumOptionsFailed(
             states: {if (error.focused) WidgetState.focused},
             size: SpectrumSize.m,
             style: style,
+            isRingInside: true,
           ),
         ),
       ),

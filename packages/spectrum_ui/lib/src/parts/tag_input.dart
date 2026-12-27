@@ -217,6 +217,7 @@ class _SpectrumTagInputState<T extends Object>
             columns: columns,
             size: own,
             style: widget.menuStyle,
+            isRingInside: true,
           ),
           surfaceBuilder: (context, list) =>
               SpectrumOptionsPiece(style: widget.menuStyle, child: list),

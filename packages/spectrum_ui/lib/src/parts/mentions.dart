@@ -96,6 +96,8 @@ class SpectrumMentions extends StatelessWidget {
         style: style,
         size: SpectrumSize.m,
         leading: option.leading,
+        columns: SpectrumMenuColumns(icons: option.leading != null),
+        isRingInside: true,
         trailing: option.isList ? const SpectrumMenuBeside() : null,
       ),
       child: child,
