@@ -55,7 +55,7 @@ export 'src/parts/groups.dart'
     show OneButtonGroup, OneButtonGroupItem, OneToggleGroup;
 export 'src/parts/heatmap.dart';
 export 'src/parts/kbd.dart';
-export 'src/parts/kit.dart';
+export 'src/parts/kit.dart' hide oneAvatarsOf;
 export 'src/parts/link.dart' show OneLink;
 export 'src/parts/list_group.dart' show OneListGroup, OneSliverListGroup;
 export 'src/parts/list_tile.dart' show OneListTile;

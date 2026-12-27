@@ -607,6 +607,7 @@ class OneRadioGroup<T> extends StatelessWidget {
       errorText: errorText,
       enabled: change != null,
       mergeSemantics: false,
+      isGroup: true,
       child: Semantics(
         container: true,
         explicitChildNodes: true,

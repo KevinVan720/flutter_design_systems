@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -110,38 +112,38 @@ class OneStepProgress extends StatelessWidget {
             ],
           );
         }
-        Widget beside({required bool shown, required bool done}) => Expanded(
-          child: shown
-              ? SizedBox(height: 2, child: line(done: done))
-              : const SizedBox.shrink(),
-        );
-        return Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        final wide = constraints.maxWidth / n;
+        return Stack(
           children: [
-            for (var i = 0; i < n; i++)
-              Expanded(
-                child: step(
-                  i,
-                  Column(
-                    children: [
-                      Row(
+            for (var i = 0; i < n - 1; i++)
+              PositionedDirectional(
+                start: wide * (i + 0.5) + _size / 2 + 6,
+                width: math.max(0, wide - _size - 12),
+                top: _size / 2 - 1,
+                height: 2,
+                child: line(done: i < current),
+              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < n; i++)
+                  Expanded(
+                    child: step(
+                      i,
+                      Column(
+                        spacing: 7,
                         children: [
-                          beside(shown: i > 0, done: i <= current),
-                          const SizedBox(width: 6),
                           mark(i),
-                          const SizedBox(width: 6),
-                          beside(shown: i < n - 1, done: i < current),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: name(i, TextAlign.center),
+                          ),
                         ],
                       ),
-                      const SizedBox(height: 7),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        child: name(i, TextAlign.center),
-                      ),
-                    ],
+                    ),
                   ),
-                ),
-              ),
+              ],
+            ),
           ],
         );
       },

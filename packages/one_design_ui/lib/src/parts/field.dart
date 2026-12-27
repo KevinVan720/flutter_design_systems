@@ -86,6 +86,7 @@ Widget oneField({
   FocusNode? focusNode,
   bool? mergeSemantics,
   bool showsLabel = true,
+  bool isGroup = false,
   required Widget child,
 }) => RawInputDecorator(
   labelText: labelText,
@@ -96,8 +97,12 @@ Widget oneField({
   enabled: enabled,
   focusNode: focusNode,
   mergeSemantics: mergeSemantics,
-  builder: (context, parts) =>
-      _frame(OneTheme.of(context), parts, showsLabel: showsLabel),
+  builder: (context, parts) => _frame(
+    OneTheme.of(context),
+    parts,
+    showsLabel: showsLabel,
+    isGroup: isGroup,
+  ),
   child: child,
 );
 
@@ -105,6 +110,7 @@ Widget _frame(
   OneThemeData theme,
   RawInputDecoratorDetails parts, {
   required bool showsLabel,
+  required bool isGroup,
 }) {
   final c = theme.colors;
   final label = showsLabel ? parts.label : null;
@@ -119,7 +125,7 @@ Widget _frame(
   );
   final note = name.copyWith(color: parts.enabled ? c.inkMuted : c.inkOff);
   Widget under(String words, Color? color) => Padding(
-    padding: const EdgeInsets.only(top: 6),
+    padding: EdgeInsets.only(top: isGroup ? 12 : 6),
     child: ExcludeSemantics(
       child: oneWords(Text(words), style: note.copyWith(color: color)),
     ),
@@ -141,6 +147,8 @@ Widget _frame(
               : label,
           style: name,
         ),
+      // Choices are not a line of text that belongs to its name.
+      if (label != null && isGroup) const SizedBox(height: 12),
       parts.control,
       if (error != null)
         under(error, c.danger)

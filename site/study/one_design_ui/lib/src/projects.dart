@@ -148,7 +148,6 @@ extension _Projects on _WorkspaceState {
       for (final person in plan.members)
         OneAvatar(
           initials: _initials(c.personName(person)),
-          size: 26,
           style: OneStyle(
             backgroundColor: WidgetStatePropertyAll(_faceColors[person]),
           ),

@@ -73,6 +73,22 @@ class _DotsPainter extends CustomPainter {
   bool shouldRepaint(_DotsPainter old) => color != old.color;
 }
 
+/// [child] whose avatars are all [size] wide. Not exported.
+Widget oneAvatarsOf(double size, {required Widget child}) =>
+    _AvatarSize(size: size, child: child);
+
+class _AvatarSize extends InheritedWidget {
+  const _AvatarSize({required this.size, required super.child});
+
+  final double size;
+
+  static double? of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AvatarSize>()?.size;
+
+  @override
+  bool updateShouldNotify(_AvatarSize old) => size != old.size;
+}
+
 /// A person, as a disc in their own colour with their initials, or their
 /// picture.
 ///
@@ -97,8 +113,8 @@ class OneAvatar extends StatelessWidget {
   /// Their picture, over the letters once it is there.
   final ImageProvider? image;
 
-  /// How wide it is. With larger words around it it grows too, up to half as
-  /// wide again.
+  /// How wide it is; in an [OneAvatarGroup] the group says so. With larger
+  /// words around it it grows too, up to half as wide again.
   final double size;
 
   /// How wide an avatar of [size] is among the words at [context].
@@ -128,7 +144,7 @@ class OneAvatar extends StatelessWidget {
     );
     final c = part.colors;
     final picture = image;
-    final size = sizeAt(context, this.size);
+    final size = sizeAt(context, _AvatarSize.of(context) ?? this.size);
     // The same person has the same colour wherever they stand.
     final hue =
         part.look.backgroundColor ??

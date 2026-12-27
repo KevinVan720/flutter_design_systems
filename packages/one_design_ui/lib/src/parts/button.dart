@@ -40,6 +40,9 @@ enum OneButtonSize {
   final double _room, _least, _icon, _words;
 }
 
+/// How large the words of a button of [size] are. Not exported.
+double oneButtonWords(OneButtonSize size) => size._words;
+
 /// A button: a grey pill with its words in the middle.
 ///
 /// [OneButton.primary] is the page's main action, in the accent.

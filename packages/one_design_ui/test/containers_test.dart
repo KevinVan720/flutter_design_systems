@@ -279,6 +279,46 @@ void main() {
     });
   });
 
+  testWidgets('a group on a page is folded by its name', (tester) async {
+    await show(
+      tester,
+      const SizedBox(
+        width: 360,
+        child: OneDisclosure.section(
+          title: Text('Try these out'),
+          child: SizedBox(key: Key('cards'), height: 80),
+        ),
+      ),
+    );
+    // The cards are as wide as the page.
+    expect(tester.getSize(find.byKey(const Key('cards'))).width, 360);
+    await tester.tap(find.text('Try these out'));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('cards')), findsNothing);
+  });
+
+  testWidgets('words in a list and on a row that opens line up', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      const OneListGroup(
+        children: [
+          OneListTile(leading: OneIcon(OneIcons.tag), title: Text('Labels')),
+          OneDisclosure(
+            leading: OneIcon(OneIcons.bell),
+            title: Text('Alerts'),
+            initiallyExpanded: true,
+            child: Text('At nine.'),
+          ),
+        ],
+      ),
+    );
+    final at = tester.getTopLeft(find.text('Labels')).dx;
+    expect(tester.getTopLeft(find.text('Alerts')).dx, at);
+    expect(tester.getTopLeft(find.text('At nine.')).dx, at);
+  });
+
   testWidgets('a badge stands on the reading end of its child', (tester) async {
     for (final direction in TextDirection.values) {
       await show(
@@ -387,6 +427,10 @@ void main() {
         ),
         scale: scale,
       );
+      // In a group they have the group's size, whatever their own.
+      for (final avatar in find.byType(OneAvatar).evaluate()) {
+        expect(avatar.size, Size.square(36 * size / 40), reason: 'at $scale');
+      }
       // No letters lie under the one before.
       for (final (under, over) in [('WM', 'MR'), ('IL', 'WM')]) {
         final face = find.widgetWithText(OneAvatar, over);

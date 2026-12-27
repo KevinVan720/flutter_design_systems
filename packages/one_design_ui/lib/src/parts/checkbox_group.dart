@@ -85,6 +85,7 @@ class OneCheckboxGroup<T> extends StatelessWidget {
     required: required,
     enabled: onChanged != null,
     mergeSemantics: false,
+    isGroup: true,
     child: RawCheckboxGroup<T>(
       options: options,
       value: value,
@@ -94,7 +95,7 @@ class OneCheckboxGroup<T> extends StatelessWidget {
       builder: (context, group) {
         final boxes = RawChipGroup(
           direction: direction,
-          spacing: direction == Axis.vertical ? 12 : 22,
+          spacing: direction == Axis.vertical ? 16 : 24,
           children: [
             for (final item in group.items)
               OneCheckbox(
@@ -120,7 +121,7 @@ class OneCheckboxGroup<T> extends StatelessWidget {
               label: Text(all),
               style: style,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsetsDirectional.only(start: 33),
               child: boxes,

@@ -40,7 +40,7 @@ class OneSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
-    this.size = OneButtonSize.large,
+    this.size = OneButtonSize.medium,
     this.style,
     this.menuStyle,
   }) : _primary = false;
@@ -53,7 +53,7 @@ class OneSplitButton extends StatefulWidget {
     required this.actions,
     this.icon,
     this.menuLabel,
-    this.size = OneButtonSize.large,
+    this.size = OneButtonSize.medium,
     this.style,
     this.menuStyle,
   }) : _primary = true;
@@ -115,19 +115,9 @@ class _OneSplitButtonState extends State<OneSplitButton> {
     });
   }
 
-  bool get _isLarge => widget.size == OneButtonSize.large;
-
-  OneFace _face(OnePart part) {
-    final radius = _isLarge ? 16.0 : 100.0;
-    final smooth = _isLarge ? OneFace.running : 0.0;
-    return widget._primary
-        ? oneAccentFace(part, radius: radius, smooth: smooth)
-        : OneFace(
-            fill: part.ground.fillColor(part.colors),
-            radius: radius,
-            smooth: smooth,
-          );
-  }
+  OneFace _face(OnePart part) => widget._primary
+      ? oneAccentFace(part)
+      : OneFace(fill: part.ground.fillColor(part.colors), radius: 100);
 
   Color _ink(OnePart part) => widget._primary
       ? part.isDisabled
@@ -221,8 +211,7 @@ class _OneSplitButtonState extends State<OneSplitButton> {
       feel: part.feel,
       face: OneFace(
         fill: ink.withValues(alpha: details.isOpen && !main ? 0.08 : 0),
-        radius: _isLarge ? 16 : 100,
-        smooth: _isLarge ? OneFace.running : 0,
+        radius: 100,
         lineGap: widget._primary ? 2.5 : -2,
         line: part.isFocused ? 1 : 0,
       ),
@@ -258,9 +247,9 @@ class _OneSplitButtonState extends State<OneSplitButton> {
                     ),
               style: outer
                   .text(
-                    widget.size == OneButtonSize.small
-                        ? outer.theme.textTheme.control
-                        : outer.theme.textTheme.label,
+                    outer.theme.textTheme.label.copyWith(
+                      fontSize: oneButtonWords(widget.size),
+                    ),
                     ink,
                   )
                   .copyWith(color: ink),

@@ -34,7 +34,7 @@ class OneAvatarGroup extends StatelessWidget {
   }) : assert(max == null || max > 0),
        assert(overlap == null || overlap >= 0 && overlap < size);
 
-  /// The avatars, each [size] wide.
+  /// The avatars; each is [size] wide, whatever its own size.
   final List<Widget> children;
 
   /// The most that are shown; the rest are counted in one more. All when
@@ -66,12 +66,7 @@ class OneAvatarGroup extends StatelessWidget {
     final all = [
       ...shown,
       if (rest > 0)
-        OneAvatar(
-          initials: others,
-          semanticLabel: others,
-          size: size,
-          style: style,
-        ),
+        OneAvatar(initials: others, semanticLabel: others, style: style),
     ];
     final wide = OneAvatar.sizeAt(context, size);
     final step = wide - (overlap ?? size / 7) * wide / size;
@@ -79,21 +74,33 @@ class OneAvatarGroup extends StatelessWidget {
       container: true,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
-      child: SizedBox(
-        height: wide,
-        width: wide + step * math.max(0, all.length - 1),
-        child: Stack(
-          children: [
-            // The first lies over the second.
-            for (var i = all.length - 1; i >= 0; i--)
-              PositionedDirectional(
-                start: step * i,
-                top: 0,
-                width: wide,
-                height: wide,
-                child: all[i],
-              ),
-          ],
+      child: oneAvatarsOf(
+        size,
+        child: SizedBox(
+          height: wide,
+          width: wide + step * math.max(0, all.length - 1),
+          child: Stack(
+            children: [
+              // The first lies over the second, with a thin gap round it that
+              // shows what they stand on.
+              for (var i = all.length - 1; i >= 0; i--)
+                PositionedDirectional(
+                  start: step * i,
+                  top: 0,
+                  width: wide,
+                  height: wide,
+                  child: i == 0
+                      ? all[i]
+                      : ClipPath(
+                          clipper: _BesideClipper(
+                            step,
+                            Directionality.of(context),
+                          ),
+                          child: all[i],
+                        ),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -108,4 +115,26 @@ class OneAvatarGroup extends StatelessWidget {
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(DiagnosticsProperty<OneStyle>('style', style, defaultValue: null));
   }
+}
+
+// An avatar without the piece that the one [step] before it takes.
+class _BesideClipper extends CustomClipper<Path> {
+  const _BesideClipper(this.step, this.direction);
+
+  final double step;
+  final TextDirection direction;
+
+  @override
+  Path getClip(Size size) {
+    final gap = size.width / 18;
+    final before = direction == TextDirection.ltr ? -step : step;
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addRect((Offset.zero & size).inflate(size.width))
+      ..addOval((Offset(before, 0) & size).inflate(gap));
+  }
+
+  @override
+  bool shouldReclip(_BesideClipper old) =>
+      step != old.step || direction != old.direction;
 }
