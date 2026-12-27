@@ -27,6 +27,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Room.** `down`, `along`, `between`, `gutter`, `columnGap`, `bare` and `open`. A look on a grid rounds them; one whose edges keep room themselves gives no `between`.
 - **Width and place.** `fieldsWidth`, `talkWidth`, `columnsAtStart`, `halves`, `beside`.
 - **What belongs to a page.** `sided` is given a project's facts or a task's fields beside the page they belong to. Both share the page unless a look sets the side elsewhere, on a sheet of its own in a `StintPane.side`. With `chatsHaveSide`, what a chat is about goes there too.
+- **Forms and filters.** `fields` holds fields that belong together, such as from when to when. `controls` wraps the search and the filters over the tasks, for a look that sets them on a ground of their own.
 - **Questions.** `need` wraps each question that waits, for a look whose questions are cards of their own.
 - **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
 - **People.** `faces`.

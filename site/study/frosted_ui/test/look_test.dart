@@ -1,5 +1,4 @@
 import 'package:flutter/rendering.dart' show RenderParagraph;
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:frosted_ui/frosted_ui.dart';
 import 'package:stint_core/stint_core.dart';
