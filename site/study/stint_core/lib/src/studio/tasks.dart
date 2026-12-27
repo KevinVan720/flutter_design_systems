@@ -231,7 +231,7 @@ class _Controls extends StatelessWidget {
     }
     // One place in the tree with and without the chips, so the first filter
     // leaves the open panel open.
-    return Column(
+    final all = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.down(12),
       children: [
@@ -252,6 +252,7 @@ class _Controls extends StatelessWidget {
           ),
       ],
     );
+    return kit.controls(context, all);
   }
 }
 

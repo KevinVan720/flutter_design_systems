@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 
 import '../../stint_core.dart';
-import 'faces.dart';
 import 'studio.dart';
 
 /// The form of an entry in the time sheet: the day, from when to when, for which
@@ -48,7 +47,7 @@ class _EntryFormState extends State<EntryForm> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Lines([
+              kit.fields(context, [
                 kit.time(
                   context,
                   label: w.starts,
