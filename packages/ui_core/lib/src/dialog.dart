@@ -313,7 +313,8 @@ class RawModalRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   @override
   bool didPop(T? result) {
     final popped = super.didPop(result);
-    _focus.giveBack();
+    // Not where the back closed something in it (a LocalHistoryEntry).
+    if (popped) _focus.giveBack();
     return popped;
   }
 
