@@ -1331,8 +1331,15 @@ class _SetAsWide extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderSetAsWide extends RenderShiftedBox {
+class _RenderSetAsWide extends RenderShiftedBox
+    with RelayoutWhenSystemFontsChangeMixin {
   _RenderSetAsWide(this._measure) : super(null);
+
+  @override
+  void systemFontsDidChange() {
+    super.systemFontsDidChange();
+    _measure.markNeedsLayout();
+  }
 
   TextPainter _measure;
   set measure(TextPainter value) {
