@@ -19,10 +19,19 @@ import 'opening.dart';
 @immutable
 class SpectrumTab {
   /// A tab shown as [label].
-  const SpectrumTab({required this.label, this.icon, this.enabled = true});
+  const SpectrumTab({
+    required this.label,
+    this.semanticLabel,
+    this.icon,
+    this.enabled = true,
+  });
 
   /// Its words.
   final String label;
+
+  /// What a screen reader says for them: "Comments, 2 unread" for
+  /// "Comments (2)"; the [label] when null.
+  final String? semanticLabel;
 
   /// An icon before them.
   final Widget? icon;
@@ -214,7 +223,7 @@ class SpectrumTabs extends StatelessWidget {
       semanticLabel: semanticLabel,
       mouseCursor: SystemMouseCursors.basic,
       pointerOpenPlace: RawSelectOpenPlace.chosen,
-      displayStringForOption: (i) => tabs[i].label,
+      displayStringForOption: (i) => tabs[i].semanticLabel ?? tabs[i].label,
       isOptionEnabled: (i) => tabs[i].enabled,
       presentation: RawSelectPopover<int>(
         motion: spectrumOpeningMotion,
@@ -300,7 +309,7 @@ class SpectrumTabs extends StatelessWidget {
         },
       ),
       optionBuilder: (context, i, states) => SpectrumMenuRow(
-        label: Text(tabs[i].label),
+        label: Text(tabs[i].label, semanticsLabel: tabs[i].semanticLabel),
         leading: tabs[i].icon,
         chosen: i == selectedIndex,
         states: states,
@@ -410,7 +419,9 @@ class _Tab extends StatelessWidget {
                   spacing: part.gap,
                   children: [
                     ?tab.icon,
-                    Flexible(child: Text(tab.label)),
+                    Flexible(
+                      child: Text(tab.label, semanticsLabel: tab.semanticLabel),
+                    ),
                   ],
                 ),
               ),

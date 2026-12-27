@@ -346,16 +346,13 @@ class SpectrumBar extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 ExcludeSemantics(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
+                  // The value goes under the name where both have no room.
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 12,
                     children: [
-                      Expanded(child: Text(name, style: words)),
-                      if (value != null)
-                        Padding(
-                          padding: const EdgeInsetsDirectional.only(start: 12),
-                          child: Text(value, style: words),
-                        ),
+                      Text(name, style: words),
+                      if (value != null) Text(value, style: words),
                     ],
                   ),
                 ),

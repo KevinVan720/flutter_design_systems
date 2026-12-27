@@ -132,10 +132,7 @@ class SpectrumBoard<T extends Object> extends StatelessWidget {
         ),
       ),
       columnBuilder: (context, column, cards) => SpectrumSurface(
-        face: SpectrumFace(
-          fill: c.isDark ? c.layer1 : c.gray[75],
-          radius: part.corners.card,
-        ),
+        face: SpectrumFace(fill: c.layer1, radius: part.corners.panel),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -144,7 +141,7 @@ class SpectrumBoard<T extends Object> extends StatelessWidget {
               // A card that scrolls out goes round the column's corners.
               child: ClipRRect(
                 borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(part.corners.card),
+                  bottom: Radius.circular(part.corners.panel),
                 ),
                 child: cards,
               ),
@@ -160,29 +157,25 @@ class SpectrumBoard<T extends Object> extends StatelessWidget {
   Widget _card(BuildContext context, SpectrumPart part, T item) {
     final c = part.colors;
     final held = part.states.contains(WidgetState.dragged);
-    return SpectrumPressable(
-      minSize: Size.zero,
-      child: part.surface(
-        SpectrumFace(
-          fill: c.isDark
-              ? c.layer2
-              : part.isActive && !held
-              ? c.gray[50]
-              : c.gray[25],
-          line: c.gray[part.isActive ? 300 : 200],
-          radius: _corner,
-          elevation: held ? SpectrumElevation.dragged : SpectrumElevation.none,
+    return part.surface(
+      SpectrumFace(
+        fill: c.layer2,
+        radius: _corner,
+        elevation: held
+            ? SpectrumElevation.dragged
+            : part.isActive
+            ? SpectrumElevation.elevated
+            : SpectrumElevation.emphasized,
+      ),
+      child: Padding(
+        padding: part.padding(
+          const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         ),
-        child: Padding(
-          padding: part.padding(
-            const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          ),
-          child: SizedBox(
-            width: double.infinity,
-            child: DefaultTextStyle.merge(
-              style: part.text(part.type.ui.m, part.ink(c.body)),
-              child: itemBuilder(context, item),
-            ),
+        child: SizedBox(
+          width: double.infinity,
+          child: DefaultTextStyle.merge(
+            style: part.text(part.type.ui.m, part.ink(c.body)),
+            child: itemBuilder(context, item),
           ),
         ),
       ),

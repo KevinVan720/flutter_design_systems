@@ -1,0 +1,92 @@
+import 'package:flutter/semantics.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:spectrum_ui/spectrum_ui.dart';
+
+void main() {
+  setUpAll(spectrumLoadFonts);
+
+  Future<void> show(WidgetTester tester, Widget part, {double width = 300}) =>
+      tester.pumpWidget(
+        SpectrumApp(
+          home: Center(
+            child: SizedBox(width: width, child: part),
+          ),
+        ),
+      );
+
+  testWidgets("a meter's value stands at the end of its name's line, and under "
+      'it where both have no room', (tester) async {
+    const name = 'Time against estimate', value = '57 minutes over';
+    const meter = SpectrumMeter(value: 1, labelText: name, valueText: value);
+    await show(tester, meter);
+    final beside = tester.getRect(find.text(value));
+    expect(beside.top, tester.getRect(find.text(name)).top);
+    expect(beside.right, tester.getRect(find.byWidget(meter)).right);
+
+    await show(tester, meter, width: 160);
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getRect(find.text(value)).top,
+      greaterThanOrEqualTo(tester.getRect(find.text(name)).bottom),
+    );
+  });
+
+  testWidgets('a tab is spoken by its own words, in a row and folded', (
+    tester,
+  ) async {
+    final tabs = SpectrumTabs(
+      tabs: const [
+        SpectrumTab(label: 'Details'),
+        SpectrumTab(label: 'Comments (2)', semanticLabel: 'Comments, 2 unread'),
+      ],
+      selectedIndex: 1,
+      onChanged: (_) {},
+    );
+    for (final width in [400.0, 120.0]) {
+      await show(tester, tabs, width: width);
+      await tester.pumpAndSettle();
+      expect(find.text('Comments (2)'), findsOneWidget);
+      expect(
+        find.semantics.byPredicate((node) {
+          final data = node.getSemanticsData();
+          return '${data.label} ${data.value}'.contains('Comments, 2 unread');
+        }),
+        findsAtLeast(1),
+        reason: 'at $width',
+      );
+    }
+  });
+
+  testWidgets("a board's card says its words, and a control on it is heard as "
+      'one of its own', (tester) async {
+    await show(
+      tester,
+      SizedBox(
+        height: 400,
+        child: SpectrumBoard<String>(
+          columns: const [
+            RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']),
+          ],
+          labelOf: (card) => card,
+          onActivate: (_) {},
+          itemBuilder: (context, card) => Row(
+            children: [
+              Expanded(child: Text(card)),
+              SpectrumActionButton.icon(
+                icon: const SpectrumIcon(SpectrumIcons.user),
+                semanticLabel: 'Give it to somebody',
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final said = [
+      for (final node
+          in find.semantics.byAction(SemanticsAction.tap).evaluate())
+        node.getSemanticsData().label,
+    ];
+    expect(said, ['Order paper', 'Give it to somebody']);
+  });
+}
