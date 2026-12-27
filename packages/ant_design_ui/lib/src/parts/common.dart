@@ -1,0 +1,316 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/colors.dart';
+import '../theme/metrics.dart';
+import '../theme/shape.dart';
+import '../theme/style.dart';
+import '../theme/text_theme.dart';
+import '../theme/theme.dart';
+
+// What every part shares. Not exported.
+
+/// One part at its states: its size, its style and what its states say.
+class AntPart {
+  /// The part whose styles are [layers] (the first wins), in [states].
+  AntPart(
+    BuildContext context,
+    List<AntStyle?> layers,
+    Set<WidgetState> states, {
+    AntSize size = AntSize.middle,
+  }) : this._(AntTheme.of(context), context, layers, states, size);
+
+  AntPart._(
+    this.theme,
+    this.context,
+    List<AntStyle?> layers,
+    Set<WidgetState> given,
+    this.size,
+  ) : // A phone's parts know no pointer over them.
+      states = theme.isMobile && given.contains(WidgetState.hovered)
+          ? given.difference(const {WidgetState.hovered})
+          : given,
+      look = RawStyleOf(layers, given),
+      direction = Directionality.of(context);
+
+  /// Where it is built.
+  final BuildContext context;
+
+  /// Its states.
+  final Set<WidgetState> states;
+
+  /// Its size.
+  final AntSize size;
+
+  /// The theme round it.
+  final AntThemeData theme;
+
+  /// Its style read at [states].
+  final RawStyleOf look;
+
+  /// The reading direction.
+  final TextDirection direction;
+
+  /// The colours.
+  AntColors get colors => theme.colors;
+
+  /// The type.
+  AntTextTheme get type => theme.textTheme;
+
+  /// The heights and the room.
+  AntMetrics get metrics => theme.metrics;
+
+  /// The corners.
+  AntCorners get corners => theme.corners;
+
+  /// Whether the phone's parts show.
+  bool get isMobile => theme.isMobile;
+
+  /// Under a pointer.
+  bool get isHovered => states.contains(WidgetState.hovered);
+
+  /// Under a press.
+  bool get isPressed => states.contains(WidgetState.pressed);
+
+  /// Keyboard focus on it.
+  bool get isFocused => states.contains(WidgetState.focused);
+
+  /// Off.
+  bool get isDisabled => states.contains(WidgetState.disabled);
+
+  /// Wrong.
+  bool get isError => states.contains(WidgetState.error);
+
+  /// On.
+  bool get isSelected => states.contains(WidgetState.selected);
+
+  /// How high a control of this size is.
+  double get height => metrics.height(size);
+
+  /// The corner of a control of this size.
+  double get radius => corners.of(size);
+
+  /// The words of a computer's control of this size: only a large one's are
+  /// larger.
+  TextStyle get words => size == AntSize.large ? type.large : type.base;
+
+  /// The size of those words, and of an icon beside them.
+  double get em => words.fontSize!;
+
+  /// [tone] at these states: under a press, under a pointer, or at rest.
+  Color toneOf(AntTone tone) => isPressed
+      ? tone.active
+      : isHovered
+      ? tone.hover
+      : tone.base;
+
+  /// One of three colours at these states.
+  Color pick(Color rest, Color hover, Color active) => isPressed
+      ? active
+      : isHovered
+      ? hover
+      : rest;
+
+  /// The words' colour where nothing else says one.
+  Color get inkOwn => isDisabled ? colors.textQuaternary : colors.text;
+
+  /// [own] with what the style gives and, with [ring], the ring of focus.
+  AntFace face(AntFace own, {bool ring = true}) => own.copyWith(
+    fill: look.backgroundColor,
+    line: look.sideColor,
+    corners: look.borderRadius?.resolve(direction),
+    focus: ring && isFocused && !isDisabled ? true : null,
+  );
+
+  /// The corners of [own] once the style has had its say.
+  BorderRadius cornersOf(AntFace own) =>
+      look.borderRadius?.resolve(direction) ??
+      own.corners ??
+      BorderRadius.circular(own.radius.isFinite ? own.radius : 999);
+
+  /// The words' colour: the style's, or [own].
+  Color ink(Color own) => look.foregroundColor ?? own;
+
+  /// An icon's colour: the style's, or [own].
+  Color iconInk(Color own) => look.iconColor ?? look.foregroundColor ?? own;
+
+  /// The words' style: [own] with the style's over it, in [ink].
+  TextStyle text(TextStyle own, Color ink) =>
+      own.merge(look.textStyle).copyWith(color: ink);
+
+  /// The room inside: the style's, or [own].
+  EdgeInsets padding(EdgeInsetsGeometry own) =>
+      look.padding(direction) ?? own.resolve(direction);
+
+  /// The pointer's shape over it: a hand, and a sign over one that is off,
+  /// unless a style gives another.
+  static MouseCursor cursor(List<AntStyle?> layers, {bool enabled = true}) =>
+      RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor ??
+      (enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden);
+
+  /// A piece with [own] as this part's face; without the [ring] of focus where
+  /// something else shows it.
+  Widget surface(
+    AntFace own, {
+    Duration duration = antMid,
+    bool ring = true,
+    Widget? child,
+  }) => AntSurface(
+    face: face(own, ring: ring),
+    duration: duration,
+    child: child,
+  );
+}
+
+/// What a finger lays over a phone's part while it holds it.
+const Color antVeil = Color(0x14000000);
+
+/// How high a line is on a phone where nothing says so: as high as the typeface
+/// itself.
+const double antOwnLine = 7 / 6;
+
+/// How much of a phone's part is left once it is off.
+const double antOffShare = 0.4;
+
+/// [child], pale while it [off] on a phone; a computer's parts have a colour
+/// for that.
+Widget antPale(AntPart part, Widget child) => part.isMobile && part.isDisabled
+    ? Opacity(opacity: antOffShare, child: child)
+    : child;
+
+/// Words that pass from one colour to the next as their piece does.
+class AntWords extends StatefulWidget {
+  /// [child] in [style].
+  const AntWords({
+    super.key,
+    required this.style,
+    this.icon,
+    this.iconSize,
+    this.maxLines,
+    this.textAlign,
+    this.duration = antMid,
+    required this.child,
+  });
+
+  /// The words' style; its colour is the icons' too.
+  final TextStyle style;
+
+  /// The icons' colour, where it is another.
+  final Color? icon;
+
+  /// The icons' size; the words' when null.
+  final double? iconSize;
+
+  /// The most lines they take.
+  final int? maxLines;
+
+  /// How they stand.
+  final TextAlign? textAlign;
+
+  /// How long a change takes.
+  final Duration duration;
+
+  /// The words.
+  final Widget child;
+
+  @override
+  State<AntWords> createState() => _AntWordsState();
+}
+
+class _AntWordsState extends State<AntWords> {
+  AntColors? _colors;
+
+  @override
+  Widget build(BuildContext context) {
+    // From dark to light the page turns at once, and the words with it: a slow
+    // turn would show them white on white.
+    final theme = AntTheme.of(context);
+    final turned = _colors != null && _colors != theme.colors;
+    _colors = theme.colors;
+    final maxLines = widget.maxLines;
+    return AnimatedDefaultTextStyle(
+      duration:
+          turned ||
+              theme.isMobile ||
+              RawMotionScope.of(context) == RawMotionMode.off
+          ? Duration.zero
+          : widget.duration,
+      curve: antEase,
+      style: widget.style,
+      maxLines: maxLines,
+      textAlign: widget.textAlign,
+      overflow: maxLines == null ? TextOverflow.clip : TextOverflow.ellipsis,
+      child: Builder(
+        builder: (context) => IconTheme.merge(
+          data: IconThemeData(
+            color: widget.icon ?? DefaultTextStyle.of(context).style.color,
+            size: widget.iconSize ?? widget.style.fontSize,
+          ),
+          child: widget.child,
+        ),
+      ),
+    );
+  }
+}
+
+/// A pressable part: its target at least what a finger or a pointer needs.
+class AntPressable extends StatelessWidget {
+  /// A target round [child].
+  const AntPressable({
+    super.key,
+    this.minSize,
+    this.alignment = AlignmentDirectional.center,
+    required this.child,
+  });
+
+  /// The least target; the app's when null.
+  final Size? minSize;
+
+  /// Where the face stands in a larger target.
+  final AlignmentGeometry alignment;
+
+  /// The face.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) =>
+      RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
+}
+
+/// [layers] of a part as the one style of a part inside it, without the face
+/// and the corner: the nearest value wins.
+AntStyle antInnerStyle(List<AntStyle?> layers) =>
+    antItemStyle(RawStyle.layered(layers))!;
+
+/// [style] without its face and its corner, which are the whole part's: for
+/// the rows and items on it.
+AntStyle? antItemStyle(AntStyle? style) => style?.copyWith(
+  backgroundColor: const WidgetStatePropertyAll(null),
+  sideColor: const WidgetStatePropertyAll(null),
+  borderRadius: const WidgetStatePropertyAll(null),
+  padding: const WidgetStatePropertyAll(null),
+  minimumSize: const WidgetStatePropertyAll(null),
+);
+
+/// A line of the width of a device's thinnest that still shows.
+class AntHairline extends StatelessWidget {
+  /// A line in [color].
+  const AntHairline({super.key, this.color, this.direction = Axis.horizontal});
+
+  /// Its colour; the line in a card when null.
+  final Color? color;
+
+  /// Along the page or down it.
+  final Axis direction;
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: direction == Axis.vertical ? 1 : null,
+    height: direction == Axis.horizontal ? 1 : null,
+    child: ColoredBox(
+      color: color ?? AntTheme.of(context).colors.borderSecondary,
+    ),
+  );
+}

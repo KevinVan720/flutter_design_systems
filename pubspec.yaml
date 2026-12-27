@@ -13,6 +13,7 @@ workspace:
   - packages/ui_core/example
   - packages/ui_core_test
   - packages/ui_core_test/example
+  - packages/ant_design_ui
   - packages/material_expressive_ui
   - packages/material_expressive_ui/example
   - packages/cyberdeck_ui

@@ -1,0 +1,704 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../parts/action_sheet.dart';
+import '../parts/badge.dart';
+import '../parts/button.dart';
+import '../parts/card.dart';
+import '../parts/choices.dart';
+import '../parts/dropdown.dart';
+import '../parts/input.dart';
+import '../parts/list.dart';
+import '../parts/menu.dart';
+import '../parts/message.dart';
+import '../parts/modal.dart';
+import '../parts/nav_bar.dart';
+import '../parts/picker.dart';
+import '../parts/popup.dart';
+import '../parts/segmented.dart';
+import '../parts/select.dart';
+import '../parts/spin.dart';
+import '../parts/swipe_action.dart';
+import '../parts/tab_bar.dart';
+import '../parts/tabs.dart';
+import '../parts/tag.dart';
+import 'colors.dart';
+import 'metrics.dart';
+import 'resolve.dart';
+import 'shape.dart';
+import 'style.dart';
+import 'text_theme.dart';
+import 'tokens.dart';
+
+/// Ant Design's theme: the [tokens] its parts are drawn from, once for a
+/// computer and once for a phone, and one look for each kind of part.
+///
+/// Everything follows from a few values:
+///
+/// ```dart
+/// AntApp(
+///   theme: AntThemeData.light(
+///     primary: AntHue.purple.color,
+///     borderRadius: 4,
+///     density: AntDensity.compact,
+///   ),
+///   home: const Films(),
+/// )
+/// ```
+///
+/// {@category Theme}
+@immutable
+class AntThemeData with Diagnosticable {
+  /// Every value given.
+  AntThemeData({
+    required this.desktop,
+    required this.mobile,
+    this.formFactor,
+    RawGlyphs? glyphs,
+    this.buttonStyle,
+    this.inputStyle,
+    this.selectStyle,
+    this.checkboxStyle,
+    this.radioStyle,
+    this.switchStyle,
+    this.segmentedStyle,
+    this.tabsStyle,
+    this.menuStyle,
+    this.dropdownStyle,
+    this.modalStyle,
+    this.cardStyle,
+    this.listStyle,
+    this.listItemStyle,
+    this.tagStyle,
+    this.badgeStyle,
+    this.messageStyle,
+    this.spinStyle,
+    this.tabBarStyle,
+    this.navBarStyle,
+    this.popupStyle,
+    this.actionSheetStyle,
+    this.pickerStyle,
+    this.swipeActionStyle,
+  }) : glyphs = glyphs ?? antGlyphs;
+
+  /// The light look.
+  ///
+  /// All tones of [primary], and of what went well ([success]), needs care
+  /// ([warning]) or went wrong ([error]), are computed from the colour given.
+  /// [fontSize] is the size of words, [borderRadius] a button's corner and
+  /// [controlHeight] its height on a computer; the others follow.
+  ///
+  /// A window under 600 wide shows the phone's parts, and one from there the
+  /// computer's; [formFactor] fixes one of them. [density] is for the
+  /// computer's.
+  factory AntThemeData.light({
+    Color primary = AntColors.daybreak,
+    Color? success,
+    Color? warning,
+    Color? error,
+    RawTypeface typeface = AntTextTheme.systemTypeface,
+    RawTypeface codeTypeface = AntTextTheme.systemTypeface,
+    double fontSize = 14,
+    double borderRadius = 6,
+    double controlHeight = 32,
+    AntDensity density = AntDensity.standard,
+    AntFormFactor? formFactor,
+    RawGlyphs? glyphs,
+    AntStyle? buttonStyle,
+    AntStyle? inputStyle,
+    AntStyle? selectStyle,
+    AntStyle? checkboxStyle,
+    AntStyle? radioStyle,
+    AntStyle? switchStyle,
+    AntStyle? segmentedStyle,
+    AntStyle? tabsStyle,
+    AntStyle? menuStyle,
+    AntStyle? dropdownStyle,
+    AntStyle? modalStyle,
+    AntStyle? cardStyle,
+    AntStyle? listStyle,
+    AntStyle? listItemStyle,
+    AntStyle? tagStyle,
+    AntStyle? badgeStyle,
+    AntStyle? messageStyle,
+    AntStyle? spinStyle,
+    AntStyle? tabBarStyle,
+    AntStyle? navBarStyle,
+    AntStyle? popupStyle,
+    AntStyle? actionSheetStyle,
+    AntStyle? pickerStyle,
+    AntStyle? swipeActionStyle,
+  }) => AntThemeData(
+    desktop: _desktop(
+      dark: false,
+      primary: primary,
+      success: success,
+      warning: warning,
+      error: error,
+      typeface: typeface,
+      codeTypeface: codeTypeface,
+      fontSize: fontSize,
+      borderRadius: borderRadius,
+      controlHeight: controlHeight,
+      density: density,
+    ),
+    mobile: _mobile(
+      dark: false,
+      primary: primary,
+      success: success,
+      warning: warning,
+      error: error,
+      typeface: typeface,
+      codeTypeface: codeTypeface,
+      fontSize: fontSize,
+      borderRadius: borderRadius,
+    ),
+    formFactor: formFactor,
+    glyphs: glyphs,
+    buttonStyle: buttonStyle,
+    inputStyle: inputStyle,
+    selectStyle: selectStyle,
+    checkboxStyle: checkboxStyle,
+    radioStyle: radioStyle,
+    switchStyle: switchStyle,
+    segmentedStyle: segmentedStyle,
+    tabsStyle: tabsStyle,
+    menuStyle: menuStyle,
+    dropdownStyle: dropdownStyle,
+    modalStyle: modalStyle,
+    cardStyle: cardStyle,
+    listStyle: listStyle,
+    listItemStyle: listItemStyle,
+    tagStyle: tagStyle,
+    badgeStyle: badgeStyle,
+    messageStyle: messageStyle,
+    spinStyle: spinStyle,
+    tabBarStyle: tabBarStyle,
+    navBarStyle: navBarStyle,
+    popupStyle: popupStyle,
+    actionSheetStyle: actionSheetStyle,
+    pickerStyle: pickerStyle,
+    swipeActionStyle: swipeActionStyle,
+  );
+
+  /// The dark look, with the same values to give as [AntThemeData.light].
+  factory AntThemeData.dark({
+    Color primary = AntColors.daybreak,
+    Color? success,
+    Color? warning,
+    Color? error,
+    RawTypeface typeface = AntTextTheme.systemTypeface,
+    RawTypeface codeTypeface = AntTextTheme.systemTypeface,
+    double fontSize = 14,
+    double borderRadius = 6,
+    double controlHeight = 32,
+    AntDensity density = AntDensity.standard,
+    AntFormFactor? formFactor,
+    RawGlyphs? glyphs,
+    AntStyle? buttonStyle,
+    AntStyle? inputStyle,
+    AntStyle? selectStyle,
+    AntStyle? checkboxStyle,
+    AntStyle? radioStyle,
+    AntStyle? switchStyle,
+    AntStyle? segmentedStyle,
+    AntStyle? tabsStyle,
+    AntStyle? menuStyle,
+    AntStyle? dropdownStyle,
+    AntStyle? modalStyle,
+    AntStyle? cardStyle,
+    AntStyle? listStyle,
+    AntStyle? listItemStyle,
+    AntStyle? tagStyle,
+    AntStyle? badgeStyle,
+    AntStyle? messageStyle,
+    AntStyle? spinStyle,
+    AntStyle? tabBarStyle,
+    AntStyle? navBarStyle,
+    AntStyle? popupStyle,
+    AntStyle? actionSheetStyle,
+    AntStyle? pickerStyle,
+    AntStyle? swipeActionStyle,
+  }) => AntThemeData(
+    desktop: _desktop(
+      dark: true,
+      primary: primary,
+      success: success,
+      warning: warning,
+      error: error,
+      typeface: typeface,
+      codeTypeface: codeTypeface,
+      fontSize: fontSize,
+      borderRadius: borderRadius,
+      controlHeight: controlHeight,
+      density: density,
+    ),
+    mobile: _mobile(
+      dark: true,
+      primary: primary,
+      success: success,
+      warning: warning,
+      error: error,
+      typeface: typeface,
+      codeTypeface: codeTypeface,
+      fontSize: fontSize,
+      borderRadius: borderRadius,
+    ),
+    formFactor: formFactor,
+    glyphs: glyphs,
+    buttonStyle: buttonStyle,
+    inputStyle: inputStyle,
+    selectStyle: selectStyle,
+    checkboxStyle: checkboxStyle,
+    radioStyle: radioStyle,
+    switchStyle: switchStyle,
+    segmentedStyle: segmentedStyle,
+    tabsStyle: tabsStyle,
+    menuStyle: menuStyle,
+    dropdownStyle: dropdownStyle,
+    modalStyle: modalStyle,
+    cardStyle: cardStyle,
+    listStyle: listStyle,
+    listItemStyle: listItemStyle,
+    tagStyle: tagStyle,
+    badgeStyle: badgeStyle,
+    messageStyle: messageStyle,
+    spinStyle: spinStyle,
+    tabBarStyle: tabBarStyle,
+    navBarStyle: navBarStyle,
+    popupStyle: popupStyle,
+    actionSheetStyle: actionSheetStyle,
+    pickerStyle: pickerStyle,
+    swipeActionStyle: swipeActionStyle,
+  );
+
+  static AntTokens _desktop({
+    required bool dark,
+    required Color primary,
+    required Color? success,
+    required Color? warning,
+    required Color? error,
+    required RawTypeface typeface,
+    required RawTypeface codeTypeface,
+    required double fontSize,
+    required double borderRadius,
+    required double controlHeight,
+    required AntDensity density,
+  }) {
+    final colors = AntColors.desktop(
+      dark: dark,
+      primary: primary,
+      info: primary,
+      success: success ?? const Color(0xFF52C41A),
+      warning: warning ?? const Color(0xFFFAAD14),
+      error: error ?? const Color(0xFFFF4D4F),
+    );
+    return AntTokens(
+      colors: colors,
+      textTheme: AntTextTheme.desktop(
+        colors,
+        fontSize: fontSize,
+        density: density,
+        typeface: typeface,
+        codeTypeface: codeTypeface,
+      ),
+      metrics: AntMetrics.desktop(
+        controlHeight: controlHeight,
+        density: density,
+      ),
+      corners: AntCorners.desktop(borderRadius),
+    );
+  }
+
+  static AntTokens _mobile({
+    required bool dark,
+    required Color primary,
+    required Color? success,
+    required Color? warning,
+    required Color? error,
+    required RawTypeface typeface,
+    required RawTypeface codeTypeface,
+    required double fontSize,
+    required double borderRadius,
+  }) {
+    final colors = AntColors.mobile(
+      dark: dark,
+      primary: primary,
+      success: success,
+      warning: warning,
+      error: error,
+    );
+    return AntTokens(
+      colors: colors,
+      textTheme: AntTextTheme.mobile(
+        colors,
+        fontSize: fontSize,
+        typeface: typeface,
+        codeTypeface: codeTypeface,
+      ),
+      metrics: AntMetrics.mobile,
+      corners: AntCorners.mobile(borderRadius),
+    );
+  }
+
+  /// What the computer's parts are drawn from.
+  final AntTokens desktop;
+
+  /// What the phone's parts are drawn from.
+  final AntTokens mobile;
+
+  /// Whose parts show; by the window's width when null.
+  final AntFormFactor? formFactor;
+
+  /// The glyphs ui_core's parts draw.
+  final RawGlyphs glyphs;
+
+  /// Every [AntButton]'s look.
+  final AntStyle? buttonStyle;
+
+  /// Every [AntInput]'s and [AntSearch]'s look.
+  final AntStyle? inputStyle;
+
+  /// Every [AntSelect]'s look.
+  final AntStyle? selectStyle;
+
+  /// Every [AntCheckbox]'s look.
+  final AntStyle? checkboxStyle;
+
+  /// Every [AntRadio]'s look.
+  final AntStyle? radioStyle;
+
+  /// Every [AntSwitch]'s look.
+  final AntStyle? switchStyle;
+
+  /// Every [AntSegmented]'s look.
+  final AntStyle? segmentedStyle;
+
+  /// Every [AntTabs]'s look.
+  final AntStyle? tabsStyle;
+
+  /// Every [AntMenu]'s look.
+  final AntStyle? menuStyle;
+
+  /// Every list's that opens over the page: an [AntDropdown]'s, an [AntSelect]'s look.
+  final AntStyle? dropdownStyle;
+
+  /// Every [AntModal]'s look.
+  final AntStyle? modalStyle;
+
+  /// Every [AntCard]'s look.
+  final AntStyle? cardStyle;
+
+  /// Every [AntList]'s look.
+  final AntStyle? listStyle;
+
+  /// Every [AntListItem]'s look.
+  final AntStyle? listItemStyle;
+
+  /// Every [AntTag]'s look.
+  final AntStyle? tagStyle;
+
+  /// Every [AntBadge]'s look.
+  final AntStyle? badgeStyle;
+
+  /// Every message's that [showAntMessage] shows look.
+  final AntStyle? messageStyle;
+
+  /// Every [AntSpin]'s look.
+  final AntStyle? spinStyle;
+
+  /// Every [AntTabBar]'s look.
+  final AntStyle? tabBarStyle;
+
+  /// Every [AntNavBar]'s look.
+  final AntStyle? navBarStyle;
+
+  /// Every [AntPopup]'s look.
+  final AntStyle? popupStyle;
+
+  /// Every [AntActionSheet]'s look.
+  final AntStyle? actionSheetStyle;
+
+  /// Every [AntPicker]'s look.
+  final AntStyle? pickerStyle;
+
+  /// Every action's behind an [AntSwipeAction] look.
+  final AntStyle? swipeActionStyle;
+
+  /// Whether the phone's parts show. [AntTheme.of] always knows.
+  bool get isMobile => formFactor == AntFormFactor.mobile;
+
+  /// What the parts that show are drawn from.
+  AntTokens get tokens => isMobile ? mobile : desktop;
+
+  /// The colours.
+  AntColors get colors => tokens.colors;
+
+  /// The type.
+  AntTextTheme get textTheme => tokens.textTheme;
+
+  /// The heights and the room.
+  AntMetrics get metrics => tokens.metrics;
+
+  /// The corners.
+  AntCorners get corners => tokens.corners;
+
+  /// Whether this is the dark look.
+  bool get isDark => colors.isDark;
+
+  /// This with the parts of [formFactor].
+  AntThemeData at(AntFormFactor formFactor) =>
+      formFactor == this.formFactor ? this : copyWith(formFactor: formFactor);
+
+  /// A copy with the values given changed.
+  AntThemeData copyWith({
+    AntTokens? desktop,
+    AntTokens? mobile,
+    AntFormFactor? formFactor,
+    RawGlyphs? glyphs,
+    AntStyle? buttonStyle,
+    AntStyle? inputStyle,
+    AntStyle? selectStyle,
+    AntStyle? checkboxStyle,
+    AntStyle? radioStyle,
+    AntStyle? switchStyle,
+    AntStyle? segmentedStyle,
+    AntStyle? tabsStyle,
+    AntStyle? menuStyle,
+    AntStyle? dropdownStyle,
+    AntStyle? modalStyle,
+    AntStyle? cardStyle,
+    AntStyle? listStyle,
+    AntStyle? listItemStyle,
+    AntStyle? tagStyle,
+    AntStyle? badgeStyle,
+    AntStyle? messageStyle,
+    AntStyle? spinStyle,
+    AntStyle? tabBarStyle,
+    AntStyle? navBarStyle,
+    AntStyle? popupStyle,
+    AntStyle? actionSheetStyle,
+    AntStyle? pickerStyle,
+    AntStyle? swipeActionStyle,
+  }) => AntThemeData(
+    desktop: desktop ?? this.desktop,
+    mobile: mobile ?? this.mobile,
+    formFactor: formFactor ?? this.formFactor,
+    glyphs: glyphs ?? this.glyphs,
+    buttonStyle: buttonStyle ?? this.buttonStyle,
+    inputStyle: inputStyle ?? this.inputStyle,
+    selectStyle: selectStyle ?? this.selectStyle,
+    checkboxStyle: checkboxStyle ?? this.checkboxStyle,
+    radioStyle: radioStyle ?? this.radioStyle,
+    switchStyle: switchStyle ?? this.switchStyle,
+    segmentedStyle: segmentedStyle ?? this.segmentedStyle,
+    tabsStyle: tabsStyle ?? this.tabsStyle,
+    menuStyle: menuStyle ?? this.menuStyle,
+    dropdownStyle: dropdownStyle ?? this.dropdownStyle,
+    modalStyle: modalStyle ?? this.modalStyle,
+    cardStyle: cardStyle ?? this.cardStyle,
+    listStyle: listStyle ?? this.listStyle,
+    listItemStyle: listItemStyle ?? this.listItemStyle,
+    tagStyle: tagStyle ?? this.tagStyle,
+    badgeStyle: badgeStyle ?? this.badgeStyle,
+    messageStyle: messageStyle ?? this.messageStyle,
+    spinStyle: spinStyle ?? this.spinStyle,
+    tabBarStyle: tabBarStyle ?? this.tabBarStyle,
+    navBarStyle: navBarStyle ?? this.navBarStyle,
+    popupStyle: popupStyle ?? this.popupStyle,
+    actionSheetStyle: actionSheetStyle ?? this.actionSheetStyle,
+    pickerStyle: pickerStyle ?? this.pickerStyle,
+    swipeActionStyle: swipeActionStyle ?? this.swipeActionStyle,
+  );
+
+  /// Between [a] and [b], for a change of theme that takes a while.
+  static AntThemeData lerp(AntThemeData a, AntThemeData b, double t) =>
+      identical(a, b)
+      ? a
+      : (t < 0.5 ? a : b).copyWith(
+          desktop: AntTokens.lerp(a.desktop, b.desktop, t),
+          mobile: AntTokens.lerp(a.mobile, b.mobile, t),
+        );
+
+  List<Object?> get _all => [
+    desktop,
+    mobile,
+    formFactor,
+    glyphs,
+    buttonStyle,
+    inputStyle,
+    selectStyle,
+    checkboxStyle,
+    radioStyle,
+    switchStyle,
+    segmentedStyle,
+    tabsStyle,
+    menuStyle,
+    dropdownStyle,
+    modalStyle,
+    cardStyle,
+    listStyle,
+    listItemStyle,
+    tagStyle,
+    badgeStyle,
+    messageStyle,
+    spinStyle,
+    tabBarStyle,
+    navBarStyle,
+    popupStyle,
+    actionSheetStyle,
+    pickerStyle,
+    swipeActionStyle,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AntThemeData && listEquals(other._all, _all);
+
+  @override
+  int get hashCode => Object.hashAll(_all);
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(DiagnosticsProperty<AntTokens>('desktop', desktop))
+      ..add(DiagnosticsProperty<AntTokens>('mobile', mobile))
+      ..add(
+        EnumProperty<AntFormFactor>(
+          'formFactor',
+          formFactor,
+          defaultValue: null,
+        ),
+      );
+  }
+}
+
+/// Gives a subtree Ant Design's theme.
+///
+/// {@category Theme}
+class AntTheme extends StatelessWidget {
+  /// The look in [data] for [child].
+  const AntTheme({super.key, required this.data, required this.child});
+
+  /// The theme.
+  final AntThemeData data;
+
+  /// What wears it.
+  final Widget child;
+
+  /// The least targets of Ant Design's parts: 40 by 40 for a finger and 24 by
+  /// 24 for a pointer. A part drawn smaller takes a tap over that much round
+  /// it. [AntTheme] declares them unless a `RawTapTargetScope` over it declares
+  /// the app's own:
+  ///
+  /// ```dart
+  /// RawTapTargetScope(targets: RawTapTargets.material, child: AntApp(...))
+  /// ```
+  static const RawTapTargets tapTargets = RawTapTargets.fallback;
+
+  static final AntThemeData _fallback = AntThemeData.light(
+    formFactor: AntFormFactor.desktop,
+  );
+
+  /// The theme above [context] with the parts that show there, or the light
+  /// one of a computer when there is none.
+  static AntThemeData of(BuildContext context) => maybeOf(context) ?? _fallback;
+
+  /// The theme above [context], or null.
+  static AntThemeData? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_AntScope>()?.data;
+
+  /// [glyph] as the theme in [context] draws it.
+  static Widget glyph(BuildContext context, RawGlyph glyph) =>
+      of(context).glyphs.build(context, glyph);
+
+  @override
+  Widget build(BuildContext context) {
+    final data = antResolve(
+      this.data,
+      formFactor: this.data.formFactor ?? AntFormFactor.of(context),
+      platform: RawPlatformScope.of(context),
+      strong: MediaQuery.maybeHighContrastOf(context) ?? false,
+    );
+    final themed = _AntScope(
+      given: this.data,
+      data: data,
+      child: AntDefaults(data: data, child: child),
+    );
+    return RawTapTargets.maybeOf(context) == null
+        ? RawTapTargetScope(targets: tapTargets, child: themed)
+        : themed;
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties.add(DiagnosticsProperty<AntThemeData>('data', data));
+  }
+}
+
+/// The words, icons and marks of [data] for what names no style of its own. Not
+/// exported.
+class AntDefaults extends StatelessWidget {
+  /// Sets them for [child].
+  const AntDefaults({super.key, required this.data, required this.child});
+
+  /// The theme.
+  final AntThemeData data;
+
+  /// What takes them.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = data.colors;
+    final type = data.textTheme;
+    return IconTheme(
+      data: IconThemeData(
+        color: colors.text,
+        // As large as the words, as an icon among them is.
+        size: type.base.fontSize,
+        applyTextScaling: true,
+      ),
+      child: DefaultSelectionStyle(
+        cursorColor: data.isMobile ? colors.primary.base : colors.text,
+        selectionColor: colors.primary.base.withValues(alpha: 0.25),
+        child: DefaultTextStyle(
+          // A phone's running text is small.
+          style: data.isMobile ? type.small : type.base,
+          child: RawTypefaceScope.merge(
+            typefaces: [type.typeface, type.codeTypeface],
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AntScope extends InheritedTheme
+    with RawRebuildWhenSystemFontsChangeMixin {
+  const _AntScope({
+    required this.given,
+    required this.data,
+    required super.child,
+  });
+
+  // As the app gave it.
+  final AntThemeData given;
+
+  // As this window shows it.
+  final AntThemeData data;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      AntTheme(data: given, child: child);
+
+  @override
+  bool updateShouldNotify(_AntScope old) =>
+      !identical(data, old.data) && data != old.data;
+}

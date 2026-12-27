@@ -1,0 +1,50 @@
+/// An independent Flutter version of the open-source Ant Design, with its parts
+/// for the computer and for the phone. Not affiliated with or endorsed by Ant
+/// Group.
+library;
+
+export 'package:flutter/services.dart'
+    show TextCapitalization, TextInputAction, TextInputType;
+export 'package:flutter/widgets.dart';
+export 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
+
+export 'src/app.dart';
+export 'src/icons/icons.dart' show AntIcon, AntIconData, AntIcons;
+export 'src/page_route.dart';
+export 'src/parts/action_sheet.dart';
+export 'src/parts/badge.dart';
+export 'src/parts/button.dart';
+export 'src/parts/card.dart';
+export 'src/parts/choices.dart'
+    show AntCheckbox, AntRadio, AntRadioGroup, AntSwitch;
+export 'src/parts/dropdown.dart' show AntDropdown, AntDropdownItem;
+export 'src/parts/field.dart'
+    show AntField, AntFieldVariant, AntForm, AntLabelPosition;
+export 'src/parts/input.dart' show AntInput, AntSearch;
+export 'src/parts/list.dart' hide AntRowPlace;
+export 'src/parts/menu.dart';
+export 'src/parts/message.dart';
+export 'src/parts/modal.dart' hide AntModalCross, AntPressPlace, AntThinLine;
+export 'src/parts/nav_bar.dart';
+export 'src/parts/page_order.dart' show AntTraversalPolicy;
+export 'src/parts/picker.dart' show AntPicker, AntPickerColumn, showAntPicker;
+export 'src/parts/popup.dart' hide AntPopupCross;
+export 'src/parts/scroll_behavior.dart';
+export 'src/parts/segmented.dart' hide antThumbRadius;
+export 'src/parts/select.dart';
+export 'src/parts/spin.dart' show AntSpin;
+export 'src/parts/status.dart' show AntStatus;
+export 'src/parts/swipe_action.dart';
+export 'src/parts/tab_bar.dart';
+export 'src/parts/tabs.dart';
+export 'src/parts/tag.dart';
+export 'src/surface/face.dart';
+export 'src/surface/surface.dart' show AntSurface, RenderAntSurface;
+export 'src/theme/colors.dart';
+export 'src/theme/metrics.dart';
+export 'src/theme/palette.dart' hide antClear, antMix;
+export 'src/theme/shape.dart';
+export 'src/theme/style.dart';
+export 'src/theme/text_theme.dart';
+export 'src/theme/theme.dart' hide AntDefaults;
+export 'src/theme/tokens.dart';
