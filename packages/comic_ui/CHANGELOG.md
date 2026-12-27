@@ -12,6 +12,11 @@
 - `ComicShares` as a meter: `total` and `freeLabel` for what is left, `formatValue` for its amounts, and a part picked
   by a pointer, a tap or the arrow keys comes off the strip (`onActivePartChanged`). A fifth fill, `primary`.
 
+### Fixed
+
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+
 ## 5.7.0
 
 ### Added

@@ -317,6 +317,8 @@ class _ComicLocalizationsShared extends ComicLocalizationsEn {
   String rating(int count, int total) =>
       _shared.ratingValueLabel(count.toDouble(), total);
   @override
+  String rate(int count, int total) => rating(count, total);
+  @override
   String page(int page, int total) => _shared.positionLabel(page, total);
   @override
   List<String> get months => [
