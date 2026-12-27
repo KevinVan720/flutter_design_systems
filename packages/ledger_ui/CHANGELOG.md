@@ -13,6 +13,7 @@
 - `LedgerStackPart.named`: parts of a `LedgerStackBar` with a name each, and a key under the bar. Each has a hatch of
   its own as well as a colour, and a pointer, a tap or the arrow keys pick it. `total` and `freeLabel` show what is
   left.
+- `LedgerMenuItem.leading`: a sign before the words.
 
 ### Fixed
 

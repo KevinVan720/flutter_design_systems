@@ -47,6 +47,7 @@ class LedgerMenuItem<T> {
   const LedgerMenuItem({
     required this.value,
     required this.label,
+    this.leading,
     this.amount,
     this.enabled = true,
     this.key,
@@ -57,6 +58,9 @@ class LedgerMenuItem<T> {
 
   /// The item's text.
   final String label;
+
+  /// A sign before the text.
+  final Widget? leading;
 
   /// An amount at the item's end, in the mono.
   final num? amount;
@@ -214,13 +218,35 @@ class LedgerMenu<T> extends StatelessWidget {
     // At a large text size the item grows rather than cut its label: the
     // label wraps whole, and the amount turns under it when the two do not
     // fit one line.
+    final sign = switch (item.leading) {
+      null => null,
+      final leading => ExcludeSemantics(
+        child: IconTheme.merge(
+          data: IconThemeData(
+            size: LedgerIconSize.i18,
+            color: onTap == null ? t.textTertiary : t.textSecondary,
+          ),
+          child: leading,
+        ),
+      ),
+    };
     Widget body(Set<WidgetState> states) => larger
         ? Wrap(
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: _gap,
             children: [
-              words(states),
+              if (sign == null)
+                words(states)
+              else
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: _gap,
+                  children: [
+                    sign,
+                    Flexible(child: words(states)),
+                  ],
+                ),
               if (amount != null)
                 LedgerAmount(amount, size: LedgerAmountSize.small),
             ],
@@ -228,6 +254,7 @@ class LedgerMenu<T> extends StatelessWidget {
         : Row(
             spacing: _gap,
             children: [
+              ?sign,
               Expanded(
                 child: ledgerCapCenter(t.rowTitle, words(states, maxLines: 1)),
               ),
