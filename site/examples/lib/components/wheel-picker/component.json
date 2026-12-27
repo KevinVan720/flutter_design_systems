@@ -7,6 +7,10 @@
     "hyper": {
       "previewHeight": 320,
       "phonePreviewHeight": 320
+    },
+    "one_ui": {
+      "previewHeight": 350,
+      "phonePreviewHeight": 350
     }
   },
   "examples": {
