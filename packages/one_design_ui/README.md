@@ -91,7 +91,7 @@ A page doesn't run over a wide window: `OnePage` keeps its content 1200 wide in 
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0.
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.17.0.
 
 ## Licence
 

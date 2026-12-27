@@ -9,6 +9,8 @@
 - `suggestion` on `OneTextField`: how the text could go on, fainter than what is typed.
 - `OneDataTable.detailBuilder`: rows that open.
 - `OneMeter.parts`: a meter of several parts, each in its own colour.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 0.1.0
 
