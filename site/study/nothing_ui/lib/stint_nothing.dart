@@ -1,32 +1,36 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/rendering.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart';
 import 'package:nothing_ui/nothing_ui.dart';
 import 'package:stint_core/stint_core.dart';
-import 'package:stint_nothing/design/theme.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'design/theme.dart';
+
 part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/page.dart';
+part 'src/kit.dart';
+part 'src/glyphs.dart';
+part 'src/marks.dart';
+part 'src/field.dart';
+part 'src/files.dart';
+part 'src/widgets.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
-part 'src/pictures.dart';
 part 'src/projects.dart';
 part 'src/time.dart';
-part 'src/report.dart';
-part 'src/detail.dart';
-part 'src/viewer.dart';
-part 'src/settings.dart';
-part 'src/assistant.dart';
 
-/// Opens the standalone app and the documentation site's embed with the
-/// look's bundled face.
+/// Loads Nothing's typefaces before a host app mounts its study.
 Future<Widget> openStintNothing(StintLaunch launch) async {
   await nothingLoadFonts();
   return StintNothing(launch: launch);
 }
 
+/// Stint in Nothing. A host app can load this library deferred and mount this
+/// widget.
 class StintNothing extends StatefulWidget {
   const StintNothing({
     super.key,
@@ -59,46 +63,52 @@ class _StintNothingState extends State<StintNothing> {
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: model.settings,
     builder: (context, _) {
-      final settings = model.settings;
-      return MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          // Stint writes its times on the 24-hour clock.
-          alwaysUse24HourFormat: true,
-          textScaler: settings.scale == null
-              ? MediaQuery.textScalerOf(context)
-              : TextScaler.linear(settings.scale!),
-        ),
-        child: NothingApp(
-          theme: siteTheme(settings.preset, settings.accent, Brightness.light),
-          darkTheme: siteTheme(
-            settings.preset,
-            settings.accent,
-            Brightness.dark,
-          ),
-          brightness: switch (settings.appearance) {
-            Appearance.system => null,
-            Appearance.light => Brightness.light,
-            Appearance.dark => Brightness.dark,
-          },
-          title: 'Stint',
-          debugShowCheckedModeBanner: false,
-          locale: settings.language.locale,
-          supportedLocales: StintLanguage.locales,
-          home: _Workspace(key: workspace, model: model),
-          builder: (context, child) => StintTapTargets(
-            settings: settings,
-            child: RawCommandShortcut(
-              onOpen: () => workspace.currentState?.palette(),
-              child: CallbackShortcuts(
-                bindings: {
-                  for (final meta in [false, true])
-                    SingleActivator(
-                      LogicalKeyboardKey.keyS,
-                      meta: meta,
-                      control: !meta,
-                    ): () =>
-                        workspace.currentState?.save(),
+      final prefs = model.settings;
+      NothingThemeData themed(Brightness brightness) =>
+          siteTheme(prefs.preset, prefs.accent, brightness);
+      return NothingApp(
+        theme: themed(Brightness.light),
+        darkTheme: themed(Brightness.dark),
+        brightness: switch (prefs.appearance) {
+          Appearance.system => null,
+          Appearance.light => Brightness.light,
+          Appearance.dark => Brightness.dark,
+        },
+        title: 'Stint',
+        debugShowCheckedModeBanner: false,
+        locale: prefs.language.locale,
+        supportedLocales: StintLanguage.locales,
+        home: _Workspace(key: workspace, model: model),
+        builder: (context, child) => StintTapTargets(
+          settings: prefs,
+          child: MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              // Stint writes its times on the 24-hour clock.
+              alwaysUse24HourFormat: true,
+              textScaler: prefs.scale == null
+                  ? MediaQuery.textScalerOf(context)
+                  : TextScaler.linear(prefs.scale!),
+            ),
+            child: CallbackShortcuts(
+              bindings: {
+                for (final meta in [false, true]) ...{
+                  SingleActivator(
+                    LogicalKeyboardKey.keyK,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.openSearch(),
+                  SingleActivator(
+                    LogicalKeyboardKey.keyS,
+                    meta: meta,
+                    control: !meta,
+                  ): () =>
+                      workspace.currentState?.save(),
                 },
+              },
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
                 child: child!,
               ),
             ),
@@ -108,9 +118,6 @@ class _StintNothingState extends State<StintNothing> {
     },
   );
 }
-
-bool _touch(BuildContext context) =>
-    RawTapTargets.of(context).inputOn() == RawInput.touch;
 
 class _Workspace extends StatefulWidget {
   const _Workspace({super.key, required this.model});
