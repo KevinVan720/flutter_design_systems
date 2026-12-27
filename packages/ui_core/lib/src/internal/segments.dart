@@ -243,17 +243,21 @@ typedef TypedDigit = ({String typed, int value, bool advance});
 /// segment taking [min] to [max] in at most [digits] digits: appended where
 /// the number still fits, else starting again; moving on once no further
 /// digit could fit ("1" in a month waits for 10–12, "3" moves on).
+///
+/// [reach], where it is less than [max], is the most that is waited for:
+/// "3" in February moves on, though "31" is still read as one number.
 TypedDigit typeDigit(
   String typed,
   int digit, {
   required int min,
   required int max,
   required int digits,
+  int? reach,
 }) {
   var next = '$typed$digit';
   if (next.length > digits || int.parse(next) > max) next = '$digit';
   final value = int.parse(next);
-  final advance = next.length >= digits || value * 10 > max;
+  final advance = next.length >= digits || value * 10 > (reach ?? max);
   return (typed: next, value: value, advance: advance);
 }
 
