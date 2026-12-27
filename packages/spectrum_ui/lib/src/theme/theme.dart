@@ -23,19 +23,30 @@ import '../parts/list.dart';
 import '../parts/media.dart';
 import '../parts/menu.dart';
 import '../parts/meter.dart';
+import '../parts/pagination.dart';
 import '../parts/picker.dart';
 import '../parts/popover.dart';
 import '../parts/progress.dart';
+import '../parts/rating.dart';
+import '../parts/section_header.dart';
 import '../parts/segmented_control.dart';
 import '../parts/select_boxes.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
+import '../parts/sparkline.dart';
+import '../parts/split_view.dart';
+import '../parts/stat.dart';
 import '../parts/status_light.dart';
+import '../parts/step_progress.dart';
+import '../parts/table.dart';
 import '../parts/tabs.dart';
 import '../parts/tag.dart';
 import '../parts/text_field.dart';
+import '../parts/timeline.dart';
 import '../parts/toast.dart';
+import '../parts/toolbar.dart';
 import '../parts/tooltip.dart';
+import '../parts/tree.dart';
 import 'colors.dart';
 import 'palette.dart';
 import 'scale.dart';
@@ -104,6 +115,18 @@ class SpectrumThemeData with Diagnosticable {
     this.calendarStyle,
     this.sliderStyle,
     this.colorPickerStyle,
+    this.tableStyle,
+    this.treeStyle,
+    this.timelineStyle,
+    this.statStyle,
+    this.stepProgressStyle,
+    this.paginationStyle,
+    this.pageDotsStyle,
+    this.ratingStyle,
+    this.toolbarStyle,
+    this.splitViewStyle,
+    this.sectionHeaderStyle,
+    this.sparklineStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -154,6 +177,18 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? calendarStyle,
     SpectrumStyle? sliderStyle,
     SpectrumStyle? colorPickerStyle,
+    SpectrumStyle? tableStyle,
+    SpectrumStyle? treeStyle,
+    SpectrumStyle? timelineStyle,
+    SpectrumStyle? statStyle,
+    SpectrumStyle? stepProgressStyle,
+    SpectrumStyle? paginationStyle,
+    SpectrumStyle? pageDotsStyle,
+    SpectrumStyle? ratingStyle,
+    SpectrumStyle? toolbarStyle,
+    SpectrumStyle? splitViewStyle,
+    SpectrumStyle? sectionHeaderStyle,
+    SpectrumStyle? sparklineStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -212,6 +247,18 @@ class SpectrumThemeData with Diagnosticable {
       calendarStyle: calendarStyle,
       sliderStyle: sliderStyle,
       colorPickerStyle: colorPickerStyle,
+      tableStyle: tableStyle,
+      treeStyle: treeStyle,
+      timelineStyle: timelineStyle,
+      statStyle: statStyle,
+      stepProgressStyle: stepProgressStyle,
+      paginationStyle: paginationStyle,
+      pageDotsStyle: pageDotsStyle,
+      ratingStyle: ratingStyle,
+      toolbarStyle: toolbarStyle,
+      splitViewStyle: splitViewStyle,
+      sectionHeaderStyle: sectionHeaderStyle,
+      sparklineStyle: sparklineStyle,
     );
   }
 
@@ -260,6 +307,18 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? calendarStyle,
     SpectrumStyle? sliderStyle,
     SpectrumStyle? colorPickerStyle,
+    SpectrumStyle? tableStyle,
+    SpectrumStyle? treeStyle,
+    SpectrumStyle? timelineStyle,
+    SpectrumStyle? statStyle,
+    SpectrumStyle? stepProgressStyle,
+    SpectrumStyle? paginationStyle,
+    SpectrumStyle? pageDotsStyle,
+    SpectrumStyle? ratingStyle,
+    SpectrumStyle? toolbarStyle,
+    SpectrumStyle? splitViewStyle,
+    SpectrumStyle? sectionHeaderStyle,
+    SpectrumStyle? sparklineStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -318,6 +377,18 @@ class SpectrumThemeData with Diagnosticable {
       calendarStyle: calendarStyle,
       sliderStyle: sliderStyle,
       colorPickerStyle: colorPickerStyle,
+      tableStyle: tableStyle,
+      treeStyle: treeStyle,
+      timelineStyle: timelineStyle,
+      statStyle: statStyle,
+      stepProgressStyle: stepProgressStyle,
+      paginationStyle: paginationStyle,
+      pageDotsStyle: pageDotsStyle,
+      ratingStyle: ratingStyle,
+      toolbarStyle: toolbarStyle,
+      splitViewStyle: splitViewStyle,
+      sectionHeaderStyle: sectionHeaderStyle,
+      sparklineStyle: sparklineStyle,
     );
   }
 
@@ -444,6 +515,42 @@ class SpectrumThemeData with Diagnosticable {
   /// Every [SpectrumColorPicker]'s look.
   final SpectrumStyle? colorPickerStyle;
 
+  /// Every [SpectrumTable]'s and [SpectrumDataTable]'s look.
+  final SpectrumStyle? tableStyle;
+
+  /// Every [SpectrumTree]'s look.
+  final SpectrumStyle? treeStyle;
+
+  /// Every [SpectrumTimeline]'s look.
+  final SpectrumStyle? timelineStyle;
+
+  /// Every [SpectrumStat]'s look.
+  final SpectrumStyle? statStyle;
+
+  /// Every [SpectrumStepProgress]'s look.
+  final SpectrumStyle? stepProgressStyle;
+
+  /// Every [SpectrumPagination]'s look.
+  final SpectrumStyle? paginationStyle;
+
+  /// Every [SpectrumPageDots]'s look.
+  final SpectrumStyle? pageDotsStyle;
+
+  /// Every [SpectrumRating]'s look.
+  final SpectrumStyle? ratingStyle;
+
+  /// Every [SpectrumToolbar]'s look.
+  final SpectrumStyle? toolbarStyle;
+
+  /// Every [SpectrumSplitView]'s handle's look.
+  final SpectrumStyle? splitViewStyle;
+
+  /// Every [SpectrumSectionHeader]'s look.
+  final SpectrumStyle? sectionHeaderStyle;
+
+  /// Every [SpectrumSparkline]'s look.
+  final SpectrumStyle? sparklineStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -490,6 +597,18 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? calendarStyle,
     SpectrumStyle? sliderStyle,
     SpectrumStyle? colorPickerStyle,
+    SpectrumStyle? tableStyle,
+    SpectrumStyle? treeStyle,
+    SpectrumStyle? timelineStyle,
+    SpectrumStyle? statStyle,
+    SpectrumStyle? stepProgressStyle,
+    SpectrumStyle? paginationStyle,
+    SpectrumStyle? pageDotsStyle,
+    SpectrumStyle? ratingStyle,
+    SpectrumStyle? toolbarStyle,
+    SpectrumStyle? splitViewStyle,
+    SpectrumStyle? sectionHeaderStyle,
+    SpectrumStyle? sparklineStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -533,6 +652,18 @@ class SpectrumThemeData with Diagnosticable {
     calendarStyle: calendarStyle ?? this.calendarStyle,
     sliderStyle: sliderStyle ?? this.sliderStyle,
     colorPickerStyle: colorPickerStyle ?? this.colorPickerStyle,
+    tableStyle: tableStyle ?? this.tableStyle,
+    treeStyle: treeStyle ?? this.treeStyle,
+    timelineStyle: timelineStyle ?? this.timelineStyle,
+    statStyle: statStyle ?? this.statStyle,
+    stepProgressStyle: stepProgressStyle ?? this.stepProgressStyle,
+    paginationStyle: paginationStyle ?? this.paginationStyle,
+    pageDotsStyle: pageDotsStyle ?? this.pageDotsStyle,
+    ratingStyle: ratingStyle ?? this.ratingStyle,
+    toolbarStyle: toolbarStyle ?? this.toolbarStyle,
+    splitViewStyle: splitViewStyle ?? this.splitViewStyle,
+    sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
+    sparklineStyle: sparklineStyle ?? this.sparklineStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -590,6 +721,18 @@ class SpectrumThemeData with Diagnosticable {
     calendarStyle,
     sliderStyle,
     colorPickerStyle,
+    tableStyle,
+    treeStyle,
+    timelineStyle,
+    statStyle,
+    stepProgressStyle,
+    paginationStyle,
+    pageDotsStyle,
+    ratingStyle,
+    toolbarStyle,
+    splitViewStyle,
+    sectionHeaderStyle,
+    sparklineStyle,
   ];
 
   @override

@@ -1,0 +1,345 @@
+import 'dart:math' as math;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../surface/face.dart';
+import '../surface/surface.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'choices.dart';
+import 'common.dart';
+import 'table.dart';
+
+/// One column of a [SpectrumDataTable].
+///
+/// {@category Data}
+typedef SpectrumDataColumn<R> = RawDataColumn<R>;
+
+/// The rows of a [SpectrumDataTable], how they are sorted, which are chosen and
+/// which page shows.
+///
+/// {@category Data}
+typedef SpectrumDataTableController<R> = RawDataTableController<R>;
+
+/// A table whose rows can be sorted, chosen and paged through.
+///
+/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it.
+///
+/// ```dart
+/// SpectrumDataTable<Project>(
+///   controller: projects,
+///   cellBuilder: (context, project, column) => switch (column.id) {
+///     'name' => Text(project.name),
+///     _ => Text('${project.hours}'),
+///   },
+/// )
+/// ```
+///
+/// {@category Data}
+class SpectrumDataTable<R> extends StatelessWidget {
+  /// The table of what [controller] holds.
+  const SpectrumDataTable({
+    super.key,
+    required this.controller,
+    required this.cellBuilder,
+    this.selectable = true,
+    this.onActivate,
+    this.flexOf,
+    this.density = SpectrumTableDensity.regular,
+    this.quiet = false,
+    this.selectAllLabel,
+    this.style,
+  });
+
+  /// The rows and the columns.
+  final SpectrumDataTableController<R> controller;
+
+  /// Builds a cell.
+  final Widget Function(
+    BuildContext context,
+    R row,
+    SpectrumDataColumn<R> column,
+  )
+  cellBuilder;
+
+  /// Whether rows can be chosen: each has a box before it.
+  final bool selectable;
+
+  /// Called with a row that is opened: a press where rows can't be chosen, a
+  /// double press or Enter where they can.
+  final ValueChanged<R>? onActivate;
+
+  /// A column's share of the width; the same for all when null.
+  final int Function(SpectrumDataColumn<R> column)? flexOf;
+
+  /// How high the rows are.
+  final SpectrumTableDensity density;
+
+  /// Whether it has no edge round it.
+  final bool quiet;
+
+  /// What a screen reader calls the box over all the rows.
+  final String? selectAllLabel;
+
+  /// Its look over [SpectrumThemeData.tableStyle]: the words, the corner and
+  /// the padding of a cell.
+  final SpectrumStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, SpectrumTheme.of(context).tableStyle];
+    final part = SpectrumPart(context, layers, const {});
+    final c = part.colors;
+    final head = spectrumWeight(part.words, 700);
+    final line = BorderSide(color: c.gray[300]);
+    // Tab goes through the box and the headings, then the rows.
+    final table = FocusTraversalGroup(
+      policy: WidgetOrderTraversalPolicy(
+        requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+            ?.requestFocusCallback,
+      ),
+      child: ListenableBuilder(
+        listenable: controller,
+        builder: (context, _) => RawDataTable<R>(
+          controller: controller,
+          selectable: selectable,
+          onActivate: onActivate,
+          mouseCursor: SpectrumPart.cursor(layers),
+          headerRowBuilder: (context, cells) => DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.gray[75],
+              border: Border(top: quiet ? line : BorderSide.none, bottom: line),
+            ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minHeight: part.px(32)),
+              child: Row(
+                children: [
+                  if (selectable)
+                    SizedBox(
+                      width: part.px(_box),
+                      child: Center(
+                        child: SpectrumCheckbox(
+                          value: switch (controller.pageSelection) {
+                            RawDataTableSelection.all => true,
+                            RawDataTableSelection.some => null,
+                            RawDataTableSelection.none => false,
+                          },
+                          tristate: true,
+                          semanticLabel:
+                              selectAllLabel ??
+                              RawWidgetsLocalizations.of(context)
+                                  .selectAllButtonLabel,
+                          onChanged: (_) => controller.togglePage(),
+                        ),
+                      ),
+                    ),
+                  Expanded(child: _across(cells)),
+                ],
+              ),
+            ),
+          ),
+          headerBuilder: (context, column, sort, states) => _heading(
+            SpectrumPart(context, layers, states),
+            column,
+            sort,
+            head,
+          ),
+          cellBuilder: (context, row, column) => Padding(
+            padding: part.padding(
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            ),
+            child: Align(
+              alignment: column.numeric
+                  ? AlignmentDirectional.centerEnd
+                  : AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: Builder(
+                builder: (context) => DefaultTextStyle.merge(
+                  style: TextStyle(
+                    fontFeatures: column.numeric
+                        ? const [FontFeature.tabularFigures()]
+                        : null,
+                  ),
+                  textAlign: column.numeric ? TextAlign.end : TextAlign.start,
+                  child: cellBuilder(context, row, column),
+                ),
+              ),
+            ),
+          ),
+          rowBuilder: (context, row, cells) => _row(
+            SpectrumPart(context, layers, {
+              ...row.states,
+              if (row.selected) WidgetState.selected,
+            }),
+            cells,
+            line,
+          ),
+        ),
+      ),
+    );
+    return SpectrumTableFrame(
+      part: part,
+      quiet: quiet,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final least = _least(context, part, head);
+          if (box.maxWidth >= least) return table;
+          return SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: SizedBox(width: least, child: table),
+          );
+        },
+      ),
+    );
+  }
+
+  static const double _box = 40;
+
+  int _flex(SpectrumDataColumn<R> column) => flexOf?.call(column) ?? 1;
+
+  // The least width at which every column has room for its heading, and for a
+  // word or two under it.
+  double _least(BuildContext context, SpectrumPart part, TextStyle head) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final painter = TextPainter(
+      textDirection: part.direction,
+      textScaler: scaler,
+      maxLines: 1,
+    );
+    final all = controller.columns.fold(0, (sum, c) => sum + _flex(c));
+    var least = 0.0;
+    for (final column in controller.columns) {
+      painter
+        ..text = TextSpan(text: column.label, style: head)
+        ..layout();
+      final words = painter.width + 33 + (column.sortable ? part.px(24) : 0);
+      final need = math.max(words, scaler.scale(84));
+      least = math.max(least, need * all / _flex(column));
+    }
+    painter.dispose();
+    return least + (selectable ? part.px(_box) : 0);
+  }
+
+  Widget _across(List<Widget> cells) => Row(
+    children: [
+      for (final (i, column) in controller.columns.indexed)
+        Expanded(flex: _flex(column), child: cells[i]),
+    ],
+  );
+
+  Widget _row(SpectrumPart part, List<Widget> cells, BorderSide line) {
+    final c = part.colors;
+    final ink = part.ink(
+      part.isSelected
+          ? part.inkOwn
+          : part.isActive
+          ? c.body
+          : c.subdued,
+    );
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(border: Border(bottom: line)),
+      child: SpectrumSurface(
+        face: SpectrumFace(
+          fill: part.look.backgroundColor ?? spectrumRowFill(part),
+          radius: 0,
+          focus: part.isFocused,
+          focusGap: -2,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: part.look.minimumSize?.height ?? part.px(density.height),
+          ),
+          child: SpectrumWords(
+            style: part.text(part.words, ink),
+            icon: part.iconInk(ink),
+            iconSize: part.look.iconSize ?? part.line,
+            child: Row(
+              children: [
+                if (selectable)
+                  SizedBox(
+                    width: part.px(_box),
+                    // The row says that it is chosen, and takes the press: its
+                    // box is for the eye.
+                    child: Center(
+                      child: ExcludeSemantics(
+                        child: spectrumCheckFace(
+                          part.still,
+                          value: part.isSelected,
+                          emphasized: false,
+                        ),
+                      ),
+                    ),
+                  ),
+                Expanded(child: _across(cells)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _heading(
+    SpectrumPart part,
+    SpectrumDataColumn<R> column,
+    RawSortDirection? sort,
+    TextStyle head,
+  ) {
+    final c = part.colors;
+    final ink = part.isActive ? c.heading : c.body;
+    return SpectrumSurface(
+      face: SpectrumFace(
+        fill: c.gray[75].withValues(alpha: 0),
+        radius: 0,
+        focus: part.isFocused,
+        focusGap: -2,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        child: Align(
+          alignment: column.numeric
+              ? AlignmentDirectional.centerEnd
+              : AlignmentDirectional.centerStart,
+          heightFactor: 1,
+          child: SpectrumWords(
+            style: head.copyWith(color: ink),
+            icon: ink,
+            iconSize: part.px(16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: [
+                if (sort != null)
+                  SpectrumIcon(
+                    sort == RawSortDirection.ascending
+                        ? SpectrumIcons.sortUp
+                        : SpectrumIcons.sortDown,
+                  ),
+                Flexible(child: column.labelWidget ?? Text(column.label)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(FlagProperty('quiet', value: quiet, ifTrue: 'quiet'))
+      ..add(
+        StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}

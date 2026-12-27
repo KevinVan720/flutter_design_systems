@@ -66,6 +66,10 @@ class SpectrumPart {
   /// A pointer's or a finger's scale.
   SpectrumScale get scale => type.scale;
 
+  /// Whether a pointer uses it, and not a finger: all of it is a quarter
+  /// smaller.
+  bool get isMedium => scale == SpectrumScale.medium;
+
   /// Under a pointer.
   bool get isHovered => states.contains(WidgetState.hovered);
 

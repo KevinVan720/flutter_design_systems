@@ -182,18 +182,23 @@ class SpectrumButton extends StatelessWidget {
       variant == SpectrumButtonVariant.premium ||
       variant == SpectrumButtonVariant.genai;
 
+  SpectrumFace _face(SpectrumPart part) {
+    final outlined = fillStyle == SpectrumFillStyle.outline && !_isColourful;
+    return SpectrumFace(
+      fill: _fill(part, outlined: outlined),
+      gradient: _isColourful && !part.isDisabled ? _gradient(part) : null,
+      line: outlined ? _edge(part) : null,
+      lineWidth: 2,
+      radius: part.corners.button,
+    );
+  }
+
   Widget _pill(SpectrumPart part, {required bool waits}) {
     final outlined = fillStyle == SpectrumFillStyle.outline && !_isColourful;
     final ink = _ink(part, outlined: outlined);
     final only = child == null;
     return part.surface(
-      SpectrumFace(
-        fill: _fill(part, outlined: outlined),
-        gradient: _isColourful && !part.isDisabled ? _gradient(part) : null,
-        line: outlined ? _edge(part) : null,
-        lineWidth: 2,
-        radius: part.corners.button,
-      ),
+      _face(part),
       child: spectrumLabel(
         part,
         icon: icon,
@@ -318,6 +323,30 @@ class SpectrumButton extends StatelessWidget {
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
   }
+}
+
+/// The face and the ink of a [SpectrumButton] at [part]'s states, for a button
+/// of several pieces. Not exported.
+({SpectrumFace face, Color ink}) spectrumButtonFace(
+  SpectrumPart part, {
+  required SpectrumButtonVariant variant,
+  required SpectrumFillStyle fillStyle,
+  SpectrumStaticColor? staticColor,
+}) {
+  final button = SpectrumButton(
+    onPressed: null,
+    variant: variant,
+    fillStyle: fillStyle,
+    staticColor: staticColor,
+    child: const SizedBox(),
+  );
+  return (
+    face: button._face(part),
+    ink: button._ink(
+      part,
+      outlined: fillStyle == SpectrumFillStyle.outline && !button._isColourful,
+    ),
+  );
 }
 
 /// Tells its [builder] that work has gone on for a second: a shorter wait shows

@@ -474,6 +474,124 @@ final Map<String, Widget Function()> everyPart = {
     value: Color(0xFF3B63FB),
     onChanged: any,
   ),
+  'table': () => const SpectrumTable(
+    semanticLabel: 'Hours by stage',
+    columns: [
+      SpectrumTableColumn(label: Text('Stage')),
+      SpectrumTableColumn(label: Text('Hours'), numeric: true),
+    ],
+    rows: [
+      [Text('Research'), Text('24')],
+      [Text('Design'), Text('8')],
+    ],
+  ),
+  'data table': () => const DataTableSample(),
+  'tree': () => const TreeSample(),
+  'timeline': () => const SpectrumTimeline(
+    entries: [
+      SpectrumTimelineEntry(title: Text('Sent'), time: Text('9:15')),
+      SpectrumTimelineEntry(
+        title: Text('Being read'),
+        details: Text('By the museum'),
+        status: SpectrumTimelineStatus.current,
+      ),
+      SpectrumTimelineEntry(
+        title: Text('Refused'),
+        status: SpectrumTimelineStatus.error,
+      ),
+      SpectrumTimelineEntry(
+        title: Text('Paid'),
+        status: SpectrumTimelineStatus.upcoming,
+      ),
+    ],
+  ),
+  'stat': () => const SpectrumStat(
+    label: 'Hours this week',
+    value: '32.5 h',
+    change: '12 %',
+    trend: SpectrumStatTrend.up,
+    comparison: 'than last week',
+    history: [3, 5, 4, 8, 7, 9],
+    historySummary: 'Rising since Monday',
+    footnote: 'Counted by the quarter',
+  ),
+  'sparkline': () => const SpectrumSparkline(
+    values: [3, 5, 4, 8, 7, 9],
+    semanticLabel: 'Rising since Monday',
+  ),
+  'step progress': () => const SpectrumStepProgress(
+    steps: ['Client', 'Hours', 'Send'],
+    current: 1,
+  ),
+  'pagination': () =>
+      const SpectrumPagination(page: 4, count: 24, onChanged: any),
+  'page dots': () =>
+      const SpectrumPageDots(pageCount: 4, page: 1, onPageChanged: any),
+  'rating': () => const SpectrumRating(
+    value: 3,
+    onChanged: any,
+    semanticLabel: 'Your rating',
+  ),
+  'toolbar': () => const SpectrumToolbar(
+    semanticLabel: 'Text',
+    children: [
+      SpectrumActionButton.icon(
+        onPressed: none,
+        quiet: true,
+        icon: SpectrumIcon(SpectrumIcons.textBold),
+        semanticLabel: 'Bold',
+      ),
+      SpectrumActionButton.icon(
+        onPressed: none,
+        quiet: true,
+        icon: SpectrumIcon(SpectrumIcons.textItalic),
+        semanticLabel: 'Italic',
+      ),
+      SpectrumToolbarDivider(),
+      SpectrumActionButton.icon(
+        onPressed: none,
+        quiet: true,
+        icon: SpectrumIcon(SpectrumIcons.link),
+        semanticLabel: 'Link',
+      ),
+    ],
+  ),
+  'split button': () => const Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      SpectrumSplitButton(
+        label: 'Export',
+        onPressed: none,
+        variant: SpectrumButtonVariant.accent,
+        actions: [SpectrumSplitAction(label: 'As a table', onPressed: none)],
+      ),
+      SpectrumSplitButton(
+        label: 'Save',
+        onPressed: none,
+        fillStyle: SpectrumFillStyle.outline,
+        actions: [SpectrumSplitAction(label: 'As a copy', onPressed: none)],
+      ),
+    ],
+  ),
+  'split view': () => const SizedBox(
+    height: 120,
+    child: SpectrumSplitView(
+      semanticLabel: 'Width of the list',
+      first: Center(child: Text('List')),
+      second: Center(child: Text('Page')),
+    ),
+  ),
+  'section header and labeled value': () => const Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      SpectrumSectionHeader(
+        title: Text('Details'),
+        trailing: SpectrumLink(onPressed: none, child: Text('Edit')),
+      ),
+      SpectrumLabeledValue(labelText: 'Client', child: Text('City museum')),
+    ],
+  ),
 };
 
 /// Each part that opens over the page, by its name.
@@ -508,3 +626,78 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
     ),
   ),
 };
+
+class DataTableSample extends StatefulWidget {
+  const DataTableSample({super.key});
+
+  @override
+  State<DataTableSample> createState() => _DataTableSampleState();
+}
+
+class _DataTableSampleState extends State<DataTableSample> {
+  final SpectrumDataTableController<(String, int)> _rows =
+      SpectrumDataTableController(
+        rows: const [('Harbour film', 24), ('Map', 8), ('Posters', 12)],
+        columns: [
+          SpectrumDataColumn(
+            id: 'name',
+            label: 'Name',
+            sortKey: (row) => row.$1,
+          ),
+          SpectrumDataColumn(
+            id: 'hours',
+            label: 'Hours',
+            numeric: true,
+            sortKey: (row) => row.$2,
+          ),
+        ],
+        rowKey: (row) => row.$1,
+      );
+
+  @override
+  void dispose() {
+    _rows.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SpectrumDataTable<(String, int)>(
+    controller: _rows,
+    cellBuilder: (context, row, column) =>
+        Text(column.id == 'name' ? row.$1 : '${row.$2}'),
+  );
+}
+
+class TreeSample extends StatefulWidget {
+  const TreeSample({super.key});
+
+  @override
+  State<TreeSample> createState() => _TreeSampleState();
+}
+
+class _TreeSampleState extends State<TreeSample> {
+  final SpectrumTreeController<String> _nodes = SpectrumTreeController(
+    roots: const ['Films', 'Maps'],
+    childrenOf: (node) => switch (node) {
+      'Films' => const ['Harbour', 'Bridge'],
+      'Maps' => const ['North'],
+      _ => const [],
+    },
+    expanded: const ['Films'],
+  );
+
+  @override
+  void dispose() {
+    _nodes.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SpectrumTree<String>(
+    controller: _nodes,
+    labelOf: (node) => node,
+    iconOf: (node, {required expanded}) => node == 'Films' || node == 'Maps'
+        ? const SpectrumIcon(SpectrumIcons.folder)
+        : null,
+  );
+}
