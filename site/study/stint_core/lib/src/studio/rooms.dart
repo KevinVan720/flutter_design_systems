@@ -249,7 +249,7 @@ class _RoomTasks extends StatelessWidget {
         stage == Stage.done ? kit.settled(list) : list;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(20),
+      spacing: kit.apart(20),
       children: [
         kit.over(
           Text(
@@ -408,7 +408,7 @@ class _RoomFilesState extends State<_RoomFiles> {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.between(20),
+      spacing: kit.apart(20),
       children: [
         for (final folder in {for (final file in files) file.folder})
           kit.list(

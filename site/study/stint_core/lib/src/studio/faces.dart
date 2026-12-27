@@ -198,7 +198,7 @@ class TwoColumns extends StatelessWidget {
       final kit = context.kit;
       Widget column(List<Widget> children) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.between(context.isPhone ? 14 : 20),
+        spacing: kit.apart(context.isPhone ? 14 : 20),
         children: children,
       );
       if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 760) {
