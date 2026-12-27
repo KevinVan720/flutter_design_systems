@@ -37,7 +37,7 @@ class _EntryFormState extends State<EntryForm> {
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(14),
+        spacing: kit.between(14),
         children: [
           kit.date(
             context,

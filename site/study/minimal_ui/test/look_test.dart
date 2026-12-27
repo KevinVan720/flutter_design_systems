@@ -73,6 +73,17 @@ void main() {
     }
   });
 
+  testWidgets('a sheet is round at every corner', (tester) async {
+    for (final width in [402.0, 1440.0]) {
+      await studio.open(tester, 'page=time', width: width);
+      await press(tester, w.addEntry);
+      final sheet = tester.widget<MinimalBottomSheet>(
+        find.byType(MinimalBottomSheet),
+      );
+      expect(sheet.floating, isTrue, reason: 'at $width');
+    }
+  });
+
   testWidgets('only an answer that waits for Maya is in the accent', (
     tester,
   ) async {

@@ -92,8 +92,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
   Widget get _command => _IconAct(
     icon: LucideIcons.search,
     label: MediaQuery.sizeOf(context).width < 600
-        ? w.search
-        : '${w.search}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
+        ? w.searchOrAsk
+        : '${w.searchOrAsk}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
     act: openSearch,
   );
   @override

@@ -449,8 +449,11 @@ class _MinimalKit extends StudioKit {
       StudioAct.danger => MinimalButtonVariant.destructive,
     },
     size: small ? MinimalButtonSize.small : MinimalButtonSize.medium,
-    // The words say it.
-    icon: sign == null ? null : ExcludeSemantics(child: sign),
+    icon: switch (sign) {
+      null || Icon() => sign,
+      // The words say it.
+      _ => ExcludeSemantics(child: sign),
+    },
     expand: wide,
     onPressed: onPressed,
     child: Text(label),

@@ -73,25 +73,34 @@ class SettingsPage extends StatelessWidget {
           ),
       ]),
     );
+    final signOut = kit.button(context, w.signOut, host.signOut, small: true);
     final account = kit.section(
       context,
       title: w.account,
       child: Padding(
         padding: EdgeInsets.only(top: kit.down(6)),
-        child: Row(
-          spacing: kit.along(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: kit.down(12),
           children: [
-            kit.face(context, 'maya', size: 44),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(c.personName('maya'), style: text.name),
-                  Facts([c.roleOf('maya'), w.teamName]),
-                ],
-              ),
+            Row(
+              spacing: kit.along(12),
+              children: [
+                kit.face(context, 'maya', size: 44),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(c.personName('maya'), style: text.name),
+                      Facts([c.roleOf('maya'), w.teamName]),
+                    ],
+                  ),
+                ),
+                if (!largeText(context)) signOut,
+              ],
             ),
-            kit.button(context, w.signOut, host.signOut, small: true),
+            // Enlarged, the two have no room beside each other.
+            if (largeText(context)) signOut,
           ],
         ),
       ),

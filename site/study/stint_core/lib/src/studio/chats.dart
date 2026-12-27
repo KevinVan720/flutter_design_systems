@@ -95,21 +95,16 @@ class _ChatRow extends StatelessWidget {
       titleLines: 1,
       facts: said.replaceAll('\n', ' '),
       factLines: 1,
-      trailing: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        spacing: kit.down(4),
-        children: [
-          if (last != null)
-            Text(crew.stamp(last.at), style: kit.text(context).small),
-          if (talk.unread > 0)
-            kit.badge(talk.unread, w.unreadCount(talk.unread))
-          else if (talk.only case final who? when agentOf(who) != null)
-            if (crew.stateOf(who) case final state
-                when state != RawWorkState.waiting)
-              kit.state(state, size: 16, label: w.agentState(state)),
-        ],
-      ),
+      trailing: kit.ends([
+        if (last != null)
+          Text(crew.stamp(last.at), style: kit.text(context).small),
+        if (talk.unread > 0)
+          kit.badge(talk.unread, w.unreadCount(talk.unread))
+        else if (talk.only case final who? when agentOf(who) != null)
+          if (crew.stateOf(who) case final state
+              when state != RawWorkState.waiting)
+            kit.state(state, size: 16, label: w.agentState(state)),
+      ]),
       onPressed: () => crew.c.openChat(talk.id),
     );
   }
@@ -430,7 +425,7 @@ class _NewChatState extends State<NewChat> {
         form: TalkColumn(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: kit.down(20),
+            spacing: kit.between(20),
             children: [
               kit.chooseSeveral<String>(
                 context,
@@ -566,20 +561,13 @@ class TeamList extends StatelessWidget {
           onPressed: () => host.message(agent.id),
         ),
     ]);
-    if (MediaQuery.sizeOf(context).width < 900 || largeText(context)) {
+    if (!kit.halves(context)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(24),
+        spacing: kit.between(24),
         children: [people, helpers],
       );
     }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: kit.gutter,
-      children: [
-        Expanded(child: people),
-        Expanded(child: helpers),
-      ],
-    );
+    return kit.beside(people, helpers);
   }
 }

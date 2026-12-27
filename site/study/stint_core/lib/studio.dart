@@ -2,6 +2,7 @@
 /// ([StudioKit]) and its own frame ([StudioHost]).
 library;
 
+export 'src/studio/anchored.dart';
 export 'src/studio/cards.dart';
 export 'src/studio/chats.dart';
 export 'src/studio/entry.dart';

@@ -115,7 +115,7 @@ class _ProjectFormState extends State<ProjectForm> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.down(14),
+      spacing: kit.between(14),
       children: [
         if (isNew) ...[
           kit.write(

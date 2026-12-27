@@ -180,14 +180,15 @@ class _NamesCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, (plant, was, isNow)) in plantNames.indexed) ...[
-          if (i > 0) kit.line(context),
+          if (i > 0) ?kit.rule(context),
           Padding(
             padding: EdgeInsets.only(
-              top: i == 0 ? 0 : kit.down(9),
-              bottom: kit.down(9),
+              top: i == 0 ? 0 : kit.between(9),
+              bottom: i == plantNames.length - 1 ? 0 : kit.between(9),
             ),
             child: wide
                 ? Row(
+                    spacing: kit.columnGap,
                     children: [
                       Expanded(
                         flex: 4,
@@ -210,7 +211,7 @@ class _NamesCard extends StatelessWidget {
                   ),
           ),
         ],
-        SizedBox(height: kit.down(6)),
+        SizedBox(height: kit.down(15)),
         _YesNo(
           message,
           leaves: leaves,
@@ -643,11 +644,11 @@ class _PlanCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, planned) in plan.indexed) ...[
-          if (i > 0) kit.line(context),
+          if (i > 0) ?kit.rule(context),
           Padding(
             padding: EdgeInsets.only(
-              top: i == 0 ? 0 : kit.down(8),
-              bottom: kit.down(8),
+              top: i == 0 ? 0 : kit.between(8),
+              bottom: i == plan.length - 1 ? 0 : kit.between(8),
             ),
             child: Row(
               children: [
@@ -662,7 +663,7 @@ class _PlanCard extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: kit.down(6)),
+        SizedBox(height: kit.down(14)),
         _YesNo(
           message,
           leaves: leaves,
@@ -689,11 +690,11 @@ class _EntriesCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, entry) in looseEntries.indexed) ...[
-          if (i > 0) kit.line(context),
+          if (i > 0) ?kit.rule(context),
           Padding(
             padding: EdgeInsets.only(
-              top: i == 0 ? 0 : kit.down(8),
-              bottom: kit.down(8),
+              top: i == 0 ? 0 : kit.between(8),
+              bottom: i == looseEntries.length - 1 ? 0 : kit.between(8),
             ),
             child: Row(
               spacing: kit.along(10),
@@ -729,7 +730,7 @@ class _EntriesCard extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: kit.down(6)),
+        SizedBox(height: kit.down(14)),
         _YesNo(message, leaves: leaves, yes: w.saveBoth, kept: w.bothSaved),
       ],
     );

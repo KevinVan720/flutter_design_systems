@@ -23,7 +23,7 @@ void checkPages({
   final studio = StudioTester(app, loadFonts: loadFonts);
   const phone = 402.0, desktop = 1440.0;
   checkDateOrder(app: app);
-  checkRows(app: app, menus: false);
+  checkRows(app: app, menus: false, loadFonts: loadFonts);
 
   // What the studio holds now, as the app reads it.
   T read<T>(StintRepository kept, T Function(StintController c) of) {
@@ -564,7 +564,7 @@ void checkPages({
   ) async {
     await studio.open(tester, 'page=tasks&layout=list', width: desktop);
     const title = 'Edit the walking route';
-    Rect row() => tester.getRect(find.text(title).first);
+    Offset row() => tester.getRect(find.text(title).first).topLeft;
     double end() =>
         placeOf(control(starting('${w.actions}${w.dot}ST-102')).evaluate().last)
             .right;

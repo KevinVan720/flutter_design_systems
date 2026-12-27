@@ -43,25 +43,7 @@ class TalkFace extends StatelessWidget {
     }
     if (talk.only case final who?) return kit.face(context, who, size: size);
     if (talk.members.length < 2) return kit.face(context, 'maya', size: size);
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        children: [
-          Positioned.directional(
-            textDirection: Directionality.of(context),
-            top: 0,
-            end: 0,
-            child: kit.face(context, talk.members[1], size: size * .68),
-          ),
-          Positioned.directional(
-            textDirection: Directionality.of(context),
-            bottom: 0,
-            start: 0,
-            child: kit.face(context, talk.members[0], size: size * .68),
-          ),
-        ],
-      ),
-    );
+    return kit.faces(context, talk.members, size: size);
   }
 }
 
@@ -159,7 +141,7 @@ class Lines extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (i, line) in lines.indexed) ...[
-        if (i > 0) context.kit.line(context),
+        if (i > 0) ?context.kit.rule(context),
         line,
       ],
     ],
@@ -194,7 +176,9 @@ class Measured extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: Alignment.topCenter,
+    alignment: context.kit.columnsAtStart
+        ? AlignmentDirectional.topStart
+        : Alignment.topCenter,
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 760),
       child: child,
@@ -214,21 +198,29 @@ class TwoColumns extends StatelessWidget {
       final kit = context.kit;
       Widget column(List<Widget> children) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(context.isPhone ? 14 : 20),
+        spacing: kit.between(context.isPhone ? 14 : 20),
         children: children,
       );
       if (box.maxWidth / MediaQuery.textScalerOf(context).scale(1) < 760) {
         return column([...first, ...second]);
       }
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: kit.gutter,
-        children: [
-          Expanded(child: column(first)),
-          Expanded(child: column(second)),
-        ],
-      );
+      return kit.beside(column(first), column(second));
     },
+  );
+}
+
+/// A part of a page that is heard as a whole, and gone through with Tab as a
+/// whole, before what stands beside it.
+class PagePart extends StatelessWidget {
+  const PagePart({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    explicitChildNodes: true,
+    child: FocusTraversalGroup(child: child),
   );
 }
 

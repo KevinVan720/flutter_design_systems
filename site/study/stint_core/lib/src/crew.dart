@@ -482,6 +482,8 @@ class StintCrew extends ChangeNotifier {
   void _novemberIsIn() {
     if (!_runs.any((run) => run.who == 'tally')) return;
     _runs.removeWhere((run) => run.who == 'tally');
+    // A studio that starts empty has no guide.
+    if (c.data.plans['guide'] == null) return;
     final used = c.minutesOn('guide'), plan = c.planOf('guide');
     _post(
       roomOf('guide'),

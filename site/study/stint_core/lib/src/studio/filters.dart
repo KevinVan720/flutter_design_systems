@@ -50,7 +50,7 @@ class FiltersKey extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: kit.down(14),
+              spacing: kit.between(14),
               children: [
                 _Fields(host, c.filters, c.filter, live: true, board: board),
                 if (c.filters.chosen > 0)
@@ -76,7 +76,7 @@ class FiltersKey extends StatelessWidget {
           builder: (context, set) => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: kit.down(14),
+            spacing: kit.between(14),
             children: [
               _Fields(
                 host,
@@ -185,7 +185,7 @@ class _Fields extends StatelessWidget {
       );
       Widget column(List<Widget> fields) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(16),
+        spacing: kit.between(16),
         children: fields,
       );
       // The board has a column for each stage, in an order of its own.

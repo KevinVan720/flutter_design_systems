@@ -40,7 +40,7 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
     if (!maySearch) return;
     MinimalCommand.show(
       context,
-      title: w.search,
+      title: w.searchOrAsk,
       hintText: w.searchOrAsk,
       emptyTitle: Text(w.noCommands),
       actions: [
@@ -68,8 +68,8 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
       : _IconAct(
           icon: LucideIcons.search,
           label: context.isPhone
-              ? w.search
-              : '${w.search}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
+              ? w.searchOrAsk
+              : '${w.searchOrAsk}${w.dot}${stintShortcut(context, LogicalKeyboardKey.keyK)}',
           act: openSearch,
         );
 

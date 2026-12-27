@@ -260,7 +260,7 @@ class _FrostedKit extends StudioKit {
           padding: switch (kind) {
             StudioCard.facts => const EdgeInsets.all(18),
             StudioCard.picked => const EdgeInsets.fromLTRB(16, 8, 8, 8),
-            StudioCard.form => null,
+            StudioCard.form || StudioCard.file => null,
             _ => const EdgeInsets.all(16),
           },
           child: child,

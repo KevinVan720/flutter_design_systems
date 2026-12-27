@@ -198,9 +198,9 @@ class RoomFacts extends StatelessWidget {
               child: kit.button(context, w.moveTo(next), move, small: true),
             ),
           ],
-          SizedBox(height: kit.down(18)),
+          SizedBox(height: kit.between(18)),
           kit.line(context),
-          SizedBox(height: kit.down(16)),
+          SizedBox(height: kit.between(16)),
           Text(w.hoursSeries, style: text.name),
           SizedBox(height: kit.down(10)),
           HoursOf(project, people: true),
@@ -247,24 +247,19 @@ class _RoomTasks extends StatelessWidget {
     };
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.down(20),
+      spacing: kit.between(20),
       children: [
-        Row(
-          spacing: kit.along(12),
-          children: [
-            Expanded(
-              child: Text(
-                w.openTaskCount(c.openTasksIn(project)),
-                style: text.small.copyWith(color: text.faint),
-              ),
-            ),
-            kit.button(
-              context,
-              w.newTask,
-              () => context.host.create(project: project),
-              sign: kit.sign(StudioSign.add),
-            ),
-          ],
+        kit.over(
+          Text(
+            w.openTaskCount(c.openTasksIn(project)),
+            style: text.small.copyWith(color: text.faint),
+          ),
+          kit.button(
+            context,
+            w.newTask,
+            () => context.host.create(project: project),
+            sign: kit.sign(StudioSign.add),
+          ),
         ),
         if (tasks.values.every((of) => of.isEmpty))
           kit.empty(context, title: w.noTasks)
@@ -390,7 +385,7 @@ class _RoomFilesState extends State<_RoomFiles> {
         spacing: kit.gutter,
         children: [
           SizedBox(
-            width: 360,
+            width: kit.along(360),
             child: kit.files(
               context,
               files,
@@ -404,7 +399,7 @@ class _RoomFilesState extends State<_RoomFiles> {
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.down(20),
+      spacing: kit.between(20),
       children: [
         for (final folder in {for (final file in files) file.folder})
           kit.list(
@@ -505,6 +500,6 @@ class FileCard extends StatelessWidget {
         ),
       ],
     );
-    return bare ? content : kit.card(context, StudioCard.form, content);
+    return bare ? content : kit.card(context, StudioCard.file, content);
   }
 }

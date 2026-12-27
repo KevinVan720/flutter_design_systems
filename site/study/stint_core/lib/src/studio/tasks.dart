@@ -274,7 +274,7 @@ class _StagesPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(12),
+          spacing: kit.between(12),
           children: [
             _Controls(host, wide: false, board: true),
             if (c.selecting) _Picked(host, c.selected),
@@ -307,7 +307,7 @@ class _BoardPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(16),
+          spacing: kit.between(16),
           children: [
             _Controls(host, wide: wide, board: true),
             Expanded(
@@ -381,7 +381,7 @@ class _ListPage extends StatelessWidget {
         host,
         builder: (context) => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(16),
+          spacing: kit.between(16),
           children: [
             _Controls(host, wide: wide, board: false),
             if (c.selecting) _Picked(host, c.selected),

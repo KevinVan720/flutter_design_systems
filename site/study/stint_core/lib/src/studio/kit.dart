@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import 'faces.dart';
 import 'talk.dart';
 
 /// A small picture, by what it means. Each look draws its own.
@@ -86,6 +87,9 @@ enum StudioCard {
 
   /// A task's words, its facts, its files.
   form,
+
+  /// A file: what it shows, and whose it is.
+  file,
 
   /// An agent at its task, with its question if it has one.
   agent,
@@ -236,8 +240,16 @@ abstract class StudioKit {
   /// The room between two things under each other.
   double down(double gap) => gap;
 
+  /// The room between two things that have an edge of their own: cards, fields,
+  /// a row and the line under it. A look whose edges keep room themselves gives
+  /// none.
+  double between(double gap) => down(gap);
+
   /// The room between two things side by side.
   double along(double gap) => gap;
+
+  /// The least room between two columns of a small table.
+  double get columnGap => 0;
 
   /// The room between two columns of a wide page.
   double get gutter => 20;
@@ -263,6 +275,31 @@ abstract class StudioKit {
 
   /// A teammate's picture. An agent's is never taken for a person's.
   Widget face(BuildContext context, String who, {double size = 36});
+
+  /// The picture of several at once: two of them, one over the other.
+  Widget faces(
+    BuildContext context,
+    List<String> members, {
+    double size = 36,
+  }) => SizedBox.square(
+    dimension: size,
+    child: Stack(
+      children: [
+        Positioned.directional(
+          textDirection: Directionality.of(context),
+          top: 0,
+          end: 0,
+          child: face(context, members[1], size: size * .68),
+        ),
+        Positioned.directional(
+          textDirection: Directionality.of(context),
+          bottom: 0,
+          start: 0,
+          child: face(context, members[0], size: size * .68),
+        ),
+      ],
+    ),
+  );
 
   /// A project's sign in its colour.
   Widget projectMark(
@@ -352,6 +389,15 @@ abstract class StudioKit {
     required List<Widget> rows,
   });
 
+  /// A line over lists: what is in them, and a button at its end.
+  Widget over(Widget words, Widget act) => Row(
+    spacing: along(12),
+    children: [
+      Expanded(child: words),
+      act,
+    ],
+  );
+
   /// A row of a list: a task, a chat, a file, a teammate.
   Widget row(
     BuildContext context, {
@@ -376,8 +422,46 @@ abstract class StudioKit {
     VoidCallback? onHold,
   });
 
-  /// The line between two rows of a card.
+  /// What stands at a row's end when it is more than one thing.
+  Widget ends(List<Widget> parts) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.end,
+    spacing: down(4),
+    children: parts,
+  );
+
+  /// The line between two parts of a card.
   Widget line(BuildContext context);
+
+  /// The line between two rows of a card; null in a look whose rows stand under
+  /// each other without one.
+  Widget? rule(BuildContext context) => line(context);
+
+  /// Two parts of a wide page beside each other, their widths as [shares]. The
+  /// first is heard, and gone through with Tab, before the second.
+  Widget beside(Widget first, Widget second, {(int, int) shares = (1, 1)}) =>
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: gutter,
+        children: [
+          Expanded(
+            flex: shares.$1,
+            child: PagePart(child: first),
+          ),
+          Expanded(
+            flex: shares.$2,
+            child: PagePart(child: second),
+          ),
+        ],
+      );
+
+  /// Whether a column narrower than its page stands at the page's start rather
+  /// than in its middle.
+  bool get columnsAtStart => false;
+
+  /// Whether two lists stand beside each other, each on half of the page.
+  bool halves(BuildContext context) =>
+      MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
 
   /// What a file shows, set into its card.
   Widget well(

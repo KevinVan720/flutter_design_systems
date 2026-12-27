@@ -121,6 +121,9 @@ class _TalkViewState extends State<TalkView> {
                               MessageLine(
                                 m,
                                 sides: sides,
+                                startsDay:
+                                    i == 0 ||
+                                    !_sameDay(messages[i - 1].at, m.at),
                                 follows: i > 0 && _follows(messages[i - 1], m),
                                 followed:
                                     i + 1 < messages.length &&
@@ -190,6 +193,9 @@ class _TalkViewState extends State<TalkView> {
     );
   }
 
+  static bool _sameDay(DateTime a, DateTime b) =>
+      calendarDay(a) == calendarDay(b);
+
   // Whether [next] goes on with what [message] said: the same author, within
   // ten minutes.
   static bool _follows(Message message, Message next) =>
@@ -210,7 +216,10 @@ class TalkColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Align(
-    alignment: alignment,
+    alignment: AlignmentDirectional(
+      context.kit.columnsAtStart ? -1 : 0,
+      alignment.y,
+    ),
     heightFactor: alignment == Alignment.topCenter ? 1 : null,
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: context.kit.talkWidth),
@@ -415,6 +424,7 @@ class MessageLine extends StatelessWidget {
     required this.sides,
     required this.follows,
     required this.followed,
+    this.startsDay = false,
   });
 
   final Message message;
@@ -424,6 +434,9 @@ class MessageLine extends StatelessWidget {
 
   /// Whether the message before is from the same teammate, and the one after.
   final bool follows, followed;
+
+  /// Whether it is the first of its day, for a look that parts the days.
+  final bool startsDay;
 
   @override
   Widget build(BuildContext context) {

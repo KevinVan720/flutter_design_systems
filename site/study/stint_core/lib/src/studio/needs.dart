@@ -119,8 +119,8 @@ class _NeedRow extends StatelessWidget {
         if (!first) kit.line(context),
         Padding(
           padding: EdgeInsets.only(
-            top: kit.down(first ? 10 : 16),
-            bottom: kit.down(last ? 2 : 16),
+            top: kit.between(first ? 10 : 16),
+            bottom: kit.between(last ? 2 : 16),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

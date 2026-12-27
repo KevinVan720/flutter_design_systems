@@ -104,7 +104,11 @@ Future<T?> _raise<T>(
         context,
         builder: (context) => SizedBox(
           width: width,
-          child: MinimalBottomSheet(title: title, child: builder(context)),
+          child: MinimalBottomSheet(
+            title: title,
+            floating: true,
+            child: builder(context),
+          ),
         ),
       );
 

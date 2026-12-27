@@ -184,7 +184,7 @@ class _TaskPageState extends State<TaskPage> {
             : null,
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(16),
+          spacing: kit.between(16),
           children: [
             if (views)
               kit.views(
@@ -208,7 +208,7 @@ class _TaskPageState extends State<TaskPage> {
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: kit.down(16),
+                      spacing: kit.between(16),
                       children: [
                         ..._work(context, d),
                         if (!d.isNew) _talk(context),
@@ -219,7 +219,7 @@ class _TaskPageState extends State<TaskPage> {
                     width: kit.fieldsWidth,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: kit.down(16),
+                      spacing: kit.between(16),
                       children: _about(context, d),
                     ),
                   ),
@@ -250,7 +250,7 @@ class _TaskPageState extends State<TaskPage> {
         project: d.task.project,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(14),
+          spacing: kit.between(14),
           children: [
             kit.write(
               context,
@@ -297,7 +297,7 @@ class _TaskPageState extends State<TaskPage> {
       StudioCard.form,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: kit.down(12),
+        spacing: kit.between(12),
         children: [
           FileDropTarget(
             onDrop: (dropped) => c.attach(task.id, dropped),
@@ -348,7 +348,7 @@ class _TaskPageState extends State<TaskPage> {
     title: w.comments,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.down(16),
+      spacing: kit.between(16),
       children: [
         if (c.thread(widget.id).isEmpty)
           Text(w.noComments, style: kit.text(context).quiet)
@@ -409,7 +409,7 @@ class _TaskPageState extends State<TaskPage> {
         StudioCard.form,
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: kit.down(16),
+          spacing: kit.between(16),
           children: [
             if (!d.isNew)
               kit.choose<Stage>(

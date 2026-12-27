@@ -226,7 +226,7 @@ class _StagePageState extends State<_StagePage> {
       padding: kit
           .margins(context)
           .copyWith(
-            top: kit.down(16),
+            top: kit.between(16),
             bottom: kit.down(24) + MediaQuery.paddingOf(context).bottom,
           ),
       children: [
@@ -246,7 +246,7 @@ class _StagePageState extends State<_StagePage> {
         for (final (i, MapEntry(key: due, value: tasks))
             in groups.entries.indexed)
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : kit.down(14)),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : kit.between(14)),
             child: kit.list(
               context,
               title: due?.name(w),
@@ -256,7 +256,7 @@ class _StagePageState extends State<_StagePage> {
           ),
         if (shown.length < tasks.length)
           Padding(
-            padding: EdgeInsets.only(top: kit.down(14)),
+            padding: EdgeInsets.only(top: kit.between(14)),
             child: Center(
               child: kit.button(
                 context,
