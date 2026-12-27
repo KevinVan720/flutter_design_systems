@@ -1878,8 +1878,19 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     );
   }
 
+  // Escape on the anchor closes the open surface, whatever takes it further
+  // out; the arrows are never the surface's there.
+  static const Map<ShortcutActivator, Intent> _anchorKeys = {
+    SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+  };
+
   @override
   Widget build(BuildContext context) {
+    // Flutter's menu anchor turns the arrows into focus moves for everything
+    // in it, its menu open or not: the caret of a field there stood still, and
+    // a list round it heard no arrow. What is in the anchor passes its keys on
+    // to what is round the anchor instead.
+    final around = Focus.maybeOf(context, scopeOk: true);
     return RawMenuAnchor(
       controller: _controller,
       consumeOutsideTaps: _consumesTaps,
@@ -1954,7 +1965,17 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             ),
           );
         }
-        return anchor;
+        return Focus(
+          parentNode: around,
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          child: Shortcuts(
+            shortcuts: _open ? _anchorKeys : const {},
+            includeSemantics: false,
+            child: anchor,
+          ),
+        );
       },
     );
   }

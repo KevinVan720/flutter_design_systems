@@ -7,6 +7,8 @@
   opens over a held sheet or a pulled picture (`RawImageViewerRoute`) stays; the finger closed it.
 - `RawPopover`, and with it every menu, select and hover card: it goes when its button gets hidden, on another tab of
   the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
+- `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
+  menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
 
 ## 3.17.0
 
