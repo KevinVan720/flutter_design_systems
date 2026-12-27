@@ -1,0 +1,60 @@
+# Stint's pages in your look
+
+Stint's pages are written once, in [`package:stint_core/studio.dart`](lib/studio.dart). They say what stands where and what a press does. A look brings its parts, its frame and the three pages where its idea shows most. This page is for whoever brings a look to them.
+
+Read one edition first: [Minimal](../minimal_ui/lib/src/kit.dart) changes the drawing and keeps most defaults, [Terminal](../terminal_ui/lib/src/kit.dart) changes the grid, the rows and the messages too.
+
+## Before the code
+
+Say in one sentence what Stint is in this look: one sheet on hairlines, a screen of panes over a status line. If the sentence would suit another look as well, it is only a colour scheme. Every choice below follows from it. Use a component where the page needs it; no component is owed a place.
+
+## What a look gives
+
+| Part | What it is |
+| --- | --- |
+| The app: `lib/stint_<look>.dart` | Theme, fonts, language and text size from `StintController.settings`; the keys for Search and Save; a `StudioScope` round the navigator, so that menus and sheets find the studio too |
+| The frame: `lib/src/workspace.dart` | A `State` with `StudioHost`: the list beside the page, a rail, a phone's bar, Search, the tour and the signed-out page. `waitingIn` says what to mark, `commands` what Search finds, `beginnings` what New offers |
+| The parts: `lib/src/kit.dart` | A `StudioKit`: about eighty small answers, from a page down to a chip, each on the look's own component |
+| Its own pages | Today, the overview of Projects and the time sheet. `NeedsYou`, `AtWorkNow`, `TeamList` and `WeekReport` are ready to set into them |
+| Its tests | Four files, see below |
+
+The kit speaks the app's language, not the look's: `card` is told what the card holds, `button` how much it weighs, `text` what the words are. Inside a page, read `context.kit`, `context.crew`, `context.words` and `context.host`.
+
+## What it may replace
+
+These have an answer already. Replace one only where the look has a better idea.
+
+- **Room.** `down`, `along`, `between`, `gutter`, `columnGap`, `bare` and `open`. A look on a grid rounds them; one whose edges keep room themselves gives no `between`.
+- **Width and place.** `fieldsWidth`, `talkWidth`, `columnsAtStart`, `halves`, `beside`.
+- **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
+- **People.** `faces`.
+- **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
+- **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.
+- **The host.** `ownDisplay` adds the look's own lines to Settings, `addTime` its own way to enter time.
+
+`openAt` opens a menu at any place, for a look whose menu comes with a button of its own.
+
+If a page can't be said with the kit, add a member with a default that leaves the other looks as they are. A page never asks which look it is in.
+
+## In which order
+
+1. The app and the frame, with every place reachable at 402, 834 and 1440.
+2. `text`, `sign`, `face`, `page`, `row`, `list`, `card` and `button`. Most of Tasks and Projects stands now. Stay here until a list and a task look right; the rest inherits it.
+3. The talk: `talkPage`, `talkFrame`, `field`, `bubble`, and `message` if the look has its own idea of one.
+4. Fields, menus, sheets and notices: a new task, a new project, the filters.
+5. The board, then the figures of the report.
+6. Today, Projects and the time sheet, last, when the parts are known.
+7. Languages, large text, the look's styles, 1920 wide.
+
+## What to check
+
+| Test | What it asks |
+| --- | --- |
+| `crew_test.dart` with [`checkCrew`](test/support/crew.dart) | Questions, chats, projects and the board, by hand, by key and by screen reader; every page in every language and at 200% text |
+| `pages_test.dart` with [`checkPages`](test/support/pages.dart) | The timer, the plan, the time sheet, a task, the filters, Settings and the tour; every page with nothing in it, and when it can't be read |
+| `resize_test.dart` | A window that changes comes to rest |
+| `look_test.dart` | What is this look's own: every page fits in each of its styles, and the one or two rules its idea stands on |
+
+The first two find everything by what a screen reader hears, so they are the same in every look. A look that frames things also registers [`checkContainers`](test/support/containers.dart), which finds a frame in a frame.
+
+Then look at it, in the browser, in both themes: is the first thing on each page the thing to do? Do edges line up? Is anything drawn twice, cut off, or there only to be shown?
