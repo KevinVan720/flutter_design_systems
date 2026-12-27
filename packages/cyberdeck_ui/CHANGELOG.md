@@ -10,6 +10,8 @@
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
 - The dots under a `CyberdeckCarousel` of many pages stay between its two keys in a narrow window. They ran over them.
+- A `CyberdeckDescriptionList` puts a value under its term where large text leaves it no room beside it. It ran out of its
+  frame.
 
 ## 5.8.0
 

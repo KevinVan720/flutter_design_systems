@@ -2410,35 +2410,32 @@ class CyberdeckDescriptionList extends StatelessWidget {
                         horizontal: CyberdeckSpacing.regular,
                         vertical: CyberdeckSpacing.medium,
                       ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: cyberdeckText(
-                          context,
-                          entry.term,
-                          caps: true,
-                          inherit: false,
-                          style: cyberdeckLabelStyle(
-                            context,
-                            theme.textTheme.caption.copyWith(
-                              color: c.textMuted,
-                            ),
-                          ),
+                  // A value goes under its term where large text leaves it no
+                  // room beside it.
+                  child: RawBesideOrUnder(
+                    spacing: CyberdeckSpacing.medium,
+                    underSpacing: CyberdeckSpacing.tight,
+                    end: cyberdeckText(
+                      context,
+                      entry.value,
+                      style: cyberdeckTextOf(
+                        theme.textTheme.mono.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: layered.foregroundColor ?? c.text,
                         ),
+                        layered.textStyle,
                       ),
-                      const SizedBox(width: CyberdeckSpacing.medium),
-                      cyberdeckText(
+                    ),
+                    child: cyberdeckText(
+                      context,
+                      entry.term,
+                      caps: true,
+                      inherit: false,
+                      style: cyberdeckLabelStyle(
                         context,
-                        entry.value,
-                        style: cyberdeckTextOf(
-                          theme.textTheme.mono.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: layered.foregroundColor ?? c.text,
-                          ),
-                          layered.textStyle,
-                        ),
+                        theme.textTheme.caption.copyWith(color: c.textMuted),
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
