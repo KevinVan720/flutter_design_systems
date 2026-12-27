@@ -176,14 +176,7 @@ class SettingsPage extends StatelessWidget {
         phone ? [target, helpers, about] : [account, target, helpers, about],
       ),
     );
-    if (!phone) return page;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) back();
-      },
-      child: page,
-    );
+    return phone ? StintBack.place(onBack: back, child: page) : page;
   }
 }
 
