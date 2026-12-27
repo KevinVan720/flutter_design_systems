@@ -123,20 +123,21 @@ void main() {
     });
   }
 
-  testWidgets("a Mac's low window and a low tab view keep to that line too", (
+  testWidgets("a Mac's low window and a low tab view keep to one line too", (
     t,
   ) async {
+    // With a Mac's sizes a low window has the line of any other window.
     await show(
       t,
       const Size(1376, 560),
       tabs: true,
       platform: TargetPlatform.macOS,
     );
-    expect(mid(t, 'Kyoto'), moreOrLessEquals(46, epsilon: .5));
+    expect(mid(t, 'Kyoto'), moreOrLessEquals(32, epsilon: .5));
     // On a Mac Hide Sidebar is the split view's own, where the page's bar has Show Sidebar.
     expect(
       t.getCenter(find.bySemanticsLabel('Hide Sidebar')).dy,
-      moreOrLessEquals(46, epsilon: .5),
+      moreOrLessEquals(32, epsilon: .5),
     );
     await show(t, const Size(1376, 560), tabs: true);
     expect(
