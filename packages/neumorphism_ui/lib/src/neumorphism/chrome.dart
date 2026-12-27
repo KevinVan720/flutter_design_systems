@@ -1560,6 +1560,12 @@ class NeumorphicScaffold extends StatelessWidget {
             ? const EdgeInsets.fromLTRB(48, 40, 48, 56)
             : EdgeInsets.fromLTRB(20, phoneRoot ? 12 : 16, 20, 32));
     final barAbove = topBar != null && (!root || sheet);
+    // What a phone's status bar takes of the page. A bar above the page keeps clear of it itself, and a page that fills
+    // the window under no bar has that edge to itself.
+    final status =
+        sheet || barAbove || fullBleed && topBar == null && !phoneRoot
+        ? 0.0
+        : MediaQuery.paddingOf(context).top;
     Widget onMeasure(Widget child) => sheet || fullBleed
         ? child
         : Center(
@@ -1578,7 +1584,9 @@ class NeumorphicScaffold extends StatelessWidget {
               constraints: BoxConstraints(maxWidth: measure),
               // The page holds its cards and heads to its margins (ui_core's keyline check).
               child: Padding(
-                padding: inset,
+                padding: phoneRoot
+                    ? inset
+                    : inset.copyWith(top: inset.top + status),
                 child: barInside
                     ? NeumorphicColumn(gap: 28, children: [topBar!, body])
                     : body,
@@ -1592,7 +1600,7 @@ class NeumorphicScaffold extends StatelessWidget {
             Padding(
               padding: EdgeInsets.fromLTRB(
                 inset.left,
-                MediaQuery.paddingOf(context).top + 12,
+                status + 12,
                 inset.right,
                 0,
               ),
@@ -1605,7 +1613,8 @@ class NeumorphicScaffold extends StatelessWidget {
             ),
           )
         : null;
-    final Widget content;
+    final ground = look.backgroundColor ?? t.colors.background;
+    Widget content;
     if (scroll) {
       content = ScrollConfiguration(
         behavior: ScrollConfiguration.of(context).copyWith(scrollbars: t.desk),
@@ -1614,12 +1623,45 @@ class NeumorphicScaffold extends StatelessWidget {
           child: NeumorphicColumn(children: [?phoneHead, column]),
         ),
       );
+      if (!sheet && !barAbove) {
+        // Scrolled, the page goes out under the status bar: its words never run through the clock.
+        content = Stack(
+          fit: StackFit.passthrough,
+          children: [
+            content,
+            if (status > 0)
+              Positioned(
+                left: 0,
+                top: 0,
+                right: 0,
+                height: status + 8,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [ground, ground.withValues(alpha: 0)],
+                        stops: [(status - 6) / (status + 8), 1],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      }
     } else {
       final head = [
         ?phoneHead,
         if (barInside)
           Padding(
-            padding: EdgeInsets.fromLTRB(inset.left, inset.top, inset.right, 0),
+            padding: EdgeInsets.fromLTRB(
+              inset.left,
+              inset.top + (phoneRoot ? 0 : status),
+              inset.right,
+              0,
+            ),
             child: topBar,
           ),
       ];
@@ -1629,7 +1671,12 @@ class NeumorphicScaffold extends StatelessWidget {
               heightFactor: 1,
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxWidth: measure),
-                child: Padding(padding: inset, child: body),
+                child: Padding(
+                  padding: head.isEmpty
+                      ? inset.copyWith(top: inset.top + status)
+                      : inset,
+                  child: body,
+                ),
               ),
             );
       // The head stands above the page and is painted after it: the casts of its keys fall over the page's wall. In a
@@ -1650,6 +1697,17 @@ class NeumorphicScaffold extends StatelessWidget {
                 ),
               ],
             );
+    }
+    if (barAbove || status > 0) {
+      // The room under the status bar is taken.
+      final below = content;
+      content = Builder(
+        builder: (context) => MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
+          child: below,
+        ),
+      );
     }
     Widget page = Column(
       mainAxisSize: sheet ? MainAxisSize.min : MainAxisSize.max,
@@ -1714,7 +1772,7 @@ class NeumorphicScaffold extends StatelessWidget {
     }
     page = RawAboveKeyboard(child: page);
     return ColoredBox(
-      color: look.backgroundColor ?? t.colors.background,
+      color: ground,
       // The pilaster and the page are two traversal groups: Tab walks the pilaster, then the page from its top, and never
       // jumps across between rows that happen to stand level (a page's second field beside a pilaster's place).
       child: showRail
