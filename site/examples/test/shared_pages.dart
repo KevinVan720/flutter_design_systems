@@ -4,6 +4,7 @@
 const sharedPages = {
   'ant',
   'comic',
+  'cupertino',
   'frosted',
   'material',
   'minimal',

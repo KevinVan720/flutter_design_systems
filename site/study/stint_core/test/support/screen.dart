@@ -113,6 +113,19 @@ Future<void> press(WidgetTester tester, Pattern label) async {
   await settle(tester);
 }
 
+/// Begins a [thing] from its page: from the page's head, or, where a phone has the
+/// button for what can be begun beside its bar, from there, by its [short] name.
+Future<void> begin(
+  WidgetTester tester,
+  StintWords w,
+  String thing,
+  String short,
+) async {
+  if (control(thing).evaluate().isNotEmpty) return press(tester, thing);
+  await press(tester, w.startNew);
+  await press(tester, short);
+}
+
 /// Takes [option] from the list that has opened: a press on it, or a turn of the
 /// wheel it is on and then its Done.
 Future<void> choose(WidgetTester tester, Pattern option) async {
