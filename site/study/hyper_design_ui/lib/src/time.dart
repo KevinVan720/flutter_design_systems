@@ -1,273 +1,411 @@
 part of '../stint_hyper_design.dart';
 
 extension _Time on _WorkspaceState {
-  Widget time() => screen(
-    title: w.time,
-    actions: [
-      HyperTooltip(
-        message: w.addEntry,
-        child: HyperIconButton.plain(
-          icon: const HyperIcon(HyperIcons.timer),
-          semanticLabel: w.addEntry,
-          onPressed: addTime,
+  /// The week: what it comes to, and its days, each with when the work was done.
+  Widget time() => Builder(
+    builder: (context) {
+      final report = c.timeView == TimeView.report;
+      return _Page(
+        title: w.time,
+        acts: [?searchAct, _begins(w.addEntry, addTime)],
+        views: kit.views(
+          context,
+          StudioViews(
+            label: w.time,
+            names: [for (final view in TimeView.values) w.timeView(view)],
+            open: c.timeView.index,
+            onChanged: (i) => c.showTime(TimeView.values[i]),
+          ),
+          wide: true,
         ),
-      ),
-    ],
-    slivers: (width) => [
-      SliverToBoxAdapter(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: _reading),
-                child: Column(
-                  children: [
-                    HyperSegmentedButton<TimeView>(
-                      semanticLabel: w.time,
-                      expanded: true,
-                      segments: [
-                        for (final view in TimeView.values)
-                          HyperSegment(value: view, label: w.timeView(view)),
-                      ],
-                      value: c.timeView,
-                      onChanged: c.showTime,
-                    ),
-                    const SizedBox(height: 8),
-                    _weekSwitch(),
-                    const SizedBox(height: 8),
-                  ],
-                ),
-              ),
-            ),
-            dataBody(
-              () => switch (c.timeView) {
-                TimeView.report => _report(width),
-                TimeView.timesheet when width >= 760 * em => Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: _gap,
-                  children: [
-                    Expanded(child: _logged()),
-                    Expanded(child: _entryDays(all: true)),
-                  ],
-                ),
-                TimeView.timesheet => Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: _gap,
-                  children: [_logged(), _entryDays(all: false)],
-                ),
-              },
-            ),
-          ],
-        ),
-      ),
-    ],
-  );
-
-  Widget _weekSwitch() {
-    final range = w.weekRange(c.week);
-    return Row(
-      children: [
-        HyperIconButton.plain(
-          icon: const HyperIcon(HyperIcons.back),
-          semanticLabel: w.previousWeek,
-          onPressed: () => c.shiftWeek(-1),
-        ),
-        Expanded(
-          child: Semantics(
-            label: range,
-            excludeSemantics: true,
-            child: LayoutBuilder(
-              builder: (ctx, box) {
-                final style = theme.textTheme.bodyStrong;
-                return Text(
-                  textWidth(ctx, range, style) <= box.maxWidth
-                      ? range
-                      : w.weekRange(c.week, compact: true),
-                  style: style,
-                  textAlign: TextAlign.center,
-                );
-              },
-            ),
+        body: WhenReady(
+          this,
+          builder: (_) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const _WeekLine(),
+              if (report)
+                WeekReport(c.week, wide: wide)
+              else ...[
+                const _WeekTotal(),
+                const SizedBox(height: 12),
+                const _EntryDays(),
+              ],
+            ],
           ),
         ),
-        HyperIconButton.plain(
-          icon: const HyperIcon(HyperIcons.forward),
-          semanticLabel: w.nextWeek,
-          onPressed: () => c.shiftWeek(1),
+      );
+    },
+  );
+}
+
+/// When in the day the work of a [week] was done.
+class _HoursOf {
+  _HoursOf(this.c, this.week);
+
+  final StintController c;
+  final DateTime week;
+
+  late final _entries = c.entriesFor(week);
+  late final _worked = c.workedHours(week);
+
+  /// The hours the bars run over, in minutes.
+  late final int from = _worked.firstHour * 60,
+      to = from + _worked.minutes.first.length * 60;
+
+  /// The entries of [day], from the first.
+  List<TimeEntry> on(DateTime day) => [
+    for (final entry in _entries)
+      if (entry.date == day) entry,
+  ]..sort((a, b) => a.start.compareTo(b.start));
+
+  int minutesOn(DateTime day) =>
+      on(day).fold(0, (sum, entry) => sum + entry.end - entry.start);
+}
+
+/// When the work of a day was done, on a line over the hours of the week: each
+/// entry in its project's colour, and on the sky all in a warm one, as a weather
+/// page has a day's degrees.
+class _DayBar extends StatelessWidget {
+  const _DayBar(this.entries, {required this.hours});
+
+  final List<TimeEntry> entries;
+  final _HoursOf hours;
+
+  static const _warm = Color(0xFFFFB13D);
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.colors;
+    return ExcludeSemantics(
+      child: SizedBox(
+        height: 6,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: _DayBarPainter(
+            track: c.track,
+            parts: [
+              for (final entry in entries)
+                (
+                  (entry.start - hours.from) / (hours.to - hours.from),
+                  (entry.end - hours.from) / (hours.to - hours.from),
+                  c.isScene ? _warm : _projectColor(context, entry.project),
+                ),
+            ],
+            direction: Directionality.of(context),
+          ),
         ),
-      ],
+      ),
     );
   }
+}
 
-  /// The week's hours on the way to their target, and its days.
-  Widget _logged() {
-    final week = c.week, total = c.totalMinutes(c.week);
-    final target = c.settings.weekTarget;
-    final colors = theme.colors, type = theme.textTheme;
-    return HyperCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+class _DayBarPainter extends CustomPainter {
+  const _DayBarPainter({
+    required this.track,
+    required this.parts,
+    required this.direction,
+  });
+
+  final Color track;
+
+  /// From where to where, in shares of the line, and in which colour.
+  final List<(double, double, Color)> parts;
+  final TextDirection direction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final round = Radius.circular(size.height / 2);
+    void line(double from, double to, Color color) => canvas.drawRRect(
+      RRect.fromLTRBR(from, 0, to, size.height, round),
+      Paint()..color = color,
+    );
+    line(0, size.width, track);
+    for (final (i, (from, to, color)) in parts.indexed) {
+      var start = from * size.width, end = to * size.width;
+      // Two that follow each other are told apart.
+      if (i + 1 < parts.length && parts[i + 1].$1 - to < .01) end -= 1.5;
+      end = math.max(end, start + size.height);
+      if (direction == TextDirection.rtl) {
+        (start, end) = (size.width - end, size.width - start);
+      }
+      line(start, end, color);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DayBarPainter old) =>
+      track != old.track ||
+      direction != old.direction ||
+      !listEquals(parts, old.parts);
+}
+
+/// The week in view, and the ways to the one before and the one after.
+class _WeekLine extends StatelessWidget {
+  const _WeekLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words;
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(start: 16, bottom: 4),
+      child: Row(
         children: [
-          Text(w.logged, style: type.secondary),
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
+          Expanded(
+            child: Semantics(
+              header: true,
               child: Text(
-                w.duration(total),
-                maxLines: 1,
-                style: type.largeTitle.copyWith(
-                  color: total == 0 ? colors.inkFaint : colors.ink,
-                ),
+                w.weekRange(c.week),
+                style: context.look.textTheme.title,
               ),
             ),
           ),
-          const SizedBox(height: 8),
-          HyperProgressBar(
-            value: target == 0 ? 1 : math.min(1, total / target),
-            semanticLabel: w.weekTotal,
+          _Tool(
+            HyperIcons.chevronStart,
+            label: w.previousWeek,
+            onPressed: () => c.shiftWeek(-1),
           ),
-          const SizedBox(height: 7),
-          Text(w.toTarget(total, target), style: type.secondary),
-          // An empty week has nothing to draw; the days beside it say so.
-          if (c.entriesFor(week).isNotEmpty) ...[
-            const SizedBox(height: 22),
-            _weekBars(week),
-          ],
+          _Tool(
+            HyperIcons.chevronEnd,
+            label: w.nextWeek,
+            onPressed: () => c.shiftWeek(1),
+          ),
         ],
       ),
     );
   }
+}
 
-  /// The week's entries, a row that folds out for each day worked.
-  Widget _entryDays({required bool all}) {
-    final week = c.week, entries = c.entriesFor(week);
-    if (entries.isEmpty) {
-      return HyperStatusView(icon: HyperIcons.clock, title: Text(w.noEntries));
+/// What the week comes to, and how much of its target that is.
+class _WeekTotal extends StatelessWidget {
+  const _WeekTotal();
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.crew.c, w = c.words, type = context.look.textTheme;
+    final total = c.totalMinutes(c.week), target = c.settings.weekTarget;
+    final figure = MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(w.weekTotal, style: context.kit.text(context).heading),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(w.duration(total), maxLines: 1, style: type.display),
+          ),
+        ],
+      ),
+    );
+    final way = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 12,
+      children: [
+        Facts([w.ofTarget(total, target), w.toTarget(total, target)]),
+        _DaysOfTarget(
+          names: [for (var i = 0; i < 7; i++) w.weekday(addDays(c.week, i))],
+          minutes: c.dailyMinutes(c.week),
+          target: target,
+        ),
+      ],
+    );
+    return HyperCard(
+      child: context.workspace.wide && !largeText(context)
+          ? Row(
+              spacing: 32,
+              children: [
+                figure,
+                Expanded(child: way),
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 2,
+              children: [figure, way],
+            ),
+    );
+  }
+}
+
+/// How the week's target fills, day by day.
+class _DaysOfTarget extends StatelessWidget {
+  const _DaysOfTarget({
+    required this.names,
+    required this.minutes,
+    required this.target,
+  });
+
+  final List<String> names;
+  final List<int> minutes;
+  final int target;
+
+  @override
+  Widget build(BuildContext context) {
+    final w = context.words, c = context.colors;
+    final whole = math.max(
+      1,
+      math.max(target, minutes.fold(0, (a, b) => a + b)),
+    );
+    var at = 0;
+    return SizedBox(
+      height: 8,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ExcludeSemantics(
+            child: CustomPaint(
+              painter: _DayBarPainter(
+                track: c.track,
+                parts: [
+                  for (final part in minutes)
+                    if (part > 0)
+                      (at / whole, (at += part) / whole, context.accent),
+                ],
+                direction: Directionality.of(context),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Semantics(
+                    container: true,
+                    label: name,
+                    value: w.duration(minutes[i]),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The week's days, each with when its work was done and what it comes to, and
+/// its entries unfolding under it.
+class _EntryDays extends StatelessWidget {
+  const _EntryDays();
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final week = c.week, hours = _HoursOf(c, week);
+    if (c.entriesFor(week).isEmpty) {
+      return kit.empty(context, title: w.noEntries, sign: StudioSign.time);
     }
-    String logged(DateTime day) =>
-        w.duration(c.dailyMinutes(week)[day.weekday - 1]);
+    final large = largeText(context);
+    final quiet = kit.text(context).small;
+    final days = c.daysWorked(week);
+    final names = [
+      for (final day in days)
+        textWidth(
+          context,
+          w.dayHeading(day),
+          context.look.textTheme.bodyStrong,
+        ),
+    ];
+    final name = names.reduce(math.max).ceilToDouble();
     return HyperAccordion<DateTime>(
-      expanded: c.openDays(week, all: all),
+      expanded: c.openDays(week, all: !context.isPhone),
       onExpansionChanged: (days) => c.unfoldDays(week, days),
       children: [
-        for (final day in c.daysWorked(week))
+        for (final day in days)
           HyperDisclosure(
             value: day,
-            // Large text gives a day's length its own line.
-            title: Text(
-              large
-                  ? '${w.dayHeading(day)}\n${logged(day)}'
-                  : w.dayHeading(day),
-            ),
+            title: large
+                // Large text gives a day's length a line of its own.
+                ? Text(
+                    '${w.dayHeading(day)}\n${w.duration(hours.minutesOn(day))}',
+                  )
+                : LayoutBuilder(
+                    builder: (context, box) => box.maxWidth < name + 60
+                        ? Text(w.dayHeading(day))
+                        : Row(
+                            children: [
+                              SizedBox(
+                                width: name,
+                                child: Text(w.dayHeading(day)),
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                child: _DayBar(hours.on(day), hours: hours),
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                          ),
+                  ),
             trailing: large
                 ? null
-                : Text(logged(day), style: theme.textTheme.secondary),
+                // Of one width: every bar runs over the same hours.
+                : SizedBox(
+                    width: [
+                      for (final day in days)
+                        textWidth(
+                          context,
+                          w.duration(hours.minutesOn(day)),
+                          quiet,
+                        ),
+                    ].reduce(math.max).ceilToDouble(),
+                    child: Text(
+                      w.duration(hours.minutesOn(day)),
+                      textAlign: TextAlign.end,
+                      style: quiet,
+                    ),
+                  ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final e in entries.where((e) => e.date == day))
-                  HyperListTile(
-                    // Under the day's own words and its hours.
-                    style: HyperStyle(
-                      minimumSize: const WidgetStatePropertyAll(Size(0, 48)),
-                      padding: WidgetStatePropertyAll(
-                        EdgeInsetsDirectional.fromSTEB(0, 5, large ? 0 : 26, 5),
-                      ),
-                    ),
-                    title: Text(w.text(e.note), style: theme.textTheme.reading),
-                    subtitle: Text(
-                      '${w.timeRange(e)}${w.dot}${c.projectName(e.project)}'
-                      '${large ? '\n${w.duration(e.end - e.start)}' : ''}',
-                    ),
-                    trailing: large ? null : Text(w.duration(e.end - e.start)),
-                  ),
+                for (final entry in hours.on(day))
+                  _EntryLine(entry, whole: !large && context.workspace.wide),
               ],
             ),
           ),
       ],
     );
   }
+}
 
-  Future<void> addTime() async {
-    final entry = GlobalKey<_EntryFormState>();
-    final saved = await raise(
-      title: w.addEntry,
-      builder: (_) => _EntryForm(c, key: entry),
-      action: w.addEntry,
-      onAction: () => entry.currentState?.add() ?? false,
+/// An entry: what was done, for which project and when; [whole], in one line
+/// with a column for each.
+class _EntryLine extends StatelessWidget {
+  const _EntryLine(this.entry, {required this.whole});
+
+  final TimeEntry entry;
+  final bool whole;
+
+  @override
+  Widget build(BuildContext context) {
+    final kit = context.kit, c = context.crew.c, w = c.words;
+    final large = largeText(context), quiet = kit.text(context).small;
+    final length = w.duration(entry.end - entry.start);
+    final project = c.projectName(entry.project), when = w.timeRange(entry);
+    return HyperListTile(
+      style: HyperStyle(
+        minimumSize: const WidgetStatePropertyAll(Size(0, 42)),
+        padding: WidgetStatePropertyAll(
+          EdgeInsetsDirectional.fromSTEB(0, whole ? 4 : 8, 28, whole ? 4 : 8),
+        ),
+      ),
+      leading: kit.projectMark(context, entry.project, small: true),
+      title: whole
+          ? Row(
+              spacing: 16,
+              children: [
+                Expanded(flex: 3, child: Text(w.text(entry.note))),
+                Expanded(flex: 2, child: Text(project, style: quiet)),
+                Text(when, style: quiet),
+              ],
+            )
+          : Text(w.text(entry.note)),
+      subtitle: whole ? null : Facts([when, project, if (large) length]),
+      trailing: large
+          ? null
+          : ConstrainedBox(
+              constraints: BoxConstraints(minWidth: whole ? 72 : 0),
+              child: Text(length),
+            ),
     );
-    if (saved == true && mounted) showHyperToast(context, Text(w.entrySaved));
   }
-}
-
-class _EntryForm extends StatefulWidget {
-  const _EntryForm(this.model, {super.key});
-  final StintController model;
-  @override
-  State<_EntryForm> createState() => _EntryFormState();
-}
-
-class _EntryFormState extends State<_EntryForm> {
-  late final d = EntryDraft(
-    widget.model.week == mondayOf(studyToday) ? studyToday : widget.model.week,
-  );
-
-  @override
-  void dispose() {
-    d.dispose();
-    super.dispose();
-  }
-
-  /// Adds the entry when it is whole; else its errors show.
-  bool add() => widget.model.addEntry(d);
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: d,
-    builder: (ctx, _) {
-      final c = widget.model, w = c.words;
-      final errors = d.submitted ? d.errors(w) : const <String, String>{};
-      return Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: _gap,
-        children: [
-          HyperDateTimePicker(
-            labelText: w.starts,
-            value: d.startsAt,
-            firstDate: DateTime(2020),
-            lastDate: DateTime(2040, 12, 31),
-            currentDate: studyToday,
-            errorText: errors['start'],
-            onChanged: d.setStart,
-          ),
-          HyperTimeField(
-            labelText: w.ends,
-            value: HyperTimeOfDay(hour: d.end ~/ 60, minute: d.end % 60),
-            errorText: errors['end'],
-            onChanged: (v) {
-              if (v != null) d.update(() => d.end = v.hour * 60 + v.minute);
-            },
-          ),
-          HyperSelect<String>(
-            labelText: w.project,
-            value: d.project,
-            items: [
-              for (final p in projects)
-                HyperSelectItem(value: p.id, label: w.text(p.name)),
-            ],
-            onChanged: (v) => d.update(() => d.project = v),
-          ),
-          HyperTextField(
-            labelText: w.note,
-            hintText: w.noteHint,
-            errorText: errors['note'],
-            onChanged: (v) => d.update(() => d.note = v),
-          ),
-        ],
-      );
-    },
-  );
 }

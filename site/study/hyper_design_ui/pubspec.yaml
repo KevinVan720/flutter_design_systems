@@ -15,4 +15,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
 flutter:
-  assets: [assets/]
+  assets:
+    # In lib, so that they have one path here and in the app that embeds it.
+    - packages/stint_hyper_design/assets/sky_light.webp
+    - packages/stint_hyper_design/assets/sky_dark.webp
