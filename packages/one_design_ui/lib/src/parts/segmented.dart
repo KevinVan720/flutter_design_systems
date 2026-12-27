@@ -178,7 +178,21 @@ class OneSegmentedButton<T> extends StatelessWidget {
       fontSize: 15.3,
       height: 20 / 15.3,
     );
-    final words = Text(segment.label, textAlign: TextAlign.center);
+    // As wide as it is when chosen: nothing moves as the bolder word does.
+    final words = ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: TextPainter.computeWidth(
+          text: TextSpan(
+            text: segment.label,
+            style: part.text(oneWeight(type, 700), ink),
+          ),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          locale: Localizations.maybeLocaleOf(context),
+        ).ceilToDouble(),
+      ),
+      child: Text(segment.label, textAlign: TextAlign.center),
+    );
     final glyph = segment.icon;
     // The segment itself shows no face: the pill under it does. The line of
     // keyboard focus goes round the segment.

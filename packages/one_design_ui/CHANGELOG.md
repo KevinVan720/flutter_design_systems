@@ -10,6 +10,7 @@
   and took as long to go as to come.
 - A screen reader hears the count on a place in an `OneScaffold`: "Today, 3". It heard the name alone.
   `OneDestination.badgeLabel` says the count in words.
+- An `OneSegmentedButton` keeps its width as the choice changes. It grew and shrank with the chosen, bolder word.
 - `OneSlider.semanticFormatterCallback` says a slider's value in your words: "20 h". A screen reader heard its share of
   the whole alone.
 
