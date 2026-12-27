@@ -274,9 +274,7 @@ class SpectrumThemeData with Diagnosticable {
     );
     final own = SpectrumColors.light;
     final colors = accentColor != null
-        ? own.withAccent(
-            SpectrumRamp.from(accentColor),
-          )
+        ? own.withAccent(SpectrumRamp.from(accentColor))
         : accent != null
         ? own.withAccent(own.palette[accent])
         : own;
@@ -458,9 +456,7 @@ class SpectrumThemeData with Diagnosticable {
     );
     final own = SpectrumColors.dark;
     final colors = accentColor != null
-        ? own.withAccent(
-            SpectrumRamp.from(accentColor, dark: true),
-          )
+        ? own.withAccent(SpectrumRamp.from(accentColor, dark: true))
         : accent != null
         ? own.withAccent(own.palette[accent])
         : own;
@@ -906,7 +902,8 @@ class SpectrumThemeData with Diagnosticable {
     tooltipStyle: tooltipStyle ?? this.tooltipStyle,
     inlineAlertStyle: inlineAlertStyle ?? this.inlineAlertStyle,
     disclosureStyle: disclosureStyle ?? this.disclosureStyle,
-    illustratedMessageStyle: illustratedMessageStyle ?? this.illustratedMessageStyle,
+    illustratedMessageStyle:
+        illustratedMessageStyle ?? this.illustratedMessageStyle,
     dropZoneStyle: dropZoneStyle ?? this.dropZoneStyle,
     skeletonStyle: skeletonStyle ?? this.skeletonStyle,
     counterStyle: counterStyle ?? this.counterStyle,
@@ -930,7 +927,8 @@ class SpectrumThemeData with Diagnosticable {
     navigationStyle: navigationStyle ?? this.navigationStyle,
     appBarStyle: appBarStyle ?? this.appBarStyle,
     sheetStyle: sheetStyle ?? this.sheetStyle,
-    floatingActionButtonStyle: floatingActionButtonStyle ?? this.floatingActionButtonStyle,
+    floatingActionButtonStyle:
+        floatingActionButtonStyle ?? this.floatingActionButtonStyle,
     commandPaletteStyle: commandPaletteStyle ?? this.commandPaletteStyle,
     followEndStyle: followEndStyle ?? this.followEndStyle,
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
