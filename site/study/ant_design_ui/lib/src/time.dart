@@ -74,8 +74,8 @@ extension _Time on _WorkspaceState {
   }
 }
 
-/// The week in view, between the ways to the one before and the one after; a
-/// press on it leads back to this week.
+/// The week in view, between the ways to the one before and the one after; from
+/// another week a press on it leads back to this one.
 class _WeekSwitch extends StatelessWidget {
   const _WeekSwitch();
 
@@ -88,8 +88,14 @@ class _WeekSwitch extends StatelessWidget {
       semanticLabel: label,
       onPressed: () => c.shiftWeek(by),
     );
+    void back() => c.shiftWeek(away);
     if (context.isPhone || largeText(context)) {
       final kit = context.kit;
+      final name = Text(
+        w.weekRange(week),
+        textAlign: TextAlign.center,
+        style: kit.text(context).name,
+      );
       return Row(
         mainAxisSize: MainAxisSize.min,
         spacing: 8,
@@ -100,16 +106,14 @@ class _WeekSwitch extends StatelessWidget {
             onPressed: () => c.shiftWeek(-1),
           ),
           Flexible(
-            child: kit.press(
-              context,
-              label: w.weekRange(week),
-              onPressed: () => c.shiftWeek(away),
-              child: Text(
-                w.weekRange(week),
-                textAlign: TextAlign.center,
-                style: kit.text(context).name,
-              ),
-            ),
+            child: away == 0
+                ? name
+                : kit.press(
+                    context,
+                    label: w.weekRange(week),
+                    onPressed: back,
+                    child: name,
+                  ),
           ),
           _Tool(
             AntIcons.rightOutlined,
@@ -119,13 +123,17 @@ class _WeekSwitch extends StatelessWidget {
         ],
       );
     }
-    return AntCompact(
+    final name = Text(w.weekRange(week), maxLines: 1);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
         turn(AntIcons.leftOutlined, w.previousWeek, -1),
-        AntButton(
-          onPressed: () => c.shiftWeek(away),
-          child: Text(w.weekRange(week), maxLines: 1),
-        ),
+        away == 0
+            ? Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: name,
+              )
+            : AntButton(type: AntButtonType.text, onPressed: back, child: name),
         turn(AntIcons.rightOutlined, w.nextWeek, 1),
       ],
     );
