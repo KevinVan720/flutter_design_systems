@@ -106,7 +106,7 @@ void checkPages({
         repository: kept,
       );
       final entries = kept.snapshot.entries.length;
-      expect(find.text('01:42:00'), findsOne);
+      expect(words(tester), contains(w.elapsedLabel('01:42:00')));
       final spent = read(kept, (c) => c.estimateAt(now))!;
       expect(
         words(tester),
@@ -114,7 +114,7 @@ void checkPages({
       );
       now = now.add(const Duration(seconds: 2));
       await settle(tester, 1000);
-      expect(find.text('01:42:02'), findsOne);
+      expect(words(tester), contains(w.elapsedLabel('01:42:02')));
       await press(tester, w.switchTask);
       final field = find.byType(EditableText).last;
       await tester.enterText(field, 'Edit the walking route');
