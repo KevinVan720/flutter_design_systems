@@ -6,6 +6,8 @@
 - The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
+- A screen reader comes to the button of an `ExpressiveFabMenu` with a scrim inside an `ExpressiveTour`, or inside
+  anything else that puts something over its page. It passed it by.
 
 ## 5.5.0
 
