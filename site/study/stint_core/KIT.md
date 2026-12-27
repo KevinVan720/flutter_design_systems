@@ -35,7 +35,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
 - **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
 - **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
-- **People.** `faces`.
+- **People.** `faces`; `faceOverMarks` is a face's size in a list over one with small project marks, for a look that gives both one width.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
 - **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.
 - **The host.** `ownDisplay` adds the look's own lines to Settings, `addTime` its own way to enter time. `openTask` is null for a new task that a look writes on a sheet, and `needs` leaves out a question that Maya has put off.
