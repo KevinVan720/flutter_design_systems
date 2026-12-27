@@ -103,7 +103,7 @@ void main() {
     DateTime(2026, 6, 20),
     DateTime(2028, 2, 29),
     DateTime(2026, 3, 31),
-    DateTime(2030, 12, 1),
+    DateTime(2030, 12),
   ];
   final oldDays = [null, DateTime(2026, 4, 30, 9, 45)];
   const times = [(18, 30), (9, 5), (0, 0), (12, 59)];
@@ -170,9 +170,9 @@ void main() {
 
         Object? shown(DateTime? when) => switch (field) {
           _ when when == null => null,
-          _Field.date => DateTime(when!.year, when.month, when.day),
+          _Field.date => DateTime(when.year, when.month, when.day),
           _Field.dateTime => when,
-          _ => RawTimeOfDay.fromDateTime(when!),
+          _ => RawTimeOfDay.fromDateTime(when),
         };
 
         for (final when in whens) {
