@@ -1,0 +1,136 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:stint_core/stint_core.dart';
+import 'package:stint_terminal/design/theme.dart';
+import 'package:stint_terminal/stint_terminal.dart';
+import 'package:terminal_ui/terminal_ui.dart';
+
+import '../../stint_core/test/support/screen.dart';
+
+// What is Terminal's own on the pages: panes on one grid, a talk that is a log,
+// a line at the foot that says what goes on, and keys that work everywhere.
+void main() {
+  const w = StintWords();
+  final studio = StudioTester(
+    (launch, repository) =>
+        StintTerminal(launch: launch, repository: repository),
+    loadFonts: termLoadFonts,
+  );
+
+  for (final style in siteStyles.keys) {
+    testWidgets('every page fits in $style', (tester) async {
+      for (final width in [402.0, 1440.0]) {
+        for (final page in [
+          'today',
+          'tasks',
+          'tasks&layout=list',
+          'detail',
+          'time',
+          'report',
+          'projects',
+          'team',
+          'project&id=guide',
+          'chats',
+          'chat&id=tally',
+          'chat&id=new',
+          'settings',
+        ]) {
+          await studio.open(tester, 'page=$page&preset=$style', width: width);
+          fits(tester, '$page in $style at ${width.round()}');
+        }
+      }
+    });
+  }
+
+  testWidgets('the panes of a page begin and end on one edge', (tester) async {
+    for (final width in [402.0, 1440.0]) {
+      for (final page in ['today', 'time', 'report', 'detail', 'settings']) {
+        await studio.open(tester, 'page=$page', width: width);
+        // Not those of the list beside the page.
+        final start = width == 402 ? 0.0 : 28 * 9.0;
+        final panes = [
+          for (final pane in find.byType(TermPane).evaluate())
+            tester.getRect(find.byWidget(pane.widget)),
+        ].where((pane) => pane.left > start);
+        final left = panes.map((p) => p.left).reduce((a, b) => a < b ? a : b);
+        final right = panes.map((p) => p.right).reduce((a, b) => a > b ? a : b);
+        for (final pane in panes) {
+          expect((pane.left - left) % 9, 0, reason: '$page: $pane');
+          expect((right - pane.right) % 9, 0, reason: '$page: $pane');
+        }
+      }
+    }
+  });
+
+  testWidgets('a room is a log: when, who and what in three columns', (
+    tester,
+  ) async {
+    await studio.open(
+      tester,
+      'page=project&id=guide',
+      width: 1440,
+      height: 2400,
+    );
+    double end(String name) => tester.getRect(drawn(name).first).right;
+    double start(String words) => tester
+        .getRect(find.textContaining(words, findRichText: true).first)
+        .left;
+    // The names end on one line, the words begin on another.
+    expect(end('Noor'), end('Sam'));
+    expect(end('Inez'), end('Sam'));
+    expect(start('The footbridge.'), start('The printer needs'));
+    expect(start('9:40'), start('9:52'));
+    expect(start('The footbridge.'), greaterThan(end('Sam')));
+  });
+
+  testWidgets('what Maya writes in a chat stands after the prompt', (
+    tester,
+  ) async {
+    for (final width in [402.0, 1440.0]) {
+      await studio.open(tester, 'page=chat&id=quill', width: width);
+      final asked = tester.getRect(find.textContaining('What is').first);
+      final prompt = tester.getRect(drawn('>').first);
+      expect(prompt.right, asked.left);
+      expect(prompt.top, asked.top);
+    }
+  });
+
+  testWidgets('the line at the foot tells the timer on every page but Today', (
+    tester,
+  ) async {
+    Finder foot(String words) => find.descendant(
+      of: find.byType(TermStatusLine),
+      matching: find.textContaining(words),
+    );
+    await studio.open(tester, 'page=time', width: 1440);
+    expect(foot('01:42:00 Proof the studio map'), findsOne);
+    expect(foot(w.questionCount(3)), findsOne);
+    await press(tester, starting(w.today));
+    expect(foot('01:42:00'), findsNothing);
+    await studio.open(tester, 'page=time');
+    expect(find.byType(TermStatusLine), findsNothing);
+  });
+
+  testWidgets('the keys work from any page', (tester) async {
+    final kept = await studio.open(tester, 'page=settings', width: 1440);
+    Future<void> alt(LogicalKeyboardKey key) async {
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.altLeft);
+      await tester.sendKeyEvent(key);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.altLeft);
+      await settle(tester);
+    }
+
+    await alt(LogicalKeyboardKey.digit3);
+    expect(words(tester), contains(w.weekTotal));
+    await alt(LogicalKeyboardKey.digit1);
+    expect(words(tester), contains(w.greeting));
+    await alt(LogicalKeyboardKey.keyT);
+    expect(kept.snapshot.timer, isNull);
+    await alt(LogicalKeyboardKey.keyT);
+    expect(kept.snapshot.timer, isNotNull);
+    await alt(LogicalKeyboardKey.keyW);
+    expect(words(tester), contains(w.switchTask));
+    expect(find.byType(EditableText), findsWidgets);
+  });
+}
