@@ -229,14 +229,16 @@ class _OneKit extends StudioKit {
                   textWidth(context, name, style) <=
                   (box.maxWidth - 4) / counted.length - 2 * _tight,
             );
+        // A wider page has them as wide as their names.
+        final whole = wide && box.maxWidth < 640;
         final segments = OneSegmentedButton<int>(
           semanticLabel: views.label,
-          expanded: wide && box.maxWidth < 640,
+          expanded: whole,
           style: OneStyle(
             textStyle: fits
                 ? const WidgetStatePropertyAll(TextStyle(fontSize: 14))
                 : null,
-            padding: wide
+            padding: whole
                 ? const WidgetStatePropertyAll(
                     EdgeInsets.symmetric(horizontal: _tight),
                   )
@@ -266,7 +268,7 @@ class _OneKit extends StudioKit {
           heightFactor: 1,
           child: segments,
         );
-        if (!wide || fits) return line;
+        if (!whole || fits) return line;
         // Over a whole line a name grows with the text as far as its part of the
         // line lets it.
         final widest = [
@@ -428,6 +430,13 @@ class _OneKit extends StudioKit {
       },
     );
   }
+
+  /// The words begin where those on the cards do.
+  @override
+  Widget over(Widget words, Widget act) => super.over(
+    Padding(padding: const EdgeInsetsDirectional.only(start: 18), child: words),
+    act,
+  );
 
   @override
   Widget line(BuildContext context) => const OneDivider();

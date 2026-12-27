@@ -85,7 +85,15 @@ class _ProjectLine extends StatelessWidget {
         if (needs > 0) w.waitingForYou(needs),
       ].join(w.listSeparator),
       leading: ExcludeSemantics(child: _ProjectTile(id, size: 36)),
-      title: Text(c.projectName(id)),
+      // Beside the name: every bar under it is as long as the others.
+      title: Row(
+        spacing: 8,
+        children: [
+          Expanded(child: Text(c.projectName(id))),
+          if (needs > 0)
+            ExcludeSemantics(child: kit.badge(needs, w.waitingForYou(needs))),
+        ],
+      ),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 8,
@@ -114,9 +122,6 @@ class _ProjectLine extends StatelessWidget {
             ),
         ],
       ),
-      trailing: needs == 0
-          ? null
-          : ExcludeSemantics(child: kit.badge(needs, w.waitingForYou(needs))),
     );
   }
 }
