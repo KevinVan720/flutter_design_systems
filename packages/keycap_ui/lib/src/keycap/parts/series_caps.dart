@@ -22,7 +22,12 @@ List<Color> keycapSeriesInks(KeycapColors c) => [
 /// the well.
 KeycapCapColors keycapSeriesCap(KeycapColors c, int index, Color? given) {
   if (given == null && index == 0) return c.accent;
-  final ink = given ?? keycapSeriesInks(c)[index % keycapSeriesInks(c).length];
+  final inks = keycapSeriesInks(c);
+  final at = index % inks.length;
+  // Plastic in the muted ink takes a step to the case, or it looks like the
+  // legends' own beside it.
+  final ink =
+      given ?? (at == 2 ? Color.lerp(inks[at], c.background, .4)! : inks[at]);
   return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
 }
 
