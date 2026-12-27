@@ -36,6 +36,20 @@ class RovingFocus {
     }
   }
 
+  /// Has the widgets that hold the nodes ask again whether those can take the
+  /// focus. A part round them that shuts the focus out, or lets it in again,
+  /// tells them nothing (ExcludeFocus), and a screen reader hears from them
+  /// whether it can focus them.
+  void askAgain() {
+    for (final node in _nodes) {
+      // A property that changes tells the node's listeners; back again, it is
+      // as it was.
+      node
+        ..skipTraversal = !node.skipTraversal
+        ..skipTraversal = !node.skipTraversal;
+    }
+  }
+
   /// The item [event] moves to from item [from] of [count]: along [axis]
   /// with its arrows (mirrored right to left), wrapping at the ends; Home
   /// and End to the first and the last. Items not [enabled] are skipped.

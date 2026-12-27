@@ -467,4 +467,38 @@ void main() {
       expect(toast.bottom, moreOrLessEquals(700 - 16), reason: 'no band');
     });
   }
+
+  testWidgets('a rail after a hidden bar has places that a screen reader can '
+      'focus', (tester) async {
+    Widget shell(RawNavigationMode mode, {required bool shown}) => harness(
+      RawAdaptiveShell(
+        mode: mode,
+        showNavigation: shown,
+        destinations: _destinations,
+        selectedIndex: 0,
+        onDestinationSelected: (_) {},
+        destinationBuilder: _destination,
+        navigationBuilder: _navigation,
+        body: const Text('page'),
+      ),
+    );
+    bool focusable() => find.semantics
+        .byLabel(RegExp('Shelves'))
+        .evaluate()
+        .single
+        .getSemanticsData()
+        .hasAction(SemanticsAction.focus);
+    await tester.pumpWidget(shell(RawNavigationMode.bar, shown: false));
+    await tester.pumpAndSettle();
+    expect(find.semantics.byLabel(RegExp('Shelves')), findsNothing);
+    await tester.pumpWidget(shell(RawNavigationMode.rail, shown: true));
+    await tester.pumpAndSettle();
+    expect(focusable(), isTrue);
+    // And in a bar that comes back.
+    await tester.pumpWidget(shell(RawNavigationMode.bar, shown: false));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(shell(RawNavigationMode.bar, shown: true));
+    await tester.pumpAndSettle();
+    expect(focusable(), isTrue);
+  });
 }
