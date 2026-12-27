@@ -14,6 +14,7 @@
 - `RawOtpField` takes a code typed or pasted in another script's digits (٤٢٧٥): it was dropped. The code is 0 to 9 for
   the app, and its boxes show the reader's digits.
 - `RawRating`: its number keys answer in another script's digits too (٢ sets two).
+- `RawPicker`: a typed digit finds its row whichever script's digits the rows are in.
 
 ## 3.16.0
 

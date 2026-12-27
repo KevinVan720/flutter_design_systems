@@ -383,6 +383,33 @@ void main() {
     expect(_host.selection, [13]);
   });
 
+  testWidgets('a typed digit finds its row in any script', (tester) async {
+    await tester.pumpWidget(
+      harness(
+        _Host(
+          selection: const [0],
+          columns: (_) => [
+            RawPickerColumn(
+              itemCount: 10,
+              itemLabel: (i) => String.fromCharCode('٠'.codeUnitAt(0) + i),
+              semanticLabel: 'Minute',
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit7, character: '7');
+    await tester.pumpAndSettle();
+    expect(_host.selection, [7]);
+    await tester.pump(const Duration(seconds: 2));
+    await tester.sendKeyEvent(LogicalKeyboardKey.digit4, character: '٤');
+    await tester.pumpAndSettle();
+    expect(_host.selection, [4]);
+  });
+
   testWidgets('a row crossing the centre plays a step', (tester) async {
     final log = <String>[];
     await tester.pumpWidget(

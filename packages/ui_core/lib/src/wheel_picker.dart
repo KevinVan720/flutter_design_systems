@@ -23,6 +23,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
+import 'internal/decimal.dart' show asciiDigits;
 import 'internal/range_cursor.dart';
 import 'motion.dart';
 
@@ -752,14 +753,18 @@ class _RawWheelPickerState extends State<RawPicker> {
   }
 
   // The next live row from [row] whose name starts with [typed]: after it
-  // for one character (so a letter cycles), from it for more.
+  // for one character (so a letter cycles), from it for more. A digit finds a
+  // row in any script's.
   int? _matching(RawPickerColumn column, int row, String typed) {
     final count = column.itemCount;
     final start = typed.length == 1 ? 1 : 0;
+    final wanted = asciiDigits(typed);
     for (var d = start; d < count + start; d++) {
       final i = (row + d) % count;
       if (!column.isEnabled(i)) continue;
-      if (column.itemLabel(i).toLowerCase().startsWith(typed)) return i;
+      if (asciiDigits(column.itemLabel(i).toLowerCase()).startsWith(wanted)) {
+        return i;
+      }
     }
     return null;
   }
