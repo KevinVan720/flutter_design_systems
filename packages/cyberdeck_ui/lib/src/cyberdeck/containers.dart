@@ -1310,10 +1310,17 @@ class CyberdeckCarousel extends StatelessWidget {
                   semanticLabel: words.previousPageTooltip,
                   onPressed: controls.previous,
                 ),
-                CyberdeckPageDots(
-                  count: controls.count,
-                  selectedIndex: controls.page,
-                  onChanged: controls.goToPage,
+                // Many pages in a narrow window: their dots come closer
+                // rather than run over the keys.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: CyberdeckPageDots(
+                      count: controls.count,
+                      selectedIndex: controls.page,
+                      onChanged: controls.goToPage,
+                    ),
+                  ),
                 ),
                 CyberdeckIconButton(
                   icon: cyberdeckGlyph(context, RawGlyph.chevronEnd),
