@@ -508,7 +508,7 @@ class _TaskPageState extends State<TaskPage> {
                 ],
               ),
             ),
-            Lines([
+            kit.fields(context, [
               kit.toggle(
                 context,
                 label: w.reminder,

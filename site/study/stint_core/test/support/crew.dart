@@ -209,7 +209,7 @@ void checkCrew({
       expect(words(tester), contains(w.clientMissing));
       await write(tester, w.name, 'River walk leaflet');
       await press(tester, starting(w.client));
-      await press(tester, starting('Riverside'));
+      await choose(tester, starting('Riverside'));
       await write(tester, w.budget, '40');
       await press(tester, w.createProject);
       expect(words(tester), contains(w.projectReady('River walk leaflet')));

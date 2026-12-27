@@ -113,6 +113,35 @@ Future<void> press(WidgetTester tester, Pattern label) async {
   await settle(tester);
 }
 
+/// Takes [option] from the list that has opened: a press on it, or a turn of the
+/// wheel it is on and then its Done.
+Future<void> choose(WidgetTester tester, Pattern option) async {
+  final wheel = find.semantics.byPredicate((node) {
+    if (node.isMergedIntoParent) return false;
+    final data = node.getSemanticsData();
+    return data.hasAction(SemanticsAction.increase) ||
+        data.hasAction(SemanticsAction.decrease);
+  }, describeMatch: (_) => 'a wheel');
+  if (control(option).evaluate().isNotEmpty || wheel.evaluate().isEmpty) {
+    return press(tester, option);
+  }
+  bool there() =>
+      wheel.evaluate().last.getSemanticsData().value.contains(option);
+  for (final way in [SemanticsAction.decrease, SemanticsAction.increase]) {
+    while (!there()) {
+      final node = wheel.evaluate().last;
+      if (!node.getSemanticsData().hasAction(way)) break;
+      tester.semantics.performAction(
+        find.semantics.byPredicate((n) => n == node),
+        way,
+      );
+      await settle(tester, 400);
+    }
+  }
+  expect(there(), isTrue, reason: '$option in\n${words(tester)}');
+  await press(tester, RegExp(r'^(OK|Done)$'));
+}
+
 /// Where a screen reader finds [control], in the window.
 Rect placeOf(SemanticsNode control) {
   var place = control.rect;
