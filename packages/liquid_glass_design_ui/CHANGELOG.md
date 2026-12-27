@@ -1,3 +1,7 @@
+## 0.4.2
+
+- Memory no longer grows while a page scrolls or animates.
+
 ## 0.4.1
 
 - **A large title can stand in the row of the buttons**, as in the App Store and Music on an iPhone: `titleInRow: true` beside `large: true` on
