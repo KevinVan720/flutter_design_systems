@@ -35,6 +35,8 @@ bool _ringed(WidgetTester tester, Finder within) => tester
     )
     .any((surface) => surface.face.focus);
 
+void _none(double value) {}
+
 Widget _stages(AntFormFactor form) => _Held<String?>(
   null,
   (value, onChanged) => AntSelect<String>(
@@ -121,6 +123,33 @@ void main() {
       expect(_ringed(tester, wheels), isTrue);
     });
   }
+
+  testWidgets('wheels an app opens itself show no ring until a key', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      Builder(
+        builder: (context) => GestureDetector(
+          onTap: () => showAntPicker(
+            context: context,
+            selection: const [1],
+            columns: [
+              AntPickerColumn(itemCount: 4, itemLabel: (row) => 'Row $row'),
+            ],
+          ),
+          child: const Text('Open'),
+        ),
+      ),
+      theme: AntThemeData.light(formFactor: AntFormFactor.mobile),
+    );
+    await tester.tap(find.text('Open'), kind: PointerDeviceKind.mouse);
+    await tester.pumpAndSettle();
+    expect(_ringed(tester, find.byType(AntPicker)), isFalse);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    expect(_ringed(tester, find.byType(AntPicker)), isTrue);
+  });
 
   testWidgets('a date is typed, or taken from the calendar', (tester) async {
     await show(
@@ -210,6 +239,34 @@ void main() {
         expect(closed, 1, reason: '${form.name}, ${direction.name}');
       }
     }
+  });
+
+  testWidgets('stars show what a press would give under a pointer', (
+    tester,
+  ) async {
+    await show(tester, const AntRate(value: 4, onChanged: _none));
+    final box = tester.getRect(find.byType(AntRate));
+    Offset star(int i) =>
+        Offset(box.left + box.width * (i + 0.5) / 5, box.center.dy + 2);
+    Future<int> gold() async {
+      var count = 0;
+      for (var i = 0; i < 5; i++) {
+        final colour = await pixel(tester, star(i));
+        if (colour.r - colour.b > 0.3) count++;
+      }
+      return count;
+    }
+
+    expect(await gold(), 4);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    await mouse.moveTo(star(1));
+    await tester.pumpAndSettle();
+    expect(await gold(), 2);
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
+    expect(await gold(), 4);
+    await mouse.removePointer();
   });
 
   testWidgets('a number is stepped within its bounds', (tester) async {

@@ -652,6 +652,22 @@ class AntPressPlace extends StatefulWidget {
 }
 
 class _AntPressPlaceState extends State<AntPressPlace> {
+  // Hears from the start whether a key or a pointer came last, so that a piece
+  // that opens with the focus knows whether to show it.
+  late final RawFocusShown _input;
+
+  @override
+  void initState() {
+    super.initState();
+    _input = RawFocusShown((_) {});
+  }
+
+  @override
+  void dispose() {
+    _input.dispose();
+    super.dispose();
+  }
+
   Offset? _at;
   final Stopwatch _since = Stopwatch();
 

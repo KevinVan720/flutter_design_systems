@@ -115,12 +115,15 @@ class AntCodeBlock extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final copyWord = copyLabel ?? words.copyButtonLabel;
     final copiedWord = copiedLabel ?? words.copiedLabel;
-    final padding = part.padding(EdgeInsets.all(part.metrics.base));
     final corners =
         part.look.borderRadius?.resolve(part.direction) ??
         BorderRadius.circular(part.corners.base);
     final label = this.label;
     final hasBar = label != null || copyable;
+    final em = part.type.base.fontSize!;
+    final padding = part.padding(
+      EdgeInsets.fromLTRB(em + 1, hasBar ? em : em + 1, em + 1, em + 1),
+    );
     // A node of its own, so that what is copied changes nothing round it.
     return Semantics(
       container: true,
@@ -154,7 +157,7 @@ class AntCodeBlock extends StatelessWidget {
               children: [
                 if (hasBar)
                   ColoredBox(
-                    color: c.fillSecondary,
+                    color: Color.alphaBlend(c.fillSecondary, c.container),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: part.metrics.sm,

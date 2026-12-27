@@ -311,37 +311,34 @@ class _AntPickerPanelState extends State<AntPickerPanel> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Padding(
-                padding: const EdgeInsets.all(4),
-                child: Row(
-                  children: [
-                    _HeadButton(
-                      label: words.cancelButtonLabel,
-                      onPressed: widget.onCancel,
-                    ),
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: title == null
-                            ? null
-                            : Semantics(
-                                header: true,
-                                child: DefaultTextStyle(
-                                  style: part.type.base.copyWith(
-                                    height: antOwnLine,
-                                  ),
-                                  textAlign: TextAlign.center,
-                                  child: title,
+              Row(
+                children: [
+                  _HeadButton(
+                    label: words.cancelButtonLabel,
+                    onPressed: widget.onCancel,
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: title == null
+                          ? null
+                          : Semantics(
+                              header: true,
+                              child: DefaultTextStyle(
+                                style: part.type.base.copyWith(
+                                  height: antOwnLine,
                                 ),
+                                textAlign: TextAlign.center,
+                                child: title,
                               ),
-                      ),
+                            ),
                     ),
-                    _HeadButton(
-                      label: words.okButtonLabel,
-                      onPressed: () => widget.onConfirm(_rows),
-                    ),
-                  ],
-                ),
+                  ),
+                  _HeadButton(
+                    label: words.okButtonLabel,
+                    onPressed: () => widget.onConfirm(_rows),
+                  ),
+                ],
               ),
               AntHairline(color: c.border),
               Flexible(
@@ -387,21 +384,25 @@ class _HeadButton extends StatelessWidget {
       final part = AntPart(context, const [], states);
       final c = part.colors;
       return AntPressable(
-        child: part.surface(
-          AntFace(
-            fill: c.container.withValues(alpha: 0),
-            radius: part.corners.sm,
-            focusGap: -3,
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Opacity(
-              opacity: part.isPressed ? 0.5 : 1,
-              child: Text(
-                label,
-                style: part.type.base.copyWith(
-                  color: c.primary.base,
-                  height: antOwnLine,
+        minSize: Size.zero,
+        child: Padding(
+          padding: const EdgeInsets.all(4),
+          child: part.surface(
+            AntFace(
+              fill: c.container.withValues(alpha: 0),
+              radius: part.corners.sm,
+              focusGap: -3,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8),
+              child: Opacity(
+                opacity: part.isPressed ? 0.5 : 1,
+                child: Text(
+                  label,
+                  style: part.type.base.copyWith(
+                    color: c.primary.base,
+                    height: antOwnLine,
+                  ),
                 ),
               ),
             ),

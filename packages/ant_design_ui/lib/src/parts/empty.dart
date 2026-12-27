@@ -109,7 +109,7 @@ class AntEmpty extends StatelessWidget {
           DefaultTextStyle(
             style: part.text(
               part.isMobile
-                  ? part.type.base.copyWith(fontSize: 14)
+                  ? part.type.base.copyWith(fontSize: 14, height: antOwnLine)
                   : part.type.base,
               part.ink(
                 part.isMobile && !c.isStrong

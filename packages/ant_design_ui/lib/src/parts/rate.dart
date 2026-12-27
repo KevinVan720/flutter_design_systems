@@ -120,13 +120,10 @@ class AntRate extends StatelessWidget {
             : c.hue(AntHue.yellow)[6]);
     final empty =
         part.look.backgroundColor ?? (phone ? c.border : c.fillSecondary);
-    // The star under the pointer, and those a press there would fill.
-    final grown =
-        !phone && onChanged != null && (part.isHovered || part.isFocused);
     final shape = _Star(
       icon: icon ?? (phone ? AntMarks.star : AntIcons.starFilled),
       size: side,
-      fill: star.isPreview && star.fill == 0 ? 1 : star.fill,
+      fill: star.fill,
       color: gold,
       empty: empty,
     );
@@ -134,11 +131,9 @@ class AntRate extends StatelessWidget {
       AntFace(radius: part.corners.sm, focusGap: 0),
       child: Padding(
         padding: EdgeInsets.all(phone ? 3 : 0),
-        child: AnimatedScale(
-          duration: rawReduceMotionOf(part.context) ? Duration.zero : antMid,
-          scale: grown ? 1.1 : 1,
-          child: shape,
-        ),
+        child: phone || onChanged == null
+            ? shape
+            : _Growing(focused: part.isFocused, child: shape),
       ),
     );
   }
@@ -155,6 +150,32 @@ class AntRate extends StatelessWidget {
       )
       ..add(DiagnosticsProperty<AntStyle>('style', style, defaultValue: null));
   }
+}
+
+// The star under the pointer is a little larger.
+class _Growing extends StatefulWidget {
+  const _Growing({required this.focused, required this.child});
+
+  final bool focused;
+  final Widget child;
+
+  @override
+  State<_Growing> createState() => _GrowingState();
+}
+
+class _GrowingState extends State<_Growing> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    onEnter: (_) => setState(() => _over = true),
+    onExit: (_) => setState(() => _over = false),
+    child: AnimatedScale(
+      duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
+      scale: _over || widget.focused ? 1.1 : 1,
+      child: widget.child,
+    ),
+  );
 }
 
 class _Star extends StatelessWidget {

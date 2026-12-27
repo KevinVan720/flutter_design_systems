@@ -246,11 +246,20 @@ class _AntCalendarState extends State<AntCalendar> {
             ? Container(
                 height: 45,
                 margin: const EdgeInsets.only(bottom: 8),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  border: Border(bottom: BorderSide(color: c.border)),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  alignment: Alignment.center,
+                  children: [
+                    // The line goes from edge to edge.
+                    Positioned(
+                      left: -side,
+                      right: -side,
+                      bottom: 0,
+                      child: AntHairline(color: c.border),
+                    ),
+                    _weekday(part, words.formatShortWeekday(weekday)),
+                  ],
                 ),
-                child: _weekday(part, words.formatShortWeekday(weekday)),
               )
             : SizedBox(
                 height: day + 12,
@@ -641,7 +650,7 @@ class _Arrow extends StatelessWidget {
           child: part.surface(
             AntFace(radius: part.corners.sm, focusGap: -2),
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 7),
               child: twice
                   ? CustomPaint(
                       size: const Size.square(22),

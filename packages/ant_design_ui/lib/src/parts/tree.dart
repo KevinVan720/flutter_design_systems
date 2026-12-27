@@ -151,7 +151,7 @@ class AntTree<T extends Object> extends StatelessWidget {
           const SizedBox(width: 4),
           if (ticks != null)
             SizedBox(
-              width: 20,
+              width: 16 + (phone ? 4 : part.metrics.xs / 2),
               height: height,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
@@ -258,7 +258,7 @@ class AntTree<T extends Object> extends StatelessWidget {
                 item.expanded
                     ? AntIcons.minusSquareOutlined
                     : AntIcons.plusSquareOutlined,
-                size: 14,
+                size: part.isMobile ? 14 : part.type.base.fontSize,
                 color: c.text,
               ),
             )

@@ -553,7 +553,8 @@ AntPart _partOf(
 ) => AntPart(context, [style, AntTheme.of(context).uploadStyle], states);
 
 double _sideOf(AntPart part) =>
-    part.look.minimumSize?.width ?? (part.isMobile ? 80 : 102);
+    part.look.minimumSize?.width ??
+    (part.isMobile ? 80 : part.metrics.controlHeightLarge * 2.55);
 
 class _Square extends StatefulWidget {
   const _Square({required this.file, required this.style});
@@ -676,7 +677,9 @@ class _SquareState extends State<_Square> {
                                         children: [
                                           AntIcon(
                                             AntIcons.pictureOutlined,
-                                            size: phone ? 24 : 30,
+                                            size: phone
+                                                ? 24
+                                                : part.type.heading2.fontSize,
                                             color: bad
                                                 ? c.error.base
                                                 : c.textQuaternary,

@@ -107,9 +107,19 @@ class AntTimeline extends StatelessWidget {
     final grown = items.any((item) => item.icon != null || item.loading)
         ? math.max(1.0, MediaQuery.textScalerOf(part.context).scale(14) / 14)
         : 1.0;
+    final phone = part.isMobile;
+    final m = part.metrics;
+    final side = phone ? 10.0 : m.controlHeight * 10 / 32;
+    final gap = (phone ? 16.0 : m.base) - (labelled ? 1 : 0);
+    // Two lines stand this far apart at least.
+    final between = labelled
+        ? (phone || m.base > 8 ? 22.0 : 12.0)
+        : phone
+        ? 26.0
+        : m.controlHeight * 1.5 - words.fontSize! * words.height!;
     final own = AntRailed(
-      side: 10 * grown,
-      gap: (labelled ? 15 : 16) * grown,
+      side: side * grown,
+      gap: gap * grown,
       line: line,
       railGap: item.icon != null || item.loading ? 4 : 0,
       railWidth: 2,
@@ -121,7 +131,7 @@ class AntTimeline extends StatelessWidget {
           ? CustomPaint(painter: _Dots(rail))
           : ColoredBox(color: rail),
       child: Padding(
-        padding: EdgeInsets.only(bottom: isLast ? 0 : (labelled ? 22 : 26)),
+        padding: EdgeInsets.only(bottom: isLast ? 0 : between),
         child: DefaultTextStyle(style: words, child: item.child),
       ),
     );
@@ -131,7 +141,7 @@ class AntTimeline extends StatelessWidget {
       children: [
         Expanded(
           child: Padding(
-            padding: const EdgeInsetsDirectional.only(end: 20),
+            padding: EdgeInsetsDirectional.only(end: side / 2 + gap),
             child: label == null
                 ? null
                 : DefaultTextStyle(
@@ -143,7 +153,7 @@ class AntTimeline extends StatelessWidget {
         ),
         // The line stands in the middle.
         Expanded(
-          child: AntOutset(start: 5 * grown, child: own),
+          child: AntOutset(start: side / 2 * grown, child: own),
         ),
       ],
     );
@@ -160,7 +170,10 @@ class AntTimeline extends StatelessWidget {
     final Widget mark;
     if (item.loading || icon != null) {
       mark = IconTheme.merge(
-        data: IconThemeData(color: part.iconInk(tone), size: 12),
+        data: IconThemeData(
+          color: part.iconInk(tone),
+          size: part.isMobile ? 12 : part.type.small.fontSize,
+        ),
         child: icon ?? const AntLoadingIcon(),
       );
     } else {
@@ -171,7 +184,9 @@ class AntTimeline extends StatelessWidget {
           lineWidth: 2,
           radius: double.infinity,
         ),
-        child: const SizedBox.square(dimension: 10),
+        child: SizedBox.square(
+          dimension: part.isMobile ? 10 : part.metrics.controlHeight * 10 / 32,
+        ),
       );
     }
     final said = item.semanticLabel;

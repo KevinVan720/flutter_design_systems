@@ -541,10 +541,12 @@ class _AntInputNumberState extends State<AntInputNumber> {
           Positioned.fill(
             child: ColoredBox(
               color: c.fillTertiary,
-              child: AntIcon(
-                isPlus ? AntMarks.add : AntMarks.minus,
-                size: 15,
-                color: part.isDisabled ? c.textQuaternary : c.primary.base,
+              child: Center(
+                child: AntIcon(
+                  isPlus ? AntMarks.add : AntMarks.minus,
+                  size: 15,
+                  color: part.isDisabled ? c.textQuaternary : c.primary.base,
+                ),
               ),
             ),
           ),
