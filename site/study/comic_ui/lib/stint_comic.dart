@@ -1,30 +1,35 @@
 import 'dart:math' as math;
 
+import 'package:comic_ui/comic_parts.dart' show comicDisplayFor;
 import 'package:comic_ui/comic_ui.dart';
 import 'package:flutter/foundation.dart' show SynchronousFuture;
-import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'design/theme.dart';
 
-part 'src/assistant.dart';
 part 'src/workspace.dart';
+part 'src/side.dart';
+part 'src/kit.dart';
+part 'src/speech.dart';
+part 'src/marks.dart';
+part 'src/files.dart';
 part 'src/today.dart';
-part 'src/tasks.dart';
 part 'src/projects.dart';
-part 'src/detail.dart';
+part 'src/time.dart';
 part 'src/localizations.dart';
-part 'src/time_settings.dart';
-part 'src/report.dart';
 
+/// Loads Comic's faces before a host app mounts its study.
 Future<Widget> openStintComic(StintLaunch launch) async {
   await comicLoadFonts();
   return StintComic(launch: launch);
 }
 
+/// Stint in Comic: today's issue. A caption tells the time, who has something to
+/// say says it in a balloon, and an agent at work thinks in a cloud.
 class StintComic extends StatefulWidget {
   const StintComic({
     super.key,
@@ -101,7 +106,7 @@ class _AppState extends State<StintComic> {
                     meta: meta,
                     control: !meta,
                   ): () =>
-                      workspace.currentState?.palette(),
+                      workspace.currentState?.openSearch(),
                   SingleActivator(
                     LogicalKeyboardKey.keyS,
                     meta: meta,
@@ -110,7 +115,11 @@ class _AppState extends State<StintComic> {
                       workspace.currentState?.save(),
                 },
               },
-              child: child!,
+              child: StudioScope(
+                crew: model.crew,
+                host: workspace,
+                child: child!,
+              ),
             ),
           ),
         ),
