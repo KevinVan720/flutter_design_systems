@@ -1196,6 +1196,7 @@
     "fontLoader": "hyperLoadFonts",
     "theme": "HyperThemeData",
     "sheetOnBar": true,
+    "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
     "version": "0.1.0",
     "presetPage": "tasks",
     "styles": {
