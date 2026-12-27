@@ -217,6 +217,43 @@ void main() {
       expect(items, [1, 0, 2]);
     });
   });
+
+  testWidgets('RawSwipeActions: something round it can measure it', (
+    tester,
+  ) async {
+    final done = <String>[];
+    await tester.pumpWidget(
+      harness(
+        Center(
+          child: IntrinsicHeight(
+            child: IntrinsicWidth(
+              child: RawSwipeActions(
+                endActions: [
+                  RawSwipeAction(
+                    label: 'Archive',
+                    onPressed: () => done.add('archive'),
+                  ),
+                ],
+                actionBuilder: (_, action, _) => Text(action.label),
+                child: const SizedBox(width: 300, height: 48),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final row = find.byType(RawSwipeActions);
+    expect(tester.getSize(row), const Size(300, 48));
+    // A swipe over most of its width does the first action.
+    await tester.timedDrag(
+      row,
+      const Offset(-220, 0),
+      const Duration(milliseconds: 600),
+    );
+    await tester.pumpAndSettle();
+    expect(done, ['archive']);
+  });
 }
 
 class _Item extends StatefulWidget {
