@@ -70,7 +70,7 @@ class SpectrumProgressCircle extends StatefulWidget {
 }
 
 class _SpectrumProgressCircleState extends State<SpectrumProgressCircle>
-    with SingleTickerProviderStateMixin, _RunsInSight {
+    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
   @override
   bool get hasValue => widget.value != null;
 
@@ -230,7 +230,7 @@ class SpectrumProgressBar extends StatefulWidget {
 }
 
 class _SpectrumProgressBarState extends State<SpectrumProgressBar>
-    with SingleTickerProviderStateMixin, _RunsInSight {
+    with SingleTickerProviderStateMixin, SpectrumRunsInSight {
   @override
   bool get hasValue => widget.value != null;
 
@@ -410,15 +410,20 @@ class SpectrumBar extends StatelessWidget {
   }
 }
 
-// A clock of a second that runs while its piece is in sight and nobody knows
-// how far the work has come.
-mixin _RunsInSight<T extends StatefulWidget>
+/// A clock that runs while its piece is in sight and has something to show. Not
+/// exported.
+mixin SpectrumRunsInSight<T extends StatefulWidget>
     on State<T>, SingleTickerProviderStateMixin<T> {
+  /// The clock, 0 to 1.
   late final AnimationController run = AnimationController(
     vsync: this,
-    duration: const Duration(seconds: 1),
+    duration: turnTime,
   )..addListener(_ran);
 
+  /// How long a turn of the clock takes.
+  Duration get turnTime => const Duration(seconds: 1);
+
+  /// Whether it stands still: nothing is on its way, or it is known how far.
   bool get hasValue;
 
   bool _runs = false;
@@ -430,8 +435,8 @@ mixin _RunsInSight<T extends StatefulWidget>
   }
 
   @override
-  void didUpdateWidget(T old) {
-    super.didUpdateWidget(old);
+  void didUpdateWidget(T oldWidget) {
+    super.didUpdateWidget(oldWidget);
     _aim();
   }
 

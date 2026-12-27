@@ -58,6 +58,7 @@ class SpectrumTextField extends StatefulWidget {
     this.maxLines = 1,
     this.minLines,
     this.maxLength,
+    this.suggestion,
     this.contextMenuBuilder = RawTextField.defaultContextMenuBuilder,
     this.statesController,
     this.style,
@@ -144,6 +145,12 @@ class SpectrumTextField extends StatefulWidget {
   /// The most characters it takes.
   final int? maxLength;
 
+  /// How the text could go on, paler than what is typed. Tab takes it, Option
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
+
   /// The menu over a selection.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
@@ -175,6 +182,7 @@ class SpectrumTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('readOnly', value: readOnly, ifTrue: 'read only'))
       ..add(
@@ -276,6 +284,9 @@ class _SpectrumTextFieldState extends State<SpectrumTextField> {
         maxLines: widget.maxLines,
         minLines: widget.minLines,
         maxLength: widget.maxLength,
+        suggestion: widget.suggestion,
+        suggestionStyle: TextStyle(color: theme.colors.detail),
+        suggestionButtonBuilder: (context, take) => _TakeButton(take: take),
         onChanged: onChanged,
         onSubmitted: widget.onSubmitted,
         onEditingComplete: widget.onEditingComplete,
@@ -358,18 +369,20 @@ Widget spectrumEntry(
   SpectrumPart part,
   TextStyle words, {
   required String? hintText,
+  Color? hintColor,
   required bool oneLine,
 }) => Stack(
   children: [
-    if (details.isEmpty && hintText != null)
+    // Suggested words stand where the hint would.
+    if (details.isEmpty && details.suggested == null && hintText != null)
       Positioned.fill(
         child: ExcludeSemantics(
           child: Text(
             hintText,
             style: words.copyWith(
-              color: part.isDisabled
-                  ? part.colors.disabled
-                  : part.colors.detail,
+              color:
+                  hintColor ??
+                  (part.isDisabled ? part.colors.disabled : part.colors.detail),
             ),
             maxLines: oneLine ? 1 : null,
             overflow: TextOverflow.ellipsis,
@@ -379,6 +392,73 @@ Widget spectrumEntry(
     details.editableText,
   ],
 );
+
+// What takes the suggestion: the key's name, or an arrow under a finger.
+class _TakeButton extends StatefulWidget {
+  const _TakeButton({required this.take});
+
+  final VoidCallback take;
+
+  @override
+  State<_TakeButton> createState() => _TakeButtonState();
+}
+
+class _TakeButtonState extends State<_TakeButton> {
+  bool _over = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = SpectrumTheme.of(context);
+    final c = theme.colors;
+    final touch = switch (RawPlatformScope.of(context)) {
+      TargetPlatform.iOS || TargetPlatform.android => true,
+      _ => false,
+    };
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _over = true),
+      onExit: (_) => setState(() => _over = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.take,
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 8),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: c.gray[_over ? 200 : 100],
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: SizedBox(
+              // No taller than a line of the text.
+              height: 18,
+              width: touch ? 36 : null,
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: touch ? 0 : 6),
+                child: Center(
+                  widthFactor: touch ? null : 1,
+                  child: touch
+                      ? SpectrumMark(
+                          SpectrumMarks.arrow100,
+                          width: 10,
+                          color: c.body,
+                        )
+                      : MediaQuery.withNoTextScaling(
+                          child: Text(
+                            'Tab',
+                            style: theme.textTheme.ui.xs.copyWith(
+                              color: c.subdued,
+                            ),
+                          ),
+                        ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// A small button at the end of a field: it clears, shows or copies what is in
 /// it.

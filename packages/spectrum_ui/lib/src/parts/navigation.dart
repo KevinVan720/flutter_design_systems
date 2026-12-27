@@ -589,7 +589,7 @@ class _Place extends StatelessWidget {
 
   Color _ink(SpectrumPart part) => part.ink(
     isOpen
-        ? part.colors.heading
+        ? part.colors.body
         : part.isDisabled
         ? part.colors.disabled
         : part.isActive

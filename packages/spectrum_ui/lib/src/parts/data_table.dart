@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../icons/marks.dart';
 import '../surface/face.dart';
 import '../surface/surface.dart';
 import '../theme/style.dart';
@@ -26,7 +27,8 @@ typedef SpectrumDataTableController<R> = RawDataTableController<R>;
 
 /// A table whose rows can be sorted, chosen and paged through.
 ///
-/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it.
+/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it. A
+/// row with something inside ([detailBuilder]) opens below it.
 ///
 /// ```dart
 /// SpectrumDataTable<Project>(
@@ -47,6 +49,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.density = SpectrumTableDensity.regular,
     this.quiet = false,
@@ -72,6 +75,11 @@ class SpectrumDataTable<R> extends StatelessWidget {
   /// double press or Enter where they can.
   final ValueChanged<R>? onActivate;
 
+  /// Builds what is inside a row; null for a row with nothing inside. The arrow at
+  /// the row's start, or the right and left arrow keys, open it below the row. The
+  /// [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
+
   /// A column's share of the width; the same for all when null.
   final int Function(SpectrumDataColumn<R> column)? flexOf;
 
@@ -96,7 +104,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
     final head = spectrumWeight(part.words, 700);
     final line = BorderSide(color: c.gray[300]);
     // Tab goes through the box and the headings, then the rows.
-    final table = FocusTraversalGroup(
+    Widget table(double? inView) => FocusTraversalGroup(
       policy: WidgetOrderTraversalPolicy(
         requestFocusCallback: FocusTraversalGroup.maybeOf(context)
             ?.requestFocusCallback,
@@ -107,6 +115,14 @@ class SpectrumDataTable<R> extends StatelessWidget {
           controller: controller,
           selectable: selectable,
           onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          viewportWidth: inView,
+          motion: const RawMotion.timed(
+            duration: Duration(milliseconds: 200),
+            curve: spectrumEase,
+          ),
+          detailRowBuilder: (context, row, detail, animation) =>
+              _detail(part, line, detail, animation),
           mouseCursor: SpectrumPart.cursor(layers),
           headerRowBuilder: (context, cells) => DecoratedBox(
             decoration: BoxDecoration(
@@ -117,6 +133,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
               constraints: BoxConstraints(minHeight: part.px(32)),
               child: Row(
                 children: [
+                  if (detailBuilder != null) SizedBox(width: part.px(_arrow)),
                   if (selectable)
                     SizedBox(
                       width: part.px(_box),
@@ -177,6 +194,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
               ...row.states,
               if (row.selected) WidgetState.selected,
             }),
+            row,
             cells,
             line,
           ),
@@ -189,17 +207,17 @@ class SpectrumDataTable<R> extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, box) {
           final least = _least(context, part, head);
-          if (box.maxWidth >= least) return table;
+          if (box.maxWidth >= least) return table(null);
           return SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: SizedBox(width: least, child: table),
+            child: SizedBox(width: least, child: table(box.maxWidth)),
           );
         },
       ),
     );
   }
 
-  static const double _box = 40;
+  static const double _box = 40, _arrow = 32;
 
   int _flex(SpectrumDataColumn<R> column) => flexOf?.call(column) ?? 1;
 
@@ -223,7 +241,9 @@ class SpectrumDataTable<R> extends StatelessWidget {
       least = math.max(least, need * all / _flex(column));
     }
     painter.dispose();
-    return least + (selectable ? part.px(_box) : 0);
+    return least +
+        (selectable ? part.px(_box) : 0) +
+        (detailBuilder == null ? 0 : part.px(_arrow));
   }
 
   Widget _across(List<Widget> cells) => Row(
@@ -233,7 +253,12 @@ class SpectrumDataTable<R> extends StatelessWidget {
     ],
   );
 
-  Widget _row(SpectrumPart part, List<Widget> cells, BorderSide line) {
+  Widget _row(
+    SpectrumPart part,
+    RawDataRowDetails<R> row,
+    List<Widget> cells,
+    BorderSide line,
+  ) {
     final c = part.colors;
     final ink = part.ink(
       part.isSelected
@@ -262,6 +287,17 @@ class SpectrumDataTable<R> extends StatelessWidget {
             iconSize: part.look.iconSize ?? part.line,
             child: Row(
               children: [
+                if (detailBuilder != null)
+                  SizedBox(
+                    width: part.px(_arrow),
+                    child: switch (row.toggleExpanded) {
+                      null => null,
+                      final toggle => _RowArrow(
+                        isOpen: row.isExpanded,
+                        onTap: toggle,
+                      ),
+                    },
+                  ),
                 if (selectable)
                   SizedBox(
                     width: part.px(_box),
@@ -288,6 +324,37 @@ class SpectrumDataTable<R> extends StatelessWidget {
       ),
     );
   }
+
+  Widget _detail(
+    SpectrumPart part,
+    BorderSide line,
+    Widget detail,
+    Animation<double> animation,
+  ) => SizeTransition(
+    sizeFactor: animation,
+    alignment: Alignment.topCenter,
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: part.colors.layer1,
+        border: Border(bottom: line),
+      ),
+      child: Padding(
+        padding: EdgeInsetsDirectional.fromSTEB(
+          part.px(_arrow) + (selectable ? part.px(_box) : 0) + 16,
+          12,
+          16,
+          16,
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          child: DefaultTextStyle(
+            style: part.text(part.words, part.ink(part.colors.body)),
+            child: detail,
+          ),
+        ),
+      ),
+    ),
+  );
 
   Widget _heading(
     SpectrumPart part,
@@ -340,6 +407,7 @@ class SpectrumDataTable<R> extends StatelessWidget {
     properties
       ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
       ..add(ObjectFlagProperty<ValueChanged<R>>.has('onActivate', onActivate))
+      ..add(ObjectFlagProperty.has('detailBuilder', detailBuilder))
       ..add(FlagProperty('quiet', value: quiet, ifTrue: 'quiet'))
       ..add(
         StringProperty('selectAllLabel', selectAllLabel, defaultValue: null),
@@ -347,5 +415,49 @@ class SpectrumDataTable<R> extends StatelessWidget {
       ..add(
         DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
       );
+  }
+}
+
+// The arrow at a row's start, which turns down as the row opens. The row says
+// whether it is open, and opens by the arrow keys.
+class _RowArrow extends StatelessWidget {
+  const _RowArrow({required this.isOpen, required this.onTap});
+
+  final bool isOpen;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = SpectrumPart(context, const [], const {});
+    final rtl = part.direction == TextDirection.rtl;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: part.height,
+            child: Center(
+              child: AnimatedRotation(
+                turns: isOpen ? (rtl ? -0.25 : 0.25) : 0,
+                duration: rawReduceMotionOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 150),
+                curve: spectrumEase,
+                child: Transform.flip(
+                  flipX: rtl,
+                  child: SpectrumMark(
+                    SpectrumMarks.chevron100,
+                    width: part.px(10),
+                    color: part.colors.subdued,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 }

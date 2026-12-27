@@ -3,19 +3,26 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../icons/icons.dart';
+import '../parts/action_bar.dart';
 import '../parts/action_button.dart';
 import '../parts/action_group.dart';
 import '../parts/animated_rows.dart';
 import '../parts/app_bar.dart';
+import '../parts/arriving_text.dart';
 import '../parts/avatar.dart';
 import '../parts/badge.dart';
+import '../parts/board.dart';
 import '../parts/button.dart';
 import '../parts/calendar.dart';
 import '../parts/card.dart';
 import '../parts/carousel.dart';
+import '../parts/charts.dart';
+import '../parts/chat_bubble.dart';
 import '../parts/choices.dart';
+import '../parts/code_block.dart';
 import '../parts/color_picker.dart';
 import '../parts/command_palette.dart';
+import '../parts/confirm.dart';
 import '../parts/counter.dart';
 import '../parts/dialog.dart';
 import '../parts/disclosure.dart';
@@ -23,6 +30,7 @@ import '../parts/drop_zone.dart';
 import '../parts/floating_action_button.dart';
 import '../parts/follow_end.dart';
 import '../parts/illustrated_message.dart';
+import '../parts/image_viewer.dart';
 import '../parts/inline_alert.dart';
 import '../parts/link.dart';
 import '../parts/list.dart';
@@ -32,8 +40,10 @@ import '../parts/meter.dart';
 import '../parts/navigation.dart';
 import '../parts/pagination.dart';
 import '../parts/picker.dart';
+import '../parts/pixel_loader.dart';
 import '../parts/popover.dart';
 import '../parts/progress.dart';
+import '../parts/prompt_field.dart';
 import '../parts/rating.dart';
 import '../parts/refresh_indicator.dart';
 import '../parts/reorderable_list.dart';
@@ -44,6 +54,7 @@ import '../parts/select_boxes.dart';
 import '../parts/sheet.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
+import '../parts/sound_bars.dart';
 import '../parts/sparkline.dart';
 import '../parts/split_view.dart';
 import '../parts/stat.dart';
@@ -60,6 +71,8 @@ import '../parts/toast.dart';
 import '../parts/toolbar.dart';
 import '../parts/tooltip.dart';
 import '../parts/tree.dart';
+import '../parts/value_pickers.dart';
+import '../parts/work_mark.dart';
 import 'colors.dart';
 import 'palette.dart';
 import 'scale.dart';
@@ -153,6 +166,19 @@ class SpectrumThemeData with Diagnosticable {
     this.scrollAreaStyle,
     this.swapStyle,
     this.animatedRowsStyle,
+    this.chartStyle,
+    this.pixelLoaderStyle,
+    this.promptFieldStyle,
+    this.chatBubbleStyle,
+    this.workMarkStyle,
+    this.arrivingTextStyle,
+    this.codeBlockStyle,
+    this.soundBarsStyle,
+    this.valuePickerStyle,
+    this.actionBarStyle,
+    this.confirmStyle,
+    this.boardStyle,
+    this.imageViewerStyle,
   }) : glyphs = glyphs ?? spectrumGlyphs;
 
   /// The light look. [accent] is one of Spectrum's hues, or
@@ -228,6 +254,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? scrollAreaStyle,
     SpectrumStyle? swapStyle,
     SpectrumStyle? animatedRowsStyle,
+    SpectrumStyle? chartStyle,
+    SpectrumStyle? pixelLoaderStyle,
+    SpectrumStyle? promptFieldStyle,
+    SpectrumStyle? chatBubbleStyle,
+    SpectrumStyle? workMarkStyle,
+    SpectrumStyle? arrivingTextStyle,
+    SpectrumStyle? codeBlockStyle,
+    SpectrumStyle? soundBarsStyle,
+    SpectrumStyle? valuePickerStyle,
+    SpectrumStyle? actionBarStyle,
+    SpectrumStyle? confirmStyle,
+    SpectrumStyle? boardStyle,
+    SpectrumStyle? imageViewerStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -311,6 +350,19 @@ class SpectrumThemeData with Diagnosticable {
       scrollAreaStyle: scrollAreaStyle,
       swapStyle: swapStyle,
       animatedRowsStyle: animatedRowsStyle,
+      chartStyle: chartStyle,
+      pixelLoaderStyle: pixelLoaderStyle,
+      promptFieldStyle: promptFieldStyle,
+      chatBubbleStyle: chatBubbleStyle,
+      workMarkStyle: workMarkStyle,
+      arrivingTextStyle: arrivingTextStyle,
+      codeBlockStyle: codeBlockStyle,
+      soundBarsStyle: soundBarsStyle,
+      valuePickerStyle: valuePickerStyle,
+      actionBarStyle: actionBarStyle,
+      confirmStyle: confirmStyle,
+      boardStyle: boardStyle,
+      imageViewerStyle: imageViewerStyle,
     );
   }
 
@@ -384,6 +436,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? scrollAreaStyle,
     SpectrumStyle? swapStyle,
     SpectrumStyle? animatedRowsStyle,
+    SpectrumStyle? chartStyle,
+    SpectrumStyle? pixelLoaderStyle,
+    SpectrumStyle? promptFieldStyle,
+    SpectrumStyle? chatBubbleStyle,
+    SpectrumStyle? workMarkStyle,
+    SpectrumStyle? arrivingTextStyle,
+    SpectrumStyle? codeBlockStyle,
+    SpectrumStyle? soundBarsStyle,
+    SpectrumStyle? valuePickerStyle,
+    SpectrumStyle? actionBarStyle,
+    SpectrumStyle? confirmStyle,
+    SpectrumStyle? boardStyle,
+    SpectrumStyle? imageViewerStyle,
   }) {
     assert(
       accent == null || accentColor == null,
@@ -467,6 +532,19 @@ class SpectrumThemeData with Diagnosticable {
       scrollAreaStyle: scrollAreaStyle,
       swapStyle: swapStyle,
       animatedRowsStyle: animatedRowsStyle,
+      chartStyle: chartStyle,
+      pixelLoaderStyle: pixelLoaderStyle,
+      promptFieldStyle: promptFieldStyle,
+      chatBubbleStyle: chatBubbleStyle,
+      workMarkStyle: workMarkStyle,
+      arrivingTextStyle: arrivingTextStyle,
+      codeBlockStyle: codeBlockStyle,
+      soundBarsStyle: soundBarsStyle,
+      valuePickerStyle: valuePickerStyle,
+      actionBarStyle: actionBarStyle,
+      confirmStyle: confirmStyle,
+      boardStyle: boardStyle,
+      imageViewerStyle: imageViewerStyle,
     );
   }
 
@@ -668,6 +746,45 @@ class SpectrumThemeData with Diagnosticable {
   /// How the rows of every [SpectrumAnimatedRows] move look.
   final SpectrumStyle? animatedRowsStyle;
 
+  /// Every chart's, from a [SpectrumLineChart]'s on look.
+  final SpectrumStyle? chartStyle;
+
+  /// Every [SpectrumPixelLoader]'s look.
+  final SpectrumStyle? pixelLoaderStyle;
+
+  /// Every [SpectrumPromptField]'s look.
+  final SpectrumStyle? promptFieldStyle;
+
+  /// Every [SpectrumChatBubble]'s look.
+  final SpectrumStyle? chatBubbleStyle;
+
+  /// Every [SpectrumWorkMark]'s look.
+  final SpectrumStyle? workMarkStyle;
+
+  /// How the words of every [SpectrumArrivingText] come look.
+  final SpectrumStyle? arrivingTextStyle;
+
+  /// Every [SpectrumCodeBlock]'s look.
+  final SpectrumStyle? codeBlockStyle;
+
+  /// Every [SpectrumSoundBars]'s look.
+  final SpectrumStyle? soundBarsStyle;
+
+  /// Every [SpectrumWheelPicker]'s, [SpectrumRulerPicker]'s and [SpectrumDialPicker]'s look.
+  final SpectrumStyle? valuePickerStyle;
+
+  /// Every [SpectrumActionBar]'s look.
+  final SpectrumStyle? actionBarStyle;
+
+  /// Every [SpectrumSlideToConfirm]'s and [SpectrumHoldToConfirm]'s look.
+  final SpectrumStyle? confirmStyle;
+
+  /// Every card's of a [SpectrumBoard] look.
+  final SpectrumStyle? boardStyle;
+
+  /// The buttons of every image viewer that a [SpectrumThumbnail] or showSpectrumImageViewer opens look.
+  final SpectrumStyle? imageViewerStyle;
+
   /// Whether this is the dark look.
   bool get isDark => colors.isDark;
 
@@ -739,6 +856,19 @@ class SpectrumThemeData with Diagnosticable {
     SpectrumStyle? scrollAreaStyle,
     SpectrumStyle? swapStyle,
     SpectrumStyle? animatedRowsStyle,
+    SpectrumStyle? chartStyle,
+    SpectrumStyle? pixelLoaderStyle,
+    SpectrumStyle? promptFieldStyle,
+    SpectrumStyle? chatBubbleStyle,
+    SpectrumStyle? workMarkStyle,
+    SpectrumStyle? arrivingTextStyle,
+    SpectrumStyle? codeBlockStyle,
+    SpectrumStyle? soundBarsStyle,
+    SpectrumStyle? valuePickerStyle,
+    SpectrumStyle? actionBarStyle,
+    SpectrumStyle? confirmStyle,
+    SpectrumStyle? boardStyle,
+    SpectrumStyle? imageViewerStyle,
   }) => SpectrumThemeData(
     colors: colors ?? this.colors,
     textTheme: textTheme ?? this.textTheme,
@@ -808,6 +938,19 @@ class SpectrumThemeData with Diagnosticable {
     scrollAreaStyle: scrollAreaStyle ?? this.scrollAreaStyle,
     swapStyle: swapStyle ?? this.swapStyle,
     animatedRowsStyle: animatedRowsStyle ?? this.animatedRowsStyle,
+    chartStyle: chartStyle ?? this.chartStyle,
+    pixelLoaderStyle: pixelLoaderStyle ?? this.pixelLoaderStyle,
+    promptFieldStyle: promptFieldStyle ?? this.promptFieldStyle,
+    chatBubbleStyle: chatBubbleStyle ?? this.chatBubbleStyle,
+    workMarkStyle: workMarkStyle ?? this.workMarkStyle,
+    arrivingTextStyle: arrivingTextStyle ?? this.arrivingTextStyle,
+    codeBlockStyle: codeBlockStyle ?? this.codeBlockStyle,
+    soundBarsStyle: soundBarsStyle ?? this.soundBarsStyle,
+    valuePickerStyle: valuePickerStyle ?? this.valuePickerStyle,
+    actionBarStyle: actionBarStyle ?? this.actionBarStyle,
+    confirmStyle: confirmStyle ?? this.confirmStyle,
+    boardStyle: boardStyle ?? this.boardStyle,
+    imageViewerStyle: imageViewerStyle ?? this.imageViewerStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -890,6 +1033,19 @@ class SpectrumThemeData with Diagnosticable {
     scrollAreaStyle,
     swapStyle,
     animatedRowsStyle,
+    chartStyle,
+    pixelLoaderStyle,
+    promptFieldStyle,
+    chatBubbleStyle,
+    workMarkStyle,
+    arrivingTextStyle,
+    codeBlockStyle,
+    soundBarsStyle,
+    valuePickerStyle,
+    actionBarStyle,
+    confirmStyle,
+    boardStyle,
+    imageViewerStyle,
   ];
 
   @override

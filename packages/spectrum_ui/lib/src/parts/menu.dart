@@ -522,7 +522,7 @@ class SpectrumMenuRow extends StatelessWidget {
        description = entry is SpectrumMenuEntry ? entry.description : null,
        leading = entry.leading,
        trailing = entry.isSubmenu
-           ? const _Beside()
+           ? const SpectrumMenuBeside()
            : entry.shortcut == null
            ? null
            : Text(entry.shortcut!),
@@ -683,8 +683,10 @@ class SpectrumMenuRow extends StatelessWidget {
 }
 
 // The arrow of a row that opens a menu beside it.
-class _Beside extends StatelessWidget {
-  const _Beside();
+/// The mark of a row that leads to more rows. Not exported.
+class SpectrumMenuBeside extends StatelessWidget {
+  /// The mark.
+  const SpectrumMenuBeside({super.key});
 
   @override
   Widget build(BuildContext context) => SizedBox(
