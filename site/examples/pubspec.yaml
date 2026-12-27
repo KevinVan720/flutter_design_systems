@@ -41,6 +41,7 @@ dependencies:
   retro_desktop_ui: ^5.7.0
   sketch_ui: ^5.5.0
   streamline_ui: ^5.4.0
+  spectrum_ui: ^0.1.0
   studio_ui: ^5.5.0
   terminal_ui: ^5.7.0
   carbon_ui: ^5.6.0
@@ -92,6 +93,8 @@ dependencies:
     path: ../study/retro_desktop_ui
   stint_sketch:
     path: ../study/sketch_ui
+  stint_spectrum:
+    path: ../study/spectrum_ui
   stint_streamline:
     path: ../study/streamline_ui
   stint_studio:
