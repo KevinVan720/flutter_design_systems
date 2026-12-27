@@ -1,3 +1,7 @@
+## 0.2.1
+
+- A screen reader hears a control's name once where its `OneTooltip` says the same. On the web it heard it twice.
+
 ## 0.2.0
 
 - `OneSlideToConfirm` and `OneHoldToConfirm`, for a step that should not happen by accident. A blue disc goes into the

@@ -1,3 +1,10 @@
+## 5.8.1
+
+### Changed
+
+- Needs ui_core 3.18.0, which has what `ComicTooltip` did by itself: a tooltip that repeats its control's name is heard
+  once.
+
 ## 5.8.0
 
 ### Added

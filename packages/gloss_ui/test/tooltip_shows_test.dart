@@ -10,12 +10,18 @@ void main() {
       richMessage: TextSpan(text: words),
       child: child,
     ),
-    iconButton: (name) => GlossTooltip(
-      message: name,
-      child: GlossIconButton(
+    iconButton: (name) => GlossIconButton(
+      icon: const SizedBox.square(dimension: 20),
+      tooltip: name,
+      onPressed: () {},
+    ),
+    iconButtonShowsName: true,
+    menu: (name, item) => GlossMenu(
+      items: [GlossMenuItem(label: Text(item), onPressed: () {})],
+      builder: (context, toggle, open) => GlossIconButton(
         icon: const SizedBox.square(dimension: 20),
         tooltip: name,
-        onPressed: () {},
+        onPressed: toggle,
       ),
     ),
   );

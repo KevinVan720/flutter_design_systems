@@ -12,6 +12,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
+import 'internal/anchor_open.dart';
 import 'internal/focus_visible.dart';
 import 'internal/placement.dart';
 
@@ -68,7 +69,7 @@ class _RawTooltipFocusTriggerState extends State<RawTooltipFocusTrigger> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final open = RawPopover.isOpenRound(context);
+    final open = AnchorOpen.of(context);
     if (open == _open) return;
     _open = open;
     if (!open) return;
@@ -182,21 +183,32 @@ class RawTooltipSemantics extends SingleChildRenderObjectWidget {
   /// Merges the tooltip [child] with the control under it.
   const RawTooltipSemantics({super.key, required Widget super.child});
 
-  /// The words of the nearest [RawTooltip] round [context], its
-  /// `semanticsTooltip`; null without one.
+  /// Whether a [RawTooltip] is round the widget of [context] alone, with
+  /// nothing beside it: false in a card with a tooltip of its own, among the
+  /// card's other parts.
   ///
-  /// A control that shows its own name as a tooltip asks here whether an app
-  /// has put a tooltip with the same words round it already, and then shows no
-  /// second one.
+  /// A control that shows its own name as a tooltip asks here, and leaves the
+  /// place to one an app put round it, which often says more ("Save, Ctrl S").
   ///
   /// ```dart
-  /// Widget build(BuildContext context) =>
-  ///     RawTooltipSemantics.wordsRound(context) == name
+  /// Widget build(BuildContext context) => RawTooltipSemantics.isRound(context)
   ///     ? button
   ///     : PlannerTooltip(message: name, child: button);
   /// ```
-  static String? wordsRound(BuildContext context) =>
-      context.findAncestorWidgetOfExactType<RawTooltip>()?.semanticsTooltip;
+  static bool isRound(BuildContext context) {
+    var found = false;
+    context.visitAncestorElements((element) {
+      final widget = element.widget;
+      found = widget is RawTooltip;
+      return !found &&
+          widget is! Overlay &&
+          widget is! SlottedMultiChildRenderObjectWidget &&
+          widget is! SliverWithKeepAliveWidget &&
+          !(widget is MultiChildRenderObjectWidget &&
+              widget.children.length > 1);
+    });
+    return found;
+  }
 
   @override
   RenderMergeSemantics createRenderObject(BuildContext context) =>
@@ -243,7 +255,9 @@ class _RenderTooltipSemantics extends RenderMergeSemantics {
 }
 
 /// Places a [RawTooltip]'s tip as ui_core places a popover, and tells the
-/// tip which side of the control it took, for a tail that points at it.
+/// tip which side of the control it took, for a tail that points at it. A tip
+/// that comes while its control's own [RawPopover] is open, a menu or a panel,
+/// goes again before it is seen.
 ///
 /// [builder] builds the tooltip with the `positionDelegate` given. Flutter's
 /// [RawTooltip] gives its `tooltipBuilder` only the animation, so the tip
@@ -323,6 +337,9 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
   MediaQueryData? _view;
   EdgeInsets _padding = EdgeInsets.zero;
 
+  // Whether the control opened a popover that still shows.
+  bool _open = false;
+
   @override
   void dispose() {
     _side.dispose();
@@ -360,6 +377,12 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
         _direction,
       ),
     );
+    if (_open) {
+      // The mouse came before the menu did, and rests on its key.
+      SchedulerBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _open) RawTooltip.dismissAllToolTips();
+      }, debugLabel: 'RawTooltipPlacement.open');
+    }
     if (_side.value != side) {
       // Told after the frame that laid it out: the tip builds again then.
       SchedulerBinding.instance.addPostFrameCallback((_) {
@@ -385,6 +408,7 @@ class _RawTooltipPlacementState extends State<RawTooltipPlacement> {
     _direction = Directionality.of(context);
     _view = _overlayView(context);
     _padding = RawPopoverPadding.of(context);
+    _open = AnchorOpen.of(context);
     return _TipSide(
       notifier: _side,
       child: Builder(builder: (context) => widget.builder(context, _position)),

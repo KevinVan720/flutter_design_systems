@@ -267,6 +267,13 @@ class BrutalTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A toast's key stands over the app's navigator, with no overlay to show a
+    // slab in: a screen reader alone hears the message.
+    if (Overlay.maybeOf(context) == null) {
+      return RawTooltipSemantics(
+        child: Semantics(tooltip: message, child: child),
+      );
+    }
     final theme = BrutalTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.tooltipStyle], const {});

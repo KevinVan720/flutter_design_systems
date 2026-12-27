@@ -1,3 +1,8 @@
+## 0.2.1
+
+- A screen reader hears the name of any control once where its `BacklitTooltip` says the same, not only an icon
+  button's.
+
 ## 0.2.0
 
 - `BacklitSlideToConfirm` and `BacklitHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may

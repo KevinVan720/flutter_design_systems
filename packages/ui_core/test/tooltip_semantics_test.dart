@@ -124,17 +124,52 @@ void main() {
     handle.dispose();
   });
 
-  testWidgets('a control hears which tooltip stands round it', (tester) async {
-    String? round;
-    final control = Builder(
+  testWidgets('a control hears that a tooltip is round it alone', (
+    tester,
+  ) async {
+    bool? round;
+    Widget control() => Builder(
       builder: (context) {
-        round = RawTooltipSemantics.wordsRound(context);
+        round = RawTooltipSemantics.isRound(context);
         return const SizedBox.square(dimension: 48);
       },
     );
-    await tester.pumpWidget(harness(_tooltip('Save', control)));
-    expect(round, 'Save');
-    await tester.pumpWidget(harness(control));
-    expect(round, isNull);
+    const beside = SizedBox.square(dimension: 48);
+    for (final (part, answer) in [
+      (_tooltip('Save', control()), true),
+      (_tooltip('Save', Center(child: control())), true),
+      (_tooltip('Save', Row(children: [control()])), true),
+      (_tooltip('A card', Row(children: [control(), beside])), false),
+      (_tooltip('A card', ListView(children: [control()])), false),
+      (Row(children: [_tooltip('Save', control()), beside]), true),
+      (control(), false),
+    ]) {
+      round = null;
+      await tester.pumpWidget(harness(part));
+      expect(round, answer, reason: '$part');
+    }
+  });
+
+  testWidgets('a tooltip round a menu is round the key that opens it', (
+    tester,
+  ) async {
+    bool? round;
+    await tester.pumpWidget(
+      harness(
+        _tooltip(
+          'More',
+          RawPopover(
+            anchorBuilder: (context, anchor) => Builder(
+              builder: (context) {
+                round = RawTooltipSemantics.isRound(context);
+                return const SizedBox.square(dimension: 48);
+              },
+            ),
+            overlayBuilder: (context, info) => const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    expect(round, isTrue);
   });
 }

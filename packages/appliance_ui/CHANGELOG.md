@@ -1,3 +1,9 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `ApplianceTooltip` says the same. On the web it heard it twice.
+
 ## 5.7.0
 
 ### Added

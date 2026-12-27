@@ -9,6 +9,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'parts/corners.dart';
 import 'parts/key_paint.dart';
+import 'parts/named_bead.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -351,7 +352,8 @@ class GlossIconButton extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// What the bead does, for a screen reader.
+  /// What the bead does: shown in a [GlossTooltip] over it while a pointer rests
+  /// on it or the keyboard is on it, and its name to a screen reader.
   final String tooltip;
 
   /// Whether a toggling bead is on (latched in, its glyph jade); null for a
@@ -377,7 +379,7 @@ class GlossIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = GlossTheme.of(context);
     final c = theme.colors;
-    return RawButton(
+    final bead = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       autofocus: autofocus,
@@ -500,6 +502,7 @@ class GlossIconButton extends StatelessWidget {
         );
       },
     );
+    return glossNamed(context, tooltip, child: bead);
   }
 
   @override

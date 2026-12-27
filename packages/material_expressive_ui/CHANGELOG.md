@@ -1,3 +1,9 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its tooltip says the same. On the web it heard it twice.
+
 ## 5.5.0
 
 ### Added

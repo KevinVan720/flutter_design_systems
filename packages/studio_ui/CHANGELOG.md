@@ -1,3 +1,16 @@
+## 5.6.0
+
+### Added
+
+- `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
+  mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
+  the key shows in its place.
+
+### Fixed
+
+- A screen reader hears a control's name once where its `StudioTooltip` says the same.
+- A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
+
 ## 5.5.0
 
 ### Added

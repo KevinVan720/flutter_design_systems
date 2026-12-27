@@ -1,6 +1,6 @@
-// A tooltip on a menu's own key: it goes as the menu opens, also where a screen
-// reader pressed the key and no pointer came down, and Escape then closes the
-// menu at once.
+// A tooltip on a menu's own key: it stays down over the menu, also where a
+// screen reader pressed the key and no pointer came down, and Escape then
+// closes the menu at once.
 import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -13,42 +13,43 @@ import 'behaviour_harness.dart';
 const _key = ValueKey<String>('key');
 
 void main() {
-  bool? anchorOpen, surfaceOpen;
-
-  Widget menu() => RawPopover(
-    anchorBuilder: (context, anchor) {
-      return Builder(
-        builder: (context) {
-          final open = anchorOpen = RawPopover.isOpenRound(context);
-          return RawTooltip(
-            semanticsTooltip: 'More',
-            hoverDelay: open ? const Duration(days: 1) : Duration.zero,
-            animationStyle: open
-                ? AnimationStyle.noAnimation
-                : const AnimationStyle(duration: Duration(milliseconds: 150)),
-            tooltipBuilder: (context, animation) =>
-                open ? const SizedBox.shrink() : const Text('tip'),
-            child: RawTooltipFocusTrigger(
-              child: RawButton(
-                key: _key,
-                semanticLabel: 'More',
-                onPressed: anchor.toggle,
-                builder: (context, states, _) =>
-                    const SizedBox.square(dimension: 48),
-              ),
-            ),
-          );
-        },
-      );
-    },
-    overlayBuilder: (context, info) => Builder(
-      builder: (context) {
-        surfaceOpen = RawPopover.isOpenRound(context);
-        return const Text('Delete');
-      },
+  Widget tipped(Widget child) => RawTooltipPlacement(
+    builder: (context, positionDelegate) => RawTooltip(
+      semanticsTooltip: 'More',
+      hoverDelay: const Duration(milliseconds: 500),
+      positionDelegate: positionDelegate,
+      tooltipBuilder: (context, animation) => const Text('tip'),
+      child: RawTooltipFocusTrigger(child: child),
     ),
   );
 
+  Widget key(VoidCallback onPressed) => RawButton(
+    key: _key,
+    semanticLabel: 'More',
+    onPressed: onPressed,
+    builder: (context, states, _) => const SizedBox.square(dimension: 48),
+  );
+
+  Widget menu() => harness(
+    Center(
+      child: RawPopover(
+        anchorBuilder: (context, anchor) => tipped(key(anchor.toggle)),
+        overlayBuilder: (context, info) => const Text('Delete'),
+      ),
+    ),
+  );
+
+  Future<TestGesture> hover(WidgetTester tester, Duration rest) async {
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: Offset.zero);
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.byKey(_key)));
+    await tester.pump(rest);
+    await tester.pump(const Duration(milliseconds: 200));
+    return mouse;
+  }
+
+  // As a screen reader does, and on the web a click with the semantics on.
   void press(WidgetTester tester) => tester.binding.performSemanticsAction(
     SemanticsActionEvent(
       type: SemanticsAction.tap,
@@ -57,77 +58,72 @@ void main() {
     ),
   );
 
+  Future<void> wait(WidgetTester tester) async {
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
+
+  Future<void> menuAlone(WidgetTester tester) async {
+    await wait(tester);
+    expect(find.text('Delete'), findsOne);
+    expect(find.text('tip'), findsNothing);
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await wait(tester);
+    expect(find.text('Delete'), findsNothing);
+  }
+
   testWidgets('a tip under a resting mouse goes as a press opens the menu', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await tester.pumpWidget(harness(Center(child: menu())));
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: Offset.zero);
-    addTearDown(mouse.removePointer);
-    await mouse.moveTo(tester.getCenter(find.byKey(_key)));
-    await tester.pumpAndSettle();
+    await tester.pumpWidget(menu());
+    await hover(tester, const Duration(milliseconds: 500));
     expect(find.text('tip'), findsOne);
-
     press(tester);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete'), findsOne);
+    await menuAlone(tester);
+    semantics.dispose();
+  });
+
+  testWidgets('a tip on its way does not come over the menu', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(menu());
+    await hover(tester, const Duration(milliseconds: 50));
     expect(find.text('tip'), findsNothing);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete'), findsNothing);
+    press(tester);
+    await menuAlone(tester);
+    semantics.dispose();
+  });
+
+  testWidgets('a mouse that comes back to the key of an open menu brings no '
+      'tip', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await tester.pumpWidget(menu());
+    final mouse = await hover(tester, const Duration(milliseconds: 500));
+    press(tester);
+    await wait(tester);
+    await mouse.moveTo(Offset.zero);
+    await wait(tester);
+    await mouse.moveTo(tester.getCenter(find.byKey(_key)));
+    await menuAlone(tester);
+
+    // The menu closed, the tip comes again.
+    await mouse.moveTo(Offset.zero);
+    await wait(tester);
+    await mouse.moveTo(tester.getCenter(find.byKey(_key)));
+    await wait(tester);
+    expect(find.text('tip'), findsOne);
     semantics.dispose();
   });
 
   testWidgets("a tip for the keys' focus goes as Enter opens the menu", (
     tester,
   ) async {
-    await tester.pumpWidget(harness(Center(child: menu())));
+    await tester.pumpWidget(menu());
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.pumpAndSettle();
     expect(find.text('tip'), findsOne);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete'), findsOne);
-    expect(find.text('tip'), findsNothing);
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(find.text('Delete'), findsNothing);
-  });
-
-  testWidgets('what is in the anchor hears that the popover is open, what is '
-      'in the surface does not', (tester) async {
-    await tester.pumpWidget(harness(Center(child: menu())));
-    expect(anchorOpen, isFalse);
-    await tester.tap(find.byKey(_key));
-    await tester.pumpAndSettle();
-    expect((anchorOpen, surfaceOpen), (true, false));
-    await tester.tap(find.byKey(_key));
-    await tester.pumpAndSettle();
-    expect(anchorOpen, isFalse);
-  });
-
-  testWidgets('a key in the anchor of an outer popover hears that one too', (
-    tester,
-  ) async {
-    late VoidCallback open;
-    await tester.pumpWidget(
-      harness(
-        Center(
-          child: RawPopover(
-            anchorBuilder: (context, anchor) {
-              open = anchor.open;
-              return menu();
-            },
-            overlayBuilder: (context, info) => const Text('outer'),
-          ),
-        ),
-      ),
-    );
-    expect(anchorOpen, isFalse);
-    open();
-    await tester.pumpAndSettle();
-    expect(find.text('outer'), findsOne);
-    expect(anchorOpen, isTrue);
+    await menuAlone(tester);
   });
 }

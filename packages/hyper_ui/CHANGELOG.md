@@ -1,3 +1,7 @@
+## 0.2.1
+
+- A screen reader hears the name of any control once where its `HyperTooltip` says the same, not only an icon button's.
+
 ## 0.2.0
 
 - `HyperSlideToConfirm` and `HyperHoldToConfirm`, for a step that should not happen by accident. The slide's knob grows

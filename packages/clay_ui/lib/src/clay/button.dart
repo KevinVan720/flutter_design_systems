@@ -644,107 +644,33 @@ class ClayIconButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = ClayTheme.of(context);
     final c = theme.colors;
-    // The tip names the ball, once: the button takes no label of its own,
-    // as Material's IconButton under its Tooltip.
-    return ClayTooltip(
-      message: tooltip,
-      child: RawButton(
-        onPressed: onPressed,
-        focusNode: focusNode,
-        autofocus: autofocus,
-        selected: isSelected ?? false,
-        semanticSelected: isSelected,
-        excludeSemantics: true,
-        mouseCursor: clayCursor([style, theme.iconButtonStyle]),
-        builder: (context, states, _) {
-          final layered = RawStyleOf([style, theme.iconButtonStyle], states);
-          // The ball's side (a style's `minimumSize` names it, as Clay's
-          // always has), then the style's sizes on each axis they give.
-          Size box(double side) => layered.sizeOf(Size.square(side));
-          final disabled = states.contains(WidgetState.disabled);
-          final pressed = states.contains(WidgetState.pressed);
-          final focused = states.contains(WidgetState.focused);
-          final on = isSelected ?? false;
-          final side = layered.minimumSize?.height ?? theme.controlHeight - 4;
-          final glyph = layered.iconSize ?? 20;
-          if (_kind == _IconKind.plain) {
-            final colour =
-                layered.foregroundColor ??
-                (disabled
-                    ? c.textDisabled
-                    : on
-                    ? c.accentText
-                    : c.text);
-            return clayTapTarget(
-              context,
-              layered,
-              child: SizedBox.fromSize(
-                size: box(side),
-                child: AnimatedClaySurface(
-                  // A bare glyph shows its press and its focus as a small well
-                  // opening under it.
-                  decoration: ClaySurfaceDecoration.well(c, radius: side / 2)
-                      .copyWith(
-                        lightOpacity: pressed || focused ? null : 0,
-                        shadeOpacity: pressed || focused ? null : 0,
-                        color: pressed || focused
-                            ? null
-                            : c.well.withValues(alpha: 0),
-                        focus: focused ? 1 : 0,
-                      ),
-                  child: Center(
-                    child: IconTheme.merge(
-                      data: IconThemeData(size: glyph, color: colour),
-                      child: icon,
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }
-          final filled = _kind == _IconKind.filled;
-          final fill = layered.backgroundColor ?? (filled ? c.accent : c.clay);
-          ClaySurfaceDecoration face;
-          if (disabled) {
-            face = ClaySurfaceDecoration.flat(
-              c,
-              radius: side / 2,
-            ).copyWith(shadowOpacity: 0);
-          } else if (on) {
-            // Held on, the ball warms toward the accent (or takes its style's
-            // fill): what is chosen takes colour and stands up.
-            face = ClaySurfaceDecoration.raised(
-              c,
-              color: layered.backgroundColor ?? clayChosenFill(c),
-              radius: side / 2,
-            );
-          } else {
-            face = ClaySurfaceDecoration.raised(
-              c,
-              color: fill,
-              radius: side / 2,
-            );
-          }
-          face =
-              clayStyledDecoration(
-                face,
-                theme,
-                layered,
-                RawCorner.medium,
-                own: side / 2,
-              ).copyWith(
-                press: pressed ? 1 : 0,
-                lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
-                focus: focused ? 1 : 0,
-              );
+    final ball = RawButton(
+      onPressed: onPressed,
+      focusNode: focusNode,
+      autofocus: autofocus,
+      selected: isSelected ?? false,
+      semanticSelected: isSelected,
+      semanticLabel: tooltip,
+      excludeSemantics: true,
+      mouseCursor: clayCursor([style, theme.iconButtonStyle]),
+      builder: (context, states, _) {
+        final layered = RawStyleOf([style, theme.iconButtonStyle], states);
+        // The ball's side (a style's `minimumSize` names it, as Clay's
+        // always has), then the style's sizes on each axis they give.
+        Size box(double side) => layered.sizeOf(Size.square(side));
+        final disabled = states.contains(WidgetState.disabled);
+        final pressed = states.contains(WidgetState.pressed);
+        final focused = states.contains(WidgetState.focused);
+        final on = isSelected ?? false;
+        final side = layered.minimumSize?.height ?? theme.controlHeight - 4;
+        final glyph = layered.iconSize ?? 20;
+        if (_kind == _IconKind.plain) {
           final colour =
               layered.foregroundColor ??
               (disabled
                   ? c.textDisabled
                   : on
-                  ? c.onColor(layered.backgroundColor ?? clayChosenFill(c))
-                  : filled
-                  ? c.onColor(fill)
+                  ? c.accentText
                   : c.text);
           return clayTapTarget(
             context,
@@ -752,7 +678,17 @@ class ClayIconButton extends StatelessWidget {
             child: SizedBox.fromSize(
               size: box(side),
               child: AnimatedClaySurface(
-                decoration: face,
+                // A bare glyph shows its press and its focus as a small well
+                // opening under it.
+                decoration: ClaySurfaceDecoration.well(c, radius: side / 2)
+                    .copyWith(
+                      lightOpacity: pressed || focused ? null : 0,
+                      shadeOpacity: pressed || focused ? null : 0,
+                      color: pressed || focused
+                          ? null
+                          : c.well.withValues(alpha: 0),
+                      focus: focused ? 1 : 0,
+                    ),
                 child: Center(
                   child: IconTheme.merge(
                     data: IconThemeData(size: glyph, color: colour),
@@ -762,9 +698,69 @@ class ClayIconButton extends StatelessWidget {
               ),
             ),
           );
-        },
-      ),
+        }
+        final filled = _kind == _IconKind.filled;
+        final fill = layered.backgroundColor ?? (filled ? c.accent : c.clay);
+        ClaySurfaceDecoration face;
+        if (disabled) {
+          face = ClaySurfaceDecoration.flat(
+            c,
+            radius: side / 2,
+          ).copyWith(shadowOpacity: 0);
+        } else if (on) {
+          // Held on, the ball warms toward the accent (or takes its style's
+          // fill): what is chosen takes colour and stands up.
+          face = ClaySurfaceDecoration.raised(
+            c,
+            color: layered.backgroundColor ?? clayChosenFill(c),
+            radius: side / 2,
+          );
+        } else {
+          face = ClaySurfaceDecoration.raised(c, color: fill, radius: side / 2);
+        }
+        face =
+            clayStyledDecoration(
+              face,
+              theme,
+              layered,
+              RawCorner.medium,
+              own: side / 2,
+            ).copyWith(
+              press: pressed ? 1 : 0,
+              lift: states.contains(WidgetState.hovered) ? 0.6 : 0,
+              focus: focused ? 1 : 0,
+            );
+        final colour =
+            layered.foregroundColor ??
+            (disabled
+                ? c.textDisabled
+                : on
+                ? c.onColor(layered.backgroundColor ?? clayChosenFill(c))
+                : filled
+                ? c.onColor(fill)
+                : c.text);
+        return clayTapTarget(
+          context,
+          layered,
+          child: SizedBox.fromSize(
+            size: box(side),
+            child: AnimatedClaySurface(
+              decoration: face,
+              child: Center(
+                child: IconTheme.merge(
+                  data: IconThemeData(size: glyph, color: colour),
+                  child: icon,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
+    // A tooltip an app put round the ball stands in its own one's place.
+    return tooltip.isEmpty || RawTooltipSemantics.isRound(context)
+        ? ball
+        : ClayTooltip(message: tooltip, child: ball);
   }
 
   @override

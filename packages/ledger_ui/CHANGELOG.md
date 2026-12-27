@@ -1,3 +1,9 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `LedgerTooltip` says the same. On the web it heard it twice.
+
 ## 5.6.0
 
 ### Added

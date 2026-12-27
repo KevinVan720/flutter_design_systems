@@ -265,6 +265,13 @@ class StudioTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // A toast's key stands over the app's navigator, with no overlay to show a
+    // readout in: a screen reader alone hears the message.
+    if (Overlay.maybeOf(context) == null) {
+      return RawTooltipSemantics(
+        child: Semantics(tooltip: message, child: child),
+      );
+    }
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final layered = RawStyleOf([style, theme.components.tooltip], const {});

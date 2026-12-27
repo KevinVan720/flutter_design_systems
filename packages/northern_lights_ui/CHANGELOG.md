@@ -1,3 +1,7 @@
+## 0.2.1
+
+- A screen reader hears a control's name once where its `AuroraTooltip` says the same. On the web it heard it twice.
+
 ## 0.2.0
 
 - `AuroraSlideToConfirm` and `AuroraHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take

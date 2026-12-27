@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears the name of any control once where its `Fluent2Tooltip` says the same, not only an icon
+  button's.
+
 ## 5.6.0
 
 ### Added

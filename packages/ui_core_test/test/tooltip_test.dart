@@ -26,7 +26,7 @@ class _IconButton extends StatelessWidget {
       onPressed: () {},
       builder: (context, states, _) => const SizedBox.square(dimension: 48),
     );
-    return RawTooltipSemantics.wordsRound(context) == name
+    return RawTooltipSemantics.isRound(context)
         ? button
         : _tooltip(Text(name), button, message: name);
   }

@@ -34,8 +34,12 @@ import 'package:flutter_test/flutter_test.dart';
 /// [iconButton] makes an icon button whose tooltip says the button's own name.
 ///
 /// Set [iconButtonShowsName] where [iconButton] gives a bare button, one that
-/// shows its name by itself. An app may have put a tooltip with the same words
-/// round it: that shows one tooltip, not two.
+/// shows its name by itself. An app may have put a tooltip of its own round it:
+/// that one shows then, and the button's does not.
+///
+/// [menu] makes a menu with one item, opened by an icon button whose tooltip
+/// says the button's name: the tooltip goes as the menu opens, and Escape then
+/// closes the menu. Null leaves these tests out.
 ///
 /// Flutter's `RawTooltip` shows nothing when its `semanticsTooltip` is an empty
 /// string. A rich tooltip that has nothing to add for a screen reader has to
@@ -47,6 +51,7 @@ void testTooltip({
   Widget Function(String words, Widget child)? richTooltip,
   required Widget Function(String name) iconButton,
   bool iconButtonShowsName = false,
+  Widget Function(String name, String item)? menu,
 }) {
   const child = SizedBox.square(dimension: 48);
 
@@ -135,9 +140,87 @@ void testTooltip({
       semantics.dispose();
     });
   }
+
+  if (menu != null) {
+    const item = 'Delete';
+
+    Future<void> openedAlone(WidgetTester tester) async {
+      await _wait(tester);
+      expect(find.text(item), findsWidgets, reason: 'The menu is not open.');
+      expect(_shown, findsNothing, reason: 'The tooltip is over the menu.');
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await _wait(tester);
+      expect(find.text(item), findsNothing, reason: 'Escape leaves it open.');
+    }
+
+    // On the web, with its semantics on, a click arrives as this action and no
+    // pointer comes down.
+    for (final (mouseIs, rests) in [('at rest', true), ('just in', false)]) {
+      testWidgets("a menu's tooltip goes as a screen reader opens the menu, "
+          'the mouse $mouseIs', (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, menu(_words, item));
+        final mouse = await rest(tester);
+        expect(_shown, findsWidgets);
+        if (!rests) {
+          await mouse.moveTo(Offset.zero);
+          await _wait(tester);
+          await mouse.moveTo(tester.getCenter(find.byKey(_tipped)));
+          await tester.pump(const Duration(milliseconds: 20));
+        }
+        final key = find.semantics.byAction(SemanticsAction.tap).evaluate();
+        tester.semantics.tap(
+          find.semantics.byPredicate((node) => node == key.last),
+        );
+        await openedAlone(tester);
+        semantics.dispose();
+      });
+    }
+
+    testWidgets("a menu's tooltip goes as Enter opens the menu", (
+      tester,
+    ) async {
+      await show(tester, menu(_words, item));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await _wait(tester);
+      expect(_shown, findsWidgets);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await openedAlone(tester);
+    });
+  }
+
+  if (iconButtonShowsName) {
+    testWidgets(
+      "an app's tooltip round a button shows in place of the button's "
+      'name',
+      (tester) async {
+        final semantics = tester.ensureSemantics();
+        await show(tester, tooltip(_others, iconButton(_words)));
+        expect(_heard(tester), [_words, _others]);
+        semantics.dispose();
+
+        final mouse = await rest(tester);
+        final others = find.textContaining(
+          RegExp(_others, caseSensitive: false),
+          findRichText: true,
+        );
+        expect(others, findsWidgets);
+        expect(_shown, findsNothing);
+        await mouse.moveTo(Offset.zero);
+        await _wait(tester);
+        expect(others, findsNothing);
+
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await _wait(tester);
+        expect(others, findsWidgets);
+        expect(_shown, findsNothing);
+      },
+    );
+  }
 }
 
 const _tipped = ValueKey<String>('ui_core_test tipped');
+const _others = 'Press again to stop';
 const _words = 'Start a timer';
 
 // As the design system writes them, in capitals too.

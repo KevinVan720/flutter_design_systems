@@ -1,3 +1,7 @@
+## 0.4.2
+
+- A screen reader hears a control's name once where its `GlassTooltip` says the same. On the web it heard it twice.
+
 ## 0.4.1
 
 - **A large title can stand in the row of the buttons**, as in the App Store and Music on an iPhone: `titleInRow: true` beside `large: true` on

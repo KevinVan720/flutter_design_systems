@@ -1,3 +1,17 @@
+## 3.18.0
+
+### Added
+
+- `RawTooltipSemantics` round a `RawTooltip`: a screen reader hears the tooltip with its control, as in a
+  `MergeSemantics`, and a tooltip that repeats the control's name isn't heard. On the web "Save" on a Save button was
+  "Save Save". `RawTooltipSemantics.isRound` tells a control that shows its own name whether an app has put a tooltip
+  round it.
+
+### Fixed
+
+- A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
+  control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+
 ## 3.17.0
 
 ### Added

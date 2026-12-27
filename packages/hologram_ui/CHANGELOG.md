@@ -1,3 +1,9 @@
+## 5.4.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `HologramTooltip` says the same. On the web it heard it twice.
+
 ## 5.4.0
 
 ### Added

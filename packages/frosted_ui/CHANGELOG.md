@@ -1,3 +1,10 @@
+## 5.9.1
+
+### Changed
+
+- Needs ui_core 3.18.0, which has what `FrostedTooltip` did by itself: a tooltip that repeats its control's name is
+  heard once.
+
 ## 5.9.0
 
 ### Added

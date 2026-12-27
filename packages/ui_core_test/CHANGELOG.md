@@ -1,3 +1,11 @@
+## 2.9.0
+
+### Changed
+
+- `testTooltip` checks more: an icon button's tooltip shows once, for the keyboard's focus too, and a screen reader
+  hears the name once. `iconButtonShowsName` for a button that shows its name by itself, and `menu` for a menu on such
+  a button, whose tooltip has to go as the menu opens. It needs ui_core 3.18.0.
+
 ## 2.8.0
 
 ### Added

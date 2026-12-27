@@ -6,12 +6,18 @@ void main() {
   testTooltip(
     app: (home) => BrutalApp(home: home),
     tooltip: (message, child) => BrutalTooltip(message: message, child: child),
-    iconButton: (name) => BrutalTooltip(
-      message: name,
-      child: BrutalIconButton(
+    iconButton: (name) => BrutalIconButton(
+      icon: const SizedBox.square(dimension: 20),
+      tooltip: name,
+      onPressed: () {},
+    ),
+    iconButtonShowsName: true,
+    menu: (name, item) => BrutalMenu(
+      items: [BrutalMenuItem(label: Text(item), onPressed: () {})],
+      builder: (context, toggle, open) => BrutalIconButton(
         icon: const SizedBox.square(dimension: 20),
         tooltip: name,
-        onPressed: () {},
+        onPressed: toggle,
       ),
     ),
   );

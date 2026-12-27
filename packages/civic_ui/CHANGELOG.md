@@ -1,3 +1,10 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `CivicTooltip` says the same, also without
+  `excludeFromSemantics`.
+
 ## 5.6.0
 
 ### Added
