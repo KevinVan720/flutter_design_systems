@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/physics.dart' show FrictionSimulation;
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawHaptics, RawValueHandle;
+import 'package:ui_core/ui_core.dart'
+    show RawHaptics, RawValueHandle, RawWidgetsLocalizations;
 
 import 'faint.dart';
 import 'glass.dart' show GlassScope, GlassShape, accentTone;
@@ -267,7 +268,8 @@ class _GlassRulerState extends State<GlassRuler>
         digits = point < 0 || written.endsWith('.0')
             ? 0
             : math.min(3, written.length - point - 1);
-    return passed.toStringAsFixed(digits);
+    return RawWidgetsLocalizations.of(context)
+        .formatDecimal(passed, fractionDigits: digits);
   }
 
   @override

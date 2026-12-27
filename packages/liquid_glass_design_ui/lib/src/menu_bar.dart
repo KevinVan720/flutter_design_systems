@@ -16,6 +16,7 @@ import 'package:ui_core/ui_core.dart'
 
 import 'desk_menu.dart';
 import 'menu_item.dart';
+import 'over_all.dart';
 import 'resize.dart';
 import 'tones.dart';
 
@@ -146,7 +147,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
 
   // Where title [i]'s menu drops, in the overlay's coordinates: its leading side 17 before the title's words, 1 under the bar.
   DeskAnchor? _anchor(int i) {
-    final overlay = Overlay.of(context).context.findRenderObject(),
+    final overlay = overlayOver(context).context.findRenderObject(),
         words = _words[i].currentContext?.findRenderObject();
     final bar = _bar.currentContext?.findRenderObject();
     if (overlay is! RenderBox || words is! RenderBox || bar is! RenderBox) {
@@ -163,7 +164,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
   }
 
   Rect? _hole() {
-    final overlay = Overlay.of(context).context.findRenderObject(),
+    final overlay = overlayOver(context).context.findRenderObject(),
         bar = _bar.currentContext?.findRenderObject();
     if (overlay is! RenderBox || bar is! RenderBox) return null;
     return bar.localToGlobal(Offset.zero, ancestor: overlay) & bar.size;
@@ -345,6 +346,7 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
         children: [
           RawPopover(
             controller: _popover,
+            useRootOverlay: goesOver(context),
             trigger: RawPopoverTrigger.manual,
             blockSemantics: false,
             consumeOutsideTaps: false,
@@ -366,18 +368,20 @@ class _GlassMenuBarState extends State<GlassMenuBar> with ClosesOnResize {
               if (open == null || anchor == null) {
                 return const SizedBox.shrink();
               }
-              return deskStage(
-                context,
-                DeskMenu(
-                  key: ValueKey(open),
-                  items: menus[open].items!,
-                  anchor: anchor,
-                  onClose: _close,
-                  brightness: widget.brightness,
-                  label: menus[open].label,
-                  keys: _keys,
-                  hole: _hole(),
-                  onAcross: (step) => _show(_wrap(open + step), keys: true),
+              return OverScreen(
+                builder: (context) => deskStage(
+                  context,
+                  DeskMenu(
+                    key: ValueKey(open),
+                    items: menus[open].items!,
+                    anchor: anchor,
+                    onClose: _close,
+                    brightness: widget.brightness,
+                    label: menus[open].label,
+                    keys: _keys,
+                    hole: _hole(),
+                    onAcross: (step) => _show(_wrap(open + step), keys: true),
+                  ),
                 ),
               );
             },

@@ -149,7 +149,8 @@ void main() {
       final before = t.state(words);
       await t.tap(words);
       await t.pump();
-      expect(opened, [true]);
+      // It begins with the keyboard.
+      expect(opened, isEmpty);
       await keyboard(
         t,
         page,
@@ -161,6 +162,7 @@ void main() {
           reason: 'with the keyboard at $high',
         ),
       );
+      expect(opened, [true]);
       expect(field(t), const Rect.fromLTWH(8, 509, 344, 48));
       expect(close(t), const Rect.fromLTWH(364, 509, 48, 48));
       expect(t.state(words), same(before), reason: 'one field the whole way');
@@ -384,6 +386,78 @@ void main() {
     expect(field(t), const Rect.fromLTWH(8, 509, 344, 48));
     expect(close(t), const Rect.fromLTWH(364, 509, 48, 48));
   });
+
+  testWidgets(
+    "nothing of it is drawn before the phone's keyboard sets off, and the "
+    'page goes with it',
+    (t) async {
+      await ready0(t);
+      t.view
+        ..physicalSize = const Size(420, 912)
+        ..devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      var open = false;
+      final focus = FocusNode();
+      addTearDown(focus.dispose);
+      await t.pumpWidget(
+        GlassApp(
+          home: StatefulBuilder(
+            builder: (context, setState) => Stack(
+              children: [
+                GlassBarRoom(
+                  bar: GlassNavigationBar(
+                    title: const Text('Trees'),
+                    shown: !open,
+                  ),
+                  builder: (context, top) => Padding(
+                    padding: EdgeInsets.only(top: top),
+                    child: const Text('Elm'),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: GlassToolbar(
+                    children: [
+                      button('Filter'),
+                      GlassToolbarSearch(
+                        focusNode: focus,
+                        onOpenChanged: (now) => setState(() => open = now),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final top = t.getTopLeft(find.text('Elm')), rest = field(t);
+      focus.requestFocus();
+      await t.idle();
+      await t.pump();
+      var painted = 0;
+      debugOnProfilePaint = (_) => painted++;
+      // The phone stands still for one long picture as its keyboard comes.
+      for (final ms in [8, 8, 70, 8]) {
+        await t.pump(Duration(milliseconds: ms));
+      }
+      debugOnProfilePaint = null;
+      expect((open, painted), (false, 0));
+      t.view.viewInsets = const FakeViewPadding(bottom: 12);
+      for (var i = 0; i < 3; i++) {
+        await t.pump(const Duration(milliseconds: 8));
+      }
+      expect(open, isTrue);
+      expect(field(t).width, isNot(rest.width));
+      expect(t.getTopLeft(find.text('Elm')).dy, lessThan(top.dy));
+      t.view.viewInsets = const FakeViewPadding(bottom: 336);
+      await t.pumpAndSettle();
+      expect(field(t).bottom, moreOrLessEquals(912 - 336 - 8));
+    },
+  );
 
   testWidgets('it sets off with the keyboard, and by itself where none comes', (
     t,

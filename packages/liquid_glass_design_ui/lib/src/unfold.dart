@@ -26,6 +26,7 @@ import 'group.dart';
 import 'hover.dart';
 import 'laws.dart';
 import 'motion.dart';
+import 'over_all.dart';
 import 'page.dart';
 import 'passage.dart';
 import 'popover.dart' show overlayOrigin;
@@ -997,9 +998,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
     if (widget.open) {
       if (!_inside.hasFocus) _before = FocusManager.instance.primaryFocus;
       final box = _place.currentContext!.findRenderObject()! as RenderBox,
-          stage = Overlay.of(context).context.findRenderObject()! as RenderBox;
-      final safe =
-              MediaQuery.paddingOf(context) + MediaQuery.viewInsetsOf(context),
+          stage = overlayOver(context).context.findRenderObject()! as RenderBox;
+      final safe = paddingOver(context) + insetsOver(context),
           more = RawPopoverPadding.of(context);
       _inset = Offset(safe.left + more.left, safe.top + more.top);
       final column = context
@@ -1401,6 +1401,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     }
     return RawPopover(
       controller: _menu,
+      useRootOverlay: goesOver(context),
       trigger: RawPopoverTrigger.manual,
       arrowKeyNavigation: true,
       focusOnOpen: false,
@@ -1429,8 +1430,10 @@ class _GlassUnfoldState extends State<GlassUnfold>
           setState(() => _away = false);
         }
       },
-      overlayBuilder: (context, info) =>
-          _stageOf(context, info.maxSize, look, pane, dpr, moves),
+      overlayBuilder: (_, info) => OverScreen(
+        builder: (context) =>
+            _stageOf(context, info.maxSize, look, pane, dpr, moves),
+      ),
       anchorBuilder: (context, _) => Semantics(
         container: true,
         explicitChildNodes: !widget.button,

@@ -107,6 +107,20 @@ class GlassScrollEdge extends StatelessWidget {
   bool get _softly => style == GlassScrollEdgeStyle.soft && !flat && !_backing;
 }
 
+/// Tells the bars in [child] to blur nothing under them, with less transparency either: over a picture on a plain page they would smear it over
+/// the page. Not exported.
+class NoScrollEdge extends InheritedWidget {
+  /// Creates it.
+  const NoScrollEdge({super.key, required super.child});
+
+  /// Whether bars at [context] have none.
+  static bool of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<NoScrollEdge>() != null;
+
+  @override
+  bool updateShouldNotify(NoScrollEdge old) => false;
+}
+
 // How an edge looks: see [GlassScrollEdge]. The page is the colour of its veil.
 typedef _Look = ({
   double dark,

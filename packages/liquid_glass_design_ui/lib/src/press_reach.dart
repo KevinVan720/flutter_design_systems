@@ -8,6 +8,11 @@ import 'package:ui_core/ui_core.dart' show RawPressReach;
 /// trackpad until it leaves the box, as a Mac's controls track it. Both press again when the pointer comes back within.
 const buttonReach = RawPressReach.beyondEdge(70);
 
+/// A bar's button's, which a bar gives what is in its row, a sidebar's head too: a finger keeps the press until it is 25 points past the
+/// edge, as Apple's bar buttons keep theirs (on iOS 27.2 SwiftUI's toolbar button lets go 20 to 25 points past the circle it draws, UIKit's
+/// bar button item 25 to 30); a mouse or a trackpad as a button's.
+const barReach = RawPressReach.beyondEdge(25);
+
 /// A row's or a cell's: let go at its own edge, as Apple's list rows are (SwiftUI's List and UITableView), so that a press slid on to
 /// the next row, or the next answer of an alert, chooses neither.
 const rowReach = RawPressReach.beyondEdge(0);

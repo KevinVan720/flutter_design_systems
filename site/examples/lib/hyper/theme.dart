@@ -1,6 +1,6 @@
-import 'package:hyper_ui/hyper_ui.dart';
-import 'package:stint_hyper/design/theme.dart';
-export 'package:hyper_ui/hyper_ui.dart' show hyperLoadFonts;
+import 'package:hyper_design_ui/hyper_design_ui.dart';
+import 'package:stint_hyper_design/design/theme.dart';
+export 'package:hyper_design_ui/hyper_design_ui.dart' show hyperLoadFonts;
 
 Widget wrapLook(
   Brightness brightness,

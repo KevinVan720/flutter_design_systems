@@ -37,6 +37,9 @@ void main() {
                 ..addFont(rootBundle.load('assets/IBMPlexSans-400.ttf'))
                 ..addFont(rootBundle.load('assets/IBMPlexSans-600.ttf')))
               .load();
+          await (FontLoader(
+            'Plex Mono',
+          )..addFont(rootBundle.load('assets/IBMPlexMono-400.ttf'))).load();
         });
         await t.pumpWidget(
           WidgetsApp(

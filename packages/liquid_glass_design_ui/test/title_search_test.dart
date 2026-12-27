@@ -644,8 +644,10 @@ void main() {
       ),
     );
     focus.requestFocus();
-    await t.pump();
-    await t.pump();
+    // It waits for a keyboard first.
+    for (var i = 0; i < 8; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
     expect(t.takeException(), isA<AssertionError>());
     await t.pumpWidget(const SizedBox());
   }, variant: _iPhone);

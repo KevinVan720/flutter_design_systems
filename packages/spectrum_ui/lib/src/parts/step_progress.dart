@@ -1,0 +1,216 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../icons/icons.dart';
+import '../surface/face.dart';
+import '../theme/style.dart';
+import '../theme/theme.dart';
+import 'common.dart';
+
+/// How far a task of a few steps has come: a check on what is done, a filled
+/// disc on the step that is under way.
+///
+/// ```dart
+/// const SpectrumStepProgress(
+///   steps: ['Account', 'Workspace', 'People'],
+///   current: 1,
+/// )
+/// ```
+///
+/// {@category Navigation}
+class SpectrumStepProgress extends StatelessWidget {
+  /// [steps] with [current] under way.
+  const SpectrumStepProgress({
+    super.key,
+    required this.steps,
+    required this.current,
+    this.style,
+  });
+
+  /// The steps' names.
+  final List<String> steps;
+
+  /// The step under way; the first is 0. As many as there are steps: all are
+  /// done.
+  final int current;
+
+  /// Its look over [SpectrumThemeData.stepProgressStyle]: the faces and the words.
+  final SpectrumStyle? style;
+
+  static const double _size = 24;
+
+  @override
+  Widget build(BuildContext context) {
+    final layers = [style, SpectrumTheme.of(context).stepProgressStyle];
+    final words = RawWidgetsLocalizations.of(context);
+    final n = steps.length;
+    final rest = SpectrumPart(context, layers, const {});
+    final c = rest.colors;
+    final quiet = rest.type.ui.s;
+    Widget step(int i, Widget child) => Semantics(
+      container: true,
+      label: steps[i],
+      value: i < current ? words.doneButtonLabel : null,
+      selected: i == current,
+      hint: words.positionLabel(i + 1, n),
+      excludeSemantics: true,
+      child: child,
+    );
+    Widget mark(int i) => _mark(
+      SpectrumPart(context, layers, {if (i == current) WidgetState.selected}),
+      i,
+      words.formatDecimal(i + 1),
+    );
+    Widget name(int i, TextAlign align) => Text(
+      steps[i],
+      textAlign: align,
+      style: rest.text(
+        i == current ? spectrumWeight(quiet, 700) : quiet,
+        i == current ? c.heading : c.subdued,
+      ),
+    );
+    Widget line({required bool done}) =>
+        ColoredBox(color: done ? c.body : c.gray[300]);
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!_fits(context, constraints.maxWidth / n - 8, quiet)) {
+          // Under each other, each beside its name.
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (var i = 0; i < n; i++) ...[
+                if (i > 0)
+                  Padding(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: _size / 2 - 1,
+                      vertical: 5,
+                    ),
+                    child: SizedBox(
+                      width: 2,
+                      height: 12,
+                      child: line(done: i <= current),
+                    ),
+                  ),
+                step(
+                  i,
+                  Row(
+                    children: [
+                      mark(i),
+                      const SizedBox(width: 12),
+                      Expanded(child: name(i, TextAlign.start)),
+                    ],
+                  ),
+                ),
+              ],
+            ],
+          );
+        }
+        Widget beside({required bool shown, required bool done}) => Expanded(
+          child: shown
+              ? SizedBox(height: 2, child: line(done: done))
+              : const SizedBox.shrink(),
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (var i = 0; i < n; i++)
+              Expanded(
+                child: step(
+                  i,
+                  Column(
+                    children: [
+                      Row(
+                        children: [
+                          beside(shown: i > 0, done: i <= current),
+                          const SizedBox(width: 6),
+                          mark(i),
+                          const SizedBox(width: 6),
+                          beside(shown: i < n - 1, done: i < current),
+                        ],
+                      ),
+                      const SizedBox(height: 7),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: name(i, TextAlign.center),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  // Whether every word of the names has room in [width].
+  bool _fits(BuildContext context, double width, TextStyle style) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      locale: Localizations.maybeLocaleOf(context),
+    );
+    try {
+      return steps.every((name) {
+        painter
+          ..text = TextSpan(text: name, style: style)
+          ..layout();
+        return painter.minIntrinsicWidth <= width;
+      });
+    } finally {
+      painter.dispose();
+    }
+  }
+
+  Widget _mark(SpectrumPart part, int index, String number) {
+    final c = part.colors;
+    final here = index == current;
+    final done = index < current;
+    return part.surface(
+      SpectrumFace(
+        fill: here
+            ? c.fill(c.accent)
+            : done
+            ? c.body
+            : c.base.withValues(alpha: 0),
+        line: here || done ? null : c.gray[300],
+        lineWidth: 2,
+        radius: _size / 2,
+      ),
+      child: SizedBox.square(
+        dimension: _size,
+        child: Center(
+          child: done
+              ? SpectrumIcon(
+                  SpectrumIcons.checkmark,
+                  size: 14,
+                  applyTextScaling: false,
+                  color: part.iconInk(c.gray[25]),
+                )
+              : Text(
+                  number,
+                  textScaler: TextScaler.noScaling,
+                  style: part.type.ui.xs.copyWith(
+                    color: here ? const Color(0xFFFFFFFF) : c.subdued,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(IterableProperty<String>('steps', steps))
+      ..add(IntProperty('current', current))
+      ..add(
+        DiagnosticsProperty<SpectrumStyle>('style', style, defaultValue: null),
+      );
+  }
+}

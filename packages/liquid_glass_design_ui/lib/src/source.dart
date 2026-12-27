@@ -9,6 +9,7 @@ import 'change.dart';
 import 'concentric.dart';
 import 'glass.dart';
 import 'motion.dart';
+import 'over_all.dart';
 
 /// Marks a card, a picture or a row that a sheet or a page can grow out of, by its [key].
 ///
@@ -169,7 +170,7 @@ typedef Source = ({SourceBox box, bool bar});
 /// The piece of the page with this [key] on the page of [context], as far as it can be seen: null where there is none, or where it has been
 /// scrolled away or lies on a tab that isn't shown. A key may be on several pages, but on one page only once.
 Source? sourceOf(Key key, BuildContext context) {
-  final overlay = Overlay.of(context).context;
+  final overlay = overlayOver(context).context;
   return sourceIn(
     key,
     ModalRoute.of(context)?.subtreeContext ?? overlay,
@@ -231,7 +232,7 @@ bool _seen(RenderBox box, RenderObject over) {
 
 /// Where [source] lies in the overlay of [context].
 Rect placeOf(SourceBox source, BuildContext context) =>
-    placeIn(source, Overlay.of(context).context.findRenderObject()!);
+    placeIn(source, overlayOver(context).context.findRenderObject()!);
 
 /// Where [source] lies on what [over] draws.
 Rect placeIn(SourceBox source, RenderObject over) => boxIn(source, over);

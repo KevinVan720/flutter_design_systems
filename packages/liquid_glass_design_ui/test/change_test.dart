@@ -19,6 +19,7 @@ void main() {
         thin: 0.0,
         glass: true,
         amount: null,
+        face: null,
       ),
       dark = (
         kind: GlassKind.regular,
@@ -33,6 +34,7 @@ void main() {
         thin: 0.0,
         glass: true,
         amount: null,
+        face: null,
       );
 
   testWidgets('one look turns evenly into another', (t) async {

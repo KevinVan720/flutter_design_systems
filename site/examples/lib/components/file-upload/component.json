@@ -2,6 +2,12 @@
   "order": 31,
   "group": "Inputs",
   "title": "File upload",
+  "lookPreviewHeights": {
+    "spectrum": {
+      "previewHeight": 300,
+      "phonePreviewHeight": 300
+    }
+  },
   "examples": {
     "attach-file": "Attach a file"
   }
