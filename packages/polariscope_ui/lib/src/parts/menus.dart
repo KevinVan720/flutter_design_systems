@@ -24,6 +24,7 @@ class PolariscopeMenuEntry {
   /// [children].
   const PolariscopeMenuEntry({
     required this.label,
+    this.labelWidget,
     this.onPressed,
     this.children,
     this.icon,
@@ -34,6 +35,7 @@ class PolariscopeMenuEntry {
   /// A line between groups of items.
   const PolariscopeMenuEntry.divider()
     : label = '',
+      labelWidget = null,
       onPressed = null,
       children = null,
       icon = null,
@@ -43,6 +45,9 @@ class PolariscopeMenuEntry {
 
   /// Its words.
   final String label;
+
+  /// What it draws in place of [label], which stays its name; null: [label].
+  final Widget? labelWidget;
 
   /// What it does; null with no [children] disables it.
   final VoidCallback? onPressed;
@@ -66,6 +71,7 @@ class PolariscopeMenuEntry {
       ? const RawMenuEntry.divider()
       : RawMenuEntry(
           label: label,
+          labelWidget: labelWidget,
           leading: icon,
           onPressed: onPressed,
           shortcut: shortcut,
@@ -192,6 +198,7 @@ class PolariscopeMenuBar extends StatelessWidget {
 /// A menu's row for [entry] in [states].
 Widget _row(RawMenuEntry entry, Set<WidgetState> states) => PolariscopeMenuItem(
   label: entry.label,
+  labelWidget: entry.labelWidget,
   states: {
     ...states,
     if (entry.onPressed == null && entry.children == null) WidgetState.disabled,

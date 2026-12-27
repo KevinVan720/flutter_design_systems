@@ -231,6 +231,7 @@ class PolariscopeDataTable<R> extends StatelessWidget {
     required this.cellBuilder,
     this.selectable = true,
     this.onActivate,
+    this.detailBuilder,
     this.flexOf,
     this.selectAllLabel = 'Select all',
     this.style,
@@ -252,6 +253,11 @@ class PolariscopeDataTable<R> extends StatelessWidget {
 
   /// Called when a row is opened (Enter, or a double tap).
   final ValueChanged<R>? onActivate;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. The [controller] knows which rows are open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// A column's share of the width; 1 when null.
   final int Function(PolariscopeDataColumn<R> column)? flexOf;
@@ -314,198 +320,339 @@ class PolariscopeDataTable<R> extends StatelessWidget {
       return w + (column.sortable ? 20 : 0) + 26;
     }
 
-    return AtLeastWide(
-      // The least width at which the flex split still gives every column
-      // its floor: the column that needs most for its share sets it.
-      minWidth:
-          controller.columns.fold<double>(0, (most, c) {
-            final shares = controller.columns.fold<int>(
-              0,
-              (n, d) => n + flex(d),
-            );
-            return math.max(
-              most,
-              math.max(flex(c) * floor, heading(c)) * shares / flex(c),
-            );
-          }) +
-          (selectable ? 40 : 0),
-      child: FocusTraversalGroup(
-        policy: WidgetOrderTraversalPolicy(
-          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-              ?.requestFocusCallback,
-        ),
-        child: ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) => Calm(
-            child: RawDataTable<R>(
-              controller: controller,
-              selectable: selectable,
-              onActivate: onActivate,
-              headerRowBuilder: (context, cells) => DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(
-                    bottom: BorderSide(color: c.inkSoft.withValues(alpha: 0.5)),
-                  ),
+    // The chevrons' column, at the rows' start: a finger's width.
+    final chevrons = detailBuilder == null
+        ? 0.0
+        : RawTapTargets.of(context).touch.width;
+    // The least width at which the flex split still gives every column its
+    // floor: the column that needs most for its share sets it.
+    final least =
+        controller.columns.fold<double>(0, (most, c) {
+          final shares = controller.columns.fold<int>(0, (n, d) => n + flex(d));
+          return math.max(
+            most,
+            math.max(flex(c) * floor, heading(c)) * shares / flex(c),
+          );
+        }) +
+        (selectable ? 40 : 0) +
+        chevrons;
+    return LayoutBuilder(
+      builder: (context, box) => AtLeastWide(
+        minWidth: least,
+        child: FocusTraversalGroup(
+          policy: WidgetOrderTraversalPolicy(
+            requestFocusCallback: FocusTraversalGroup.maybeOf(context)
+                ?.requestFocusCallback,
+          ),
+          child: ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) => Calm(
+              child: RawDataTable<R>(
+                controller: controller,
+                selectable: selectable,
+                onActivate: onActivate,
+                detailBuilder: detailBuilder,
+                // Scrolled sideways, what is inside a row stays in view.
+                viewportWidth: box.maxWidth < least ? box.maxWidth : null,
+                motion: RawMotion.timed(
+                  duration: theme.motion.release,
+                  curve: Curves.easeOutCubic,
                 ),
-                child: Row(
-                  children: [
-                    if (selectable)
-                      Padding(
-                        padding: boxRoom,
-                        child: PolariscopeCheckbox(
-                          value: switch (controller.pageSelection) {
-                            RawDataTableSelection.all => true,
-                            RawDataTableSelection.some => null,
-                            RawDataTableSelection.none => false,
-                          },
-                          tristate: true,
-                          semanticLabel: _selectAll(context),
-                          onChanged: (_) => controller.togglePage(),
-                        ),
+                detailRowBuilder: (context, row, detail, animation) =>
+                    DecoratedBox(
+                      // An open row's line goes under what it opened.
+                      decoration: BoxDecoration(
+                        border: row.index == controller.pageRows.length - 1
+                            ? null
+                            : Border(bottom: BorderSide(color: c.rule)),
                       ),
-                    Expanded(child: flexRow(cells)),
-                  ],
-                ),
-              ),
-              headerBuilder: (context, column, sort, states) {
-                // Hovered, pressed or focused, the heading's words take the full
-                // ink: they sit on the key's tint then, not on the table.
-                final lit =
-                    states.contains(WidgetState.hovered) ||
-                    pressedIn(states) ||
-                    focusedIn(states);
-                // A heading that sorts is a small key round its words, in line
-                // with the cells' words under it.
-                return Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: Align(
-                    alignment: column.numeric
-                        ? AlignmentDirectional.centerEnd
-                        : AlignmentDirectional.centerStart,
-                    child: _RowGround(
-                      states: states,
-                      selected: false,
-                      isKey: true,
-                      child: Padding(
-                        padding: const EdgeInsets.all(6),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child:
-                                  column.labelWidget ??
-                                  ReliefText(
-                                    column.label,
-                                    style: theme.textTheme.caption.copyWith(
-                                      color: sort != null || lit
-                                          ? c.ink
-                                          : c.inkSoft,
-                                      fontVariations: [
-                                        FontVariation.weight(
-                                          sort != null ? 640 : 560,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                      child: SizeTransition(
+                        sizeFactor: animation,
+                        alignment: Alignment.topCenter,
+                        // A plate cut in the table's own, from the row's words on.
+                        child: Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: chevrons,
+                            top: 6,
+                            bottom: 10,
+                          ),
+                          child: Moulding(
+                            mould: Mould(
+                              ground: groundOf(context),
+                              radius: 10,
+                              plate: true,
                             ),
-                            if (column.sortable) ...[
-                              const Gap(4),
-                              IconTheme.merge(
-                                data: IconThemeData(
-                                  size: 16,
-                                  color: sort == null && !lit
-                                      ? c.inkFaint
-                                      : c.ink,
-                                ),
-                                child: theme.glyphs.build(
-                                  context,
-                                  switch (sort) {
-                                    RawSortDirection.ascending =>
-                                      RawGlyph.sortAscending,
-                                    RawSortDirection.descending =>
-                                      RawGlyph.sortDescending,
-                                    null => RawGlyph.sortable,
-                                  },
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
-              cellBuilder: (context, row, column) => Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 12,
-                ),
-                child: Align(
-                  alignment: column.numeric
-                      ? AlignmentDirectional.centerEnd
-                      : AlignmentDirectional.centerStart,
-                  // A cell's plain words keep a halo of the plastic (or of
-                  // the print, on a chosen row): readable under a touch.
-                  child: DefaultTextStyle.merge(
-                    overflow: TextOverflow.ellipsis,
-                    child: relieved(
-                      cellBuilder(context, row, column),
-                      theme.textTheme.body.copyWith(
-                        color: controller.isSelected(row) ? c.onKey : c.ink,
-                        fontFeatures: column.numeric
-                            ? const [FontFeature.tabularFigures()]
-                            : null,
-                      ),
-                      maxLines: 2,
-                    ),
-                  ),
-                ),
-              ),
-              rowBuilder: (context, row, cells) {
-                final last = row.index == controller.pageRows.length - 1;
-                return DecoratedBox(
-                  decoration: BoxDecoration(
-                    border: last
-                        ? null
-                        : Border(bottom: BorderSide(color: c.rule)),
-                  ),
-                  // A chosen row is printed, as every chosen item is; its
-                  // box says so too.
-                  child: _RowGround(
-                    states: row.states,
-                    selected: row.selected,
-                    child: Row(
-                      children: [
-                        if (selectable)
-                          Padding(
-                            padding: boxRoom,
-                            // The row says it is chosen; its box is for the eye.
-                            child: ExcludeFocus(
-                              child: ExcludeSemantics(
-                                child: IgnorePointer(
-                                  child: PolariscopeCheckbox(
-                                    value: row.selected,
-                                    onChanged: (_) {},
+                            child: Padding(
+                              padding: const EdgeInsets.all(12),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: DefaultTextStyle.merge(
+                                  style: theme.textTheme.body.copyWith(
+                                    color: c.ink,
                                   ),
+                                  child: AppContent(child: detail),
                                 ),
                               ),
                             ),
                           ),
-                        Expanded(
-                          child: row.selected
-                              ? Relief(
-                                  ground: c.key,
-                                  printed: true,
-                                  child: flexRow(cells),
-                                )
-                              : flexRow(cells),
                         ),
-                      ],
+                      ),
+                    ),
+                headerRowBuilder: (context, cells) => DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: c.inkSoft.withValues(alpha: 0.5),
+                      ),
                     ),
                   ),
-                );
-              },
+                  child: Row(
+                    children: [
+                      if (chevrons > 0) SizedBox(width: chevrons),
+                      if (selectable)
+                        Padding(
+                          padding: boxRoom,
+                          child: PolariscopeCheckbox(
+                            value: switch (controller.pageSelection) {
+                              RawDataTableSelection.all => true,
+                              RawDataTableSelection.some => null,
+                              RawDataTableSelection.none => false,
+                            },
+                            tristate: true,
+                            semanticLabel: _selectAll(context),
+                            onChanged: (_) => controller.togglePage(),
+                          ),
+                        ),
+                      Expanded(child: flexRow(cells)),
+                    ],
+                  ),
+                ),
+                headerBuilder: (context, column, sort, states) {
+                  // Hovered, pressed or focused, the heading's words take the full
+                  // ink: they sit on the key's tint then, not on the table.
+                  final lit =
+                      states.contains(WidgetState.hovered) ||
+                      pressedIn(states) ||
+                      focusedIn(states);
+                  // A heading that sorts is a small key round its words, in line
+                  // with the cells' words under it.
+                  return Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: Align(
+                      alignment: column.numeric
+                          ? AlignmentDirectional.centerEnd
+                          : AlignmentDirectional.centerStart,
+                      child: _RowGround(
+                        states: states,
+                        selected: false,
+                        isKey: true,
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child:
+                                    column.labelWidget ??
+                                    ReliefText(
+                                      column.label,
+                                      style: theme.textTheme.caption.copyWith(
+                                        color: sort != null || lit
+                                            ? c.ink
+                                            : c.inkSoft,
+                                        fontVariations: [
+                                          FontVariation.weight(
+                                            sort != null ? 640 : 560,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                              ),
+                              if (column.sortable) ...[
+                                const Gap(4),
+                                IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: 16,
+                                    color: sort == null && !lit
+                                        ? c.inkFaint
+                                        : c.ink,
+                                  ),
+                                  child: theme.glyphs.build(
+                                    context,
+                                    switch (sort) {
+                                      RawSortDirection.ascending =>
+                                        RawGlyph.sortAscending,
+                                      RawSortDirection.descending =>
+                                        RawGlyph.sortDescending,
+                                      null => RawGlyph.sortable,
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                cellBuilder: (context, row, column) => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
+                  child: Align(
+                    alignment: column.numeric
+                        ? AlignmentDirectional.centerEnd
+                        : AlignmentDirectional.centerStart,
+                    // A cell's plain words keep a halo of the plastic (or of
+                    // the print, on a chosen row): readable under a touch.
+                    child: DefaultTextStyle.merge(
+                      overflow: TextOverflow.ellipsis,
+                      child: relieved(
+                        cellBuilder(context, row, column),
+                        theme.textTheme.body.copyWith(
+                          color: controller.isSelected(row) ? c.onKey : c.ink,
+                          fontFeatures: column.numeric
+                              ? const [FontFeature.tabularFigures()]
+                              : null,
+                        ),
+                        maxLines: 2,
+                      ),
+                    ),
+                  ),
+                ),
+                rowBuilder: (context, row, cells) {
+                  final last = row.index == controller.pageRows.length - 1;
+                  return DecoratedBox(
+                    decoration: BoxDecoration(
+                      border: last || row.isExpanded
+                          ? null
+                          : Border(bottom: BorderSide(color: c.rule)),
+                    ),
+                    // A chosen row is printed, as every chosen item is; its
+                    // box says so too.
+                    child: _RowGround(
+                      states: row.states,
+                      selected: row.selected,
+                      child: Row(
+                        children: [
+                          if (chevrons > 0)
+                            SizedBox(
+                              width: chevrons,
+                              child: switch (row.toggleExpanded) {
+                                null => null,
+                                final toggle => _RowChevron(
+                                  isOpen: row.isExpanded,
+                                  printed: row.selected,
+                                  onTap: toggle,
+                                ),
+                              },
+                            ),
+                          if (selectable)
+                            Padding(
+                              padding: boxRoom,
+                              // The row says it is chosen; its box is for the eye.
+                              child: ExcludeFocus(
+                                child: ExcludeSemantics(
+                                  child: IgnorePointer(
+                                    child: PolariscopeCheckbox(
+                                      value: row.selected,
+                                      onChanged: (_) {},
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          Expanded(
+                            child: row.selected
+                                ? Relief(
+                                    ground: c.key,
+                                    printed: true,
+                                    child: flexRow(cells),
+                                  )
+                                : flexRow(cells),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The chevron at a row's start, which turns down as the row opens: a small key
+// of plastic, clear at rest. The row itself says whether it is open, and opens
+// by the arrow keys.
+class _RowChevron extends StatefulWidget {
+  const _RowChevron({
+    required this.isOpen,
+    required this.printed,
+    required this.onTap,
+  });
+
+  final bool isOpen;
+
+  /// Whether its row is printed in the key's ink.
+  final bool printed;
+  final VoidCallback onTap;
+
+  @override
+  State<_RowChevron> createState() => _RowChevronState();
+}
+
+class _RowChevronState extends State<_RowChevron> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = PolariscopeTheme.of(context);
+    final c = theme.colors;
+    final turn = Directionality.of(context) == TextDirection.rtl ? -0.25 : 0.25;
+    return ExcludeSemantics(
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapDown: (_) => setState(() => _pressed = true),
+          onTapUp: (_) => setState(() => _pressed = false),
+          onTapCancel: () => setState(() => _pressed = false),
+          onTap: widget.onTap,
+          child: Center(
+            child: SizedBox.square(
+              dimension: 32,
+              child: Moulding(
+                mould: Mould(
+                  ground: groundOf(context),
+                  radius: 16,
+                  residual: 0,
+                  clear: true,
+                ),
+                pressed: _pressed,
+                core: 8,
+                child: Center(
+                  child: AnimatedRotation(
+                    turns: widget.isOpen ? turn : 0,
+                    duration: rawReduceMotionOf(context)
+                        ? Duration.zero
+                        : theme.motion.release,
+                    curve: Curves.easeOutCubic,
+                    child: IconTheme.merge(
+                      data: IconThemeData(
+                        color: widget.printed ? c.onKey : c.inkSoft,
+                        size: 18,
+                      ),
+                      child: theme.glyphs.build(context, RawGlyph.chevronEnd),
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
         ),
