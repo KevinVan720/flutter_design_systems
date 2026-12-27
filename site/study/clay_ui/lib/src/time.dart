@@ -9,9 +9,8 @@ extension _Time on _WorkspaceState {
         title: w.time,
         acts: [
           ?searchAct,
-          if (context.isPhone)
-            kit.signButton(context, StudioSign.add, w.addEntry, addTime)
-          else
+          // A phone begins one beside its bar.
+          if (!context.isPhone)
             kit.button(
               context,
               w.addEntry,
@@ -19,14 +18,10 @@ extension _Time on _WorkspaceState {
               sign: kit.sign(StudioSign.add),
             ),
         ],
-        under: Align(
-          alignment: AlignmentDirectional.centerStart,
-          heightFactor: 1,
-          child: ClayTabBar(
-            selectedIndex: view.index,
-            onTap: (i) => c.showTime(TimeView.values[i]),
-            tabs: [for (final view in TimeView.values) Text(w.timeView(view))],
-          ),
+        under: _Switch(
+          open: view.index,
+          onChanged: (i) => c.showTime(TimeView.values[i]),
+          tabs: [for (final view in TimeView.values) Text(w.timeView(view))],
         ),
       ),
       body: WhenReady(

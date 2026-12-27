@@ -8,9 +8,8 @@ extension _Projects on _WorkspaceState {
       title: w.projects,
       acts: [
         ?searchAct,
-        if (context.isPhone)
-          kit.signButton(context, StudioSign.add, w.newProject, newProject)
-        else
+        // A phone begins one beside its bar.
+        if (!context.isPhone)
           kit.button(
             context,
             w.newProject,
@@ -18,15 +17,11 @@ extension _Projects on _WorkspaceState {
             sign: kit.sign(StudioSign.add),
           ),
       ],
-      under: Align(
-        alignment: AlignmentDirectional.centerStart,
-        heightFactor: 1,
-        child: ClayTabBar(
-          key: projectTabs,
-          selectedIndex: c.projectView.index,
-          onTap: (i) => c.showProjects(ProjectView.values[i]),
-          tabs: [Text(w.projects), Text(w.team)],
-        ),
+      under: _Switch(
+        key: projectTabs,
+        open: c.projectView.index,
+        onChanged: (i) => c.showProjects(ProjectView.values[i]),
+        tabs: [Text(w.projects), Text(w.team)],
       ),
     ),
     body: WhenReady(

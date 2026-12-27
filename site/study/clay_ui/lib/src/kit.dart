@@ -197,32 +197,32 @@ class _ClayKit extends StudioKit {
               counted.isNotEmpty &&
               widthOfAll(context, counted, style) + 26 * counted.length <=
                   box.maxWidth;
-          return Align(
-            alignment: AlignmentDirectional.centerStart,
-            heightFactor: 1,
-            child: ClayTabBar(
-              expand: wide || context.isPhone,
-              selectedIndex: views.open,
-              onTap: views.onChanged,
-              tabs: [
-                for (final (i, name) in views.names.indexed)
-                  fits
-                      ? Text.rich(counted[i], maxLines: 1)
-                      : switch (views.badges[i]) {
-                          (final count, final said) => _saying(
-                            name,
-                            said,
-                            shown: '$name ${context.words.number(count)}',
-                          ),
-                          null => Text(name, maxLines: 1),
-                        },
-              ],
-            ),
+          return _Switch(
+            wide: wide || context.isPhone,
+            open: views.open,
+            onChanged: views.onChanged,
+            tabs: [
+              for (final (i, name) in views.names.indexed)
+                fits
+                    ? Text.rich(counted[i], maxLines: 1)
+                    : switch (views.badges[i]) {
+                        (final count, final said) => _saying(
+                          name,
+                          said,
+                          shown: '$name ${context.words.number(count)}',
+                        ),
+                        null => Text(name, maxLines: 1),
+                      },
+            ],
           );
         },
       ),
     );
   }
+
+  /// Beside the dock.
+  @override
+  bool get newBesideBar => true;
 
   // What a page is made of.
 

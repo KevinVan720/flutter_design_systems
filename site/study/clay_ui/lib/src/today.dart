@@ -8,7 +8,8 @@ extension _Today on _WorkspaceState {
     return _Page(
       topBar: _barOf(
         context,
-        title: w.today,
+        title: w.greeting,
+        facts: [w.weekday(studyToday), w.shortDate(studyToday)].join(w.dot),
         acts: [
           if (searchAct case final search?)
             KeyedSubtree(key: commandSpot, child: search),
@@ -40,60 +41,32 @@ extension _Today on _WorkspaceState {
                 spacing: ClaySpacing.extraLarge,
                 children: children,
               );
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: ClaySpacing.large,
-                children: [
-                  const _Greeting(),
-                  if (wide)
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: ClaySpacing.extraLarge,
-                      children: [
-                        Expanded(
-                          flex: 7,
-                          child: PagePart(
-                            child: column([needs, const AtWorkNow()]),
+              // Room for the shade over the timer.
+              return Padding(
+                padding: const EdgeInsets.only(top: ClaySpacing.small),
+                child: wide
+                    ? Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: ClaySpacing.extraLarge,
+                        children: [
+                          Expanded(
+                            flex: 7,
+                            child: PagePart(
+                              child: column([needs, const AtWorkNow()]),
+                            ),
                           ),
-                        ),
-                        Expanded(
-                          flex: 5,
-                          child: PagePart(child: column([timer, plan])),
-                        ),
-                      ],
-                    )
-                  else
-                    column([timer, needs, plan, const AtWorkNow()]),
-                ],
+                          Expanded(
+                            flex: 5,
+                            child: PagePart(child: column([timer, plan])),
+                          ),
+                        ],
+                      )
+                    : column([timer, needs, plan, const AtWorkNow()]),
               );
             },
           ),
         ),
       ),
-    );
-  }
-}
-
-class _Greeting extends StatelessWidget {
-  const _Greeting();
-
-  @override
-  Widget build(BuildContext context) {
-    final w = context.words;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Facts([w.weekday(studyToday), w.shortDate(studyToday)]),
-        Semantics(
-          header: true,
-          child: Text(
-            w.greeting,
-            style: context.clayTheme.textTheme.display.copyWith(
-              color: context.clayTheme.colors.text,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

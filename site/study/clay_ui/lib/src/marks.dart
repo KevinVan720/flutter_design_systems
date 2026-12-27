@@ -396,7 +396,13 @@ Widget _barOf(
   return ClayTopBar(
     onBack: back,
     actions: acts,
-    bottom: under,
+    // On the line of the switch between the board and the list.
+    bottom: under == null
+        ? null
+        : Padding(
+            padding: const EdgeInsets.only(top: ClaySpacing.small),
+            child: under,
+          ),
     title: Row(
       spacing: ClaySpacing.medium,
       children: [
@@ -421,6 +427,53 @@ Widget _barOf(
       ],
     ),
   );
+}
+
+/// The switch between a page's views, in a trough as every switch here.
+class _Switch extends StatelessWidget {
+  const _Switch({
+    super.key,
+    required this.open,
+    required this.onChanged,
+    this.wide,
+    required this.tabs,
+  });
+
+  final int open;
+  final ValueChanged<int> onChanged;
+  final bool? wide;
+  final List<Widget> tabs;
+
+  static const _inset = 4.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.clayTheme;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      heightFactor: 1,
+      child: ClaySurface(
+        decoration: ClaySurfaceDecoration.well(
+          theme.colors,
+          radius: theme.shapeScheme.corners.medium,
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(_inset),
+          child: ClayTabBar(
+            style: ClayStyle(
+              maximumSize: WidgetStatePropertyAll(
+                Size(double.infinity, theme.controlHeight - 2 * _inset),
+              ),
+            ),
+            expand: wide,
+            selectedIndex: open,
+            onTap: onChanged,
+            tabs: tabs,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// A talk over its field. It runs over the page's margins, so that no piece's
