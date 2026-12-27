@@ -1,17 +1,17 @@
 # cyberdeck_ui
 
-Cyberdeck is a design system for Flutter cut like a cyberdeck: every part a flat box with its corners cut off at 45°,
+Cyberpunk is a design system for Flutter cut like a cyberdeck: every part a flat box with its corners cut off at 45°,
 sized to the part, condensed capitals for words, a chosen thing inverted to a block of the fill colour and the
 keyboard's focus as small pips at the cut corners, across navigation, forms, lists, overlays and charts, dark first,
 each dark theme with its light one.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop in light mode: places at the side, the book list beside the book's form, boxes cut at 45°, a yellow Save on a pale background.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone in light mode: the book list with cut-corner status tags on a pale background, above a navigation bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_light.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in light mode: places at the side, the book list beside the book's form, boxes cut at 45°, a yellow Save on a pale background.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_light.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in light mode: the book list with cut-corner status tags on a pale background, above a navigation bar.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberdeck on a 1024 × 768 desktop in dark mode: the same list and form on near-black, their edges lit in yellow and cyan.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberdeck on a 375 × 812 phone in dark mode: the book list and the navigation bar on near-black.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Cyberpunk on a 1024 × 768 desktop in dark mode: the same list and form on near-black, their edges lit in yellow and cyan.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/cyberdeck_ui/screenshots/phone_dark.webp" width="25.2%" alt="Cyberpunk on a 375 × 812 phone in dark mode: the book list and the navigation bar on near-black.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/cyberdeck/) · [Try it in
@@ -39,12 +39,12 @@ void main() => runApp(
 );
 ```
 
-`CyberdeckApp` is the whole app: Cyberdeck's theme in dark and light mode, its page change, its words and each
+`CyberdeckApp` is the whole app: Cyberpunk's theme in dark and light mode, its page change, its words and each
 language's reading direction, with no other import.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures, in one file: three destinations, a book list
 that opens each book beside it on a wide window and on its own page on a phone, a form that checks its answers and
-takes a date, a dialog answered, and settings with Cyberdeck's palette and Shelf's own.
+takes a date, a dialog answered, and settings with Cyberpunk's palette and Shelf's own.
 
 ## What's inside
 
@@ -59,7 +59,7 @@ takes a date, a dialog answered, and settings with Cyberdeck's palette and Shelf
 
 ## Colour
 
-Cyberdeck ships one palette, its own, acid: an acid-yellow `fill` for the main action and whatever is chosen, a cyan
+Cyberpunk ships one palette, its own, acid: an acid-yellow `fill` for the main action and whatever is chosen, a cyan
 `line` for outlines and focus, a magenta `mark` for charts and counts, on near-black in dark mode and on pale paper in
 light mode.
 
@@ -67,22 +67,22 @@ light mode.
   RawNamedPalette(id: 'neon', label: 'Neon', swatches: [Color(0xFF00A86B), Color(0xFF5B3FC4), Color(0xFFC03A1F)],
   darkSwatches: [Color(0xFF7CFFB2), Color(0xFFB49BFF), Color(0xFFFF5A3D)])`.
 - **A picker.** `CyberdeckPaletteSwatch(palette: palette)` draws a palette as a settings choice shows it. The
-  example's settings offer Cyberdeck's palette and Shelf's own, the swatch after each name as a
+  example's settings offer Cyberpunk's palette and Shelf's own, the swatch after each name as a
   `CyberdeckRadioGroup<RawNamedPalette>`'s `secondaryOf`.
 
 ## Make it yours
 
-Every value Cyberdeck draws is open.
+Every value Cyberpunk draws is open.
 
-- **Dark and light mode.** `CyberdeckApp(brightness:)` left null follows the device; `Brightness.dark` or `Brightness.light`
-  pins it.
+- **Dark and light mode.** `CyberdeckApp(brightness:)` left null follows the device; `Brightness.dark` or
+  `Brightness.light` pins it.
 - **Your own colours.** `CyberdeckThemeData.from(brightness:, fill:, line:)` builds a theme on a brand's colours, used
   as given; `colors.copyWith(...)` sets any other, the background and the surfaces included.
 - **Your own typeface.** `CyberdeckThemeData.from(typeface: RawTypeface(family:, package:, capHeight:, fallback:))`
-  sets the type in an app's typeface (`CyberdeckTextTheme.saira` is Cyberdeck's own).
+  sets the type in an app's typeface (`CyberdeckTextTheme.saira` is Cyberpunk's own).
 - **Motion.** `motion: CyberdeckMotion(state:, toggle:, strip:, pips:, travel:)` sets each token as ui_core's
   `RawMotion`, a time on a curve or a spring.
-- **Cuts.** `cutStyle:` takes any of ui_core's `RawCornerStyle`s for every part: `.bevel` (Cyberdeck's 45° cut, the
+- **Cuts.** `cutStyle:` takes any of ui_core's `RawCornerStyle`s for every part: `.bevel` (Cyberpunk's 45° cut, the
   default), `.notch`, `.step`, `.concave`, `.round` or `.continuous`.
 - **Edges.** `lineStyle:` draws every part's edge `CyberdeckLineStyle.solid` (the default), `.dashed` (dashes spaced
   evenly round the cut), `.doubled` (two lines a stroke apart; a part under 24 px across keeps one), `.brackets` (the
@@ -104,11 +104,11 @@ Every value Cyberdeck draws is open.
   ui_core types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:cyberdeck_ui/cyberdeck_parts.dart` carries what a part is
   built from, for parts of your own.
-- **Icons.** Cyberdeck draws no icons of its own, so every part that shows one takes a `Widget` (an `Icon`, an SVG, a
+- **Icons.** Cyberpunk draws no icons of its own, so every part that shows one takes a `Widget` (an `Icon`, an SVG, a
   painted glyph), sized and coloured by the part, as Material's parts do. The parts are drawn for Lucide's glyphs: add
   lucide_icons_flutter (`flutter pub add lucide_icons_flutter`) for `LucideIcons.library`, `LucideIcons.settings` and
   the rest, as the example does.
-- **The app.** `CyberdeckApp` mounts Cyberdeck over the app, as `CupertinoApp` mounts Cupertino.
+- **The app.** `CyberdeckApp` mounts the look over the app, as `CupertinoApp` mounts Cupertino.
 - **Under another app.** An app that keeps its `MaterialApp`, `CupertinoApp` or `WidgetsApp` mounts `CyberdeckHost` in
   its `builder`, above the navigator.
 - **The shell.** `CyberdeckScaffold` puts its destinations in a navigation bar under 600 wide, a rail to 1024 and a

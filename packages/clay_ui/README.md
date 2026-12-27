@@ -1,16 +1,16 @@
 # clay_ui
 
-Clay is a claymorphic design system for Flutter: soft, inflated controls of matte clay that float a little above a
+Claymorphism is a design system for Flutter made of soft, inflated controls of matte clay that float a little above a
 pale background, lit from the top and shaded below, with one accent, across a full set of navigation, forms, lists,
-overlays and charts, in light and dark mode, in Clay's own colours or your brand's.
+overlays and charts, in light and dark mode, in Claymorphism's own colours or your brand's.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Clay on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_light.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in light mode: a sidebar, the book list on a soft clay slab beside the open book's form, puffy fields, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_light.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in light mode: the book list on a clay slab with status tags, above a floating dock.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Clay on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Clay on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Claymorphism on a 1024 × 768 desktop in dark mode: the same list and form moulded in dark clay, a coral Save.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/clay_ui/screenshots/phone_dark.webp" width="25.2%" alt="Claymorphism on a 375 × 812 phone in dark mode: the book list and the floating dock in dark clay.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/clay/) · [Try it in
@@ -38,13 +38,13 @@ void main() => runApp(
 );
 ```
 
-`ClayApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `ClayApp.router` for a router, `locale`, `builder` and
-the rest, as `CupertinoApp` does) and Clay's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
+`ClayApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `ClayApp.router` for a router, `locale`, `builder` and the
+rest, as `CupertinoApp` does) and Claymorphism's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows the
 device) and `density`.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks its answers and takes a date,
-a dialog answered, and settings with Clay's palette and two of the app's own.
+a dialog answered, and settings with Claymorphism's palette and two of the app's own.
 
 ## What's inside
 
@@ -59,15 +59,15 @@ a dialog answered, and settings with Clay's palette and two of the app's own.
 
 ## Colour
 
-Clay ships one palette, its own, in light and dark mode: white clay on a pale lilac background with a coral key
+Claymorphism ships one palette, its own, in light and dark mode: white clay on a pale lilac background with a coral key
 (`ClayColors.light`, `ClayColors.dark`, `ClayThemeData.clay(brightness)`).
 
-- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds Clay round one colour.
-- **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Clay's danger, success and
+- **Your brand's key.** `ClayThemeData.from(accent:, brightness:)` moulds the look round one colour.
+- **Every colour your own.** Start from `ClayColors.light()` or `ClayColors.dark()` (Claymorphism's danger, success and
   pastels) and `copyWith` the background, the clay, the well, the text colours and the key; `ClayThemeData(colors:)`
   wears them.
-- **A palette menu.** `ClayThemeData.defaultPalette` is Clay's own as a `RawNamedPalette` (an `id` to store, a `label`
-  to show, `swatchesFor(brightness)`, its key first).
+- **A palette menu.** `ClayThemeData.defaultPalette` is Claymorphism's own as a `RawNamedPalette` (an `id` to store, a
+  `label` to show, `swatchesFor(brightness)`, its key first).
 
 ```dart
 final app = ClayApp(
@@ -85,16 +85,17 @@ final app = ClayApp(
 
 ## Make it yours
 
-Every value Clay draws is open.
+Every value Claymorphism draws is open.
 
 - **Light and dark.** `ClayApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it.
 - **Density.** `ClayDensity.standard` (the look's own, the tallest controls), `.comfortable` (one step in) and
   `.compact` (two steps in).
-- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Clay's corners and relief, drawn as given.
-- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Clay's own (1).
-- **Sheen.** `sheen: ClaySheen.satin` (Clay's soft light, the default), `.matte` (chalky: the light spreads wide and
-  dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
+- **Corners and depth.** `ClayThemeData.shapeScheme` is the one source of Claymorphism's corners and relief, drawn as
+  given.
+- **Relief.** `relief: ClayRelief(light:, shade:, shadow:, softness:)`, each a factor of Claymorphism's own (1).
+- **Sheen.** `sheen: ClaySheen.satin` (Claymorphism's soft light, the default), `.matte` (chalky: the light spreads wide
+  and dim) or `.gloss` (glazed: a bright streak across the lit side; `ClaySheen(kind:, strength:)` sets how bright).
 - **Light.** `light: ClayLight.topStart` (the default, mirrored right to left), `.top` (straight down: the lit band
   runs along the top) or `.topEnd`.
 - **Press.** `press: ClayPress.sink` (a pressed part sinks into the background and dents, the default), `.squash` (it
@@ -110,12 +111,12 @@ Every value Clay draws is open.
 
 ## Surfaces
 
-A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner
-(`radius`) and its outline (`shape`, when a style gives one), null off a slab. A row's plate and an open swipe row's
-actions keep concentric with it, and a disclosure in a `ClayDisclosureGroup` stands on the group's slab. That is a
-choice, `ClayMerge`: `separate` stands a part as it does on the background, in Clay's own corners or on a slab of
-its own. Choose it for a subtree or one part (`ClayMergeScope`), or by kind of part in the theme. An app's own
-container wraps its content in a `ClaySlabCorner`, and the rows inside keep to it as they do on a group's slab:
+A group's slab tells the rows on it where they stand: `ClaySlabCorner.maybeOf(context)` gives its corner (`radius`) and
+its outline (`shape`, when a style gives one), null off a slab. A row's plate and an open swipe row's actions keep
+concentric with it, and a disclosure in a `ClayDisclosureGroup` stands on the group's slab. That is a choice,
+`ClayMerge`: `separate` stands a part as it does on the background, in Claymorphism's own corners or on a slab of its
+own. Choose it for a subtree or one part (`ClayMergeScope`), or by kind of part in the theme. An app's own container
+wraps its content in a `ClaySlabCorner`, and the rows inside keep to it as they do on a group's slab:
 
 ```dart
 ClayThemeData.clay(Brightness.light).copyWith(
@@ -134,10 +135,10 @@ ClaySlabCorner(
   the parts take, so a page needs no other import; name icons from `package:lucide_icons_flutter/lucide_icons.dart`.
   `package:clay_ui/clay_parts.dart` carries what a part is built from, for parts of your own.
 - **The app and the host.** `ClayApp` is the one mount: `ClayHost` (the theme for the brightness in force, the layer
-  toasts show in, which `showClayToast` needs, and the background), Clay's page change, Clay's thin scroll bar on a
-  desktop (`ClayScrollBehavior`), the default text style, ui_core's words and Flutter's widget words in the reader's
-  language. Material or Cupertino widgets of your own under it read their own words: give `ClayApp` their localization
-  delegates.
+  toasts show in, which `showClayToast` needs, and the background), Claymorphism's page change, Claymorphism's thin
+  scroll bar on a desktop (`ClayScrollBehavior`), the default text style, ui_core's words and Flutter's widget words in
+  the reader's language. Material or Cupertino widgets of your own under it read their own words: give `ClayApp` their
+  localization delegates.
 - **The shell.** `ClayScaffold` puts its destinations (`ClayDestination`s) in a floating dock along a phone's foot, a
   rail from 600 wide (`ClayMetrics.railBreakpoint`) and a sidebar from 1024.
 - **Pages and rows.** A `ClayScreen` holds its body, its top bar and its `footer` to `maxWidth` from the start of the

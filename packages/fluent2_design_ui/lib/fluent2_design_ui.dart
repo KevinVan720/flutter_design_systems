@@ -1,5 +1,5 @@
-/// Fluent 2 themes and widgets for Flutter, including forms, navigation,
-/// data grids, charts, and dialogs.
+/// Fluent for Flutter, after Microsoft's Fluent 2: themes and widgets,
+/// including forms, navigation, data grids, charts, and dialogs.
 library;
 
 export 'package:flutter/services.dart'

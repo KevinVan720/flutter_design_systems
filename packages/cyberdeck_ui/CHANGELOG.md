@@ -12,6 +12,10 @@
 - `CyberdeckMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
+### Changed
+
+- Its name in the documentation is Cyberpunk now. The package and its classes keep their names.
+
 ### Fixed
 
 - `CyberdeckDataTable`: the heading and the numbers of a numeric column stand at its end.

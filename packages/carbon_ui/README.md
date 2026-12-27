@@ -1,17 +1,18 @@
 # carbon_ui
 
-An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM. carbon_ui
-follows Carbon v11 as closely as Flutter allows: the White, Gray 10, Gray 90 and Gray 100 themes and their layers,
-IBM Plex and Carbon's productive type, Carbon's icons, spacing, sizes, focus and motion, and each component's anatomy
-and states, every value ported from Carbon's own packages and each part checked beside Carbon's React Storybook.
+IBM Carbon for Flutter: an independent implementation of IBM's Carbon Design System, not affiliated with or endorsed by
+IBM. carbon_ui follows Carbon v11 as closely as Flutter allows: the White, Gray 10, Gray 90 and Gray 100 themes and
+their layers, IBM Plex and Carbon's productive type, Carbon's icons, spacing, sizes, focus and motion, and each
+component's anatomy and states, every value ported from Carbon's own packages and each part checked beside Carbon's
+React Storybook.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="72.7%" alt="carbon_ui on a 1024 × 768 desktop in Carbon's White theme: the side nav, the list of books with a status tag at each row's end, and the open book beside it.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="25.2%" alt="carbon_ui on a 375 × 812 phone in Carbon's White theme: the list of books with their status tags, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_light.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in Carbon's White theme: the side nav, the list of books with a status tag at each row's end, and the open book beside it.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_light.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in Carbon's White theme: the list of books with their status tags, above the bar of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="72.7%" alt="carbon_ui on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark background.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="25.2%" alt="carbon_ui on a 375 × 812 phone in Carbon's Gray 100 theme: the list of books on Carbon's dark background, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/desktop_dark.webp" width="72.7%" alt="IBM Carbon on a 1024 × 768 desktop in Carbon's Gray 100 theme: the same side nav, list and open book on Carbon's dark background.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/carbon_ui/screenshots/phone_dark.webp" width="25.2%" alt="IBM Carbon on a 375 × 812 phone in Carbon's Gray 100 theme: the list of books on Carbon's dark background, above the bar of places.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/carbon/) · [Try it in

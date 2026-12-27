@@ -11,6 +11,10 @@
 - `BrutalDataTable.detailBuilder`: rows that open.
 - `BrutalMeter.parts`: a meter of several parts, flat blocks of colour, picked by a pointer, a tap or the arrow keys.
 
+### Changed
+
+- Its name in the documentation is Brutalism now. The package and its classes keep their names.
+
 ### Fixed
 
 - `BrutalDataTable`: the numbers of a numeric column stand at its end, under their heading.

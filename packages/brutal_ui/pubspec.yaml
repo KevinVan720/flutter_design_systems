@@ -1,6 +1,6 @@
 name: brutal_ui
 description: >-
-  A neo-brutalist Flutter design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
+  Brutalism for Flutter, a neo-brutalist design system: heavy black rules, square corners, a hard shadow under what you can press and one flat colour block a screen.
 version: 5.5.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/brutal/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/
@@ -13,13 +13,13 @@ topics:
   - theme
   - neobrutalism
 screenshots:
-  - description: "Brutal on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow."
+  - description: "Brutalism on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow."
     path: screenshots/desktop_light.webp
-  - description: "Brutal on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places."
+  - description: "Brutalism on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places."
     path: screenshots/phone_light.webp
-  - description: "Brutal on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept."
+  - description: "Brutalism on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept."
     path: screenshots/desktop_dark.webp
-  - description: "Brutal on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page."
+  - description: "Brutalism on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page."
     path: screenshots/phone_dark.webp
 
 environment:

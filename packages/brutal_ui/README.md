@@ -1,16 +1,16 @@
 # brutal_ui
 
-Brutal is a neo-brutalist design system for Flutter: square controls on a 4-pixel grid, 2-pixel rules, one flat block
+Brutalism is a neo-brutalist design system for Flutter: square controls on a 4-pixel grid, 2-pixel rules, one flat block
 of colour a screen and hard shadows under what you can press, across a full set of navigation, forms, lists, overlays
 and charts, in its own palette or yours, in light and dark mode.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="25.2%" alt="Brutal on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_light.webp" width="72.7%" alt="Brutalism on a 1024 × 768 desktop in light mode: the book list in 2 px ruled rows beside the open book's form, an orange Save on a hard shadow.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_light.webp" width="25.2%" alt="Brutalism on a 375 × 812 phone in light mode: the book list in ruled rows with flat colour tags, above the bar of places.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Brutal on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Brutal on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/desktop_dark.webp" width="72.7%" alt="Brutalism on a 1024 × 768 desktop in dark mode: the same list and form on a near-black page, rules and shadows kept.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/brutal_ui/screenshots/phone_dark.webp" width="25.2%" alt="Brutalism on a 375 × 812 phone in dark mode: the book list and the bar of places on a near-black page.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/brutal/) · [Try it in
@@ -39,12 +39,12 @@ void main() => runApp(
 ```
 
 `BrutalApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `BrutalApp.router` for a router, `locale`, `builder`
-and the rest, as `CupertinoApp` does) and Brutal's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows
+and the rest, as `CupertinoApp` does) and Brutalism's own: `theme`, `darkTheme`, `palette`, `brightness` (null follows
 the device) and `density`.
 
 `example/lib/main.dart` grows this into Shelf, the app in the pictures: three destinations, a book list that opens
 each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings with Brutal's palette and two of the app's own.
+dialog answered, and settings with Brutalism's palette and two of the app's own.
 
 ## What's inside
 
@@ -59,14 +59,14 @@ dialog answered, and settings with Brutal's palette and two of the app's own.
 
 ## Colour
 
-Brutal ships one palette, its own, in light and dark mode: a signal orange and a lime lead block on a white page, black
-words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeData.light()` and `.dark()`).
+Brutalism ships one palette, its own, in light and dark mode: a signal orange and a lime lead block on a white page,
+black words on every block (`BrutalColors.light`, `BrutalColors.dark`, `BrutalThemeData.light()` and `.dark()`).
 
-- **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds Brutal round your signal (the
+- **Your brand's signal.** `BrutalThemeData.from(signal:, lead:, brightness:)` builds the look round your signal (the
   main button's colour) and lead block, with `blue:`, `pink:` and `violet:` for the other blocks.
 - **Every colour your own.** Start from `BrutalColors.light()` or `BrutalColors.dark()` and `copyWith` the page, the
   surface, the text colours, the signal, the danger and the blocks; `BrutalThemeData(colors:)` wears them.
-- **A palette menu.** `BrutalThemeData.defaultPalette` is Brutal's own as a `RawNamedPalette` (an `id` to store, a
+- **A palette menu.** `BrutalThemeData.defaultPalette` is Brutalism's own as a `RawNamedPalette` (an `id` to store, a
   `label` to show, `swatchesFor(brightness)`, its signal first).
 
 ```dart
@@ -85,7 +85,7 @@ final app = BrutalApp(
 
 ## Make it yours
 
-Every value Brutal draws is open.
+Every value Brutalism draws is open.
 
 - **Light and dark.** `BrutalApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
   pins it.
@@ -97,7 +97,7 @@ Every value Brutal draws is open.
   mirrored right to left), any colour (the text colour when null; a block's for a coloured shadow), and a fill.
 - **Shape.** Square by default.
 - **Each part's style.** Every part reads its `style:`, then its part theme (`framedButtonStyle`, `checkboxStyle`,
-  `chipStyle` and the rest), then Brutal's own, for everything it draws.
+  `chipStyle` and the rest), then Brutalism's own, for everything it draws.
 - **Press.** `press: BrutalPress.sink` (a pressed part sinks into its shadow, the default), `.lift` (it rises and the
   shadow grows) or `.none`.
 - **Focus.** `focusStyle: BrutalFocusStyle(form:, color:, width:, gap:)`: an inset bar (`BrutalFocusForm.bar`, the
@@ -116,10 +116,10 @@ Every value Brutal draws is open.
   types the parts take, so a page needs no other import; name icons from
   `package:lucide_icons_flutter/lucide_icons.dart`. `package:brutal_ui/brutal_parts.dart` carries what a part is built
   from, for parts of your own.
-- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutal's theme in light and dark mode, the palette,
-  the page, the toasts), Brutal's page change, Brutal's scroll bar on a desktop (`BrutalScrollBehavior`), the default
-  text style, ui_core's words and Flutter's widget words in the reader's language. Material or Cupertino widgets of your
-  own under it read their own words: give `BrutalApp` their localization delegates.
+- **The app and the host.** `BrutalApp` is the one mount: `BrutalHost` (Brutalism's theme in light and dark mode, the
+  palette, the page, the toasts), Brutalism's page change, Brutalism's scroll bar on a desktop (`BrutalScrollBehavior`),
+  the default text style, ui_core's words and Flutter's widget words in the reader's language. Material or Cupertino
+  widgets of your own under it read their own words: give `BrutalApp` their localization delegates.
 - **The shell.** `BrutalAppShell` puts its places (`BrutalDestination`s, each an `icon` widget and a `label`) in a bar
   at a phone's foot, in a rail down the start from 600 wide and in a side list from 1024, with the app's `brand` (a
   `BrutalBrand`) at its head.
@@ -127,12 +127,12 @@ Every value Brutal draws is open.
   `footer` fixed on a rule at its foot.
 - **Buttons.** `BrutalButton.filled` is the screen's one main action (the signal colour on its hard shadow),
   `BrutalButton` (framed) any other, `BrutalButton.text` quiet words.
-- **Forms.** Brutal has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
+- **Forms.** Brutalism has no form widget of its own: ui_core's `RawForm` checks every field's `validator` on submit, as
   Flutter's `Form` does with `TextFormField`.
 - **Keyboard and focus.** Every control reports its role, label, value and state.
 - **Pointer.** Under a mouse pointer a part on a hard shadow slides half way into it, and the press takes it home. A
   flat part's rule goes heavy: a field, a chip or a checkbox takes a second rule round it, and a segment, a row or a
-  day takes a rule inside its edges, as a menu's row does. Nothing is tinted: Brutal has two inks, and a held part
+  day takes a rule inside its edges, as a menu's row does. Nothing is tinted: Brutalism has two inks, and a held part
   turns them over.
 - **Touch and motion.** Every control takes at least 40 by 40, for a finger and a pointer alike (ui_core's minimum); a
   `RawTapTargetScope` above the theme sets an app's own.

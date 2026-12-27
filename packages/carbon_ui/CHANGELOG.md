@@ -16,6 +16,7 @@
 
 - `CarbonDataTable` scrolls sideways later where its columns have different `flex`: only once a column of words has less
   than 160 or a column of numbers less than 88. In large text a number gets smaller before it goes on two lines.
+- Its name in the documentation is IBM Carbon now. The package and its classes keep their names.
 
 ## 5.5.0
 
