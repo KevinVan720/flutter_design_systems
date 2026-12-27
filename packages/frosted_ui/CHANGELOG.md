@@ -30,6 +30,9 @@
 - A `FrostedMeter` over its budget stands in an `IntrinsicHeight`, as one within it does.
 - In dark mode a `FrostedButton` takes the width of its words again when their font comes after them, as a browser's
   font for Chinese does.
+- The figures a part writes and says by itself (amounts, counts, percentages, scales, pages) stand in the reader's
+  digits with their marks, in Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is
+  grouped: 1,284.
 
 ## 5.8.0
 

@@ -1,9 +1,10 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCounter, RawMotion, RawStat;
+import 'package:ui_core/ui_core.dart'
+    show RawCounter, RawMotion, RawStat, RawWidgetsLocalizations;
 
 import '../../chrome_metrics.dart';
-import '../../format.dart';
+import '../../parts/amount_words.dart';
 import '../../theme.dart';
 import '../../parts/glide.dart';
 import '../../parts/styled.dart';
@@ -180,7 +181,7 @@ class FrostedMoney extends StatelessWidget {
       );
     }
     return Semantics(
-      label: FrostedFormat.money(shown, sign: sign, cents: cents),
+      label: frostedAmountText(context, shown, sign: sign, cents: cents),
       excludeSemantics: true,
       child: figure,
     );
@@ -240,11 +241,8 @@ class _Stepped extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final parts = FrostedFormat.moneyParts(amount, sign: sign);
+    final parts = frostedAmountParts(context, amount, sign: sign, cents: cents);
     final small = size.cents;
-    final dollars = cents
-        ? parts.whole
-        : FrostedFormat.count(FrostedFormat.wholeDollars(amount));
     Widget part(String text, {required double before, required double after}) =>
         Padding(
           padding: EdgeInsetsDirectional.only(
@@ -274,7 +272,7 @@ class _Stepped extends StatelessWidget {
             after: small * FrostedChromeMetrics.moneyCurrencyGap,
           ),
           Text(
-            dollars,
+            parts.whole,
             maxLines: 1,
             softWrap: false,
             textScaler: TextScaler.noScaling,
@@ -282,7 +280,7 @@ class _Stepped extends StatelessWidget {
           ),
           if (cents)
             part(
-              '.${parts.cents}',
+              '${parts.decimal}${parts.cents}',
               before: small * FrostedChromeMetrics.moneyCentsGap,
               after: 0,
             ),
@@ -363,7 +361,7 @@ class FrostedAmount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: FrostedFormat.money(amount, sign: signed, cents: cents),
+    label: frostedAmountText(context, amount, sign: signed, cents: cents),
     excludeSemantics: true,
     child: Text.rich(
       _span(context),
@@ -393,7 +391,12 @@ class FrostedAmount extends StatelessWidget {
 
   TextSpan _span(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
-    final parts = FrostedFormat.moneyParts(amount, sign: signed);
+    final parts = frostedAmountParts(
+      context,
+      amount,
+      sign: signed,
+      cents: cents,
+    );
     final green = signed && amount > 0;
     final micro = size == FrostedAmountSize.extraSmall;
     final style = switch (size) {
@@ -425,16 +428,13 @@ class FrostedAmount extends StatelessWidget {
         : size == FrostedAmountSize.extraSmall
         ? main
         : t.colorScheme.textTertiary;
-    final whole = cents
-        ? parts.whole
-        : FrostedFormat.count(FrostedFormat.wholeDollars(amount));
     return TextSpan(
       style: style.c(main),
       children: [
-        TextSpan(text: '${parts.sign}\$$whole'),
+        TextSpan(text: '${parts.sign}\$${parts.whole}'),
         if (cents)
           TextSpan(
-            text: '.${parts.cents}',
+            text: '${parts.decimal}${parts.cents}',
             style: TextStyle(color: centsInk),
           ),
       ],
@@ -588,12 +588,24 @@ class FrostedPercent extends StatelessWidget {
     final colour =
         color ??
         (small ? t.colorScheme.textPrimary : t.colorScheme.textSecondary);
-    final digits = '$percent';
+    // The reader's digits, and their sign after them or before.
+    final words = RawWidgetsLocalizations.of(context);
+    final written = words.formatPercent(percent / 100);
+    final digits = words.formatDecimal(percent);
+    final at = written.indexOf(digits);
     final last = digits.length - 1;
+    TextSpan sign(String text) => TextSpan(
+      text: text,
+      style: style
+          .at(12)
+          .c(t.colorScheme.textTertiary)
+          .copyWith(letterSpacing: style.letterSpacing, height: 1),
+    );
     Widget figure = Text.rich(
       TextSpan(
         style: style.c(colour),
         children: [
+          if (at > 0) sign(written.substring(0, at)),
           if (last > 0) TextSpan(text: digits.substring(0, last)),
           // The room before the `%` as the last figure's own tracking: a
           // WidgetSpan's placeholder brings the face's own line into the
@@ -608,13 +620,7 @@ class FrostedPercent extends StatelessWidget {
           // 12 line (the unitless `line-height: 1` it inherits), not the
           // figure's, which would hang under the figure's and stand the
           // line 1 taller; the figure's tracking as it computed it.
-          TextSpan(
-            text: '%',
-            style: style
-                .at(12)
-                .c(t.colorScheme.textTertiary)
-                .copyWith(letterSpacing: style.letterSpacing, height: 1),
-          ),
+          if (at >= 0) sign(written.substring(at + digits.length)),
         ],
       ),
       maxLines: 1,
@@ -629,7 +635,7 @@ class FrostedPercent extends StatelessWidget {
         child: figure,
       );
     }
-    return Semantics(label: '$percent%', excludeSemantics: true, child: figure);
+    return Semantics(label: written, excludeSemantics: true, child: figure);
   }
 
   @override
@@ -731,15 +737,18 @@ class FrostedFigure extends StatelessWidget {
   /// and, where it is drawn ([noted]), the [note], as RawStat reads one. A
   /// caption, [value] or note other than plain words is read in turn, in
   /// one container.
-  Widget _read(Widget drawn, {bool noted = true}) {
+  Widget _read(BuildContext context, Widget drawn, {bool noted = true}) {
     final name = _plainWords(caption);
     final heard = switch (value) {
-      null => FrostedFormat.money(
+      null => frostedAmountText(
+        context,
         amount,
         sign: signed || flow == FrostedMoneyFlow.inflow,
         cents: cents,
       ),
-      FrostedPercent(:final percent) => '$percent%',
+      FrostedPercent(:final percent) => RawWidgetsLocalizations.of(
+        context,
+      ).formatPercent(percent / 100),
       final other => _plainWords(other),
     };
     final footnote = noted ? _plainWords(note) : null;
@@ -785,6 +794,7 @@ class FrostedFigure extends StatelessWidget {
   Widget _buildPart(BuildContext context) {
     final t = FrostedTheme.pageOf(context);
     return _read(
+      context,
       Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -879,6 +889,7 @@ class FrostedStats extends StatelessWidget {
                   vertical: FrostedChromeMetrics.statInset,
                 ),
                 child: f._read(
+                  context,
                   Row(
                     spacing: FrostedChromeMetrics.statGap,
                     children: [
@@ -925,6 +936,7 @@ class FrostedStats extends StatelessWidget {
                   border: i == 0 ? null : BorderDirectional(start: hairline),
                 ),
                 child: f._read(
+                  context,
                   Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -1005,6 +1017,7 @@ class FrostedStats extends StatelessWidget {
                             : BorderDirectional(start: hairline),
                       ),
                       child: f._read(
+                        context,
                         Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1063,6 +1076,7 @@ class FrostedStats extends StatelessWidget {
                   border: i == 0 ? null : Border(top: hairline),
                 ),
                 child: f._read(
+                  context,
                   Row(
                     spacing: FrostedChromeMetrics.cardFigureGap,
                     children: [
@@ -1141,7 +1155,7 @@ class FrostedCounter extends StatelessWidget {
        textStyle = null,
        _isMoney = true;
 
-  /// A plain number, as [format] writes it (null: as Dart does), in
+  /// A plain number, as [format] writes it (null: in the reader's digits), in
   /// [textStyle] over the [DefaultTextStyle]. Of its [style] it reads only
   /// `motion`.
   const FrostedCounter.number(
@@ -1223,7 +1237,7 @@ class FrostedCounter extends StatelessWidget {
   }
 
   Widget _buildPart(BuildContext context) => Semantics(
-    label: FrostedFormat.money(amount, sign: sign),
+    label: frostedAmountText(context, amount, sign: sign),
     excludeSemantics: true,
     child: TweenAnimationBuilder<double>(
       tween: Tween<double>(end: amount.toDouble()),
