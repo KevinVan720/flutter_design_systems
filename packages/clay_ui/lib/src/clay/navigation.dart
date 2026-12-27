@@ -1515,7 +1515,7 @@ class _ClayTabBarState extends State<ClayTabBar> with TickerProviderStateMixin {
     var widest = 0.0;
     for (final t in tabs) {
       painter
-        ..text = TextSpan(text: clayTextOf(t) ?? '', style: label)
+        ..text = TextSpan(text: clayDrawnTextOf(t) ?? '', style: label)
         ..layout();
       widest = math.max(widest, painter.width);
     }

@@ -2,6 +2,8 @@
 
 ### Fixed
 
+- A tab whose `TextSpan.semanticsLabel` says more than its words (“Tasks 2”, heard “Tasks, 2 wait for you”) no longer
+  widens every tab of a `ClayTabBar`.
 - A screen reader hears a control's name once where its `ClayTooltip` says the same. On the web it heard it twice.
 - A `ClayTooltip` round a `ClayIconButton` shows. The button's own name came up in its place.
 - Escape closes a menu at once while the mouse is on its button. The button's tooltip, unseen, took the first Escape.
