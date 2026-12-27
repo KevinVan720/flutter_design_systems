@@ -19,6 +19,7 @@ import 'containers.dart' show KeycapDisclosure;
 import 'feedback.dart';
 import 'foot_light.dart';
 import 'parts/backlight.dart';
+import 'parts/series_caps.dart';
 import 'theme.dart';
 
 /// One series of a chart: its [label] and a value per label of the chart.
@@ -46,56 +47,6 @@ class KeycapChartSeries {
   @override
   int get hashCode => Object.hash(label, Object.hashAll(values), color);
 }
-
-/// The series' printing colours in order, each the colourway's own and clear
-/// on the well: the accent's text, the legends' ink, then the muted ink and the
-/// two signal inks.
-List<Color> _inks(KeycapColors c) => [
-  c.accentText,
-  c.text,
-  c.textMuted,
-  c.success,
-  c.dangerText,
-];
-
-/// The cap a series' marks are moulded in: the first series an accent key, the
-/// rest (or a series given its own colour) moulded in their ink (the legends'
-/// ink a black key in light mode and a white one in dark mode), each clear on
-/// the well.
-KeycapCapColors _capOf(KeycapColors c, int index, Color? given) {
-  if (given == null && index == 0) return c.accent;
-  final ink = given ?? _inks(c)[index % _inks(c).length];
-  return KeycapCapColors.moulded(ink, legend: c.background, shade: c.shadow);
-}
-
-/// A key of [cap] in [theme]: at rest, or latched part way down when it is
-/// the point read out, lit from under by the theme's backlight.
-KeycapCapDecoration _keyFace(
-  KeycapThemeData theme,
-  KeycapCapColors cap, {
-  required bool picked,
-}) {
-  final face = keycapKeyDecoration(
-    theme,
-    KeycapKind.accent,
-    const {},
-    latched: picked,
-    corner: RawCorner.extraSmall,
-  );
-  return face.copyWith(
-    top: cap.top,
-    wall: cap.wall,
-    front: cap.front,
-    back: cap.back,
-    // The key read out is lit from under in its own plastic's light, in light
-    // mode as in dark mode; the rest stand unlit.
-    backlight: picked ? _glowOf(cap) : face.backlight.withValues(alpha: 0),
-    glow: KeycapGlow.halo,
-  );
-}
-
-/// The light a key of [cap] spills round its foot when it is read out.
-Color _glowOf(KeycapCapColors cap) => cap.top.withValues(alpha: 0.7);
 
 /// The walls of a key standing in [rect]: a key's at the size of its
 /// shorter side, no taller than a control's.
@@ -373,11 +324,11 @@ class _SeriesChartState extends State<_SeriesChart> {
     final theme = KeycapTheme.of(context);
     final c = theme.colors;
     final words = RawWidgetsLocalizations.of(context);
-    final inks = _inks(c);
+    final inks = keycapSeriesInks(c);
     final caps = [
       for (final (i, s) in widget.series.indexed)
         widget.mark == _Mark.bar
-            ? _capOf(c, i, s.color)
+            ? keycapSeriesCap(c, i, s.color)
             : KeycapCapColors.moulded(
                 s.color ?? inks[i % inks.length],
                 legend: c.background,
@@ -520,7 +471,7 @@ class _SeriesChartState extends State<_SeriesChart> {
                 Positioned.fromRect(
                   rect: k.rect,
                   child: KeycapCap(
-                    decoration: _keyFace(
+                    decoration: keycapSeriesFace(
                       theme,
                       caps[k.series],
                       picked: lit == k.index,
@@ -868,7 +819,7 @@ class _SeriesPainter extends CustomPainter {
           canvas.drawRRect(
             RRect.fromRectAndRadius(foot.inflate(1), const Radius.circular(3)),
             Paint()
-              ..color = _glowOf(cap)
+              ..color = keycapSeriesGlow(cap)
               ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
           );
         }
@@ -1285,7 +1236,8 @@ class _KeycapDonutChartState extends State<KeycapDonutChart> {
         Text(RawWidgetsLocalizations.of(context).noResultsLabel);
     final emptyLabel = keycapTextOf(nothing);
     final caps = [
-      for (var i = 0; i < widget.slices.length; i++) _capOf(c, i, null),
+      for (var i = 0; i < widget.slices.length; i++)
+        keycapSeriesCap(c, i, null),
     ];
     final colours = [for (final cap in caps) cap.top];
     // A legend line's first line of words, for its swatch to centre on.
@@ -1630,7 +1582,7 @@ class _DonutPainter extends CustomPainter {
           sweep * sign,
           false,
           Paint()
-            ..color = _glowOf(cap)
+            ..color = keycapSeriesGlow(cap)
             ..style = PaintingStyle.stroke
             ..strokeWidth = width + 2
             ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),

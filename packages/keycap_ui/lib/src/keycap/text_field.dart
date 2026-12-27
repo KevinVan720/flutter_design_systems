@@ -15,6 +15,7 @@ import 'cap.dart';
 import 'parts/backlight.dart';
 import 'fields.dart' show KeycapField;
 import 'parts/small_key.dart';
+import 'parts/take_key.dart';
 import 'theme.dart';
 
 /// The text over a field, printed on the case.
@@ -196,6 +197,7 @@ class KeycapTextField extends StatefulWidget {
     this.error,
     this.hintText,
     this.hint,
+    this.suggestion,
     this.helperText,
     this.errorText,
     this.semanticLabel,
@@ -241,6 +243,13 @@ class KeycapTextField extends StatefulWidget {
 
   /// The text in an empty field.
   final String? hintText;
+
+  /// How the text could go on, whole, from its first letter: while the caret is
+  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
+  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
+  /// same letters goes on with it. On a phone a small button beside it takes it.
+  /// Null: none.
+  final String? suggestion;
 
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
@@ -334,6 +343,7 @@ class KeycapTextField extends StatefulWidget {
     properties
       ..add(StringProperty('labelText', labelText, defaultValue: null))
       ..add(StringProperty('hintText', hintText, defaultValue: null))
+      ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(StringProperty('errorText', errorText, defaultValue: null))
       ..add(FlagProperty('enabled', value: enabled, ifFalse: 'disabled'))
       ..add(FlagProperty('obscureText', value: obscureText, ifTrue: 'obscured'))
@@ -444,6 +454,9 @@ class _KeycapTextFieldState extends State<KeycapTextField> {
       focusNode: _focus,
       // What Material's field laid under the look's words, the words winning.
       style: _materialBody.merge(words),
+      suggestion: widget.suggestion,
+      suggestionStyle: TextStyle(color: c.textDisabled),
+      suggestionButtonBuilder: (context, take) => KeycapTakeKey(take: take),
       cursorColor: c.accent.top,
       cursorWidth: 2,
       obscureText: widget.obscureText,

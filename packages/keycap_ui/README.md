@@ -49,8 +49,8 @@ back included), its localized strings and each language's reading direction, wit
 | Group | Parts |
 |---|---|
 | Shell and navigation | app, host, page route, page, scaffold, destination, screen, app bar, page title, section header, split view, navigation bar, navigation rail, side navigation, tab bar, menu bar, toolbar and more |
-| Forms | button, icon button, shortcut, split button, link, legend key, field, field label, field message, text field, password field, search field, otp field, input group, combobox, tag input, checkbox group, date-time picker, ruler picker, dial picker and more |
-| Lists and data | list group, list tile, swipe actions, reorderable list, table, data table, description list, tree, card, well, panel, cap, animated keycap cap, disclosure, divider, media, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
+| Forms | button, icon button, shortcut, split button, link, legend key, field, field label, field message, text field, password field, search field, otp field, input group, combobox, tag input, checkbox group, mentions, slide to confirm, hold to confirm, date-time picker, ruler picker, dial picker and more |
+| Lists and data | list group, list tile, swipe actions, reorderable list, table, data table, description list, tree, card, well, panel, cap, animated keycap cap, disclosure, divider, media, board, thumbnail, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
 | Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, tour |
 | Feedback | toaster, tag, badge, banner, status view, empty state, progress bar, spinner, skeleton, meter, timeline, work mark, swap, counter, arriving text |
 | Charts | line chart, bar chart, area chart, donut chart, sparkline, scatter chart, heatmap, gauge, stat |
@@ -145,7 +145,7 @@ Every value Keycap draws is open.
 
 ## Platforms and requirements
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.15.0
+Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.16.0
 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself, as the
 5.0.0 changelog shows.
 

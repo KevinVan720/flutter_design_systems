@@ -614,8 +614,9 @@ class _SortPainter extends CustomPainter {
 /// to sort by it (its arrow in the accent's colour), each row has a checkbox
 /// key when [selectable], a pressed row's background darkens, a chosen row
 /// stands on a plate of modifier plastic. The arrows move between rows;
-/// Space chooses, Enter opens ([onActivate]). Built on ui_core's
-/// `RawDataTable`.
+/// Space chooses, Enter opens ([onActivate]). With [detailBuilder] a row has
+/// something inside: a chevron at its start, or the right and left arrow keys, open
+/// it below the row. Built on ui_core's `RawDataTable`.
 ///
 /// ```dart
 /// KeycapDataTable<String>(controller: table, cellText: (title, column) => column.id == 'title' ? title : '${title.length}')
@@ -626,6 +627,7 @@ class KeycapDataTable<R> extends StatelessWidget {
     super.key,
     required this.controller,
     required this.cellText,
+    this.detailBuilder,
     this.selectable = true,
     this.onActivate,
     this.rowLabel,
@@ -637,6 +639,11 @@ class KeycapDataTable<R> extends StatelessWidget {
 
   /// A cell's text.
   final String Function(R row, RawDataColumn<R> column) cellText;
+
+  /// What is inside a row; null for a row with nothing inside. A chevron at the
+  /// row's start, or the right and left arrow keys, open it below the row, over
+  /// the table's whole width. Sorting and turning the page keep what is open.
+  final Widget? Function(BuildContext context, R row)? detailBuilder;
 
   /// Whether rows can be chosen.
   final bool selectable;
@@ -654,6 +661,7 @@ class KeycapDataTable<R> extends StatelessWidget {
   final KeycapStyle? style;
 
   static const double _box = 48;
+  static const double _opener = 40;
 
   @override
   Widget build(BuildContext context) {
@@ -670,8 +678,10 @@ class KeycapDataTable<R> extends StatelessWidget {
           horizontal: KeycapSpacing.small,
           vertical: KeycapSpacing.medium,
         );
-    Widget cells(List<Widget> cells, {Widget? lead}) => Row(
+    final opens = detailBuilder != null;
+    Widget cells(List<Widget> cells, {Widget? lead, Widget? opener}) => Row(
       children: [
+        if (opens) SizedBox(width: _opener, child: opener),
         if (selectable) SizedBox(width: _box, child: lead),
         for (final cell in cells) Expanded(child: cell),
       ],
@@ -681,115 +691,149 @@ class KeycapDataTable<R> extends StatelessWidget {
       backgroundColor: layered.backgroundColor,
       style: keycapWellStyle(layered),
       padding: const EdgeInsets.all(KeycapSpacing.tight),
-      child: RawDataTable<R>(
-        controller: controller,
-        selectable: selectable,
-        onActivate: onActivate,
-        headerRowBuilder: (context, header) => ListenableBuilder(
-          listenable: controller,
-          builder: (context, _) {
-            final page = controller.pageSelection;
-            return Container(
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.edge)),
+      child: _Roomy(
+        least: opens
+            ? controller.columns.length *
+                      (MediaQuery.textScalerOf(context).scale(60) +
+                          cellPad.horizontal) +
+                  _opener +
+                  (selectable ? _box : 0)
+            : null,
+        builder: (view) => RawDataTable<R>(
+          controller: controller,
+          selectable: selectable,
+          onActivate: onActivate,
+          detailBuilder: detailBuilder,
+          viewportWidth: view,
+          motion: theme.motion.panel,
+          // Sunk under its row, as a well in the page.
+          detailRowBuilder: (context, row, detail, animation) => SizeTransition(
+            sizeFactor: animation,
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.all(KeycapSpacing.tight),
+              child: KeycapWell(
+                radius: BorderRadius.circular(theme.radius(RawCorner.small)),
+                padding: const EdgeInsetsDirectional.only(
+                  start: _opener - KeycapSpacing.tight,
+                  end: KeycapSpacing.regular,
+                  top: KeycapSpacing.medium,
+                  bottom: KeycapSpacing.medium,
+                ),
+                child: keycapText(
+                  detail,
+                  style: theme.textTheme.secondary.copyWith(color: c.text),
+                ),
               ),
-              padding: const EdgeInsets.only(bottom: KeycapSpacing.tight),
-              child: cells(
-                header,
-                lead: Center(
-                  child: KeycapCheckbox(
-                    value: switch (page) {
-                      RawDataTableSelection.none => false,
-                      RawDataTableSelection.some => null,
-                      RawDataTableSelection.all => true,
-                    },
-                    tristate: true,
-                    semanticLabel: _english(context)
-                        ? 'Select every row on the page'
-                        : RawWidgetsLocalizations.of(context)
-                              .selectAllButtonLabel,
-                    onChanged: (_) => controller.togglePage(),
+            ),
+          ),
+          headerRowBuilder: (context, header) => ListenableBuilder(
+            listenable: controller,
+            builder: (context, _) {
+              final page = controller.pageSelection;
+              return Container(
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.edge)),
+                ),
+                padding: const EdgeInsets.only(bottom: KeycapSpacing.tight),
+                child: cells(
+                  header,
+                  lead: Center(
+                    child: KeycapCheckbox(
+                      value: switch (page) {
+                        RawDataTableSelection.none => false,
+                        RawDataTableSelection.some => null,
+                        RawDataTableSelection.all => true,
+                      },
+                      tristate: true,
+                      semanticLabel: _english(context)
+                          ? 'Select every row on the page'
+                          : RawWidgetsLocalizations.of(context)
+                                .selectAllButtonLabel,
+                      onChanged: (_) => controller.togglePage(),
+                    ),
                   ),
+                ),
+              );
+            },
+          ),
+          headerBuilder: (context, column, sort, states) {
+            final legend = Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: KeycapSpacing.small,
+              ),
+              child: _heading(
+                context,
+                keycapEntryLabel(column.label, column.labelWidget),
+                numeric: column.numeric,
+              ),
+            );
+            if (!column.sortable) return legend;
+            return SizedBox(
+              height: theme.controlHeight - KeycapSpacing.tight,
+              child: DecoratedBox(
+                decoration: _rowBand(
+                  c,
+                  states,
+                  _rowFloor(context, c, states),
+                  band,
+                ),
+                child: Row(
+                  mainAxisAlignment: column.numeric
+                      ? MainAxisAlignment.end
+                      : MainAxisAlignment.start,
+                  children: [
+                    Flexible(child: legend),
+                    CustomPaint(
+                      size: const Size(10, 14),
+                      painter: _SortPainter(
+                        up: sort == RawSortDirection.ascending
+                            ? c.accentText
+                            : c.textDisabled.withValues(alpha: 0.5),
+                        down: sort == RawSortDirection.descending
+                            ? c.accentText
+                            : c.textDisabled.withValues(alpha: 0.5),
+                      ),
+                    ),
+                    const SizedBox(width: KeycapSpacing.tight),
+                  ],
                 ),
               ),
             );
           },
-        ),
-        headerBuilder: (context, column, sort, states) {
-          final legend = Padding(
-            padding: const EdgeInsets.symmetric(
-              horizontal: KeycapSpacing.small,
-            ),
-            child: _heading(
+          cellBuilder: (context, row, column) => Padding(
+            padding: cellPad,
+            child: _cell(
               context,
-              keycapEntryLabel(column.label, column.labelWidget),
+              Text(cellText(row, column)),
               numeric: column.numeric,
+              style: layered.textStyle,
             ),
-          );
-          if (!column.sortable) return legend;
-          return SizedBox(
-            height: theme.controlHeight - KeycapSpacing.tight,
-            child: DecoratedBox(
-              decoration: _rowBand(
-                c,
-                states,
-                _rowFloor(context, c, states),
-                band,
+          ),
+          rowBuilder: (context, row, rowCells) => Container(
+            decoration: BoxDecoration(
+              border: Border(bottom: BorderSide(color: c.hairline)),
+            ),
+            child: KeycapSpringColor(
+              color: _rowFloor(context, c, row.states, selected: row.selected),
+              darken: KeycapTheme.of(context).motion.press,
+              lighten: KeycapTheme.of(context).motion.colour,
+              builder: (context, floor, child) => DecoratedBox(
+                decoration: _rowBand(c, row.states, floor, band),
+                child: child,
               ),
-              child: Row(
-                mainAxisAlignment: column.numeric
-                    ? MainAxisAlignment.end
-                    : MainAxisAlignment.start,
-                children: [
-                  Flexible(child: legend),
-                  CustomPaint(
-                    size: const Size(10, 14),
-                    painter: _SortPainter(
-                      up: sort == RawSortDirection.ascending
-                          ? c.accentText
-                          : c.textDisabled.withValues(alpha: 0.5),
-                      down: sort == RawSortDirection.descending
-                          ? c.accentText
-                          : c.textDisabled.withValues(alpha: 0.5),
+              child: keycapSized(
+                layered,
+                cells(
+                  rowCells,
+                  opener: _open(context, row),
+                  lead: Center(
+                    child: KeycapCheckbox(
+                      value: row.selected,
+                      semanticLabel: KeycapLocalizations.of(context)
+                          .selectRowLabel(rowLabel?.call(row.row)),
+                      onChanged: (_) => row.toggle(),
                     ),
-                  ),
-                  const SizedBox(width: KeycapSpacing.tight),
-                ],
-              ),
-            ),
-          );
-        },
-        cellBuilder: (context, row, column) => Padding(
-          padding: cellPad,
-          child: _cell(
-            context,
-            Text(cellText(row, column)),
-            numeric: column.numeric,
-            style: layered.textStyle,
-          ),
-        ),
-        rowBuilder: (context, row, rowCells) => Container(
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: c.hairline)),
-          ),
-          child: KeycapSpringColor(
-            color: _rowFloor(context, c, row.states, selected: row.selected),
-            darken: KeycapTheme.of(context).motion.press,
-            lighten: KeycapTheme.of(context).motion.colour,
-            builder: (context, floor, child) => DecoratedBox(
-              decoration: _rowBand(c, row.states, floor, band),
-              child: child,
-            ),
-            child: keycapSized(
-              layered,
-              cells(
-                rowCells,
-                lead: Center(
-                  child: KeycapCheckbox(
-                    value: row.selected,
-                    semanticLabel: KeycapLocalizations.of(context)
-                        .selectRowLabel(rowLabel?.call(row.row)),
-                    onChanged: (_) => row.toggle(),
                   ),
                 ),
               ),
@@ -797,6 +841,70 @@ class KeycapDataTable<R> extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  // The chevron a press opens the row by; a row with nothing inside keeps its room.
+  // The row itself says whether it is open.
+  Widget? _open(BuildContext context, RawDataRowDetails<R> row) =>
+      switch (row.toggleExpanded) {
+        null => null,
+        final toggle => ExcludeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: toggle,
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: SizedBox(
+                height: 36,
+                child: Center(
+                  child: keycapGlyph(
+                    context,
+                    row.isExpanded ? RawGlyph.expand : RawGlyph.chevronEnd,
+                    size: 18,
+                    color: KeycapTheme.of(context).colors.textMuted,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      };
+
+  @override
+  void debugFillProperties(DiagnosticPropertiesBuilder properties) {
+    super.debugFillProperties(properties);
+    properties
+      ..add(FlagProperty('selectable', value: selectable, ifTrue: 'selectable'))
+      ..add(
+        ObjectFlagProperty<Widget? Function(BuildContext context, R row)>.has(
+          'detailBuilder',
+          detailBuilder,
+        ),
+      );
+  }
+}
+
+// A table whose rows open: where large text on a phone leaves a column no room
+// for a word, it scrolls sideways, what is inside a row staying in view.
+class _Roomy extends StatelessWidget {
+  const _Roomy({required this.least, required this.builder});
+
+  // The narrowest it is laid out; null: as wide as it is given.
+  final double? least;
+  final Widget Function(double? view) builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final least = this.least;
+    if (least == null) return builder(null);
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= least
+          ? builder(null)
+          : SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(width: least, child: builder(box.maxWidth)),
+            ),
     );
   }
 }

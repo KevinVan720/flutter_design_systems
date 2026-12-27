@@ -9,6 +9,7 @@ export 'keycap/data_views.dart';
 export 'keycap/animated_rows.dart';
 export 'keycap/app.dart';
 export 'keycap/arriving_text.dart';
+export 'keycap/board.dart';
 export 'keycap/button.dart';
 export 'keycap/cap.dart'
     hide
@@ -29,6 +30,7 @@ export 'keycap/cap.dart'
         keycapWellStyle;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/code_block.dart';
+export 'keycap/confirm.dart';
 export 'keycap/containers.dart';
 export 'keycap/counter.dart';
 export 'keycap/dates.dart';
@@ -40,7 +42,9 @@ export 'keycap/fieldset.dart';
 export 'keycap/follow_end.dart';
 export 'keycap/fonts.dart'
     hide keycapCapHeightFactor, keycapFontPackage, keycapRegisteredFamily;
+export 'keycap/image_viewer.dart';
 export 'keycap/lists.dart' hide KeycapValueCap;
+export 'keycap/mentions.dart';
 export 'keycap/menus.dart';
 export 'keycap/navigation.dart';
 export 'keycap/overlays.dart' hide showKeycapSheet;

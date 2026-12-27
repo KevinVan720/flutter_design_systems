@@ -18,7 +18,7 @@ import 'button.dart';
 import 'cap.dart';
 import 'localizations.dart';
 import 'parts/backlight.dart';
-import 'feedback.dart';
+import 'parts/search_lines.dart';
 import 'parts/spring_value.dart';
 import 'select.dart';
 import 'fields.dart' show KeycapField;
@@ -175,74 +175,6 @@ Widget _nothing(BuildContext context, Widget words) {
         ),
       ),
     ),
-  );
-}
-
-/// Says, in the list's panel, that a search is looking.
-Widget _looking(BuildContext context) {
-  final theme = KeycapTheme.of(context);
-  return SizedBox(
-    height: theme.controlHeight - KeycapSpacing.tight,
-    child: Padding(
-      padding: const EdgeInsets.symmetric(horizontal: KeycapSpacing.medium),
-      child: Row(
-        children: [
-          const ExcludeSemantics(child: KeycapSpinner(size: 16)),
-          const SizedBox(width: KeycapSpacing.small),
-          Text(
-            RawWidgetsLocalizations.of(context).loadingLabel,
-            style: theme.textTheme.body.copyWith(color: theme.colors.textMuted),
-          ),
-        ],
-      ),
-    ),
-  );
-}
-
-/// Says, in the list's panel, that a search failed, over a row to try
-/// again, lit while the keys are on it.
-Widget _failed(BuildContext context, RawSearchError error) {
-  final theme = KeycapTheme.of(context);
-  final words = RawWidgetsLocalizations.of(context);
-  return Column(
-    mainAxisSize: MainAxisSize.min,
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      // ui_core's node already says the failure.
-      ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            KeycapSpacing.medium,
-            KeycapSpacing.small,
-            KeycapSpacing.medium,
-            KeycapSpacing.tight,
-          ),
-          child: Text(
-            words.searchFailedMessage,
-            style: theme.textTheme.secondary.copyWith(
-              color: theme.colors.dangerText,
-            ),
-          ),
-        ),
-      ),
-      // The keys reach it from the field (Down), never by Tab.
-      ExcludeFocus(
-        child: RawButton(
-          onPressed: error.retry,
-          semanticLabel: words.retryButtonLabel,
-          excludeSemantics: true,
-          builder: (context, states, _) => KeycapMenuRow(
-            label: Text(words.retryButtonLabel),
-            height: theme.controlHeight - KeycapSpacing.tight,
-            leading: keycapGlyph(context, KeycapGlyph.retry),
-            highlighted:
-                error.focused ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.pressed),
-          ),
-        ),
-      ),
-    ],
   );
 }
 
@@ -425,8 +357,8 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
         options: widget.options,
         search: widget.search,
         debounceDuration: widget.debounceDuration,
-        loadingBuilder: _looking,
-        errorBuilder: _failed,
+        loadingBuilder: keycapSearching,
+        errorBuilder: keycapSearchFailed,
         value: widget.value,
         onSelected: widget.onSelected,
         displayStringForOption: _words,
@@ -705,8 +637,8 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
           options: widget.options,
           search: widget.search,
           debounceDuration: widget.debounceDuration,
-          loadingBuilder: _looking,
-          errorBuilder: _failed,
+          loadingBuilder: keycapSearching,
+          errorBuilder: keycapSearchFailed,
           onCreate: widget.onCreate,
           displayStringForOption: _words,
           highlightFollowsPointer: true,
