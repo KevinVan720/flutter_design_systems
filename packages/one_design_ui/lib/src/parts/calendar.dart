@@ -366,7 +366,8 @@ class OneMonths extends StatelessWidget {
           child: Center(
             child: cells
                 ? Text(
-                    label,
+                    RawWidgetsLocalizations.of(context)
+                        .formatNarrowWeekday(weekday),
                     style: oneWeight(text.caption, 600).copyWith(
                       color: weekday == DateTime.sunday ? c.sunday : c.inkMuted,
                     ),
