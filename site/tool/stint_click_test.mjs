@@ -651,6 +651,17 @@ const tapNotes = {
     'Larger tap targets: 40 by 40 under a finger, raised from 40 × 36. Green meets it'],
   hyper: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
   one_ui: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
+  pixel_art: ['Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
+    'Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. Green meets it'],
+  polariscope: ['Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
+    'Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. Green meets it'],
+  hologram: ['Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
+    'Larger tap targets: 40 by 40 under a finger, raised from 32 × 32. Green meets it'],
+  streamline: ['Larger tap targets: 40 by 40 under a finger, raised from 36 × 36. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
+    'Larger tap targets: 40 by 40 under a finger, raised from 36 × 36. Green meets it'],
+  comic: ['the 40 × 40 pointer minimum (40 × 40 on touch)', 'the 40 × 40 touch minimum'],
+  // Two lines of its grid.
+  terminal: ['the 24 × 24 pointer minimum (48 × 48 on touch)', 'the 48 × 48 touch minimum'],
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 
