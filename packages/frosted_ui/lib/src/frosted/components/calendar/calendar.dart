@@ -529,8 +529,11 @@ class _FrostedMonths extends StatelessWidget {
       ),
     );
     // A month stands at most 400 wide, at the start of a wider field: on a
-    // desktop column its days keep together rather than spread 100 apart.
-    final monthsMax = months * 400.0 + (months - 1) * FrostedSpacing.s24;
+    // desktop column its days keep together rather than spread 100 apart. On a
+    // phone it is as wide as the page.
+    final monthsMax = MediaQuery.sizeOf(context).width < 480
+        ? double.infinity
+        : months * 400.0 + (months - 1) * FrostedSpacing.s24;
     final calendar = RawCalendarDatePicker(
       controller: controller,
       months: months,

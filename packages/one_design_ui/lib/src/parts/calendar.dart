@@ -289,9 +289,13 @@ class OneMonths extends StatelessWidget {
   // The room between two days.
   static const double _between = 3;
 
-  /// How wide [months] of them are at their widest.
-  static double widthOf(BuildContext context, {int months = 1}) =>
-      months * dayOf(context) * 7 + (months - 1) * _gap;
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
 
   /// How wide a day is here.
   static double dayOf(BuildContext context) {

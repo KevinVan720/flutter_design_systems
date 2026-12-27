@@ -282,8 +282,11 @@ class SpectrumMonths extends StatelessWidget {
   // The room between two days beside one another, and over one another.
   static const double _beside = 8, _under = 4;
 
-  /// How wide [months] months are, with a day at its full size.
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
   static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
     final day = 32 * SpectrumTheme.of(context).textTheme.scale.factor;
     return months * (7 * day + 6 * _beside) + (months - 1) * _gap;
   }
@@ -296,13 +299,14 @@ class SpectrumMonths extends StatelessWidget {
     child: ConstrainedBox(
       constraints: BoxConstraints(maxWidth: widthOf(context, months: months)),
       child: LayoutBuilder(
-        builder: (context, room) => _build(
-          context,
-          math.min(
+        builder: (context, room) {
+          final month = (room.maxWidth - (months - 1) * _gap) / months;
+          final day = math.min(
             32 * SpectrumTheme.of(context).textTheme.scale.factor,
-            ((room.maxWidth - (months - 1) * _gap) / months - 6 * _beside) / 7,
-          ),
-        ),
+            (month - 6 * _beside) / 7,
+          );
+          return _build(context, day, beside: (month - 7 * day) / 6);
+        },
       ),
     ),
   );
@@ -312,7 +316,8 @@ class SpectrumMonths extends StatelessWidget {
     return (month.year - first.year) * 12 + month.month - first.month;
   }
 
-  Widget _build(BuildContext context, double day) {
+  // Days of the side [day], [beside] apart.
+  Widget _build(BuildContext context, double day, {required double beside}) {
     final layers = [style, SpectrumTheme.of(context).calendarStyle];
     final part = SpectrumPart(context, layers, const {});
     final c = part.colors;
@@ -382,6 +387,7 @@ class SpectrumMonths extends StatelessWidget {
         details,
         words: words,
         size: day,
+        beside: beside,
         column: (details.date.weekday - first) % 7,
       ),
     );
@@ -407,6 +413,7 @@ class SpectrumMonths extends StatelessWidget {
     RawCalendarDayDetails day, {
     required RawWidgetsLocalizations words,
     required double size,
+    required double beside,
     required int column,
   }) {
     final c = part.colors;
@@ -510,12 +517,14 @@ class SpectrumMonths extends StatelessWidget {
                   c.subtle(band),
                   closesLeft: ltr ? closesStart : closesEnd,
                   closesRight: ltr ? closesEnd : closesStart,
+                  reach: beside / 2,
                 ),
                 foregroundPainter: _Band(
                   isError ? c.negative[900] : blue[800],
                   isEdge: true,
                   closesLeft: ltr ? closesStart : closesEnd,
                   closesRight: ltr ? closesEnd : closesStart,
+                  reach: beside / 2,
                 ),
                 child: disc,
               ),
@@ -532,14 +541,15 @@ class _Band extends CustomPainter {
     this.isEdge = false,
     required this.closesLeft,
     required this.closesRight,
+    required this.reach,
   });
 
   final Color color;
   final bool isEdge, closesLeft, closesRight;
+  final double reach;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const reach = SpectrumMonths._beside / 2;
     final round = Radius.circular(size.height / 2);
     final box = RRect.fromLTRBAndCorners(
       closesLeft ? 0 : -reach,
@@ -583,5 +593,6 @@ class _Band extends CustomPainter {
       old.color != color ||
       old.isEdge != isEdge ||
       old.closesLeft != closesLeft ||
-      old.closesRight != closesRight;
+      old.closesRight != closesRight ||
+      old.reach != reach;
 }

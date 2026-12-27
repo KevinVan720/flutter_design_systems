@@ -11,6 +11,7 @@
   fetched a font for them.
 - A menu, a popover and a command list open and close in One UI's own time: 230 ms and 140 ms. They were there sooner,
   and took as long to go as to come.
+- On a phone `OneCalendar` is as wide as the page. It left room at one side.
 
 ## 0.2.0
 

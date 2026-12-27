@@ -58,7 +58,9 @@ class NothingNamedRanges extends StatelessWidget {
       return beside
           ? Row(
               mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              // The first name on the line of the month's.
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
               spacing: _gap,
               children: [
                 ConstrainedBox(
@@ -68,13 +70,7 @@ class NothingNamedRanges extends StatelessWidget {
                   ),
                   child: list,
                 ),
-                // The month's name on the line of the first range's.
-                Flexible(
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 5),
-                    child: calendar,
-                  ),
-                ),
+                Flexible(child: calendar),
               ],
             )
           // The row runs on past the months where there is room for it.

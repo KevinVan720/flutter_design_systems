@@ -13,6 +13,7 @@
 
 ### Fixed
 
+- On a phone wider than 432 a calendar is as wide as the page. It left room at one side.
 - A screen reader no longer finds the words of a `FrostedTooltip` a second time while it shows. The control says them.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.

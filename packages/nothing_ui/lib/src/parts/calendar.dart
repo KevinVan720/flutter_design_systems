@@ -293,9 +293,13 @@ class NothingMonths extends StatelessWidget {
 
   static const double _gap = 24;
 
-  /// How wide [months] of them are at their widest.
-  static double widthOf(BuildContext context, {int months = 1}) =>
-      months * dayOf(context) * 7 + (months - 1) * _gap;
+  /// How wide [months] of them are at their widest: on a phone as wide as the
+  /// page.
+  static double widthOf(BuildContext context, {int months = 1}) {
+    final window = MediaQuery.sizeOf(context).width;
+    if (window < 480) return window;
+    return months * dayOf(context) * 7 + (months - 1) * _gap;
+  }
 
   /// How wide a day is here.
   static double dayOf(BuildContext context, {bool dense = false}) {
@@ -331,11 +335,12 @@ class NothingMonths extends StatelessWidget {
     final text = part.type;
     final words = RawWidgetsLocalizations.of(context);
     final day = dayOf(context, dense: dense);
+    final widest = dense
+        ? months * day * 7 + (months - 1) * _gap
+        : widthOf(context, months: months);
     return ConstrainedBox(
       constraints: BoxConstraints(
-        maxWidth: NothingSpread.of(context)
-            ? double.infinity
-            : months * day * 7 + (months - 1) * _gap,
+        maxWidth: NothingSpread.of(context) ? double.infinity : widest,
       ),
       child: RawCalendarDatePicker(
         controller: controller,
