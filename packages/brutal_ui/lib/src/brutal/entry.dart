@@ -1903,10 +1903,13 @@ class _BrutalTagInputState<T extends Object> extends State<BrutalTagInput<T>> {
                     children: [
                       ...tags,
                       ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minWidth: 120,
-                          maxWidth: 240,
-                        ),
+                        // The hint of an empty field has the whole line.
+                        constraints: tags.isEmpty
+                            ? const BoxConstraints(minWidth: double.infinity)
+                            : const BoxConstraints(
+                                minWidth: 120,
+                                maxWidth: 240,
+                              ),
                         // The inset beside the entry is the well's ground,
                         // outside the entry's node: the node is what a tap
                         // on the words reaches.
