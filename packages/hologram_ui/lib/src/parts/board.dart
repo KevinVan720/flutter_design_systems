@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
@@ -135,7 +137,19 @@ class HologramBoard<T extends Object> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Heading(details: column),
-            Expanded(child: cards),
+            Expanded(
+              // A card that scrolls out goes round the panel's corners, inside
+              // its line.
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 1),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(math.max(0, theme.panelRadius - 1)),
+                  ),
+                  child: cards,
+                ),
+              ),
+            ),
           ],
         ),
       ),
