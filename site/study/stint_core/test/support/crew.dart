@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart';
 
 import 'screen.dart';
 
@@ -93,6 +94,36 @@ void checkCrew({
         }
       });
     }
+  }
+
+  for (final width in [834.0, desktop]) {
+    testWidgets("a talk's suggestions stand in its column, ${width.round()}", (
+      tester,
+    ) async {
+      // Large text: at its own size the row has room.
+      for (final page in ['chat&id=quill', 'project&id=guide']) {
+        final kept = await studio.open(
+          tester,
+          'page=$page&scale=2',
+          width: width,
+          height: 1200,
+        );
+        final model = StintController(kept)..data = kept.snapshot;
+        final talk = tester.widget<TalkView>(find.byType(TalkView)).talk;
+        final offers = [
+          for (final offer in model.crew.offersIn(talk)) w.text(offer.text),
+        ];
+        model.dispose();
+        expect(offers, isNotEmpty);
+        final column = tester.getRect(find.byType(TalkColumn).last);
+        for (final offer in offers) {
+          expect(drawn(offer).hitTestable(), findsOne, reason: offer);
+          final place = tester.getRect(drawn(offer));
+          expect(place.left, greaterThanOrEqualTo(column.left), reason: offer);
+          expect(place.right, lessThanOrEqualTo(column.right), reason: offer);
+        }
+      }
+    });
   }
 
   for (final language in ['ar', 'zh', 'es']) {

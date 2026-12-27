@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
+import 'edges.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'places.dart';
@@ -167,34 +168,36 @@ class _ChatPageState extends State<ChatPage> {
     final talk = widget.talk, only = talk.only;
     final agent = only == null ? null : agentOf(only);
     final aboutIt = agent != null ? _AgentAbout(agent) : _PeopleAbout(talk);
-    Widget page(Widget body, {bool beside = false}) => kit.talkPage(
-      context,
-      mark: TalkFace(talk, size: 40),
-      title: crew.titleOf(talk),
-      facts: [
-        if (only != null)
-          c.roleOf(only)
-        else
-          w.peopleCount(talk.members.length + 1),
-        if (agent != null) w.agentState(crew.stateOf(agent.id)),
-      ],
-      back: widget.onBack,
-      views: StudioViews(
-        label: crew.titleOf(talk),
-        names: [w.chat, if (!beside) w.aboutIt],
-        open: about && !beside ? 1 : 0,
-        onChanged: (i) => setState(() => about = i == 1),
-      ),
-      act: Builder(
-        builder: (anchor) => kit.signButton(
-          context,
-          StudioSign.more,
-          w.more,
-          () => _more(anchor, agent),
+    Widget page(Widget body, {bool beside = false}) => PageEdges(
+      child: kit.talkPage(
+        context,
+        mark: TalkFace(talk, size: 40),
+        title: crew.titleOf(talk),
+        facts: [
+          if (only != null)
+            c.roleOf(only)
+          else
+            w.peopleCount(talk.members.length + 1),
+          if (agent != null) w.agentState(crew.stateOf(agent.id)),
+        ],
+        back: widget.onBack,
+        views: StudioViews(
+          label: crew.titleOf(talk),
+          names: [w.chat, if (!beside) w.aboutIt],
+          open: about && !beside ? 1 : 0,
+          onChanged: (i) => setState(() => about = i == 1),
         ),
+        act: Builder(
+          builder: (anchor) => kit.signButton(
+            context,
+            StudioSign.more,
+            w.more,
+            () => _more(anchor, agent),
+          ),
+        ),
+        scroll: about && !beside,
+        body: body,
       ),
-      scroll: about && !beside,
-      body: body,
     );
     final view = TalkView(talk, key: ObjectKey(talk));
     if (!kit.chatsHaveSide) return page(about ? aboutIt : view);

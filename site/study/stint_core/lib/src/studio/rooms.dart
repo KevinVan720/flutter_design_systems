@@ -3,6 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'cards.dart';
+import 'edges.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'places.dart';
@@ -55,34 +56,36 @@ class _RoomPageState extends State<RoomPage> {
             if (view != RoomView.about || !beside) view,
         ];
         final view = views.contains(this.view) ? this.view : RoomView.talk;
-        Widget page(Widget body) => kit.talkPage(
-          context,
-          mark: kit.projectMark(context, id),
-          title: c.projectName(id),
-          facts: [c.clientName(plan.client), w.stageName(plan.stage)],
-          back: widget.onBack,
-          views: StudioViews(
-            label: c.projectName(id),
-            names: [
-              for (final view in views)
-                switch (view) {
-                  RoomView.talk => w.talk,
-                  RoomView.tasks => w.tasks,
-                  RoomView.files => w.files,
-                  RoomView.about => w.aboutIt,
-                },
-            ],
-            open: views.indexOf(view),
-            onChanged: (i) => setState(
-              () => this.view = context.host.roomViews[id] = views[i],
+        Widget page(Widget body) => PageEdges(
+          child: kit.talkPage(
+            context,
+            mark: kit.projectMark(context, id),
+            title: c.projectName(id),
+            facts: [c.clientName(plan.client), w.stageName(plan.stage)],
+            back: widget.onBack,
+            views: StudioViews(
+              label: c.projectName(id),
+              names: [
+                for (final view in views)
+                  switch (view) {
+                    RoomView.talk => w.talk,
+                    RoomView.tasks => w.tasks,
+                    RoomView.files => w.files,
+                    RoomView.about => w.aboutIt,
+                  },
+              ],
+              open: views.indexOf(view),
+              onChanged: (i) => setState(
+                () => this.view = context.host.roomViews[id] = views[i],
+              ),
+              badges: {
+                if (needs > 0 && view != RoomView.tasks && !context.isPhone)
+                  1: (needs, w.waitingForYou(needs)),
+              },
             ),
-            badges: {
-              if (needs > 0 && view != RoomView.tasks && !context.isPhone)
-                1: (needs, w.waitingForYou(needs)),
-            },
+            scroll: view != RoomView.talk,
+            body: body,
           ),
-          scroll: view != RoomView.talk,
-          body: body,
         );
         // One call for every view, so that its tabs stay as it changes.
         return kit.sided(

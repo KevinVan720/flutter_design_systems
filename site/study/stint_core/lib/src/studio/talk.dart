@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import 'cards.dart';
+import 'edges.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'studio.dart';
@@ -149,25 +150,21 @@ class _TalkViewState extends State<TalkView> {
             if (offers.isNotEmpty)
               Padding(
                 padding: EdgeInsets.only(bottom: kit.down(10)),
-                child: SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  clipBehavior: Clip.none,
-                  child: Row(
-                    spacing: kit.along(8),
-                    children: [
-                      for (final offer in offers)
-                        kit.button(
-                          context,
-                          w.text(offer.text),
-                          () {
-                            crew.ask(talk, offer);
-                            _toEnd();
-                          },
-                          sign: kit.face(context, offer.agent, size: 18),
-                          small: true,
-                        ),
-                    ],
-                  ),
+                child: ManyActs(
+                  gap: kit.along(8),
+                  acts: [
+                    for (final offer in offers)
+                      kit.button(
+                        context,
+                        w.text(offer.text),
+                        () {
+                          crew.ask(talk, offer);
+                          _toEnd();
+                        },
+                        sign: kit.face(context, offer.agent, size: 18),
+                        small: true,
+                      ),
+                  ],
                 ),
               ),
             if (speaking)

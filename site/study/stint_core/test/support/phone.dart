@@ -5,6 +5,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 
+import 'screen.dart' show letWork, settle;
+
 /// Holds an edition's Stint against an iPhone: 402 by 874, 62 of it under the
 /// status bar and 34 under the home bar, with a keyboard of 328.
 ///
@@ -179,6 +181,73 @@ void checkPhone({
       tester.getRect(find.byType(EditableText).last).bottom,
       lessThanOrEqualTo(874 - keyboard),
     );
+  }, variant: phone);
+
+  testWidgets("a talk's suggestions answer up to the screen's edges", (
+    tester,
+  ) async {
+    Future<(ScrollPosition, List<(String, Rect)>)> offers() async {
+      await open(tester, talk);
+      final field = tester.getTopLeft(find.byType(EditableText).last);
+      // The row that goes on past the screen, right over the field.
+      final row = tester
+          .stateList<ScrollableState>(find.byType(Scrollable))
+          .lastWhere((row) {
+            final box = row.context.findRenderObject()! as RenderBox;
+            return row.position.axis == Axis.horizontal &&
+                row.position.maxScrollExtent > 0 &&
+                box.localToGlobal(Offset.zero).dy < field.dy;
+          });
+      final words = find.descendant(
+        of: find.byElementPredicate((e) => e == row.context),
+        matching: find.byType(RichText),
+      );
+      return (
+        row.position,
+        [
+          for (final element in words.evaluate())
+            if ((element.widget as RichText).text.toPlainText().contains(' '))
+              (
+                (element.widget as RichText).text.toPlainText(),
+                tester.getRect(find.byElementPredicate((e) => e == element)),
+              ),
+        ],
+      );
+    }
+
+    // Pulled from either edge, the row comes along.
+    var (position, shown) = await offers();
+    await tester.dragFrom(
+      Offset(window.width - 2, shown.first.$2.center.dy),
+      const Offset(-60, 0),
+    );
+    await tester.pumpAndSettle();
+    expect(position.pixels, greaterThan(0));
+
+    // What stands at an edge is pressed there.
+    for (final at in [2.0, window.width - 2]) {
+      (position, shown) = await offers();
+      double pulled(Rect words) => (words.center.dx - at).clamp(
+        position.minScrollExtent,
+        position.maxScrollExtent,
+      );
+      final (name, place) = shown.firstWhere(
+        (offer) => (offer.$2.center.dx - pulled(offer.$2) - at).abs() < 60,
+      );
+      position.jumpTo(pulled(place));
+      await tester.pumpAndSettle();
+      await tester.tapAt(Offset(at, place.center.dy));
+      await settle(tester);
+      expect(
+        drawn(tester).where(
+          (words) =>
+              words.$1.contains(name) && words.$2.bottom < place.top - 20,
+        ),
+        isNotEmpty,
+        reason: 'Pressed at $at, "$name" is asked.',
+      );
+      await letWork(tester);
+    }
   }, variant: phone);
 
   // A finger from the screen's start edge most of the way over.
