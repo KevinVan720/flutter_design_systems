@@ -3,6 +3,16 @@
   "group": "Inputs",
   "title": "Wheel picker",
   "previewHeight": 300,
+  "lookPreviewHeights": {
+    "hyper": {
+      "previewHeight": 320,
+      "phonePreviewHeight": 320
+    },
+    "one_ui": {
+      "previewHeight": 350,
+      "phonePreviewHeight": 350
+    }
+  },
   "examples": {
     "choose-day": "Choose a day with a wheel"
   }

@@ -1,0 +1,13 @@
+{
+  "widget": "NothingMeter",
+  "parameters": {
+    "value": "The current amount.",
+    "min": "The low end of the scale.",
+    "max": "The high end of the scale.",
+    "low": "Amounts below this count as low.",
+    "high": "Amounts above this count as high.",
+    "optimum": "The best amount. Further from it the bar turns amber, then red.",
+    "semanticLabel": "What is measured, for a screen reader.",
+    "semanticValue": "How a screen reader reads the amount."
+  }
+}

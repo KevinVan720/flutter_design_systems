@@ -2,6 +2,12 @@
   "order": 40,
   "group": "Navigation",
   "title": "App bar",
+  "lookPreviewHeights": {
+    "hyper": {
+      "previewHeight": 460,
+      "phonePreviewHeight": 460
+    }
+  },
   "examples": {
     "save-note": "Save a note from the app bar"
   }

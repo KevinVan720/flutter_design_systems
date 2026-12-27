@@ -10,6 +10,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:ui_core/ui_core.dart'
     show
+        RawButton,
         RawCarousel,
         RawCarouselController,
         RawChartValueFormat,
@@ -362,7 +363,8 @@ class _Desk extends State<_Workspace> {
 
   // The control over Projects' two views with the gap under it, as high as it was laid out last (until then as at the usual text size): the
   // room both views leave for it.
-  double projectViewsHigh = 48;
+  double? projectViewsSeen;
+  double get projectViewsHigh => projectViewsSeen ?? (_tabsFor(context) == _Tabs.bar ? 36 : 48);
 
   // The keys at the end of the bar of the page shown, each as wide as it was laid out last.
   List<double> trailParts = const [];
@@ -646,8 +648,12 @@ class _Desk extends State<_Workspace> {
   // An iPhone's tab bar fills the symbols that have a filled form; the gear has none.
   static const _barIcons = [CupertinoIcons.sun_max_fill, CupertinoIcons.checkmark_circle_fill, CupertinoIcons.folder_fill, CupertinoIcons.clock_fill, CupertinoIcons.gear];
 
-  /// What a page shows while its data is loading or failed, else [ready].
+  /// Whether there is a workspace to show: a refresh leaves the one there is on the page until the new one has come.
+  bool get hasData => c.state == DataState.ready || c.state == DataState.loading && c.data.tasks.isNotEmpty;
+
+  /// What a page shows while its data first loads or has failed, else [ready].
   Widget data(Widget Function() ready) => switch (c.state) {
+    _ when hasData => ready(),
     DataState.ready => ready(),
     DataState.loading => Center(
       child: GlassSpinner(size: GlassSpinnerSize.large, semanticLabel: w.loading),
@@ -664,6 +670,7 @@ class _Desk extends State<_Workspace> {
 
   /// A page under a bar of glass: [body] gets the room the bar and the tab bar take, as padding for what scrolls under them. A [middle] stands
   /// in the title's place in the bar, where a screen reader still hears the title. Without its [bar] it leaves the room for one that stands over it.
+  /// A [search] stands under the title and stays there as the page goes under it.
   Widget page({
     required ScrollController scroll,
     required String title,
@@ -672,6 +679,7 @@ class _Desk extends State<_Workspace> {
     bool large = true,
     List<Widget> leading = const [],
     List<Widget> trailing = const [],
+    GlassToolbarSearch? search,
     bool foot = true,
     bool column = false,
     bool bar = true,
@@ -687,12 +695,22 @@ class _Desk extends State<_Workspace> {
       large: large,
       leading: leading,
       trailing: trailing,
+      search: search,
       foot: foot,
       column: column,
       bar: bar,
       body: body,
     ),
   );
+
+  /// Whether a page's large title stands in the row of its buttons, as in Apple's Music and App Store: on a phone.
+  bool titleInRow(BuildContext context) => _tabsFor(context) == _Tabs.bar;
+
+  /// How much further down a page starts under its large title.
+  double _titleHigh(BuildContext context) => titleInRow(context) ? 0 : GlassNavigationBar.largeHeightOf(context);
+
+  /// A control between a page's views, [views]: from side to side on a phone, as wide as its words in the middle of a wider window.
+  Widget _viewsLine(Widget views) => _tabsFor(context) == _Tabs.bar ? SizedBox(width: double.infinity, child: views) : Center(heightFactor: 1, child: views);
 
   // The heights a sheet rests at: a phone's, and on a window from 600 points wide one, as an iPad's .sheet is a form sheet in the middle of
   // the window, 580 wide, with no grabber, whatever heights it asks for (580 by about 656, round at every corner).
@@ -772,6 +790,7 @@ class _Desk extends State<_Workspace> {
     required bool large,
     required List<Widget> leading,
     required List<Widget> trailing,
+    required GlassToolbarSearch? search,
     required bool foot,
     required bool column,
     required bool bar,
@@ -789,7 +808,7 @@ class _Desk extends State<_Workspace> {
     // Under the tabs along the top a title that isn't large has a line of its own.
     final lined = !large && title.isNotEmpty && !column && stripShows(context);
     final top =
-        GlassNavigationBar.topOf(context) + GlassBarPlace.top.height + (large ? GlassNavigationBar.largeHeightOf(context) : 0) + (lined ? GlassNavigationBar.lineHeight : 0) + 10;
+        GlassNavigationBar.topOf(context) + GlassBarPlace.top.height + (large ? _titleHigh(context) : 0) + (lined ? GlassNavigationBar.lineHeight : 0) + 10;
     final bottom = (foot ? _footRoom(context) : safe.bottom) + 24;
     // Beside the sidebar the page's column starts after it, as the safe area says, its words 20 in as on a phone; no width caps it up to the widest an
     // iPad's is.
@@ -806,6 +825,7 @@ class _Desk extends State<_Workspace> {
         large: large,
         leading: leading,
         trailing: trailing,
+        search: search,
         foot: foot,
         column: column,
         bar: bar,
@@ -827,6 +847,7 @@ class _Desk extends State<_Workspace> {
     required bool large,
     required List<Widget> leading,
     required List<Widget> trailing,
+    required GlassToolbarSearch? search,
     required bool foot,
     required bool column,
     required bool bar,
@@ -837,49 +858,45 @@ class _Desk extends State<_Workspace> {
   }) {
     final safe = MediaQuery.paddingOf(context), tabs = _tabsFor(context);
     final over = math.max(0.0, (wide - _widest) / 2);
-    return Stack(
-      children: [
-        Positioned.fill(
-          // What scrolls here runs under the bars; its indicator keeps to the room between the shut bar and the tab bar, as iOS's does.
-          child: Padding(
-            padding: beside,
-            child: MediaQuery(
-              data: MediaQuery.of(context).copyWith(
-                padding: safe.copyWith(
-                  top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
-                  bottom: foot ? _footRoom(context) : safe.bottom,
-                  left: safe.left - beside.left,
-                  right: safe.right - beside.right,
-                ),
-              ),
-              child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
-            ),
+    // What scrolls here runs under the bars; its indicator keeps to the room between the shut bar and the tab bar, as iOS's does.
+    Widget under(double top) => Padding(
+      padding: beside,
+      child: MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          padding: safe.copyWith(
+            top: GlassNavigationBar.topOf(context) + GlassBarPlace.top.height,
+            bottom: foot ? _footRoom(context) : safe.bottom,
+            left: safe.left - beside.left,
+            right: safe.right - beside.right,
           ),
         ),
-        if (bar)
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _PageWide(
-              // Under the tabs along the top the page goes with no title in the bar's middle.
-              child: GlassNavigationBar(
-                title: middle != null
-                    ? Semantics(label: title, child: middle)
-                    : title.isEmpty
-                    ? null
-                    : _title(title, column: column),
-                subtitle: subtitle,
-                large: large,
-                smallTitle: column || !stripShows(context),
-                controller: scroll,
-                leading: leading,
-                trailing: tabs == _Tabs.bar || column
-                    ? trailing
-                    : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
-              ),
-            ),
-          ),
+        child: body(EdgeInsets.only(left: over, top: top, right: over, bottom: bottom)),
+      ),
+    );
+    // Under the tabs along the top the page goes with no title in the bar's middle.
+    final head = GlassNavigationBar(
+      title: middle != null
+          ? Semantics(label: title, child: middle)
+          : title.isEmpty
+          ? null
+          : _title(title, column: column),
+      subtitle: subtitle,
+      large: large,
+      titleInRow: large && titleInRow(context),
+      smallTitle: column || !stripShows(context),
+      controller: scroll,
+      leading: leading,
+      trailing: tabs == _Tabs.bar || column
+          ? trailing
+          : [for (final (i, key) in trailing.indexed) _Measured(onSize: (size) => _trailPart(i, trailing.length, size.width), child: key)],
+      search: search,
+      searchStays: true,
+    );
+    if (search != null) return GlassBarRoom(bar: head, builder: (context, top) => under(top));
+    return Stack(
+      children: [
+        Positioned.fill(child: under(top)),
+        if (bar) Positioned(top: 0, left: 0, right: 0, child: _PageWide(child: head)),
       ],
     );
   }
@@ -1392,7 +1409,36 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: _sides(context),
-    child: GlassCard(shadow: false, child: child),
+    // On a phone what it says starts where a list's rows and the headings do.
+    child: GlassCard(shadow: false, padding: _tabsFor(context) == _Tabs.bar ? const EdgeInsets.symmetric(horizontal: 20, vertical: 16) : null, child: child),
+  );
+}
+
+/// The room in a phone's figure cards: what they say starts where a list's rows do.
+const _statInset = EdgeInsets.symmetric(horizontal: 20, vertical: 18);
+
+/// A sign in the accent with no glass under it, for a key inside the page: 44 to press, and paler while it is held.
+class _PlainKey extends StatelessWidget {
+  const _PlainKey(this.icon, {required this.label, required this.onPressed});
+  final IconData icon;
+  final String label;
+  final VoidCallback onPressed;
+  @override
+  Widget build(BuildContext context) => RawButton(
+    onPressed: onPressed,
+    semanticLabel: label,
+    builder: (context, states, _) => GlassFocusRing(
+      shown: states.contains(WidgetState.focused),
+      shape: const GlassShape.capsule(),
+      child: SizedBox.square(
+        dimension: 44,
+        child: AnimatedOpacity(
+          opacity: states.contains(WidgetState.pressed) ? .55 : 1,
+          duration: const Duration(milliseconds: 100),
+          child: Icon(icon, size: 20, color: _Ink.accent(context)),
+        ),
+      ),
+    ),
   );
 }
 
