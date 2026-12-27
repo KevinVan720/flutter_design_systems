@@ -195,6 +195,18 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ],
       );
     }
+    final foot = opened
+        ? const SizedBox(width: double.infinity)
+        : NeumorphicNavigationBar(
+            items: items,
+            selectedIndex: open,
+            onDestinationSelected: (i) => go(places[i]),
+            action: NeumorphicShellAction(
+              icon: LucideIcons.plus,
+              label: w.startNew,
+              onPressed: startNew,
+            ),
+          );
     return Column(
       children: [
         Expanded(
@@ -204,25 +216,15 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
             child: page,
           ),
         ),
-        AnimatedSize(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero
-              : context.plaster.motion.move,
-          curve: context.plaster.motion.standard,
-          alignment: Alignment.topCenter,
-          child: opened
-              ? const SizedBox(width: double.infinity)
-              : NeumorphicNavigationBar(
-                  items: items,
-                  selectedIndex: open,
-                  onDestinationSelected: (i) => go(places[i]),
-                  action: NeumorphicShellAction(
-                    icon: LucideIcons.plus,
-                    label: w.startNew,
-                    onPressed: startNew,
-                  ),
-                ),
-        ),
+        if (MediaQuery.disableAnimationsOf(context))
+          foot
+        else
+          AnimatedSize(
+            duration: context.plaster.motion.move,
+            curve: context.plaster.motion.standard,
+            alignment: Alignment.topCenter,
+            child: foot,
+          ),
       ],
     );
   }
