@@ -62,7 +62,7 @@ String _readOut(
   RawChartValueFormat valueFormat,
 ) => [
   for (final s in series)
-    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i + 1} ${valueFormat.format(v, numbers)}'].join(', ')}',
+    '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : numbers.formatDecimal(i + 1)} ${valueFormat.format(v, numbers)}'].join(', ')}',
 ].join('; ');
 
 /// The chart and its legend under it.
@@ -328,7 +328,7 @@ abstract class _AxesPainter extends CustomPainter {
         ) +
         8;
     final top = _label(scaled.last.label);
-    final zero = _label('0');
+    final zero = _label(numbers.formatDecimal(0));
     final insets = EdgeInsetsDirectional.fromSTEB(
       gutter,
       top.height / 2,
@@ -743,7 +743,9 @@ abstract class BrutalAxesChart extends StatelessWidget {
     final n = series.fold<int>(0, (a, s) => math.max(a, s.values.length));
     String name(double x) {
       final i = x.round();
-      return i >= 0 && i < labels.length ? labels[i] : '${i + 1}';
+      return i >= 0 && i < labels.length
+          ? labels[i]
+          : numbers.formatDecimal(i + 1);
     }
 
     final data = [
@@ -1092,8 +1094,9 @@ class BrutalPieChart extends StatelessWidget {
     final rule = layered.side?.color ?? layered.sideColor ?? theme.ruleColor;
     final blocks = [c.blue, c.pink, c.lead, c.violet, c.signal, c.foreground];
     final total = slices.fold<double>(0, (a, s) => a + s.value);
+    final numbers = RawWidgetsLocalizations.of(context);
     String share(BrutalSlice s) =>
-        total == 0 ? '0%' : '${(s.value / total * 100).round()}%';
+        numbers.formatPercent(total == 0 ? 0 : s.value / total);
     final colors = [
       for (final (i, s) in slices.indexed) s.color ?? blocks[i % blocks.length],
     ];

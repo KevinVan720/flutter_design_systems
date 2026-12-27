@@ -583,7 +583,9 @@ class BrutalProgressBar extends StatelessWidget {
     final v = value?.clamp(0.0, 1.0);
     return Semantics(
       label: semanticLabel,
-      value: v == null ? null : '${(v * 100).round()}%',
+      value: v == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(v),
       child: SizedBox(
         height:
             height ??

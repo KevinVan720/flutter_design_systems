@@ -1614,7 +1614,9 @@ class BrutalStepper extends StatelessWidget {
     final digits = math.max('${max.abs()}'.length, '${min.abs()}'.length);
     final widest = TextPainter(
       text: TextSpan(
-        text: '${min < 0 ? '-' : ''}${'0' * digits}',
+        text:
+            '${min < 0 ? '-' : ''}'
+            '${RawWidgetsLocalizations.of(context).formatDecimal(0) * digits}',
         style: numberStyle,
       ),
       textDirection: TextDirection.ltr,
