@@ -1,7 +1,12 @@
-part of '../stint_frosted.dart';
+import 'dart:math' as math;
+
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../../stint_core.dart';
 
 /// Noor's three plates, painted here: the study brings no pictures.
-List<RawViewerImage> _platesIn(StintWords w) => _painted[w.language] ??= [
+List<RawViewerImage> platesIn(StintWords w) => _painted[w.language] ??= [
   for (final (i, name) in plateNames.indexed)
     RawViewerImage.builder(
       (context) =>
@@ -14,6 +19,13 @@ List<RawViewerImage> _platesIn(StintWords w) => _painted[w.language] ??= [
       ].join(w.listSeparator),
     ),
 ];
+
+/// Which of Noor's plates [file] is; null for another file.
+int? plateOf(ProjectFile file) {
+  final at = plateNames.indexOf(file.name);
+  return at < 0 ? null : at;
+}
+
 final _painted = <StintLanguage, List<RawViewerImage>>{};
 
 class _Plate extends CustomPainter {

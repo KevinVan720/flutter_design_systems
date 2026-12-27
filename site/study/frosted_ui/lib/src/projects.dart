@@ -2,13 +2,7 @@ part of '../stint_frosted.dart';
 
 extension _Projects on _WorkspaceState {
   /// Projects: each project is a room, and the overview shows them all.
-  Widget projectsPlace() => _opens(
-    navigator: projectNavigator,
-    opened: () => c.openedProject,
-    close: () => c.openProject(null),
-    list: _overview,
-    page: (id, back) => _RoomPage(id, onBack: back),
-  );
+  Widget projectsPlace() => roomsPlace(this, overview: _overview);
 
   /// The place's two views, under its bar.
   Widget get _projectTabs => FrostedTabBar(
@@ -36,7 +30,10 @@ extension _Projects on _WorkspaceState {
               child: _projectTabs,
             ),
           ),
-          data(() => team ? const _TeamList() : const _ProjectCards()),
+          WhenReady(
+            this,
+            builder: (_) => team ? const TeamList() : const _ProjectCards(),
+          ),
         ],
       ),
       actions: [
@@ -48,7 +45,7 @@ extension _Projects on _WorkspaceState {
             onPressed: newProject,
             child: Text(w.newProject),
           ),
-        if (!beside) command,
+        ?searchAct,
       ],
     );
   }
@@ -142,14 +139,7 @@ class _ProjectCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words, id = plan.project;
     final used = c.minutesOn(id);
-    final needs = crew.needs
-        .where(
-          (need) => switch (need) {
-            CardNeed(:final talk) => talk.project == id,
-            TaskNeed(:final task) => task.project == id,
-          },
-        )
-        .length;
+    final needs = crew.needsIn(id);
     return FrostedCard(
       onPressed: () => context.host.openRoom(id),
       semanticLabel: [
@@ -170,14 +160,14 @@ class _ProjectCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(c.projectName(id), style: context.type.titleLarge),
-                    _Facts([c.clientName(plan.client)]),
+                    Facts([c.clientName(plan.client)]),
                   ],
                 ),
               ),
               if (needs > 0) FrostedBadge(needs, label: w.waitingForYou(needs)),
             ],
           ),
-          _Facts([
+          Facts([
             w.stageName(plan.stage),
             w.untilDay(plan.end),
             w.openTaskCount(c.openTasksIn(id)),
@@ -192,7 +182,7 @@ class _ProjectCard extends StatelessWidget {
                 over: used > plan.budget,
                 label: w.usedOfBudget(used, plan.budget),
               ),
-              _Facts([w.usedOfBudget(used, plan.budget)]),
+              Facts([w.usedOfBudget(used, plan.budget)]),
             ],
           ),
           _Crowd(crew.roomOf(id).members),
@@ -246,106 +236,3 @@ class _ProjectRow extends StatelessWidget {
     );
   }
 }
-
-/// The team, people and agents alike: what they do, what they are on now and
-/// their week. A press opens the talk with them.
-class _TeamList extends StatelessWidget {
-  const _TeamList();
-
-  @override
-  Widget build(BuildContext context) {
-    final crew = context.crew, c = crew.c, w = c.words, host = context.host;
-    final cards =
-        MediaQuery.sizeOf(context).width >= 900 && !largeText(context);
-    final people = FrostedListSection(
-      title: Text(w.people),
-      hairlines: true,
-      rows: [
-        for (final person in team)
-          FrostedListTile(
-            leading: _Face(person.id),
-            title: Text(c.personName(person.id)),
-            meta: Text(
-              [
-                w.metaLine([
-                  c.roleOf(person.id),
-                  w.weekHours(crew.weekOf(person.id)),
-                ]),
-                host._nowOf(person.id),
-              ].join('\n'),
-              maxLines: 3,
-            ),
-            onPressed: person.id == 'maya'
-                ? null
-                : () => host.message(person.id),
-          ),
-      ],
-    );
-    final helpers = FrostedListSection(
-      title: Text(w.agentsTitle),
-      hairlines: true,
-      rows: [
-        for (final agent in agents)
-          FrostedListTile(
-            leading: _Face(agent.id),
-            title: Text(agent.name),
-            meta: Text(
-              [
-                w.metaLine([
-                  c.roleOf(agent.id),
-                  w.weekHours(crew.weekOf(agent.id)),
-                ]),
-                switch (crew.atWork
-                    .where((run) => run.who == agent.id)
-                    .firstOrNull) {
-                  final run? => w.nowOn(
-                    w.text(
-                      c.data.tasks.firstWhere((t) => t.id == run.task).title,
-                    ),
-                  ),
-                  null => w.agentState(crew.stateOf(agent.id)),
-                },
-              ].join('\n'),
-              maxLines: 3,
-            ),
-            trailing: crew.stateOf(agent.id) == RawWorkState.waiting
-                ? null
-                : FrostedWorkMark(state: crew.stateOf(agent.id)),
-            onPressed: () => host.message(agent.id),
-          ),
-      ],
-    );
-    if (!cards) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 24,
-        children: [people, helpers],
-      );
-    }
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 20,
-      children: [
-        Expanded(child: people),
-        Expanded(child: helpers),
-      ],
-    );
-  }
-}
-
-extension on _WorkspaceState {
-  /// What [person] is on now.
-  String _nowOf(String person) => switch (c.currentTask(person)) {
-    final task? => w.nowOn(w.text(task.title)),
-    null => w.noTimerRunning,
-  };
-}
-
-/// A person's initials, as the look's avatar groups draw them: the first
-/// letters of their first two names.
-String _initials(String name) => name
-    .split(' ')
-    .where((part) => part.isNotEmpty)
-    .take(2)
-    .map((part) => String.fromCharCode(part.runes.first).toUpperCase())
-    .join();

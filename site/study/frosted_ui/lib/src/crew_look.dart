@@ -1,30 +1,11 @@
 part of '../stint_frosted.dart';
 
-/// The crew for everything under it. It stands above the app's navigator, so
-/// a menu, a sheet and a dialog read it too.
-class _CrewScope extends InheritedNotifier<StintCrew> {
-  const _CrewScope({
-    required StintCrew crew,
-    required this.workspace,
-    required super.child,
-  }) : super(notifier: crew);
-
-  final GlobalKey<_WorkspaceState> workspace;
-}
-
-extension _Crew on BuildContext {
-  /// The crew: who reads it is built again when it changes.
-  StintCrew get crew =>
-      dependOnInheritedWidgetOfExactType<_CrewScope>()!.notifier!;
-
-  _WorkspaceState get host =>
-      getInheritedWidgetOfExactType<_CrewScope>()!.workspace.currentState!;
-
-  StintWords get words => crew.c.words;
+extension _Look on BuildContext {
+  /// The app round the page, as Frosted has it.
+  _WorkspaceState get frosted => host as _WorkspaceState;
 
   FrostedTextTheme get type => frostedTheme.textTheme;
   FrostedColorScheme get ink => frostedTheme.colorScheme;
-  bool get isPhone => MediaQuery.sizeOf(this).width < 600;
 
   /// A row's own words: a task, a file, a rule.
   TextStyle get rowStyle => type.bodyMedium.copyWith(
@@ -92,7 +73,7 @@ class _Face extends StatelessWidget {
           child: sign == null
               ? FittedBox(
                   child: FrostedAvatar(
-                    _initials(name),
+                    initialsOf(name),
                     size: FrostedAvatarSize.small,
                   ),
                 )
@@ -109,40 +90,6 @@ class _Face extends StatelessWidget {
                   child: Icon(sign, size: size * .5, color: hue.foregroundDeep),
                 ),
         ),
-      ),
-    );
-  }
-}
-
-/// A talk's picture: its project's sign, the face it is with, or two faces.
-class _TalkFace extends StatelessWidget {
-  const _TalkFace(this.talk, {this.size = 36});
-
-  final Talk talk;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    if (talk.project case final project?) return _ProjectMark(project);
-    if (talk.only case final who?) return _Face(who, size: size);
-    if (talk.members.length < 2) return _Face('maya', size: size);
-    return SizedBox.square(
-      dimension: size,
-      child: Stack(
-        children: [
-          Positioned.directional(
-            textDirection: Directionality.of(context),
-            top: 0,
-            end: 0,
-            child: _Face(talk.members[1], size: size * .68),
-          ),
-          Positioned.directional(
-            textDirection: Directionality.of(context),
-            bottom: 0,
-            start: 0,
-            child: _Face(talk.members[0], size: size * .68),
-          ),
-        ],
       ),
     );
   }
@@ -173,55 +120,6 @@ class _ProjectMark extends StatelessWidget {
       size: small ? FrostedMarkSize.small : FrostedMarkSize.regular,
     );
   }
-}
-
-/// Words with the teammates named in them set apart.
-InlineSpan _spoken(BuildContext context, String text, TextStyle style) {
-  // A name counts in each language: what was typed stays as it was.
-  final ids = {
-    for (final p in team)
-      for (final language in StintLanguage.values)
-        StintWords(language).firstName(p.name.inLanguage(language)): p.id,
-    for (final a in agents) a.name: a.id,
-  };
-  final names = RegExp('@(${ids.keys.map(RegExp.escape).join('|')})');
-  final spans = <InlineSpan>[];
-  var from = 0;
-  for (final m in names.allMatches(text)) {
-    if (m.start > from) {
-      spans.add(TextSpan(text: text.substring(from, m.start)));
-    }
-    final who = ids[m[1]]!;
-    spans.add(
-      TextSpan(
-        text: m[0],
-        style: TextStyle(
-          fontWeight: FontWeight.w600,
-          color: agentOf(who) == null
-              ? context.ink.textPrimary
-              : _hueOf(context, who).foreground,
-        ),
-      ),
-    );
-    from = m.end;
-  }
-  spans.add(TextSpan(text: text.substring(from)));
-  return TextSpan(style: style, children: spans);
-}
-
-/// A quiet line of facts, one after the other.
-class _Facts extends StatelessWidget {
-  const _Facts(this.facts, {this.maxLines});
-  final List<String> facts;
-  final int? maxLines;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    facts.where((f) => f.isNotEmpty).join(context.words.dot),
-    maxLines: maxLines,
-    overflow: maxLines == null ? null : TextOverflow.ellipsis,
-    style: context.quietStyle,
-  );
 }
 
 /// A card with a heading, and a command at its end.
@@ -256,6 +154,15 @@ class _Section extends StatelessWidget {
         child,
       ],
     ),
+  );
+}
+
+class _Hairline extends StatelessWidget {
+  const _Hairline();
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    height: 1,
+    child: ColoredBox(color: context.frostedTheme.colorScheme.border),
   );
 }
 
@@ -305,27 +212,4 @@ class _PickOne<T> extends StatelessWidget {
       ),
     ),
   );
-}
-
-/// How wide the widest of [words] is in [style], but no less than [least] at
-/// the reader's text size: the width of a column of days or hours. [gap] is
-/// the room after it.
-double _widest(
-  BuildContext context,
-  Iterable<String> words,
-  TextStyle style, {
-  required double least,
-  double gap = 0,
-}) {
-  final scaler = MediaQuery.textScalerOf(context);
-  return [
-    scaler.scale(least),
-    for (final word in words)
-      TextPainter.computeWidth(
-            text: TextSpan(text: word, style: style),
-            textDirection: Directionality.of(context),
-            textScaler: scaler,
-          ).ceilToDouble() +
-          gap,
-  ].reduce(math.max);
 }

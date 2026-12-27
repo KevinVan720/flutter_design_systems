@@ -409,6 +409,16 @@ class StintCrew extends ChangeNotifier {
 
   int needsOf(String agent) => needs.where((n) => n.agent == agent).length;
 
+  /// How many of them are about [project].
+  int needsIn(String project) => needs
+      .where(
+        (need) => switch (need) {
+          CardNeed(:final talk) => talk.project == project,
+          TaskNeed(:final task) => task.project == project,
+        },
+      )
+      .length;
+
   /// What an agent is at: working, waiting for Maya, paused or free.
   RawWorkState stateOf(String agent) {
     if (_busy.contains(agent) || _runs.any((r) => r.who == agent)) {

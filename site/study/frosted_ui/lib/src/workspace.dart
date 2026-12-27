@@ -16,24 +16,16 @@ const _projectIcons = [
   LucideIcons.printer,
 ];
 
-class _WorkspaceState extends State<_Workspace> {
+class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
+  @override
   StintController get c => widget.c;
-  StintWords get w => c.words;
+  @override
+  StudioKit get kit => const _FrostedKit();
   FrostedThemeData get glass => context.frostedTheme;
-  final search = TextEditingController();
-  final taskNavigator = GlobalKey<NavigatorState>();
-  final projectNavigator = GlobalKey<NavigatorState>();
-  final chatNavigator = GlobalKey<NavigatorState>();
-  final settingsNavigator = GlobalKey<NavigatorState>();
 
   /// Projects and Team are two pages with one control over them: under this key
   /// it goes from one to the other, so its mark moves rather than starts anew.
   final projectTabs = GlobalKey();
-
-  /// The same for Board and List.
-  final taskViews = GlobalKey();
-  late final budget = BudgetText(c);
-  bool asking = false;
 
   // What the tour points at on Today.
   final needsSpot = GlobalKey(),
@@ -41,30 +33,9 @@ class _WorkspaceState extends State<_Workspace> {
       planSpot = GlobalKey(),
       commandSpot = GlobalKey();
 
-  /// The stage Tasks shows on a phone.
-  Stage stage = Stage.todo;
-
-  /// The view each project's room was left in: a task opened from it leads
-  /// back there.
-  final roomViews = <String, _RoomTab>{};
-
-  /// The agent whose page opens with what it may do, rather than the talk.
-  String? about;
-
-  /// What Settings tells Maya of, by its line.
-  final told = {0, 1, 2};
-  void tell(int notice, {required bool on}) =>
-      setState(() => on ? told.add(notice) : told.remove(notice));
-
   // The task Today's stopped timer would start, once the reader chooses one.
   String? queued;
   void queue(String id) => setState(() => queued = id);
-  @override
-  void dispose() {
-    search.dispose();
-    budget.dispose();
-    super.dispose();
-  }
 
   String shortcut(LogicalKeyboardKey key) {
     final platform = defaultTargetPlatform;
@@ -77,91 +48,36 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
-  Future<bool> mayLeave() async {
-    if (c.draft?.dirty != true) return true;
-    // A task there already keeps its changes by itself; what can't be kept,
-    // an empty title, goes back to what it was.
-    if (!c.draft!.isNew) {
-      if (c.draft!.errors(w).isEmpty) c.saveTask();
-      return true;
-    }
-    if (asking) return false;
-    asking = true;
-    try {
-      final choice = await showFrostedDialog<bool>(
-        context,
-        builder: (ctx) => FrostedDialog(
-          title: Text(w.dirty),
-          message: Text(w.leaveMessage),
-          actions: [
-            FrostedButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              expand: true,
-              child: Text(w.save),
-            ),
-            // Discard throws the edits away: the danger-tinted glass.
-            FrostedButton.destructive(
-              onPressed: () => Navigator.pop(ctx, false),
-              expand: true,
-              child: Text(w.discard),
-            ),
-            FrostedButton.glass(
-              onPressed: () => Navigator.pop(ctx),
-              expand: true,
-              child: Text(w.cancel),
-            ),
-          ],
-        ),
-      );
-      return mounted && choice != null && (!choice || c.saveTask());
-    } finally {
-      asking = false;
-    }
-  }
+  @override
+  List<Widget> get ownDisplay => [
+    SettingLine(
+      w.density,
+      _PickOne<FrostedDensity>(
+        label: w.density,
+        value: widget.density,
+        options: [
+          (FrostedDensity.compact, w.compact),
+          (FrostedDensity.standard, w.standard),
+          (FrostedDensity.comfortable, w.comfortable),
+        ],
+        onChanged: widget.chooseDensity,
+      ),
+    ),
+  ];
 
-  Future<void> go(Place p) async {
-    if (!await mayLeave() || !mounted) return;
-    if (c.draft != null) {
-      c.openTask(null);
-      await WidgetsBinding.instance.endOfFrame;
-    }
-    if (mounted) c.navigate(p);
-  }
-
-  /// The project whose room the open task was opened from: closed, it leads
-  /// back there.
-  String? cameFrom;
-
-  Future<void> open(Task task, {String? from}) async {
-    if (c.draft?.task.id != task.id && await mayLeave() && mounted) {
-      cameFrom = from;
-      c.openTask(task);
-    }
-  }
-
-  /// Leaves the open task for the page it was opened from.
-  void leaveTask() {
-    final from = cameFrom;
-    cameFrom = null;
-    from == null ? c.openTask(null) : c.showProject(from);
-  }
-
-  void save() {
-    if (c.signedIn && c.draft?.dirty == true && c.saveTask()) {
-      releaseSaveFocus();
-      FrostedToast.show(context, Text(w.saved));
-    }
-  }
-
-  Future<void> takeTour() async {
-    await go(Place.today);
-    if (mounted && c.place == Place.today) c.startTour();
+  @override
+  Future<void> addTime() async {
+    final saved = await kit.sheet<bool>(
+      context,
+      title: w.addEntry,
+      builder: (_) => [_Entry(c)],
+    );
+    if (mounted && saved == true) kit.notice(context, w.entrySaved);
   }
 
   /// Search: the agents' offers, then everything there is to open or to do.
   Future<void> commands() async {
     if (!c.signedIn || asking || c.tourStep != null) return;
-    final crew = c.crew;
     await FrostedCommand.show(
       context,
       commands: [
@@ -179,16 +95,11 @@ class _WorkspaceState extends State<_Workspace> {
                 crew.askFor(agent, thing);
               },
             ),
-        for (final (icon, label, act) in [
-          (LucideIcons.messageSquare, w.newChat, newChat),
-          (LucideIcons.folderPlus, w.newProject, newProject),
-          (LucideIcons.listChecks, w.newTask, create),
-          (LucideIcons.clock3, w.addEntry, addTime),
-        ])
+        for (final (:sign, short: _, :name, :act) in beginnings)
           RawCommand(
-            label: label,
+            label: name,
             group: w.startNew,
-            leading: Icon(icon),
+            leading: kit.sign(sign),
             onPressed: act,
           ),
         for (final place in [...Place.tabs, Place.settings])
@@ -211,7 +122,7 @@ class _WorkspaceState extends State<_Workspace> {
           RawCommand(
             label: crew.titleOf(talk),
             group: w.nameOf(Place.chats),
-            leading: _TalkFace(talk, size: 22),
+            leading: TalkFace(talk, size: 22),
             onPressed: () => openTalk(talk.id),
           ),
         for (final task in c.openTasks)
@@ -243,33 +154,20 @@ class _WorkspaceState extends State<_Workspace> {
     );
   }
 
-  /// Whether the side list with its search stands beside the page.
+  /// The side list with its search stands beside the page.
+  @override
   bool get beside => FrostedBreakpoints.isWide(context);
 
-  /// Search, for a page without the side list. A phone has no keyboard to
-  /// press K on.
-  Widget get command => _IconAct(
+  // A phone has no keyboard to press K on.
+  @override
+  Widget? get searchAct => beside ? null : _command;
+  Widget get _command => _IconAct(
     icon: LucideIcons.search,
     label: MediaQuery.sizeOf(context).width < 600
         ? w.search
         : '${w.search}${w.dot}${shortcut(LogicalKeyboardKey.keyK)}',
     act: commands,
   );
-  Widget data(Widget Function() ready) => switch (c.state) {
-    DataState.ready => ready(),
-    DataState.error => FrostedErrorState(
-      title: Text(w.loadError),
-      message: Text(w.retryHelp),
-      onRetry: c.refresh,
-    ),
-    DataState.loading => Semantics(
-      container: true,
-      label: w.loading,
-      liveRegion: true,
-      child: const FrostedCard(child: FrostedSkeleton.text(lines: 4)),
-    ),
-  };
-
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: c.crew,
@@ -297,11 +195,11 @@ class _WorkspaceState extends State<_Workspace> {
       final pane = StintPane.body(
         child: switch (c.place) {
           Place.today => today(),
-          Place.tasks => tasks(),
+          Place.tasks => TasksPlace(host: this),
           Place.projects => projectsPlace(),
           Place.time => time(),
-          Place.chats => chatsPlace(),
-          Place.settings => settings(),
+          Place.chats => chatsPlace(this),
+          Place.settings => SettingsPage(told: told),
         },
       );
       return FrostedTour(
@@ -532,55 +430,6 @@ class _WorkspaceState extends State<_Workspace> {
     _ => 0,
   };
 
-  /// A place whose list opens pages. Beside the side list, which holds the
-  /// same names, the opened page stands in the place itself; elsewhere it
-  /// comes in over the list, and a finger from the edge takes it out again.
-  Widget _opens({
-    required GlobalKey<NavigatorState> navigator,
-    required String? Function() opened,
-    required VoidCallback close,
-    required Widget Function() list,
-    required Widget Function(String id, VoidCallback? back) page,
-  }) {
-    if (beside) {
-      return switch (opened()) {
-        final id? => KeyedSubtree(key: ValueKey(id), child: page(id, null)),
-        null => list(),
-      };
-    }
-    return NavigatorPopHandler<void>(
-      onPopWithResult: (_) => navigator.currentState?.maybePop(),
-      child: Semantics(
-        explicitChildNodes: true,
-        child: Navigator(
-          key: navigator,
-          onGenerateRoute: (_) => PageRouteBuilder<void>(
-            transitionDuration: Duration.zero,
-            reverseTransitionDuration: Duration.zero,
-            pageBuilder: (_, _, _) => ListenableBuilder(
-              listenable: c.crew,
-              builder: (_, _) => RawListDetail<bool>(
-                sideBySide: false,
-                selectedItem: opened() == null ? null : true,
-                onSelectedItemChanged: (open) {
-                  if (open == null) close();
-                },
-                listBuilder: (_) => list(),
-                detailRouteBuilder: (builder) =>
-                    FrostedPageRoute<void>(builder: builder),
-                detailBuilder: (_, _) => _OpenedPage(
-                  crew: c.crew,
-                  opened: opened,
-                  builder: (id) => page(id, close),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   /// A page: [footer] on the footer's glass.
   Widget page(
     String title,
@@ -596,22 +445,15 @@ class _WorkspaceState extends State<_Workspace> {
             // Large type gives the reader's name a line of its own.
             title: Text(title, maxLines: 4),
             subtitle: stintText(caption),
-            actions: actions ?? [if (!beside) command],
+            actions: actions ?? [?searchAct],
           )
         : FrostedAppBar(
             title: Text(title),
             leading: leading,
             caption: stintText(caption),
-            actions: actions ?? [if (!beside) command],
+            actions: actions ?? [?searchAct],
           ),
-    body: Align(
-      alignment: Alignment.topCenter,
-      heightFactor: 1,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1140),
-        child: body,
-      ),
-    ),
+    body: _InTheMiddle(body),
   );
   int projectIndex(String id) =>
       c.crew.signOf(id)?.hue ??
@@ -620,100 +462,25 @@ class _WorkspaceState extends State<_Workspace> {
   Widget projectMark(String id) => _ProjectMark(id, small: true);
 }
 
-/// The page opened over its place's list. While it leaves it still shows what
-/// it showed.
-class _OpenedPage extends StatefulWidget {
-  const _OpenedPage({
-    required this.crew,
-    required this.opened,
-    required this.builder,
-  });
-  final StintCrew crew;
-  final String? Function() opened;
-  final Widget Function(String id) builder;
-
-  @override
-  State<_OpenedPage> createState() => _OpenedPageState();
-}
-
-class _OpenedPageState extends State<_OpenedPage> {
-  String? id;
-
-  @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: widget.crew,
-    builder: (_, _) {
-      id = widget.opened() ?? id;
-      return switch (id) {
-        final id? => KeyedSubtree(key: ValueKey(id), child: widget.builder(id)),
-        null => const SizedBox.shrink(),
-      };
-    },
-  );
-}
-
-class _RecordRow extends StatelessWidget {
-  const _RecordRow({
-    super.key,
-    required this.title,
-    required this.meta,
-    required this.leading,
-    this.end,
-    this.selected = false,
-    this.onPressed,
-    this.onHold,
-    this.action,
-  });
-  final String title, meta;
-  final Widget leading;
-
-  /// A control on the row's end: its menu.
-  final Widget? action;
-
-  /// The figure at the row's end, or under its words in large type: an
-  /// entry's length.
-  final String? end;
-  final bool selected;
-  final VoidCallback? onPressed;
-
-  /// What a long press does for a screen reader, whose finger can't carry the
-  /// row.
-  final VoidCallback? onHold;
-  @override
-  Widget build(BuildContext context) {
-    final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
-    return FrostedListTile(
-      title: Text(title),
-      // Large type wraps the line rather than lose its date.
-      meta: Text([meta, if (folds) ?end].join('\n'), maxLines: 5),
-      // Part of the row to a screen reader, as its words are.
-      leading: Semantics(onLongPress: onHold, child: leading),
-      trailing: end == null || folds
-          ? null
-          : Text(end!, style: FrostedTheme.of(context).textTheme.bodyMedium),
-      action: action,
-      selected: selected,
-      titleLines: 8,
-      onPressed: onPressed,
-    );
-  }
-}
-
 class _IconAct extends StatelessWidget {
   const _IconAct({
     required this.icon,
     required this.label,
     required this.act,
+    this.hint,
     this.size = FrostedIconButtonSize.regular,
   });
   final FrostedIconButtonSize size;
   final IconData icon;
   final String label;
+
+  /// What stands beside it under a pointer, where that is not [label].
+  final String? hint;
   final VoidCallback? act;
   @override
   Widget build(BuildContext context) {
     return FrostedTooltip(
-      message: label,
+      message: hint ?? label,
       child: FrostedIconButton(
         Icon(icon),
         semanticLabel: label,
@@ -724,53 +491,61 @@ class _IconAct extends StatelessWidget {
   }
 }
 
-class _Actions extends StatelessWidget {
-  const _Actions(this.items, {this.primaryLast = false});
-  final List<(String, VoidCallback)> items;
-  final bool primaryLast;
+/// The two ways out of a form: beside each other, or where their words don't fit
+/// under each other.
+class _Ways extends StatelessWidget {
+  const _Ways({required this.other, required this.main});
+  final (String, VoidCallback) other, main;
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (ctx, b) {
-      final style = ctx.frostedTheme.textTheme.labelLarge;
-      final share = (b.maxWidth - 8 * (items.length - 1)) / items.length;
-      final stack = items.any(
-        (a) =>
+    builder: (context, box) {
+      final style = context.type.labelLarge;
+      final stacked = [other, main].any(
+        (way) =>
             TextPainter.computeWidth(
-                  text: TextSpan(text: a.$1, style: style),
-                  textDirection: Directionality.of(ctx),
-                  textScaler: MediaQuery.textScalerOf(ctx),
+                  text: TextSpan(text: way.$1, style: style),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
                 ) +
                 40 >
-            share,
+            (box.maxWidth - 8) / 2,
       );
-      // Buttons share a narrow line whole; in a share wider than Frosted
-      // draws a button (320), each keeps its own width, from the start.
-      final wide = !primaryLast && share > 320;
-      final acts = [
-        for (final (i, a) in items.indexed)
-          if (primaryLast && i == items.length - 1)
-            FrostedButton(onPressed: a.$2, expand: true, child: Text(a.$1))
-          else
-            FrostedButton.glass(
-              onPressed: a.$2,
-              expand: !wide,
-              child: Text(a.$1),
-            ),
+      final ways = [
+        FrostedButton.glass(
+          onPressed: other.$2,
+          expand: true,
+          child: Text(other.$1),
+        ),
+        FrostedButton(onPressed: main.$2, expand: true, child: Text(main.$1)),
       ];
-      if (stack) {
-        return Column(
-          spacing: 8,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: acts,
-        );
-      }
-      return wide
-          ? Wrap(spacing: 8, runSpacing: 8, children: acts)
+      return stacked
+          ? Column(
+              spacing: 8,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: ways,
+            )
           : Row(
               spacing: 8,
-              children: [for (final act in acts) Expanded(child: act)],
+              children: [for (final way in ways) Expanded(child: way)],
             );
     },
+  );
+}
+
+/// A page's lines at a width that is easy to read, in the middle of the page.
+class _InTheMiddle extends StatelessWidget {
+  const _InTheMiddle(this.child);
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    heightFactor: 1,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 1140),
+      child: child,
+    ),
   );
 }
 

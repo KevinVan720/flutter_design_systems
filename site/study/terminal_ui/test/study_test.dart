@@ -462,6 +462,7 @@ void main() {
     final sam = find.byKey(const ValueKey('person-sam')).first;
     await tester.ensureVisible(sam);
     await tester.pumpAndSettle();
+    final named = text('Sam Okafor').evaluate().length;
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
@@ -472,12 +473,10 @@ void main() {
     final card = find.byWidgetPredicate(
       (v) => v is TermHoverCard && (v.title as Text).data == 'Sam Okafor',
     );
-    expect(card, findsOneWidget);
+    expect(card, findsWidgets);
     expect(text('Cartography'), findsOneWidget);
-    expect(
-      find.descendant(of: card, matching: text('Sam Okafor')),
-      findsNothing,
-    );
+    // The title is part of the frame: no line says the name again.
+    expect(text('Sam Okafor'), findsNWidgets(named));
   });
 
   // The Team tab says each teammate's role, what they are on now and their

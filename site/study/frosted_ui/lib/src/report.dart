@@ -73,8 +73,8 @@ class _WhoAndWhat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final crew = context.crew, c = crew.c, w = c.words;
-    final everybody = {
-      for (final who in _everybody)
+    final minutesOf = {
+      for (final who in everybody)
         who: {
           for (final (project, minutes) in crew.byProject(who, week: week))
             project: minutes,
@@ -83,7 +83,7 @@ class _WhoAndWhat extends StatelessWidget {
     int sum(Iterable<int> minutes) => minutes.fold(0, (a, b) => a + b);
     final worked = [
       for (final project in c.projects)
-        if (everybody.values.any((by) => by.containsKey(project.id)))
+        if (minutesOf.values.any((by) => by.containsKey(project.id)))
           project.id,
     ];
     if (worked.isEmpty) return FrostedEmptyState(title: Text(w.noEntries));
@@ -104,7 +104,7 @@ class _WhoAndWhat extends StatelessWidget {
         title: Text(w.whoWorkedOnWhat),
         hairlines: true,
         rows: [
-          for (final MapEntry(key: who, value: by) in everybody.entries)
+          for (final MapEntry(key: who, value: by) in minutesOf.entries)
             if (by.isNotEmpty)
               FrostedListTile(
                 leading: _Face(who),
@@ -145,7 +145,7 @@ class _WhoAndWhat extends StatelessWidget {
           FrostedTableColumn(Text(w.total), numeric: true),
         ],
         rows: [
-          for (final MapEntry(key: who, value: by) in everybody.entries)
+          for (final MapEntry(key: who, value: by) in minutesOf.entries)
             if (by.isNotEmpty)
               [
                 Row(
@@ -164,11 +164,11 @@ class _WhoAndWhat extends StatelessWidget {
             Text(w.everybody, style: strong),
             for (final project in worked)
               figure(
-                sum([for (final by in everybody.values) by[project] ?? 0]),
+                sum([for (final by in minutesOf.values) by[project] ?? 0]),
                 bold: true,
               ),
             figure(
-              sum([for (final by in everybody.values) sum(by.values)]),
+              sum([for (final by in minutesOf.values) sum(by.values)]),
               bold: true,
             ),
           ],

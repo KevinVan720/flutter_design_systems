@@ -20,15 +20,16 @@ extension _Today on _WorkspaceState {
     final phone = context.isPhone;
     return page(
       w.greeting,
-      data(
-        () => LayoutBuilder(
+      WhenReady(
+        this,
+        builder: (_) => LayoutBuilder(
           builder: (_, box) {
             final gap = phone ? 14.0 : _columnGap;
             // A phone's tour points at the first question: with all of them
             // the tile is higher than the screen.
             final needs = phone
-                ? _NeedsYou(spot: needsSpot)
-                : KeyedSubtree(key: needsSpot, child: const _NeedsYou());
+                ? NeedsYou(spot: needsSpot)
+                : KeyedSubtree(key: needsSpot, child: const NeedsYou());
             final timer = KeyedSubtree(key: timerSpot, child: _timerTile());
             final plan = KeyedSubtree(key: planSpot, child: _planTile());
             Widget stack(List<Widget> children) => Column(
@@ -80,8 +81,8 @@ extension _Today on _WorkspaceState {
             label: w.settings,
             act: () => go(Place.settings),
           ),
-        ] else if (!beside)
-          KeyedSubtree(key: commandSpot, child: command),
+        ] else if (searchAct case final search?)
+          KeyedSubtree(key: commandSpot, child: search),
       ],
     );
   }
@@ -770,173 +771,6 @@ class _RenderWholeWords extends RenderProxyBox {
       super.computeMinIntrinsicWidth(height);
 }
 
-/// The questions nobody has answered, each to be answered on the spot.
-class _NeedsYou extends StatelessWidget {
-  const _NeedsYou({this.spot});
-
-  /// Put on the first question, or on the line that says there is none.
-  final GlobalKey? spot;
-
-  @override
-  Widget build(BuildContext context) {
-    final needs = context.crew.needs, w = context.words;
-    return _Section(
-      title: w.needsYou,
-      trailing: needs.isEmpty
-          ? null
-          : FrostedCounter.number(
-              needs.length,
-              format: w.number,
-              textStyle: context.type.bodyLarge.copyWith(
-                color: context.ink.textSecondary,
-              ),
-            ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          FrostedAnimatedRows<Need>(
-            items: needs,
-            keyOf: (need) => need.id,
-            itemBuilder: (context, need) => KeyedSubtree(
-              key: need.id == needs.firstOrNull?.id ? spot : null,
-              child: _NeedRow(
-                need,
-                first: needs.isEmpty || needs.first.id == need.id,
-                last: needs.isEmpty || needs.last.id == need.id,
-              ),
-            ),
-          ),
-          if (needs.isEmpty)
-            Padding(
-              key: spot,
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: _Settled(w.nothingNeedsYou),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// What an agent asks, in its words or by the task it came back with.
-String _askOf(StintWords w, Need need) => switch (need) {
-  TaskNeed(:final task) => w.text(task.title),
-  CardNeed(:final message) => w.questionOn(message.card!),
-};
-
-class _NeedRow extends StatelessWidget {
-  const _NeedRow(this.need, {required this.first, required this.last});
-  final Need need;
-  final bool first, last;
-
-  @override
-  Widget build(BuildContext context) {
-    final crew = context.crew, w = context.words;
-    final need = this.need, phone = context.isPhone;
-    final talk = switch (need) {
-      CardNeed(:final talk) => talk,
-      TaskNeed(:final task) => crew.roomOf(task.project),
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (!first) const _Hairline(),
-        Padding(
-          padding: EdgeInsets.only(top: first ? 10 : 16, bottom: last ? 2 : 16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 12,
-                children: [
-                  _Face(need.agent),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: 1,
-                      children: [
-                        Text(_askOf(w, need), style: context.type.titleMedium),
-                        _Facts([
-                          crew.shortName(need.agent),
-                          // A chat is called by the agent's own name.
-                          if (talk.isRoom) crew.titleOf(talk),
-                          crew.stamp(need.at),
-                        ]),
-                      ],
-                    ),
-                  ),
-                  FrostedTooltip(
-                    message: w.openTheTalk,
-                    child: FrostedIconButton(
-                      const Icon(LucideIcons.messagesSquare),
-                      size: FrostedIconButtonSize.small,
-                      semanticLabel: w.openTheTalkIn(crew.titleOf(talk)),
-                      onPressed: () => switch (talk.project) {
-                        final project? => context.host.openRoom(project),
-                        null => context.host.openTalk(talk.id),
-                      },
-                    ),
-                  ),
-                ],
-              ),
-              Padding(
-                padding: EdgeInsetsDirectional.only(
-                  start: phone ? 0 : 48,
-                  top: 14,
-                ),
-                child: _NeedBody(need),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-/// The question itself with its answers: a card from a talk, or what an agent
-/// came back with.
-class _NeedBody extends StatelessWidget {
-  const _NeedBody(this.need, {this.onDone});
-  final Need need;
-
-  /// Called once a task was accepted.
-  final VoidCallback? onDone;
-
-  @override
-  Widget build(BuildContext context) => switch (need) {
-    CardNeed(:final message) => _MessageCard(message, bare: true),
-    TaskNeed(:final task) => Builder(
-      builder: (context) {
-        final crew = context.crew, w = context.words;
-        final outcome = crew.outcomeOf(task);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: [
-            Text(w.text(outcome.words), style: context.type.bodyLarge),
-            FrostedButton(
-              size: FrostedButtonSize.small,
-              onPressed: () {
-                crew.accept(task);
-                FrostedToast.show(
-                  context,
-                  Text(w.text(outcome.done)),
-                  actionLabel: Text(w.undo),
-                  onAction: () => crew.reopen(task),
-                );
-                onDone?.call();
-              },
-              child: Text(w.text(outcome.button)),
-            ),
-          ],
-        );
-      },
-    ),
-  };
-}
-
 /// Everybody at work right now, people and agents in one list; a press opens
 /// what they are at.
 class _AtWorkNow extends StatelessWidget {
@@ -983,7 +817,7 @@ class _AtWorkNow extends StatelessWidget {
                       spacing: 1,
                       children: [
                         Text(w.text(task.title), style: context.rowStyle),
-                        _Facts([
+                        Facts([
                           crew.shortName(n.who),
                           c.projectName(task.project),
                           if (n.of case final of?) w.countOf(n.done!, of),

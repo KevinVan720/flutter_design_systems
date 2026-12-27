@@ -117,7 +117,7 @@ void main() {
   testWidgets('tasks are chosen together, deleted and brought back', (
     tester,
   ) async {
-    final repo = await launch(tester, 1440, 'page=tasks', height: 2000);
+    final repo = await launch(tester, 1440, 'page=tasks', height: 2600);
     final before = repo.snapshot.tasks.length;
     await press(tester, find.bySemanticsLabel(w.select).last);
     for (final title in ['Proof the studio map', 'Edit the walking route']) {

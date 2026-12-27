@@ -52,8 +52,9 @@ extension _Timesheet on _WorkspaceState {
     final view = c.timeView;
     return page(
       w.time,
-      data(
-        () => LayoutBuilder(
+      WhenReady(
+        this,
+        builder: (_) => LayoutBuilder(
           builder: (_, box) {
             final wide = box.maxWidth >= 740;
             final tabs = FrostedTabBar(
@@ -98,7 +99,7 @@ extension _Timesheet on _WorkspaceState {
         ),
       ),
       actions: [
-        if (!beside) command,
+        ?searchAct,
         if (context.isPhone)
           _IconAct(icon: LucideIcons.plus, label: w.addEntry, act: addTime)
         else
@@ -208,12 +209,12 @@ extension _Timesheet on _WorkspaceState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   for (final e in entries.where((e) => e.date == day))
-                    _RecordRow(
+                    _EntryRow(
                       leading: projectMark(e.project),
                       title: w.text(e.note),
-                      meta:
+                      facts:
                           '${w.timeRange(e)}${w.dot}${c.projectName(e.project)}',
-                      end: w.duration(e.end - e.start),
+                      length: w.duration(e.end - e.start),
                     ),
                 ],
               ),
@@ -222,16 +223,30 @@ extension _Timesheet on _WorkspaceState {
       ),
     );
   }
+}
 
-  Future<void> addTime() async {
-    final saved = await FrostedSheet.show<bool>(
-      context,
-      title: w.addEntry,
-      builder: (_) => [_Entry(c)],
+/// An entry of the time sheet, its length at the row's end, or under its words
+/// in large type.
+class _EntryRow extends StatelessWidget {
+  const _EntryRow({
+    required this.leading,
+    required this.title,
+    required this.facts,
+    required this.length,
+  });
+  final Widget leading;
+  final String title, facts, length;
+
+  @override
+  Widget build(BuildContext context) {
+    final folds = MediaQuery.textScalerOf(context).scale(1) >= 1.6;
+    return FrostedListTile(
+      leading: leading,
+      title: Text(title),
+      titleLines: 8,
+      meta: Text([facts, if (folds) length].join('\n'), maxLines: 5),
+      trailing: folds ? null : Text(length, style: context.type.bodyMedium),
     );
-    if (mounted && saved == true) {
-      FrostedToast.show(context, Text(w.entrySaved));
-    }
   }
 }
 
@@ -306,15 +321,15 @@ class _EntryState extends State<_Entry> {
               onChanged: (v) => draft.update(() => draft.note = v),
             ),
           ),
-          _Actions([
-            (w.cancel, () => Navigator.pop(ctx)),
-            (
+          _Ways(
+            other: (w.cancel, () => Navigator.pop(ctx)),
+            main: (
               w.addEntry,
               () {
                 if (widget.c.addEntry(draft)) Navigator.pop(ctx, true);
               },
             ),
-          ], primaryLast: true),
+          ),
         ],
       );
     },
@@ -354,7 +369,7 @@ class _DayBars extends StatelessWidget {
           // Its hours in words, as figures, or none: what stands whole over
           // every bar.
           bool fits(String Function(int minutes) written) =>
-              _widest(
+              widestOf(
                 context,
                 [for (final day in minutes) written(day)],
                 quiet,

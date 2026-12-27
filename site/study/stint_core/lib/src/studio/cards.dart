@@ -1,9 +1,16 @@
-part of '../stint_frosted.dart';
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../../stint_core.dart';
+import 'faces.dart';
+import 'kit.dart';
+import 'plates.dart';
+import 'studio.dart';
 
 /// What an agent (or a person) put under a message. The same card stands on
 /// Today as long as it waits for an answer.
-class _MessageCard extends StatelessWidget {
-  const _MessageCard(this.message, {this.bare = false});
+class MessageCard extends StatelessWidget {
+  const MessageCard(this.message, {super.key, this.bare = false});
 
   final Message message;
 
@@ -19,7 +26,7 @@ class _MessageCard extends StatelessWidget {
       CardKind.print => _PrintCard(message),
       CardKind.intro => _IntroCard(message, leaves: bare),
       CardKind.brief => _BriefCard(message, leaves: bare),
-      CardKind.hours => _HoursOf(_projectOf(context, message)),
+      CardKind.hours => HoursOf(_projectOf(context, message)),
       CardKind.week => const _WeekCard(),
       CardKind.plan => _PlanCard(message, leaves: bare),
       CardKind.entries => _EntriesCard(message, leaves: bare),
@@ -27,59 +34,59 @@ class _MessageCard extends StatelessWidget {
     };
     return bare || message.card == CardKind.plates
         ? card
-        : FrostedCard(padding: const EdgeInsets.all(16), child: card);
+        : context.kit.card(context, card, padding: const EdgeInsets.all(16));
   }
 
   // The hours a card shows are the project's whose room it is in.
   static String _projectOf(BuildContext context, Message message) {
-    final crew = context.crew;
-    for (final room in crew.rooms.values) {
+    for (final room in context.crew.rooms.values) {
       if (room.messages.contains(message)) return room.project!;
     }
     return 'guide';
   }
 }
 
-/// The answers under a card, or the answer that was given.
-class _Answers extends StatelessWidget {
-  const _Answers({required this.given, required this.children, this.onUndo});
+/// The question of an agent with its answers: a card from a talk, or what the
+/// agent came back with.
+class NeedBody extends StatelessWidget {
+  const NeedBody(this.need, {super.key, this.onDone});
 
-  /// The answer in words; null while the buttons stand.
-  final String? given;
-  final VoidCallback? onUndo;
-  final List<Widget> children;
+  final Need need;
 
-  @override
-  Widget build(BuildContext context) => FrostedSwap<String?>(
-    value: given,
-    builder: (context, given) => given == null
-        ? Wrap(spacing: 8, runSpacing: 8, children: children)
-        : _Settled(given, onUndo: onUndo),
-  );
-}
-
-class _Settled extends StatelessWidget {
-  const _Settled(this.text, {this.onUndo});
-  final String text;
-  final VoidCallback? onUndo;
+  /// Called once a task was accepted.
+  final VoidCallback? onDone;
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(minHeight: 32),
-    child: Row(
-      spacing: 8,
-      children: [
-        const FrostedWorkMark(state: RawWorkState.done, size: 18),
-        Flexible(child: Text(text, style: context.quietStyle)),
-        if (onUndo != null)
-          FrostedButton.quiet(
-            size: FrostedButtonSize.small,
-            onPressed: onUndo,
-            child: Text(context.words.undo),
-          ),
-      ],
+  Widget build(BuildContext context) => switch (need) {
+    CardNeed(:final message) => MessageCard(message, bare: true),
+    TaskNeed(:final task) => Builder(
+      builder: (context) {
+        final kit = context.kit, crew = context.crew, w = context.words;
+        final outcome = crew.outcomeOf(task);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: kit.down(12),
+          children: [
+            Text(w.text(outcome.words), style: kit.text(context).body),
+            kit.answers(context, [
+              (
+                w.text(outcome.button),
+                () {
+                  crew.accept(task);
+                  kit.notice(
+                    context,
+                    w.text(outcome.done),
+                    act: (w.undo, () => crew.reopen(task)),
+                  );
+                  onDone?.call();
+                },
+              ),
+            ]),
+          ],
+        );
+      },
     ),
-  );
+  };
 }
 
 /// Answers a question. On Today the question [leaves] with its answer, so the
@@ -93,15 +100,14 @@ void _answer(
 }) {
   final crew = context.crew..answer(message, answer);
   if (!leaves) return;
-  FrostedToast.show(
+  context.kit.notice(
     context,
-    Text(said),
-    actionLabel: Text(crew.c.words.undo),
-    onAction: () => crew.askAgain(message),
+    said,
+    act: (crew.c.words.undo, () => crew.askAgain(message)),
   );
 }
 
-/// The two buttons of a question: [yes] and [no].
+/// The two answers to a question, or the one that was given.
 class _YesNo extends StatelessWidget {
   const _YesNo(
     this.message, {
@@ -120,71 +126,72 @@ class _YesNo extends StatelessWidget {
   final String? no, undone;
 
   @override
-  Widget build(BuildContext context) => _Answers(
-    given: switch (message.answer) {
+  Widget build(BuildContext context) => context.kit.swap<String?>(
+    switch (message.answer) {
       Answer.kept => kept,
       Answer.undone => undone,
       _ => null,
     },
-    onUndo: () => context.host.c.crew.askAgain(message),
-    children: [
-      FrostedButton(
-        size: FrostedButtonSize.small,
-        onPressed: () =>
-            _answer(context, message, Answer.kept, kept, leaves: leaves),
-        child: Text(yes),
-      ),
-      if (no != null)
-        FrostedButton.glass(
-          size: FrostedButtonSize.small,
-          onPressed: () =>
-              _answer(context, message, Answer.undone, undone!, leaves: leaves),
-          child: Text(no!),
-        ),
-    ],
+    (context, given) => given == null
+        ? context.kit.answers(context, [
+            (
+              yes,
+              () =>
+                  _answer(context, message, Answer.kept, kept, leaves: leaves),
+            ),
+            if (no != null)
+              (
+                no!,
+                () => _answer(
+                  context,
+                  message,
+                  Answer.undone,
+                  undone!,
+                  leaves: leaves,
+                ),
+              ),
+          ])
+        : Settled(given, onUndo: () => context.host.crew.askAgain(message)),
   );
 }
 
 class _NamesCard extends StatelessWidget {
   const _NamesCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words;
+    final kit = context.kit, text = kit.text(context), w = context.words;
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final body = context.type.bodySmall;
     final undone = message.answer == Answer.undone;
-    Widget old(String s) => Text(
-      s,
-      style: body.copyWith(
+    Widget name(String name, {required bool gone, required Color ink}) => Text(
+      name,
+      style: text.quiet.copyWith(
         fontStyle: FontStyle.italic,
-        color: undone ? context.ink.textPrimary : context.ink.textTertiary,
-        decoration: undone ? null : TextDecoration.lineThrough,
+        color: gone ? text.faint : ink,
+        decoration: gone ? TextDecoration.lineThrough : null,
       ),
     );
-    Widget fresh(String s) => Text(
-      s,
-      style: body.copyWith(
-        fontStyle: FontStyle.italic,
-        color: undone ? context.ink.textTertiary : context.ink.success,
-        decoration: undone ? TextDecoration.lineThrough : null,
-      ),
-    );
+    Widget old(String s) => name(s, gone: !undone, ink: text.row.color!);
+    Widget fresh(String s) => name(s, gone: undone, ink: text.good);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, (plant, was, isNow)) in plantNames.indexed) ...[
-          if (i > 0) const _Hairline(),
+          if (i > 0) kit.line(context),
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 9, bottom: 9),
+            padding: EdgeInsets.only(
+              top: i == 0 ? 0 : kit.down(9),
+              bottom: kit.down(9),
+            ),
             child: wide
                 ? Row(
                     children: [
                       Expanded(
                         flex: 4,
-                        child: Text(w.text(plant), style: context.rowStyle),
+                        child: Text(w.text(plant), style: text.row),
                       ),
                       Expanded(flex: 5, child: old(was)),
                       Expanded(flex: 5, child: fresh(isNow)),
@@ -192,15 +199,18 @@ class _NamesCard extends StatelessWidget {
                   )
                 : Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
+                    spacing: kit.down(2),
                     children: [
-                      Text(w.text(plant), style: context.rowStyle),
-                      Wrap(spacing: 10, children: [old(was), fresh(isNow)]),
+                      Text(w.text(plant), style: text.row),
+                      Wrap(
+                        spacing: kit.along(10),
+                        children: [old(was), fresh(isNow)],
+                      ),
                     ],
                   ),
           ),
         ],
-        const SizedBox(height: 6),
+        SizedBox(height: kit.down(6)),
         _YesNo(
           message,
           leaves: leaves,
@@ -220,41 +230,41 @@ class _PlatesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, w = context.words, plates = _platesIn(w);
+    final kit = context.kit, crew = context.crew, w = context.words;
+    final plates = platesIn(w);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 560),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 12,
+        spacing: kit.down(12),
         children: [
           Row(
-            spacing: 10,
+            spacing: kit.along(10),
             children: [
               for (var i = 0; i < plates.length; i++)
                 Expanded(
                   child: AspectRatio(
                     aspectRatio: 4 / 3,
-                    child: FrostedThumbnail(images: plates, index: i),
+                    child: kit.picture(context, plates, i),
                   ),
                 ),
             ],
           ),
           Wrap(
-            spacing: 10,
-            runSpacing: 6,
+            spacing: kit.along(10),
+            runSpacing: kit.down(6),
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              Text(w.cover, style: context.quietStyle),
-              FrostedToggleGroup<int>(
-                semanticLabel: w.cover,
-                emptySelectionAllowed: true,
-                selected: {?crew.cover},
-                onSelectionChanged: (chosen) =>
-                    crew.chooseCover(chosen.firstOrNull),
-                segments: [
-                  for (var i = 0; i < plates.length; i++)
-                    FrostedButtonSegment(i, Text(w.plate(7 + i))),
+              Text(w.cover, style: kit.text(context).quiet),
+              kit.choice<int>(
+                context,
+                label: w.cover,
+                value: crew.cover,
+                clears: true,
+                options: [
+                  for (var i = 0; i < plates.length; i++) (i, w.plate(7 + i)),
                 ],
+                onChanged: crew.chooseCover,
               ),
             ],
           ),
@@ -268,6 +278,7 @@ class _PlatesCard extends StatelessWidget {
 /// pressed.
 class _PrintCard extends StatefulWidget {
   const _PrintCard(this.message);
+
   final Message message;
 
   @override
@@ -279,8 +290,8 @@ class _PrintCardState extends State<_PrintCard> {
 
   @override
   Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
     final crew = context.crew, w = context.words, m = widget.message;
-    final small = context.quietStyle;
     final step = switch (m.answer) {
       Answer.sent => 'sent',
       Answer.waiting => 'waiting',
@@ -288,27 +299,28 @@ class _PrintCardState extends State<_PrintCard> {
       Answer.approved => 'approved',
       _ => 'asked',
     };
-    return FrostedSwap<String>(
-      value: step,
-      builder: (context, step) => switch (step) {
-        'sent' => _Settled(w.sentToThePrinter),
+    return kit.swap<String>(
+      step,
+      (context, step) => switch (step) {
+        'sent' => Settled(w.sentToThePrinter),
         'waiting' => Row(
-          spacing: 10,
+          spacing: kit.along(10),
           children: [
-            const FrostedWorkMark(state: RawWorkState.waiting, size: 18),
-            Expanded(child: Text(w.askedTheTrust, style: small)),
+            kit.state(RawWorkState.waiting, size: 18),
+            Expanded(child: Text(w.askedTheTrust, style: text.quiet)),
           ],
         ),
         'sending' => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
+          spacing: kit.down(12),
           children: [
-            Text(w.goesToThePrinter, style: small),
-            FrostedSlideToConfirm(
+            Text(w.goesToThePrinter, style: text.quiet),
+            kit.slide(
+              context,
               label: w.slideToSend,
-              workingLabel: w.sending,
-              doneLabel: w.sent,
-              icon: const Icon(LucideIcons.printer),
+              working: w.sending,
+              done: w.sent,
+              sign: StudioSign.printer,
               onConfirm: () async {
                 setState(() => onItsWay = true);
                 await Future<void>.delayed(const Duration(milliseconds: 1400));
@@ -317,59 +329,42 @@ class _PrintCardState extends State<_PrintCard> {
             ),
             Align(
               alignment: AlignmentDirectional.centerStart,
-              child: FrostedButton.quiet(
-                size: FrostedButtonSize.small,
-                onPressed: onItsWay
-                    ? null
-                    : () => setState(() => sending = false),
-                child: Text(w.notYet),
+              child: kit.button(
+                context,
+                w.notYet,
+                onItsWay ? null : () => setState(() => sending = false),
+                act: StudioAct.quiet,
+                small: true,
               ),
             ),
           ],
         ),
         _ => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
+          spacing: kit.down(12),
           children: [
             Row(
-              spacing: 10,
+              spacing: kit.along(10),
               children: [
-                FrostedIconMark(
-                  const Icon(LucideIcons.printer),
-                  hue: _hueOf(context, 'pin'),
-                  size: FrostedMarkSize.small,
-                ),
+                kit.signMark(context, StudioSign.printer, who: 'pin'),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(w.pagesAndMap, style: context.rowStyle),
+                      Text(w.pagesAndMap, style: text.row),
                       Text(
                         w.plateApproved(approved: step == 'approved'),
-                        style: small,
+                        style: text.quiet,
                       ),
                     ],
                   ),
                 ),
               ],
             ),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FrostedButton(
-                  size: FrostedButtonSize.small,
-                  onPressed: () => setState(() => sending = true),
-                  child: Text(w.sendNow),
-                ),
-                if (step == 'asked')
-                  FrostedButton.glass(
-                    size: FrostedButtonSize.small,
-                    onPressed: () => crew.askTheTrust(m),
-                    child: Text(w.askTrustFirst),
-                  ),
-              ],
-            ),
+            kit.answers(context, [
+              (w.sendNow, () => setState(() => sending = true)),
+              if (step == 'asked') (w.askTrustFirst, () => crew.askTheTrust(m)),
+            ]),
           ],
         ),
       },
@@ -380,55 +375,56 @@ class _PrintCardState extends State<_PrintCard> {
 /// The introduction, with what goes and what comes in its place.
 class _IntroCard extends StatelessWidget {
   const _IntroCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words;
+    final kit = context.kit, text = kit.text(context), w = context.words;
     final (:before, :after) = introductionLength(w);
-    final colors = context.ink, settled = message.answer != null;
+    final settled = message.answer != null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 10,
+          spacing: kit.along(10),
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(w.introductionTitle, style: context.type.titleMedium),
-            Text(w.wordsNow(before, after), style: context.quietStyle),
+            Text(w.introductionTitle, style: text.name),
+            Text(w.wordsNow(before, after), style: text.quiet),
           ],
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: kit.down(10)),
         Text.rich(
           TextSpan(
-            style: context.type.bodyLarge.copyWith(height: 1.55),
+            style: kit.open(text.body, 1.55),
             children: [
-              for (final (cut, text) in introductionIn(w.language))
+              for (final (cut, part) in introductionIn(w.language))
                 if (!settled ||
                     cut == Cut.same ||
                     (cut == Cut.fresh) == (message.answer == Answer.kept))
                   TextSpan(
-                    text: text,
+                    text: part,
                     style: settled
                         ? null
                         : switch (cut) {
                             Cut.same => null,
                             Cut.gone => TextStyle(
-                              color: colors.textTertiary,
+                              color: text.faint,
                               decoration: TextDecoration.lineThrough,
-                              decorationColor: colors.textTertiary,
+                              decorationColor: text.faint,
                             ),
                             Cut.fresh => TextStyle(
-                              color: colors.success,
-                              backgroundColor: colors.successSubtle,
+                              color: text.good,
+                              backgroundColor: text.goodGround,
                             ),
                           },
                   ),
             ],
           ),
         ),
-        const SizedBox(height: 14),
+        SizedBox(height: kit.down(14)),
         _YesNo(
           message,
           leaves: leaves,
@@ -445,37 +441,30 @@ class _IntroCard extends StatelessWidget {
 /// The workshops' brief, line by line.
 class _BriefCard extends StatelessWidget {
   const _BriefCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
-    final c = context.crew.c, w = c.words;
+    final kit = context.kit, c = context.crew.c, w = c.words;
     final old = w
         .text(message.before ?? c.planOf('workshops').brief)
         .split('\n');
     final next = w.text(shorterWorkshopBrief).split('\n');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 14,
+      spacing: kit.down(14),
       children: [
-        FrostedCodeBlock.lines(
-          [
-            for (var i = 0; i < old.length; i++)
-              if (i >= next.length || old[i] == next[i])
-                RawCodeLine(old[i])
-              else ...[
-                RawCodeLine(old[i], change: RawLineChange.removed),
-                RawCodeLine(next[i], change: RawLineChange.added),
-              ],
-          ],
-          wrap: true,
-          textDirection: Directionality.of(context),
-          copyable: false,
-          style: RawStyle.from(
-            textStyle: context.type.bodyMedium.copyWith(height: 1.5),
-          ),
-        ),
+        kit.change(context, [
+          for (var i = 0; i < old.length; i++)
+            if (i >= next.length || old[i] == next[i])
+              RawCodeLine(old[i])
+            else ...[
+              RawCodeLine(old[i], change: RawLineChange.removed),
+              RawCodeLine(next[i], change: RawLineChange.added),
+            ],
+        ]),
         _YesNo(
           message,
           leaves: leaves,
@@ -490,8 +479,9 @@ class _BriefCard extends StatelessWidget {
 }
 
 /// A project's hours: the bar in the teammates' colours, and who has how many.
-class _HoursOf extends StatelessWidget {
-  const _HoursOf(this.project, {this.people = false});
+class HoursOf extends StatelessWidget {
+  const HoursOf(this.project, {super.key, this.people = false});
+
   final String project;
 
   /// Whether the teammates are listed with their pictures.
@@ -499,76 +489,67 @@ class _HoursOf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
     final crew = context.crew, c = crew.c, w = c.words;
     final budget = c.planOf(project).budget, used = c.minutesOn(project);
     final left = budget - used, hours = crew.hoursBy(project);
+    final figure = text.quiet.copyWith(color: text.faint);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
-          spacing: 6,
+          spacing: kit.along(6),
           children: [
-            Text(w.wholeHours(used), style: context.type.titleLarge),
-            Expanded(child: _Facts([w.ofBudget(budget)])),
+            Text(w.wholeHours(used), style: text.title),
+            Expanded(child: Facts([w.ofBudget(budget)])),
             Text(
               w.budgetLeft(left),
               style: left >= 0
-                  ? context.quietStyle
-                  : context.quietStyle.copyWith(color: context.ink.danger),
+                  ? text.quiet
+                  : text.quiet.copyWith(color: text.bad),
             ),
           ],
         ),
-        const SizedBox(height: 10),
-        FrostedTrack(
-          size: FrostedTrackSize.small,
+        SizedBox(height: kit.down(10)),
+        kit.hours(
+          context,
           label: w.hoursUsed,
-          formatValue: (v) => w.wholeHours(v.round()),
-          bands: [
+          say: w.wholeHours,
+          shares: [
             for (final (who, minutes) in hours)
-              FrostedBand(
-                minutes,
-                hue: _hueOf(context, who),
-                name: crew.shortName(who),
-              ),
-            if (left > 0)
-              FrostedBand(
-                left,
-                variant: FrostedBandVariant.left,
-                name: w.leftOver,
-              ),
+              StudioShare(crew.shortName(who), minutes, who: who),
           ],
+          left: left > 0 ? (left, w.leftOver) : null,
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: kit.down(12)),
         if (people)
           for (final (who, minutes) in hours)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 5),
+              padding: EdgeInsets.symmetric(vertical: kit.down(5)),
               child: Row(
-                spacing: 10,
+                spacing: kit.along(10),
                 children: [
-                  _Face(who, size: 28),
+                  kit.face(context, who, size: 28),
                   Expanded(
                     child: Text(
                       c.personName(who),
-                      style: context.type.bodySmall.copyWith(
-                        color: context.ink.textPrimary,
-                      ),
+                      style: text.quiet.copyWith(color: text.row.color),
                     ),
                   ),
-                  _HueDot(who),
+                  kit.dot(context, who),
                   SizedBox(
-                    width: _widest(
+                    width: widestOf(
                       context,
                       [for (final (_, minutes) in hours) w.wholeHours(minutes)],
-                      context.type.bodySmall,
+                      figure,
                       least: 34,
                     ),
                     child: Text(
                       w.wholeHours(minutes),
                       textAlign: TextAlign.end,
-                      style: context.type.bodySmall,
+                      style: figure,
                     ),
                   ),
                 ],
@@ -576,18 +557,18 @@ class _HoursOf extends StatelessWidget {
             )
         else
           Wrap(
-            spacing: 16,
-            runSpacing: 6,
+            spacing: kit.along(16),
+            runSpacing: kit.down(6),
             children: [
               for (final (who, minutes) in hours)
                 Row(
                   mainAxisSize: MainAxisSize.min,
-                  spacing: 6,
+                  spacing: kit.along(6),
                   children: [
-                    _HueDot(who),
+                    kit.dot(context, who),
                     Text(
                       '${crew.shortName(who)} ${w.wholeHours(minutes)}',
-                      style: context.type.bodySmall,
+                      style: figure,
                     ),
                   ],
                 ),
@@ -598,63 +579,38 @@ class _HoursOf extends StatelessWidget {
   }
 }
 
-class _HueDot extends StatelessWidget {
-  const _HueDot(this.who);
-  final String who;
-
-  @override
-  Widget build(BuildContext context) {
-    final hue = _hueOf(context, who);
-    return SizedBox.square(
-      dimension: 9,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [hue.a, hue.b]),
-        ),
-      ),
-    );
-  }
-}
-
 /// Maya's week, day by day.
 class _WeekCard extends StatelessWidget {
   const _WeekCard();
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, w = crew.c.words;
-    final days = crew.daysOf('maya');
+    final kit = context.kit, crew = context.crew, w = crew.c.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: kit.down(12),
       children: [
         Row(
           crossAxisAlignment: CrossAxisAlignment.baseline,
           textBaseline: TextBaseline.alphabetic,
-          spacing: 6,
+          spacing: kit.along(6),
           children: [
             Text(
               w.duration(crew.weekOf('maya')),
-              style: context.type.titleLarge,
+              style: kit.text(context).title,
             ),
-            Expanded(child: _Facts([w.thisWeekSoFar])),
+            Expanded(child: Facts([w.thisWeekSoFar])),
           ],
         ),
-        FrostedBarChart(
-          height: 150,
+        kit.days(
+          context,
           label: w.hoursThisWeek,
-          current: studyToday.weekday - 1,
-          labels: [
+          names: [
             for (var i = 0; i < 5; i++)
               w.weekdayShort(addDays(mondayOf(studyToday), i)),
           ],
-          series: [
-            FrostedChartSeries(w.hoursSeries, [
-              for (final minutes in days.take(5)) minutes / 60,
-            ]),
-          ],
-          format: (hours) => w.chartHours(hours.toDouble()),
+          minutes: crew.daysOf('maya').take(5).toList(),
+          today: studyToday.weekday - 1,
         ),
       ],
     );
@@ -664,52 +620,54 @@ class _WeekCard extends StatelessWidget {
 /// Tasks an agent suggests: what, who and when, and one press to add them.
 class _PlanCard extends StatelessWidget {
   const _PlanCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
-    final w = context.words, plan = message.plan;
-    final count = plan.length;
+    final kit = context.kit, text = kit.text(context), w = context.words;
+    final plan = message.plan;
     final near = plan.every(
       (p) => p.due.difference(studyToday).inDays.abs() < 12,
     );
     String day(PlannedTask p) => near ? w.weekday(p.due) : w.shortDate(p.due);
-    final width = _widest(
+    final width = widestOf(
       context,
       plan.map(day),
-      context.quietStyle,
+      text.quiet,
       least: near ? 44 : 60,
-      gap: 12,
+      gap: kit.along(12),
     );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, planned) in plan.indexed) ...[
-          if (i > 0) const _Hairline(),
+          if (i > 0) kit.line(context),
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 8, bottom: 8),
+            padding: EdgeInsets.only(
+              top: i == 0 ? 0 : kit.down(8),
+              bottom: kit.down(8),
+            ),
             child: Row(
               children: [
                 SizedBox(
                   width: width,
-                  child: Text(day(planned), style: context.quietStyle),
+                  child: Text(day(planned), style: text.quiet),
                 ),
-                Expanded(
-                  child: Text(w.text(planned.title), style: context.rowStyle),
-                ),
-                const SizedBox(width: 10),
-                _Face(planned.who, size: 28),
+                Expanded(child: Text(w.text(planned.title), style: text.row)),
+                SizedBox(width: kit.along(10)),
+                kit.face(context, planned.who, size: 28),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 6),
+        SizedBox(height: kit.down(6)),
         _YesNo(
           message,
           leaves: leaves,
-          yes: w.addTasks(count),
-          kept: w.tasksAdded(count),
+          yes: w.addTasks(plan.length),
+          kept: w.tasksAdded(plan.length),
         ),
       ],
     );
@@ -719,30 +677,35 @@ class _PlanCard extends StatelessWidget {
 /// Tuesday's two entries without a project: an agent's guess, to correct.
 class _EntriesCard extends StatelessWidget {
   const _EntriesCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
+    final kit = context.kit, text = kit.text(context);
     final crew = context.crew, c = crew.c, w = c.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (final (i, entry) in looseEntries.indexed) ...[
-          if (i > 0) const _Hairline(),
+          if (i > 0) kit.line(context),
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 8, bottom: 8),
+            padding: EdgeInsets.only(
+              top: i == 0 ? 0 : kit.down(8),
+              bottom: kit.down(8),
+            ),
             child: Row(
-              spacing: 10,
+              spacing: kit.along(10),
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(w.text(entry.note), style: context.rowStyle),
+                      Text(w.text(entry.note), style: text.row),
                       Text(
                         w.fromUntil(entry.start, entry.end),
-                        style: context.quietStyle,
+                        style: text.quiet,
                       ),
                     ],
                   ),
@@ -750,7 +713,8 @@ class _EntriesCard extends StatelessWidget {
                 if (message.answer == null)
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 220),
-                    child: _PickOne<String>(
+                    child: kit.pick<String>(
+                      context,
                       label: w.projectOf(w.text(entry.note)),
                       value: crew.entryProjects[i],
                       options: [
@@ -760,15 +724,12 @@ class _EntriesCard extends StatelessWidget {
                     ),
                   )
                 else
-                  Text(
-                    c.projectName(crew.entryProjects[i]),
-                    style: context.quietStyle,
-                  ),
+                  Text(c.projectName(crew.entryProjects[i]), style: text.quiet),
               ],
             ),
           ),
         ],
-        const SizedBox(height: 6),
+        SizedBox(height: kit.down(6)),
         _YesNo(message, leaves: leaves, yes: w.saveBoth, kept: w.bothSaved),
       ],
     );
@@ -778,25 +739,27 @@ class _EntriesCard extends StatelessWidget {
 /// A reminder to a teammate, to read and change before it goes.
 class _ReminderCard extends StatelessWidget {
   const _ReminderCard(this.message, {required this.leaves});
+
   final Message message;
   final bool leaves;
 
   @override
   Widget build(BuildContext context) {
-    final crew = context.crew, w = context.words;
+    final kit = context.kit, crew = context.crew, w = context.words;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 12,
+      spacing: kit.down(12),
       children: [
         if (message.answer == null)
-          FrostedTextArea(
-            labelText: w.toSam,
+          kit.write(
+            context,
+            label: w.toSam,
             value: crew.reminder,
-            minLines: 2,
+            lines: 2,
             onChanged: (text) => crew.reminder = text,
           )
         else
-          Text(crew.reminder, style: context.type.bodyMedium),
+          Text(crew.reminder, style: kit.text(context).reading),
         _YesNo(
           message,
           leaves: leaves,

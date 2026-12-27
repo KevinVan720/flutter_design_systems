@@ -1,0 +1,774 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../../stint_core.dart';
+import 'talk.dart';
+
+/// A small picture, by what it means. Each look draws its own.
+enum StudioSign {
+  add,
+  back,
+  close,
+  check,
+  again,
+  more,
+  edit,
+  delete,
+  move,
+  complete,
+  selectSeveral,
+  picked,
+  notPicked,
+  filters,
+  play,
+  pause,
+  printer,
+  tour,
+  chat,
+  project,
+  task,
+  entry,
+  write,
+  talks,
+  folder,
+  text,
+  map,
+  picture,
+  sheet,
+}
+
+/// How much a button weighs.
+enum StudioAct { main, plain, quiet, danger }
+
+/// One of the things a menu or a field offers.
+class StudioChoice<T> {
+  const StudioChoice(
+    this.value,
+    this.label, {
+    this.leading,
+    this.chosen = false,
+    this.danger = false,
+  });
+
+  final T value;
+  final String label;
+  final Widget? leading;
+
+  /// Whether it is the one in force.
+  final bool chosen;
+  final bool danger;
+}
+
+/// The views of a page, and the one that is open.
+class StudioViews {
+  const StudioViews({
+    required this.label,
+    required this.names,
+    required this.open,
+    required this.onChanged,
+    this.counts,
+    this.badges = const {},
+  });
+
+  /// What they are views of.
+  final String label;
+  final List<String> names;
+  final int open;
+  final ValueChanged<int> onChanged;
+
+  /// How much is in each. They stand where all of them have room.
+  final List<String>? counts;
+
+  /// How much is new in a view, and the same in words.
+  final Map<int, (int, String)> badges;
+}
+
+/// A part of a bar: a teammate's or a project's minutes.
+class StudioShare {
+  const StudioShare(this.name, this.minutes, {this.who, this.project});
+
+  final String name;
+  final int minutes;
+
+  /// Whose colour it has.
+  final String? who, project;
+}
+
+/// The words of a page, by what they are.
+class StudioText {
+  const StudioText({
+    required this.title,
+    required this.name,
+    required this.row,
+    required this.body,
+    required this.reading,
+    required this.quiet,
+    required this.small,
+    required this.heading,
+    required this.faint,
+    required this.good,
+    required this.goodGround,
+    required this.bad,
+  });
+
+  /// A section's title, and a figure as large.
+  final TextStyle title;
+
+  /// A teammate's name, a card's.
+  final TextStyle name;
+
+  /// A row: a task, a file, a rule.
+  final TextStyle row;
+
+  /// What somebody says.
+  final TextStyle body;
+
+  /// A text in a file.
+  final TextStyle reading;
+
+  /// What is said beside something.
+  final TextStyle quiet;
+
+  /// A time, a count.
+  final TextStyle small;
+
+  /// A small heading: how many tasks are picked.
+  final TextStyle heading;
+
+  /// What is gone, what is new, the ground under it, and what is late.
+  final Color faint, good, goodGround, bad;
+}
+
+/// What Stint's pages ask of a look, in the words of the app: a page, a card, a
+/// row, a section, a question's buttons. The pages say what stands where; a look
+/// says how it looks.
+///
+/// What a look has no better idea for stands here already. What it does have a
+/// better idea for, it draws itself: a whole message, a card, a task.
+abstract class StudioKit {
+  const StudioKit();
+
+  // Room. A look on a grid rounds what a page asks for.
+
+  /// The room between two things under each other.
+  double down(double gap) => gap;
+
+  /// The room between two things side by side.
+  double along(double gap) => gap;
+
+  // Words and marks.
+
+  StudioText text(BuildContext context);
+
+  /// A longer text, its lines [height] apart.
+  TextStyle open(TextStyle style, double height) =>
+      style.copyWith(height: height);
+  Widget sign(StudioSign sign, {double? size, Color? color});
+
+  /// A sign on a tile of its own, in [who]'s colour or a quiet one.
+  Widget signMark(BuildContext context, StudioSign sign, {String? who});
+
+  /// A teammate's picture. An agent's is never taken for a person's.
+  Widget face(BuildContext context, String who, {double size = 36});
+
+  /// A project's sign in its colour.
+  Widget projectMark(
+    BuildContext context,
+    String project, {
+    bool small = false,
+  });
+
+  /// The colour of a teammate's name in a message; null for the words' own.
+  Color? nameColor(BuildContext context, String who);
+
+  /// The colour a teammate has in a bar, as a dot beside the name.
+  Widget dot(BuildContext context, String who);
+
+  /// What goes on: at work, a question, done.
+  Widget state(RawWorkState state, {double? size, String? label});
+
+  /// How much is new, and the same in words.
+  Widget badge(int count, String label);
+
+  /// A count that rolls when it changes.
+  Widget count(BuildContext context, int value);
+
+  // A page.
+
+  /// A page of the app under its head. [back] leads out of a page that stands
+  /// over another. Without a [title] it is the empty pane beside a list.
+  Widget page(
+    BuildContext context, {
+    required String? title,
+    VoidCallback? back,
+    List<Widget> acts = const [],
+
+    /// Whether it takes the whole window; otherwise its lines keep to a width
+    /// that is easy to read.
+    bool whole = false,
+    bool scroll = true,
+    Widget? footer,
+    required Widget body,
+  });
+
+  /// The page of a talk: whose it is, its [views], and the one that is open.
+  Widget talkPage(
+    BuildContext context, {
+    required Widget mark,
+    required String title,
+    required List<String> facts,
+    required StudioViews views,
+    Widget? act,
+    VoidCallback? back,
+    required bool scroll,
+    required Widget body,
+  });
+
+  /// How a page comes in over another.
+  Route<void> route(WidgetBuilder builder);
+
+  /// What a page leaves free at its sides on a phone.
+  EdgeInsets margins(BuildContext context);
+
+  /// The views of a page or of a place, [wide] over the whole line.
+  Widget views(BuildContext context, StudioViews views, {bool wide = false});
+
+  // What a page is made of.
+
+  /// A card. [project]'s has its colour.
+  Widget card(
+    BuildContext context,
+    Widget child, {
+    EdgeInsetsGeometry? padding,
+    String? project,
+  });
+
+  /// A card under a title.
+  Widget section(
+    BuildContext context, {
+    required String title,
+    Widget? trailing,
+    required Widget child,
+  });
+
+  /// Rows under each other, under a title and beside how many there are.
+  Widget list(
+    BuildContext context, {
+    String? title,
+    String? aside,
+    required List<Widget> rows,
+  });
+
+  /// A row of a list: a task, a chat, a file, a teammate.
+  Widget row(
+    BuildContext context, {
+    Key? key,
+    Widget? leading,
+    required String title,
+    int titleLines = 2,
+    String? facts,
+    int? factLines,
+    Widget? trailing,
+
+    /// A control at its end.
+    Widget? act,
+    bool selected = false,
+
+    /// Whether what it opens stands over the page rather than being one.
+    bool opensHere = false,
+    VoidCallback? onPressed,
+
+    /// What a long press does for a screen reader, whose finger can't carry the
+    /// row.
+    VoidCallback? onHold,
+  });
+
+  /// The line between two rows of a card.
+  Widget line(BuildContext context);
+
+  /// What a file shows, set into its card.
+  Widget well(
+    BuildContext context,
+    Widget child, {
+    required EdgeInsets padding,
+  });
+
+  /// Names and what they are, to look up.
+  Widget terms(
+    BuildContext context,
+    List<(String name, String value, VoidCallback? onPressed)> terms,
+  );
+
+  /// Lines that unfold, one under the other.
+  Widget folds(
+    BuildContext context,
+    List<({String title, String facts, Widget child})> folds,
+  );
+
+  /// Where nothing is.
+  Widget empty(
+    BuildContext context, {
+    required String title,
+    String? body,
+    String? act,
+    StudioSign? sign,
+    VoidCallback? onAct,
+  });
+
+  /// While the studio's work is fetched, and when that failed.
+  Widget loading(BuildContext context, String label);
+  Widget failed(
+    BuildContext context, {
+    required String title,
+    required String help,
+    required VoidCallback onRetry,
+  });
+
+  // What a person presses.
+
+  /// A button in words, [wide] over the whole line.
+  Widget button(
+    BuildContext context,
+    String label,
+    VoidCallback? onPressed, {
+    StudioAct act = StudioAct.plain,
+    Widget? sign,
+    bool small = false,
+    bool wide = false,
+  });
+
+  /// A button with a sign for its words. [badge] counts what it stands for.
+  Widget signButton(
+    BuildContext context,
+    StudioSign sign,
+    String label,
+    VoidCallback? onPressed, {
+
+    /// What stands beside it under a pointer, where that is not [label].
+    String? hint,
+    bool small = false,
+    (int, String)? badge,
+  });
+
+  /// The answers to a question, the first the one an agent would give.
+  Widget answers(BuildContext context, List<(String, VoidCallback)> answers) =>
+      Wrap(
+        spacing: along(8),
+        runSpacing: down(8),
+        children: [
+          for (final (i, (label, answer)) in answers.indexed)
+            button(
+              context,
+              label,
+              answer,
+              act: i == 0 ? StudioAct.main : StudioAct.plain,
+              small: true,
+            ),
+        ],
+      );
+
+  /// The two ways out of a form.
+  Widget ways(
+    BuildContext context, {
+    required (String, VoidCallback) other,
+    required (String, VoidCallback) main,
+  });
+
+  /// A quiet line that unfolds what is under it.
+  Widget unfolds(
+    BuildContext context,
+    String label, {
+    required bool open,
+    required VoidCallback onPressed,
+  });
+
+  /// [child] itself, to be pressed: a teammate's picture on a task.
+  Widget press(
+    BuildContext context, {
+    required String label,
+    required VoidCallback onPressed,
+    required Widget child,
+  });
+
+  /// A value that opens a small menu.
+  Widget pick<T>(
+    BuildContext context, {
+    required String label,
+    required T value,
+    required List<(T, String)> options,
+    required ValueChanged<T> onChanged,
+  });
+
+  /// One of a few, all in sight, [wide] over the whole line. Where [clears],
+  /// none may be chosen.
+  Widget choice<T extends Object>(
+    BuildContext context, {
+    required String label,
+    required T? value,
+    required List<(T, String)> options,
+    bool wide = false,
+    bool clears = false,
+    required ValueChanged<T?> onChanged,
+  });
+  Widget toggle(
+    BuildContext context, {
+    required String label,
+    String? note,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  });
+  Widget slider(
+    BuildContext context, {
+    required String label,
+    required double value,
+    required double min,
+    required double max,
+    required String Function(double value) say,
+    required ValueChanged<double> onChanged,
+  });
+
+  /// A small thing that is on or off, or that can be taken away.
+  Widget chip(
+    BuildContext context,
+    String label, {
+    bool? on,
+    VoidCallback? onPressed,
+    (String, VoidCallback)? remove,
+  });
+
+  // What a person fills in.
+
+  /// Words: a line, or [lines] of them and at most [most]. [wraps] is a line
+  /// that may be long.
+  Widget write(
+    BuildContext context, {
+    required String label,
+    String? hint,
+    String? error,
+
+    /// What a number counts.
+    String? unit,
+    TextEditingController? controller,
+    String? value,
+    int lines = 1,
+    int? most,
+    bool wraps = false,
+    bool autofocus = false,
+    required ValueChanged<String> onChanged,
+  });
+
+  /// One of several. With [open] they all stand on the page; where one can
+  /// [type], a long list narrows down.
+  Widget choose<T extends Object>(
+    BuildContext context, {
+    required String label,
+    String? hint,
+    String? error,
+    required T? value,
+    required List<(T, String)> options,
+    bool open = false,
+    bool type = false,
+    required ValueChanged<T> onChanged,
+  });
+
+  /// Several of them.
+  Widget chooseSeveral<T extends Object>(
+    BuildContext context, {
+    required String label,
+    String? hint,
+    String? error,
+    required List<T> values,
+    required List<(T, String)> options,
+    bool open = false,
+    required ValueChanged<List<T>> onChanged,
+  });
+  Widget date(
+    BuildContext context, {
+    required String label,
+    required DateTime value,
+    required ValueChanged<DateTime> onChanged,
+  });
+  Widget dates(
+    BuildContext context, {
+    required String label,
+    required RawDateRange value,
+    required DateTime first,
+    required DateTime last,
+    required ValueChanged<RawDateRange> onChanged,
+  });
+
+  /// A time of day in minutes, as a row that opens the look's clock.
+  Widget time(
+    BuildContext context, {
+    required String label,
+    required int minute,
+    required ValueChanged<int> onChanged,
+  });
+
+  /// [child] under a label, as a field stands. Several [parts] are heard one by
+  /// one.
+  Widget labelled(
+    BuildContext context,
+    String label,
+    Widget child, {
+    bool parts = false,
+  });
+  Widget search(
+    BuildContext context, {
+    required String label,
+    required String hint,
+    required String clear,
+    required TextEditingController controller,
+    required ValueChanged<String> onChanged,
+  });
+
+  /// A button that opens a panel under itself.
+  Widget panel(
+    BuildContext context, {
+    required String label,
+    required String button,
+    required StudioSign sign,
+    required WidgetBuilder builder,
+  });
+
+  // A talk.
+
+  /// How wide a talk's column is.
+  double get talkWidth => 800;
+
+  /// The [talk] over its [field]. [beside] something it stops short at its end.
+  Widget talkFrame(
+    BuildContext context, {
+    required bool beside,
+    required Widget talk,
+    required Widget field,
+  });
+
+  /// What the talk leaves free round it inside [talkFrame].
+  EdgeInsets talkPadding(BuildContext context, {required bool beside});
+
+  /// A [form] that scrolls over the [field] of a talk that begins.
+  Widget formOverField(
+    BuildContext context, {
+    required Widget form,
+    required Widget field,
+  });
+
+  /// The talk, which follows its end, and the way to it when it is out of sight.
+  Widget follow(
+    BuildContext context, {
+    required ScrollController controller,
+    required int newCount,
+    required ValueChanged<bool> onFollowing,
+    required Widget child,
+  });
+
+  /// The field of a talk, with the lists its [triggers] open.
+  Widget field(
+    BuildContext context, {
+    required TextEditingController controller,
+    FocusNode? focusNode,
+    required String hint,
+    List<RawMentionTrigger> triggers = const [],
+    required ValueChanged<String> onSend,
+    VoidCallback? onVoice,
+  });
+
+  /// The field's place while a message is spoken: how loud it is, how long, and
+  /// the two ways out.
+  Widget speaking(
+    BuildContext context, {
+    required double level,
+    required String length,
+    required VoidCallback onCancel,
+    required VoidCallback onSend,
+  });
+
+  /// A spoken message, to be played.
+  Widget voice(
+    BuildContext context, {
+    required List<double> levels,
+    required Duration position,
+    required Duration length,
+    required bool playing,
+    required VoidCallback onPlay,
+    required ValueChanged<Duration> onSeek,
+  });
+
+  /// A message in its bubble: the reader's own in a talk, and a comment.
+  Widget bubble(
+    BuildContext context,
+    String text, {
+    required bool own,
+    required RawChatRunPosition position,
+    String? sender,
+    DateTime? time,
+    RawChatStatus? status,
+  });
+
+  /// An agent's words as they come.
+  Widget arriving(
+    InlineSpan span, {
+    required bool isNew,
+    required TextStyle style,
+  });
+
+  /// Comes in softly when it [isNew].
+  Widget appear({required bool isNew, required Widget child});
+
+  /// A message of a talk, for a look that sets it another way.
+  Widget message(BuildContext context, MessageLine line) => line;
+
+  // What a card shows.
+
+  /// A change to a text, line by line.
+  Widget change(BuildContext context, List<RawCodeLine> lines);
+
+  /// Whose minutes went into something, in one bar, and what is [left] of it.
+  Widget hours(
+    BuildContext context, {
+    required String label,
+    required String Function(int minutes) say,
+    required List<StudioShare> shares,
+    (int, String)? left,
+
+    /// Whether each part is named under it.
+    bool legend = false,
+  });
+
+  /// The minutes of a few days, [today]'s the strongest.
+  Widget days(
+    BuildContext context, {
+    required String label,
+    required List<String> names,
+    required List<int> minutes,
+    required int today,
+  });
+
+  /// How far a project is: [now] of [count] steps, and the step's [name].
+  Widget steps(
+    BuildContext context, {
+    required int count,
+    required int now,
+    required String name,
+  });
+
+  /// One of [pictures], small; a press opens them all.
+  Widget picture(BuildContext context, List<RawViewerImage> pictures, int i);
+
+  /// A step that can't be taken back: slid, not pressed.
+  Widget slide(
+    BuildContext context, {
+    required String label,
+    required String working,
+    required String done,
+    required StudioSign sign,
+    required Future<void> Function() onConfirm,
+  });
+
+  // Files.
+
+  /// The place to add files, [over] while some are held over it.
+  Widget upload(
+    BuildContext context, {
+    required String label,
+    required String hint,
+    required bool takesDrops,
+    required bool over,
+    required VoidCallback onPressed,
+  });
+
+  /// A file's picture, or its kind; on its way, how far it has got.
+  Widget fileMark(BuildContext context, Attachment file);
+
+  // Tasks.
+
+  /// The tasks by their stage.
+  Widget board(
+    BuildContext context, {
+    required String label,
+    required List<RawBoardColumn<Task>> columns,
+    required bool Function(RawBoardMove<Task> move) canMove,
+    required ValueChanged<RawBoardMove<Task>> onMove,
+    required ValueChanged<Task> onOpen,
+    required Widget Function(Task task) card,
+  });
+
+  /// A task under the finger that carries it.
+  Widget lifted(BuildContext context, Widget child);
+
+  /// A stage as the place to let go of a task, which is [over] it. A [shut] one
+  /// takes nothing.
+  Widget dropPlace(
+    BuildContext context,
+    String label, {
+    required bool over,
+    required bool shut,
+  });
+
+  /// [child], a row that a swipe takes away.
+  Widget swipe(
+    BuildContext context, {
+    Key? key,
+    required String label,
+    required VoidCallback onDelete,
+    required Widget child,
+  }) => KeyedSubtree(key: key, child: child);
+
+  // What moves.
+
+  Widget swap<T>(T value, RawSwapBuilder<T> builder);
+  Widget rows<T>(
+    List<T> items, {
+    required Object? Function(T item) keyOf,
+    required RawAnimatedRowBuilder<T> builder,
+  });
+
+  // What opens.
+
+  /// Says what was done, with a way back.
+  void notice(BuildContext context, String text, {(String, VoidCallback)? act});
+
+  /// A menu at [anchor].
+  Future<T?> menu<T>(
+    BuildContext anchor, {
+    required String label,
+    required List<StudioChoice<T>> choices,
+  });
+
+  /// A sheet under [title]; [builder]'s parts stand under each other.
+  Future<T?> sheet<T>(
+    BuildContext context, {
+    required String title,
+    required List<Widget> Function(BuildContext context) builder,
+  });
+
+  /// A question the app itself asks. Null is no answer.
+  Future<T?> ask<T>(
+    BuildContext context, {
+    required String title,
+    String? message,
+    required List<(T?, String, StudioAct)> answers,
+  });
+  void showPictures(
+    BuildContext context,
+    List<RawViewerImage> pictures,
+    int first,
+  );
+
+  /// A project's [files] in their folders, the [chosen] one marked.
+  Widget files(
+    BuildContext context,
+    List<ProjectFile> files, {
+    required ProjectFile chosen,
+    required ValueChanged<ProjectFile> onChosen,
+  });
+
+  /// A task's files, one at a time.
+  void showFiles(
+    BuildContext context,
+    List<Attachment> files,
+    int first, {
+    required ValueChanged<Attachment> onRemove,
+  });
+}
