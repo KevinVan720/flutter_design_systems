@@ -167,14 +167,17 @@ class _GlassHostState extends State<GlassHost> with TickerProviderStateMixin {
         // ground's own picture as it was, so the glass on the page isn't captured again.
         child: RepaintBoundary(
           child: DefaultTextStyle(
-            style: SystemTextStyle(
-              fontFamily: SystemTextStyle.nameFor(
-                Directionality.maybeOf(context) ?? TextDirection.ltr,
-              ),
-              fontSize: Sizes.of(context).body,
-              color: ink,
-              decoration: TextDecoration.none,
-            ).merge(widget.textStyle),
+            // A browser's fonts lack ⌘ and its like: ui_core's font of them comes after the page's, whatever the app's typeface.
+            style: const RawTypeface().apply(
+              SystemTextStyle(
+                fontFamily: SystemTextStyle.nameFor(
+                  Directionality.maybeOf(context) ?? TextDirection.ltr,
+                ),
+                fontSize: Sizes.of(context).body,
+                color: ink,
+                decoration: TextDecoration.none,
+              ).merge(widget.textStyle),
+            ),
             child: IconTheme(
               data: IconThemeData(color: ink, size: desk ? 17 : 22),
               child: widget.toasts
