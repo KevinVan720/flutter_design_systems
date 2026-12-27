@@ -490,7 +490,7 @@ class _PlotPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final axis = _measure('0', tick, (p) => p.height);
+    final axis = _measure(ticks.last, tick, (p) => p.height);
     // The run's names stand below the base line by at least half a label, so
     // the lowest value label, centred on that line, never meets the first.
     final drop = math.max(Fluent2Spacing.s, axis / 2);

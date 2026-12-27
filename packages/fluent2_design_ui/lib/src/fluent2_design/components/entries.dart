@@ -504,7 +504,8 @@ class Fluent2RangeSlider extends StatelessWidget {
     final live = onChanged != null;
     String say(double v) =>
         valueLabel?.call(v) ??
-        (v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1));
+        RawWidgetsLocalizations.of(context)
+            .formatDecimal((v * 10).roundToDouble() / 10);
     return RawRangeSlider(
       values: values,
       onChanged: onChanged,
