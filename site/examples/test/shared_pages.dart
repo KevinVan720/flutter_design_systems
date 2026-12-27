@@ -4,6 +4,7 @@
 const sharedPages = {
   'ant',
   'appliance',
+  'cupertino',
   'frosted',
   'ledger',
   'material',
