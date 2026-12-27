@@ -19,6 +19,8 @@
 ### Fixed
 
 - `CyberdeckDataTable`: the heading and the numbers of a numeric column stand at its end.
+- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
+  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
 
 ## 5.7.0
 
