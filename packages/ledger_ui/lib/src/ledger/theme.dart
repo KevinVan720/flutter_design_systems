@@ -1666,7 +1666,7 @@ final class LedgerThemeData with Diagnosticable {
     final set = _faceOf(slot.face, faces);
     return TextStyle(
       fontFamily: set.fontFamily,
-      fontFamilyFallback: set.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(set.fontFamilyFallback),
       fontStyle: slot.face == _Face.italic ? FontStyle.italic : null,
       fontSize: size,
       fontWeight: FontWeight(slot.weight),
@@ -1738,7 +1738,7 @@ final class LedgerThemeData with Diagnosticable {
       decorationThickness: style.decorationThickness,
       debugLabel: style.debugLabel,
       fontFamily: set.fontFamily,
-      fontFamilyFallback: set.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(set.fontFamilyFallback),
       overflow: style.overflow,
     );
   }

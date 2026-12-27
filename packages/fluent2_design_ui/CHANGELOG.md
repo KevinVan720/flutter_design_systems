@@ -1,3 +1,12 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears the name of any control once where its `Fluent2Tooltip` says the same, not only an icon
+  button's.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.6.0
 
 ### Added
@@ -5,19 +14,31 @@
 - `Fluent2SlideToConfirm` and `Fluent2HoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
   take its time and may fail: the part shows both.
 - `Fluent2Mentions` round a text field: people after @, commands after /, each one piece of the text.
-- `Fluent2Thumbnail` and `showFluent2ImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `Fluent2Thumbnail` and `showFluent2ImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `Fluent2Board`: columns of cards that move with a mouse, a finger or the keyboard.
+- `Fluent2ComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `Fluent2TextField`, `Fluent2TextArea` and `Fluent2Composer`: how the text could go on, quieter than
   what is typed.
-- `Fluent2DataGrid.detailBuilder`: rows that open.
+- `Fluent2DataGrid.detailBuilder`: rows that open to show more under them.
 - The parts of a `Fluent2SegmentBar` can be picked by a pointer, a tap or the arrow keys, and the others fade;
   `onActivePartChanged` hears which. `freeLabel` names what is left, `formatValue` writes the values.
 
 ### Changed
 
-- `Fluent2Composer`: Enter on a computer's keyboard sends in a narrow window too, and on a phone's own keyboard it starts
-  a line at every width. `sendOnEnter: false` has Enter start a line for long texts.
-- Its name in the documentation is Fluent now. The package and its classes keep their names.
+- `Fluent2Composer`: Enter on a computer's keyboard sends in a narrow window too, and on a phone's own keyboard it
+  starts a line at every width. `sendOnEnter: false` has Enter start a line for long texts.
+- The documentation calls this design system Fluent now. The package and its classes keep their names.
+
+### Fixed
+
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284.
+- `Fluent2Scaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in sight.
+  An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.5.0
 

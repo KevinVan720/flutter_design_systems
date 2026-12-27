@@ -1,5 +1,7 @@
 // RawTypeface, RawTypefaceScope, RawCapCenter's lookup by the label's own
 // family, and RawLabel.
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -107,6 +109,61 @@ void main() {
       final platform = const RawTypeface().apply(style);
       expect(platform.fontFamily, 'Was');
       expect(platform.fontFamilyFallback, ['WasToo']);
+    });
+
+    test('has the signs of a keyboard behind it in a browser', () {
+      addTearDown(() => debugRawKeySignsOverride = null);
+      expect(rawWithKeySigns(null), isNull);
+      expect(rawWithKeySigns(['Lato']), ['Lato']);
+
+      debugRawKeySignsOverride = true;
+      expect(rawWithKeySigns(null), [rawKeySignsFamily]);
+      expect(rawWithKeySigns(['Lato']), ['Lato', rawKeySignsFamily]);
+      expect(rawWithKeySigns(rawWithKeySigns(['Lato'])), [
+        'Lato',
+        rawKeySignsFamily,
+      ]);
+
+      const style = TextStyle(fontFamilyFallback: ['WasToo']);
+      expect(const RawTypeface().apply(style).fontFamilyFallback, [
+        'WasToo',
+        rawKeySignsFamily,
+      ]);
+      expect(
+        const RawTypeface(
+          family: 'Inter',
+          fallback: ['Noto Sans'],
+        ).apply(style).fontFamilyFallback,
+        ['Noto Sans', rawKeySignsFamily],
+      );
+    });
+
+    testWidgets('the font of the signs draws each of them', (tester) async {
+      final loader = FontLoader(rawKeySignsFamily)
+        ..addFont(
+          Future.value(
+            ByteData.sublistView(
+              File('assets/fonts/RawKeySigns.ttf').readAsBytesSync(),
+            ),
+          ),
+        );
+      await tester.runAsync(loader.load);
+      double wide(String text) {
+        final painter = TextPainter(
+          text: TextSpan(
+            text: text,
+            style: const TextStyle(fontFamily: rawKeySignsFamily, fontSize: 40),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        addTearDown(painter.dispose);
+        return painter.width;
+      }
+
+      final missing = wide('A');
+      for (final sign in '⌘⇧⌥⌃↵⌫⇪⎋⇥←↑→↓'.characters) {
+        expect(wide(sign), greaterThan(missing), reason: sign);
+      }
     });
 
     test('fromAsset reads the cap height from the file', () async {

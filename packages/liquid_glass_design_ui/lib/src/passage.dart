@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 
 import 'glass.dart';
 import 'run.dart';
+import 'tone.dart';
 
 /// Carries a sheet or a page out of what asked for it and back: out of the glass of a button, or out of a card. All rects are in the overlay.
 abstract class Passage extends ChangeNotifier {
@@ -204,17 +205,24 @@ class _RenderCarried extends RenderProxyBox {
 
 // Fades and blurs what is carried. A field's fill and toned words are a step from the glass under them, which a layer of their own would
 // part them from: it starts from that glass, which shows as it is where it lies on itself.
-class _CarriedLayer extends ContainerLayer {
+class _CarriedLayer extends OwnWordsLayer {
   double share = 1, blur = 0;
+
+  int get _alpha => (255 * share).round();
+
+  @override
+  bool get draws => _alpha < 255 || blur > 0;
 
   @override
   bool get alwaysNeedsAddToScene => true;
 
   @override
-  void addToScene(ui.SceneBuilder builder) {
-    final alpha = (255 * share).round();
+  void addToScene(ui.SceneBuilder builder) =>
+      draws ? withToned(() => _draw(builder)) : addChildrenToScene(builder);
+
+  void _draw(ui.SceneBuilder builder) {
+    final alpha = _alpha;
     if (alpha == 0) return;
-    if (alpha == 255 && blur <= 0) return addChildrenToScene(builder);
     if (alpha < 255) builder.pushOpacity(alpha);
     if (blur > 0) {
       builder.pushImageFilter(

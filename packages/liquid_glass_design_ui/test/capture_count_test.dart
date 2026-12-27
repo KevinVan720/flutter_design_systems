@@ -340,6 +340,171 @@ void main() {
     frames.stop();
     expect(playing.captures, greaterThanOrEqualTo(39));
   });
+
+  // On a phone every small picture costs a frame that much time, and a page change had some nine of them.
+  // The bar at the top takes the glass that its edge lies over along in its picture. What had one of its own by then got a second in the same
+  // frame.
+  testWidgets('of a phone page that scrolls each glass is captured once', (
+    t,
+  ) async {
+    await ready(t, size: const Size(402, 874));
+    Widget page(ScrollController scroll) => GlassApp(
+      home: MediaQuery(
+        data: const MediaQueryData(
+          size: Size(402, 874),
+          padding: EdgeInsets.only(top: 54, bottom: 34),
+        ),
+        child: Overlay.wrap(
+          child: Stack(
+            children: [
+              ListView(
+                controller: scroll,
+                padding: const EdgeInsets.only(top: 170),
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: GlassSearchField(onChanged: (_) {}),
+                  ),
+                  for (var i = 0; i < 60; i++)
+                    SizedBox(height: 44, child: Text('Row $i')),
+                ],
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                child: GlassNavigationBar(
+                  title: const Text('Tasks'),
+                  large: true,
+                  controller: scroll,
+                  trailing: [
+                    GlassButtonGroup(
+                      items: [
+                        GlassBarItem(
+                          icon: const SizedBox.square(dimension: 24),
+                          semanticLabel: 'Add',
+                          onPressed: () {},
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Positioned(
+                left: 21,
+                right: 21,
+                bottom: 21,
+                child: GlassTabBar(
+                  index: 0,
+                  onChanged: (_) {},
+                  tabs: const [
+                    GlassTab(label: 'One'),
+                    GlassTab(label: 'Two'),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await t.pumpWidget(page(scroll));
+    await t.pumpAndSettle();
+    final seen = <double, Seen>{};
+    for (final from in [0.0, 30.0, 60.0, 90.0, 400.0]) {
+      scroll.jumpTo(from);
+      await t.pumpAndSettle();
+      final captures = PageLayer.captures, blurs = Strips.blurs;
+      scroll.jumpTo(from + 1);
+      seen[from] = await see(t, Duration.zero);
+      // The search field lies in the bar's edge at two of these.
+      expect(
+        Strips.blurs - blurs,
+        lessThanOrEqualTo(from == 0 || from == 90 ? 16 : 12),
+        reason: 'at $from',
+      );
+      expect(
+        PageLayer.captures - captures,
+        lessThanOrEqualTo(3),
+        reason: 'at $from',
+      );
+    }
+    // It looks as a page that has just come there, whose glass has no picture from before.
+    for (final MapEntry(key: from, value: moving) in seen.entries) {
+      final there = ScrollController(initialScrollOffset: from + 1);
+      await t.pumpWidget(const SizedBox());
+      await t.pumpWidget(page(there));
+      await t.pumpAndSettle();
+      expect(
+        moving.changed(await see(t), by: 3),
+        Rect.zero,
+        reason: 'at $from',
+      );
+      await t.pumpWidget(const SizedBox());
+      there.dispose();
+    }
+  });
+
+  testWidgets("in a page change each bar's edge is captured once", (t) async {
+    await ready(t);
+    final nav = GlobalKey<NavigatorState>();
+    Widget page(String title, Color a, Color b) => ColoredBox(
+      color: const Color(0xFFFFFFFF),
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              for (var i = 0; i < 20; i++)
+                ColoredBox(
+                  color: i.isEven ? a : b,
+                  child: const SizedBox(height: 20, width: double.infinity),
+                ),
+            ],
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            child: GlassNavigationBar(title: Text(title)),
+          ),
+        ],
+      ),
+    );
+    await t.pumpWidget(
+      GlassApp(
+        navigatorKey: nav,
+        home: page('Trees', const Color(0xFFFF3B30), const Color(0xFF0A84FF)),
+      ),
+    );
+    await t.pumpAndSettle();
+    // How many are taken in each frame of a change of pages.
+    Future<List<int>> frames(VoidCallback go) async {
+      go();
+      await t.pump();
+      final all = <int>[];
+      for (var i = 0; i < 24; i++) {
+        final before = PageLayer.captures;
+        await t.pump(const Duration(milliseconds: 16));
+        all.add(PageLayer.captures - before);
+      }
+      await t.pumpAndSettle();
+      return all;
+    }
+
+    final push = await frames(
+      () => nav.currentState!.push(
+        GlassPageRoute<void>(
+          builder: (_) =>
+              page('Oak', const Color(0xFF34C759), const Color(0xFF000000)),
+        ),
+      ),
+    );
+    final pop = await frames(() => nav.currentState!.pop());
+    // The two bars' edges, each once as the page sets off.
+    expect((push.reduce((a, b) => a + b), pop.reduce((a, b) => a + b)), (1, 1));
+  });
 }
 
 class _EveryFrame extends CustomPainter {

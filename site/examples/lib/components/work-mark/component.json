@@ -32,6 +32,12 @@
     "streamline": {
       "previewHeight": 304,
       "phonePreviewHeight": 310
+    },
+    "nothing": {
+      "phonePreviewHeight": 280
+    },
+    "one_ui": {
+      "phonePreviewHeight": 280
     }
   },
   "examples": {

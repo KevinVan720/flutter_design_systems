@@ -72,6 +72,7 @@ class GlassStat extends StatelessWidget {
     this.historySummary,
     this.footnote,
     this.shadow = true,
+    this.padding,
     this.onPressed,
     this.enabled = true,
     this.brightness,
@@ -108,6 +109,9 @@ class GlassStat extends StatelessWidget {
 
   /// Whether the soft shadow lies under its card. Without it the card looks as a [GlassListSection]'s does, to stand among them.
   final bool shadow;
+
+  /// The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes ([GlassSizes]).
+  final EdgeInsetsGeometry? padding;
 
   /// Called after a tap, Enter or Space; the stat is a button when it is set.
   final VoidCallback? onPressed;
@@ -212,7 +216,9 @@ class GlassStat extends StatelessWidget {
     shape: GlassSizes.isDesktopOf(context)
         ? null
         : const GlassShape.rounded(24),
-    padding: GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.all(18),
+    padding:
+        padding ??
+        (GlassSizes.isDesktopOf(context) ? null : const EdgeInsets.all(18)),
     shadow: shadow,
     onPressed: onPressed,
     enabled: enabled,

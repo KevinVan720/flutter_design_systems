@@ -825,7 +825,7 @@ Widget _axesChart(
   final direction = Directionality.of(context);
   final readOut = [
     for (final s in series)
-      '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : i} ${_figure(words, v)}'].join(', ')}',
+      '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : words.formatDecimal(i + 1)} ${_figure(words, v)}'].join(', ')}',
   ].join('. ');
   _AxesPainter scope(int? at, {int? focusAt}) => painter(c, text, direction, at)
     ..words = words
@@ -1259,7 +1259,7 @@ class StudioPieChart extends StatelessWidget {
     final total = slices.fold<double>(0, (a, s) => a + s.value);
     final readOut = [
       for (final s in slices)
-        '${s.label} ${total == 0 ? 0 : (s.value / total * 100).round()}%',
+        '${s.label} ${words.formatPercent(total == 0 ? 0 : s.value / total)}',
     ].join(', ');
     final lights = [
       for (final (i, s) in slices.indexed) _lightOf(c, i, s.color),
@@ -1324,7 +1324,9 @@ class StudioPieChart extends StatelessWidget {
                         Text(
                           pie.active == null
                               ? centerLabel ?? _figure(words, total)
-                              : '${(pie.slices[pie.active!].share * 100).round()}%',
+                              : words.formatPercent(
+                                  pie.slices[pie.active!].share,
+                                ),
                           style: figure,
                         ),
                         if (pie.active != null)

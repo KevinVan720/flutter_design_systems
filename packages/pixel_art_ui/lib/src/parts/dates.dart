@@ -57,7 +57,10 @@ DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 int _cell(BuildContext context) {
   final grid = PixelGrid.of(context);
   final line = TextPainter(
-    text: TextSpan(text: '0', style: PixelTheme.of(context).textTheme.body),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      style: PixelTheme.of(context).textTheme.body,
+    ),
     textDirection: TextDirection.ltr,
     maxLines: 1,
   )..layout();

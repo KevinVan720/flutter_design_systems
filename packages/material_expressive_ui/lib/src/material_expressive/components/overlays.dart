@@ -1554,7 +1554,15 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   Widget _bubble(BuildContext context, ExpressiveTooltipCaret? caret) {
     final message = widget.message;
     if (message != null) {
-      return ExpressivePlainTooltip(message, caret: caret, style: widget.style);
+      // The control says a message that is text.
+      return ExcludeSemantics(
+        excluding: expressiveChildText(message) != null,
+        child: ExpressivePlainTooltip(
+          message,
+          caret: caret,
+          style: widget.style,
+        ),
+      );
     }
     return ExpressiveRichTooltip(
       style: widget.style,
@@ -1578,7 +1586,7 @@ class _ExpressiveTooltipState extends State<ExpressiveTooltip> {
   // link's), as Compose's TooltipBox sets it on its anchor: a screen reader
   // hears the control's name with its tip, not the tip on a node above it.
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: Semantics(
       tooltip: expressiveChildText(widget.message ?? widget.text),
       onLongPress: _showByUser,

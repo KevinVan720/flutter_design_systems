@@ -18,9 +18,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([ExpressiveCodeBlock.lines]). It lies in a high container with large
 /// corners, its name and a copy button over it.
 ///
-/// It is set in Roboto Mono, a typeface with letters all as wide, that the
-/// package brings along: the web has none. [style] and the theme's slot set
-/// another.
+/// It is set in Roboto Mono, a monospaced typeface that the package brings
+/// along: the web has none. [style] and the theme's slot set another.
 ///
 /// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
 /// A line a change adds or

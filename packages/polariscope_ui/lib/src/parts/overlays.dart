@@ -119,7 +119,7 @@ class PolariscopeTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: const RawPopoverPlacement(
           side: RawPopoverSide.above,
@@ -130,24 +130,27 @@ class PolariscopeTooltip extends StatelessWidget {
           preferredExtent: 48,
         ),
         builder: (context, positionDelegate) => RawTooltip(
-          semanticsTooltip: message ?? '',
+          semanticsTooltip: message,
           hoverDelay: const Duration(milliseconds: 500),
           positionDelegate: positionDelegate,
-          tooltipBuilder: (context, animation) => _Plate(
-            animation: animation,
-            above: true,
-            radius: theme.shapes.small,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            styles: [style, theme.tooltipStyle],
-            child: Builder(
-              builder: (context) {
-                final own = PolariscopeTheme.of(context);
-                return relieved(
-                  richMessage ?? Text(message!),
-                  own.textTheme.small.copyWith(color: own.colors.ink),
-                  maxLines: 4,
-                );
-              },
+          tooltipBuilder: (context, animation) => ExcludeSemantics(
+            excluding: message != null,
+            child: _Plate(
+              animation: animation,
+              above: true,
+              radius: theme.shapes.small,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              styles: [style, theme.tooltipStyle],
+              child: Builder(
+                builder: (context) {
+                  final own = PolariscopeTheme.of(context);
+                  return relieved(
+                    richMessage ?? Text(message!),
+                    own.textTheme.small.copyWith(color: own.colors.ink),
+                    maxLines: 4,
+                  );
+                },
+              ),
             ),
           ),
           child: RawTooltipFocusTrigger(child: child),
@@ -660,6 +663,8 @@ Future<T?> showPolariscopeBottomSheet<T>({
   final theme = PolariscopeTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
@@ -885,16 +890,9 @@ class PolariscopeActionSheet extends StatelessWidget {
     final words = RawWidgetsLocalizations.of(context);
     final head = title;
     final more = message;
-    Widget plate(List<Widget> rows) => Moulding(
+    Widget plate(Widget child) => Moulding(
       mould: Mould(ground: c.raised, radius: theme.shapes.dialog, plate: true),
-      child: Padding(
-        padding: const EdgeInsets.all(6),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: rows,
-        ),
-      ),
+      child: Padding(padding: const EdgeInsets.all(6), child: child),
     );
     return SafeArea(
       top: false,
@@ -905,48 +903,65 @@ class PolariscopeActionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            plate([
-              if (head != null || more != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  child: Column(
-                    children: [
-                      if (head != null)
-                        Semantics(
-                          header: true,
-                          child: relieved(
-                            head,
-                            theme.textTheme.label.copyWith(color: c.inkSoft),
-                            textAlign: TextAlign.center,
+            // More choices than fit scroll under the title.
+            Flexible(
+              child: plate(
+                RawScrollingBody(
+                  minChildHeight: polariscopeFieldRoom(context),
+                  top: head == null && more == null
+                      ? null
+                      : Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                          child: Column(
+                            children: [
+                              if (head != null)
+                                Semantics(
+                                  header: true,
+                                  child: relieved(
+                                    head,
+                                    theme.textTheme.label.copyWith(
+                                      color: c.inkSoft,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ),
+                              if (more != null)
+                                relieved(
+                                  more,
+                                  theme.textTheme.small.copyWith(
+                                    color: c.inkSoft,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                  maxLines: 4,
+                                ),
+                            ],
                           ),
                         ),
-                      if (more != null)
-                        relieved(
-                          more,
-                          theme.textTheme.small.copyWith(color: c.inkSoft),
-                          textAlign: TextAlign.center,
-                          maxLines: 4,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final a in actions)
+                        _SheetRow(
+                          label: Text(a.label),
+                          icon: a.icon,
+                          ink: a.isDestructiveAction ? c.danger : c.ink,
+                          onPressed: a.onPressed,
                         ),
                     ],
                   ),
                 ),
-              for (final a in actions)
-                _SheetRow(
-                  label: Text(a.label),
-                  icon: a.icon,
-                  ink: a.isDestructiveAction ? c.danger : c.ink,
-                  onPressed: a.onPressed,
-                ),
-            ]),
+              ),
+            ),
             const SizedBox(height: 8),
-            plate([
+            plate(
               _SheetRow(
                 label: cancelLabel ?? Text(words.cancelButtonLabel),
                 ink: c.ink,
                 strong: true,
                 onPressed: onCancel,
               ),
-            ]),
+            ),
           ],
         ),
       ),
@@ -1036,6 +1051,8 @@ Future<void> showPolariscopeActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<PolariscopeSheetAction>(
         RawBottomSheetRoute<PolariscopeSheetAction>(
+          // Clear of a phone's status bar.
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => PolariscopeTheme(
@@ -1043,20 +1060,25 @@ Future<void> showPolariscopeActionSheet({
             child: Align(
               alignment: Alignment.bottomCenter,
               heightFactor: 1,
-              child: PolariscopeActionSheet(
-                title: title,
-                message: message,
-                cancelLabel: cancelLabel,
-                onCancel: details.close,
-                actions: [
-                  for (final a in actions)
-                    PolariscopeSheetAction(
-                      a.label,
-                      icon: a.icon,
-                      isDestructiveAction: a.isDestructiveAction,
-                      onPressed: () => Navigator.of(context).pop(a),
-                    ),
-                ],
+              // The choices hand a drag at their top to the sheet.
+              child: PrimaryScrollController(
+                controller: details.scrollController,
+                automaticallyInheritForPlatforms: TargetPlatform.values.toSet(),
+                child: PolariscopeActionSheet(
+                  title: title,
+                  message: message,
+                  cancelLabel: cancelLabel,
+                  onCancel: details.close,
+                  actions: [
+                    for (final a in actions)
+                      PolariscopeSheetAction(
+                        a.label,
+                        icon: a.icon,
+                        isDestructiveAction: a.isDestructiveAction,
+                        onPressed: () => Navigator.of(context).pop(a),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

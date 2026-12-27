@@ -46,6 +46,8 @@ ScrollViewKeyboardDismissBehavior _keyboardDismiss(BuildContext context) =>
 /// space for it. A shell's branch root reserves the shell's allowance
 /// (`RawShellInsets`) and never owns the bottom edge itself.
 ///
+/// While a phone's keyboard is up the page and its footer stand over it.
+///
 /// ```dart
 /// ExpressiveScaffold(title: Text('Trips'), body: Column(children: sections))
 /// ```
@@ -230,7 +232,8 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
   @override
   Widget build(BuildContext context) {
     final t = context.expressiveTheme;
-    final media = MediaQuery.of(context);
+    // The page stands over a phone's keyboard, and what is in it hears of none.
+    final media = MediaQuery.of(context).removeViewInsets(removeBottom: true);
     final bar = _resolveBar(context);
     final sheet = ExpressiveAppBar.inSheet(context);
     final shellAllowance = RawShellInsets.of(context);
@@ -281,10 +284,8 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
       );
       content = NotificationListener<ScrollNotification>(
         onNotification: (n) => _onScroll(n, range: range),
-        child: MediaQuery.removePadding(
-          context: context,
-          removeTop: true,
-          removeBottom: true,
+        child: MediaQuery(
+          data: media.removePadding(removeTop: true, removeBottom: true),
           child: CustomScrollView(
             controller: _scroll,
             keyboardDismissBehavior: _keyboardDismiss(context),
@@ -467,7 +468,7 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
                   widget.style,
                 ).background ??
                 t.colors.surface,
-      child: content,
+      child: RawAboveKeyboard(child: content),
     );
   }
 }

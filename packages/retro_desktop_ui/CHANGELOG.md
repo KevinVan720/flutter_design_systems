@@ -1,16 +1,42 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `RetroDesktopTooltip` says the same. On the web it heard it
+  twice.
+- A `RetroDesktopAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last
+  avatar went to a second line.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.7.0
 
 ### Added
 
-- `RetroDesktopSlideToConfirm` and `RetroDesktopHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `RetroDesktopSlideToConfirm` and `RetroDesktopHoldToConfirm`, for a step that should not happen by accident.
+  `onConfirm` may take its time and may fail: the part shows both.
 - `RetroDesktopMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `RetroDesktopThumbnail` and `showRetroDesktopImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `RetroDesktopThumbnail` and `showRetroDesktopImageViewer`: a picture opens out of its small one. Page to the next,
+  zoom in, or pull it away to close it.
 - `RetroDesktopBoard`: columns of cards that move with a mouse, a finger or the keyboard.
-- `suggestion` on `RetroDesktopTextField` and `RetroDesktopTextArea`: how the text could go on, quieter than what is typed.
-- `RetroDesktopDataTable.detailBuilder`: rows that open.
-- `RetroDesktopMeter.parts`: a meter of several parts, each in a colour and a hatch of its own, picked by a pointer, a tap or the arrow
-  keys.
+- `RetroDesktopComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
+- `suggestion` on `RetroDesktopTextField` and `RetroDesktopTextArea`: how the text could go on, quieter than what is
+  typed.
+- `RetroDesktopDataTable.detailBuilder`: rows that open to show more under them.
+- `RetroDesktopMeter.parts`: a meter of several parts, each in a colour and a hatch of its own, picked by a pointer, a
+  tap or the arrow keys.
+
+### Fixed
+
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- `RetroDesktopScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- `RetroDesktopMenuBar` at the top of a phone's screen keeps clear of the status bar, its paper behind it, and asks for
+  signs that read on it. A page under a bar hears that the room is taken.
+- A long bottom sheet or action sheet ends under a phone's status bar. Its edge stood in it.
+- A field in a bottom sheet keeps the focus and its text when the keyboard leaves the sheet little room.
 
 ## 5.6.0
 

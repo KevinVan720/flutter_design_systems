@@ -509,8 +509,9 @@ class _ComicChartState extends State<ComicChart> {
       return math.max(0, (half(lastPoint) - room * group) / (1 - group));
     }
 
-    String slotName(int i) =>
-        i >= 0 && i < widget.labels.length ? widget.labels[i] : '${i + 1}';
+    String slotName(int i) => i >= 0 && i < widget.labels.length
+        ? widget.labels[i]
+        : RawWidgetsLocalizations.of(context).formatDecimal(i + 1);
     _focus.canRequestFocus = !widget.loading && !nothing;
     final data = widget.loading || nothing
         ? const <RawChartSeries>[]

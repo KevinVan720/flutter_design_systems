@@ -170,12 +170,14 @@ sealed class RawSelectPresentation<T extends Object> {
 
   /// The list in a [RawPopover] under the field, [surfaceBuilder] painting
   /// the surface round it; [placement], [positionDelegate], [motion],
-  /// [useRootOverlay] and [consumeOutsideTaps] are the popover's.
+  /// [closeMotion], [useRootOverlay] and [consumeOutsideTaps] are the
+  /// popover's.
   const factory RawSelectPresentation.popover({
     RawSelectSurfaceBuilder<T>? surfaceBuilder,
     RawPopoverPlacement placement,
     RawPopoverPositionDelegate? positionDelegate,
     RawMotion? motion,
+    RawMotion? closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -239,6 +241,7 @@ final class RawSelectPopover<T extends Object>
     this.placement = const RawPopoverPlacement(),
     this.positionDelegate,
     this.motion,
+    this.closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -265,10 +268,13 @@ final class RawSelectPopover<T extends Object>
 
   /// How the popover comes and goes ([RawPopover.motion]): a spring
   /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
-  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
-  /// 1, stiffness: 1400)`, or the deprecated [dampingRatio] and [stiffness]
-  /// when given.
+  /// [RawMotionPolicy.simulationOf] gives it. Null:
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
+  /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
+
+  /// How the popover goes; null: [motion] ([RawPopover.closeMotion]).
+  final RawMotion? closeMotion;
 
   /// The presence spring's damping ratio ([RawPopover.dampingRatio]).
   /// Deprecated: [motion] holds it.
@@ -646,6 +652,7 @@ class _RawSelectState<T extends Object> extends State<RawSelect<T>> {
     placement: p.placement,
     positionDelegate: p.positionDelegate,
     motion: p._token,
+    closeMotion: p.closeMotion,
     useRootOverlay: p.useRootOverlay,
     consumeOutsideTaps: p.consumeOutsideTaps,
     semanticLabel: widget.semanticLabel,

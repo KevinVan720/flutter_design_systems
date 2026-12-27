@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'parts/control_light.dart';
+import 'parts/named_key.dart';
 import 'parts/corners.dart';
 import 'parts/strip.dart';
 import 'menu.dart';
@@ -127,7 +128,8 @@ class StudioFloatingKey extends StatelessWidget {
   /// Its legend, for an extended key.
   final Widget? label;
 
-  /// What it does, for a screen reader (and a round key's tooltip); an extended key's label reads itself when null.
+  /// What it does, for a screen reader, and shown in a [StudioTooltip] over a round key; an extended key's label reads
+  /// itself when null.
   final String? tooltip;
 
   /// What a press does; null disables it.
@@ -149,7 +151,7 @@ class StudioFloatingKey extends StatelessWidget {
     final theme = StudioTheme.of(context);
     final c = theme.colors;
     final night = c.brightness == Brightness.dark;
-    return RawButton(
+    final key = RawButton(
       onPressed: onPressed,
       focusNode: focusNode,
       semanticLabel: tooltip ?? studioPlainText(label),
@@ -233,6 +235,7 @@ class StudioFloatingKey extends StatelessWidget {
         );
       },
     );
+    return label == null ? studioNamed(context, tooltip!, child: key) : key;
   }
 
   @override

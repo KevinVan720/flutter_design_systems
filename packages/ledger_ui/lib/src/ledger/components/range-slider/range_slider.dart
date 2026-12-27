@@ -89,11 +89,11 @@ class LedgerRangeSlider extends StatelessWidget {
   /// What a screen reader calls the upper knob; null: ui_core's word.
   final String? endLabel;
 
-  String _figure(double v) =>
+  String _figure(BuildContext context, double v) =>
       format?.call(v) ??
-      (v == v.roundToDouble() || max - min >= 10
-          ? '${v.round()}'
-          : v.toStringAsFixed(1));
+      RawWidgetsLocalizations.of(context).formatDecimal(
+        max - min >= 10 ? v.round() : (v * 10).roundToDouble() / 10,
+      );
 
   /// Its look, over `components.slider`.
   ///
@@ -169,8 +169,8 @@ class LedgerRangeSlider extends StatelessWidget {
                   TextSpan(
                     // The span reads low to high in either direction.
                     text:
-                        '${_figure(values.start)} – '
-                        '${_figure(values.end)}',
+                        '${_figure(context, values.start)} – '
+                        '${_figure(context, values.end)}',
                     style: so.textStyleIn(
                       t.amount,
                       so.foregroundColor ?? t.textPrimary,
@@ -203,8 +203,9 @@ class LedgerRangeSlider extends StatelessWidget {
               minGap: minGap,
               startLabel: startLabel,
               endLabel: endLabel,
-              semanticFormatterCallback: (v) =>
-                  unit == null ? _figure(v) : '${_figure(v)} $unit',
+              semanticFormatterCallback: (v) => unit == null
+                  ? _figure(context, v)
+                  : '${_figure(context, v)} $unit',
               thumbSize: Size(side, side),
               trackBuilder: (context, track) => ConstrainedBox(
                 constraints: so.sized(BoxConstraints.tightFor(height: side)),

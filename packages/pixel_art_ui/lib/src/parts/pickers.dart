@@ -25,7 +25,10 @@ typedef PixelWheelColumn = RawPickerColumn;
 int _lineArt(BuildContext context, TextStyle style, int room, int least) {
   final grid = PixelGrid.of(context);
   final line = TextPainter(
-    text: TextSpan(text: '0', style: style),
+    text: TextSpan(
+      text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+      style: style,
+    ),
     textDirection: TextDirection.ltr,
     maxLines: 1,
   )..layout();

@@ -1,3 +1,12 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `KeycapTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.6.0
 
 ### Added
@@ -5,12 +14,31 @@
 - `KeycapSlideToConfirm` and `KeycapHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `KeycapMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `KeycapThumbnail` and `showKeycapImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `KeycapThumbnail` and `showKeycapImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `KeycapBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `KeycapThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `KeycapTextField.suggestion`: how the text could go on, quieter than what is typed.
-- `KeycapDataTable.detailBuilder`: rows that open.
+- `KeycapDataTable.detailBuilder`: rows that open to show more under them.
 - `KeycapMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
+
+### Changed
+
+- The third series of a bar or donut chart is a paler grey: in light mode it looked like the black key beside it.
+
+### Fixed
+
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A `KeycapPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+- A `showKeycapActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
 
 ## 5.5.0
 

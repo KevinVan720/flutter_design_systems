@@ -531,11 +531,16 @@ A tooltip is Flutter's `RawTooltip`, with `RawTooltipPlacement` round it
 (placing the tip clear of the edges and the keyboard, and telling its tail
 the side, `RawTooltipPlacement.sideOf(context)`) and `RawTooltipFocusTrigger`
 round the child (showing it on keyboard focus, hiding it on Escape). Put the
-whole in a `MergeSemantics`: `RawTooltip` alone puts the tip on a node of
-its own, read apart from its control.
+whole in a `RawTooltipSemantics` (ui_core 3.18; a `MergeSemantics` before):
+`RawTooltip` alone puts the tip on a node of its own, read apart from its
+control, and a tip that says the control's name again would be heard as
+"Save Save".
+
+An icon button shows its own name in the design's tooltip, except where
+`RawTooltipSemantics.isRound(context)` says that an app has put one round it.
 
 ```dart
-return MergeSemantics(
+return RawTooltipSemantics(
   child: RawTooltipPlacement(
     builder: (context, positionDelegate) => RawTooltip(
       semanticsTooltip: message,

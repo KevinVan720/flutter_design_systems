@@ -1654,6 +1654,14 @@ class _WeekFrame extends RetroDesktopPixelPainter {
   bool shouldRepaint(_WeekFrame o) => o.color != color;
 }
 
+// A share in the reader's digits, on a phone without its sign.
+String _share(BuildContext context, double share, {required bool sign}) {
+  final words = RawWidgetsLocalizations.of(context);
+  return sign
+      ? words.formatPercent(share)
+      : words.formatDecimal((share * 100).round());
+}
+
 /// The next hours, one column each: a time-lapse of the sky over them, the time, an icon, a stepped line with the
 /// reading, a hatched bar with its figure. The first column is now, framed and tinted. It brings its well, and needs
 /// about 22 wide a column: past that, columns are hidden from the end.
@@ -1826,7 +1834,7 @@ class RetroDesktopHourStrip extends StatelessWidget
                                   ),
                                   Text(
                                     h.shareLabel ??
-                                        '${(h.share * 100).round()}${t.desk ? '%' : ''}',
+                                        _share(context, h.share, sign: t.desk),
                                     style: t.textTheme.mono(
                                       t.desk ? 12 : 11,
                                       16,
@@ -2084,7 +2092,7 @@ class RetroDesktopRangeShape extends StatelessWidget
     final range = math.max(1.0, top - bottom);
     final m = math.max(1, (52 / range).round());
     String label(double v) {
-      final round = v == v.roundToDouble() ? v.round().toString() : '$v';
+      final round = RawWidgetsLocalizations.of(context).formatDecimal(v);
       return '${round.replaceFirst('-', '−')}${retroDesktopPlainText(unit) ?? ''}';
     }
 
@@ -2301,7 +2309,7 @@ class RetroDesktopRangeShape extends StatelessWidget
                             ),
                             child: Text(
                               d.shareLabel ??
-                                  '${(d.share * 100).round()}${t.desk ? '%' : ''}',
+                                  _share(context, d.share, sign: t.desk),
                               textAlign: TextAlign.center,
                               style: figure,
                               maxLines: 1,
@@ -3150,7 +3158,7 @@ class RetroDesktopDayBars extends StatelessWidget {
     // bars, washes the picked one's column and makes its figure strong.
     final words = RawWidgetsLocalizations.of(context);
     String show(double v) =>
-        v == v.roundToDouble() ? v.round().toString() : '$v';
+        RawWidgetsLocalizations.of(context).formatDecimal(v);
     // A label's lines read as one ("Thu 5").
     final categories = [
       for (var i = 0; i < values.length; i++)
@@ -3232,7 +3240,7 @@ class RetroDesktopDayBars extends StatelessWidget {
     final scale = top <= 0 ? 1.0 : top;
     final room = height - head - 1;
     String show(double v) =>
-        v == v.roundToDouble() ? v.round().toString() : '$v';
+        RawWidgetsLocalizations.of(context).formatDecimal(v);
     final figure = t.textTheme.mono(
       12,
       16,

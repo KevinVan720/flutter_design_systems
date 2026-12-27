@@ -58,7 +58,7 @@ class StreamlineTextTheme with Diagnosticable {
       double? tracking,
     }) => TextStyle(
       fontFamily: family,
-      fontFamilyFallback: names.fontFamilyFallback,
+      fontFamilyFallback: rawWithKeySigns(names.fontFamilyFallback),
       fontSize: size,
       fontWeight: weight,
       height: height,

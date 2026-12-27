@@ -120,7 +120,7 @@ class _OverlayPartsSheetState extends State<OverlayPartsSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: words.caption.copyWith(color: c.textFaint)),
+          Text(title, style: words.caption.copyWith(color: c.textMuted)),
           const PixelGapY(3),
           child,
         ],

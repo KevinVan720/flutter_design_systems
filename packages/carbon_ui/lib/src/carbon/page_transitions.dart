@@ -7,7 +7,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -213,9 +212,7 @@ class CarbonPageRoute<T> extends RawPageRoute<T> {
 class _CarbonPageRoute<T> extends PageRoute<T> {
   _CarbonPageRoute(CarbonPage<T> page) : super(settings: page);
 
-  PageTransitionsBuilder get _builder =>
-      carbonPageTransitions[defaultTargetPlatform] ??
-      const CarbonPageTransitionsBuilder();
+  static const _builder = CarbonPageTransitionsBuilder();
 
   @override
   Color? get barrierColor => null;
@@ -245,11 +242,6 @@ class _CarbonPageRoute<T> extends PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) => (carbonPageTransitions[RawPlatformScope.of(context)] ?? _builder)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }

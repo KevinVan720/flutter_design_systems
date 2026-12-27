@@ -249,7 +249,8 @@ class _StudioFaderState extends State<StudioFader> {
 
   String _say(double v) =>
       widget.semanticFormatter?.call(v) ??
-      '${(100 * (v - widget.min) / (widget.max - widget.min)).round()}%';
+      RawWidgetsLocalizations.of(context)
+          .formatPercent((v - widget.min) / (widget.max - widget.min));
 
   // One cursor from the slider's state, as ui_core's RawRangeSlider: the
   // given one at the state; else the arrow while off, grabbing while dragged
@@ -806,7 +807,8 @@ class _StudioKnobState extends State<StudioKnob>
         // A knob turns clockwise in either direction, as on the hardware.
         matchTextDirection: false,
         format: (v, _) =>
-            widget.semanticFormatter?.call(v) ?? '${(v * 100).round()}%',
+            widget.semanticFormatter?.call(v) ??
+            RawWidgetsLocalizations.of(context).formatPercent(v),
         semanticLabel: widget.semanticLabel,
         focusNode: widget.focusNode,
         autofocus: widget.autofocus,
@@ -1329,7 +1331,7 @@ class StudioMeter extends StatelessWidget {
     final sized = layered.box(Size.zero);
     return Semantics(
       label: semanticLabel,
-      value: '${(level * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(level),
       child: ConstrainedBox(
         constraints: sized,
         child: LimitedBox(

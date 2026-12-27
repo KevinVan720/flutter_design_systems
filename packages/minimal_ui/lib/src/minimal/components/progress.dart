@@ -167,7 +167,7 @@ class _MinimalLinearProgressIndicatorState
     final duration = MinimalMotion.of(context).base;
     return Semantics(
       label: widget.semanticLabel,
-      value: '${(v * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(v),
       // A capsule by role, in the scale's own family; the fill clips to it.
       child: ringed(
         ClipPath(

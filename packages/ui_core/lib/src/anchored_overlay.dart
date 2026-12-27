@@ -20,6 +20,7 @@ import 'package:flutter/semantics.dart' show SemanticsRole;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/anchor_open.dart';
 import 'internal/back.dart';
 import 'internal/focus_visible.dart';
 import 'internal/kept_clear.dart';
@@ -624,6 +625,7 @@ class RawPopover extends StatefulWidget {
     this.consumeOutsideTaps = false,
     this.useRootOverlay = false,
     this.motion,
+    this.closeMotion,
     @Deprecated(
       'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
     )
@@ -748,10 +750,17 @@ class RawPopover extends StatefulWidget {
   final bool useRootOverlay;
 
   /// How the surface comes and goes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it.
+  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
   /// Null: `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the
   /// deprecated [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
+
+  /// How the surface goes, for a design system whose menus close on a motion of
+  /// their own; null: [motion].
+  ///
+  /// A surface that goes on a motion of its own is out of the way at once: a
+  /// tap beside it meanwhile reaches the page, [consumeOutsideTaps] or not.
+  final RawMotion? closeMotion;
 
   /// The presence spring's damping ratio (ζ).
   /// Deprecated: [motion] holds it.
@@ -959,6 +968,13 @@ class RawPopover extends StatefulWidget {
       )
       ..add(
         DiagnosticsProperty<RawMotion>('motion', motion, defaultValue: null),
+      )
+      ..add(
+        DiagnosticsProperty<RawMotion>(
+          'closeMotion',
+          closeMotion,
+          defaultValue: null,
+        ),
       )
       ..add(DoubleProperty('dampingRatio', dampingRatio, defaultValue: 1))
       ..add(DoubleProperty('stiffness', stiffness, defaultValue: 1400));
@@ -1341,8 +1357,18 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     super.dispose();
   }
 
-  SpringDescription get _spring =>
-      RawMotionPolicy.of(context).springOf(widget._token);
+  bool get _consumesTaps =>
+      widget.consumeOutsideTaps && !(_closing && widget.closeMotion != null);
+
+  // The surface's presence to [target] on [token], from where it is.
+  TickerFuture _run(double target, RawMotion token) => _presence.animateWith(
+    RawMotionPolicy.of(context).simulationOf(
+      token,
+      from: _presence.value,
+      to: target,
+      velocity: _presence.velocity,
+    ),
+  );
 
   void _onOpenRequested(Offset? position, VoidCallback showOverlay) {
     _closing = false;
@@ -1355,7 +1381,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     _holdBack(true);
     showOverlay();
-    _presence.springTo(1, _spring);
+    _run(1, widget._token);
   }
 
   void _onOpen() {
@@ -1431,7 +1457,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       hideOverlay();
       return;
     }
-    _presence.springTo(0, _spring).whenComplete(() {
+    _run(0, widget.closeMotion ?? widget._token).whenComplete(() {
       if (mounted && _presence.value <= 0.001) hideOverlay();
     });
   }
@@ -1792,7 +1818,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     }
     surface = TapRegion(
       groupId: raw.tapRegionGroupId,
-      consumeOutsideTaps: widget.consumeOutsideTaps,
+      consumeOutsideTaps: _consumesTaps,
       // Under a route a widget in it pushed, a press is the route's.
       onTapOutside: (_) {
         if (!_heldUnder) _closeFor(RawOpenChangeReason.outsidePress);
@@ -1854,7 +1880,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   Widget build(BuildContext context) {
     return RawMenuAnchor(
       controller: _controller,
-      consumeOutsideTaps: widget.consumeOutsideTaps,
+      consumeOutsideTaps: _consumesTaps,
       useRootOverlay: widget.useRootOverlay,
       onOpenRequested: _onOpenRequested,
       onCloseRequested: _onCloseRequested,
@@ -1898,6 +1924,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             child: anchor,
           );
         }
+        anchor = AnchorOpen(
+          open: _open || AnchorOpen.of(context),
+          child: anchor,
+        );
         final intent = _intent;
         if (intent != null) {
           anchor = MouseRegion(

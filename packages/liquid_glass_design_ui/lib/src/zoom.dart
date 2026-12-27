@@ -550,6 +550,8 @@ class _Mix {
 
 // A value on a spring that sets off after a while.
 class _Late extends Run {
+  _Late() : super(points: true);
+
   double _wait = 0;
   (double, SpringDescription)? _next;
 

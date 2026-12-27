@@ -90,7 +90,7 @@ const macLineEdge = 5.0;
 /// ```
 ///
 /// Words in the accent lie on the page and on rows, and white words lie on it, so an accent reads as the system's blue does when each tone
-/// holds 3:1 against white in light mode and against black in dark mode, and the tones for more contrast 4.5:1. Under white words with more contrast
+/// stands out from white in light mode and from black in dark mode, and the tones for more contrast still more. Under white words with more contrast
 /// light mode's tone for more contrast serves in dark mode too.
 @immutable
 class GlassAccent with Diagnosticable {
@@ -102,7 +102,7 @@ class GlassAccent with Diagnosticable {
     required this.highContrastDark,
   });
 
-  /// An accent of one [color], in light and dark mode as it is. For more contrast it is the tone of its own hue nearest it that holds 4.5:1 on
+  /// An accent of one [color], in light and dark mode as it is. For more contrast it is the tone of its own hue nearest it that reads well on
   /// the rows under it: white in light mode, black and #1C1C1E in dark mode.
   factory GlassAccent.from(Color color) => GlassAccent(
     light: color,
@@ -162,8 +162,8 @@ class GlassAccent with Diagnosticable {
   }
 }
 
-/// What the eye gets of glass of a [tint] in light or dark mode: the tint over the glass's own shade, as it is over a white page by day and a
-/// black one by night.
+/// What the eye gets of glass of a [tint] in light or dark mode: the tint over the glass's own shade, as it is over a white page in the light and a
+/// black one in the dark.
 Color dyedGlass(Color tint, Brightness glass) => Color.alphaBlend(
   tint,
   glass == Brightness.dark ? const Color(0xFF202020) : const Color(0xFFFEFEFE),
@@ -179,7 +179,7 @@ Brightness wordsOn(Color tint, Brightness glass, {double white = .3}) {
   return seen.computeLuminance() > most ? Brightness.light : Brightness.dark;
 }
 
-/// An opaque [tint] under [words] for someone who asks for more contrast: the tone of its hue nearest its own on which they read at 4.5:1. One
+/// An opaque [tint] under [words] for someone who asks for more contrast: the tone of its hue nearest its own on which they read well. One
 /// that lets light through stays, for [wordsOn] goes by what reads on it.
 Color strongTint(Color tint, Color words) =>
     tint.a < 1 ? tint : RawPalette.readableTone(tint, on: [words], ratio: 4.5);
@@ -196,13 +196,13 @@ extension AccentTones on GlassAccent {
         Brightness.dark => highContrast ? highContrastDark : dark,
       };
 
-  /// As a fill under white words: with more contrast light mode's deeper tone in dark mode too, which holds them at 4.5:1 where dark mode's lighter
-  /// one would not (the system's blue of the night for more contrast leaves white at 2.2:1).
+  /// As a fill under white words: with more contrast light mode's deeper tone in dark mode too, which keeps them readable where dark mode's lighter
+  /// one would not (white words hardly show on the system's blue of dark mode for more contrast).
   Tones get underWhite =>
       Tones(light, dark, highContrastLight, highContrastLight);
 
-  /// As a Mac fills a chosen row of a table or a list: [underWhite] deeper, in dark mode more so, which holds the system's blue at 4.7:1 and
-  /// 5:1 under white. Fitted to what AppKit makes of eight accents of an app's own.
+  /// As a Mac fills a chosen row of a table or a list: [underWhite] deeper, in dark mode more so. Fitted to what AppKit makes
+  /// of eight accents of an app's own.
   Tones get chosenRow => Tones(
     _deeper(light, .938, .056),
     _deeper(dark, .903, .083),

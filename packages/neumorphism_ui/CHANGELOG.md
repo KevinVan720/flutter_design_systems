@@ -1,16 +1,39 @@
+## 5.8.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `NeumorphicTooltip` says the same. On the web it heard it twice.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.8.0
 
 ### Added
 
-- `NeumorphicSlideToConfirm` and `NeumorphicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
-  take its time and may fail: the part shows both.
+- `NeumorphicSlideToConfirm` and `NeumorphicHoldToConfirm`, for a step that should not happen by accident. `onConfirm`
+  may take its time and may fail: the part shows both.
 - `NeumorphicMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `NeumorphicThumbnail` and `showNeumorphicImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `NeumorphicThumbnail` and `showNeumorphicImageViewer`: a picture opens out of its small one. Page to the next, zoom
+  in, or pull it away to close it.
 - `NeumorphicBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `NeumorphicThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `NeumorphicTextField` and `NeumorphicTextArea`: how the text could go on, quieter than what is typed.
-- `NeumorphicDataTable.detailBuilder`: rows that open.
-- `NeumorphicMeter.parts`: a meter of several parts, each in a tone of the pigment, picked by a pointer, a tap or the arrow
-  keys.
+- `NeumorphicDataTable.detailBuilder`: rows that open to show more under them.
+- `NeumorphicMeter.parts`: a meter of several parts, each in a tone of the pigment, picked by a pointer, a tap or the
+  arrow keys.
+
+### Fixed
+
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- `NeumorphicScaffold` stands over a phone's keyboard with its footer, so a field at the foot of the page stays in
+  sight. An app that padded the page for the keyboard itself has the room twice until it takes that out.
+- A page of `NeumorphicScaffold` with no bar above it (a place's first page with its title, a page with none) keeps
+  clear of a phone's status bar and goes out under it as it scrolls. Its title stood behind the clock.
+- A `NeumorphicPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as
+  in a preview. It asked the device alone.
 
 ## 5.7.0
 

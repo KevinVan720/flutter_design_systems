@@ -3,7 +3,7 @@
 
 // What the place makes of [x] at rest. Where its words hold a contrast, the mark under them is kept where they can, their hue kept: in the dark
 // no brighter than a light step of the accent holds it on (the luminance 0.69 of Apple's lighter blue over violet), in the light no darker
-// than black words do (our own rule: over a bright photograph by night the mark deepens a step, as Apple's does over violet).
+// than black words do (our own rule: over a bright photograph in the dark the mark deepens a step, as Apple's does over violet).
 vec3 placeOn(vec3 x) {
   vec3 y = uPlaceGlass < 0.5 ? mix(x, uFill.rgb, uFill.a) : clamp(uFill.x * x + uFill.y * dot(x, vec3(0.2126, 0.7152, 0.0722)) + uFill.z, 0.0, 1.0);
   if (uHold > 0.0 && uPlaceGlass > 0.5 && uStyled < 0.5) {

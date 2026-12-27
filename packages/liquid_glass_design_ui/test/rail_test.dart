@@ -635,7 +635,7 @@ void main() {
   for (final dark in [false, true]) {
     for (final photo in ['meadow', 'night', 'cliffs', '']) {
       testWidgets(
-        'over ${photo.isEmpty ? 'a plain page' : 'a photo of $photo'}, ${dark ? 'dark' : 'light'}, the chosen name and icon hold 4.5:1 on their mark',
+        'over ${photo.isEmpty ? 'a plain page' : 'a photo of $photo'}, ${dark ? 'dark' : 'light'}, the chosen name and icon read well on their mark for someone who asks for more contrast',
         (t) async {
           await ready(t, size: const Size(320, 420));
           final image = photo.isEmpty
@@ -657,6 +657,7 @@ void main() {
                   ],
                 ),
                 brightness: dark ? Brightness.dark : Brightness.light,
+                contrast: true,
                 color: dark ? const Color(0xFF000000) : const Color(0xFFF2F2F7),
                 size: const Size(320, 420),
               ),

@@ -87,7 +87,7 @@ class UnfoldMotion extends Passage {
       _label = Fade(shown: true);
 
   // Width, height, and the middle as a share of the way from the one piece to the other.
-  final _w = Run(), _h = Run(), _x = Run(), _y = Run();
+  final _w = Run(points: true), _h = Run(points: true), _x = Run(), _y = Run();
   double _hAt = 0;
 
   @override
@@ -171,6 +171,22 @@ class UnfoldMotion extends Passage {
   }
 
   Rect? _column;
+
+  /// How large the glass it comes from is laid out, where that isn't how large it is drawn: on a sheet short of its full height.
+  Size? sourceSize;
+
+  Size get _sourceSize => sourceSize ?? _from.size;
+
+  // How large that glass is drawn, 1 as it is laid out.
+  double get _drawn =>
+      _sourceSize.width > 0 ? _from.width / _sourceSize.width : 1;
+
+  // Where it is laid out: scaled from there, it lies where it has come from.
+  Rect get _laid => Rect.fromCenter(
+    center: _from.center,
+    width: _sourceSize.width,
+    height: _sourceSize.height,
+  );
 
   @override
   void fold(Moves moves, {Rect? to}) {
@@ -759,6 +775,7 @@ class GlassUnfold extends StatefulWidget {
     @internal this.bare = false,
     @internal this.framed = false,
     @internal this.below,
+    @internal this.past,
     @internal this.side,
     @internal this.back = 1,
     required this.content,
@@ -853,6 +870,11 @@ class GlassUnfold extends StatefulWidget {
   @internal
   final double? below;
 
+  /// Where set, the button stands in a bar: how far the open glass goes past the button's side at the start or at the end, level with the
+  /// button's top or its foot and no further than the safe area. It keeps no other distance there. Null: the button lies on a page.
+  @internal
+  final ({double start, double end})? past;
+
   /// Hears which way the glass opens.
   @internal
   final UnfoldSide? side;
@@ -874,13 +896,19 @@ class GlassUnfold extends StatefulWidget {
 /// Whether open glass lies above the button it came out of, for rows that begin at the button. It is known once the glass has been laid out.
 class UnfoldSide {
   bool _above = false;
+  double _across = 0;
   final _heard = <VoidCallback>{};
 
   /// Whether it lies above.
   bool get above => _above;
 
+  /// The place of it that is at what it opened from.
+  Alignment get held => Alignment(_across, _above ? 1 : -1);
+
   // Told in the middle of a layout, after that of the rows.
-  set _is(bool above) {
+  void _is(Alignment held) {
+    _across = held.x;
+    final above = held.y > 0;
     if (above == _above) return;
     _above = above;
     for (final heard in _heard) {
@@ -977,12 +1005,12 @@ class _GlassUnfoldState extends State<GlassUnfold>
       final column = context
           .getElementForInheritedWidgetOfExactType<UnfoldColumn>()
           ?.findRenderObject();
+      _motion.sourceSize = box.size;
       _motion.unfold(
-        box.localToGlobal(Offset.zero, ancestor: stage) - _inset & box.size,
+        boxIn(box, stage).shift(-_inset),
         moves,
         column: column is RenderBox && column.hasSize
-            ? column.localToGlobal(Offset.zero, ancestor: stage) - _inset &
-                  column.size
+            ? boxIn(column, stage).shift(-_inset)
             : null,
       );
       if (_menu.isOpen) {
@@ -1181,9 +1209,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
     final radius = _motion.radius(widget.openShape.radius ?? double.infinity);
     return AnimatedScale(
       scale: widget.back,
-      alignment: _motion._to.center.dy < _motion._from.center.dy
-          ? Alignment.bottomCenter
-          : Alignment.topCenter,
+      alignment: _motion.anchor,
       duration: moves == Moves.none
           ? Duration.zero
           : const Duration(milliseconds: 150),
@@ -1210,6 +1236,8 @@ class _GlassUnfoldState extends State<GlassUnfold>
               radius: radius,
               content: true,
               below: widget.below,
+              past: widget.past,
+              way: Directionality.of(context),
               side: widget.side,
               child: content == null
                   ? null
@@ -1235,7 +1263,7 @@ class _GlassUnfoldState extends State<GlassUnfold>
   );
 
   Widget _bare(bool button) {
-    void up() => _down ? setState(() => _down = false) : null;
+    void up() => mounted && _down ? setState(() => _down = false) : null;
     return KeyedSubtree(
       key: _place,
       child: Listener(
@@ -1650,7 +1678,7 @@ class UnfoldStage extends StatelessWidget {
 
 // The glass a piece comes out of, as far as it is there now and how far from its place.
 Widget _shifted(UnfoldMotion motion, Widget source) {
-  final k = motion.source, at = motion.sourceShift;
+  final k = motion.source * motion._drawn, at = motion.sourceShift;
   return IgnorePointer(
     child: ExcludeSemantics(
       child: Transform(
@@ -1730,7 +1758,7 @@ class UnfoldPool extends StatelessWidget {
           if (source != null && motion.sourceThere)
             Positioned.fromRect(
               key: const ValueKey(0),
-              rect: motion.from,
+              rect: motion._laid,
               child: _shifted(
                 motion,
                 UnfoldSource(motion: motion, source: source),
@@ -1766,8 +1794,9 @@ class _Stage extends MultiChildLayoutDelegate {
       .._stage = size
       .._room = room;
     if (hasChild(0)) {
-      layoutChild(0, BoxConstraints.tight(motion._from.size));
-      positionChild(0, motion._from.topLeft);
+      final laid = motion._laid;
+      layoutChild(0, BoxConstraints.tight(laid.size));
+      positionChild(0, laid.topLeft);
     }
     if (hasChild(1)) {
       layoutChild(1, BoxConstraints.loose(room.size));
@@ -1794,6 +1823,8 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
     this.content = false,
     this.place,
     this.below,
+    this.past,
+    this.way = TextDirection.ltr,
     this.side,
     super.child,
   });
@@ -1815,6 +1846,12 @@ class UnfoldWords extends SingleChildRenderObjectWidget {
 
   /// With [content], see [GlassUnfold.below].
   final double? below;
+
+  /// With [content], see [GlassUnfold.past].
+  final ({double start, double end})? past;
+
+  /// Which way the page reads: where the start of [past] is.
+  final TextDirection way;
 
   /// With [content], see [GlassUnfold.side].
   final UnfoldSide? side;
@@ -1868,21 +1905,34 @@ class _RenderWords extends RenderProxyBox {
       side.abs() < 22 ? 0 : side.sign,
       fits || below ? -1 : 1,
     );
-    _widget.side?._is = at.y > 0;
-    double inside(double x, double size, double room) =>
-        math.max(math.min(x, room - margin - size), margin);
+    _widget.side?._is(at);
+    // [least] is what it keeps free on both sides.
+    double inside(double x, double size, double room, double least) =>
+        math.max(math.min(x, room - least - size), least);
     // Under the button its end goes 13.6 points past the button's, as far as the capsule round Apple's picker words reaches.
-    final reach = fits ? 13.6 * at.x : 0.0;
+    final past = _widget.past,
+        start = (at.x < 0) == (_widget.way == TextDirection.ltr);
+    final reach = fits
+        ? 13.6 * at.x
+        : past == null
+        ? 0.0
+        : (start ? past.start : past.end) * at.x;
     final left = from.left + (from.width - s.width) * (at.x + 1) / 2 + reach,
         top = fits ? under : (below ? from.top : from.bottom - s.height);
     // Measured on Apple's: a menu over a bar that is nearer to the keyboard than that goes down as far as the bar.
     final foot = fits || below
         ? all.height
         : math.max(all.height, from.bottom + margin);
+    // Measured on Apple's: out of a bar it lies over the bar, up to the safe area.
+    final edge = past == null || at.x == 0
+        ? margin
+        : math.min(margin, at.x < 0 ? left : all.width - left - s.width);
     m.place(
       Rect.fromLTWH(
-        inside(left, s.width, all.width),
-        inside(top, s.height, foot),
+        inside(left, s.width, all.width, math.max(edge, 0)),
+        past == null
+            ? inside(top, s.height, foot, margin)
+            : inside(top, s.height, all.height, 0),
         s.width,
         s.height,
       ),
@@ -1934,7 +1984,7 @@ class _RenderWords extends RenderProxyBox {
   }
 }
 
-class _WordsLayer extends ContainerLayer {
+class _WordsLayer extends OwnWordsLayer {
   WordsLook look = (
     scale: 1,
     blur: 0,
@@ -1955,15 +2005,19 @@ class _WordsLayer extends ContainerLayer {
   bool get alwaysNeedsAddToScene => true;
 
   @override
-  void addToScene(ui.SceneBuilder builder) {
-    final l = look,
-        still =
-            l.blur < .02 &&
-            l.share > .999 &&
-            (l.scale - 1).abs() < 5e-4 &&
-            l.bend < .02 &&
-            l.shift.distance < .02;
-    if (still) return addChildrenToScene(builder);
+  bool get draws =>
+      look.blur >= .02 ||
+      look.share <= .999 ||
+      (look.scale - 1).abs() >= 5e-4 ||
+      look.bend >= .02 ||
+      look.shift.distance >= .02;
+
+  @override
+  void addToScene(ui.SceneBuilder builder) =>
+      draws ? withToned(() => _draw(builder)) : addChildrenToScene(builder);
+
+  void _draw(ui.SceneBuilder builder) {
+    final l = look;
     if (l.share < .002 || rect.isEmpty) return;
     final program = builder is PageRecorder ? GlassPrograms.of(.words) : null;
     if (builder is! PageRecorder || program == null) return _addPlain(builder);

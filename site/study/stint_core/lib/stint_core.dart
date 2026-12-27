@@ -7,6 +7,7 @@ export 'src/assistant.dart';
 export 'src/assistant_page.dart';
 export 'src/assistant_words.dart';
 export 'src/attachments.dart';
+export 'src/back.dart';
 export 'src/before.dart';
 export 'src/controller.dart';
 export 'src/crew.dart';

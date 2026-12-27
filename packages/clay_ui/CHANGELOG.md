@@ -1,3 +1,14 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `ClayTooltip` says the same. On the web it heard it twice.
+- A `ClayTooltip` round a `ClayIconButton` shows. The button's own name came up in its place.
+- Escape closes a menu at once while the mouse is on its button. The button's tooltip, unseen, took the first Escape.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.6.0
 
 ### Added
@@ -5,10 +16,13 @@
 - `ClaySlideToConfirm` and `ClayHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take its
   time and may fail: the part shows both.
 - `ClayMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `ClayThumbnail` and `showClayImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `ClayThumbnail` and `showClayImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull it
+  away to close it.
 - `ClayBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `ClayThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `ClayTextField` and `ClayTextArea`: how the text could go on, quieter than what is typed.
-- `ClayDataTable.detailBuilder`: rows that open.
+- `ClayDataTable.detailBuilder`: rows that open to show more under them.
 - `ClayMeter.parts`: a meter of several parts, each a piece of clay of its own, picked by a pointer, a tap or the arrow
   keys.
 - `ClayRelief.edgeSoftness`: how soft the light and the shade inside a part's edges are, apart from its shadow. 0 draws
@@ -16,13 +30,23 @@
 
 ### Changed
 
-- Its name in the documentation is Claymorphism now. The package and its classes keep their names.
+- The documentation calls this design system Claymorphism now. The package and its classes keep their names.
 
 ### Fixed
 
-- What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a menu
-  in it closed the menu as the mouse moved.
-- A number in `ClayDataTable` ends under its heading: it stood 4 to the side of it.
+- What a clay surface holds keeps its state when the surface is pressed or comes up under the pointer. A card with a
+  menu in it closed the menu as the mouse moved.
+- A number in `ClayDataTable` ends under its heading: it stood 4 to one side.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `ClayScaffold` hears what the dock leaves it of the window. While a phone's keyboard was up it stood the
+  dock's height too high, and its end kept room for the home indicator, which the dock has already.
+- A long bottom sheet keeps clear of a phone's status bar over a tall keyboard too.
+- A `ClayPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in a
+  preview. It asked the device alone.
+- A `showClayActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
 
 ## 5.5.0
 

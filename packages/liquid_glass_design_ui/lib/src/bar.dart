@@ -20,6 +20,7 @@ import 'change.dart' show lookOf;
 import 'style.dart' show isGlass;
 import 'dim.dart' show greyed;
 import 'glass.dart';
+import 'group.dart' show GlassGroup;
 import 'hover.dart';
 import 'laws.dart';
 import 'lists.dart' show BadgesOff;
@@ -102,6 +103,11 @@ enum GlassBarPlace {
 // Measured on Apple's.
 /// How far apart two pieces of glass of one bar are (12 on both bars).
 const double _between = 12;
+
+// What a finger holds in a row of a bar's glass grows up to its neighbour and flows together with it, as Apple's does. With a mouse on a
+// desktop nothing in a bar grows.
+Widget _flowsHeld(BuildContext context, Widget row) =>
+    GlassGroup.held(spacing: _betweenIn(context), child: row);
 
 // The same in a Mac's bar, where the glass is lower: ours.
 double _betweenIn(BuildContext context) =>
@@ -533,7 +539,7 @@ class GlassButtonGroup extends StatefulWidget {
   final Brightness? brightness;
 
   /// A colour to dye the glass in. The words on it are white, or black on a light colour; on one that lets light through, whichever of the
-  /// two reads better. For someone who asks for more contrast an opaque colour changes its tone until they read at 4.5:1.
+  /// two reads better. For someone who asks for more contrast an opaque colour changes its tone until they read well.
   ///
   /// Off, the page's accent keeps a plain grey, and any other tint a grey as dark as itself, as a [GlassButton]'s does.
   final Color? tint;
@@ -1006,16 +1012,14 @@ class _Button extends StatefulWidget {
 
 class _ButtonState extends State<_Button>
     with TickerProviderStateMixin, Hovers {
-  // How much of what is on it shows: held, it all but fades at once (to .10 to .14 within the first frame); let go, it comes back on a spring
-  // of .5 s without a swing (fit over 27 frames of two presses, rms .024 of the way). Under a mouse on a Mac it stays.
-  static const held = .12;
+  // Held, what is on it stays as it is: only the finger's light washes it, as words, icons and the back button in a UIKit bar. One without
+  // glass has no light: it pales at once to .2, in the dark to .4, as UIKit's. One that turns something on or off pales a little, and one that
+  // is on lets the glass through its mark. They come back on a spring without a swing.
+  static const _heldSign = .9, _heldLift = .25;
   static final _back = spring(500, 0);
 
-  // One that turns something on or off keeps its sign when it is held, and one that is on lets the glass through its mark.
-  static const _heldSign = .9, _heldLift = .25;
-
-  // What a mouse's press lays on the place of such a one on a Mac: 8.7 % black by day (254 to 232), 12.7 % white by night (69 to 93).
-  static const _sunkByDay = Color(0x16000000), _sunkByNight = Color(0x20FFFFFF);
+  // What a mouse's press lays on the place of such a one on a Mac: 8.7 % black in the light (254 to 232), 12.7 % white in the dark (69 to 93).
+  static const _sunkLight = Color(0x16000000), _sunkDark = Color(0x20FFFFFF);
 
   // On an iPhone and an iPad: beside the words of one of a toggle group, and how high the mark round words is.
   static const _groupWords = 8.0, _wordsMark = 36.0;
@@ -1048,6 +1052,7 @@ class _ButtonState extends State<_Button>
   }
 
   bool _clicked = false; // the last press was a mouse's on a Mac
+  bool _bare = false; // without glass behind it
   bool _turnedOn = false; // since the last build
 
   @override
@@ -1074,7 +1079,11 @@ class _ButtonState extends State<_Button>
         final item = widget.item;
         _shown.value = !down || _clicked
             ? 1
-            : (item._toggles || item.selected ? _heldSign : held);
+            : item._toggles || item.selected
+            ? _heldSign
+            : _bare
+            ? .2 + .2 * widget.night
+            : 1;
       } else {
         _shown.animateWith(
           SpringSimulation(
@@ -1093,6 +1102,7 @@ class _ButtonState extends State<_Button>
   @override
   Widget build(BuildContext context) {
     final item = widget.item, keys = widget.keys, menu = item.menu;
+    _bare = !isGlass(context);
     // A menu's button asks its group's glass to open it, on its first row when the keyboard pressed it.
     final act =
         item.onPressed ??
@@ -1196,8 +1206,8 @@ class _ButtonState extends State<_Button>
         : EdgeInsets.symmetric(
             horizontal: (keys.least - keys.room) / 2 - keys.beside,
           );
-    // Held with a mouse on a Mac, one of several that turns something on or off keeps its place marked under the light: a darker disc by day, a
-    // lighter one by night, there and gone at once.
+    // Held with a mouse on a Mac, one of several that turns something on or off keeps its place marked under the light: a darker disc in the light, a
+    // lighter one in the dark, there and gone at once.
     final sunk =
         !lone &&
         (item._toggles || item.selected) &&
@@ -1234,7 +1244,7 @@ class _ButtonState extends State<_Button>
               over: sunk ? kAlwaysCompleteAnimation : hover,
               path: (size) => _Cell.of(Offset.zero & size, grow),
               color: sunk
-                  ? Color.lerp(_sunkByDay, _sunkByNight, night)!
+                  ? Color.lerp(_sunkLight, _sunkDark, night)!
                   : shadeOver(night, dyed: widget.dyed, bar: true),
               held: lone
                   ? null
@@ -1267,7 +1277,7 @@ class _ButtonState extends State<_Button>
         : button;
   }
 
-  // What it lies on when it is on, and what is on it: white on the accent; by night on an iPhone and an iPad, whose accent is lighter then,
+  // What it lies on when it is on, and what is on it: white on the accent; in the dark on an iPhone and an iPad, whose accent is lighter then,
   // the glass's own dark where that reads better, as Apple's icons are there. Off, a grey of the [plain] ink with a pale sign. The glass shines
   // through the accent there where it is [lit] (see [_Disc]).
   ({Color fill, Color ink, bool lit}) _mark(
@@ -1313,8 +1323,8 @@ class _ButtonState extends State<_Button>
 }
 
 // What a button that is on lies on, [there] of it: its place grown by [grow], in [color]. With a [night] from 0 to 1 the glass shines through it, as
-// through Apple's: by day it is the colour itself over a white page and darker with the glass over a darker one, by night the glass's light is
-// added to it.
+// through Apple's: in the light it is the colour itself over a white page and darker with the glass over a darker one, in the dark the glass's light
+// is added to it.
 class _Disc extends GlassStep {
   const _Disc(this.grow, this.color, this.night, this.there);
 
@@ -1334,7 +1344,7 @@ class _Disc extends GlassStep {
         Paint()..color = color.withValues(alpha: much),
       );
     }
-    // The paler and the lighter the colour, the less of the glass it takes at night.
+    // The paler and the lighter the colour, the less of the glass it takes in the dark.
     final of =
         (1.06 -
                 .344 *
@@ -2229,6 +2239,7 @@ class GlassNavigationBar extends StatefulWidget {
     this.leading = const [],
     this.trailing = const [],
     this.large = false,
+    this.titleInRow = false,
     this.smallTitle = true,
     this.controller,
     this.hidesOnScroll = false,
@@ -2256,8 +2267,14 @@ class GlassNavigationBar extends StatefulWidget {
   /// What lies at the end: groups of buttons.
   final List<Widget> trailing;
 
-  /// Whether the title stands large under the buttons.
+  /// Whether the title stands large under the buttons, or with [titleInRow] beside them.
   final bool large;
+
+  /// Whether a [large] title stands in the row of the buttons, at its start, rather than under them, as in Apple's Music and App Store: the
+  /// page starts right under the row then. A title too long for the room the buttons leave is drawn smaller, then cut short. It stays where
+  /// it is as the page moves: once the page leaves its top it gives way to the small title, and comes back there. In a bar that
+  /// [hidesOnScroll] it goes and comes back with the bar.
+  final bool titleInRow;
 
   /// Whether the small title shows in the middle of the bar; with [large], once the large one has gone under the buttons. Off where
   /// something else holds the middle, as an iPad's tabs along the top do: a page with a [large] title then goes under them with no title
@@ -2335,7 +2352,7 @@ class GlassNavigationBar extends StatefulWidget {
 
   // Measured on Apple's: at the third accessibility size the title is 9.6 points higher and the first card stands 9.7 further down.
   /// [largeHeight] at [context]'s size of text: as much more as the large title's line grows, which stops at 42 points. A page that lays
-  /// out room for the bar adds this for a large title.
+  /// out room for the bar adds this for a large title, and nothing for one in the row of the buttons ([titleInRow]).
   static double largeHeightOf(BuildContext context) =>
       largeHeight +
       math.max(
@@ -2380,7 +2397,7 @@ class GlassNavigationBar extends StatefulWidget {
   double _roomIn(BuildContext context) =>
       _buttonsTop(context) +
       54 +
-      (title == null
+      (title == null || large && titleInRow
           ? 0
           : large
           ? largeHeightOf(context) - 10 + (subtitle != null ? _largeSub : 0)
@@ -2396,6 +2413,7 @@ class GlassNavigationBar extends StatefulWidget {
     super.debugFillProperties(properties);
     properties
       ..add(FlagProperty('large', value: large, ifTrue: 'large'))
+      ..add(FlagProperty('titleInRow', value: titleInRow, ifTrue: 'in the row'))
       ..add(
         FlagProperty('search', value: search != null, ifTrue: 'with a search'),
       )
@@ -2432,12 +2450,21 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
   final _searchRoom = SearchRoom();
 
   // How far the small title has come in place of the large one. It comes in .33 s once the large title has gone under the buttons, and goes
-  // back as quickly (from 10 to 98 % of its ink in .33 s, the page at 65 points; gone in .15 to .4 s).
+  // back as quickly (from 10 to 98 % of its ink in .33 s, the page at 65 points; gone in .15 to .4 s). In the row of the buttons the one
+  // fades into the other in .25 s, quickly at first (half way after .08 s, nine tenths after .18 s, both ways).
   late final _small = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 330),
     value: widget.large ? 0 : 1,
   );
+  late final _smallInRow = CurvedAnimation(
+    parent: _small,
+    curve: Curves.easeOut,
+    reverseCurve: Curves.easeIn,
+  );
+
+  // How much of the small title there is to see.
+  Animation<double> get _smallSeen => _inRow ? _smallInRow : _small;
 
   // How far a bar that hides on scroll has gone, from 0 there to 1 away. Under a finger it goes with the page; otherwise, and once let go of, it
   // goes in .18 s and comes back in .25 s (Apple's: gone 11 frames after it starts, back in 15). Whether it is away, as the page's
@@ -2508,12 +2535,26 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
         : 0.0;
   }
 
-  bool get _isSmall => !widget.large || _at >= _largeHigh;
+  bool get _isSmall =>
+      !widget.large ||
+      (_inRow ? !widget.hidesOnScroll && _at > _stays : _at >= _largeHigh);
+
+  // Whether the large title stands in the row of the buttons.
+  bool get _inRow => widget.large && widget.titleInRow;
+
+  // How far the page goes before a large title in the row gives way to the small one. Measured on Apple's: still there at 3 points and gone
+  // at 6, and back as the page comes within 4 of its top.
+  static const _stays = 4.0;
+
+  // The least a large title in the row is drawn at, of its own size, before it is cut short (Apple's capitals 24.33 high, 14.67 at the least).
+  static const _leastLarge = .6;
 
   // A large title rides on what scrolls under it, which gives more past its edge (GlassBouncingScrollPhysics).
   static void _mark(GlassNavigationBar bar, bool on) {
     final controller = bar.controller;
-    if (bar.large && controller != null) markLargeTitle(controller, on);
+    if (bar.large && !bar.titleInRow && controller != null) {
+      markLargeTitle(controller, on);
+    }
   }
 
   @override
@@ -2648,6 +2689,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     _page?.dispose();
     _ride.dispose();
     _within.dispose();
+    _smallInRow.dispose();
     _small.dispose();
     _folding.dispose();
     super.dispose();
@@ -2661,6 +2703,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
             _small.status == AnimationStatus.completed)) {
       return;
     }
+    _small.duration = Duration(milliseconds: _inRow ? 250 : 330);
     if (!mounted || Moves.of(context) == Moves.none) {
       _small.value = small ? 1 : 0;
     } else {
@@ -2704,16 +2747,19 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
     });
   }
 
-  static Widget _row(BuildContext context, List<Widget> children) => Row(
-    mainAxisSize: MainAxisSize.min,
-    spacing: _betweenIn(context),
-    children: [
-      // A group whose buttons may go into a menu has the room the others leave.
-      for (final child in children)
-        _folds(child)
-            ? Flexible(child: BesideGlass(child: child))
-            : BesideGlass(child: child),
-    ],
+  static Widget _row(BuildContext context, List<Widget> children) => _flowsHeld(
+    context,
+    Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: _betweenIn(context),
+      children: [
+        // A group whose buttons may go into a menu has the room the others leave.
+        for (final child in children)
+          _folds(child)
+              ? Flexible(child: BesideGlass(child: child))
+              : BesideGlass(child: child),
+      ],
+    ),
   );
 
   @override
@@ -2762,10 +2808,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
       _searchField = room?.under?.field;
       _tell();
     }
-    _largeHigh =
-        GlassNavigationBar.largeHeightOf(context) -
-        (pad ? 10 : 0) +
-        (widget.subtitle != null ? GlassNavigationBar._largeSub : 0);
+    _largeHigh = _inRow
+        ? 0
+        : GlassNavigationBar.largeHeightOf(context) -
+              (pad ? 10 : 0) +
+              (widget.subtitle != null ? GlassNavigationBar._largeSub : 0);
     _covered = !(ModalRoute.isCurrentOf(context) ?? true);
     _page
       ?..down = _high
@@ -2903,7 +2950,10 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             excluding: _small.value < .5,
                             child: child!,
                           ),
-                          child: FadeTransition(opacity: _small, child: middle),
+                          child: FadeTransition(
+                            opacity: _smallSeen,
+                            child: middle,
+                          ),
                         );
                       }
                       // Where something else holds the middle, a title that isn't large has a line of its own under the buttons.
@@ -2928,6 +2978,15 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                             first: pad ? 10 : 0,
                           ),
                           children: [
+                            if (title != null && _inRow)
+                              LayoutId(
+                                id: #large,
+                                child: _largeTitle(
+                                  ink: ink,
+                                  soft: _soft.at(dark, strong),
+                                  under: room?.under,
+                                ),
+                              ),
                             if (leading.isNotEmpty)
                               LayoutId(
                                 id: #leading,
@@ -3063,7 +3122,7 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                 clipBehavior: Clip.none,
                                 children: [
                                   // It goes up with the page, under the buttons, and fades as the small title comes.
-                                  if (large)
+                                  if (large && !_inRow)
                                     PositionedDirectional(
                                       top: spare + high,
                                       start: 0,
@@ -3074,114 +3133,28 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                           alignment:
                                               AlignmentDirectional.topStart,
                                           maxHeight: double.infinity,
-                                          // Pulled down, it comes down with the page too ("Inbox" 128 to 324.67 as the list goes 196.67).
-                                          child: ListenableBuilder(
-                                            listenable: Listenable.merge([
-                                              room?.under?.field,
-                                            ]),
-                                            // Measured on Apple's: over a search's field it goes up with that, and comes back with it.
-                                            builder: (context, child) =>
-                                                Transform.translate(
-                                                  offset: Offset(
-                                                    0,
-                                                    -_offset -
-                                                        (room?.under?.up ?? 0),
-                                                  ),
-                                                  child: child,
-                                                ),
-                                            child: BesideGlass(
-                                              child: ListenableBuilder(
-                                                listenable: _small,
-                                                builder: (context, child) =>
-                                                    ExcludeSemantics(
-                                                      excluding:
-                                                          _small.value >= .5,
-                                                      child: child!,
-                                                    ),
-                                                child: FadeTransition(
-                                                  opacity: ReverseAnimation(
-                                                    _small,
-                                                  ),
-                                                  child: Padding(
-                                                    padding: EdgeInsetsDirectional.only(
-                                                      top:
-                                                          (pad ? 3.67 : 13.67) -
-                                                          (subtitle != null
-                                                              ? 5
-                                                              : 0),
-                                                      // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
-                                                      start: over != null
-                                                          ? over
-                                                          : !pad
-                                                          ? 0
-                                                          : (box.maxWidth +
-                                                                            keep +
-                                                                            2 * side <
-                                                                        _narrow
-                                                                    ? 16
-                                                                    : 20) -
-                                                                side,
-                                                    ),
-                                                    child: Semantics(
-                                                      header: true,
-                                                      child: DefaultTextStyle.merge(
-                                                        style: TextStyle(
-                                                          fontSize:
-                                                              GlassNavigationBar
-                                                                  ._largeWords,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          height:
-                                                              GlassNavigationBar
-                                                                  ._largeLine,
-                                                          color: ink,
-                                                        ),
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                        child: subtitle == null
-                                                            ? title
-                                                            : Column(
-                                                                mainAxisSize:
-                                                                    MainAxisSize
-                                                                        .min,
-                                                                crossAxisAlignment:
-                                                                    CrossAxisAlignment
-                                                                        .start,
-                                                                children: [
-                                                                  title,
-                                                                  // Measured on Apple's: 11 points in the subtitle grey, its line 2.33 into the title's.
-                                                                  Transform.translate(
-                                                                    offset:
-                                                                        const Offset(
-                                                                          0,
-                                                                          -2.33,
-                                                                        ),
-                                                                    child: DefaultTextStyle.merge(
-                                                                      style: TextStyle(
-                                                                        fontSize:
-                                                                            11,
-                                                                        fontWeight:
-                                                                            FontWeight.w400,
-                                                                        height:
-                                                                            13.33 /
-                                                                            11,
-                                                                        color: _soft.at(
-                                                                          dark,
-                                                                          strong,
-                                                                        ),
-                                                                      ),
-                                                                      child:
-                                                                          subtitle,
-                                                                    ),
-                                                                  ),
-                                                                ],
-                                                              ),
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
+                                          child: Padding(
+                                            padding: EdgeInsetsDirectional.only(
+                                              top:
+                                                  (pad ? 3.67 : 13.67) -
+                                                  (subtitle != null ? 5 : 0),
+                                              // On an iPad the title stands over the rows of a list: 20 in, and 16 in a narrow column.
+                                              start: over != null
+                                                  ? over
+                                                  : !pad
+                                                  ? 0
+                                                  : (box.maxWidth +
+                                                                    keep +
+                                                                    2 * side <
+                                                                _narrow
+                                                            ? 16
+                                                            : 20) -
+                                                        side,
+                                            ),
+                                            child: _largeTitle(
+                                              ink: ink,
+                                              soft: _soft.at(dark, strong),
+                                              under: room?.under,
                                             ),
                                           ),
                                         ),
@@ -3201,7 +3174,11 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                                             child: BesideGlass(child: line),
                                           ),
                                         ),
-                                      SizedBox(height: large ? _largeHigh : 10),
+                                      SizedBox(
+                                        height: large && !_inRow
+                                            ? _largeHigh
+                                            : 10,
+                                      ),
                                     ],
                                   ),
                                 ],
@@ -3215,6 +3192,91 @@ class _GlassNavigationBarState extends State<GlassNavigationBar>
                 ),
               ),
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // The large title, which goes up with the page and fades as the small one comes. In the row of the buttons it stays where it is, and is
+  // drawn smaller where they leave it too little room.
+  Widget _largeTitle({
+    required Color ink,
+    required Color soft,
+    required TitleSearch? under,
+  }) {
+    final title = widget.title!, subtitle = widget.subtitle;
+    Widget words = Semantics(
+      header: true,
+      child: DefaultTextStyle.merge(
+        style: TextStyle(
+          fontSize: GlassNavigationBar._largeWords,
+          fontWeight: FontWeight.w700,
+          height: GlassNavigationBar._largeLine,
+          color: ink,
+        ),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        child: subtitle == null
+            ? title
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  title,
+                  // Measured on Apple's: 11 points in the subtitle grey, its line 2.33 into the title's.
+                  Transform.translate(
+                    offset: const Offset(0, -2.33),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w400,
+                        height: 13.33 / 11,
+                        color: soft,
+                      ),
+                      child: subtitle,
+                    ),
+                  ),
+                ],
+              ),
+      ),
+    );
+    if (_inRow) {
+      final full = words;
+      words = LayoutBuilder(
+        builder: (context, room) => FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: room.maxWidth / _leastLarge),
+            child: full,
+          ),
+        ),
+      );
+    }
+    // Pulled down, it comes down with the page too ("Inbox" 128 to 324.67 as the list goes 196.67); in the row it stays there as well.
+    final up = _inRow ? 0.0 : _offset;
+    return ListenableBuilder(
+      listenable: Listenable.merge([under?.field]),
+      // Measured on Apple's: over a search's field it goes up with that, and comes back with it.
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -up - (under?.up ?? 0)),
+        child: child,
+      ),
+      child: BesideGlass(
+        child: ListenableBuilder(
+          listenable: _small,
+          // Faded in the row, it leaves touches to what has gone under it.
+          builder: (context, child) => IgnorePointer(
+            ignoring: _small.value >= .5,
+            child: ExcludeSemantics(
+              excluding: _small.value >= .5,
+              child: child!,
+            ),
+          ),
+          child: FadeTransition(
+            opacity: ReverseAnimation(_smallSeen),
+            child: words,
           ),
         ),
       ),
@@ -3551,6 +3613,19 @@ class _TitleRow extends MultiChildLayoutDelegate {
       trail.width == 0 ? 0.0 : trail.width + beside,
       keep == 0 ? 0.0 : keep + beside,
     );
+    if (hasChild(#large)) {
+      final title = layoutChild(
+        #large,
+        BoxConstraints(maxWidth: math.max(size.width - start - clear, 0)),
+      );
+      positionChild(
+        #large,
+        Offset(
+          rtl ? size.width - start - title.width : start,
+          (size.height - title.height) / 2,
+        ),
+      );
+    }
     // Measured on Apple's: with a search in the middle the title stands at the start, and the field fills the rest, 12 points from both; a long
     // title is cut short where the two are as wide.
     var from = start;
@@ -3772,7 +3847,7 @@ class _RenderEnds extends RenderProxyBox {
   }
 }
 
-// Measured on Apple's, by day and with Reduce Motion alike: a list goes up the bar's 54 points on this spring, .7 past them, and comes back
+// Measured on Apple's, in the light and with Reduce Motion alike: a list goes up the bar's 54 points on this spring, .7 past them, and comes back
 // down from one picture to the next. It keeps its place in the page, scrolled or not.
 class _Rises extends Curve {
   const _Rises();
@@ -4061,7 +4136,8 @@ class _GlassBarRoomState extends State<GlassBarRoom>
     _stop = !field.stays || _rides
         ? double.infinity
         : bar.large
-        ? high - used - GlassScrollEdge.foot
+        // Right under the row it stands still from the first scroll.
+        ? math.max(high - used - GlassScrollEdge.foot, 1)
         : double.negativeInfinity;
     if (!_rides) {
       field.stop(on: (page?.pixels ?? 0) >= _stop, moves: null);
@@ -4623,7 +4699,7 @@ class GlassToolbar extends StatelessWidget {
                 0.0,
               )
             : 0.0;
-    final bar = searched
+    final row0 = searched
         ? SearchRow(
             semanticLabel: semanticLabel,
             high: _Keys.of(context, GlassBarPlace.bottom).height,
@@ -4653,6 +4729,7 @@ class GlassToolbar extends StatelessWidget {
               ),
             ),
           );
+    final bar = _flowsHeld(context, row0);
     return _Place(
       place: place,
       child: BarSlot(

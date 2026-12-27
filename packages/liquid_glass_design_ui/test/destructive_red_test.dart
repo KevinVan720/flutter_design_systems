@@ -7,7 +7,7 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'scene.dart';
 
 // The red of a command that destroys something, in a menu and on an alert's answer, keeps the system red's hue while its shade follows the
-// glass under it, as Apple's does over white, grey, near-black and photographs: by day .38 of the glass's shade and 20 levels, by night .54
+// glass under it, as Apple's does over white, grey, near-black and photographs: in the light .38 of the glass's shade and 20 levels, in the dark .54
 // of it and 117. With more contrast it is the red for more contrast itself.
 void main() {
   SceneBinding.instance;
@@ -78,7 +78,7 @@ void main() {
     (true, true, 0xFF101010),
   ]) {
     final look =
-        '${dark ? 'by night' : 'by day'}${contrast ? ' with more contrast' : ''}'
+        '${dark ? 'in the dark' : 'in the light'}${contrast ? ' with more contrast' : ''}'
         ' over ${page.toRadixString(16)}';
     testWidgets("a menu's red follows the glass, $look", (t) async {
       await ready(t, size: const Size(440, 600));
@@ -115,7 +115,7 @@ void main() {
     (true, 0xFF7A2E2E),
   ]) {
     final look =
-        '${dark ? 'by night' : 'by day'} over ${page.toRadixString(16)}';
+        '${dark ? 'in the dark' : 'in the light'} over ${page.toRadixString(16)}';
     testWidgets("an alert's red follows the glass, $look", (t) async {
       await ready(t, size: const Size(440, 956));
       t.platformDispatcher.platformBrightnessTestValue = dark

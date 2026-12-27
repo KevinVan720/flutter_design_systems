@@ -575,6 +575,9 @@ class _RailColumn extends StatelessWidget {
 /// tablet and a sidebar on a desktop (by [modeForWidth]), round the current
 /// [body]. [PolariscopeScaffold.branches] keeps a navigator for each place.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// PolariscopeScaffold(
 ///   destinations: const [
@@ -776,6 +779,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
     final pages = widget.branches;
     if (pages != null) {
       return RawAdaptiveShell.branches(
+        resizeToAvoidBottomInset: true,
         modeForWidth: widget.modeForWidth,
         showNavigation: widget.showNavigation,
         backBehavior: widget.backBehavior,
@@ -790,6 +794,7 @@ class _ScaffoldState extends State<PolariscopeScaffold> {
       );
     }
     return RawAdaptiveShell(
+      resizeToAvoidBottomInset: true,
       modeForWidth: widget.modeForWidth,
       showNavigation: widget.showNavigation,
       destinations: places,
@@ -1014,8 +1019,9 @@ class PolariscopePagination extends StatelessWidget {
     final figures = theme.textTheme.label.copyWith(
       fontFeatures: const [FontFeature.tabularFigures()],
     );
+    final words = RawWidgetsLocalizations.of(context);
     final widest = TextPainter(
-      text: TextSpan(text: '$count', style: figures),
+      text: TextSpan(text: words.formatDecimal(count), style: figures),
       textDirection: TextDirection.ltr,
       textScaler: MediaQuery.textScalerOf(context),
     )..layout();
@@ -1044,7 +1050,7 @@ class PolariscopePagination extends StatelessWidget {
             );
           }
           final label = Text(
-            '${details.item.first + 1}',
+            words.formatDecimal(details.item.first + 1),
             style: figures.copyWith(
               color: off ? c.inkFaint : (on ? c.onKey : c.ink),
             ),
@@ -1227,7 +1233,7 @@ class PolariscopeStepProgress extends StatelessWidget {
                 ),
               )
             : ReliefText(
-                '${i + 1}',
+                RawWidgetsLocalizations.of(context).formatDecimal(i + 1),
                 style: theme.textTheme.caption.copyWith(color: c.inkSoft),
               ),
       ),

@@ -1135,6 +1135,7 @@ class _ChartState extends State<_Chart> {
   }
 
   void _pointAt(Offset? at) {
+    if (!mounted) return;
     final d = _seen, y = _seenY;
     final next = at == null || d == null || y == null
         ? null

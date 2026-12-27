@@ -1,16 +1,39 @@
+## 5.6.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `CivicTooltip` says the same, also without
+  `excludeFromSemantics`.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.6.0
 
 ### Added
 
-- `CivicSlideToConfirm` and `CivicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
-  take its time and may fail: the part shows both.
+- `CivicSlideToConfirm` and `CivicHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
 - `CivicMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `CivicThumbnail` and `showCivicImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CivicThumbnail` and `showCivicImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull
+  it away to close it.
 - `CivicBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `CivicThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `CivicTextField` and `CivicTextArea`: how the text could go on, quieter than what is typed.
-- `CivicTable.detailBuilder`: rows that open.
+- `CivicTable.detailBuilder`: rows that open to show more under them.
 - `CivicMeter.parts`: a meter of several parts, each in a colour and a hatching of its own, picked by a pointer, a tap
   or the arrow keys.
+
+### Fixed
+
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- `CivicDateInput` takes a date in the reader's own digits and writes them as 0 to 9. They were dropped.
+- `CivicScaffold` keeps its page as a phone's keyboard comes and goes. The page was built anew, so a field in it lost
+  the focus and nobody could type.
+- `CivicScaffold` asks for light status bar signs over its top bar, whose band is dark in both modes. Only `CivicScreen`
+  did.
 
 ## 5.5.0
 

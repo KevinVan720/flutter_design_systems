@@ -10,6 +10,43 @@ import 'package:flutter/widgets.dart';
 
 import 'cap_center.dart';
 
+/// The font of ui_core's with the signs of a keyboard, ⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⇪ ⎋ ⇥ and the
+/// four arrows, in every weight, as a [TextStyle.fontFamilyFallback] names it.
+///
+/// Few typefaces have them. A phone and a computer bring a font that does; a
+/// browser has none to give, and draws boxes until one has come from a font
+/// server. [rawWithKeySigns] puts this one behind a typeface there.
+///
+/// {@category Styles & themes}
+const String rawKeySignsFamily = 'packages/ui_core/RawKeySigns';
+
+/// A text style's fallbacks, [families], on the web with [rawKeySignsFamily]
+/// behind them; elsewhere as they are.
+///
+/// A design system asks for it where it builds its text styles, for an app's
+/// typeface as for its own, each family as a style names it
+/// (`packages/planner_ui/Planner Sans`). [RawTypeface.apply] has done it.
+///
+/// ```dart
+/// TextStyle(
+///   fontFamily: 'packages/planner_ui/Planner Sans',
+///   fontFamilyFallback: rawWithKeySigns(null),
+/// )
+/// ```
+///
+/// {@category Styles & themes}
+List<String>? rawWithKeySigns(List<String>? families) =>
+    (debugRawKeySignsOverride ?? kIsWeb) &&
+        !(families?.contains(rawKeySignsFamily) ?? false)
+    ? [...?families, rawKeySignsFamily]
+    : families;
+
+/// Whether [rawWithKeySigns] takes the platform for a browser, for a test;
+/// null: as it is.
+///
+/// {@category Styles & themes}
+bool? debugRawKeySignsOverride;
+
 /// A typeface: [family] (null: the platform's own), the [package] that
 /// bundles it, its [fallback] families and its [capHeight].
 ///
@@ -68,38 +105,42 @@ class RawTypeface with Diagnosticable {
   /// typeface's own: [TextStyle.copyWith] would keep the style's package and
   /// prefix the new family and fallbacks with it, so the result is a new style
   /// that carries every other field.
-  TextStyle apply(TextStyle style) => fontFamily == null && fallback.isEmpty
-      ? style
-      : TextStyle(
-          inherit: style.inherit,
-          color: style.color,
-          backgroundColor: style.backgroundColor,
-          fontSize: style.fontSize,
-          fontWeight: style.fontWeight,
-          fontStyle: style.fontStyle,
-          letterSpacing: style.letterSpacing,
-          wordSpacing: style.wordSpacing,
-          textBaseline: style.textBaseline,
-          height: style.height,
-          leadingDistribution: style.leadingDistribution,
-          locale: style.locale,
-          foreground: style.foreground,
-          background: style.background,
-          shadows: style.shadows,
-          fontFeatures: style.fontFeatures,
-          fontVariations: style.fontVariations,
-          decoration: style.decoration,
-          decorationColor: style.decorationColor,
-          decorationStyle: style.decorationStyle,
-          decorationThickness: style.decorationThickness,
-          debugLabel: style.debugLabel,
-          // Each already as a style names it, its package's prefix included.
-          fontFamily: fontFamily ?? style.fontFamily,
-          fontFamilyFallback: fallback.isEmpty
-              ? style.fontFamilyFallback
-              : fallback,
-          overflow: style.overflow,
-        );
+  TextStyle apply(TextStyle style) {
+    final behind = rawWithKeySigns(
+      fallback.isEmpty ? style.fontFamilyFallback : fallback,
+    );
+    if (fontFamily == null && listEquals(behind, style.fontFamilyFallback)) {
+      return style;
+    }
+    return TextStyle(
+      inherit: style.inherit,
+      color: style.color,
+      backgroundColor: style.backgroundColor,
+      fontSize: style.fontSize,
+      fontWeight: style.fontWeight,
+      fontStyle: style.fontStyle,
+      letterSpacing: style.letterSpacing,
+      wordSpacing: style.wordSpacing,
+      textBaseline: style.textBaseline,
+      height: style.height,
+      leadingDistribution: style.leadingDistribution,
+      locale: style.locale,
+      foreground: style.foreground,
+      background: style.background,
+      shadows: style.shadows,
+      fontFeatures: style.fontFeatures,
+      fontVariations: style.fontVariations,
+      decoration: style.decoration,
+      decorationColor: style.decorationColor,
+      decorationStyle: style.decorationStyle,
+      decorationThickness: style.decorationThickness,
+      debugLabel: style.debugLabel,
+      // Each already as a style names it, its package's prefix included.
+      fontFamily: fontFamily ?? style.fontFamily,
+      fontFamilyFallback: behind,
+      overflow: style.overflow,
+    );
+  }
 
   /// The typeface of [family] whose file is [asset], its [capHeight] read
   /// from the file's own tables ([RawCapCenter.capHeightFactorOf]); null

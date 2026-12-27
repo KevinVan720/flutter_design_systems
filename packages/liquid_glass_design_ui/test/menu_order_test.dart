@@ -121,6 +121,74 @@ void main() {
     ]);
   });
 
+  // Where the row of [name] is, as it is drawn.
+  Rect at(WidgetTester t, String name) => t.getRect(
+    find
+        .ancestor(of: find.text(name).last, matching: find.byType(GlassRow))
+        .first,
+  );
+
+  for (final (name, size, back) in [
+    ('a phone', const Size(390, 844), .968),
+    ('an iPad', const Size(820, 1180), .99),
+  ]) {
+    for (final foot in [false, true]) {
+      testWidgets(
+        'on $name a menu ${foot ? 'over' : 'under'} its button draws back towards it',
+        (t) async {
+          await show(
+            t,
+            GlassMenu(items: items(), child: button),
+            foot: foot,
+            size: size,
+          );
+          await open(t);
+          final was = at(t, 'Copy');
+          await t.tap(find.text('Sort By'));
+          await t.pumpAndSettle();
+          final now = at(t, 'Copy');
+          expect(now.width, moreOrLessEquals(was.width * back, epsilon: .1));
+          // The button is at the end: there it stays, but for the room beside the row.
+          expect(now.right, moreOrLessEquals(was.right, epsilon: .5));
+        },
+      );
+    }
+  }
+
+  // Apple's, on a phone: its foot 12.1 over the menu's at the lowest, else its heading a little lower than its row was.
+  testWidgets('a submenu of a menu over its button keeps to the menu', (
+    t,
+  ) async {
+    await show(t, GlassMenu(items: items(), child: button), foot: true);
+    await open(t);
+    // The menu ends 10 under its last row, the submenu too.
+    final foot = at(t, 'Copy').bottom;
+    await t.tap(find.text('Sort By'));
+    await t.pumpAndSettle();
+    expect(at(t, 'Date').bottom, moreOrLessEquals(foot - 12.1, epsilon: .1));
+    await t.pumpWidget(const SizedBox());
+
+    await show(
+      t,
+      GlassMenu(
+        items: [
+          for (final name in ['One', 'Two', 'Three', 'Four']) item(name),
+          ...items(),
+        ],
+        child: button,
+      ),
+      foot: true,
+    );
+    await open(t);
+    final row = at(t, 'Sort By'), end = at(t, 'One').bottom + 10;
+    await t.tap(find.text('Sort By'));
+    await t.pumpAndSettle();
+    expect(
+      at(t, 'Sort By').top,
+      moreOrLessEquals(row.top + .032 * (end - row.top) - 1.1, epsilon: .2),
+    );
+  });
+
   testWidgets('with a fixed order they stay as written', (t) async {
     await show(
       t,

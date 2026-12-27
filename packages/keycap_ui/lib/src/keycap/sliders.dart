@@ -31,8 +31,12 @@ const Size _capSize = Size(24, 28);
 /// The slot's height.
 const double _slot = 8;
 
-String _plain(double v) =>
-    v == v.roundToDouble() ? v.round().toString() : v.toStringAsFixed(1);
+/// A value as a screen reader hears it, in the reader's digits.
+String Function(double value) _plain(BuildContext context) {
+  final words = RawWidgetsLocalizations.of(context);
+  return (v) =>
+      words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
+}
 
 /// The slot a slider's cap rides in: a groove cut into the case, the
 /// stretch from [start] to [end] (fractions from the start edge) lit by a
@@ -405,7 +409,8 @@ class _KeycapSliderState extends State<KeycapSlider> {
                           dragging: _dragging,
                           mouseCursor: _cursor(thumb: true),
                           semanticLabel: widget.semanticLabel,
-                          semanticFormatterCallback: widget.valueText ?? _plain,
+                          semanticFormatterCallback:
+                              widget.valueText ?? _plain(context),
                           focusNode: widget.focusNode,
                           autofocus: widget.autofocus,
                           minimumSize: Size(
@@ -517,7 +522,7 @@ class KeycapRangeSlider extends StatelessWidget {
         minGap: minGap,
         startLabel: startLabel,
         endLabel: endLabel,
-        semanticFormatterCallback: valueText ?? _plain,
+        semanticFormatterCallback: valueText ?? _plain(context),
         onChangeStart: onChangeStart,
         onChangeEnd: onChangeEnd,
         thumbSize: Size(_reach(context), theme.controlHeight),

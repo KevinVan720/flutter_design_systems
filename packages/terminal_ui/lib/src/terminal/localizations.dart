@@ -32,12 +32,16 @@ abstract class TermLocalizations {
       Localizations.of<TermLocalizations>(context, TermLocalizations) ??
       forLocale(Localizations.maybeLocaleOf(context));
 
-  /// Terminal's own text for [locale]: Arabic, German, else English.
+  /// Terminal's own text for [locale]: Arabic, German, else English, its
+  /// counts and places as ui_core says them in the language.
   static TermLocalizations forLocale(Locale? locale) =>
       switch (locale?.languageCode) {
         'ar' => const _ArabicTermLocalizations(),
         'de' => const _GermanTermLocalizations(),
-        _ => const DefaultTermLocalizations(),
+        null || 'en' => const DefaultTermLocalizations(),
+        _ => _SharedTermLocalizations(
+          RawWidgetsLocalizations.forLocale(locale!),
+        ),
       };
 
   /// The languages Terminal speaks.
@@ -357,6 +361,34 @@ class DefaultTermLocalizations implements TermLocalizations {
 
   @override
   String get paletteKeysHint => '↑↓ move · ⏎ run · esc close';
+}
+
+// The text in a language Terminal does not speak: English, with ui_core's
+// words and digits where it counts or tells a place.
+class _SharedTermLocalizations extends DefaultTermLocalizations {
+  const _SharedTermLocalizations(this._shared);
+
+  final RawWidgetsLocalizations _shared;
+
+  @override
+  String avatarGroupLabel(List<String> names) =>
+      '${_shared.formatDecimal(names.length)} '
+      '${names.length == 1 ? 'person' : 'people'}: '
+      '${names.join(_shared.listSeparator)}';
+
+  @override
+  String pageLabel(int page) => _shared.formatDecimal(page);
+
+  @override
+  String pagePositionLabel(int page, int count) =>
+      _shared.positionLabel(page, count);
+
+  @override
+  String stepLabel(int step, int count, String label, String state) => [
+    _shared.tourStepLabel(step, count),
+    label,
+    state,
+  ].join(_shared.listSeparator);
 }
 
 /// Colour [index] of the 16: one of [names] (0 to 7), or its bright form

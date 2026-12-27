@@ -145,7 +145,19 @@ class AuroraBoard<T extends Object> extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _Heading(details: column),
-            Expanded(child: cards),
+            Expanded(
+              // A card that scrolls out goes round the column's corners, inside
+              // its hairline.
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 1),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(_corner + _inset - 1),
+                  ),
+                  child: cards,
+                ),
+              ),
+            ),
           ],
         ),
       ),

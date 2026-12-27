@@ -1,0 +1,42 @@
+## 0.2.1
+
+- A screen reader hears a control's name once where its `NothingTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
+## 0.2.0
+
+- `NothingSlideToConfirm` and `NothingHoldToConfirm`, for a step that should not happen by accident. The slide's disc
+  draws out into a pill, as a thick slider does. `onConfirm` may take its time and may fail: the part shows both.
+- `NothingMentions` round a text field: people after @, commands after /, each one piece of the text on a grey of its
+  own.
+- `NothingThumbnail` and `showNothingImageViewer`: a picture opens out of its small one, on black, with a row of all the
+  pictures at the foot. Page to the next, zoom in, or pull it away to close it. A tap hides the words.
+- `NothingBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `NothingThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
+- `suggestion` on `NothingTextField`: how the text could go on, fainter than what is typed.
+- `NothingDataTable.detailBuilder`: rows that open to show more under them.
+- `NothingMeter.parts`: a meter of several parts in greys. The one picked takes the accent.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A sheet and an action sheet with much on them end under the status bar.
+- A `NothingTooltip` with only a `richMessage` shows; it never came up.
+
+## 0.1.0
+
+The first release of the Nothing OS look: controls in black, white and grey, with round shapes, figures made of dots and
+page names in a slab serif.
+
+- `NothingApp` and `NothingThemeData`, light and dark, with Geist, Geist Mono and the two faces for figures and names.
+- `NothingApp.router` for a router, `NothingScaffold.branches` with a navigator for each place, and `NothingHost` for an
+  app that stands on another app widget.
+- The theme takes your accent, corners, density and typeface, and sets figures and titles with or without their own faces.
+  A `NothingStyle` changes one kind of part, or one part.
+- 109 parts on ui_core's behaviours, among them charts, date and time pickers, a command palette, and the small parts for
+  chats and agents. The README lists them; each has a page with an example in the docs.
+- Every part works by finger, pointer, keyboard and screen reader, from right to left and at 200 % text, and follows
+  Reduce Motion and Increase Contrast.

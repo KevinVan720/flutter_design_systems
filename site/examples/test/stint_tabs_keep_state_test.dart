@@ -27,9 +27,10 @@ const noReport = {'material', 'cupertino'};
 /// Liquid Glass fades one page into the other, each with a control of its own.
 const fades = {'liquid_glass'};
 
-/// A look's tab bar or segmented control, by its widget's name.
+/// A look's tab bar or segmented control, by its widget's name. Hyper's is the
+/// button HyperOS calls it.
 final _control = RegExp(
-  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl)(<.*>)?$',
+  r'^_?\w*(TabBar|Tabs|TabList|SegmentedControl|HyperSegmentedButton)(<.*>)?$',
 );
 
 /// The words drawn under [e], in small letters: some looks set capitals.

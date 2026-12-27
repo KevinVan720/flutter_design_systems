@@ -77,7 +77,7 @@ void main() {
   );
 
   testWidgets(
-    'nothing behind Ice keeps an edge, and its tone is its own: light by day, grey by night',
+    'nothing behind Ice keeps an edge, and its tone is its own: light in light mode, grey in the dark',
     (t) async {
       await ready(t);
       Future<({double spread, double mean})> over(

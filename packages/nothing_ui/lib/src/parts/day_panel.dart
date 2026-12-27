@@ -1,0 +1,279 @@
+import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart';
+
+import '../surface/face.dart';
+import '../theme/style.dart';
+import '../theme/text_theme.dart';
+import '../theme/theme.dart';
+import 'button.dart';
+import 'calendar.dart';
+import 'chooser.dart';
+import 'common.dart';
+import 'dialog.dart';
+import 'opening.dart';
+
+/// Asks for one day in a dialog: a band with the day in large letters over its
+/// month, and two buttons. The day chosen, or null when it is left as it was.
+///
+/// For a field that holds a day take a [NothingDatePicker].
+///
+/// ```dart
+/// final day = await showNothingDatePicker(
+///   context: context,
+///   initialDate: due,
+///   firstDate: DateTime(2020),
+///   lastDate: DateTime(2030),
+/// );
+/// ```
+///
+/// {@category Inputs}
+Future<DateTime?> showNothingDatePicker({
+  required BuildContext context,
+  DateTime? initialDate,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  DateTime? currentDate,
+  bool Function(DateTime day)? selectableDayPredicate,
+  NothingStyle? calendarStyle,
+  String? semanticLabel,
+}) => showNothingDialog<DateTime>(
+  context: context,
+  semanticLabel:
+      semanticLabel ?? RawWidgetsLocalizations.of(context).datePickerHelpText,
+  builder: (context) => _DayPanel(
+    value: initialDate,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    currentDate: currentDate,
+    selectable: selectableDayPredicate,
+    calendarStyle: calendarStyle,
+    asks: true,
+    onCancel: () => Navigator.pop(context),
+    onChanged: (day) => Navigator.pop(context, day),
+    onClear: null,
+  ),
+);
+
+/// The chooser of a date field: a band with the day over its month, in a
+/// popover, and in a dialog with its own buttons under a finger on a phone. Not
+/// exported.
+NothingChooser nothingDayChooser({
+  required String title,
+  required NothingChooserFieldBuilder fieldBuilder,
+  required DateTime? value,
+  required DateTime firstDate,
+  required DateTime lastDate,
+  DateTime? currentDate,
+  bool Function(DateTime day)? selectableDayPredicate,
+  NothingStyle? calendarStyle,
+  required ValueChanged<DateTime>? onChanged,
+  VoidCallback? onClear,
+}) {
+  Widget panel(VoidCallback close, {required bool asks}) => _DayPanel(
+    value: value,
+    firstDate: firstDate,
+    lastDate: lastDate,
+    currentDate: currentDate,
+    selectable: selectableDayPredicate,
+    calendarStyle: calendarStyle,
+    asks: asks,
+    onCancel: close,
+    onChanged: (day) {
+      close();
+      onChanged?.call(day);
+    },
+    onClear: onClear == null
+        ? null
+        : () {
+            close();
+            onClear();
+          },
+  );
+  return NothingChooser(
+    title: title,
+    calendar: true,
+    fieldBuilder: fieldBuilder,
+    builder: (context, close) => panel(close, asks: false),
+    dialogBuilder: (context, close) => panel(close, asks: true),
+  );
+}
+
+class _DayPanel extends StatefulWidget {
+  const _DayPanel({
+    required this.value,
+    required this.firstDate,
+    required this.lastDate,
+    required this.currentDate,
+    required this.selectable,
+    required this.calendarStyle,
+    required this.asks,
+    required this.onCancel,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final DateTime? value;
+  final DateTime firstDate, lastDate;
+  final DateTime? currentDate;
+  final bool Function(DateTime day)? selectable;
+  final NothingStyle? calendarStyle;
+
+  // Whether a day counts only once OK is pressed.
+  final bool asks;
+
+  final VoidCallback onCancel;
+  final ValueChanged<DateTime> onChanged;
+
+  // Takes the day away; null where that can't be.
+  final VoidCallback? onClear;
+
+  @override
+  State<_DayPanel> createState() => _DayPanelState();
+}
+
+class _DayPanelState extends State<_DayPanel> {
+  late DateTime? _day = widget.value;
+  late final RawCalendarController _controller = RawCalendarController(
+    firstDate: widget.firstDate,
+    lastDate: widget.lastDate,
+    selectedDate: _day,
+    currentDate: widget.currentDate,
+    selectable: widget.selectable,
+  );
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _choose(DateTime day) {
+    if (!widget.asks) return widget.onChanged(day);
+    setState(() => _day = day);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final asks = widget.asks;
+    final day = _day;
+    final clear = widget.onClear;
+    final content = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Band(day ?? widget.currentDate ?? DateTime.now()),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+          child: NothingMonths(
+            controller: _controller,
+            autofocus: true,
+            dense: true,
+            onChanged: _choose,
+            style: widget.calendarStyle,
+          ),
+        ),
+        if (asks || clear != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+            child: Wrap(
+              alignment: WrapAlignment.end,
+              children: [
+                if (clear != null)
+                  NothingButton.text(
+                    onPressed: clear,
+                    child: Text(words.clearButtonTooltip),
+                  ),
+                if (asks) ...[
+                  NothingButton.text(
+                    onPressed: widget.onCancel,
+                    child: Text(words.cancelButtonLabel),
+                  ),
+                  NothingButton.text(
+                    onPressed: day == null ? null : () => widget.onChanged(day),
+                    child: Text(words.okButtonLabel),
+                  ),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+    final wide = SizedBox(
+      width: NothingSpread.of(context)
+          ? null
+          : 7 * NothingMonths.dayOf(context, dense: true) + 24,
+      child: content,
+    );
+    if (!asks) return wide;
+    final theme = NothingTheme.of(context);
+    final round = theme.corners.dialog;
+    return NothingOpening(
+      part: NothingPart(context, const [], const {}),
+      animation: nothingDialogOpening(context),
+      from: nothingDialogFrom,
+      fromAtEnd: nothingDialogFromAtEnd,
+      face: NothingFace(fill: theme.colors.page, radius: round),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(round),
+        child: SingleChildScrollView(child: wide),
+      ),
+    );
+  }
+}
+
+// The year, and under it the day in large letters.
+class _Band extends StatelessWidget {
+  const _Band(this.day);
+
+  final DateTime day;
+
+  @override
+  Widget build(BuildContext context) {
+    final part = NothingPart(context, const [], const {});
+    final c = part.colors;
+    final words = RawWidgetsLocalizations.of(context);
+    final small = part.isCompact;
+    TextStyle style(double size) => NothingTextTheme.sized(
+      part.type.title,
+      size,
+    ).copyWith(fontWeight: FontWeight.w500, height: 1.2, color: c.onBand);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.3,
+      child: ColoredBox(
+        color: c.band,
+        child: Padding(
+          padding: small
+              ? const EdgeInsets.fromLTRB(20, 13, 20, 13)
+              : const EdgeInsets.fromLTRB(24, 16, 24, 16),
+          child: Semantics(
+            label: words.formatFullDate(day),
+            liveRegion: true,
+            excludeSemantics: true,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  words.formatYear(day),
+                  style: style(small ? 14 : 16).copyWith(
+                    color: c.onBand.withValues(alpha: c.isDark ? 0.39 : 0.88),
+                  ),
+                ),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    words.formatShortMonthDay(day),
+                    maxLines: 1,
+                    style: style(small ? 27 : 34),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

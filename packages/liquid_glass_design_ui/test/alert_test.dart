@@ -403,7 +403,7 @@ void main() {
 
     // Apple's, with a preferred answer and without one, light and dark.
     testWidgets(
-      'the answer it suggests is filled with the accent, its words white, by day and night',
+      'the answer it suggests is filled with the accent, its words white, in light and dark mode',
       (t) async {
         for (final (light, accent) in [
           (Brightness.light, const Color(0xFF0088FF)),

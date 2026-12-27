@@ -736,7 +736,8 @@ enum FrostedAmountFieldSize {
 /// [centered] is a stepper's: the sign and figure together on
 /// the well's centre. [showLabel]
 /// false drops the label, keeping it as the spoken name. Takes digits and one
-/// point; the page owns the text through [value] and [onChanged], or a
+/// point, in the reader's digits and decimal sign too, which it writes as 0 to
+/// 9 and a point; the page owns the text through [value] and [onChanged], or a
 /// [controller]; with neither it is read only. A screen reader hears a text
 /// field named [labelText].
 ///
@@ -928,7 +929,31 @@ class FrostedAmountField extends StatefulWidget {
 
 class _FrostedAmountFieldState extends State<FrostedAmountField>
     with FrostedFieldOwner<FrostedAmountField> {
-  static final _allowed = FilteringTextInputFormatter.allow(RegExp('[0-9.]'));
+  // Figures and one sign for the decimals. The reader's own (٤٢٫٥, 42,5) are
+  // written as 0 to 9 and a point, which is what the page reads.
+  List<TextInputFormatter> _amount(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final sign = words.formatDecimal(1.5).substring(1, 2);
+    return [
+      TextInputFormatter.withFunction(
+        (_, next) => next.copyWith(
+          text: next.text
+              .split('')
+              .map(
+                (c) =>
+                    c == sign ? '.' : '${words.parseDecimal(c)?.toInt() ?? c}',
+              )
+              .join(),
+        ),
+      ),
+      FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+    ];
+  }
+
+  // The empty well's words, its stock nought in the reader's digits.
+  String _hint(BuildContext context) => widget.hintText == '0'
+      ? RawWidgetsLocalizations.of(context).formatDecimal(0)
+      : widget.hintText;
 
   @override
   TextEditingController? controllerOf(FrostedAmountField w) => w.controller;
@@ -1002,16 +1027,16 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
             keyboardType:
                 widget.keyboardType ??
                 const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: widget.inputFormatters ?? [_allowed],
+            inputFormatters: widget.inputFormatters ?? _amount(context),
             style: frostedFieldBaseStyle(t).merge(style),
             cursorColor: t.colorScheme.textPrimary,
             selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),
             keyboardAppearance: t.brightness,
             magnifierConfiguration: FrostedTextMagnifier.configuration,
-            hintText: widget.hintText,
+            hintText: _hint(context),
             builder: frostedFieldHint(
               t,
-              hintText: widget.hintText,
+              hintText: _hint(context),
               style: style,
               hintStyle: style.c(placeholderInk),
             ),
@@ -1025,7 +1050,9 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
       // figures.
       final room = TextPainter(
         text: TextSpan(
-          text: '0' * _stepperFigureChars,
+          text:
+              RawWidgetsLocalizations.of(context).formatDecimal(0) *
+              _stepperFigureChars,
           style: style.copyWith(letterSpacing: 0, fontFeatures: const []),
         ),
         textDirection: Directionality.of(context),
@@ -2137,6 +2164,8 @@ class FrostedNumberField extends StatelessWidget {
     final t = context.frostedTheme;
     final live = onChanged != null;
     final words = unit?.call(value);
+    final digits = RawWidgetsLocalizations.of(context);
+    final figure = digits.formatDecimal(value);
     // .stepper { gap: 12px }  .step-b { width: 48px; height: 48px }
     // .stepper .amount-in { flex: 1; justify-content: center }
     // .stepper-c { text-align: center; margin-top: -8px }
@@ -2164,7 +2193,7 @@ class FrostedNumberField extends StatelessWidget {
       fieldBuilder: (context, field) => ListenableBuilder(
         listenable: field.controller,
         builder: (context, child) => Semantics(
-          value: [live ? field.controller.text : '$value', ?words].join(' '),
+          value: [live ? field.controller.text : figure, ?words].join(' '),
           child: child,
         ),
         child: FrostedDim(
@@ -2175,7 +2204,7 @@ class FrostedNumberField extends StatelessWidget {
             labelText: labelText,
             label: label,
             controller: live ? field.controller : null,
-            value: live ? null : '$value',
+            value: live ? null : figure,
             onEditingComplete: field.onEditingComplete,
             // ui_core hands a typed figure back as it is taken; a page
             // whose Save takes no focus (a sheet's) would read the last
@@ -2196,6 +2225,7 @@ class FrostedNumberField extends StatelessWidget {
                 : null,
             inputFormatters: field.inputFormatters,
             keyboardType: field.keyboardType,
+            hintText: digits.formatDecimal(0),
             centered: true,
             showLabel: false,
             sign: money ? r'$' : null,

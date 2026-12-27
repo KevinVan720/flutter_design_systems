@@ -80,6 +80,26 @@ void main() {
     },
   );
 
+  testWidgets('its words stand as far in as its padding says', (t) async {
+    await t.pumpWidget(
+      stage(
+        const SizedBox(
+          width: 200,
+          child: GlassStat(
+            label: 'Steps',
+            value: '8,412',
+            padding: EdgeInsetsDirectional.only(start: 20, top: 16),
+          ),
+        ),
+        color: page,
+      ),
+    );
+    expect(
+      t.getTopLeft(find.text('Steps')) - t.getTopLeft(find.byType(GlassStat)),
+      const Offset(20, 16),
+    );
+  });
+
   testWidgets('its card has a soft shadow under it, or none', (t) async {
     await ready(t);
     Future<int> under({required bool shadow, VoidCallback? onPressed}) async {

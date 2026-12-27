@@ -924,9 +924,9 @@ class StudioTextTheme with Diagnosticable {
         TextStyle(
           inherit: false,
           fontFamily: typeface.fontFamily,
-          fontFamilyFallback: typeface.fallback.isEmpty
-              ? null
-              : typeface.fallback,
+          fontFamilyFallback: rawWithKeySigns(
+            typeface.fallback.isEmpty ? null : typeface.fallback,
+          ),
           fontSize: size,
           height: height / size,
           fontWeight: weight,

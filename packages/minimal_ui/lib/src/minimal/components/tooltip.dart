@@ -84,8 +84,7 @@ class MinimalTooltip extends StatelessWidget {
     // long as the spring takes to close from open, so the tip stays until
     // it has faded.
     final closing = _settleTime(spring);
-    // The message joins the child's node: one control, one node.
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: placement,
         builder: (context, positionDelegate) => RawTooltip(

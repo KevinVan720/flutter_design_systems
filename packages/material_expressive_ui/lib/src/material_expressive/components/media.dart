@@ -5,7 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show upperCaseFor;
+import 'package:ui_core/ui_core.dart'
+    show RawWidgetsLocalizations, upperCaseFor;
 
 import '../color.dart';
 import '../elevation.dart';
@@ -1012,7 +1013,7 @@ class ExpressiveAvatarGroup extends StatelessWidget {
                             math.min(box.width, box.height) -
                             math.max(padding.horizontal, padding.vertical),
                         child: Text(
-                          '+$rest',
+                          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
                           maxLines: 1,
                           style: t.type
                               .of(size.label)
@@ -1034,7 +1035,8 @@ class ExpressiveAvatarGroup extends StatelessWidget {
             semanticLabel ??
             <String>[
               for (var i = 0; i < shown; i++) members[i].name,
-              if (rest > 0) '+$rest',
+              if (rest > 0)
+                '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
             ].join(', ');
         return Semantics(
           container: true,

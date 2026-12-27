@@ -650,19 +650,10 @@ class CarbonTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // An icon key's tip that says the key's own name adds nothing for a
-    // screen reader: the web joins a node's name and its tooltip, so the key
-    // would be named twice. Its tip still shows.
-    final key = child;
-    final said = key is CarbonIconButton && key.semanticLabel == message
-        ? null
-        : message;
     if (Overlay.maybeOf(context) == null) {
-      return said == null
-          ? child
-          : MergeSemantics(
-              child: Semantics(tooltip: said, child: child),
-            );
+      return RawTooltipSemantics(
+        child: Semantics(tooltip: message, child: child),
+      );
     }
     final theme = CarbonTheme.of(context);
     return RawTooltipPlacement(
@@ -673,10 +664,10 @@ class CarbonTooltip extends StatelessWidget {
         margin: CarbonSpacing.spacing03,
         matchAnchorWidth: false,
       ),
-      builder: (context, positionDelegate) => MergeSemantics(
+      builder: (context, positionDelegate) => RawTooltipSemantics(
         child: _TipGuard(
           builder: (context, hidden) => RawTooltip(
-            semanticsTooltip: said,
+            semanticsTooltip: message,
             hoverDelay: const Duration(milliseconds: 500),
             dismissDelay: const Duration(milliseconds: 80),
             positionDelegate: positionDelegate,

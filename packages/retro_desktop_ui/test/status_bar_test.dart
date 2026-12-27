@@ -11,6 +11,17 @@ void main() {
         appBar: RetroDesktopAppBar(title: Text('Today')),
         body: SizedBox(height: 200),
       ),
+      'a page under a menu bar': (context) => RetroDesktopScaffold(
+        appBar: RetroDesktopMenuBar(
+          menus: [
+            RawMenuEntry(
+              label: 'File',
+              children: [RawMenuEntry(label: 'New', onPressed: () {})],
+            ),
+          ],
+        ),
+        body: const SizedBox(height: 200),
+      ),
     },
   );
 }

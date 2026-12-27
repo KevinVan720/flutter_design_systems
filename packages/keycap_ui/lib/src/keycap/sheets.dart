@@ -310,7 +310,10 @@ class KeycapActionSheet extends StatelessWidget {
         child: KeycapPanel(
           color: layered.backgroundColor,
           radius: BorderRadius.only(topLeft: top, topRight: top),
-          child: Padding(
+          child: RawScrollingBody(
+            controller: keycapSheetScroll(context),
+            // An action at least.
+            minChildHeight: keycapFieldRoom(context),
             padding:
                 layered
                     .padding(Directionality.of(context))
@@ -321,34 +324,51 @@ class KeycapActionSheet extends StatelessWidget {
                   KeycapSpacing.regular,
                   KeycapSpacing.regular + media.padding.bottom,
                 ),
+            top: title == null && message == null
+                ? null
+                : Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (title != null)
+                        Semantics(
+                          header: true,
+                          child: keycapText(
+                            title!,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.label
+                                .merge(layered.textStyle)
+                                .copyWith(
+                                  color:
+                                      layered.textStyle?.color ?? c.textMuted,
+                                ),
+                          ),
+                        ),
+                      if (message != null)
+                        Padding(
+                          padding: const EdgeInsets.only(
+                            top: KeycapSpacing.tight,
+                          ),
+                          child: keycapText(
+                            message!,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.secondary,
+                          ),
+                        ),
+                      const SizedBox(height: KeycapSpacing.small),
+                    ],
+                  ),
+            bottom: Padding(
+              padding: const EdgeInsets.only(top: KeycapSpacing.regular),
+              child: KeycapButton(
+                onPressed: onCancel,
+                child: cancelLabel ?? Text(words.cancelButtonLabel),
+              ),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    child: keycapText(
-                      title!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.label
-                          .merge(layered.textStyle)
-                          .copyWith(
-                            color: layered.textStyle?.color ?? c.textMuted,
-                          ),
-                    ),
-                  ),
-                if (message != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: KeycapSpacing.tight),
-                    child: keycapText(
-                      message!,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.secondary,
-                    ),
-                  ),
-                if (title != null || message != null)
-                  const SizedBox(height: KeycapSpacing.small),
                 for (final a in actions)
                   RawButton(
                     onPressed: a.onPressed,
@@ -366,11 +386,6 @@ class KeycapActionSheet extends StatelessWidget {
                           states.contains(WidgetState.pressed),
                     ),
                   ),
-                const SizedBox(height: KeycapSpacing.regular),
-                KeycapButton(
-                  onPressed: onCancel,
-                  child: cancelLabel ?? Text(words.cancelButtonLabel),
-                ),
               ],
             ),
           ),

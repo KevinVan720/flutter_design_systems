@@ -290,13 +290,17 @@ abstract class _ProgressState<T extends StatefulWidget> extends State<T>
 
 /// The progress semantics Compose sets: the value as a percentage, or none
 /// while indeterminate.
-Widget _semantics({
+Widget _semantics(
+  BuildContext context, {
   required double? value,
   required String? label,
   required Widget child,
 }) => Semantics(
   label: label,
-  value: value == null ? null : '${(value.clamp(0.0, 1.0) * 100).round()}%',
+  value: value == null
+      ? null
+      : RawWidgetsLocalizations.of(context)
+            .formatPercent(value.clamp(0.0, 1.0)),
   child: child,
 );
 
@@ -547,7 +551,9 @@ class ExpressiveMeter extends StatelessWidget {
   /// The wavy indicator (Material 3 Expressive's).
   final bool wavy;
 
-  String _figure(double v) => format?.call(v) ?? v.round().toString();
+  String _figure(BuildContext context, double v) =>
+      format?.call(v) ??
+      RawWidgetsLocalizations.of(context).formatDecimal(v.round());
 
   @override
   Widget build(BuildContext context) {
@@ -558,7 +564,7 @@ class ExpressiveMeter extends StatelessWidget {
     final states = <WidgetState>{if (over) WidgetState.error};
     final ink = visual.foregroundColor?.resolve(states);
     final typography = visual.textStyle?.resolve(states);
-    final figure = '${_figure(value)} / ${_figure(limit)}';
+    final figure = '${_figure(context, value)} / ${_figure(context, limit)}';
     final note = this.note;
     return ExpressiveSurface(
       componentStyle: visual,
@@ -1003,6 +1009,7 @@ class _ExpressiveLinearProgressState
       padding: EdgeInsets.zero,
       child: _VerticalSemanticsBounds(
         child: _semantics(
+          context,
           value: widget.value,
           label: widget.semanticLabel,
           child: LayoutBuilder(
@@ -1442,6 +1449,7 @@ class _ExpressiveCircularProgressState
       color: expressiveTransparent,
       padding: EdgeInsets.zero,
       child: _semantics(
+        context,
         value: widget.value,
         label: widget.semanticLabel,
         // Its own layer: a spinning or wavy ring repaints every frame.
@@ -2299,7 +2307,8 @@ class _StepMarker extends StatelessWidget {
                     color: ink,
                   )
                 : Text(
-                    '${index + 1}',
+                    RawWidgetsLocalizations.of(context)
+                        .formatDecimal(index + 1),
                     textScaler: TextScaler.noScaling,
                     style: t.type.labelMedium
                         .merge(style.textStyle?.resolve(states))

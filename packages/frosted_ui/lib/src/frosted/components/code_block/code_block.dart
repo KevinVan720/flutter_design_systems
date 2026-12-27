@@ -17,8 +17,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([FrostedCodeBlock.lines]). It stands on a pane sunk into the glass, its
 /// name and a copy button over it.
 ///
-/// It is set in DM Mono, a typeface with letters all as wide, that Frosted
-/// brings along: the web has none. [style] and the theme's slot set another.
+/// It is set in DM Mono, a monospaced typeface that Frosted brings along: the
+/// web has none. [style] and the theme's slot set another.
 ///
 /// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
 /// A line a change adds or

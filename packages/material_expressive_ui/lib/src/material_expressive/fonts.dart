@@ -20,8 +20,8 @@ const String expressiveFontPackage = 'material_expressive_ui';
 String expressiveFontFamily(String family) =>
     'packages/$expressiveFontPackage/$family';
 
-/// The typeface of code, whose letters are all as wide: a browser has none of
-/// its own to give. One weight, Latin only.
+/// The typeface of code, monospaced: a browser has none of its own to give. One
+/// weight, Latin only.
 const String expressiveCodeFamily = 'RobotoMono';
 
 /// Loads the bundled text and symbol fonts into a widget test.

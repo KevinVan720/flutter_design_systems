@@ -1,14 +1,53 @@
-## 3.17.0
+## 3.18.0
 
-### Changed
+### Added
 
-- `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob shows where to take hold, pressed for
-  a moment and a step out of its place; it confirms nothing and offers nothing. A mouse shows the click cursor there.
+- `RawTooltipSemantics` round a `RawTooltip`: a screen reader hears the tooltip with its control, as in a
+  `MergeSemantics`, and a tooltip that repeats the control's name isn't heard. On the web "Save" on a Save button was
+  "Save Save". `RawTooltipSemantics.isRound` tells a control that shows its own name whether an app has put a tooltip
+  round it.
+- `RawWrap`, a `Wrap` whose gaps count in the width it asks for. Flutter's leaves them out, so in an `IntrinsicWidth`
+  its last child goes to a second line.
+- `RawMotion.timed(exact: true)`: a dialog, a popover, a menu, a sheet or a toast runs for the time and on the curve it
+  is given, there and back. Without it they run on the spring that settles in that time, as before. Use it to follow an
+  original's curve. When a finger or a new target turns the movement on its way, it goes on from there on the spring.
+  `RawMotionPolicy.simulationOf` gives a part of your own the same.
+- The signs of a keyboard, ⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⇪ ⎋ ⇥ and the four arrows, have a font in a browser: 4.6 kB, in every weight, in
+  ui_core (`rawKeySignsFamily`). A browser drew boxes until it had fetched a font for them. `RawTypeface.apply` puts it
+  behind a style's own fallbacks, and `rawWithKeySigns` does so where a design system builds its styles by hand. On a
+  phone and a computer nothing changes.
 
 ### Fixed
 
-- `RawSlideToConfirm`: the mouse's hand is closed from the press on, not from the middle of the drag, and stays closed
-  where it runs ahead of the knob.
+- A tooltip in a `RawTooltipPlacement` or round a `RawTooltipFocusTrigger` stays down while the menu or panel of its
+  control is open, also where a screen reader pressed the control. It lay over the menu and took the first Escape.
+
+## 3.17.0
+
+### Added
+
+- `RawAdaptiveShell.resizeToAvoidBottomInset`: the shell's body stands over the on-screen keyboard, as with Material's
+  `Scaffold`, for a design system whose shell is the page's frame.
+
+### Changed
+
+- `RawSlideToConfirm`: a press on the track beside the knob is answered. The knob looks pressed for a moment and moves a
+  little along the track and back, to show where to take hold. Nothing is confirmed. A mouse shows the click cursor
+  there.
+- Counts of 1,000 or more are grouped: a `RawCounter` with no `format` shows 1284 as 1,284, and as ١٬٢٨٤ in Arabic
+  (`RawWidgetsLocalizations.formatDecimal`). Give it a `format` for a number that isn't a count: a year, a code, an ID.
+
+### Fixed
+
+- `RawSlideToConfirm`: the mouse cursor is a closed hand from the press to the release, also where the mouse runs ahead
+  of the knob. It closed only in the middle of the drag.
+- `RawOtpField` takes a code typed or pasted in another script's digits (٤٢٧٥); they were dropped. The app gets the code
+  as 0 to 9, and the boxes show the reader's digits.
+- `RawRating`: the number keys work in another script's digits too (٢ sets two).
+- `RawPicker`: a typed digit finds its row in whichever script the row and the digit are.
+- A page over `RawAdaptiveShell`'s bar hears how much of the on-screen keyboard reaches into it, not how high the
+  keyboard is: a page that made that room stood the bar's height too high. A page that took the bar's height off itself
+  takes it off twice until it stops. A page under the bar (`extendBody`) hears of no bar while the keyboard covers it.
 
 ## 3.16.0
 
@@ -36,6 +75,19 @@
   `RawDataTable.viewportWidth` keeps what is inside in view.
 - `RawPartsMeter`: a meter whose value has several parts, each picked by a pointer, a tap or the arrow keys.
 - The words of these in the 30 languages.
+- `RawPopover.closeMotion`: a menu, a popover or a select's list can close on a motion of its own, as a dialog and a
+  sheet do. `RawSelectPopover` and `RawContextMenu` take it too. Null, as before, closes on `motion`.
+- `RawContextMenu.consumeOutsideTaps`: the tap that closes the menu goes no further, neither to what is beside it nor
+  to the region it belongs to. Off unless given.
+- `RawBottomSheetRoute.coversNavigationBar` and the same on `RawBottomSheetPage`: the sheet stands on the screen's
+  foot, over the shell's navigation bar. Off unless given: it stands on the bar.
+- `RawDrawAhead`: draws the pieces a design system gives it once, too faint to be seen, soon after the app's first
+  picture stands. On the web a blur or a shadow costs a pause when it is first drawn; with this it doesn't fall into
+  the first swipe.
+- `RawChart.yLabelsAtEnd`: the room for the figures (`yLabelGutter`) is at the reading end of the plot. Off unless
+  given: at the reading start.
+- `RawWidgetsLocalizations.showSidebarTooltip` and `hideSidebarTooltip`: the names of the button that brings in the
+  list at the side of a wide window and puts it away, in the 30 languages.
 
 ### Fixed
 

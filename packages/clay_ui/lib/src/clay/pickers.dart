@@ -1542,7 +1542,10 @@ class ClayTimeField extends StatelessWidget {
     // its words.
     double lineAt(TextScaler scaler) {
       final painter = TextPainter(
-        text: TextSpan(text: '0', style: theme.textTheme.body),
+        text: TextSpan(
+          text: RawWidgetsLocalizations.of(context).formatDecimal(0),
+          style: theme.textTheme.body,
+        ),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
       );

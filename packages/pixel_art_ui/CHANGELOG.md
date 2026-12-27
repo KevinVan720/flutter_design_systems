@@ -1,3 +1,14 @@
+## 5.5.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `PixelTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- A `PixelAvatarGroup` in an `IntrinsicWidth` or a column as wide as its content takes the width it draws. It asked for
+  more, as if its avatars did not overlap.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.5.0
 
 ### Added
@@ -5,23 +16,36 @@
 - `PixelSlideToConfirm` and `PixelHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `PixelMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `PixelThumbnail` and `showPixelImageViewer`: a picture opens out of its small one, to turn, zoom and pull away. The
-  pictures stay sharp; only what stands round them is drawn in pixels.
+- `PixelThumbnail` and `showPixelImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull
+  it away to close it. The pictures stay sharp; only what stands round them is drawn in pixels.
 - `PixelBoard`: columns of cards that move with a mouse, a finger or the keyboard, a few whole pixels at a time.
+- `PixelThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `PixelTextField`: how the text could go on, quieter than what is typed.
-- `PixelDataTable.detailBuilder`: rows that open.
+- `PixelDataTable.detailBuilder`: rows that open to show more under them.
 - `PixelMeter.parts`: a meter of several parts, its blocks lit in each part's colour, picked by a pointer, a tap or the
   arrow keys.
 
 ### Fixed
 
-- The chosen key of a `PixelSegmentedButton` keeps its face under a pointer.
+- The chosen key of a `PixelSegmentedButton` keeps its look under a pointer.
 - A `PixelDataTable` in large text or on a narrow screen gives a column of numbers what its heading needs and the words
   the rest, in place of equal columns that break a word. Where that is wider than its place it scrolls sideways.
-- In dark mode a dangerous action's words are red, not nearly white: as close to the danger colour as they read on a
-  key.
-- An arrow that ui_core draws from the theme's glyphs points the right way in a right-to-left layout: it was mirrored
-  twice.
+- In dark mode a dangerous action's words are red; they were nearly white.
+- An arrow taken from the theme's glyphs points the right way in a right-to-left layout: it was mirrored twice.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A page in `PixelScaffold` ends at the top of a phone's keyboard, so a field at its foot stays in sight. An app that
+  padded the page for the keyboard itself has the room twice until it takes that out.
+- An iPhone's swipe from the screen's start edge goes back from a `PixelPageRoute`.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A page of a `PixelPageRoute` stands on the app's ground: the page under it no longer shows through while one comes or
+  goes.
+- A `showPixelActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen, with
+  Cancel out of reach.
+- A `PixelTooltip` with only a `richMessage` shows; it never came up.
 
 ## 5.4.0
 

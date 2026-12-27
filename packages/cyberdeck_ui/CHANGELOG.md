@@ -1,24 +1,46 @@
+## 5.8.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `CyberdeckTooltip` says the same. On the web it heard it twice.
+- A `CyberdeckAvatarGroup` stays on one line in an `IntrinsicWidth` or a column as wide as its content. The last avatar
+  went to a second line.
+- The count at the end of a `CyberdeckAvatarGroup` reads "+3" right to left too. It read "3+".
+- A `CyberdeckAvatar`'s initials stay inside a small tile in large text. They were cut.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.8.0
 
 ### Added
 
-- `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `CyberdeckSlideToConfirm` and `CyberdeckHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `CyberdeckMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `CyberdeckThumbnail` and `showCyberdeckImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CyberdeckThumbnail` and `showCyberdeckImageViewer`: a picture opens out of its small one. Page to the next, zoom in,
+  or pull it away to close it.
 - `CyberdeckBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `CyberdeckThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `CyberdeckTextField.suggestion`: how the text could go on, quieter than what is typed.
-- `CyberdeckDataTable.detailBuilder`: rows that open.
+- `CyberdeckDataTable.detailBuilder`: rows that open to show more under them.
 - `CyberdeckMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
 ### Changed
 
-- Its name in the documentation is Cyberpunk now. The package and its classes keep their names.
+- The documentation calls this design system Cyberpunk now. The package and its classes keep their names.
 
 ### Fixed
 
 - `CyberdeckDataTable`: the heading and the numbers of a numeric column stand at its end.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A `CyberdeckPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as
+  in a preview. It asked the device alone.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.7.0
 

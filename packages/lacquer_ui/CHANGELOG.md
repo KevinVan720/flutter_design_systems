@@ -1,24 +1,45 @@
+## 5.7.1
+
+### Fixed
+
+- A screen reader hears a control's name once where its `LacquerTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.7.0
 
 ### Added
 
-- `LacquerSlideToConfirm` and `LacquerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `LacquerSlideToConfirm` and `LacquerHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `LacquerMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `LacquerThumbnail` and `showLacquerImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `LacquerThumbnail` and `showLacquerImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `LacquerBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `LacquerThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `LacquerTextField` and `LacquerTextArea`: how the text could go on, quieter than what is typed.
-- `LacquerDataTable.detailBuilder`: rows that open.
+- `LacquerDataTable.detailBuilder`: rows that open to show more under them.
 - `LacquerMeter.parts`: a meter of several parts, each a lacquer of its own, picked by a pointer, a tap or the arrow
   keys.
 
 ### Changed
 
-- The design system is called Art Deco. The package, its classes and its themes keep their names.
+- The documentation calls this design system Art Deco now. The package and its classes keep their names.
 
 ### Fixed
 
-- The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its face under the pointer.
+- The chosen part of a `LacquerSegmentedButton` or a `LacquerToggleGroup` keeps its look under the pointer.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A bottom sheet with a long content, or over the keyboard, keeps clear of a phone's status bar. Its title went behind
+  the clock.
+- A `LacquerPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+- A `showLacquerActionSheet` with more actions than fit scrolls between its title and Cancel. It ran off the screen,
+  with Cancel out of reach.
 
 ## 5.6.0
 

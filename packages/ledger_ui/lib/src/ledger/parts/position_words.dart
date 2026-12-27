@@ -13,8 +13,11 @@ String ledgerPosition(
   int position,
   int count,
 ) {
-  final words = RawWidgetsLocalizations.of(context)
-      .positionLabel(position, count);
+  final digits = RawWidgetsLocalizations.of(context);
+  final words = digits.positionLabel(position, count);
   // ui_core's English ("2 of 9") takes Ledger's noun before it.
-  return words == '$position of $count' ? '$noun $words' : words;
+  return words ==
+          '${digits.formatDecimal(position)} of ${digits.formatDecimal(count)}'
+      ? '$noun $words'
+      : words;
 }

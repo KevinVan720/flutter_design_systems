@@ -1,36 +1,29 @@
 part of '../stint_comic.dart';
 
 extension _Assistant on _WorkspaceState {
-  // The page ends above the keyboard, so the screen needn't.
-  Widget assistant() => AboveKeyboard(
-    child: MediaQuery.removeViewInsets(
-      context: context,
-      removeBottom: true,
-      child: ComicScaffold(
-        topBar: WideBar(
-          strip: const ComicAppBar(title: SizedBox.shrink()),
-          child: ListenableBuilder(
-            listenable: c.assistant,
-            builder: (_, _) => ComicAppBar(
-              title: Text(w.assistant),
-              actions: [
-                if (c.assistant.entries.isNotEmpty)
-                  icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
-                commands,
-              ],
-            ),
-          ),
+  Widget assistant() => ComicScaffold(
+    topBar: WideBar(
+      strip: const ComicAppBar(title: SizedBox.shrink()),
+      child: ListenableBuilder(
+        listenable: c.assistant,
+        builder: (_, _) => ComicAppBar(
+          title: Text(w.assistant),
+          actions: [
+            if (c.assistant.entries.isNotEmpty)
+              icon(LucideIcons.squarePen, w.newChat, c.assistant.newChat),
+            commands,
+          ],
         ),
-        scroll: false,
-        fullBleed: true,
-        body: c.state == DataState.ready
-            ? AssistantPage(model: c, kit: const _ComicAssistant())
-            : Padding(
-                padding: EdgeInsets.all(_ComicAssistant.margin(context)),
-                child: data(SizedBox.shrink),
-              ),
       ),
     ),
+    scroll: false,
+    fullBleed: true,
+    body: c.state == DataState.ready
+        ? AssistantPage(model: c, kit: const _ComicAssistant())
+        : Padding(
+            padding: EdgeInsets.all(_ComicAssistant.margin(context)),
+            child: data(SizedBox.shrink),
+          ),
   );
 }
 

@@ -863,7 +863,7 @@ class PixelAvatarGroup extends StatelessWidget {
         pixelAvatarLetters(
           grid,
           n,
-          '+$rest',
+          '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
           look.text(theme.textTheme.caption),
         ).$2,
       );
@@ -882,7 +882,10 @@ class PixelAvatarGroup extends StatelessWidget {
           child: Center(
             child: pixelLabel(
               // "+2" in either direction.
-              Text('+$rest', textDirection: TextDirection.ltr),
+              Text(
+                '+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+                textDirection: TextDirection.ltr,
+              ),
               style: look.text(theme.textTheme.caption),
               color: look.words(ramp.onFace),
               alignment: Alignment.center,
@@ -953,6 +956,22 @@ class _RenderOverlap extends RenderShiftedBox {
     if (value == _direction) return;
     _direction = value;
     markNeedsLayout();
+  }
+
+  double _less(double width) => math.max(0, width - _by);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      _less(super.computeMinIntrinsicWidth(height));
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _less(super.computeMaxIntrinsicWidth(height));
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) {
+    final box = child?.getDryLayout(constraints.loosen()) ?? Size.zero;
+    return constraints.constrain(Size(_less(box.width), box.height));
   }
 
   @override

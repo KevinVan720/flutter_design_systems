@@ -607,7 +607,12 @@ class StreamlineAvatarGroup extends StatelessWidget {
       ...shown,
       // The count reads "+2" right to left too (the mark keeps it left to
       // right).
-      if (rest > 0) StreamlineAvatar(initials: '\u200E+$rest', size: size),
+      if (rest > 0)
+        StreamlineAvatar(
+          initials:
+              '\u200E+${RawWidgetsLocalizations.of(context).formatDecimal(rest)}',
+          size: size,
+        ),
     ];
     final theme = StreamlineTheme.of(context);
     // The porthole on top ends short of the letters of the one under it.

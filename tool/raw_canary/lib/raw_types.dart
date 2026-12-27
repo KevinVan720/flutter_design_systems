@@ -153,6 +153,7 @@ const List<Type> rawTypes = [
   RawDisclosureDetails,
   RawDisclosureLayoutBuilder,
   RawDividerBuilder,
+  RawDrawAhead,
   RawEnterToSend,
   RawFocusShown,
   RawFollowEnd,
@@ -453,6 +454,7 @@ const List<Type> rawTypes = [
   RawToolbarOverflowBuilder,
   RawTooltipFocusTrigger,
   RawTooltipPlacement,
+  RawTooltipSemantics,
   RawTour,
   RawTourBarrier,
   RawTourBarrierBuilder,
@@ -475,4 +477,5 @@ const List<Type> rawTypes = [
   RawWorkMarkBuilder,
   RawWorkMarkDetails,
   RawWorkState,
+  RawWrap,
 ];

@@ -11,7 +11,8 @@ import 'package:ui_core/ui_core.dart'
         RawPartsMeter,
         RawPartsMeterBar,
         RawPartsMeterDetails,
-        RawPartsMeterItem;
+        RawPartsMeterItem,
+        RawWidgetsLocalizations;
 
 import '../../localizations.dart';
 import '../../parts/well.dart';
@@ -86,6 +87,8 @@ Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   return t.isDark && color != Fluent2ProgressColor.brand ? ink : fluent;
 }
 
+// A progress bar's value is a plain number in every language, as the platforms
+// read it.
 String _percent(double fraction) => '${(fraction * 100).round()}%';
 
 /// Fluent 2's ProgressBar: how far a task has come, a fill of its [color]
@@ -475,16 +478,15 @@ class Fluent2SegmentBar extends StatelessWidget {
       segments[index].hue ??
       Fluent2ChartHue.categorical[index % Fluent2ChartHue.categorical.length];
 
-  String _amount(double value) {
+  String _amount(BuildContext context, double value) {
     for (final segment in segments) {
       if (segment.value == value && segment.valueText != null) {
         return segment.valueText!;
       }
     }
     return formatValue?.call(value) ??
-        (value == value.roundToDouble()
-            ? '${value.round()}'
-            : value.toStringAsFixed(1));
+        RawWidgetsLocalizations.of(context)
+            .formatDecimal((value * 10).roundToDouble() / 10);
   }
 
   /// How it looks over its component theme
@@ -512,7 +514,7 @@ class Fluent2SegmentBar extends StatelessWidget {
       ],
       total: total,
       freeLabel: freeLabel,
-      formatValue: _amount,
+      formatValue: (value) => _amount(context, value),
       onActivePartChanged: onActivePartChanged,
       semanticLabel: semanticLabel ?? '',
       motion: RawMotion.timed(duration: t.motion.slow, curve: Curves.ease),

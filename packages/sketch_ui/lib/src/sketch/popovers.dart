@@ -597,7 +597,7 @@ class SketchTooltip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (Overlay.maybeOf(context) == null) {
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: child),
       );
     }
@@ -610,7 +610,7 @@ class SketchTooltip extends StatelessWidget {
         margin: SketchSpacing.small,
         matchAnchorWidth: false,
       ),
-      builder: (context, positionDelegate) => MergeSemantics(
+      builder: (context, positionDelegate) => RawTooltipSemantics(
         child: _TipGuard(
           builder: (context, hidden) => RawTooltip(
             semanticsTooltip: message,

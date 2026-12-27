@@ -1524,6 +1524,22 @@ class StintWords {
   /// A week on a project's chart, by its Monday.
   String weekOf(DateTime monday) => shortDate(monday);
 
+  /// How many open tasks are due today, under the count of them all.
+  String dueTodayCount(int n) => _w(
+    n == 0 ? 'None due today' : '$n due today',
+    n == 0 ? 'لا شيء مستحق اليوم' : 'المستحقة اليوم: ${number(n)}',
+    n == 0 ? '今天没有到期' : '今天到期 $n 项',
+    n == 0 ? 'Ninguna para hoy' : '$n para hoy',
+  );
+
+  /// How many more are due by the end of the week.
+  String dueLaterCount(int n) => _w(
+    n == 0 ? 'None later this week' : '$n later this week',
+    n == 0 ? 'لا شيء لاحقًا هذا الأسبوع' : 'لاحقًا هذا الأسبوع: ${number(n)}',
+    n == 0 ? '本周其余无到期' : '本周稍后 $n 项',
+    n == 0 ? 'Ninguna más esta semana' : '$n más esta semana',
+  );
+
   /// The open tasks of a project.
   String openTaskCount(int n) => _w(
     n == 0

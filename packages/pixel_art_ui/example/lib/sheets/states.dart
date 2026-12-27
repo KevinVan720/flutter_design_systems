@@ -293,12 +293,7 @@ class StatesSheet extends StatelessWidget {
         ),
         child: Align(
           alignment: AlignmentDirectional.centerStart,
-          child:
-              child ??
-              PixelText(
-                '-',
-                style: theme.textTheme.caption.copyWith(color: c.textFaint),
-              ),
+          child: child ?? PixelText('-', style: cap),
         ),
       ),
     );

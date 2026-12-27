@@ -130,7 +130,7 @@ class GlassWords extends InheritedWidget {
   final Brightness? brightness;
 
   /// Whether the glass is a large pane of a style's material (see GlassPanel): words on it are as light or dark as [brightness] says, and
-  /// take the tones Apple keeps for more contrast, which hold 4.5:1 (our own rule).
+  /// take the tones Apple keeps for more contrast, which read well (our own rule).
   final bool panel;
 
   /// The glass [context] lies on, if any.
@@ -145,7 +145,7 @@ class GlassWords extends InheritedWidget {
 // The steps from the glass, in levels of 255: light, dark, light with more contrast, dark with more contrast (words' cores against the glass
 // beside them over 18 flat pages and three photographs, regular and clear glass alike, each channel on its own and stopping at 0 and 255; the
 // same steps as without the setting). With more contrast both go to 137 and 117, past Apple's (132 and 108, 106 and 83 for the third): the least
-// that holds words at 4.5:1 on light glass of any grey from 200 to 255 and dark glass of any from 0 to 70.
+// that keeps words readable on light glass of any grey from 200 to 255 and dark glass of any from 0 to 70.
 const _secondStep = (-102.0, 77.0, -137.0, 117.0),
     _thirdStep = (-76.0, 51.0, -137.0, 117.0);
 
@@ -234,7 +234,7 @@ Paint glassStepPaint(
 const glassTertiaryStep = _thirdStep;
 
 // Coloured words on glass keep their hue while their shade follows the glass under them (Apple's red of a command that destroys something,
-// in menus and alerts over white, grey, near-black and two photographs): by day .38 of the glass's shade and 20 levels, by night .54 of it
+// in menus and alerts over white, grey, near-black and two photographs): in the light .38 of the glass's shade and 20 levels, in the dark .54 of it
 // and 117, as a grey of 32 at .62 over the glass and white at .46 would leave it.
 const _shadeLight = (32 / 255, .62), _shadeDark = (1.0, .46);
 
@@ -254,8 +254,8 @@ Color _withShade(Color c, double l) {
 }
 
 /// [colour] for words or a sign on a style's large pane at [context], [dark] from 0 to 1 (see GlassWords.panel): the nearest tone of its own
-/// hue that holds 5:1 on the palest such a pane is by day, a luminance of .62, and on the darkest by night, .035 (shaders/pane.glsl keeps
-/// it within those), with [over] laid on it, as an alert's answer's fill: a little over 4.5:1, so that the light on the glass keeps it.
+/// hue that reads well on the palest such a pane is in the light, a luminance of .62, and on the darkest in the dark, .035 (shaders/pane.glsl keeps
+/// it within those), with [over] laid on it, as an alert's answer's fill, with a little to spare for the light on the glass.
 /// Anywhere else [colour] itself.
 Color onPane(BuildContext context, Color colour, double dark, [Color? over]) {
   if (!(GlassWords.of(context)?.panel ?? false)) return colour;
@@ -286,7 +286,7 @@ class ColourOnGlass extends StatelessWidget {
   /// The colour, in light and dark mode and with more contrast.
   final Tones colour;
 
-  /// What lies between the glass and the words, as the fill of an alert's answer: on a style's large pane the colour holds its 4.5:1 on
+  /// What lies between the glass and the words, as the fill of an alert's answer: on a style's large pane the colour stays readable on
   /// that too (see onPane).
   final Color? over;
 
@@ -315,7 +315,7 @@ class ColourOnGlass extends StatelessWidget {
               strong,
             ),
             alpha = lerp(lerp(_shadeLight.$2, _shadeDark.$2, dark), 1, strong);
-        // The glass over a white page by day, and a black one by night.
+        // The glass over a white page in the light, and a black one in the dark.
         final page = lerp(254 / 255, 32 / 255, dark),
             plain = _withShade(c, level * alpha + page * (1 - alpha));
         return Toned(
@@ -662,6 +662,23 @@ class _StepLayer extends GlassToneLayer {
     _picture?.dispose();
     _picture = null;
     super.dispose();
+  }
+}
+
+/// What lies on glass and draws all it holds itself while it moves or fades, as a menu's rows while the menu folds up. Toned words in it are
+/// part of that drawing: the glass doesn't take them out of it to add them alone, where they would show at their full strength.
+abstract class OwnWordsLayer extends ContainerLayer {
+  /// Whether it does so now; at rest its words lie on the glass as any do.
+  bool get draws;
+
+  /// Runs [draw], in which toned words are drawn at their own strength like the rest.
+  void withToned(VoidCallback draw) {
+    final hidden = GlassToneLayer.hidden, strength = GlassToneLayer.strength;
+    GlassToneLayer.hidden = false;
+    GlassToneLayer.strength = 1;
+    draw();
+    GlassToneLayer.hidden = hidden;
+    GlassToneLayer.strength = strength;
   }
 }
 

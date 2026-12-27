@@ -148,7 +148,7 @@ class StreamlineTooltip extends StatelessWidget {
   final StreamlineStyle? style;
 
   @override
-  Widget build(BuildContext context) => MergeSemantics(
+  Widget build(BuildContext context) => RawTooltipSemantics(
     child: RawTooltipPlacement(
       placement: const RawPopoverPlacement(
         side: RawPopoverSide.above,
@@ -159,24 +159,27 @@ class StreamlineTooltip extends StatelessWidget {
         preferredExtent: 48,
       ),
       builder: (context, positionDelegate) => RawTooltip(
-        semanticsTooltip: message ?? '',
+        semanticsTooltip: message,
         hoverDelay: const Duration(milliseconds: 500),
         positionDelegate: positionDelegate,
-        tooltipBuilder: (context, animation) => _dressedPlate(
-          context,
-          [style, StreamlineTheme.of(context).tooltipStyle],
-          (context, look) => _Plate(
-            look: look,
-            animation: animation,
-            above: true,
-            radius: 9,
-            rim: 2,
-            small: true,
-            padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
-            child: DefaultTextStyle.merge(
-              maxLines: 4,
-              overflow: TextOverflow.ellipsis,
-              child: richMessage ?? Text(message!),
+        tooltipBuilder: (context, animation) => ExcludeSemantics(
+          excluding: message != null,
+          child: _dressedPlate(
+            context,
+            [style, StreamlineTheme.of(context).tooltipStyle],
+            (context, look) => _Plate(
+              look: look,
+              animation: animation,
+              above: true,
+              radius: 9,
+              rim: 2,
+              small: true,
+              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 7),
+              child: DefaultTextStyle.merge(
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+                child: richMessage ?? Text(message!),
+              ),
             ),
           ),
         ),
@@ -601,6 +604,8 @@ Future<T?> showStreamlineBottomSheet<T>({
   final theme = StreamlineTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       snapSizes: snapSizes,
       barrierDismissible: barrierDismissible,
       barrierColor: theme.colors.scrim,
@@ -965,6 +970,8 @@ Future<void> showStreamlineActionSheet({
   final chosen = await Navigator.of(context, rootNavigator: true)
       .push<StreamlineSheetAction>(
         RawBottomSheetRoute<StreamlineSheetAction>(
+          // Clear of a phone's status bar.
+          useSafeArea: true,
           barrierColor: theme.colors.scrim,
           semanticLabel: semanticLabel,
           builder: (context, details) => StreamlineTheme(

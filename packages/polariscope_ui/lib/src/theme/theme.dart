@@ -14,8 +14,8 @@ import 'style.dart';
 /// package.
 const String polariscopeFontFamily = 'Archivo';
 
-/// The typeface of code, its letters all as wide: Azeret Mono (OFL), in one
-/// weight, with Latin letters and signs. A browser has none of its own to give.
+/// The typeface of code, monospaced: Azeret Mono (OFL), in one weight, with
+/// Latin letters and signs. A browser has none of its own to give.
 const String polariscopeCodeFontFamily = 'Azeret Mono';
 
 /// The package Archivo comes from.
@@ -59,6 +59,7 @@ class PolariscopeTextTheme with Diagnosticable {
     }) => TextStyle(
       inherit: false,
       fontFamily: registered,
+      fontFamilyFallback: rawWithKeySigns(null),
       fontSize: size,
       height: line / size,
       fontWeight: weight,

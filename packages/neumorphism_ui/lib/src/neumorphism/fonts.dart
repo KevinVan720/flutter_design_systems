@@ -17,7 +17,7 @@ const Map<String, List<String>> _faces = {
     'Manrope-700',
     'Manrope-800',
   ],
-  // Code, its letters all as wide: a browser has no such typeface to give.
+  // Code, monospaced: a browser has no such typeface to give.
   'Red Hat Mono': ['RedHatMono-Regular'],
 };
 

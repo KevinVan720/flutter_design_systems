@@ -16,12 +16,12 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// adds is tinted with the accent behind a `+`, one it takes away with the
 /// danger colour behind a `−`.
 ///
-/// It is set in Red Hat Mono, a typeface with letters all as wide, that
-/// Neumorphism brings along: the web has none. [style] and the theme's slot set
-/// another. Long lines scroll sideways together, by the arrow keys as well, or
-/// [wrap]. A screen reader hears which lines a change adds and takes away. The
-/// copy leaves out the numbers, the signs and the lines taken away. Colouring
-/// the language is the app's, through [RawCodeLine.span].
+/// It is set in Red Hat Mono, a monospaced typeface that Neumorphism brings
+/// along: the web has none. [style] and the theme's slot set another. Long
+/// lines scroll sideways together, by the arrow keys as well, or [wrap]. A
+/// screen reader hears which lines a change adds and takes away. The copy
+/// leaves out the numbers, the signs and the lines taken away. Colouring the
+/// language is the app's, through [RawCodeLine.span].
 ///
 /// ```dart
 /// NeumorphicCodeBlock('flutter pub add ui_core', label: 'Terminal')

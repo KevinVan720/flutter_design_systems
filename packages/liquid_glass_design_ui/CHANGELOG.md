@@ -1,3 +1,68 @@
+## 0.4.2
+
+- A screen reader hears a control's name once where its `GlassTooltip` says the same. On the web it heard it twice.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
+## 0.4.1
+
+- **A large title can stand in the row of the buttons**, as in the App Store and Music on an iPhone: `titleInRow: true` beside `large: true` on
+  a `GlassNavigationBar`. The page starts a title's height further up. Once the page leaves its top the large title fades where it stands and
+  the small one comes in the middle, or at the start beside three buttons. A title too long for the room before the buttons gets smaller, and
+  is cut short after that.
+- `GlassStat` takes a `padding`, as `GlassCard` does.
+- A menu with a red row takes that row along as it closes: its name no longer stands on the page for a moment after the menu has gone.
+- The chosen tab keeps the accent, or the colour you give it, over any page, as an iPhone's does: it no longer gets darker or lighter over a photo, unless someone asks for more contrast.
+- White words lie on the accent itself, as Apple's, where it was made darker for them: a `GlassToggleGroup`'s, a chosen row of a `GlassTree`, the send key of a `GlassComposer`. A phone's tags and suggestions, a Mac's menus and their shortcuts have Apple's own tones too. More contrast still makes them darker.
+- A slider and a range slider run on from a slow throw too, and when the finger rests a moment before it leaves, as an iPhone's do.
+- The menu of a bar's button lies over the bar, as an iPhone's: level with the button at the top of the screen, down to the safe area's edge at the foot, and a little past the button at its side.
+- **The field of a `GlassSearchTab.field` goes up with the keyboard by itself**, 8 points over it and from one side of the screen to the other. The bar stays at the foot, so the tabs are there again as soon as the search is closed. If your app lifts the bar with the keyboard, take that out for this look. Where it stays in, or your page ends at the keyboard, the bar sees that it has moved and the field stays in its row: it isn't lifted twice.
+- **What scrolls under a bar at the top looks as it does on an iPhone**: its colours spread over the band and out to the sides of the screen, its words melt away, and the band ends with a fine line. Less of the page is drawn for it than before.
+- **A bar button's icon that is a picture and still has to load as its page opens for the first time** joins the others as soon as it is there. Until now its place stayed empty until the page change was over.
+- **A `GlassListRow` that opens a page belongs to that page's movement, as an iPhone's does**: it turns grey as the page comes in, stays grey
+  under it, and pales as the page goes back, under a finger too, so you see where you came from. Your app has nothing to do for it. A
+  finger greys a row only once it has rested a moment, and no longer once it moves away, so a list that scrolls doesn't flicker; a mouse
+  does at once.
+- **The back button, and any bar button that only one of two pages has, comes and goes when an iPhone's does**: a little after the new page
+  has set off, instead of at once, and on the way back it has faded before the old page is gone.
+- **A held bar button keeps its sign, as an iPhone's does**: the finger's light washes it a little, where it nearly faded out before. The
+  search beside a tab bar goes the other way, as Apple's: its lens all but fades while a finger holds it.
+- **Bar buttons side by side flow together while a finger holds one of them, as an iPhone's do**: the held piece of glass grows up to its
+  neighbour and becomes one shape with it, and they part again once it is let go.
+- **The lens of a tab bar's search is as large as an iPhone's**, and stays so in the circle of a bar that has shrunk, where it was a quarter
+  smaller. An icon and its name lie a point further apart.
+- **A sheet of a grouped list that a finger pulls down from its full height turns from grey into glass as an iPhone's does**: the grey is gone
+  in one picture as the finger crosses the middle, and in half the time when it is thrown down.
+- **What lies on a sheet short of its full height is a little smaller, as an iPhone's is**: 4 % where the glass stands clear of the sides,
+  its grabber too, and it grows with the sheet to its own size.
+- **A sheet with heights in points comes out up to 16 points lower on a phone**, as high as an iPhone's with the same numbers: 610 instead
+  of 626 for one of 600, 264 instead of 266 for one of 240. A sheet as high as what lies on it is 4 % lower too.
+- The cards of a grouped list on such a sheet are as light as an iPhone's, and so are their lines, their grey values and their chevrons, light
+  and dark. A row's `badge` has the subtitle's grey, as Apple's.
+- **Clear glass follows `tintAmount` as an iPhone's follows its slider**: towards the clear end the page shows through it sharper, towards the
+  tinted end only as soft colours. Until now it stayed as it was.
+- The menu at a caret offers Select, the word there, before Select All, as an iPhone's does. On an iPhone the menu and the selection's knobs
+  are there again after both; after Select All they stayed away.
+- Under its submenu a `GlassMenu` draws back towards its button and stays level with it there, as an iPhone's and an iPad's do; it drew back
+  on both sides. A submenu of a menu over its button ends a little higher than that menu.
+- A stepper over a picture lets as much of it through as an iPhone's does, and its minus and plus are as thick.
+- The hint in an empty field of glass has the grey of every other hint, as Apple's; it was much darker.
+- The keyboard of a search field starts with a capital, as an iPhone's search does.
+- An icon as wide as its place no longer draws a line across the circle of a tab bar that has shrunk.
+- **Pulling a list down to refresh no longer throws where your app shows something else in the list's place meanwhile**, a loading page, say.
+  If another list comes there, it is held down until the refresh is done.
+- **A part that your app takes away while a finger is on it no longer throws**: a row with swipe actions, a menu's button, a chart, a rating, a
+  ruler.
+- **Nothing moves on unseen.** After a tab, a switch, a segment, a menu, a sheet or a page has come to rest, the package stops drawing as soon
+  as less than a third of a pixel is left to go. The lens of a tab bar or a switch, chosen by your app, asked for frames for almost two
+  seconds until now, though nothing was to be seen after .6 to 1.2.
+- **The first scroll under a bar, and the first menu, sheet, page and switch of an app on an iPhone, an iPad or a Mac**: the graphics programs
+  they need are made ready right after the first page has shown, while nobody does anything, and no longer in the middle of that movement.
+- A page change draws less: a page that slides in or back takes the blurred edge under its bar along, instead of blurring it anew in every frame.
+- **A page with a search field scrolls more smoothly on a phone** while the field goes under the bar at the top: its glass is drawn once for each
+  frame there, not twice.
+
 ## 0.4.0
 
 It needs ui_core 3.13.
@@ -98,10 +163,10 @@ forms, and the amount of tint is a setting, as in Apple's.
 ### Coming from 0.2
 
 - `GlassStyle.crystal`, `GlassOptics.dispersion` and `GlassOptics.iridescence` are gone. For clearer glass set a `tintAmount` towards -1.
-- `GlassStyle.ice` and `GlassStyle.soapBubble` look different. Ice is milky and matt, light by day and grey by night, with a soft glow at its
+- `GlassStyle.ice` and `GlassStyle.soapBubble` look different. Ice is milky and matt, light in light mode and grey in the dark, with a soft glow at its
   rim. Soap bubble is thin and clear, and its film's colours show only along the rim while it is pressed. The chosen tab is in the app's accent
   on both. An optics of your own can use `milk`, `rimSoftness` and `rimFilm`.
-- Clear glass gets darker under white words over a bright page, so that they read at 4.5:1. Over dark pictures give it `Brightness.dark`:
+- Clear glass gets darker under white words over a bright page, so that they read well. Over dark pictures give it `Brightness.dark`:
   black words stay black, as on Apple's.
 - A `GlassFab` given a `diameter` of its own has actions in step with it: give `actionDiameter` too to keep them as they were.
 - A list, a pager or anything else that is dragged takes a finger once it has gone 10 points, as on an iPhone, and stays that far behind it. It
@@ -154,7 +219,7 @@ forms, and the amount of tint is a setting, as in Apple's.
   bar has gone.
 - On an iPad the edge under a bar ends 10 points under the buttons, as on iOS. It ended 20 under them.
 - **`GlassNavigationBar.scrollEdgeStyle`** takes `GlassScrollEdgeStyle.soft`, Apple's soft edge: a veil of the page's own colour that
-  thins out on past the bar's foot, with no line where it ends, and nothing over a black page by night. `hard`, what an iPhone shows by
+  thins out on past the bar's foot, with no line where it ends, and nothing over a black page in the dark. `hard`, what an iPhone shows by
   itself, stays the default.
 - Under a hard edge the page's colours stay strong, as on iOS. They were greyer.
 - A bar that `hidesOnScroll` can have a `search` under its title, as on iOS: as the page is scrolled the search goes in first and the bar
@@ -268,7 +333,7 @@ forms, and the amount of tint is a setting, as in Apple's.
   line for each step. Held, a knob turns to glass where it is, a switch's a little past its track, and a switch pulled with the pointer turns
   as its knob passes the middle and stays as it is let go.
 - **A stepper and a menu picker are a Mac's own too.** A `GlassStepper` is AppKit's pair of arrows one over the other, 20 by 24, its held
-  half on a deeper grey, which by night is lighter, and all of it fainter where it can't be used; a `GlassNumberField`'s and a
+  half on a deeper grey, which in the dark is lighter, and all of it fainter where it can't be used; a `GlassNumberField`'s and a
   `GlassDatePicker`'s stepper are the same. A `GlassMenuPicker` off glass is AppKit's grey pop-up button, its words in the text colour and two
   chevrons at its end, as wide as its longest value unless it is given a width. In a list's row it is the value and a grey disc, as in
   SwiftUI's form. Its menu opens over it as before.
@@ -284,7 +349,7 @@ forms, and the amount of tint is a setting, as in Apple's.
 - Under an alert, a sheet or a popover only the page's controls turn grey: words, links, pictures, ticks and charts in the accent keep it, and
   so does what is on a sheet or a popover. All of it turned grey.
 - A bar's title that can't stay in the middle stands after Back, 12 points from it. It was pushed against the buttons at the end.
-- The chosen tab's name and icon in a tab bar get darker over a dark place of a photograph, and lighter over a bright one by night, until they
+- The chosen tab's name and icon in a tab bar get darker over a dark place of a photograph, and lighter over a bright one in the dark, until they
   read there. A rail's did already.
 - Words and icons in a touch menu begin where Apple's do: words 28 points from the glass on a phone and 20 on an iPad, beside an icon 64 and
   55. They began 4 points further out on a phone and 2 further in on an iPad. With checks an iPad's words begin at 32, where they began at 56.
@@ -310,7 +375,7 @@ forms, and the amount of tint is a setting, as in Apple's.
 - A `GlassSheet` pulled away from its full height leaves from where the finger let it go, as the glass it is there. It turned white in one frame
   and started some 40 points higher. Closed from there by the app, it turns to glass on its way down, and opened at its full height it comes
   up as glass, as Apple's does. It was white all the way.
-- With Increase Contrast the hint of a filled field reads at 4.5:1 on a card and on an alert too, in light and dark mode.
+- With Increase Contrast the hint of a filled field reads well on a card and on an alert too, in light and dark mode.
 - A `GlassTag` with a cross is as high as one without. It was higher, so that tags side by side stood uneven.
 - The title of an alert or a `GlassConfirmationDialog` with nothing under it but the answers is regular and in the middle.
 - Delete tapped behind a `GlassSwipeRow` slides the row out as the list closes the gap. The row slid back first. A swipe action is paler while
@@ -471,7 +536,7 @@ bubble or Crystal.
   second, the page's edge on its edge; Show Sidebar and Hide Sidebar are one button that stays where the page's bar has Show Sidebar, and a
   group of the bar's own with Show Sidebar alone gives way to it. It grew from the strip's place with the strip gone at once, and the page
   went dark in one step.
-- A desktop's menus are glass, and cast a Mac's wider and deeper shadow. They were a dense plate. Their words keep 4.5:1 over any page, and
+- A desktop's menus are glass, and cast a Mac's wider and deeper shadow. They were a dense plate. Their words read well over any page, and
   the keys of their shortcuts stand under one another.
 - On a desktop the menu of a `GlassMenuPicker` opens over its button, with the option chosen over the button's words. It opened below. The keys
   start at the option chosen.
@@ -480,7 +545,7 @@ bubble or Crystal.
 - `GlassSheet` covers the screen of a phone on its side, whatever its heights. It was a small card with little room in it.
 - A scroll with a trackpad or a mouse's wheel stays with what it began on: a page goes on moving when a date wheel, a carousel or a text area
   comes under the pointer.
-- With Increase Contrast a tint gets deeper until the words on it read at 4.5:1: `GlassButton`, a chosen `GlassChip`, `GlassFab` and
+- With Increase Contrast a tint gets deeper until the words on it read well: `GlassButton`, a chosen `GlassChip`, `GlassFab` and
   `GlassButtonGroup`.
 - A popover's tail gathers light towards its tip. Over a photograph it was a darker wedge.
 - On glass, the arrows for the months in `GlassCalendar` and `GlassDatePicker` are black, or white in the dark. On a page they keep the app's
@@ -524,7 +589,7 @@ bubble or Crystal.
 
 - `GlassTabBar.rail`: tabs one under another, upright at the side of a tablet's or a desktop's window, with an app's mark above them and a
   button at their foot. Its lens goes up and down the tabs as the bar's goes along them, and presses against the ends. Its chosen name and
-  icon read at 4.5:1 on what lies under them, over a photo too.
+  icon read well on what lies under them, over a photo too.
 - `GlassTabBar` and `GlassTabBar.strip` take a `tint` as the rail does: the names white, or black on a light colour, and the chosen tab
   on a lighter step of the colour.
 - A mouse's press on a tab bar or a strip of tabs raises the lens at once, as a finger's does, on every platform. On a desktop a click on a

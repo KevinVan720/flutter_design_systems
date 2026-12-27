@@ -6,11 +6,17 @@
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
+import 'package:ui_core_test/key_signs.dart';
 import 'package:ui_core_test/large_parts.dart';
+import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
+import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -497,22 +503,34 @@ class PlannerApp extends StatelessWidget {
   /// An app showing [home].
   const PlannerApp({
     super.key,
+    this.typeface,
     this.brightness = Brightness.light,
     this.locale = const Locale('en'),
-    required this.home,
+    this.navigatorKey,
+    this.builder,
+    this.home,
   });
 
   /// Light or dark.
   final Brightness brightness;
 
+  /// The family its text is set in; null for its own.
+  final String? typeface;
+
   /// Its language.
   final Locale locale;
 
+  /// Its navigator's key.
+  final GlobalKey<NavigatorState>? navigatorKey;
+
+  /// What stands round its navigator.
+  final TransitionBuilder? builder;
+
   /// Its screen.
-  final Widget home;
+  final Widget? home;
 
   @override
-  Widget build(BuildContext context) => home;
+  Widget build(BuildContext context) => home!;
 }
 
 /// The mark the small parts' example hands over.
@@ -620,13 +638,51 @@ void _avatarGroup() {
   );
 }
 
+/// A full part of a line.
+class PlannerMeter extends StatelessWidget {
+  /// A meter that is [value] full, from 0 to 1.
+  const PlannerMeter({super.key, required this.value});
+
+  /// How full it is.
+  final double value;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(RawWidgetsLocalizations.of(context).formatPercent(value));
+}
+
+/// A number on a mark.
+class PlannerBadge extends StatelessWidget {
+  /// A badge that says [count].
+  const PlannerBadge({super.key, required this.count});
+
+  /// How many there are.
+  final int count;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(RawWidgetsLocalizations.of(context).formatDecimal(count));
+}
+
+/// The figures library's example.
+void _figures() {
+  testFigures(
+    app: (child, {required brightness, required locale}) =>
+        PlannerApp(brightness: brightness, locale: locale, home: child),
+    parts: {
+      'meter': () => const PlannerMeter(value: .4),
+      'badge': () => const PlannerBadge(count: 12),
+    },
+  );
+}
+
 /// A page with a bar over it.
 class PlannerPage extends StatelessWidget {
   /// A page.
-  const PlannerPage({super.key, required this.topBar, required this.body});
+  const PlannerPage({super.key, this.topBar, required this.body});
 
   /// The bar.
-  final Widget topBar;
+  final Widget? topBar;
 
   /// What stands under it.
   final Widget body;
@@ -634,7 +690,7 @@ class PlannerPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      topBar,
+      ?topBar,
       Expanded(child: body),
     ],
   );
@@ -662,6 +718,212 @@ void _statusBar() {
         body: SizedBox.expand(),
       ),
     },
+  );
+}
+
+/// A page over the app's tab bar.
+class PlannerShell extends StatelessWidget {
+  /// A shell.
+  const PlannerShell({super.key, required this.body});
+
+  /// The page.
+  final Widget body;
+
+  @override
+  Widget build(BuildContext context) => body;
+}
+
+/// A text field.
+class PlannerField extends StatelessWidget {
+  /// A field.
+  const PlannerField({super.key, required this.labelText});
+
+  /// Its name.
+  final String labelText;
+
+  @override
+  Widget build(BuildContext context) => Text(labelText);
+}
+
+/// The page keyboard library's example.
+void _pageKeyboard() {
+  testPageKeyboard(
+    app: (home) => PlannerApp(home: home),
+    page: (body) => PlannerPage(body: body),
+    overTabBar: (body) => PlannerShell(body: PlannerPage(body: body)),
+    field: const PlannerField(labelText: 'Comment'),
+  );
+}
+
+/// A sheet of the design system.
+Future<T?> showPlannerSheet<T>({
+  required BuildContext context,
+  required Widget title,
+  required WidgetBuilder builder,
+}) async => null;
+
+/// testSheetKeyboard's example.
+void _sheetKeyboard() {
+  testSheetKeyboard(
+    app: (home) => PlannerApp(home: home),
+    open: (context, builder) => showPlannerSheet<void>(
+      context: context,
+      title: const Text('New task'),
+      builder: builder,
+    ),
+    field: const PlannerField(labelText: 'Title'),
+  );
+}
+
+/// An action of the design system's action sheet.
+class PlannerSheetAction {
+  /// An action.
+  const PlannerSheetAction(this.label, {required this.onPressed});
+
+  /// Its words.
+  final String label;
+
+  /// What it does.
+  final VoidCallback onPressed;
+}
+
+/// An action sheet of the design system.
+Future<void> showPlannerActionSheet({
+  required BuildContext context,
+  required Widget title,
+  required List<PlannerSheetAction> actions,
+}) async {}
+
+/// The action sheet library's example.
+void _actionSheet() {
+  testActionSheet(
+    app: (home) => PlannerApp(home: home),
+    open: (context, rows) => showPlannerActionSheet(
+      context: context,
+      title: const Text('Move to'),
+      actions: [
+        for (final row in rows) PlannerSheetAction(row, onPressed: () {}),
+      ],
+    ),
+  );
+}
+
+/// A select whose choices come up as a sheet.
+class PlannerSelect extends StatelessWidget {
+  /// A select.
+  const PlannerSelect({
+    super.key,
+    required this.options,
+    required this.onChanged,
+  });
+
+  /// Its choices.
+  final List<String> options;
+
+  /// Told of the one chosen.
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Text(options.first);
+}
+
+/// testMenuSheet's example.
+void _menuSheet() {
+  testMenuSheet(
+    app: (home) => PlannerApp(home: home),
+    control: (rows) => PlannerSelect(options: rows, onChanged: (_) {}),
+  );
+}
+
+/// A page route of the design system.
+class PlannerPageRoute<T> extends PageRouteBuilder<T> {
+  /// A page of [builder].
+  PlannerPageRoute({required WidgetBuilder builder})
+    : super(pageBuilder: (context, _, _) => builder(context));
+}
+
+/// The swipe back library's example.
+void _swipeBack() {
+  testSwipeBack(
+    app: PlannerApp.new,
+    route: (builder) => PlannerPageRoute<void>(builder: builder),
+  );
+}
+
+/// A key.
+class PlannerKbd extends StatelessWidget {
+  /// The key [name].
+  const PlannerKbd(this.name, {super.key});
+
+  /// What stands on the key.
+  final String name;
+
+  @override
+  Widget build(BuildContext context) => Text(name);
+}
+
+/// A tooltip of the design system.
+class PlannerTooltip extends StatelessWidget {
+  /// Words over [child].
+  const PlannerTooltip({
+    super.key,
+    this.message,
+    this.richMessage,
+    required this.child,
+  });
+
+  /// The words.
+  final String? message;
+
+  /// What is shown in their place.
+  final Widget? richMessage;
+
+  /// What it is about.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// An icon button of the design system.
+class PlannerIconButton extends StatelessWidget {
+  /// A button.
+  const PlannerIconButton({
+    super.key,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  /// Its name.
+  final String semanticLabel;
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The tooltip library's example.
+void _tooltip() {
+  testTooltip(
+    app: (home) => PlannerApp(home: home),
+    tooltip: (message, child) => PlannerTooltip(message: message, child: child),
+    richTooltip: (words, child) =>
+        PlannerTooltip(richMessage: Text(words), child: child),
+    iconButton: (name) => PlannerTooltip(
+      message: name,
+      child: PlannerIconButton(semanticLabel: name, onPressed: () {}),
+    ),
+  );
+}
+
+/// The key_signs library's example.
+void _keySigns() {
+  testKeySigns(
+    app: (home) => PlannerApp(home: home),
+    ownTypeface: (home) => PlannerApp(typeface: 'Mine', home: home),
+    parts: () => [const PlannerKbd('⌘')],
   );
 }
 
@@ -703,6 +965,14 @@ void main() {
     expect(_largeParts, isNotNull);
     expect(_avatarGroup, isNotNull);
     expect(_statusBar, isNotNull);
+    expect(_figures, isNotNull);
+    expect(_pageKeyboard, isNotNull);
+    expect(_sheetKeyboard, isNotNull);
+    expect(_swipeBack, isNotNull);
+    expect(_actionSheet, isNotNull);
+    expect(_menuSheet, isNotNull);
+    expect(_tooltip, isNotNull);
+    expect(_keySigns, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

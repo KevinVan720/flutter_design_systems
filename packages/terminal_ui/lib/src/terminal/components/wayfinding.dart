@@ -218,6 +218,7 @@ class TermPagination extends StatelessWidget {
     final prev = go != null && page > 1 ? () => go(page - 1) : null;
     final next = go != null && page < pageCount ? () => go(page + 1) : null;
     final rest = RawStyleOf([style, theme.components.pagination], const {});
+    final digits = RawWidgetsLocalizations.of(context);
     return LayoutBuilder(
       builder: (context, c) {
         // Every page a target a finger can hit (or a pointer's line): when
@@ -225,7 +226,7 @@ class TermPagination extends StatelessWidget {
         final floor = termMinTapTargetSize(context).width;
         double slot(int? p) => p == null
             ? grid.cols(3)
-            : math.max(floor, grid.cols('$p'.length + 3));
+            : math.max(floor, grid.cols(digits.formatDecimal(p).length + 3));
         final needed =
             2 * math.max(floor, grid.cols(3)) +
             _shown().fold(0.0, (sum, p) => sum + slot(p));
@@ -253,7 +254,7 @@ class TermPagination extends StatelessWidget {
                     horizontal: grid.cellWidth,
                   ),
                   child: Text(
-                    '$page/$pageCount',
+                    '${digits.formatDecimal(page)}/${digits.formatDecimal(pageCount)}',
                     semanticsLabel: words.pagePositionLabel(page, pageCount),
                   ),
                 )
@@ -305,7 +306,7 @@ class TermPagination extends StatelessWidget {
                               own,
                               Directionality.of(context),
                               TermCellLabel(
-                                label: Text('$p'),
+                                label: Text(digits.formatDecimal(p)),
                                 on: p == page,
                                 enabled: go != null,
                                 press: press,
@@ -1162,6 +1163,9 @@ class _RailColumn extends StatelessWidget {
 /// frames the app's own [body] instead (an `IndexedStack`, or a router's
 /// branches). Mount the app in a [TermHost] above either.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// TermScaffold(
 ///   topBar: const TermTopBar(title: Text('slipway')),
@@ -1284,13 +1288,15 @@ class TermScaffold extends StatelessWidget {
     if (destinations.isEmpty) {
       return ColoredBox(
         color: theme.background,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?topBar,
-            Expanded(child: body!),
-            ?footLine,
-          ],
+        child: RawAboveKeyboard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?topBar,
+              Expanded(child: _underBar(body!)),
+              ?footLine,
+            ],
+          ),
         ),
       );
     }
@@ -1369,6 +1375,7 @@ class TermScaffold extends StatelessWidget {
     // both.
     final shell = pages == null
         ? RawAdaptiveShell(
+            resizeToAvoidBottomInset: true,
             mode: mode,
             destinations: places,
             selectedIndex: selectedIndex,
@@ -1378,6 +1385,7 @@ class TermScaffold extends StatelessWidget {
             body: body!,
           )
         : RawAdaptiveShell.branches(
+            resizeToAvoidBottomInset: true,
             mode: mode,
             hideBarOnPush: hideBarOnPush,
             backBehavior: backBehavior,
@@ -1389,16 +1397,30 @@ class TermScaffold extends StatelessWidget {
             navigationBuilder: navigation,
             branches: pages,
           );
+    final frame = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ?topBar,
+        Expanded(child: _underBar(shell)),
+        if (!bar) ?footLine,
+      ],
+    );
     return ColoredBox(
       color: theme.background,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ?topBar,
-          Expanded(child: shell),
-          if (!bar) ?footLine,
-        ],
-      ),
+      // A phone's keyboard covers the window list. A status line at the
+      // screen's foot stands over it with the page.
+      child: bar || statusLine == null ? frame : RawAboveKeyboard(child: frame),
     );
   }
+
+  // The page, under a top bar that has kept clear of the status bar.
+  Widget _underBar(Widget page) => topBar == null
+      ? page
+      : Builder(
+          builder: (context) => MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: page,
+          ),
+        );
 }

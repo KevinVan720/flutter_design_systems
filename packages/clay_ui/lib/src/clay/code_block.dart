@@ -16,8 +16,8 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 /// ([ClayCodeBlock.lines]). It lies in a tray pressed into the page, its name
 /// and a copy button over it.
 ///
-/// It is set in Sono, a typeface with letters all as wide, that Clay brings
-/// along: the web has none. [style] and the theme's slot set another.
+/// It is set in Sono, a monospaced typeface that Clay brings along: the web has
+/// none. [style] and the theme's slot set another.
 ///
 /// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
 /// A line a change adds or

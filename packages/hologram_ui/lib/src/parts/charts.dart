@@ -441,7 +441,11 @@ class _Plot extends StatelessWidget {
 
     final names = labels;
     final count = names?.length ?? 0;
-    final line = _measure(context, '0', axis).height;
+    final line = _measure(
+      context,
+      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      axis,
+    ).height;
     // Bars as rows: their names stand in a column at the reading start,
     // seven ems at most whatever the text size.
     final nameWidth = horizontal && names != null
@@ -472,7 +476,14 @@ class _Plot extends StatelessWidget {
         // Larger text takes its labels' room from the plot: the chart grows
         // by it instead, so the plot keeps its height.
         : height +
-              2 * (line - _measure(context, '0', axis, scaled: false).height);
+              2 *
+                  (line -
+                      _measure(
+                        context,
+                        RawWidgetsLocalizations.of(context).formatDecimal(0),
+                        axis,
+                        scaled: false,
+                      ).height);
 
     final chart = RawChart(
       semanticLabel: semanticLabel,
@@ -777,7 +788,11 @@ class _Plot extends StatelessWidget {
       height: height,
       child: child,
     );
-    final lineH = _measure(context, '0', axis).height;
+    final lineH = _measure(
+      context,
+      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      axis,
+    ).height;
     // The value scale's figures, every second or third where they would
     // touch.
     if (horizontal) {
@@ -2126,7 +2141,11 @@ class HologramHeatmap extends StatelessWidget {
     final look = RawStyleOf([style, theme.heatmapStyle], const {});
     final axis = _axisStyle(theme, look);
     final ink = color ?? c.light;
-    final line = _measure(context, '0', axis).height;
+    final line = _measure(
+      context,
+      RawWidgetsLocalizations.of(context).formatDecimal(0),
+      axis,
+    ).height;
     final rowsWidth = math.min(
       6 * MediaQuery.textScalerOf(context).scale(axis.fontSize ?? 12),
       rowLabels.fold<double>(

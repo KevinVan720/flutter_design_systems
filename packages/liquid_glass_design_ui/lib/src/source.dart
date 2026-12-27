@@ -234,8 +234,11 @@ Rect placeOf(SourceBox source, BuildContext context) =>
     placeIn(source, Overlay.of(context).context.findRenderObject()!);
 
 /// Where [source] lies on what [over] draws.
-Rect placeIn(SourceBox source, RenderObject over) =>
-    source.localToGlobal(Offset.zero, ancestor: over) & source.size;
+Rect placeIn(SourceBox source, RenderObject over) => boxIn(source, over);
+
+/// Where [box] lies on what [over] draws, as large as it is drawn there: on a sheet short of its full height that is less than it is.
+Rect boxIn(RenderBox box, RenderObject over) =>
+    MatrixUtils.transformRect(box.getTransformTo(over), Offset.zero & box.size);
 
 /// The colour that fills [page], where it is one: what shows round the page as it is drawn back. Null where nothing plain does.
 Color? fillOf(BuildContext page) {

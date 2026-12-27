@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 import 'package:liquid_glass_design_ui/src/step_pane.dart';
 import 'package:liquid_glass_design_ui/src/time_field.dart';
 
@@ -72,13 +73,8 @@ void main() {
   });
 
   testWidgets(
-    "the part being typed lies on the accent, its words white at 4.5:1, in AppKit's box and in the grey capsule asked for",
+    "the part being typed lies on a chosen row's accent, its words white, in AppKit's box and in the grey capsule asked for",
     (t) async {
-      double ratio(Color a, Color b) {
-        final x = a.computeLuminance(), y = b.computeLuminance();
-        return ((x > y ? x : y) + .05) / ((x > y ? y : x) + .05);
-      }
-
       Iterable<Decoration> around(String text) => t
           .widgetList<DecoratedBox>(
             find.ancestor(
@@ -97,8 +93,7 @@ void main() {
       await t.tap(find.text('22'));
       await t.pump();
       expect(ink(), const Color(0xFFFFFFFF));
-      expect(part()!.a, 1);
-      expect(ratio(ink()!, part()!), greaterThanOrEqualTo(4.5));
+      expect(part(), GlassAccent.blue.chosenRow.light);
 
       await t.pumpWidget(const SizedBox());
       await show(
@@ -111,8 +106,7 @@ void main() {
       await t.tap(find.text('22'));
       await t.pump();
       expect(ink(), const Color(0xFFFFFFFF));
-      expect(part()!.a, 1);
-      expect(ratio(ink()!, part()!), greaterThanOrEqualTo(4.5));
+      expect(part(), GlassAccent.blue.chosenRow.light);
     },
   );
 

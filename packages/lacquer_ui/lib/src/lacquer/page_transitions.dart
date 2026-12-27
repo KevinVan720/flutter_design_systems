@@ -6,7 +6,6 @@ library;
 
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -284,9 +283,7 @@ class _LacquerPageRoute<T> extends PageRoute<T> with _LacquerTransitions<T> {
 
 // Lacquer's page change, its timing and its barrier for a page route.
 mixin _LacquerTransitions<T> on PageRoute<T> {
-  PageTransitionsBuilder get _builder =>
-      lacquerPageTransitions[defaultTargetPlatform] ??
-      const LacquerPageTransitionsBuilder();
+  static const _builder = LacquerPageTransitionsBuilder();
 
   @override
   Color? get barrierColor => null;
@@ -306,11 +303,6 @@ mixin _LacquerTransitions<T> on PageRoute<T> {
     Animation<double> animation,
     Animation<double> secondaryAnimation,
     Widget child,
-  ) => _builder.buildTransitions<T>(
-    this,
-    context,
-    animation,
-    secondaryAnimation,
-    child,
-  );
+  ) => (lacquerPageTransitions[RawPlatformScope.of(context)] ?? _builder)
+      .buildTransitions<T>(this, context, animation, secondaryAnimation, child);
 }

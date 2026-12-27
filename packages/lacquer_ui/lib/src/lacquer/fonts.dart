@@ -18,9 +18,9 @@ const String lacquerTextFamily = 'Jost';
 /// Lacquer's Arabic: Amiri, a naskh, the fallback under both typefaces.
 const String lacquerArabicFamily = 'Amiri';
 
-/// The typeface of code, its letters all as wide, a typewriter's: Courier
-/// Prime (OFL), Regular, in a smaller file with Latin letters and signs. A
-/// browser has none of its own to give.
+/// The typeface of code, monospaced like a typewriter's: Courier Prime (OFL),
+/// Regular, in a smaller file with Latin letters and signs. A browser has none
+/// of its own to give.
 const String lacquerCodeFamily = 'Courier Prime';
 
 /// Jost's and Marcellus's capitals as a fraction of their size (700 over

@@ -301,7 +301,7 @@ class RawToaster extends StatefulWidget {
   final ShortcutActivator? focusShortcut;
 
   /// How a toast comes and goes: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
+  /// or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it. Null:
   /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
   /// [dampingRatio] and [stiffness] when given.
   final RawMotion? motion;
@@ -647,7 +647,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
       record.presence = AnimationController.unbounded(vsync: this);
       record.shown = true;
       _shown.add(record);
-      record.presence!.springTo(1, _spring());
+      _run(record.presence!, 1);
       _restartTimer(record);
       changed = true;
     }
@@ -667,8 +667,15 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
     }
   }
 
-  SpringDescription _spring() =>
-      RawMotionPolicy.of(context).springOf(widget._token);
+  TickerFuture _run(AnimationController presence, double target) =>
+      presence.animateWith(
+        RawMotionPolicy.of(context).simulationOf(
+          widget._token,
+          from: presence.value,
+          to: target,
+          velocity: presence.velocity,
+        ),
+      );
 
   bool _held(_ToastRecord record) {
     final duration = record.toast.duration;
@@ -735,7 +742,7 @@ class RawToasterState extends State<RawToaster> with TickerProviderStateMixin {
       _remove(record);
     } else {
       setState(() {});
-      record.presence!.springTo(0, _spring()).whenComplete(() {
+      _run(record.presence!, 0).whenComplete(() {
         if (mounted && _shown.contains(record)) _remove(record);
       });
     }

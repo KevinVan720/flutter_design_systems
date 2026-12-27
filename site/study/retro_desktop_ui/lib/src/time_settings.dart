@@ -399,13 +399,7 @@ extension _Timesheet on _WorkspaceState {
     // Not in a phone's bar: it opens from Today, and the window's box closes
     // it there.
     return onPhone
-        ? PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) go(Place.today);
-            },
-            child: settings,
-          )
+        ? StintBack.place(onBack: () => go(Place.today), child: settings)
         : settings;
   }
 }

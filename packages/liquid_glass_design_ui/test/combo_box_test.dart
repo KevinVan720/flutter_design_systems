@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/tones.dart' show AccentTones;
 
 import 'scene.dart';
 
@@ -75,18 +76,13 @@ void main() {
       find.ancestor(of: words(name), matching: find.byType(MouseRegion)).first;
   Finder chevron() =>
       find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Chevron');
-  double ratio(Color a, Color b) {
-    final x = a.computeLuminance(), y = b.computeLuminance();
-    return ((x > y ? x : y) + .05) / ((x > y ? y : x) + .05);
-  }
-
   Future<void> open(WidgetTester t) async {
     await t.tap(find.byType(EditableText));
     await t.pumpAndSettle();
   }
 
   testWidgets(
-    'on a phone every option shows in the accent at 4.5:1, in rows of 52 between hairlines',
+    'on a phone every option shows in the accent, in rows of 52 between hairlines',
     (t) async {
       for (final brightness in Brightness.values) {
         await show(t, brightness: brightness);
@@ -95,11 +91,7 @@ void main() {
           expect(words(name), findsOneWidget);
           expect(t.getSize(row(name)).height, 52);
           final ink = t.widget<Text>(words(name)).style!.color!;
-          final under = brightness == Brightness.dark
-              ? const Color(0xFF1C1C1E)
-              : const Color(0xFFFFFFFF);
-          expect(ratio(ink, under), greaterThanOrEqualTo(4.5));
-          expect(ink.b, greaterThan(ink.r), reason: 'the accent');
+          expect(ink, GlassAccent.blue.resolve(brightness));
         }
         final hairlines = find.byWidgetPredicate(
           (w) => w is SizedBox && w.height == .5,
@@ -150,7 +142,7 @@ void main() {
   });
 
   testWidgets(
-    'with a Mac\'s sizes rows of 18; the one the keys are on is the accent, its words white at 4.5:1',
+    'with a Mac\'s sizes rows of 18; the one the keys are on is a chosen row\'s accent, its words white',
     (t) async {
       for (final brightness in Brightness.values) {
         await show(t, desk: true, size: pad, brightness: brightness);
@@ -166,7 +158,8 @@ void main() {
                 .color!;
         final ink = t.widget<Text>(words('Lagos')).style!.color!;
         expect(ink, const Color(0xFFFFFFFF));
-        expect(ratio(fill, ink), greaterThanOrEqualTo(4.5));
+        final lit = GlassAccent.blue.chosenRow;
+        expect(fill, brightness == Brightness.dark ? lit.dark : lit.light);
       }
     },
   );

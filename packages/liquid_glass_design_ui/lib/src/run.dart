@@ -21,6 +21,12 @@ void raise(OverlayPortalController portal, State state) =>
 
 /// A value on a spring.
 class Run {
+  /// A share of something, or with [points] a place or a length on the screen.
+  Run({this.points = false});
+
+  /// Whether it is counted in points: then it is there once less than a hundredth of one is left, which nobody sees.
+  final bool points;
+
   /// Where it is.
   double x = 0;
 
@@ -51,7 +57,12 @@ class Run {
       x,
       goal,
       (speed == null ? v : speed * (goal - x)) + push,
-      tolerance: const Tolerance(distance: 1e-3, velocity: 1e-2),
+      tolerance: points
+          ? Tolerance(
+              distance: .01,
+              velocity: .01 * math.sqrt(spring.stiffness / spring.mass),
+            )
+          : const Tolerance(distance: 1e-3, velocity: 1e-2),
     );
   }
 

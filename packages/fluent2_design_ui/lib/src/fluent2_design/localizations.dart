@@ -679,6 +679,35 @@ class _Fluent2LocalizationsShared extends Fluent2LocalizationsEn {
   String pageOf(int page, int count) => _words.positionLabel(page, count);
 
   @override
+  String pageNumber(int page) => _words.formatDecimal(page);
+
+  @override
+  String stepOf(int step, int steps) => _words.tourStepLabel(step, steps);
+
+  @override
+  String morePlacesCount(int count) =>
+      [morePlaces, _words.formatDecimal(count)].join(_words.listSeparator);
+
+  @override
+  String notificationsUnread(int count) =>
+      [notifications, _words.newCountLabel(count)].join(_words.listSeparator);
+
+  @override
+  String ratedOutOf(String value, int max) => ratingValue(value, max);
+
+  @override
+  String ratingValue(String value, int max) {
+    final score = _words.parseDecimal(value);
+    return score == null
+        ? super.ratingValue(value, max)
+        : _words.ratingValueLabel(score.toDouble(), max);
+  }
+
+  @override
+  String namesAndMore(String names, int more) =>
+      [names, '+${_words.formatDecimal(more)}'].join(_words.listSeparator);
+
+  @override
   String get chooseTime => _words.timePickerDialHelpText;
 
   @override

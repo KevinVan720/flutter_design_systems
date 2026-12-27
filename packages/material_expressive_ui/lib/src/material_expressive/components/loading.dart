@@ -372,7 +372,8 @@ class _ExpressiveLoadingIndicatorState extends State<ExpressiveLoadingIndicator>
       label: widget.semanticLabel,
       value: progress == null
           ? null
-          : '${(progress.clamp(0.0, 1.0) * 100).round()}%',
+          : RawWidgetsLocalizations.of(context)
+                .formatPercent(progress.clamp(0.0, 1.0)),
       child: indicator,
     );
   }

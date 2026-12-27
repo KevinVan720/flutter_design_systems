@@ -178,12 +178,12 @@ void main() {
           await t.pumpAndSettle();
           final (disc, ink) = seenAt(t, await see(t), 0);
           final accent = switch ((dark, contrast)) {
-            // On an iPhone a little of the glass's light lies on it by night.
+            // On an iPhone a little of the glass's light lies on it in the dark.
             (true, false) when !mac => const Color(0xFF13A4FF),
             (true, true) when !mac => const Color(0xFF6FCBFF),
             (true, false) => GlassAccent.blue.dark,
             (false, false) => GlassAccent.blue.light,
-            // White words with more contrast want light mode's, on a Mac by night too.
+            // White words with more contrast want light mode's, on a Mac in the dark too.
             (_, true) => GlassAccent.blue.highContrastLight,
           };
           expect(
@@ -345,7 +345,7 @@ void main() {
     }
   });
 
-  // Apple's on a Mac: 254 to 232 by day and 69 to 93 by night under the light a press brings, on a disc as one that is on has.
+  // Apple's on a Mac: 254 to 232 in the light and 69 to 93 in the dark under the light a press brings, on a disc as one that is on has.
   testWidgets("held with a mouse on a Mac, its place is marked, on or off", (
     t,
   ) async {

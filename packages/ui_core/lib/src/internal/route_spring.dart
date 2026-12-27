@@ -36,7 +36,7 @@ bool reduceMotionNow(BuildContext context) =>
     motionModeNow(context) != RawMotionMode.full;
 
 /// A route's motion: one token, run as a spring
-/// ([RawMotionPolicy.springOf]), drives the route's controller, which
+/// ([RawMotionPolicy.simulationOf]), drives the route's controller, which
 /// Flutter keeps inside 0 to 1 (its barrier and its lifecycle read it), and
 /// [presence], the same spring unclamped, so a panel shows an underdamped
 /// token's overshoot. Closing (to 0) runs on the close token, the open token
@@ -96,11 +96,14 @@ class RouteSpring {
   /// The spring the route runs at [context] now: [closing], the close
   /// token's. Under Reduce Motion either is a short fade on the effects
   /// spring.
-  SpringDescription springAt(BuildContext context, {bool closing = false}) {
+  SpringDescription springAt(BuildContext context, {bool closing = false}) =>
+      _policyAt(context)
+          .springOf(closing ? closeMotion : motion, effects: reduced);
+
+  RawMotionPolicy _policyAt(BuildContext context) {
     final mode = motionModeNow(context);
     reduced = mode != RawMotionMode.full;
-    return RawMotionPolicy(mode: mode)
-        .springOf(closing ? closeMotion : motion, effects: reduced);
+    return RawMotionPolicy(mode: mode);
   }
 
   /// The simulation from where the route is to [to], at [velocity] (route
@@ -113,11 +116,13 @@ class RouteSpring {
     double? velocity,
   }) {
     final c = _controller!;
-    return _simulation = rawSpringSimulation(
-      springAt(context, closing: to <= 0),
+    final policy = _policyAt(context);
+    return _simulation = policy.simulationOf(
+      to <= 0 ? closeMotion : motion,
       from: c.value,
       to: to,
       velocity: velocity ?? _takeCarry() ?? c.velocity,
+      effects: reduced,
     );
   }
 

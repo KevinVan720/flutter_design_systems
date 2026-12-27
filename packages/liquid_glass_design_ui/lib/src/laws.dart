@@ -253,8 +253,8 @@ class GlassLaws {
 
   /// The most light the glass gives back, from 0 to 1, so that white words on it can be read; 0 for no limit.
   ///
-  /// Dark glass that is [read]: over it words at 85 percent keep 4.5:1, on glass of any colour. Clear glass with [white] words: where the
-  /// page around is bright it gets darker under them, in the page's own colours, so that they keep 4.5:1; small bright points may give back
+  /// Dark glass that is [read]: over it words at 85 percent read well, on glass of any colour. Clear glass with [white] words: where the
+  /// page around is bright it gets darker under them, in the page's own colours, so that they read well; small bright points may give back
   /// .18 (our own rule: Apple asks the app to dim its page).
   double get lightest => switch (kind) {
     GlassKind.clear => white && !dense && !contrast && tint == null ? .15 : 0,
@@ -383,7 +383,7 @@ class GlassLaws {
   List<double> get _milky {
     final own = _tone, milk = optics?.milk ?? 0;
     if (milk == 0 || kind == GlassKind.clear) return _clarified(own);
-    // Milky glass goes towards one even tone of its own over that much of the way: a light milk by day, a dark one by night.
+    // Milky glass goes towards one even tone of its own over that much of the way: a light milk in the light, a dark one in the dark.
     final even = dark ? .3 : .955, t = _clarified(own);
     return [
       for (var i = 0; i < 8; i++) t[i] + ((i == 0 ? even : 0) - t[i]) * milk,
@@ -796,7 +796,7 @@ class GlassLaws {
   };
 
   /// The fill of a part off glass ([glass] false): [plain] made opaque, so that nothing of the page shows through it, and a [column]'s the grey
-  /// its glass takes over a white page by day and over one of 30 by night (228 and 38), so that it still stands apart from the page. A
+  /// its glass takes over a white page in the light and over one of 30 in the dark (228 and 38), so that it still stands apart from the page. A
   /// sidebar lays its cool tint over it as over its glass: 228, 233, 237 and 39, 43, 47, as on glass over Stint's page. Ours: Apple's
   /// sidebar has no such face.
   ui.Color get opaque => column
@@ -894,7 +894,8 @@ class GlassLaws {
       : 16;
 
   /// [softBlur] with [amount] of tint (see GlassScope.tintAmount): wider towards the tinted end, as Apple's glass frosts the page more
-  /// there than its scatter alone does (measured: a tab bar's blur goes from 4 points at the default to 25 by day and 19 by night at the end).
+  /// there than its scatter alone does (measured: a tab bar's blur goes from 4 points at the default to 25 in the light and 19 in the dark at the
+  /// end).
   double softBlurAt(double amount) =>
       amount <= .4 || kind == GlassKind.clear || dense
       ? softBlur
@@ -902,7 +903,7 @@ class GlassLaws {
 
   // How far [amount] of tint (see GlassScope.tintAmount) takes the glass's tone towards its own, as a share of the way: light glass towards
   // white, dark glass towards its tone over black, and below 0 away from it, towards the page. Measured on iOS 27.2 at five stops of Apple's
-  // slider, on a tab bar, buttons, a search field, a menu and a sheet over a photo, white and black: by day all glass moves alike, by night
+  // slider, on a tab bar, buttons, a search field, a menu and a sheet over a photo, white and black: in the light all glass moves alike, in the dark
   // small glass keeps its tone on the clear side and changes its blur alone. Clear glass keeps its tone, and so does glass of less
   // transparency or more contrast.
   double _toneShare(double amount) {
@@ -934,6 +935,20 @@ class GlassLaws {
   // more of the page's detail under it, towards the tinted end less, down to none.
   double _frostShift(double amount) =>
       dense || kind == GlassKind.clear ? 0 : amount * (amount < 0 ? .8 : 1);
+
+  // What clear glass shows of the page, as `pane.glsl` takes it, with [amount] of tint (see GlassScope.tintAmount). Towards the tinted end it
+  // goes over evenly to its soft colours alone, with none of the page's detail left there; towards the clear end it gets sharper.
+  List<double> _clearScatter(double amount) {
+    final sharper = .9 * math.max(-amount, 0),
+        less = 1 - sharper,
+        dip = .49 * (1 - ((thinnest - 100) / 180).clamp(0, 1));
+    return [
+      1 - (1 - .433) * less,
+      .387 * less,
+      dip * less,
+      math.max(amount, 0),
+    ];
+  }
 
   /// How far around itself the glass takes [softBlur] from, or null for the whole page.
   double? get sight => switch (kind) {
@@ -998,7 +1013,7 @@ class GlassLaws {
       dense
           ? [2 * dpr, 0, 0, 0]
           : clear
-          ? [.433, .387, .49 * (1 - ((thinnest - 100) / 180).clamp(0, 1)), 0]
+          ? _clearScatter(amount)
           : [detailBlur * dpr, ...light],
     );
     put(t);
@@ -1094,7 +1109,7 @@ class GlassLaws {
   /// Whether words on it are light, by [wordInk] where it knows; that a touched piece lights up the glass it has flowed into as one body
   /// with it; how many boxes words and symbols lie in; how [thin] a layer of the material it is as a large pane. How strongly a thin film's
   /// colours show along the rim while it is touched, how soft its rim is, how frosted it is, and one place to fill out the four. Then each
-  /// box, its middle and half its size: dyed glass keeps a brightness its words read on at 4.5:1, and other glass frosts and turns towards
+  /// box, its middle and half its size: dyed glass keeps a brightness its words read well on, and other glass frosts and turns towards
   /// the opposite of their ink as far as that takes, over the stretch they take up (see shaders/pane.glsl).
   List<double> material(double own) {
     final o = optics;

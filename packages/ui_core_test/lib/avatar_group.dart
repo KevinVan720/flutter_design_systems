@@ -55,6 +55,9 @@ const List<AvatarGroupPerson> avatarGroupPeople = [
 /// * the letters stand inside their own avatar, and a count reads "+2" in both
 ///   directions;
 /// * all avatars are one size, and none reaches out of the group.
+///
+/// And the group is as wide as it asks for: in an [IntrinsicWidth] it keeps to
+/// one line.
 void testAvatarGroup({
   required Widget Function(Widget child) app,
   required Widget Function(List<AvatarGroupPerson> people, double size) group,
@@ -107,6 +110,28 @@ void testAvatarGroup({
       }
     });
   }
+
+  testWidgets('an avatar group is as wide as it asks for', (tester) async {
+    Future<Size> size(Widget Function(Widget child) round) async {
+      await tester.pumpWidget(
+        app(
+          Center(
+            child: round(
+              KeyedSubtree(
+                key: _group,
+                child: group(avatarGroupPeople, sizes.first),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return tester.getSize(find.byKey(_group));
+    }
+
+    final free = await size((child) => child);
+    expect(await size((child) => IntrinsicWidth(child: child)), free);
+  });
 }
 
 const _group = ValueKey('the tested avatar group');
@@ -174,6 +199,7 @@ String _px(double value) => value.toStringAsFixed(1);
 RenderObject? _rowIn(RenderObject object) {
   if (object is RenderStack && object.childCount > 2) return object;
   if (object is RenderFlex && object.childCount > 2) return object;
+  if (object is RenderWrap && object.childCount > 2) return object;
   RenderObject? found;
   object.visitChildren((child) => found ??= _rowIn(child));
   return found;

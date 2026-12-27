@@ -433,7 +433,10 @@ class _GlassPopoverState extends State<GlassPopover>
     now == null ? flow.vanish(moves) : flow.fold(moves, to: _placeOf(now));
   }
 
-  Rect _placeOf(GlassSourceBox glass) => placeOf(glass, context).shift(-_inset);
+  Rect _placeOf(GlassSourceBox glass) {
+    _flow!.sourceSize = glass.size;
+    return placeOf(glass, context).shift(-_inset);
+  }
 
   void _giveBack() {
     final back = _back;

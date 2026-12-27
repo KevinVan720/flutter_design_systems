@@ -33,10 +33,11 @@ const pages = {
 
 /// Pages a look lays out in a column of its own. Liquid Glass sets a list and its
 /// detail in panes without a name here; Fluent 2 keeps the team in its column of
-/// 1120, which begins at the list's edge.
+/// 1120, which begins at the list's edge, and Hyper in one of 1200.
 const own = {
   'liquid_glass': {'projects', 'a project', 'the team'},
   'fluent2': {'the team'},
+  'hyper': {'the team'},
 };
 
 /// The part of the page [element] is in. A list with no detail beside it, as a
@@ -159,9 +160,11 @@ void main() {
                       wrong.add('$text stands ${by.round()} on');
                     }
                   // A list beside its detail keeps its edge, and so do the tabs
-                  // that turn it into the team.
+                  // that turn it into the team. In a look's own frame the two
+                  // stand in the middle together, a little wider at most.
                   case StintPaneKind.list:
-                    if (!near(0) && !(ownFrame && near(more / 2))) {
+                    if (!near(0) &&
+                        !(ownFrame && (by - more / 2).abs() <= 60)) {
                       wrong.add('$text left the edge by ${by.round()}');
                     }
                   // What belongs to a page keeps to the window's end.

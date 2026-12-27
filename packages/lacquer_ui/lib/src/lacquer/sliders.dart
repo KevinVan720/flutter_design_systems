@@ -683,7 +683,9 @@ class _LacquerProgressBarState extends State<LacquerProgressBar>
     );
     return Semantics(
       label: widget.semanticLabel,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       child: SizedBox(
         height: box.height,
         width: box.width,

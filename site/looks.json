@@ -12,7 +12,15 @@
       "lab": "Lab bench",
       "toy": "Toy radio",
       "desk": "Mixing desk",
-      "calculator": "Pocket calculator"
+      "calculator": "Pocket calculator",
+      "bakelite": "Bakelite"
+    },
+    "styleCredits": {
+      "bakelite": {
+        "after": "Bevel",
+        "url": "https://bevel-ui.vercel.app",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -88,6 +96,22 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "bakelite": [
+        {
+          "id": "bakelite_green",
+          "name": "Jade",
+          "day": [
+            "#c4401f",
+            "#9dbe94"
+          ],
+          "night": [
+            "#f2a73b",
+            "#17291e"
+          ]
+        }
+      ]
+    },
     "parts": {
       "ApplianceHousing": "appliance_ui/ApplianceHousing-class.html",
       "ApplianceKnob": "appliance_ui/ApplianceKnob-class.html",
@@ -97,7 +121,8 @@
       "lab": "appliance_presets.dart#labStyle",
       "toy": "appliance_presets.dart#toyStyle",
       "desk": "appliance_presets.dart#deskStyle",
-      "calculator": "appliance_presets.dart#calculatorStyle"
+      "calculator": "appliance_presets.dart#calculatorStyle",
+      "bakelite": "appliance_presets.dart#bakeliteStyle"
     }
   },
   "backlit": {
@@ -205,7 +230,7 @@
     "recipeSources": {}
   },
   "brutal": {
-    "name": "Brutal",
+    "name": "Brutalism",
     "group": "distinctive",
     "package": "brutal_ui",
     "swatch": "#dc5145",
@@ -358,14 +383,14 @@
     }
   },
   "carbon": {
-    "name": "Carbon",
+    "name": "IBM Carbon",
     "group": "general",
     "package": "carbon_ui",
     "swatch": "#0f62fe",
     "fontLoader": "carbonLoadFonts",
     "theme": "CarbonThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Carbon’s sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
+    "sheetNote": "The sheet opens above the bottom bar on a phone; from 1024 px wide it opens as the dialog.",
     "note": "An independent Flutter implementation of IBM's Carbon Design System, not affiliated with or endorsed by IBM.",
     "styles": {
       "default": "White",
@@ -489,7 +514,7 @@
   },
   "civic": {
     "name": "Civic",
-    "group": "general",
+    "group": "distinctive",
     "package": "civic_ui",
     "swatch": "#24784b",
     "fontLoader": "civicLoadFonts",
@@ -579,7 +604,7 @@
     }
   },
   "clay": {
-    "name": "Clay",
+    "name": "Claymorphism",
     "group": "distinctive",
     "package": "clay_ui",
     "swatch": "#ff7a5c",
@@ -592,7 +617,15 @@
       "toy": "Puffy toy",
       "studio": "Studio lavender",
       "candy": "Glossy candy",
-      "paper": "Paper cut"
+      "paper": "Paper cut",
+      "cushion": "Cushion"
+    },
+    "styleCredits": {
+      "cushion": {
+        "after": "1st-Pouf",
+        "url": "https://1st-pouf.worksonmy.dev",
+        "licence": "MIT"
+      }
     },
     "paletteOptions": [
       {
@@ -668,6 +701,34 @@
         ]
       }
     ],
+    "stylePalettes": {
+      "cushion": [
+        {
+          "id": "cushion_lilac",
+          "name": "Lilac",
+          "day": [
+            "#c9a8ff",
+            "#f0e9ff"
+          ],
+          "night": [
+            "#c9a8ff",
+            "#14121d"
+          ]
+        },
+        {
+          "id": "cushion_peach",
+          "name": "Peach",
+          "day": [
+            "#ffb690",
+            "#ffeee4"
+          ],
+          "night": [
+            "#ffb690",
+            "#1b1411"
+          ]
+        }
+      ]
+    },
     "parts": {
       "ClaySurface": "clay_ui/ClaySurface-class.html",
       "ClayWell": "clay_ui/ClayWell-class.html"
@@ -677,7 +738,8 @@
       "toy": "clay_presets.dart#toyStyle",
       "studio": "clay_presets.dart#studioStyle",
       "candy": "clay_presets.dart#candyStyle",
-      "paper": "clay_presets.dart#paperStyle"
+      "paper": "clay_presets.dart#paperStyle",
+      "cushion": "clay_presets.dart#cushionStyle"
     }
   },
   "comic": {
@@ -807,14 +869,14 @@
     }
   },
   "cyberdeck": {
-    "name": "Cyberdeck",
+    "name": "Cyberpunk",
     "group": "themed",
     "package": "cyberdeck_ui",
     "swatch": "#cdbd00",
     "fontLoader": "cyberdeckLoadFonts",
     "theme": "CyberdeckThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Cyberdeck’s sheet opens above the bottom bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
+    "sheetNote": "The sheet opens above the bottom bar on phones; from 600 px wide it opens as a dialog in the middle of the window.",
     "styles": {
       "default": "Default",
       "quiet_ops": "Quiet ops",
@@ -918,7 +980,7 @@
     }
   },
   "fluent2": {
-    "name": "Fluent 2",
+    "name": "Fluent",
     "group": "general",
     "package": "fluent2_design_ui",
     "swatch": "#2468ad",
@@ -1021,14 +1083,14 @@
     "tapFloor": "Fluent’s own"
   },
   "frosted": {
-    "name": "Frosted",
+    "name": "Frosted Glass",
     "group": "general",
     "package": "frosted_ui",
     "swatch": "#2a2935",
     "fontLoader": "frostedLoadFonts",
     "theme": "FrostedThemeData",
     "sheetOnBar": true,
-    "corners": "Frosted’s glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
+    "corners": "The glass panes use four matching corners. Change their radius with the theme’s shape scheme.",
     "styles": {
       "default": "Default",
       "studio": "Studio",
@@ -1333,6 +1395,116 @@
       "plain": "hologram_presets.dart"
     }
   },
+  "hyper": {
+    "name": "HyperOS",
+    "group": "general",
+    "package": "hyper_ui",
+    "swatch": "#3482ff",
+    "fontLoader": "hyperLoadFonts",
+    "theme": "HyperThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after HyperOS 4, not affiliated with or endorsed by Xiaomi.",
+    "version": "0.1.0",
+    "presetPage": "tasks",
+    "styles": {
+      "default": "Default",
+      "compact": "Compact",
+      "square": "Square",
+      "tint": "Tint"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#3482ff",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#4788ff",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#f2660a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#ff7a1f",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#12a05f",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#1fb871",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#6a5ae8",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#8577f5",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#e5407a",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#f05a8e",
+          "#242424",
+          "#000000"
+        ]
+      },
+      {
+        "id": "graphite",
+        "name": "Graphite",
+        "day": [
+          "#3c4048",
+          "#ffffff",
+          "#f3f3f3"
+        ],
+        "night": [
+          "#d5d8de",
+          "#242424",
+          "#000000"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {
+      "compact": "hyper_presets.dart#compactTheme",
+      "square": "hyper_presets.dart#squareTheme",
+      "tint": "hyper_presets.dart#tintTheme"
+    }
+  },
   "keycap": {
     "name": "Keycap",
     "group": "themed",
@@ -1448,14 +1620,14 @@
     }
   },
   "lacquer": {
-    "name": "Lacquer",
+    "name": "Art Deco",
     "group": "distinctive",
     "package": "lacquer_ui",
     "swatch": "#c9a35b",
     "fontLoader": "lacquerLoadFonts",
     "theme": "LacquerThemeData",
     "sheetOnBar": true,
-    "sheetNote": "Lacquer’s sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
+    "sheetNote": "The sheet opens above the scaffold’s navigation bar on a phone; from 1024 px wide it opens as the dialog.",
     "styles": {
       "default": "Default",
       "salon": "Salon",
@@ -1812,7 +1984,7 @@
     "recipeSources": {}
   },
   "material_expressive": {
-    "name": "Material Expressive",
+    "name": "Material 3 Expressive",
     "group": "general",
     "package": "material_expressive_ui",
     "swatch": "#728044",
@@ -2399,6 +2571,240 @@
           "#a4a9b2",
           "#8b9099",
           "#d8dbe1"
+        ]
+      }
+    ],
+    "parts": {},
+    "recipeSources": {}
+  },
+  "nothing": {
+    "name": "Nothing OS",
+    "group": "general",
+    "package": "nothing_ui",
+    "swatch": "#1c1c1c",
+    "fontLoader": "nothingLoadFonts",
+    "theme": "NothingThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after Nothing OS 5, not affiliated with or endorsed by Nothing Technology.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Dots and slab",
+      "plain": "Plain",
+      "square": "Square"
+    },
+    "paletteOptions": [
+      {
+        "id": "yellow",
+        "name": "Yellow",
+        "day": [
+          "#fec700",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#fec700",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "red",
+        "name": "Red",
+        "day": [
+          "#d71921",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#d71921",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "orange",
+        "name": "Orange",
+        "day": [
+          "#ff7a1a",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#ff7a1a",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "green",
+        "name": "Green",
+        "day": [
+          "#7bc96f",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#7bc96f",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#8fb6f0",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#8fb6f0",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      },
+      {
+        "id": "violet",
+        "name": "Violet",
+        "day": [
+          "#b69cf0",
+          "#000000",
+          "#fcfcfc",
+          "#f1f1f1"
+        ],
+        "night": [
+          "#b69cf0",
+          "#ffffff",
+          "#303030",
+          "#1b1b1b"
+        ]
+      }
+    ],
+    "settings": {
+      "accent": "the one colour. The hand of a timer, the bar that plays now, a new badge and the button of NothingButton.accent have it. Words and icons on it turn black or white, whichever is easier to read.",
+      "titles": "the typeface of page names. A narrow slab serif by default, or the typeface of all other words.",
+      "figures": "the typeface of large figures. Dots by default, or the typeface of all other words.",
+      "corners": "how round each kind of part is: buttons, fields, groups of rows, cards, dialogs, menus and sheets. NothingCorners.all gives them all one radius.",
+      "density": "how large everything is. comfortable has rows of 52 and words of 18, compact rows of 44 and words of 15. Without it a phone and a tablet get the first and a desktop window from 900 wide the second.",
+      "typeface": "the typeface of every word but page names. Geist by default.",
+      "glyphs": "the small icons that the parts draw themselves: arrows, ticks, crosses.",
+      "buttonStyle": "the colours, corners, edge, padding and text of every button. Each other kind of part has such a style too, such as cardStyle and menuStyle."
+    },
+    "parts": {
+      "NothingDotPicture": "nothing_ui/NothingDotPicture-class.html",
+      "NothingSliverAppBar": "nothing_ui/NothingSliverAppBar-class.html",
+      "NothingSliverPage": "nothing_ui/NothingSliverPage-class.html",
+      "NothingStyle": "nothing_ui/NothingStyle-class.html"
+    },
+    "recipeSources": {}
+  },
+  "one_ui": {
+    "name": "One UI",
+    "group": "general",
+    "package": "one_design_ui",
+    "swatch": "#387aff",
+    "fontLoader": "oneLoadFonts",
+    "theme": "OneThemeData",
+    "sheetOnBar": true,
+    "note": "An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung.",
+    "version": "0.1.0",
+    "styles": {
+      "default": "Default",
+      "compact": "Compact"
+    },
+    "paletteOptions": [
+      {
+        "id": "blue",
+        "name": "Blue",
+        "day": [
+          "#387aff",
+          "#fcfcfe",
+          "#f3f3f5"
+        ],
+        "night": [
+          "#387aff",
+          "#171719",
+          "#000000"
+        ]
+      },
+      {
+        "id": "meadow",
+        "name": "Meadow",
+        "day": [
+          "#3d8b58",
+          "#f9fafc",
+          "#eaeeed"
+        ],
+        "night": [
+          "#459d64",
+          "#191e1d",
+          "#000000"
+        ]
+      },
+      {
+        "id": "clay",
+        "name": "Clay",
+        "day": [
+          "#bc633c",
+          "#fbfafb",
+          "#f0ecec"
+        ],
+        "night": [
+          "#c87752",
+          "#201c1c",
+          "#000000"
+        ]
+      },
+      {
+        "id": "plum",
+        "name": "Plum",
+        "day": [
+          "#9468be",
+          "#fafafd",
+          "#eeecf2"
+        ],
+        "night": [
+          "#a17cc6",
+          "#1e1c22",
+          "#000000"
+        ]
+      },
+      {
+        "id": "rose",
+        "name": "Rose",
+        "day": [
+          "#ca527a",
+          "#fbf9fc",
+          "#f1ebef"
+        ],
+        "night": [
+          "#d16b8d",
+          "#201b1f",
+          "#000000"
+        ]
+      },
+      {
+        "id": "slate",
+        "name": "Slate",
+        "day": [
+          "#677e99",
+          "#fafafc",
+          "#ecedf0"
+        ],
+        "night": [
+          "#7a8ea6",
+          "#1c1d20",
+          "#000000"
         ]
       }
     ],

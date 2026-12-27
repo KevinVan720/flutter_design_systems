@@ -180,7 +180,10 @@ class TermProgressBar extends StatelessWidget {
     final ink = color ?? own.backgroundColor ?? theme.accent;
     final track = own.sideColor ?? theme.rule;
     final v = value;
-    final percent = v == null ? null : '${(v.clamp(0, 1) * 100).round()}%';
+    final percent = v == null
+        ? null
+        : RawWidgetsLocalizations.of(context)
+              .formatPercent(v.clamp(0, 1).toDouble());
     return termSized(
       own,
       Semantics(

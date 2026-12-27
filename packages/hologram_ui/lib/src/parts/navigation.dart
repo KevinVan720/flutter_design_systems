@@ -678,6 +678,9 @@ class HologramNavigationRail extends StatelessWidget {
 /// the foot under 600, a rail to 1024, a sidebar past it. Built on ui_core's
 /// `RawAdaptiveShell`, which keeps the places' keyboard order and semantics.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// HologramScaffold(
 ///   destinations: const [HologramDestination(icon: Icon(LucideIcons.house), label: 'Today'), ...],
@@ -881,6 +884,7 @@ class HologramScaffold extends StatelessWidget {
     final pages = branches;
     final Widget shell = pages != null
         ? RawAdaptiveShell.branches(
+            resizeToAvoidBottomInset: true,
             navigationMotion: theme.motion.travel,
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,
@@ -898,6 +902,7 @@ class HologramScaffold extends StatelessWidget {
             ],
           )
         : RawAdaptiveShell(
+            resizeToAvoidBottomInset: true,
             navigationMotion: theme.motion.travel,
             modeForWidth: modeForWidth,
             showNavigation: showNavigation,

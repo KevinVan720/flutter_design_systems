@@ -95,10 +95,18 @@ class _BrutalLocalizationsShared extends BrutalLocalizations {
   String get selectPageLabel => _shared.selectAllButtonLabel;
 
   @override
+  String rowCount(int count) =>
+      '${_shared.formatDecimal(count)} ${count == 1 ? 'row' : 'rows'}';
+
+  @override
   String get busyLabel => _shared.loadingLabel;
 
   @override
   String stepOf(int step, int count) => _shared.tourStepLabel(step, count);
+
+  @override
+  String andMore(String names, int more) =>
+      '$names${_shared.listSeparator}+${_shared.formatDecimal(more)}';
 
   @override
   String rangeLabel(String from, String to) =>

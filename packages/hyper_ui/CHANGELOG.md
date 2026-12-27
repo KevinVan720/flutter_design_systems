@@ -1,0 +1,41 @@
+## 0.2.1
+
+- A screen reader hears the name of any control once where its `HyperTooltip` says the same, not only an icon button's.
+- The words of a tooltip that shows are no longer on the page a second time for a screen reader: the control says them.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
+## 0.2.0
+
+- `HyperSlideToConfirm` and `HyperHoldToConfirm`, for a step that should not happen by accident. The slide's knob grows
+  as high as its track while it is held. `onConfirm` may take its time and may fail: the part shows both.
+- `HyperMentions` round a text field: people after @, commands after /, each one piece of the text on a pale tint.
+- `HyperThumbnail` and `showHyperImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or pull
+  it away to close it. A tap hides the bars.
+- `HyperBoard`: columns of cards that move with a mouse, a finger or the keyboard. The card in the hand is glass.
+- `HyperThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
+- `suggestion` on `HyperTextField`: how the text could go on, fainter than what is typed.
+- `HyperDataTable.detailBuilder`: rows that open to show more under them.
+- `HyperMeter.parts`: a meter of several parts, each in its own colour.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A field at the foot of a page stands over a phone's keyboard, with the bar under the page and without.
+- A long `HyperActionSheet` ends under the status bar and scrolls.
+- A `HyperTooltip` shows also where it says its `HyperIconButton`'s own name, and where it has only a `richMessage`.
+  Neither came up.
+
+## 0.1.0
+
+The first release of the HyperOS look: controls in white groups on pale grey, with one blue and large, quiet titles.
+
+- `HyperApp` and `HyperThemeData`, light and dark, with Reddit Sans for every word and Geist Mono for code.
+- `HyperFeel` changes the accent, the corners, how a card gives way, the press, the shadows and the glass: for the app,
+  for one kind of component or for a single one.
+- A large title that shrinks into its bar, a floating bar with a pill to carry, a list at a wide window's side, menus
+  that grow out of their button, and pages that follow the finger back.
+- `HyperScene` puts a picture behind a page: cards, buttons and bars on it are glass.
+- Every component works by finger, pointer, keyboard and screen reader, from right to left and at 200 % text, and
+  follows Reduce Motion and Increase Contrast.
+- It is built on ui_core 3.16.0.

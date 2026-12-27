@@ -113,7 +113,7 @@ void main() {
         expect(knob.size.height, about(mac ? 20 : 24), reason: 'knob ${knob}');
         expect(track.right - knob.right, about(2), reason: 'in from the end');
         expect(knob.top - track.top, about(2), reason: 'in from the top');
-        // Off, the track over a white page by day and a black one by night, where the knob isn't.
+        // Off, the track over a white page in the light and a black one in the dark, where the knob isn't.
         seen = await show(
           t,
           switched(false),

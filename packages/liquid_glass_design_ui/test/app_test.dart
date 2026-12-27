@@ -37,7 +37,7 @@ void main() {
   }
 
   testWidgets(
-    'a page on the glass\'s ground: white by day, words in black, ui_core\'s words, and the glass is drawn',
+    'a page on the glass\'s ground: white in the light, words in black, ui_core\'s words, and the glass is drawn',
     (t) async {
       await ready(t);
       await t.pumpWidget(app());
@@ -79,7 +79,7 @@ void main() {
     expect(ink, const Color(0xFFFFFFFF));
   });
 
-  testWidgets('by night the page is black and the words white', (t) async {
+  testWidgets('in the dark the page is black and the words white', (t) async {
     await ready(t);
     await t.pumpWidget(app(brightness: Brightness.dark));
     await t.pumpAndSettle();

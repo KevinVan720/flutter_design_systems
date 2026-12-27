@@ -46,9 +46,9 @@ TextStyle _body(
 }) => TextStyle(
   inherit: false,
   fontFamily: theme.textTheme.titleMedium.fontFamily,
-  fontFamilyFallback: theme.fontFamilyFallback.isEmpty
-      ? null
-      : theme.fontFamilyFallback,
+  fontFamilyFallback: rawWithKeySigns(
+    theme.fontFamilyFallback.isEmpty ? null : theme.fontFamilyFallback,
+  ),
   fontSize: fontSize,
   fontWeight: FontWeight.w400,
   letterSpacing: letterSpacing,

@@ -141,7 +141,7 @@ void main() {
   }
 
   for (final by in _From.values) {
-    // By day the field alone tells the fault; in the dark all of these pass with it too, as black is hardly a step away there.
+    // In the light the field alone tells the fault; in the dark all of these pass with it too, as black is hardly a step away there.
     for (final dark in [false, true]) {
       for (final MapEntry(key: what, value: all) in parts.entries) {
         testWidgets('$what, ${by.name}${dark ? ', dark' : ''}', (t) async {

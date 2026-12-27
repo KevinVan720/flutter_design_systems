@@ -6,7 +6,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'programs.dart';
 
 /// A look at the page: [part] of it, in device pixels, blurred by [sigma] points, or as it is where that is 0. Where [within] is given, nothing
-/// outside that is seen in it: its edge is carried on. One that is [mirrored] sees the page once more beyond its sides, the other way round.
+/// outside that is seen in it: its edge is carried on. One that is [mirrored] sees the page once more beyond its sides, the other way round, and
+/// beyond the top and the foot of [within] too.
 typedef PageLook = ({
   ui.Rect part,
   double sigma,
@@ -193,8 +194,8 @@ class Strips extends Held {
     _mean([
       for (final (look, strip, over) in looks) ...[
         (look.sigma, strip, look.within, look.mirrored),
-        if (over?.whole case (final sigma, final strip))
-          (sigma, strip, null, true),
+        if (over?.whole case (final sigma, final strip, final within))
+          (sigma, strip, within, true),
       ],
     ]);
     final tones = [
@@ -228,13 +229,15 @@ class Strips extends Held {
               mirrored: look.mirrored,
             ),
           );
-          over?.draw(c, to, (sigma, strip, alpha) {
+          over?.draw(c, to, (alpha) {
+            final (sigma, strip, within) = over.whole!;
             shaders.add(
               _blur(
                 c,
                 to,
                 sigma,
                 strip,
+                within: within,
                 mirrored: true,
                 alpha: alpha,
                 by: places[i].$3,
@@ -349,35 +352,50 @@ class Strips extends Held {
         void read(ui.Rect to) => _shaders.add(
           _read(c, to, strip, strip.map(within), many: by, fall: -1 / by),
         );
-        read(part);
         if (mirrored) {
-          final seen = within?.intersect(strip.part) ?? strip.part,
-                  // Whole pixels only: the one that the right side lies in stays as it is.
-                  right =
-                  part.left +
-                  ((seen.right - part.left) / all - 1e-6).ceil() * all;
-          for (final (side, from, to) in [
-            (seen.left, part.left, seen.left),
-            (seen.right, right, part.left + at.width * all),
-          ]) {
-            c
-              ..save()
-              ..clipRect(
-                ui.Rect.fromLTRB(from, part.top, to, part.bottom),
-                doAntiAlias: false,
-              )
-              ..translate(2 * side, 0)
-              ..scale(-1, 1);
-            read(
-              ui.Rect.fromLTRB(
-                2 * side - to,
-                part.top,
-                2 * side - from,
-                part.bottom,
-              ),
-            );
-            c.restore();
+          final seen = within?.intersect(strip.part) ?? strip.part;
+          // Itself, and mirrored about each end. Whole pixels only: the one that the far end lies in stays as it is.
+          List<(double?, double, double)> along(
+            double from,
+            double to,
+            double first,
+            double last,
+          ) => [
+            (null, from, to),
+            (first, from, first),
+            (last, from + ((last - from) / all - 1e-6).ceil() * all, to),
+          ];
+          final right = part.left + at.width * all,
+              foot = part.top + at.height * all,
+              down = along(part.top, foot, seen.top, seen.bottom);
+          for (final (y, top, bottom) in within == null ? down.take(1) : down) {
+            for (final (x, left, right) in along(
+              part.left,
+              right,
+              seen.left,
+              seen.right,
+            )) {
+              c
+                ..save()
+                ..clipRect(
+                  ui.Rect.fromLTRB(left, top, right, bottom),
+                  doAntiAlias: false,
+                )
+                ..translate(2 * (x ?? 0), 2 * (y ?? 0))
+                ..scale(x == null ? 1 : -1, y == null ? 1 : -1);
+              read(
+                ui.Rect.fromLTRB(
+                  x == null ? left : 2 * x - right,
+                  y == null ? top : 2 * y - bottom,
+                  x == null ? right : 2 * x - left,
+                  y == null ? bottom : 2 * y - top,
+                ),
+              );
+              c.restore();
+            }
           }
+        } else {
+          read(part);
         }
         c.restore();
       }
@@ -425,16 +443,12 @@ class Strips extends Held {
 
 /// What lies over a part of the page that glass looks at, drawn into each of its looks.
 abstract interface class PageCover {
-  /// A wide blur of the page that it takes, in points, and the strip that is made from.
-  (double, Spot)? get whole;
+  /// A wide blur of the page that it takes, in points, the strip that is made from, and the only part of the page that is seen in it, if not all.
+  (double, Spot, ui.Rect?)? get whole;
 
-  /// Draws what of the page itself shows in it on [c], whose units are the page's device pixels, over [to]. [blurred] draws the page there
-  /// blurred, as strongly as it is told.
-  void draw(
-    ui.Canvas c,
-    ui.Rect to,
-    void Function(double sigma, Spot strip, double alpha) blurred,
-  );
+  /// Draws what of the page itself shows in it on [c], whose units are the page's device pixels, over [to]. [blurred] draws the [whole] there, as
+  /// strongly as it is told.
+  void draw(ui.Canvas c, ui.Rect to, void Function(double alpha) blurred);
 
   /// What it does to the colours of the page in a look over [to], if anything.
   ui.ColorFilter? toneFor(ui.Rect to);

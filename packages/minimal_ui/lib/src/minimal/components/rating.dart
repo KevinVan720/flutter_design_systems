@@ -234,7 +234,8 @@ class _MinimalRatingState extends State<MinimalRating> {
         readOnly: !live,
         itemCount: widget.max,
         semanticLabel: widget.semanticLabel,
-        semanticFormatterCallback: (v) => l.ratingOf(_format(v), widget.max),
+        semanticFormatterCallback: (v) =>
+            l.ratingOf(_format(context, v), widget.max),
         focusNode: node,
         autofocus: widget.autofocus,
         itemBuilder: (context, item) {
@@ -300,8 +301,9 @@ class _MinimalRatingState extends State<MinimalRating> {
     return (rtl ? widget.max - 1 - i : i) + 1;
   }
 
-  static String _format(double v) =>
-      v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+  static String _format(BuildContext context, double v) =>
+      RawWidgetsLocalizations.of(context)
+          .formatDecimal((v * 10).roundToDouble() / 10);
 }
 
 class _Star extends StatelessWidget {

@@ -110,9 +110,11 @@ class _Entry extends StatelessWidget {
           style: _materialBody
               .copyWith(
                 fontFamily: theme.typeface.fontFamily,
-                fontFamilyFallback: theme.typeface.fallback.isEmpty
-                    ? null
-                    : theme.typeface.fallback,
+                fontFamilyFallback: rawWithKeySigns(
+                  theme.typeface.fallback.isEmpty
+                      ? null
+                      : theme.typeface.fallback,
+                ),
               )
               .merge(words),
           cursorColor: c.indicator,

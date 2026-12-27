@@ -471,7 +471,7 @@ void main() {
   });
 
   // On glass of a colour of its own the names are white, or black on a light colour, and the chosen tab lies on a lighter step of the colour
-  // that its name reads on at 4.5:1: along the bottom, along the top and upright.
+  // that its name reads well on: along the bottom, along the top and upright.
   for (final (look, tint, ink) in [
     ('violet', const Color(0xFF6A3FD0), 255),
     ('yellow', const Color(0xFFFFD60A), 0),

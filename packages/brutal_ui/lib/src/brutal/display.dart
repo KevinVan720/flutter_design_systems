@@ -1226,7 +1226,7 @@ class BrutalAvatarGroup extends StatelessWidget {
                     ),
                     child: Center(
                       child: Text(
-                        '+$more',
+                        '+${RawWidgetsLocalizations.of(context).formatDecimal(more)}',
                         // "+2" in either direction.
                         textDirection: TextDirection.ltr,
                         maxLines: 1,
@@ -1830,7 +1830,8 @@ class BrutalMeter extends StatelessWidget {
     final f = (value / max).clamp(0.0, 1.0);
     final over = high != null && value >= high!;
     final full = (f * cells).round();
-    final words = valueText ?? '${(f * 100).round()}%';
+    final words =
+        valueText ?? RawWidgetsLocalizations.of(context).formatPercent(f);
     return Semantics(
       label: brutalTextOf(label),
       value: words,

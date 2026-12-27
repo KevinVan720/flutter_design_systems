@@ -290,53 +290,60 @@ class _Column extends StatelessWidget {
             : null,
         child: Padding(
           padding: EdgeInsets.all(line.width),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 56),
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(
-                    ComicSpace.near,
-                    ComicSpace.close,
-                    ComicSpace.close,
-                    ComicSpace.close,
-                  ),
-                  child: Row(
-                    spacing: ComicSpace.close,
-                    children: [
-                      Expanded(
-                        child: Semantics(
-                          header: true,
-                          child:
-                              column.labelWidget ??
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: ComicWholeWords(
-                                  child: ComicCaption(
-                                    Text(column.label),
-                                    free: true,
-                                    tone: details.isTarget
-                                        ? ComicSpeaker.currentUser
-                                        : ComicSpeaker.narrator,
+          // The cards that scroll stay inside the line, round its corners.
+          child: ClipPath(
+            clipper: ShapeBorderClipper(
+              shape: shape,
+              textDirection: Directionality.of(context),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 56),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(
+                      ComicSpace.near,
+                      ComicSpace.close,
+                      ComicSpace.close,
+                      ComicSpace.close,
+                    ),
+                    child: Row(
+                      spacing: ComicSpace.close,
+                      children: [
+                        Expanded(
+                          child: Semantics(
+                            header: true,
+                            child:
+                                column.labelWidget ??
+                                Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: ComicWholeWords(
+                                    child: ComicCaption(
+                                      Text(column.label),
+                                      free: true,
+                                      tone: details.isTarget
+                                          ? ComicSpeaker.currentUser
+                                          : ComicSpeaker.narrator,
+                                    ),
                                   ),
                                 ),
-                              ),
+                          ),
                         ),
-                      ),
-                      if (column.labelWidget == null)
-                        Text(
-                          RawWidgetsLocalizations.of(context)
-                              .formatDecimal(details.count),
-                          style: t.type.title.tabular,
-                        ),
-                      ?column.trailing,
-                    ],
+                        if (column.labelWidget == null)
+                          Text(
+                            RawWidgetsLocalizations.of(context)
+                                .formatDecimal(details.count),
+                            style: t.type.title.tabular,
+                          ),
+                        ?column.trailing,
+                      ],
+                    ),
                   ),
                 ),
-              ),
-              Expanded(child: child),
-            ],
+                Expanded(child: child),
+              ],
+            ),
           ),
         ),
       ),

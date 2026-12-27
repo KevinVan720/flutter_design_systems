@@ -8,14 +8,14 @@ import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
 import 'package:liquid_glass_design_ui_example/catalogue.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
-// With Increase Contrast on, every word and icon of every part of the catalogue reaches WCAG 2's AA levels: words 4.5:1, large or bold
-// words and icons 3:1. With it off the look keeps Apple's own greys and blues, some of which are under those levels, as Apple's are.
+// With Increase Contrast on, every word and icon of every part of the catalogue reads well. With it off the look keeps Apple's own greys
+// and blues, some of which are fainter, as Apple's are.
 //
 // A widget test does not draw glass (its shader needs the engine's GPU), so words on glass are read against the page under it, which is
 // not what anyone sees: those readings are left out here.
 //
-// With MORE=false it reads the page as it is by default and only writes the readings under those levels to OUT, for the provenance file's
-// list of Apple's own colours.
+// With MORE=false it reads the page as it is by default and only writes the faintest readings to OUT, for the provenance file's list of
+// Apple's own colours.
 void main() {
   const only = String.fromEnvironment('COMBO'),
       more = bool.fromEnvironment('MORE', defaultValue: true);
@@ -79,7 +79,7 @@ void main() {
           await Scrollable.ensureVisible(t.element(at), alignment: .5);
           await t.pump(const Duration(milliseconds: 600));
           // Words over a glass face, and words drawn as a step from what lies under them, which the check reads as the step's own grey (the
-          // tone test holds those at 4.5:1 with more contrast).
+          // tone test holds those with more contrast).
           final faces = [
             for (final face in const [Glass, GlassGroup])
               for (final e

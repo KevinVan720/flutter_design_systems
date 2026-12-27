@@ -201,7 +201,9 @@ class ExpressiveTextTheme with Diagnosticable {
       // through `package`, which would prefix the fallback families too:
       // those are the app's own.
       fontFamily: face.fontFamily,
-      fontFamilyFallback: face.fallback.isEmpty ? null : face.fallback,
+      fontFamilyFallback: rawWithKeySigns(
+        face.fallback.isEmpty ? null : face.fallback,
+      ),
       fontSize: size,
       fontWeight: weight,
       letterSpacing: token.letterSpacing,

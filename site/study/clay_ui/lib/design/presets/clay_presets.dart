@@ -124,7 +124,7 @@ class ClayPresetPalette {
     required this.colors,
   });
 
-  /// A short id (`cushion_mint`).
+  /// A short id (`cushion_lilac`).
   final String id;
 
   /// Its name as a person reads it.
@@ -328,22 +328,8 @@ ClayThemeData cushionStyle(ClayColors colors) => ClayThemeData(
   ),
 );
 
-/// Cushion's colours: a lilac key on a pale lilac ground.
+/// Cushion's colours: a mint key on a pale mint ground.
 ClayColors cushionColors(Brightness brightness) => _stuffed(
-  brightness,
-  accent: const Color(0xFFC9A8FF),
-  words: const Color(0xFF3A2E5C),
-  wordsQuiet: const Color(0xFF6A5C92),
-  ground: const Color(0xFFF0E9FF),
-  seam: const Color(0xFF7A5CC4),
-  well: const Color(0xFFE4DAFA),
-  darkGround: const Color(0xFF14121D),
-  darkPiece: const Color(0xFF25222F),
-  darkWell: const Color(0xFF0E0C15),
-);
-
-/// Cushion in mint.
-ClayColors cushionMintColors(Brightness brightness) => _stuffed(
   brightness,
   accent: const Color(0xFF9BE3C0),
   words: const Color(0xFF1F4637),
@@ -354,6 +340,20 @@ ClayColors cushionMintColors(Brightness brightness) => _stuffed(
   darkGround: const Color(0xFF101815),
   darkPiece: const Color(0xFF1E2A25),
   darkWell: const Color(0xFF0B110F),
+);
+
+/// Cushion in lilac.
+ClayColors cushionLilacColors(Brightness brightness) => _stuffed(
+  brightness,
+  accent: const Color(0xFFC9A8FF),
+  words: const Color(0xFF3A2E5C),
+  wordsQuiet: const Color(0xFF6A5C92),
+  ground: const Color(0xFFF0E9FF),
+  seam: const Color(0xFF7A5CC4),
+  well: const Color(0xFFE4DAFA),
+  darkGround: const Color(0xFF14121D),
+  darkPiece: const Color(0xFF25222F),
+  darkWell: const Color(0xFF0E0C15),
 );
 
 /// Cushion in peach.
@@ -372,11 +372,11 @@ ClayColors cushionPeachColors(Brightness brightness) => _stuffed(
 
 /// Cushion's palettes: what it is covered in.
 const cushionPalettes = <ClayPresetPalette>[
-  ClayPresetPalette(id: 'cushion', name: 'Lilac', colors: cushionColors),
+  ClayPresetPalette(id: 'cushion', name: 'Mint', colors: cushionColors),
   ClayPresetPalette(
-    id: 'cushion_mint',
-    name: 'Mint',
-    colors: cushionMintColors,
+    id: 'cushion_lilac',
+    name: 'Lilac',
+    colors: cushionLilacColors,
   ),
   ClayPresetPalette(
     id: 'cushion_peach',
@@ -410,6 +410,7 @@ ClayColors _stuffed(
           clay: darkPiece,
           clayShade: const Color(0xFF000000),
           well: darkWell,
+          textSecondary: Color.lerp(accent, const Color(0xFFBDBDBD), 0.6),
           accentText: accent,
         )
       : colors.copyWith(

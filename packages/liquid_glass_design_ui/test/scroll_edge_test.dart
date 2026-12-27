@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:liquid_glass_design_ui/liquid_glass_design_ui.dart';
+import 'package:liquid_glass_design_ui/src/page.dart' show PageLayer;
 import 'package:liquid_glass_design_ui/src/scroll_edge.dart';
 
 import 'scene.dart';
@@ -106,10 +107,10 @@ void main() {
       const [(Offset(8, 20), 10.5, 2.0), (Offset(300, 60), 19.0, 2.0)],
     ),
     (
-      'columns on white: a third of black and white through a veil of 232',
+      'columns on white',
       columns(const Color(0xFFFFFFFF)),
       0.0,
-      const [(Offset(216, 80), 160.0, 5.0), (Offset(264, 80), 239.0, 3.0)],
+      const [(Offset(216, 80), 160.0, 5.0), (Offset(264, 80), 239.0, 6.0)],
     ),
   ]) {
     testWidgets('the edge under a top bar over $name, as iOS', (t) async {
@@ -164,19 +165,133 @@ void main() {
     return see(t);
   }
 
-  // What iOS 27.2 shows over red under its own (hard) edge: 130, 2, 2 by night, 255, 129, 129 by day; without the stronger colours it would
-  // be 116, 8, 8 and 255, 141, 141.
+  // What iOS 27.2 shows over red under its own (hard) edge: 130, 2, 2 on a dark page, 255, 129, 129 on a light one; without the stronger
+  // colours it would be 109, 8, 8 and 255, 136, 136.
   testWidgets('under a hard edge red stays as strong as on iOS', (t) async {
     const red = ColoredBox(color: Color(0xFFFF0000));
     final night = await edgeOver(t, red, dark: 1);
-    expect(night.colour(const Offset(195, 30))[0], closeTo(137, 5));
-    expect(night.colour(const Offset(195, 30))[1], closeTo(2, 3));
+    expect(night.colour(const Offset(195, 30))[0], closeTo(130, 3));
+    expect(night.colour(const Offset(195, 30))[1], closeTo(2, 2));
     final day = await edgeOver(t, red, dark: 0);
     expect(day.colour(const Offset(195, 30))[0], 255);
-    expect(day.colour(const Offset(195, 30))[1], closeTo(134, 4));
+    expect(day.colour(const Offset(195, 30))[1], closeTo(129, 2));
   });
 
-  // iOS 27.2's soft edge under a bar whose foot is at 101: the page's own colour at .50 by day and .60 by night, .17 and .20 of it at the
+  // Apple's over plain pages: 136 and 255 on a light one, 8 and 110 on a dark one, and a last row of pixels a tenth black or a tenth white.
+  testWidgets('a hard edge ends with a line', (t) async {
+    for (final (page, dark, band, line) in const [
+      (Color(0xFF000000), 0.0, 136, 123),
+      (Color(0xFFFFFFFF), 0.0, 255, 230),
+      (Color(0xFF000000), 1.0, 8, 33),
+      (Color(0xFFFFFFFF), 1.0, 110, 124),
+    ]) {
+      final seen = await edgeOver(t, ColoredBox(color: page), dark: dark);
+      final why = '$page, dark $dark';
+      expect(seen.at(const Offset(195, 50)), closeTo(band, 2), reason: why);
+      expect(seen.at(const Offset(195, 99)), closeTo(band, 2), reason: why);
+      expect(seen.at(const Offset(195, 100)), closeTo(line, 2), reason: why);
+      expect(
+        seen.at(const Offset(195, 101)),
+        closeTo(page.r * 255, .1),
+        reason: why,
+      );
+    }
+  });
+
+  // On Apple's a 48-point square of colour at the side tints the whole height of the band beside it, and nothing of it is seen 200 points away.
+  testWidgets('under a hard edge colours spread, and words melt away', (
+    t,
+  ) async {
+    const white = ColoredBox(color: Color(0xFFFFFFFF));
+    Widget square(double top) => Stack(
+      fit: StackFit.expand,
+      children: [
+        white,
+        Positioned(
+          left: 20,
+          top: top,
+          width: 48,
+          height: 48,
+          child: const ColoredBox(color: Color(0xFFFF9500)),
+        ),
+      ],
+    );
+    final under = await edgeOver(t, square(26), dark: 0);
+    double blue(Seen seen, double x, double y) =>
+        seen.colour(Offset(x, y))[2].toDouble();
+    expect(blue(under, 2, 50), lessThan(246), reason: 'out to the side');
+    expect(blue(under, 86, 50), lessThan(250));
+    expect(blue(under, 300, 50), 255);
+    // Below the band it isn't seen in it at all, however near.
+    final below = await edgeOver(t, square(108), dark: 0);
+    expect(blue(below, 44, 60), 255);
+    expect(blue(below, 44, 98), 255);
+
+    // A line of words: strokes two points wide, two apart.
+    final words = await edgeOver(
+      t,
+      Stack(
+        fit: StackFit.expand,
+        children: [
+          white,
+          for (var x = 0; x < 20; x++)
+            Positioned(
+              left: 100.0 + 4 * x,
+              top: 40,
+              width: 2,
+              height: 12,
+              child: const ColoredBox(color: Color(0xFF000000)),
+            ),
+        ],
+      ),
+      dark: 0,
+    );
+    expect(words.at(const Offset(141, 46)), inInclusiveRange(218, 252));
+  });
+
+  // Its wide blur sees the band alone, so that little more of the page than that has to be drawn for it.
+  testWidgets('a hard edge captures no more than its band needs', (t) async {
+    await edgeOver(t, const ColoredBox(color: Color(0xFFFFFFFF)), dark: 0);
+    final part = t.layers.whereType<PageLayer>().single.captured.single;
+    expect(part.height, lessThanOrEqualTo(128));
+  });
+
+  testWidgets('it comes in evenly', (t) async {
+    Future<Seen> at(double shown) async {
+      await ready(t, size: const Size(390, 300));
+      await t.pumpWidget(
+        stage(
+          Stack(
+            children: [
+              const Positioned.fill(
+                child: ColoredBox(color: Color(0xFF000000)),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 101,
+                child: GlassScrollEdge(dark: 0, shown: shown),
+              ),
+            ],
+          ),
+        ),
+      );
+      return see(t);
+    }
+
+    for (final (shown, band, line) in const [
+      (.25, 34, 33),
+      (.5, 68, 65),
+      (1.0, 136, 123),
+    ]) {
+      final seen = await at(shown);
+      expect(seen.at(const Offset(195, 50)), closeTo(band, 2));
+      expect(seen.at(const Offset(195, 100)), closeTo(line, 2));
+    }
+  });
+
+  // iOS 27.2's soft edge under a bar whose foot is at 101: the page's own colour at .50 in the light and .60 in the dark, .17 and .20 of it at the
   // foot, and nothing 34 points past it.
   testWidgets(
     'a soft edge is the page\'s own colour, thinning out past the bar\'s foot',

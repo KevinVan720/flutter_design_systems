@@ -3,7 +3,6 @@
 /// clears and redraws. Nothing slides in from elsewhere.
 library;
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -136,7 +135,7 @@ class TermPageRoute<T> extends PageRoute<T> {
     Animation<double> secondaryAnimation,
     Widget child,
   ) =>
-      (termPageTransitions[defaultTargetPlatform] ??
+      (termPageTransitions[RawPlatformScope.of(context)] ??
               const TermPageTransitionsBuilder())
           .buildTransitions(
             this,

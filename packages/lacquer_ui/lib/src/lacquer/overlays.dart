@@ -752,6 +752,8 @@ Future<T?> _showLacquerSheet<T>({
   final theme = LacquerTheme.of(context);
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: RawMotion.spring(
         dampingRatio: LacquerMotion.of(context).panelSpring.dampingRatio,
         stiffness: LacquerMotion.of(context).panelSpring.stiffness,
@@ -1085,6 +1087,7 @@ class _ActionSheet<T> extends StatelessWidget {
       const EdgeInsets.fromLTRB(24, 28, 24, 16),
       foot: false,
     );
+    final sides = EdgeInsets.only(left: room.left, right: room.right);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: LacquerSheet.maxWidth),
       child: Semantics(
@@ -1092,56 +1095,87 @@ class _ActionSheet<T> extends StatelessWidget {
         child: LacquerPanel(
           foot: false,
           style: _panelOf(layered, frame),
-          child: Padding(
-            padding: room.copyWith(bottom: room.bottom + pad.bottom),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (title != null)
-                  Semantics(
-                    header: true,
-                    child: lacquerText(
-                      title!,
-                      caps: true,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.label.copyWith(color: c.accent),
+          child: RawScrollingBody(
+            controller: _SheetScroll.of(context),
+            // A button at least.
+            minChildHeight: lacquerFieldRoom(context),
+            padding: EdgeInsets.only(
+              top: room.top,
+              bottom: room.bottom + pad.bottom,
+            ),
+            top: title == null && message == null
+                ? null
+                : Padding(
+                    padding: sides,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (title != null)
+                          Semantics(
+                            header: true,
+                            child: lacquerText(
+                              title!,
+                              caps: true,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.label.copyWith(
+                                color: c.accent,
+                              ),
+                            ),
+                          ),
+                        if (message != null) ...[
+                          const SizedBox(height: LacquerSpacing.small),
+                          lacquerText(
+                            message!,
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.secondary.copyWith(
+                              color: c.textMuted,
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: LacquerSpacing.large),
+                      ],
                     ),
                   ),
-                if (message != null) ...[
+            bottom: Padding(
+              padding: sides,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  SizedBox(
+                    height: theme.stroke,
+                    child: ColoredBox(color: c.line),
+                  ),
                   const SizedBox(height: LacquerSpacing.small),
-                  lacquerText(
-                    message!,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.secondary.copyWith(
-                      color: c.textMuted,
+                  LacquerButton.text(
+                    onPressed: () => navigator.pop(),
+                    child: Text(cancelLabel),
+                  ),
+                ],
+              ),
+            ),
+            // The buttons' shadows have the sheet's sides to fall on.
+            child: Padding(
+              padding:
+                  sides + const EdgeInsets.only(bottom: LacquerSpacing.regular),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final (i, a) in actions.indexed) ...[
+                    if (i > 0) const SizedBox(height: LacquerSpacing.small),
+                    LacquerButton(
+                      icon: a.icon,
+                      isDestructiveAction: a.isDestructiveAction,
+                      onPressed: a.enabled
+                          ? () => navigator.pop<T>(a.value)
+                          : null,
+                      child: a.label,
                     ),
-                  ),
+                  ],
                 ],
-                if (title != null || message != null)
-                  const SizedBox(height: LacquerSpacing.large),
-                for (final (i, a) in actions.indexed) ...[
-                  if (i > 0) const SizedBox(height: LacquerSpacing.small),
-                  LacquerButton(
-                    icon: a.icon,
-                    isDestructiveAction: a.isDestructiveAction,
-                    onPressed: a.enabled
-                        ? () => navigator.pop<T>(a.value)
-                        : null,
-                    child: a.label,
-                  ),
-                ],
-                const SizedBox(height: LacquerSpacing.regular),
-                SizedBox(
-                  height: theme.stroke,
-                  child: ColoredBox(color: c.line),
-                ),
-                const SizedBox(height: LacquerSpacing.small),
-                LacquerButton.text(
-                  onPressed: () => navigator.pop(),
-                  child: Text(cancelLabel),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -56,8 +56,9 @@ class CivicTooltip extends StatelessWidget {
   /// What a finger does to show it: a long press by default.
   final TooltipTriggerMode triggerMode;
 
-  /// Whether a screen reader is left without [message]: only where [child]
-  /// already says it (its label is the message).
+  /// Whether a screen reader is left without [message]: where [child] already
+  /// says it in other words. A message that repeats [child]'s name is left out
+  /// without it.
   final bool excludeFromSemantics;
 
   /// Overrides for this tooltip's look.
@@ -77,11 +78,11 @@ class CivicTooltip extends StatelessWidget {
     // nowhere to float the tip: the child keeps its words for a reader.
     if (Overlay.maybeOf(context) == null) {
       if (excludeFromSemantics) return child;
-      return MergeSemantics(
+      return RawTooltipSemantics(
         child: Semantics(tooltip: message, child: child),
       );
     }
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: RawTooltipPlacement(
         placement: RawPopoverPlacement(
           side: side,

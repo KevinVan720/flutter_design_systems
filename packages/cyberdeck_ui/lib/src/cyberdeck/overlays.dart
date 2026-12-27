@@ -637,6 +637,8 @@ Future<T?> showCyberdeckBottomSheet<T>({
   }
   return Navigator.of(context, rootNavigator: true).push<T>(
     RawBottomSheetRoute<T>(
+      // Clear of a phone's status bar.
+      useSafeArea: true,
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1000),
       barrierColor: theme.colors.scrim,
       barrierDismissible: barrierDismissible,
@@ -1542,60 +1544,58 @@ class CyberdeckTooltip extends StatelessWidget {
       shape: layered.shape,
       borderRadius: layered.borderRadius,
     );
-    return MergeSemantics(
+    return RawTooltipSemantics(
       child: _DeckTipGuard(
-        builder: (context, hidden) => RawTooltipFocusTrigger(
-          child: RawTooltipPlacement(
-            builder: (context, positionDelegate) => RawTooltip(
-              semanticsTooltip: words,
-              hoverDelay: const Duration(milliseconds: 450),
-              positionDelegate: positionDelegate,
-              tooltipBuilder: (context, animation) => hidden
-                  ? const SizedBox.shrink()
-                  : FadeTransition(
-                      opacity: animation,
-                      child: ExcludeSemantics(
-                        child: ConstrainedBox(
-                          constraints: cyberdeckConstraints(
-                            layered,
-                            maxWidth: math.max(240, least?.width ?? 0),
-                          ),
-                          child: DecoratedBox(
-                            decoration: ShapeDecoration(
-                              color: layered.backgroundColor ?? c.text,
-                              shape: border.copyWith(
-                                side:
-                                    layered.side ??
-                                    BorderSide(
-                                      color: layered.sideColor ?? c.fillEdge,
-                                      width: theme.stroke,
-                                    ),
-                              ),
+        builder: (context, hidden) => RawTooltipPlacement(
+          builder: (context, positionDelegate) => RawTooltip(
+            semanticsTooltip: words,
+            hoverDelay: const Duration(milliseconds: 450),
+            positionDelegate: positionDelegate,
+            tooltipBuilder: (context, animation) => hidden
+                ? const SizedBox.shrink()
+                : FadeTransition(
+                    opacity: animation,
+                    child: ExcludeSemantics(
+                      child: ConstrainedBox(
+                        constraints: cyberdeckConstraints(
+                          layered,
+                          maxWidth: math.max(240, least?.width ?? 0),
+                        ),
+                        child: DecoratedBox(
+                          decoration: ShapeDecoration(
+                            color: layered.backgroundColor ?? c.text,
+                            shape: border.copyWith(
+                              side:
+                                  layered.side ??
+                                  BorderSide(
+                                    color: layered.sideColor ?? c.fillEdge,
+                                    width: theme.stroke,
+                                  ),
                             ),
-                            child: Padding(
-                              padding:
-                                  layered.padding(Directionality.of(context)) ??
-                                  const EdgeInsets.symmetric(
-                                    horizontal: CyberdeckSpacing.small,
-                                    vertical: CyberdeckSpacing.tight,
-                                  ),
-                              child: Text.rich(
-                                richMessage ?? TextSpan(text: message),
-                                style: cyberdeckTextOf(
-                                  theme.textTheme.caption.copyWith(
-                                    color:
-                                        layered.foregroundColor ?? c.background,
-                                  ),
-                                  layered.textStyle,
+                          ),
+                          child: Padding(
+                            padding:
+                                layered.padding(Directionality.of(context)) ??
+                                const EdgeInsets.symmetric(
+                                  horizontal: CyberdeckSpacing.small,
+                                  vertical: CyberdeckSpacing.tight,
                                 ),
+                            child: Text.rich(
+                              richMessage ?? TextSpan(text: message),
+                              style: cyberdeckTextOf(
+                                theme.textTheme.caption.copyWith(
+                                  color:
+                                      layered.foregroundColor ?? c.background,
+                                ),
+                                layered.textStyle,
                               ),
                             ),
                           ),
                         ),
                       ),
                     ),
-              child: child,
-            ),
+                  ),
+            child: RawTooltipFocusTrigger(child: child),
           ),
         ),
       ),

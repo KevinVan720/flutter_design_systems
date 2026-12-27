@@ -1,3 +1,18 @@
+## 5.6.0
+
+### Added
+
+- `StudioIconButton`, `StudioTransportKey` and a round `StudioFloatingKey` show their `tooltip` over the key while a
+  mouse rests on it or the keyboard is on it. Until now only a screen reader heard it. A `StudioTooltip` you put round
+  the key shows in its place.
+
+### Fixed
+
+- A screen reader hears a control's name once where its `StudioTooltip` says the same.
+- A `StudioTooltip` in a toast no longer fails for want of an overlay: a screen reader hears its words.
+- On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
+  fetched a font for them.
+
 ## 5.5.0
 
 ### Added
@@ -5,13 +20,16 @@
 - `StudioSlideToConfirm` and `StudioHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `StudioMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `StudioThumbnail` and `showStudioImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `StudioThumbnail` and `showStudioImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `StudioBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `StudioComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `StudioTextField`: how the text could go on, quieter than what is typed.
-- `StudioDataTable.detailBuilder`: rows that open.
+- `StudioDataTable.detailBuilder`: rows that open to show more under them.
 - `StudioMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
-- `semanticLabel` on `StudioMenuItem`, `StudioMenuEntry` and `StudioMenuBarMenu`: the name of one whose label is no text.
+- `semanticLabel` on `StudioMenuItem`, `StudioMenuEntry` and `StudioMenuBarMenu`: the name of one whose label isn't
+  text.
 
 ### Changed
 
@@ -19,7 +37,15 @@
 
 ### Fixed
 
-- A `StudioMenuBar` draws any widget given as an item's label; one that was no `Text` left the row empty.
+- A `StudioMenuBar` draws any widget given as an item's label; one that wasn't a `Text` left the row empty.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A chart whose points have no labels counts them from 1, not from 0.
+- A `StudioPageRoute` goes back under a finger wherever `RawPlatformScope` says that the app stands on an iPhone, as in
+  a preview. It asked the device alone.
+- A bottom sheet with a long content, over the keyboard, keeps clear of a phone's status bar. Its title went behind the
+  clock.
 
 ## 5.4.0
 

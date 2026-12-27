@@ -40,6 +40,9 @@ class BacklitDestination {
 ///
 /// The place that is open lies on a raised panel with a lamp behind it.
 ///
+/// While a phone's keyboard is up the page ends at its top. The bar stays
+/// where it is, under the keyboard.
+///
 /// ```dart
 /// BacklitScaffold(
 ///   destinations: const [
@@ -111,6 +114,7 @@ class BacklitScaffold extends StatelessWidget {
     final layers = [style, BacklitTheme.of(context).navigationStyle];
     return LayoutBuilder(
       builder: (context, box) => RawAdaptiveShell(
+        resizeToAvoidBottomInset: true,
         modeForWidth: modeForWidth,
         showNavigation: showNavigation,
         extendBody: modeForWidth(box.maxWidth) == RawNavigationMode.bar,

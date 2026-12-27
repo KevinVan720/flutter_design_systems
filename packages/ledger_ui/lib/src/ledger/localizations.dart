@@ -207,7 +207,7 @@ class LedgerLocalizations {
 
   /// How many [nights] a date range spans, when the picker is given no unit
   /// of its own (English: 3 nights).
-  String nightsLabel(int nights) => '$nights nights';
+  String nightsLabel(int nights) => '${_digits(nights)} nights';
 
   /// A week strip's [day] and how it stands (English: Monday kept, Tuesday
   /// missed, Wednesday today, still to do, Thursday to come).
@@ -231,12 +231,12 @@ class LedgerLocalizations {
   String backTo(String place) => 'Back to $place';
 
   /// A pagination's key for [page] of [count] (English: Page 3).
-  String pageLabel(int page, int count) => 'Page $page';
+  String pageLabel(int page, int count) => 'Page ${_digits(page)}';
 
   /// An avatar stack's [names] and the [more] it leaves out (English: Ana,
   /// Ben and Cem; Ana, Ben, Cem and 4 more).
   String avatarsLabel(List<String> names, int more) {
-    if (more > 0) return '${names.join(', ')} and $more more';
+    if (more > 0) return '${names.join(', ')} and ${_digits(more)} more';
     return names.length == 1
         ? names.first
         : '${names.sublist(0, names.length - 1).join(', ')} and ${names.last}';
@@ -313,9 +313,8 @@ class _LedgerLocalizationsShared extends LedgerLocalizations {
   String pageLabel(int page, int count) => _shared.positionLabel(page, count);
 
   @override
-  String avatarsLabel(List<String> names, int more) => more == 0
-      ? names.join(_shared.listSeparator)
-      : super.avatarsLabel(names, more);
+  String avatarsLabel(List<String> names, int more) =>
+      [...names, if (more > 0) '+${_digits(more)}'].join(_shared.listSeparator);
 
   @override
   String removeFile(String name) =>

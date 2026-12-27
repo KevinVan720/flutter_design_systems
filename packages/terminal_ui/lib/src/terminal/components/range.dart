@@ -567,7 +567,7 @@ class TermMeter extends StatelessWidget {
         : v >= high
         ? TermTone.warning
         : TermTone.success;
-    final percent = '${(v * 100).round()}%';
+    final percent = RawWidgetsLocalizations.of(context).formatPercent(v);
     final said = reading ?? Text(percent);
     final own = RawStyleOf([style, theme.components.meter], const {});
     // The reading, and past [high] the tone's glyph after it in its ink.
@@ -1102,6 +1102,12 @@ class TermRating extends StatefulWidget {
 }
 
 class _TermRatingState extends State<TermRating> {
+  // The score of the whole, `3/5`, in the reader's digits.
+  String _count(BuildContext context) {
+    final digits = RawWidgetsLocalizations.of(context);
+    return '${digits.formatDecimal(widget.value)}/${digits.formatDecimal(widget.max)}';
+  }
+
   // The marks grow with the reader's text, and never past the width they
   // are given: past that the last marks and the count run off a phone.
   @override
@@ -1111,7 +1117,7 @@ class _TermRatingState extends State<TermRating> {
       final touch = RawTapTargets.of(context).inputOn() == RawInput.touch;
       var whole = grid.cols((touch ? 4 : 2) * widget.max + 1);
       if (widget.showCount) {
-        whole += grid.cellWidth + grid.widthOf('${widget.value}/${widget.max}');
+        whole += grid.cellWidth + grid.widthOf(_count(context));
       }
       if (!box.hasBoundedWidth) return Builder(builder: _rating);
       return MediaQuery.withClampedTextScaling(
@@ -1233,9 +1239,7 @@ class _TermRatingState extends State<TermRating> {
       children: [
         marks,
         SizedBox(width: cw),
-        ExcludeSemantics(
-          child: Text('${widget.value}/${widget.max}', style: theme.dimStyle),
-        ),
+        ExcludeSemantics(child: Text(_count(context), style: theme.dimStyle)),
       ],
     );
   }
