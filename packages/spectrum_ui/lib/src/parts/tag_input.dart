@@ -121,7 +121,7 @@ class SpectrumTagInput<T extends Object> extends StatefulWidget {
   /// its edge, the words, the corner and the padding.
   final SpectrumStyle? style;
 
-  /// The tags' look over [SpectrumThemeData.chipStyle]: the faces and the words.
+  /// The tags' look over [SpectrumThemeData.tagStyle]: the faces and the words.
   final SpectrumStyle? tagStyle;
 
   /// The list's look over [SpectrumThemeData.menuStyle].

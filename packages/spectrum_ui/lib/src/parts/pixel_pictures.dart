@@ -1,5 +1,9 @@
 part of 'pixel_loader.dart';
 
+// The pictures are those of React Spectrum's pixel loader.
+// Copyright Adobe, Apache License 2.0; changed into Dart.
+// See THIRD_PARTY_NOTICES.
+
 /// A small picture of squares, up to seven by seven, for a
 /// [SpectrumPixelLoader].
 ///

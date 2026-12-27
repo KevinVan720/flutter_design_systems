@@ -1,3 +1,7 @@
+// The light follows the prompt field of React Spectrum.
+// Copyright Adobe, Apache License 2.0; changed into Dart.
+// See THIRD_PARTY_NOTICES.
+
 import 'dart:math' as math;
 import 'dart:ui' show lerpDouble;
 

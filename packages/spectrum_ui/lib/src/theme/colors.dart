@@ -1,3 +1,7 @@
+// The colours are those of Spectrum 2 in React Spectrum.
+// Copyright Adobe, Apache License 2.0; changed into Dart.
+// See THIRD_PARTY_NOTICES.
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 

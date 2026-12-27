@@ -415,7 +415,12 @@ class SpectrumCard extends StatelessWidget {
           if (parts.isNotEmpty) SizedBox(height: room * 1.5),
           DefaultTextStyle(
             style: about.copyWith(color: c.body),
-            child: foot,
+            // As wide as it is: a button alone doesn't fill the card.
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              heightFactor: 1,
+              child: foot,
+            ),
           ),
         ],
       ],

@@ -1,3 +1,7 @@
+// The drawings are those of React Spectrum's illustrations.
+// Copyright Adobe, Apache License 2.0; changed into Dart.
+// See THIRD_PARTY_NOTICES.
+
 import 'package:flutter/foundation.dart';
 
 /// A picture in lines: one drawing for a small place and one for a large one.

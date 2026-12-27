@@ -1,3 +1,7 @@
+// The drawings are those of Spectrum's UI icons.
+// Copyright Adobe, Apache License 2.0; changed into Dart.
+// See THIRD_PARTY_NOTICES.
+
 import 'package:flutter/foundation.dart';
 
 // Not exported.
