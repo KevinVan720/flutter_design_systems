@@ -100,8 +100,12 @@ extension _Settings on _Desk {
             header: Text(w.account),
             children: [
               GlassListRow(
-                leading: GlassAvatar(initials: w.mayaInitials, size: 40, color: _Ink.accent(context)),
-                title: Text(w.text(team.first.name)),
+                // On a phone as large as the account's picture in Apple's Settings, its name in larger words.
+                leading: Padding(
+                  padding: EdgeInsets.symmetric(vertical: _tabsFor(context) == _Tabs.bar ? 15 : 0),
+                  child: GlassAvatar(initials: w.mayaInitials, size: _tabsFor(context) == _Tabs.bar ? 60 : 40, color: _Ink.accent(context)),
+                ),
+                title: Text(w.text(team.first.name), style: _tabsFor(context) == _Tabs.bar ? const TextStyle(fontSize: 20, fontWeight: FontWeight.w600) : null),
                 subtitle: Text(w.teamName),
               ),
               GlassListRow(title: Text(w.about), subtitle: Text(w.aboutDetail)),
