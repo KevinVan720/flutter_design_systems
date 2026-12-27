@@ -43,11 +43,11 @@ typedef NamedDateRangesCase = ({
 /// Tests the ranges with a name of a date range picker.
 ///
 /// [app] puts a page into the design system's app, read in a direction.
-/// [calendar] makes its calendar that chooses a range, on a page. [field], where
-/// there is one, makes the field or the button that opens such a calendar;
-/// a press on its middle opens it, or one on [opener], and [confirm] is the
-/// button that takes the range there, if it has one. [shown] is how the design system
-/// writes a name, where it is not as it is given (in capitals).
+/// [calendar] makes its calendar that chooses a range, on a page, and [field]
+/// the field or the button that opens such a calendar: one of them or both. A
+/// press on the field's middle opens it, or one on [opener], and [confirm] is
+/// the button that takes the range there, if it has one. [shown] is how the
+/// design system writes a name, where it is not as it is given (in capitals).
 ///
 /// In both directions:
 ///
@@ -60,12 +60,14 @@ typedef NamedDateRangesCase = ({
 /// * the same in [field]: in a wide window, on a phone and on its side.
 void testNamedDateRanges({
   required Widget Function(Widget child, TextDirection direction) app,
-  required Widget Function(NamedDateRangesCase tested) calendar,
+  Widget Function(NamedDateRangesCase tested)? calendar,
   Widget Function(NamedDateRangesCase tested)? field,
   Finder? opener,
   String? confirm,
   String Function(String name)? shown,
 }) {
+  assert(calendar != null || field != null, 'Nothing to test.');
+  final opens = calendar == null;
   String text(String name) => shown?.call(name) ?? name;
   Finder named(String name) => find.text(text(name)).last;
   final phones = const TargetPlatformVariant({
@@ -120,6 +122,39 @@ void testNamedDateRanges({
     return told;
   }
 
+  Future<void> open(WidgetTester tester) async {
+    await tester.tap(opener ?? find.byKey(_picker));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  }
+
+  // The calendar, on its page or opened from its field.
+  Future<List<RawDateRange>> show(
+    WidgetTester tester,
+    Size window, {
+    RawDateRange? value,
+    double textScale = 1,
+    TextDirection direction = TextDirection.ltr,
+  }) async {
+    final told = await pump(
+      tester,
+      calendar ?? field!,
+      window,
+      value: value,
+      textScale: textScale,
+      direction: direction,
+    );
+    if (opens) await open(tester);
+    return told;
+  }
+
+  // Takes what is chosen where that needs a press of its own.
+  Future<void> take(WidgetTester tester) async {
+    if (!opens || confirm == null) return;
+    await tester.tap(find.text(confirm).last);
+    await tester.pumpAndSettle();
+  }
+
   // Where the names stand, and the 15th of the first month.
   ({List<Rect> names, Rect day}) places(WidgetTester tester) => (
     names: [for (final range in _named) tester.getRect(named(range.label))],
@@ -142,9 +177,8 @@ void testNamedDateRanges({
 
     testWidgets('named ranges stand beside the days, $reads', (tester) async {
       final semantics = tester.ensureSemantics();
-      final told = await pump(
+      final told = await show(
         tester,
-        calendar,
         const Size(1200, 900),
         value: _lastWeek,
         direction: direction,
@@ -161,18 +195,20 @@ void testNamedDateRanges({
       expect(isChosen(tester, 'Last month'), isFalse);
       await tester.tap(named('Last month'));
       await tester.pumpAndSettle();
+      if (!opens || confirm != null) {
+        expect(isChosen(tester, 'Last 7 days'), isFalse);
+        expect(isChosen(tester, 'Last month'), isTrue);
+      }
+      await take(tester);
       expect(told, [_october]);
-      expect(isChosen(tester, 'Last 7 days'), isFalse);
-      expect(isChosen(tester, 'Last month'), isTrue);
       semantics.dispose();
     });
 
     testWidgets(
       'named ranges stand in a row over the days on a phone, $reads',
       (tester) async {
-        final told = await pump(
+        final told = await show(
           tester,
-          calendar,
           const Size(360, 740),
           value: _october,
           direction: direction,
@@ -188,6 +224,7 @@ void testNamedDateRanges({
         expect(told, isEmpty);
         await tester.tap(named('Yesterday'));
         await tester.pumpAndSettle();
+        await take(tester);
         expect(told, [_yesterday]);
       },
       variant: phones,
@@ -195,12 +232,7 @@ void testNamedDateRanges({
   }
 
   testWidgets('named ranges answer the keyboard', (tester) async {
-    final told = await pump(
-      tester,
-      calendar,
-      const Size(1200, 900),
-      value: _lastWeek,
-    );
+    final told = await show(tester, const Size(1200, 900), value: _lastWeek);
     Rect focused() => FocusManager.instance.primaryFocus!.rect;
     for (var tabs = 0; tabs < 9; tabs++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
@@ -216,15 +248,15 @@ void testNamedDateRanges({
     expect(told, isEmpty);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
+    await take(tester);
     expect(told, [RawDateRange(DateTime(2026, 10, 20), _today)]);
   });
 
   testWidgets('named ranges fit a small phone', (tester) async {
     for (final textScale in const [1.0, 2.0]) {
       for (final direction in TextDirection.values) {
-        await pump(
+        await show(
           tester,
-          calendar,
           const Size(320, 568),
           value: _lastWeek,
           textScale: textScale,
@@ -248,14 +280,13 @@ void testNamedDateRanges({
     testWidgets('named ranges in what a field opens, '
         '${window.width.toInt()} x ${window.height.toInt()}', (tester) async {
       final told = await pump(tester, field, window, value: _lastWeek);
-      await tester.tap(opener ?? find.byKey(_picker));
-      await tester.pumpAndSettle();
-      expect(tester.takeException(), isNull);
+      await open(tester);
       await tester.ensureVisible(named('Last month'));
       await tester.pumpAndSettle();
       await tester.tap(named('Last month'));
       await tester.pumpAndSettle();
-      if (confirm != null) {
+      // A sheet may have such a button where a panel has none.
+      if (confirm != null && find.text(confirm).evaluate().isNotEmpty) {
         expect(told, isEmpty);
         await tester.tap(find.text(confirm).last);
         await tester.pumpAndSettle();
