@@ -370,6 +370,8 @@ class _ListPage extends StatelessWidget {
     // Sorted another way, or done, they are one list.
     final byDue =
         c.filters.sort == TaskSort.due && c.filters.status == TaskStatus.open;
+    final done = c.filters.status == TaskStatus.done;
+    Widget told(Widget list) => done ? kit.settled(list) : list;
     final groups = <Due?, List<Task>>{};
     for (final task in rows) {
       (groups[byDue ? Due.of(task) : null] ??= []).add(task);
@@ -397,11 +399,13 @@ class _ListPage extends StatelessWidget {
               )
             else
               for (final MapEntry(key: due, value: tasks) in groups.entries)
-                kit.list(
-                  context,
-                  title: due?.name(w),
-                  aside: due == null ? null : w.number(tasks.length),
-                  rows: [for (final task in tasks) TaskRow(host, task)],
+                told(
+                  kit.list(
+                    context,
+                    title: due?.name(w),
+                    aside: due == null ? null : w.number(tasks.length),
+                    rows: [for (final task in tasks) TaskRow(host, task)],
+                  ),
                 ),
           ],
         ),

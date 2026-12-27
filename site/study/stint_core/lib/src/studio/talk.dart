@@ -492,7 +492,7 @@ class MessageLine extends StatelessWidget {
                       Text(crew.stamp(m.at), style: text.small),
                     ],
                   ),
-                MessageBody(m),
+                MessageBody(m, follows: follows),
               ],
             ),
           ),
@@ -504,9 +504,12 @@ class MessageLine extends StatelessWidget {
 
 /// What a message says: the work before it, the voice, the words and the card.
 class MessageBody extends StatelessWidget {
-  const MessageBody(this.message, {super.key});
+  const MessageBody(this.message, {super.key, this.follows = false});
 
   final Message message;
+
+  /// Whether the message before is from the same teammate.
+  final bool follows;
 
   @override
   Widget build(BuildContext context) {
@@ -523,14 +526,19 @@ class MessageBody extends StatelessWidget {
           ),
         if (m.arrived) ...[
           SizedBox(height: kit.down(2)),
-          kit.arriving(
-            namedIn(
-              context.words.text(m.text),
+          kit.says(
+            context,
+            m,
+            kit.arriving(
+              namedIn(
+                context.words.text(m.text),
+                style: style,
+                colorOf: (who) => kit.nameColor(context, who),
+              ),
+              isNew: m.isNew && m.work != null,
               style: style,
-              colorOf: (who) => kit.nameColor(context, who),
             ),
-            isNew: m.isNew && m.work != null,
-            style: style,
+            follows: follows,
           ),
           if (m.card != null)
             Padding(
@@ -575,7 +583,7 @@ class _WorkLineState extends State<_WorkLine> {
       act: StudioAct.quiet,
       small: true,
     );
-    return Column(
+    final line = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         kit.swap<(bool, bool)>((work.finished, work.stopped), (_, state) {
@@ -613,5 +621,6 @@ class _WorkLineState extends State<_WorkLine> {
         ),
       ],
     );
+    return kit.thinks(context, line, working: !work.finished && !work.stopped);
   }
 }

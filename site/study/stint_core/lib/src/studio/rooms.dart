@@ -165,22 +165,16 @@ class RoomFacts extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(w.aboutIt, style: text.name),
-                ),
-              ),
-              kit.signButton(
-                context,
-                StudioSign.edit,
-                w.editProject,
-                () => context.host.editProject(project),
-                small: true,
-              ),
-            ],
+          kit.factsHead(
+            context,
+            w.aboutIt,
+            act: kit.signButton(
+              context,
+              StudioSign.edit,
+              w.editProject,
+              () => context.host.editProject(project),
+              small: true,
+            ),
           ),
           SizedBox(height: kit.down(6)),
           Text(
@@ -207,9 +201,7 @@ class RoomFacts extends StatelessWidget {
             ),
           ],
           SizedBox(height: kit.between(18)),
-          kit.line(context),
-          SizedBox(height: kit.between(16)),
-          Text(w.hoursSeries, style: text.name),
+          kit.factsHead(context, w.hoursSeries, next: true),
           SizedBox(height: kit.down(10)),
           HoursOf(project, people: true),
           if (helped > 0)
@@ -253,6 +245,8 @@ class _RoomTasks extends StatelessWidget {
             if (task.project == project && crew.stageOf(task) == stage) task,
         ]..sort((a, b) => a.due.compareTo(b.due)),
     };
+    Widget told(Stage stage, Widget list) =>
+        stage == Stage.done ? kit.settled(list) : list;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: kit.between(20),
@@ -274,21 +268,24 @@ class _RoomTasks extends StatelessWidget {
         else
           for (final MapEntry(key: stage, value: of) in tasks.entries)
             if (of.isNotEmpty)
-              kit.list(
-                context,
-                title: w.taskStage(stage),
-                aside: w.number(of.length),
-                rows: [
-                  for (final task in of)
-                    kit.row(
-                      context,
-                      leading: kit.state(workOf(stage)),
-                      title: w.text(task.title),
-                      facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
-                      act: GiveTo(task),
-                      onPressed: () => context.host.open(task, from: project),
-                    ),
-                ],
+              told(
+                stage,
+                kit.list(
+                  context,
+                  title: w.taskStage(stage),
+                  aside: w.number(of.length),
+                  rows: [
+                    for (final task in of)
+                      kit.row(
+                        context,
+                        leading: kit.state(workOf(stage)),
+                        title: w.text(task.title),
+                        facts: crew.doingOf(task.id) ?? w.shortDate(task.due),
+                        act: GiveTo(task),
+                        onPressed: () => context.host.open(task, from: project),
+                      ),
+                  ],
+                ),
               ),
       ],
     );

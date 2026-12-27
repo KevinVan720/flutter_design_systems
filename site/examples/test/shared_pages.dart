@@ -4,6 +4,7 @@
 const sharedPages = {
   'ant',
   'frosted',
+  'material',
   'minimal',
   'nothing',
   'one_ui',
