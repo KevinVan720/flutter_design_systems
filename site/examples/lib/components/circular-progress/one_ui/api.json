@@ -1,8 +1,0 @@
-{
-  "widget": "OneSpinner",
-  "parameters": {
-    "size": "How wide the place is they go round in.",
-    "semanticLabel": "What is in progress, for a screen reader."
-  },
-  "keyboardNote": "Four dots go round, one of them green. With Reduce Motion they stand still. Once the end is known, OneProgressRing shows how far it has come."
-}

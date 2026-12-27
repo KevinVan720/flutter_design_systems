@@ -7,7 +7,6 @@ import 'package:analyzer/dart/ast/ast.dart'
 import 'package:highlight/highlight.dart' show highlight;
 import 'package:markdown/markdown.dart' as markdown;
 
-import 'readme_looks.dart' show byName;
 import 'version.dart';
 
 part 'pages.dart';
@@ -21,13 +20,6 @@ late final Directory output;
 final libraries = Directory.fromUri(site.uri.resolve('examples/lib/'));
 final looks = readJson(site.uri.resolve('looks.json')).cast<String, Json>();
 
-/// [text] with the name of each look it speaks of in place of the look's id in
-/// braces: '{civic}'. So a look's name stands in looks.json alone.
-String named(String text) => text.replaceAllMapped(
-  RegExp(r'\{([a-z0-9_]+)\}'),
-  (match) => looks[match[1]]?['name'] as String? ?? match[0]!,
-);
-
 /// Looks listed together: what the group is called, what it is good for, and
 /// its looks.
 typedef LookGroup = ({
@@ -38,7 +30,7 @@ typedef LookGroup = ({
 });
 
 /// The design systems of this collection in their groups (look_groups.json),
-/// each group by name, the order every list of them on the site has.
+/// the order every list of them on the site has.
 final List<LookGroup> lookGroups = [
   for (final MapEntry(key: id, value: group) in readJson(
     site.uri.resolve('look_groups.json'),
@@ -50,7 +42,7 @@ final List<LookGroup> lookGroups = [
       looks: [
         for (final look in looks.entries)
           if (look.value['group'] == id) look,
-      ]..sort((a, b) => byName(a.value, b.value)),
+      ],
     ),
 ];
 
@@ -201,7 +193,7 @@ String html(String source) => markdown.markdownToHtml(
 /// explain (`look_pages/<look>.md`): Markdown whose links lead from that page.
 String? lookWords(String id) {
   final file = File.fromUri(site.uri.resolve('look_pages/$id.md'));
-  return file.existsSync() ? named(file.readAsStringSync()).trim() : null;
+  return file.existsSync() ? file.readAsStringSync().trim() : null;
 }
 
 /// [lookWords] as the page shows them: a section for each heading, their Dart
@@ -226,12 +218,10 @@ String titleCase(String slug) =>
 String sourcePath(String look, String component, String example) =>
     "components/$component/$look/${example.replaceAll('-', '_')}.dart";
 
-/// The JSON at [uri], its text through [read] first.
-Json readJson(Uri uri, [String Function(String text)? read]) {
+Json readJson(Uri uri) {
   final file = File.fromUri(uri);
   if (!file.existsSync()) throw StateError('Missing ${file.path}');
-  final text = file.readAsStringSync();
-  return jsonDecode(read?.call(text) ?? text) as Json;
+  return jsonDecode(file.readAsStringSync()) as Json;
 }
 
 Map<String, String> discoverStudies() {
@@ -297,7 +287,7 @@ class Component {
   final Map<String, String> examples;
   late final api = {
     for (final look in looks.keys)
-      look: readJson(folder.uri.resolve('$look/api.json'), named),
+      look: readJson(folder.uri.resolve('$look/api.json')),
   };
 }
 
@@ -411,9 +401,8 @@ final _pageWords = <String, PageWords>{};
 
 PageWords pageWords(String slug) => _pageWords[slug] ??= () {
   final component = components[slug]!;
-  final text = named(
-    File.fromUri(component.folder.uri.resolve('content.md')).readAsStringSync(),
-  );
+  final text = File.fromUri(component.folder.uri.resolve('content.md'))
+      .readAsStringSync();
   final parts = text.trim().split(RegExp(r'^## ', multiLine: true));
   final head = parts
       .removeAt(0)

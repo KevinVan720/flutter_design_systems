@@ -17,7 +17,6 @@ import 'package:stint_fluent2_design/design/theme.dart' as fluent2;
 import 'package:stint_frosted/design/theme.dart' as frosted;
 import 'package:stint_gloss/design/theme.dart' as gloss;
 import 'package:stint_hologram/design/theme.dart' as hologram;
-import 'package:stint_hyper/design/theme.dart' as hyper;
 import 'package:stint_keycap/design/theme.dart' as keycap;
 import 'package:stint_lacquer/design/theme.dart' as lacquer;
 import 'package:stint_ledger/design/theme.dart' as ledger;
@@ -27,8 +26,6 @@ import 'package:stint_material_expressive/design/theme.dart'
 import 'package:stint_minimal/design/theme.dart' as minimal;
 import 'package:stint_neumorphism/design/theme.dart' as neumorphism;
 import 'package:stint_northern_lights/design/theme.dart' as northern_lights;
-import 'package:stint_nothing/design/theme.dart' as nothing;
-import 'package:stint_one_design/design/theme.dart' as one_ui;
 import 'package:stint_pixel_art/design/theme.dart' as pixel_art;
 import 'package:stint_polariscope/design/theme.dart' as polariscope;
 import 'package:stint_retro_desktop/design/theme.dart' as retro_desktop;
@@ -59,8 +56,6 @@ final editionDesigns =
         palettes: northern_lights.sitePalettes,
         styles: northern_lights.siteStyles,
       ),
-      'nothing': (palettes: nothing.sitePalettes, styles: nothing.siteStyles),
-      'one_ui': (palettes: one_ui.sitePalettes, styles: one_ui.siteStyles),
       'polariscope': (
         palettes: polariscope.sitePalettes,
         styles: polariscope.siteStyles,
@@ -75,7 +70,6 @@ final editionDesigns =
       'fluent2': (palettes: fluent2.sitePalettes, styles: fluent2.siteStyles),
       'frosted': (palettes: frosted.sitePalettes, styles: frosted.siteStyles),
       'gloss': (palettes: gloss.sitePalettes, styles: gloss.siteStyles),
-      'hyper': (palettes: hyper.sitePalettes, styles: hyper.siteStyles),
       'hologram': (
         palettes: hologram.sitePalettes,
         styles: hologram.siteStyles,

@@ -7,6 +7,6 @@
     "height": "The plot's height, its axes' words included.",
     "interaction": "Which touches and clicks pick a point: dragOnly leaves a tap to a card.",
     "onShowTable": "Shows the points as a table (\"Show data table\").",
-    "marks": "Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of {frosted}'s lines over a dashed rule."
+    "marks": "Luminous dots in the category hues in a soft halo over a grid barely there; the picked point takes the end dot of Frosted's lines over a dashed rule."
   }
 }

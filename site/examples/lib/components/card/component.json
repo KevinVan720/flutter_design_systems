@@ -2,11 +2,6 @@
   "order": 52,
   "group": "Containers",
   "title": "Card",
-  "lookPreviewHeights": {
-    "hyper": {
-      "phonePreviewHeight": 330
-    }
-  },
   "examples": {
     "pin-note": "Pin a note"
   }

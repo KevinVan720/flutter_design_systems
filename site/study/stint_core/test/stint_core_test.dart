@@ -188,20 +188,6 @@ void main() {
     c.openTask(null);
     expect(c.draft, isNull);
   });
-  test('a task closed keeps its draft for the page that moves away', () async {
-    await c.refresh();
-    final [first, second, ...] = c.data.tasks;
-    c.openTask(first);
-    final open = c.draftOf(first.id);
-    expect(open, same(c.draft));
-    c.openTask(null);
-    expect(c.draftOf(first.id), same(open));
-    c.openTask(second);
-    expect(c.draftOf(first.id), same(open), reason: 'it still moves away');
-    expect(c.draftOf(second.id), same(c.draft));
-    c.openTask(first);
-    expect(c.draftOf(first.id), same(c.draft));
-  });
   test('time validates order and notes, logs to its date, shifts calendar weeks, totals by day', () async {
     await c.refresh();
     c.shiftWeek(-1);

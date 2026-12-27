@@ -114,13 +114,7 @@ class StintPane extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FocusTraversalGroup(
-    policy:
-        policy ??
-        StintPaneTraversalPolicy(
-          // The look's own way of bringing what Tab goes to into view.
-          requestFocusCallback: FocusTraversalGroup.maybeOf(context)
-              ?.requestFocusCallback,
-        ),
+    policy: policy ?? StintPaneTraversalPolicy(),
     child: switch (kind) {
       StintPaneKind.body => WideWindow._(
         side: centred ? 0 : WideWindow.sideOf(context),

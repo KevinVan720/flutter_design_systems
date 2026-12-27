@@ -1,7 +1,0 @@
-{
-  "widget": "NothingKbd",
-  "parameters": {
-    "label": "What stands on the key.",
-    "semanticLabel": "The name of the key for a screen reader, when the label is a sign such as ⌘."
-  }
-}

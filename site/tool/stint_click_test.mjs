@@ -642,14 +642,11 @@ async function run(browser, edition, width) {
 const tapNotes = {
   fluent2: ['Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from Fluent’s own 24 × 24. Green meets it'],
-  carbon: ['Larger tap targets: 40 by 40 under a finger; IBM Carbon sets no minimum of its own. A pointer reaches the controls here, at IBM Carbon’s own sizes.',
-    'Larger tap targets: 40 by 40 under a finger; IBM Carbon sets no minimum of its own. Green meets it'],
+  carbon: ['Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. A pointer reaches the controls here, at Carbon’s own sizes.',
+    'Larger tap targets: 40 by 40 under a finger; Carbon sets no minimum of its own. Green meets it'],
   liquid_glass: ['Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
     'Larger tap targets: 40 by 40 under a finger, raised from 28 × 28. Green meets it'],
   backlit: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
-  nothing: ['Larger tap targets: 40 by 40 under a finger, raised from 40 × 36. A pointer reaches the controls here: green meets the 24 × 24 pointer minimum',
-    'Larger tap targets: 40 by 40 under a finger, raised from 40 × 36. Green meets it'],
-  hyper: ['the 24 × 24 pointer minimum (44 × 44 on touch)', 'the 44 × 44 touch minimum'],
   material_expressive: ['the 48 × 48 pointer minimum (48 × 48 on touch, Compose’s minimum)', 'the 48 × 48 touch minimum (Compose’s minimum)'],
 };
 

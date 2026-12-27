@@ -7,5 +7,5 @@
     "onExpandedChanged": "Called with the open sections' indexes after a press.",
     "headingLevel": "Each heading's level to a screen reader."
   },
-  "keyboardNote": "{civic} keeps every section a reader opens, as GOV.UK's accordion does, and adds Show all sections over them; the arrows move between the section headings, not to Show all sections."
+  "keyboardNote": "Civic keeps every section a reader opens, as GOV.UK's accordion does, and adds Show all sections over them; the arrows move between the section headings, not to Show all sections."
 }

@@ -8,6 +8,7 @@ extension _Detail on _Desk {
       listenable: d,
       builder: (context, _) {
         final comments = !d.isNew && c.taskView == TaskView.comments;
+        final count = d.isNew ? 0 : c.thread(d.task.id).length;
         // As wide as its words want.
         final Widget? views = d.isNew
             ? null
@@ -16,7 +17,7 @@ extension _Detail on _Desk {
                 value: c.taskView,
                 onChanged: c.showTask,
                 tabs: true,
-                children: {TaskView.details: Text(w.details), TaskView.comments: _commentsTab(c.unread(d.task.id))},
+                children: {TaskView.details: Text(w.details), TaskView.comments: _commentsTab(count, c.unread(d.task.id))},
               );
         // On a wide window the views stand in the middle of the bar in the title's place, as Calendar's do on an iPad, as long as they fit
         // there beside its keys; else, and on a phone, on a line of their own under the title.
@@ -62,8 +63,8 @@ extension _Detail on _Desk {
             final line = inBar || views == null
                 ? null
                 : Padding(
-                    padding: _sides(context).copyWith(bottom: _tabsFor(context) == _Tabs.bar ? 4 : 18),
-                    child: _viewsLine(measured!),
+                    padding: _sides(context).copyWith(bottom: 18),
+                    child: Center(child: measured),
                   );
             if (comments) return _thread(d.task, room, line);
             return _Scroll(controller: detailScroll, padding: room, children: [?line, ..._form(d)]);
@@ -172,7 +173,7 @@ extension _Detail on _Desk {
         header: Text(w.labels),
         children: [
           Padding(
-            padding: _tabsFor(context) == _Tabs.bar ? const EdgeInsets.symmetric(horizontal: 20, vertical: 14) : const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(14),
             child: GlassChips(
               children: [for (final l in Label.values) GlassChip(label: Text(w.labelName(l)), selected: t.labels.contains(l), onSelected: (_) => d.toggle(l))],
             ),
@@ -218,29 +219,14 @@ extension _Detail on _Desk {
 
   /// The Comments segment's name and, while some of the thread is unread, a red count after it in the package's badge capsule (18.33 high,
   /// its words 12 in white, 5 in from each end), heard as one name: "Comments, 2 unread". As wide either way: opening it reads them all, and
-  /// the segments stay where they are as the pill slides over; so does the name in a phone's half of the page.
-  Widget _commentsTab(int unread) => _tabsFor(context) == _Tabs.bar
-      ? Semantics(
-          label: unread == 0 ? w.comments : '${w.comments}${w.unreadSuffix(unread)}',
-          excludeSemantics: true,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              // As much room before the name as after it.
-              _kept(_unreadBadge(unread), shown: false),
-              Flexible(child: Text(w.comments, maxLines: 1, overflow: TextOverflow.ellipsis)),
-              _kept(_unreadBadge(unread), shown: unread > 0),
-            ],
-          ),
-        )
-      : Stack(
-          alignment: Alignment.center,
-          children: [
-            _kept(Text(w.comments), shown: unread == 0),
-            _kept(_unreadTab(unread), shown: unread > 0),
-          ],
-        );
+  /// the segments stay where they are as the pill slides over.
+  Widget _commentsTab(int count, int unread) => Stack(
+    alignment: Alignment.center,
+    children: [
+      _kept(Text(w.commentsTab(count)), shown: unread == 0),
+      _kept(_unreadTab(unread), shown: unread > 0),
+    ],
+  );
 
   Widget _kept(Widget child, {required bool shown}) => Visibility(visible: shown, maintainState: true, maintainAnimation: true, maintainSize: true, child: child);
 
@@ -252,24 +238,22 @@ extension _Detail on _Desk {
       spacing: 6,
       children: [
         Flexible(child: Text(w.comments, maxLines: 1, overflow: TextOverflow.ellipsis)),
-        _unreadBadge(unread),
+        Container(
+          height: 18.33,
+          constraints: const BoxConstraints(minWidth: 18.33),
+          padding: const EdgeInsets.symmetric(horizontal: 5),
+          decoration: ShapeDecoration(color: _Ink.red.at(context), shape: const StadiumBorder()),
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              w.number(unread),
+              maxLines: 1,
+              textScaler: TextScaler.noScaling,
+              style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w500, color: Color(0xFFFFFFFF)),
+            ),
+          ),
+        ),
       ],
-    ),
-  );
-
-  Widget _unreadBadge(int unread) => Container(
-    height: 18.33,
-    constraints: const BoxConstraints(minWidth: 18.33),
-    padding: const EdgeInsets.symmetric(horizontal: 5),
-    decoration: ShapeDecoration(color: _Ink.red.at(context), shape: const StadiumBorder()),
-    child: Center(
-      widthFactor: 1,
-      child: Text(
-        w.number(unread),
-        maxLines: 1,
-        textScaler: TextScaler.noScaling,
-        style: const TextStyle(fontSize: 12, height: 1, fontWeight: FontWeight.w500, color: Color(0xFFFFFFFF)),
-      ),
     ),
   );
 

@@ -396,14 +396,6 @@ String lookFacts(String id, Json look) {
       : presets
       ? '$name ships its default palette. These ${numberWord(palettes.length - 1).toLowerCase()} additional palettes use the package’s public API.'
       : '${palettes.first} is $name’s own palette. The ${numberWord(palettes.length - 1).toLowerCase()} others use the package’s public API.';
-  // What the theme can be given, each with what a person sees of it, where a look tells it.
-  final settings = look['settings'] as Map?;
-  final themeSettings = settings == null
-      ? ''
-      : '<section class="look-facts" id="settings-of-the-theme"><h2>Theme settings</h2><ul>${[for (final e in settings.entries) '<li><code>${escape(e.key as String)}</code>: ${escape(e.value as String)}</li>'].join()}</ul></section>\n';
-  // The page of Stint that shows the styles apart, where Today doesn't.
-  final page = look['presetPage'] as String?;
-  final opensOn = page == null ? '' : ' data-page="$page"';
   // A picture of every style side by side, in light and dark mode, where a look has one.
   final picture = look['stylesPicture'] as Map?;
   final stylesPicture = picture == null
@@ -418,7 +410,7 @@ $stylesPicture<div class="rows gallery-rows">${chipRow('label-gallery-style', 'S
     ['day', 'Light'],
     ['night', 'Dark'],
   ])}</div></div></div>
-<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app"$opensOn aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
+<div class="preset-pair">${presets ? '<figure><figcaption>Default</figcaption><div class="mini-app" aria-busy="true"><iframe title="Default Stint workspace"></iframe></div></figure>\n' : ''}<figure><figcaption id="preset-name"${presets ? '' : ' hidden'}></figcaption><div class="mini-app" aria-busy="true"><iframe title="${presets ? 'Selected preset in Stint' : 'Stint workspace'}"></iframe></div></figure></div>
 <p><a class="second-link" id="gallery-stint" href="../../stint/?look=$id">Open this ${presets ? 'style' : 'palette'} in Stint →</a></p>
 <h3>Use this ${presets ? 'preset' : 'palette'}</h3><pre tabindex="0"><code id="preset-code"></code></pre>$sampleTemplates
 <details id="style-recipe"><summary>See the selected style’s Dart recipe</summary><pre tabindex="0"><code id="selected-recipe"></code></pre></details>$recipeTemplates
@@ -427,7 +419,7 @@ ${look['corners'] == null ? '' : '<p>${escape(look['corners'])}</p>'}
 ${presets ? '</section>\n<section class="look-facts" id="palettes"><h2>Palettes</h2><p>' : '<p id="palettes">'}$palettesNote Select a swatch to preview it above.</p>
 <div id="palette-swatches" class="swatch-grid"></div>
 ${shipped ? '' : '<details><summary>Copy palette definitions</summary><button type="button" class="copy" data-copy-palette>Copy Dart</button><pre tabindex="0"><code id="all-palette-code">${escape(paletteCode)}</code></pre></details>'}</section>
-$themeSettings${parts.isEmpty ? '' : '<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>'}''';
+${parts.isEmpty ? '' : '<section class="look-facts"><h2>More in $name</h2><ul>$parts</ul></section>'}''';
 }
 
 void renderStint() {

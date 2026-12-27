@@ -3,12 +3,6 @@
   "group": "Inputs",
   "title": "Wheel picker",
   "previewHeight": 300,
-  "lookPreviewHeights": {
-    "hyper": {
-      "previewHeight": 320,
-      "phonePreviewHeight": 320
-    }
-  },
   "examples": {
     "choose-day": "Choose a day with a wheel"
   }

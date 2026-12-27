@@ -21,9 +21,6 @@ String presetSample(String id, Json look, String style, String palette) {
     return recipeStyleSample(look, style, palette);
   }
   if (id == 'northern_lights') return northernLightsSample(style, palette);
-  if (id == 'nothing') return nothingSample(look, style, palette);
-  if (id == 'one_ui') return oneSample(style, palette);
-  if (id == 'hyper') return hyperSample(style, palette);
   if (id == 'pixel_art') return pixelArtSample(look, style, palette);
   if (id == 'hologram') return hologramSample(look, style, palette);
   if (id == 'polariscope') return polariscopeSample(look, style, palette);
@@ -443,118 +440,6 @@ void main() => runApp(
   AuroraApp(
     theme: AuroraThemeData.light$settings,
     darkTheme: AuroraThemeData.dark$settings,
-    home: const Center(child: Text('Hello')),
-  ),
-);''';
-}
-
-// Nothing: a style is the typeface of its titles and figures, or its corners;
-// a site palette is an accent. An app sets each on its own.
-String nothingSample(Json look, String style, String palette) {
-  final options = (look['paletteOptions'] as List).cast<Map>();
-  final chosen = options.where((option) => option['id'] == palette).firstOrNull;
-  final given = [
-    if (chosen != null && chosen != options.first)
-      'accent: const Color(0xFF${((chosen['day'] as List).first as String).substring(1).toUpperCase()})',
-    if (style == 'plain') ...[
-      'titles: NothingTitles.plain',
-      'figures: NothingFigures.plain',
-    ],
-    if (style == 'square') 'corners: const NothingCorners.all(4)',
-  ];
-  final settings = given.isEmpty
-      ? '()'
-      : '(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
-  return '''import 'package:nothing_ui/nothing_ui.dart';
-
-void main() => runApp(
-  NothingApp(
-    theme: NothingThemeData.light$settings,
-    darkTheme: NothingThemeData.dark$settings,
-    home: const Center(child: Text('Hello')),
-  ),
-);''';
-}
-
-// Hyper: a style is a set of levers, a site palette an accent for the light
-// look and a brighter one for the dark.
-String hyperSample(String style, String palette) {
-  const accents = {
-    'orange': ('0xFFF2660A', '0xFFFF7A1F'),
-    'green': ('0xFF12A05F', '0xFF1FB871'),
-    'violet': ('0xFF6A5AE8', '0xFF8577F5'),
-    'rose': ('0xFFE5407A', '0xFFF05A8E'),
-    'graphite': ('0xFF3C4048', '0xFFD5D8DE'),
-  };
-  final isPreset = style != 'default';
-  // Square is black and white by itself: there Blue is an accent to give.
-  final accent = style == 'square' && palette == 'blue'
-      ? ('0xFF3482FF', '0xFF4788FF')
-      : accents[palette];
-  String theme(String brightness, String? colour) {
-    final call = isPreset
-        ? 'preset.${style}Theme'
-        : 'HyperThemeData.$brightness';
-    final given = [
-      if (isPreset) 'Brightness.$brightness',
-      if (colour != null)
-        isPreset
-            ? 'accent: const Color($colour)'
-            : 'feel: const HyperFeel(accent: Color($colour))',
-    ];
-    return colour == null
-        ? '$call(${given.join()})'
-        : '$call(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
-  }
-
-  return '''import 'package:hyper_ui/hyper_ui.dart';
-${isPreset ? "\nimport 'presets/hyper_presets.dart' as preset;\n" : ''}
-void main() => runApp(
-  HyperApp(
-    theme: ${theme('light', accent?.$1)},
-    darkTheme: ${theme('dark', accent?.$2)},
-    home: const Center(child: Text('Hello')),
-  ),
-);''';
-}
-
-// One UI: a style is a set of levers, a site palette the colours made from one.
-String oneSample(String style, String palette) {
-  const seeds = {
-    'meadow': '0xFF3F8F5B',
-    'clay': '0xFFB5603A',
-    'plum': '0xFF8A5BB8',
-    'rose': '0xFFC94F78',
-    'slate': '0xFF55687F',
-  };
-  final seed = seeds[palette];
-  final compact = style == 'compact';
-  String theme(String brightness) {
-    final given = [
-      if (seed != null) ...[
-        'colors: OneColors.from(',
-        '  const Color($seed),',
-        if (brightness == 'dark') '  brightness: Brightness.dark,',
-        '  page: true,',
-        ')',
-      ],
-      if (compact) ...[
-        'feel: const OneFeel(corners: 0.6, headroom: 0)',
-        'bar: OneBarPlace.fixed',
-      ],
-    ];
-    return given.isEmpty
-        ? 'OneThemeData.$brightness()'
-        : 'OneThemeData.$brightness(\n      '
-              '${given.map((line) => line.endsWith('(') || line.endsWith(',') ? line : '$line,').join('\n      ')}\n    )';
-  }
-
-  return '''import 'package:one_design_ui/one_design_ui.dart';
-
-void main() => runApp(
-  OneApp(
-    theme: ${theme('light')},
-    darkTheme: ${theme('dark')},
     home: const Center(child: Text('Hello')),
   ),
 );''';

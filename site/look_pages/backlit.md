@@ -11,8 +11,8 @@ Most of a page stays dark. What glows is the chosen place, the main action and w
 **Use instead:**
 
 - [Minimal](../minimal/) for pages full of text, tables and small controls. A light needs empty space round it.
-- [{frosted}](../frosted/) for panels over photos or a colourful background. This light needs a plain wall to fall on.
-- [{material_expressive}](../material_expressive/) for an app that should feel at home on Android.
+- [Frosted](../frosted/) for panels over photos or a colourful background. This light needs a plain wall to fall on.
+- [Material Expressive](../material_expressive/) for an app that should feel at home on Android.
 
 ## The colours of the light
 

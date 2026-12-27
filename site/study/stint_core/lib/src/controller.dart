@@ -775,7 +775,7 @@ class StintController extends ChangeNotifier {
     final only = filters.projects.length == 1 ? filters.projects.single : null;
     place = Place.tasks;
     taskView = TaskView.details;
-    _setDraft(null);
+    draft?.dispose();
     draft = TaskDraft(
       Task(
         id: 'ST-${last + 1}',
@@ -815,23 +815,8 @@ class StintController extends ChangeNotifier {
     notifyListeners();
   }
 
-  // The draft of the task closed last.
-  TaskDraft? _closed;
-
-  /// The draft the page of the task [id] shows: the open one, or the one just
-  /// closed, while its page moves away.
-  TaskDraft? draftOf(String id) {
-    for (final shown in [draft, _closed]) {
-      if (shown?.task.id == id) return shown;
-    }
-    return null;
-  }
-
   void _setDraft(Task? task) {
-    if (draft != null) {
-      _closed?.dispose();
-      _closed = draft;
-    }
+    draft?.dispose();
     draft = task == null ? null : TaskDraft(task);
   }
 
@@ -1001,7 +986,6 @@ class StintController extends ChangeNotifier {
       upload.cancel();
     }
     _setDraft(null);
-    _closed?.dispose();
     _table?.dispose();
     _assistant?.dispose();
     if (_ownsSettings) settings.dispose();

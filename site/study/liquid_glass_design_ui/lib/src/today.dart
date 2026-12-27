@@ -41,42 +41,25 @@ extension _Today on _Desk {
     );
   }
 
-  // The greeting and the date: on a phone on one line, the date at its end, or under the greeting where the two don't fit.
   Widget _greeting() {
-    final day = '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}';
-    final small = TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: _Ink.secondary.at(context));
-    const large = TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.25);
-    final date = Text(day, style: small);
-    final greeting = Semantics(
-      header: true,
-      child: Text(w.greeting, style: large),
-    );
+    final muted = _Ink.secondary.at(context);
     return Padding(
       padding: _sides(context),
-      child: _tabsFor(context) != _Tabs.bar
-          ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [date, greeting])
-          : LayoutBuilder(
-              builder: (context, room) => _wide(context, w.greeting, large) + 12 + _wide(context, day, small) > room.maxWidth
-                  ? Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: [greeting, date])
-                  : Row(
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [Expanded(child: greeting), date],
-                    ),
-            ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(
+            '${w.weekday(studyToday)}${w.dot}${w.shortDate(studyToday)}',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500, color: muted),
+          ),
+          Semantics(
+            header: true,
+            child: Text(w.greeting, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.25)),
+          ),
+        ],
+      ),
     );
-  }
-
-  // How wide [words] are on one line in [style].
-  double _wide(BuildContext context, String words, TextStyle style) {
-    final painter = TextPainter(
-      text: TextSpan(text: words, style: DefaultTextStyle.of(context).style.merge(style)),
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-    )..layout();
-    final wide = painter.width;
-    painter.dispose();
-    return wide;
   }
 
   // What the timer's second key offers, here and in the sidebar's More alike: the open tasks it can go to, Switch task while one runs and
@@ -218,19 +201,7 @@ extension _Today on _Desk {
   Widget _week() {
     final week = mondayOf(studyToday);
     final daily = c.dailyMinutes(week);
-    final sunday = addDays(week, 6), phone = _tabsFor(context) == _Tabs.bar;
-    final inset = phone ? _statInset : null;
-    final open = GlassStat(
-      key: const ValueKey('today-stat-tasks'),
-      label: w.openTasks,
-      value: w.number(c.openTasks.length),
-      // On a phone the card is as tall as the one beside it: when they are due fills it.
-      comparison: phone ? w.dueTodayCount(c.openTasks.where((t) => t.due == studyToday).length) : null,
-      footnote: phone ? w.dueLaterCount(c.openTasks.where((t) => t.due.isAfter(studyToday) && !t.due.isAfter(sunday)).length) : null,
-      shadow: false,
-      padding: inset,
-      onPressed: () => go(Place.tasks),
-    );
+    final open = GlassStat(key: const ValueKey('today-stat-tasks'), label: w.openTasks, value: w.number(c.openTasks.length), shadow: false, onPressed: () => go(Place.tasks));
     final hours = GlassStat(
       key: const ValueKey('today-stat-hours'),
       label: w.hoursThisWeek,
@@ -239,7 +210,6 @@ extension _Today on _Desk {
       history: [for (final m in daily.take(studyToday.difference(week).inDays + 1)) m / 60],
       historySummary: c.hoursSpoken,
       shadow: false,
-      padding: inset,
       onPressed: () => go(Place.time),
     );
     return Padding(
@@ -353,7 +323,7 @@ extension _Today on _Desk {
         children: [
           for (final person in team)
             GlassListRow(
-              leading: GlassAvatar(key: ValueKey('today-team-lead-${person.id}'), size: _faceSize(36), initials: w.text(person.name).split(' ').map((s) => s.characters.first).join()),
+              leading: GlassAvatar(key: ValueKey('today-team-lead-${person.id}'), size: 36, initials: w.text(person.name).split(' ').map((s) => s.characters.first).join()),
               title: Text(w.text(person.name)),
               subtitle: Text(switch (c.currentTask(person.id)) {
                 final task? => w.text(task.title),
