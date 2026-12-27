@@ -18,6 +18,9 @@ export 'package:ui_core/ui_core.dart'
 // Between a tray's edge and its cards, and a card's corner.
 const double _inset = 9, _corner = 13;
 
+// A tray's metal edge.
+const double _rim = 1.4;
+
 /// A board: columns of cards that move within a column and from one to another,
 /// like the steps of a job. Each column is a shallow tray cut in the page, with
 /// enamel plates in chrome rims lying in it. The plate held is lit from behind,
@@ -151,12 +154,16 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
           children: [
             _Heading(details: column),
             Expanded(
-              // A card that scrolls out goes round the column's corners.
-              child: ClipRRect(
-                borderRadius: const BorderRadius.vertical(
-                  bottom: Radius.circular(_corner + _inset),
+              // A card that scrolls out goes round the column's corners, inside
+              // its metal edge.
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: _rim),
+                child: ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    bottom: Radius.circular(_corner + _inset - _rim),
+                  ),
+                  child: cards,
                 ),
-                child: cards,
               ),
             ),
           ],
