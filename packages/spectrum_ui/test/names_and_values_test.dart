@@ -118,4 +118,32 @@ void main() {
       );
     }
   });
+
+  for (final width in [402.0, 800.0, 1200.0]) {
+    testWidgets('a frame says how many are new in a place, ${width.round()} '
+        'wide', (tester) async {
+      tester.view
+        ..devicePixelRatio = 1
+        ..physicalSize = Size(width, 800);
+      addTearDown(tester.view.reset);
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        SpectrumApp(
+          home: SpectrumScaffold(
+            destinations: const [
+              SpectrumDestination(label: 'Today', icon: SizedBox(), badge: '3'),
+              SpectrumDestination(label: 'Tasks', icon: SizedBox()),
+            ],
+            selectedIndex: 0,
+            onDestinationSelected: (_) {},
+            body: const SizedBox.expand(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.semantics.byLabel(RegExp('^Today, 3')), findsOne);
+      expect(find.semantics.byLabel(RegExp('^Tasks')), findsOne);
+      semantics.dispose();
+    });
+  }
 }

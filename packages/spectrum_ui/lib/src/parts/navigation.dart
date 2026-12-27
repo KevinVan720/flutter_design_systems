@@ -165,7 +165,7 @@ class SpectrumScaffold extends StatelessWidget {
     final layers = [style, SpectrumTheme.of(context).navigationStyle];
     final places = [
       for (final d in destinations)
-        RawNavigationDestination(label: d.label, icon: d.icon),
+        RawNavigationDestination(label: _spoken(d), icon: d.icon),
     ];
     final cursor = SpectrumPart.cursor(layers);
     Widget place(
