@@ -56,6 +56,17 @@ final _jobs =
       ..toggle('Studio map')
       ..toggleExpanded('Harbour film');
 
+const _commands = [
+  AntCommand(
+    label: 'New task',
+    group: 'Tasks',
+    icon: AntIcon(AntIcons.plusOutlined),
+    shortcut: 'N',
+    onPressed: none,
+  ),
+  AntCommand(label: 'Archive', group: 'Tasks', onPressed: null),
+];
+
 final _folders = AntTreeController<String>(
   roots: const ['Films', 'Guides'],
   childrenOf: (node) =>
@@ -532,6 +543,82 @@ final Map<String, Widget Function()> everyPart = {
     onCheckedChanged: any,
     showLine: true,
   ),
+  'menu bar': () => const AntMenuBar(
+    menus: [
+      AntDropdownItem(
+        label: 'File',
+        children: [AntDropdownItem(label: 'New', onPressed: none)],
+      ),
+      AntDropdownItem(
+        label: 'Edit',
+        children: [AntDropdownItem(label: 'Undo', onPressed: none)],
+      ),
+    ],
+  ),
+  'context menu': () => const AntContextMenu(
+    items: [AntDropdownItem(label: 'Rename', onPressed: none)],
+    child: Text('Harbour film'),
+  ),
+  'drawer': () => const SizedBox(
+    height: 480,
+    child: AntDrawer(
+      title: Text('Harbour film'),
+      extra: AntButton(onPressed: none, child: Text('Save')),
+      footer: Text('Saved a minute ago'),
+      onClose: none,
+      child: Text('Cut by hand'),
+    ),
+  ),
+  'command palette': () => const AntCommandPalette(commands: _commands),
+  'splitter': () => const SizedBox(
+    height: 120,
+    child: AntSplitter(first: Text('Folders'), second: Text('Files')),
+  ),
+  'float button': () => const AntFloatButton(
+    icon: AntIcon(AntIcons.plusOutlined),
+    semanticLabel: 'New task',
+    onPressed: none,
+  ),
+  'square float button with a word': () => const AntFloatButton(
+    icon: AntIcon(AntIcons.editOutlined),
+    label: 'Write',
+    square: true,
+    onPressed: none,
+  ),
+  for (final dark in const [true, false])
+    dark ? 'dark side' : 'side': () => SizedBox(
+      height: 320,
+      child: Row(
+        children: [
+          AntSider(
+            dark: dark,
+            onCollapsed: any,
+            child: AntMenu<String>(
+              dark: dark,
+              items: const [
+                AntMenuItem(
+                  value: 'today',
+                  label: 'Today',
+                  icon: AntIcon(AntIcons.calendarOutlined),
+                ),
+              ],
+              value: 'today',
+              onChanged: any,
+            ),
+          ),
+        ],
+      ),
+    ),
+  'layout': () => const SizedBox(
+    height: 480,
+    child: AntLayout(
+      header: ColoredBox(color: Color(0xFFFFFFFF)),
+      sider: AntSider(child: SizedBox()),
+      footer: Text('Open studio'),
+      navBar: AntNavBar(title: Text('Projects')),
+      child: Text('Harbour film'),
+    ),
+  ),
 };
 
 /// Each part that opens over the page, by its name.
@@ -554,6 +641,13 @@ final Map<String, void Function(BuildContext context)> everyOpened = {
       child: const Text('Everyone with the link can watch it.'),
     ),
   ),
+  'drawer': (context) => showAntDrawer<void>(
+    context: context,
+    title: const Text('Harbour film'),
+    builder: (context) => const Text('Cut by hand'),
+  ),
+  'command palette': (context) =>
+      showAntCommandPalette(context: context, commands: _commands),
   'question': (context) => showAntConfirm(
     context: context,
     title: const Text('Delete the film?'),

@@ -423,6 +423,7 @@ class AntFloating extends StatelessWidget {
     this.fill,
     this.arrow = false,
     this.pointer,
+    this.elevation = AntElevation.floating,
     required this.child,
   });
 
@@ -444,6 +445,9 @@ class AntFloating extends StatelessWidget {
   /// How far from its start an arrow stands on a piece that unrolls.
   final double? pointer;
 
+  /// How far off the page it is.
+  final AntElevation elevation;
+
   /// What is on it.
   final Widget child;
 
@@ -455,7 +459,7 @@ class AntFloating extends StatelessWidget {
     final face = AntFace(
       fill: fill ?? c.elevated,
       radius: part.corners.lg,
-      shadows: AntElevation.floating.shadows(isDark: c.isDark),
+      shadows: elevation.shadows(isDark: c.isDark),
     );
     final piece = DefaultTextStyle(
       style: part.text(part.type.base, part.ink(c.text)),

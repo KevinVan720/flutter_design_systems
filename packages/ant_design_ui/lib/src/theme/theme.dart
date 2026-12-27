@@ -15,9 +15,12 @@ import '../parts/choices.dart';
 import '../parts/collapse.dart';
 import '../parts/descriptions.dart';
 import '../parts/divider.dart';
+import '../parts/drawer.dart';
 import '../parts/dropdown.dart';
 import '../parts/empty.dart';
+import '../parts/float_button.dart';
 import '../parts/input.dart';
+import '../parts/layout.dart';
 import '../parts/link.dart';
 import '../parts/list.dart';
 import '../parts/menu.dart';
@@ -36,6 +39,7 @@ import '../parts/select.dart';
 import '../parts/skeleton.dart';
 import '../parts/slider.dart';
 import '../parts/spin.dart';
+import '../parts/splitter.dart';
 import '../parts/statistic.dart';
 import '../parts/steps.dart';
 import '../parts/swipe_action.dart';
@@ -126,6 +130,11 @@ class AntThemeData with Diagnosticable {
     this.statisticStyle,
     this.tableStyle,
     this.treeStyle,
+    this.drawerStyle,
+    this.splitterStyle,
+    this.floatButtonStyle,
+    this.layoutStyle,
+    this.siderStyle,
   }) : glyphs = glyphs ?? antGlyphs;
 
   /// The light look.
@@ -198,6 +207,11 @@ class AntThemeData with Diagnosticable {
     AntStyle? statisticStyle,
     AntStyle? tableStyle,
     AntStyle? treeStyle,
+    AntStyle? drawerStyle,
+    AntStyle? splitterStyle,
+    AntStyle? floatButtonStyle,
+    AntStyle? layoutStyle,
+    AntStyle? siderStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: false,
@@ -272,6 +286,11 @@ class AntThemeData with Diagnosticable {
     statisticStyle: statisticStyle,
     tableStyle: tableStyle,
     treeStyle: treeStyle,
+    drawerStyle: drawerStyle,
+    splitterStyle: splitterStyle,
+    floatButtonStyle: floatButtonStyle,
+    layoutStyle: layoutStyle,
+    siderStyle: siderStyle,
   );
 
   /// The dark look, with the same values to give as [AntThemeData.light].
@@ -335,6 +354,11 @@ class AntThemeData with Diagnosticable {
     AntStyle? statisticStyle,
     AntStyle? tableStyle,
     AntStyle? treeStyle,
+    AntStyle? drawerStyle,
+    AntStyle? splitterStyle,
+    AntStyle? floatButtonStyle,
+    AntStyle? layoutStyle,
+    AntStyle? siderStyle,
   }) => AntThemeData(
     desktop: _desktop(
       dark: true,
@@ -409,6 +433,11 @@ class AntThemeData with Diagnosticable {
     statisticStyle: statisticStyle,
     tableStyle: tableStyle,
     treeStyle: treeStyle,
+    drawerStyle: drawerStyle,
+    splitterStyle: splitterStyle,
+    floatButtonStyle: floatButtonStyle,
+    layoutStyle: layoutStyle,
+    siderStyle: siderStyle,
   );
 
   static AntTokens _desktop({
@@ -633,6 +662,21 @@ class AntThemeData with Diagnosticable {
   /// Every [AntTree]'s look.
   final AntStyle? treeStyle;
 
+  /// Every [AntDrawer]'s look.
+  final AntStyle? drawerStyle;
+
+  /// Every [AntSplitter]'s look.
+  final AntStyle? splitterStyle;
+
+  /// Every [AntFloatButton]'s look.
+  final AntStyle? floatButtonStyle;
+
+  /// Every [AntLayout]'s look.
+  final AntStyle? layoutStyle;
+
+  /// Every [AntSider]'s look.
+  final AntStyle? siderStyle;
+
   /// Whether the phone's parts show. [AntTheme.of] always knows.
   bool get isMobile => formFactor == AntFormFactor.mobile;
 
@@ -711,6 +755,11 @@ class AntThemeData with Diagnosticable {
     AntStyle? statisticStyle,
     AntStyle? tableStyle,
     AntStyle? treeStyle,
+    AntStyle? drawerStyle,
+    AntStyle? splitterStyle,
+    AntStyle? floatButtonStyle,
+    AntStyle? layoutStyle,
+    AntStyle? siderStyle,
   }) => AntThemeData(
     desktop: desktop ?? this.desktop,
     mobile: mobile ?? this.mobile,
@@ -763,6 +812,11 @@ class AntThemeData with Diagnosticable {
     statisticStyle: statisticStyle ?? this.statisticStyle,
     tableStyle: tableStyle ?? this.tableStyle,
     treeStyle: treeStyle ?? this.treeStyle,
+    drawerStyle: drawerStyle ?? this.drawerStyle,
+    splitterStyle: splitterStyle ?? this.splitterStyle,
+    floatButtonStyle: floatButtonStyle ?? this.floatButtonStyle,
+    layoutStyle: layoutStyle ?? this.layoutStyle,
+    siderStyle: siderStyle ?? this.siderStyle,
   );
 
   /// Between [a] and [b], for a change of theme that takes a while.
@@ -826,6 +880,11 @@ class AntThemeData with Diagnosticable {
     statisticStyle,
     tableStyle,
     treeStyle,
+    drawerStyle,
+    splitterStyle,
+    floatButtonStyle,
+    layoutStyle,
+    siderStyle,
   ];
 
   @override

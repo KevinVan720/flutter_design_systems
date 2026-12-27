@@ -144,35 +144,12 @@ class _AntDropdownState extends State<AntDropdown> {
   Future<void> _showSheet() async {
     if (_sheet) return;
     setState(() => _sheet = true);
-    await _sheetOf(widget.items);
-    if (mounted) setState(() => _sheet = false);
-  }
-
-  // Rows with rows of their own open a sheet of those.
-  Future<void> _sheetOf(List<RawMenuEntry> items) {
-    final title = items
-        .where((item) => item is AntDropdownItem && item.isHeader)
-        .firstOrNull;
-    return showAntActionSheet(
-      context: context,
-      extra: title == null ? null : Text(title.label),
+    await antShowActions(
+      context,
+      widget.items,
       semanticLabel: widget.semanticLabel,
-      actions: [
-        for (final item in items)
-          if (!item.divider && !(item is AntDropdownItem && item.isHeader))
-            AntAction(
-              item.label,
-              description: item is AntDropdownItem ? item.description : null,
-              danger: item.isDestructiveAction,
-              chosen: item.checked ?? false,
-              onPressed: item.isSubmenu
-                  ? () {
-                      if (mounted) _sheetOf(item.children!);
-                    }
-                  : item.onPressed,
-            ),
-      ],
     );
+    if (mounted) setState(() => _sheet = false);
   }
 
   @override
@@ -694,4 +671,88 @@ class AntRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The rows [items] on a sheet at a phone's foot; those with rows of their own
+/// open a sheet of those. Not exported.
+Future<void> antShowActions(
+  BuildContext context,
+  List<RawMenuEntry> items, {
+  String? semanticLabel,
+}) {
+  final title = items
+      .where((item) => item is AntDropdownItem && item.isHeader)
+      .firstOrNull;
+  return showAntActionSheet(
+    context: context,
+    extra: title == null ? null : Text(title.label),
+    semanticLabel: semanticLabel,
+    actions: [
+      for (final item in items)
+        if (!item.divider && !(item is AntDropdownItem && item.isHeader))
+          AntAction(
+            item.label,
+            description: item is AntDropdownItem ? item.description : null,
+            danger: item.isDestructiveAction,
+            chosen: item.checked ?? false,
+            onPressed: item.isSubmenu
+                ? () {
+                    if (!context.mounted) return;
+                    antShowActions(context, item.children!);
+                  }
+                : item.onPressed,
+          ),
+    ],
+  );
+}
+
+/// The piece of a menu whose rows are made elsewhere. Not exported.
+class AntMenuPiece extends StatelessWidget {
+  /// A piece with [rows].
+  const AntMenuPiece({
+    super.key,
+    required this.info,
+    required this.style,
+    required this.rows,
+  });
+
+  /// Where it stands.
+  final RawPopoverInfo info;
+
+  /// Its look.
+  final AntStyle? style;
+
+  /// The rows.
+  final List<Widget> rows;
+
+  @override
+  Widget build(BuildContext context) => AntFloating(
+    info: info,
+    layers: [style, AntTheme.of(context).dropdownStyle],
+    child: ConstrainedBox(
+      constraints: BoxConstraints(
+        maxWidth: antDropdownWidth,
+        maxHeight: info.maxSize.height,
+      ),
+      child: IntrinsicWidth(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: rows,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// The line between two groups of rows. Not exported.
+class AntMenuLine extends StatelessWidget {
+  /// A line.
+  const AntMenuLine({super.key});
+
+  @override
+  Widget build(BuildContext context) => const _Line();
 }
