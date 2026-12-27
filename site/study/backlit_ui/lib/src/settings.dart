@@ -177,12 +177,6 @@ extension _Settings on _WorkspaceState {
       );
     });
     if (back == null) return page;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) back();
-      },
-      child: page,
-    );
+    return StintBack.place(onBack: back, child: page);
   }
 }

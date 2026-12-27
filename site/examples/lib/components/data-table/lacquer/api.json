@@ -5,6 +5,7 @@
     "cellBuilder": "Builds the widget for a row and column.",
     "selectable": "Whether rows can be chosen.",
     "onActivate": "A row opened (Enter, or a double tap).",
-    "empty": "The widget shown when there are no results."
+    "empty": "The widget shown when there are no results.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }

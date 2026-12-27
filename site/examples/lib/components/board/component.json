@@ -1,0 +1,10 @@
+{
+  "order": 67,
+  "group": "Containers",
+  "title": "Board",
+  "examples": {
+    "move-card": "Move a card"
+  },
+  "previewHeight": 420,
+  "phonePreviewHeight": 420
+}

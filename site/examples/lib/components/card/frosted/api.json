@@ -1,5 +1,6 @@
 {
   "widget": "FrostedCard",
+  "keyboardNote": "Change a page that has glass on it at once, or slide it. Under a fade of your own (`FadeTransition`, `AnimatedSwitcher`, `Opacity`) the glass is a grey plate until the fade ends.",
   "parameters": {
     "child": "Supplies the contents of the component.",
     "padding": "Sets the space inside the component.",

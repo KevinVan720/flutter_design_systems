@@ -187,43 +187,45 @@ extension _TimeAndPreferences on _WorkspaceState {
               icon: Icon(LucideIcons.timer),
               title: Text(w.noEntries),
             )
-          : MinimalAccordion<DateTime>(
-              expanded: c.openDays(week, all: wide),
-              onExpansionChanged: (days) => c.unfoldDays(week, days),
-              children: [
-                for (final day in c.daysWorked(week))
-                  MinimalDisclosure(
-                    value: day,
-                    title: Text.rich(
-                      TextSpan(
-                        children: [
-                          TextSpan(text: w.dayHeading(day)),
-                          TextSpan(
-                            text:
-                                '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
-                            style: TextStyle(
-                              color: t.mutedForeground,
-                              fontWeight: FontWeight.w400,
+          : _Group(
+              child: MinimalAccordion<DateTime>(
+                expanded: c.openDays(week, all: wide),
+                onExpansionChanged: (days) => c.unfoldDays(week, days),
+                children: [
+                  for (final day in c.daysWorked(week))
+                    MinimalDisclosure(
+                      value: day,
+                      title: Text.rich(
+                        TextSpan(
+                          children: [
+                            TextSpan(text: w.dayHeading(day)),
+                            TextSpan(
+                              text:
+                                  '${w.dot}${w.duration(c.dailyMinutes(week)[day.weekday - 1])}',
+                              style: TextStyle(
+                                color: t.mutedForeground,
+                                fontWeight: FontWeight.w400,
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
+                      child: MinimalListSection(
+                        gutter: false,
+                        children: [
+                          for (final e in entries.where((e) => e.date == day))
+                            MinimalListTile(
+                              title: Text(w.text(e.note)),
+                              subtitle: Text(
+                                '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
+                              ),
+                              meta: Text(w.monoDuration(e.end - e.start)),
+                            ),
                         ],
                       ),
                     ),
-                    child: MinimalListSection(
-                      gutter: false,
-                      children: [
-                        for (final e in entries.where((e) => e.date == day))
-                          MinimalListTile(
-                            title: Text(w.text(e.note)),
-                            subtitle: Text(
-                              '${w.clock(e.start)}–${w.clock(e.end)}${w.dot}${c.projectName(e.project)}',
-                            ),
-                            meta: Text(w.monoDuration(e.end - e.start)),
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
+                ],
+              ),
             ),
     );
   }
@@ -259,76 +261,83 @@ extension _TimeAndPreferences on _WorkspaceState {
         measure: 620,
         account: MinimalSection(
           title: w.account,
-          child: MinimalListSection(
-            gutter: false,
-            children: [
-              MinimalListTile(
-                leading: MinimalAvatar(c.personName('maya'), size: 36),
-                title: Text(c.personName('maya')),
-                subtitle: Text(w.teamName),
-              ),
-            ],
+          child: _Group(
+            child: MinimalListSection(
+              gutter: false,
+              children: [
+                MinimalListTile(
+                  leading: MinimalAvatar(c.personName('maya'), size: 36),
+                  title: Text(c.personName('maya')),
+                  subtitle: Text(w.teamName),
+                ),
+              ],
+            ),
           ),
         ),
         preferences: MinimalSection(
           title: w.preferences,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 12,
-            children: [
-              MinimalSelect(
-                labelText: w.appearance,
-                value: prefs.appearance,
-                options: [
-                  for (final a in Appearance.values)
-                    MinimalSelectOption(a, w.appearanceName(a)),
-                ],
-                onChanged: (v) => prefs.update(() => prefs.appearance = v),
-              ),
-              MinimalSelect<double>(
-                labelText: w.textSize,
-                value: prefs.scale ?? 0,
-                options: [
-                  MinimalSelectOption(0, w.system),
-                  for (final n in [1.0, 1.5, 2.0])
-                    MinimalSelectOption(n, w.percent(n)),
-                ],
-                onChanged: (v) =>
-                    prefs.update(() => prefs.scale = v == 0 ? null : v),
-              ),
-              // A select, as every other preference in the group.
-              MinimalSelect(
-                labelText: w.languageLabel,
-                value: prefs.language,
-                options: [
-                  for (final l in StintLanguage.values)
-                    MinimalSelectOption(l, l.nativeName),
-                ],
-                onChanged: (v) => prefs.update(() => prefs.language = v),
-              ),
-              MinimalSelect(
-                labelText: w.density,
-                value: prefs.compact,
-                options: [
-                  MinimalSelectOption(false, w.standard),
-                  MinimalSelectOption(true, w.compact),
-                ],
-                onChanged: (v) => prefs.update(() => prefs.compact = v),
-              ),
-            ],
+          child: _Group(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 12,
+              children: [
+                MinimalSelect(
+                  labelText: w.appearance,
+                  value: prefs.appearance,
+                  options: [
+                    for (final a in Appearance.values)
+                      MinimalSelectOption(a, w.appearanceName(a)),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.appearance = v),
+                ),
+                MinimalSelect<double>(
+                  labelText: w.textSize,
+                  value: prefs.scale ?? 0,
+                  options: [
+                    MinimalSelectOption(0, w.system),
+                    for (final n in [1.0, 1.5, 2.0])
+                      MinimalSelectOption(n, w.percent(n)),
+                  ],
+                  onChanged: (v) =>
+                      prefs.update(() => prefs.scale = v == 0 ? null : v),
+                ),
+                // A select, as every other preference in the group.
+                MinimalSelect(
+                  labelText: w.languageLabel,
+                  value: prefs.language,
+                  options: [
+                    for (final l in StintLanguage.values)
+                      MinimalSelectOption(l, l.nativeName),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.language = v),
+                ),
+                MinimalSelect(
+                  labelText: w.density,
+                  value: prefs.compact,
+                  options: [
+                    MinimalSelectOption(false, w.standard),
+                    MinimalSelectOption(true, w.compact),
+                  ],
+                  onChanged: (v) => prefs.update(() => prefs.compact = v),
+                ),
+              ],
+            ),
           ),
         ),
         target: MinimalSection(
           title: w.weekTarget,
-          child: MinimalRulerPicker(
-            value: prefs.weekTarget / 60,
-            min: 5,
-            max: 60,
-            majorEvery: 5,
-            valueFormat: w.hoursFormat,
-            semanticLabel: w.weekTarget,
-            onChanged: (hours) =>
-                prefs.update(() => prefs.weekTarget = (hours * 60).round()),
+          child: _Group(
+            space: MinimalSpacing.s12,
+            child: MinimalRulerPicker(
+              value: prefs.weekTarget / 60,
+              min: 5,
+              max: 60,
+              majorEvery: 5,
+              valueFormat: w.hoursFormat,
+              semanticLabel: w.weekTarget,
+              onChanged: (hours) =>
+                  prefs.update(() => prefs.weekTarget = (hours * 60).round()),
+            ),
           ),
         ),
         about: MinimalSection(
@@ -370,11 +379,8 @@ extension _TimeAndPreferences on _WorkspaceState {
       ),
     );
     if (!phone) return settings;
-    return PopScope<Object?>(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) go(Place.today);
-      },
+    return StintBack.place(
+      onBack: () => go(Place.today),
       child: RawRoutePresentationScope(
         presentation: RawRoutePresentation.pushed,
         child: settings,

@@ -1,8 +1,13 @@
 {
-  "order": 79,
+  "order": 82,
   "group": "Containers",
   "title": "Media with fallback",
   "examples": {
-    "resize-cover": "Resize a missing cover"
+    "resize-cover": "Resize a missing cover",
+    "compare-edit": "Before and after"
+  },
+  "examplePreviewHeights": {
+    "compare-edit": { "previewHeight": 350 },
+    "civic/compare-edit": { "previewHeight": 400 }
   }
 }

@@ -7,6 +7,7 @@
     "errorText": "The error under it, in the danger light.",
     "onChanged": "Called on every change.",
     "controller": "The text's controller; the field keeps its own when null.",
-    "style": "Overrides, over `HologramThemeData.textFieldStyle`."
+    "style": "Overrides, over `HologramThemeData.textFieldStyle`.",
+    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
   }
 }

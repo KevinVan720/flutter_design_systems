@@ -6,6 +6,7 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "Opens a row (Enter, a double press).",
     "emptyText": "What it says with no rows.",
-    "style": "Its style, over StudioThemeData.dataTableStyle."
+    "style": "Its style, over StudioThemeData.dataTableStyle.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }

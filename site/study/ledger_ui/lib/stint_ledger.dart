@@ -52,6 +52,7 @@ class _LedgerAppState extends State<StintLedger> {
     widget.repository ?? widget.launch.createRepository(),
     launch: widget.launch,
     palettes: _palettes,
+    stylePalettes: _stylePalettes,
   )..refresh();
   final book = GlobalKey<_BookState>();
   bool comfortable = false;
@@ -137,7 +138,12 @@ class _LedgerAppState extends State<StintLedger> {
   );
 }
 
-final _palettes = [
-  for (final palette in sitePalettes)
+List<StintPalette> _offered(List<RawNamedPalette> palettes) => [
+  for (final palette in palettes)
     StintPalette(palette.id, palette.swatches.first, label: palette.label),
 ];
+final _palettes = _offered(sitePalettes);
+final _stylePalettes = {
+  for (final MapEntry(key: style, value: palettes) in siteStylePalettes.entries)
+    style: _offered(palettes),
+};

@@ -7,7 +7,7 @@ A reorderable list lets people put its rows in their own order.
 **Use instead:**
 
 - [Data table](../data-table/) for rows sorted by a value.
-- [List row](../list-row/) for rows in a fixed order.
+- [Board](../board/) for cards in several columns.
 - [Animated rows](../animated-rows/) for rows that come and go by themselves.
 
 ## Order the stops

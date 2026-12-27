@@ -11,5 +11,8 @@
     "caption": "What the level means, under the bar, smaller and grey: \"Plenty of room\", \"Almost full\".",
     "semanticLabel": "What a screen reader says for it, before the words.",
     "semanticValue": "What a screen reader hears as its level; the share of the scale when null."
+  },
+  "without": {
+    "split-storage": "It comes with the next version."
   }
 }

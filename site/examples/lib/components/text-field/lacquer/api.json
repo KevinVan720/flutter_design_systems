@@ -27,6 +27,7 @@
     "minLines": "Its fewest lines.",
     "leading": "An icon at its start.",
     "trailing": "An icon or a button at its end.",
-    "style": "Overrides, over `LacquerThemeData.textFieldStyle`."
+    "style": "Overrides, over `LacquerThemeData.textFieldStyle`.",
+    "suggestion": "The whole text as it could go on. The part after the caret shows dimmed."
   }
 }

@@ -9,5 +9,8 @@
     "background": "Whether it paints its page, white or black, under the rows.",
     "GlassTableColumn": "A column: its title and what a tap on the title sorts.",
     "GlassTableRow": "A row: its cells, whether it is chosen, and what choosing it does."
+  },
+  "without": {
+    "open-order": "It comes with the next version."
   }
 }

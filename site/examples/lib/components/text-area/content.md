@@ -7,6 +7,7 @@ A text area takes an answer of several lines.
 **Use instead:**
 
 - [Text field](../text-field/) for an answer of a few words.
+- [Mentions](../mentions/) when the text should name people, dates or files.
 - [Code block](../code-block/) for code to read or copy.
 
 ## Write a note

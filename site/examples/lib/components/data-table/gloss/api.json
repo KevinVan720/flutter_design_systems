@@ -6,6 +6,7 @@
     "selectable": "Whether rows can be chosen.",
     "onActivate": "A row opened (Enter, a double press).",
     "emptyText": "Sets the message shown when there are no matching rows.",
-    "style": "Its own style, over GlossThemeData.dataTableStyle."
+    "style": "Its own style, over GlossThemeData.dataTableStyle.",
+    "detailBuilder": "Builds what opens below a row."
   }
 }

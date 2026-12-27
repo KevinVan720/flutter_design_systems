@@ -251,7 +251,9 @@ class _WorkspaceState extends State<_Workspace> {
                   border: Border.all(
                     color: focused ? t.ring : t.background.withValues(alpha: 0),
                   ),
-                  borderRadius: BorderRadius.circular(5),
+                  borderRadius: BorderRadius.circular(
+                    t.shapeScheme.corners.small,
+                  ),
                 ),
                 child: side
                     ? Row(
@@ -302,6 +304,8 @@ class _WorkspaceState extends State<_Workspace> {
                       : BorderDirectional(end: t.rule),
                 ),
                 child: SafeArea(
+                  // A phone's tabs stand at the foot, far from the status bar.
+                  top: !bar,
                   child: bar
                       ? Row(
                           children: [
@@ -404,29 +408,61 @@ class _WashRows extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rule = context.minimalTheme.rule;
-    return MinimalListSection(
-      gutter: false,
-      dividers: const MinimalDividers.none(),
-      children: [
-        for (final (i, row) in rows.indexed)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              border: i == rows.length - 1 ? null : Border(bottom: rule),
-            ),
-            child: StintRow(
-              reach: EdgeInsets.fromLTRB(
-                MinimalSpacing.s12,
-                rule.width,
-                MinimalSpacing.s12,
-                0,
+    final t = context.minimalTheme;
+    final rule = t.rule, ruled = t.dividers.ruled;
+    return _Group(
+      child: MinimalListSection(
+        gutter: false,
+        dividers: MinimalDividers.none(gap: ruled ? 0 : t.dividers.gap),
+        children: [
+          for (final (i, row) in rows.indexed)
+            DecoratedBox(
+              decoration: BoxDecoration(
+                border: ruled && i < rows.length - 1
+                    ? Border(bottom: rule)
+                    : null,
               ),
-              row: row,
+              child: StintRow(
+                reach: EdgeInsets.fromLTRB(
+                  MinimalSpacing.s12,
+                  rule.width,
+                  MinimalSpacing.s12,
+                  0,
+                ),
+                row: row,
+              ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
+}
+
+/// A group's rows: on the page, as Minimal's lists stand; in a card where the
+/// theme's cards are raised boxes, so a page of boxes has no loose rows.
+class _Group extends StatelessWidget {
+  const _Group({
+    required this.child,
+    this.inset = MinimalSpacing.s16,
+    this.space = MinimalSpacing.s4,
+  });
+  final Widget child;
+
+  /// The room before and after the rows in their card.
+  final double inset;
+
+  /// The room over and under them.
+  final double space;
+
+  @override
+  Widget build(BuildContext context) =>
+      context.minimalTheme.cardTreatment != MinimalCardTreatment.raised ||
+          MinimalCard.contains(context)
+      ? child
+      : MinimalCard(
+          padding: EdgeInsets.symmetric(horizontal: inset, vertical: space),
+          child: child,
+        );
 }
 
 /// The padding of a row among [_WashRows]: the words on the page's lines.

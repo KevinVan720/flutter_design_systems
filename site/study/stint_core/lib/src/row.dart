@@ -378,14 +378,16 @@ class StintGripList extends StatelessWidget {
 }
 
 /// The style of a row's menu button: its dots alone, with no face and no rim,
-/// in the room its face has. The look's own face comes under the pointer, while
-/// it is pressed and while its menu is [open]. [ink] is the dots' colour where
-/// the row under them has one of its own, a chosen row.
+/// in the room its face has. The look's own face comes under the pointer, with
+/// the keyboard's focus, while it is pressed and while its menu is [open].
+/// [ink] is the dots' colour where the row under them has one of its own, a
+/// chosen row.
 RawStyle rowMenuStyle({bool open = false, Color? ink}) {
   WidgetStateProperty<T?> atRest<T>(T value) => WidgetStateProperty.resolveWith(
     (states) =>
         open ||
             states.contains(WidgetState.hovered) ||
+            states.contains(WidgetState.focused) ||
             states.contains(WidgetState.pressed)
         ? null
         : value,

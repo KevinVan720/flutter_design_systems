@@ -289,11 +289,9 @@ class _EditorState extends State<_TaskEditor> {
           final errors = draft.submitted
               ? draft.errors(w)
               : const <String, String>{};
-          return PopScope<Object?>(
-            canPop: false,
-            onPopInvokedWithResult: (didPop, _) {
-              if (!didPop) close();
-            },
+          return StintBack(
+            asks: draft.dirty,
+            onBack: close,
             child: _Page(
               // The column's measure, so the footer's hairline is the
               // column's width, as the sheet's is the card's.
@@ -393,140 +391,144 @@ class _EditorState extends State<_TaskEditor> {
                   constraints: const BoxConstraints(maxWidth: 620),
                   child: commenting
                       ? _comments()
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          spacing: 14,
-                          children: [
-                            MinimalTextField(
-                              labelText: w.title,
-                              controller: title,
-                              errorText: errors['title'],
-                              onChanged: (v) => draft.title(v, w.language),
-                            ),
-                            MinimalTextArea(
-                              labelText: w.notes,
-                              controller: notes,
-                              onChanged: (v) => draft.notes(v, w.language),
-                            ),
-                            // One kind of field for Project and Assignee: Minimal's
-                            // select is a short property row, its combobox a
-                            // field as wide as Title, and the assignee has to be
-                            // searchable.
-                            MinimalCombobox<String>(
-                              labelText: w.project,
-                              value: t.project,
-                              options: [for (final p in projects) p.id],
-                              displayStringForOption: c.projectName,
-                              requireSelection: true,
-                              onSelected: (v) =>
-                                  draft.edit(t.copyWith(project: v)),
-                            ),
-                            MinimalCombobox<String>(
-                              labelText: w.assignee,
-                              hintText: w.selectPerson,
-                              value: t.assignee,
-                              options: [for (final p in team) p.id],
-                              displayStringForOption: c.personName,
-                              requireSelection: true,
-                              onSelected: (v) =>
-                                  draft.edit(t.copyWith(assignee: v)),
-                            ),
-                            _DueField(
-                              draft: draft,
-                              words: w,
-                              error: errors['due'],
-                            ),
-                            _FieldLabel(
-                              w.estimate,
-                              child: Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: MinimalNumberField(
-                                  labelText: w.estimate,
-                                  value: t.estimate,
-                                  min: 5,
-                                  max: 480,
-                                  step: 5,
-                                  format: w.number,
+                      : _Group(
+                          space: MinimalSpacing.s16,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 14,
+                            children: [
+                              MinimalTextField(
+                                labelText: w.title,
+                                controller: title,
+                                errorText: errors['title'],
+                                onChanged: (v) => draft.title(v, w.language),
+                              ),
+                              MinimalTextArea(
+                                labelText: w.notes,
+                                controller: notes,
+                                onChanged: (v) => draft.notes(v, w.language),
+                              ),
+                              // One kind of field for Project and Assignee: Minimal's
+                              // select is a short property row, its combobox a
+                              // field as wide as Title, and the assignee has to be
+                              // searchable.
+                              MinimalCombobox<String>(
+                                labelText: w.project,
+                                value: t.project,
+                                options: [for (final p in projects) p.id],
+                                displayStringForOption: c.projectName,
+                                requireSelection: true,
+                                onSelected: (v) =>
+                                    draft.edit(t.copyWith(project: v)),
+                              ),
+                              MinimalCombobox<String>(
+                                labelText: w.assignee,
+                                hintText: w.selectPerson,
+                                value: t.assignee,
+                                options: [for (final p in team) p.id],
+                                displayStringForOption: c.personName,
+                                requireSelection: true,
+                                onSelected: (v) =>
+                                    draft.edit(t.copyWith(assignee: v)),
+                              ),
+                              _DueField(
+                                draft: draft,
+                                words: w,
+                                error: errors['due'],
+                              ),
+                              _FieldLabel(
+                                w.estimate,
+                                child: Align(
+                                  alignment: AlignmentDirectional.centerStart,
+                                  child: MinimalNumberField(
+                                    labelText: w.estimate,
+                                    value: t.estimate,
+                                    min: 5,
+                                    max: 480,
+                                    step: 5,
+                                    format: w.number,
+                                    onChanged: (v) =>
+                                        draft.edit(t.copyWith(estimate: v)),
+                                  ),
+                                ),
+                              ),
+                              _FieldLabel(
+                                w.priority,
+                                child: MinimalSegmentedButton(
+                                  semanticLabel: w.priority,
+                                  expand:
+                                      MediaQuery.textScalerOf(context)
+                                          .scale(1) <=
+                                      1.4,
+                                  segments: [
+                                    for (final p in Priority.values)
+                                      MinimalButtonSegment(
+                                        p,
+                                        Text(w.priorityName(p)),
+                                      ),
+                                  ],
+                                  value: t.priority,
                                   onChanged: (v) =>
-                                      draft.edit(t.copyWith(estimate: v)),
+                                      draft.edit(t.copyWith(priority: v)),
                                 ),
                               ),
-                            ),
-                            _FieldLabel(
-                              w.priority,
-                              child: MinimalSegmentedButton(
-                                semanticLabel: w.priority,
-                                expand:
-                                    MediaQuery.textScalerOf(context).scale(1) <=
-                                    1.4,
-                                segments: [
-                                  for (final p in Priority.values)
-                                    MinimalButtonSegment(
-                                      p,
-                                      Text(w.priorityName(p)),
-                                    ),
-                                ],
-                                value: t.priority,
-                                onChanged: (v) =>
-                                    draft.edit(t.copyWith(priority: v)),
+                              _FieldLabel(
+                                w.labels,
+                                child: RawChipGroup(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    for (final l in Label.values)
+                                      MinimalChip(
+                                        Text(w.labelName(l)),
+                                        selected: t.labels.contains(l),
+                                        onPressed: () => draft.toggle(l),
+                                      ),
+                                  ],
+                                ),
                               ),
-                            ),
-                            _FieldLabel(
-                              w.labels,
-                              child: RawChipGroup(
-                                spacing: 8,
-                                runSpacing: 8,
+                              // One form group: Done and Reminder are form rows
+                              // (a check, a switch at the end), Reminder time
+                              // the time row under them, each ruled the same
+                              // way, the controls on one edge.
+                              MinimalFormSection(
                                 children: [
-                                  for (final l in Label.values)
-                                    MinimalChip(
-                                      Text(w.labelName(l)),
-                                      selected: t.labels.contains(l),
-                                      onPressed: () => draft.toggle(l),
+                                  MinimalFormRow(
+                                    label: Text(w.done),
+                                    trailing: MinimalCheckbox(
+                                      semanticLabel: w.done,
+                                      value: t.done,
+                                      onChanged: (v) =>
+                                          draft.edit(t.copyWith(done: v)),
                                     ),
-                                ],
-                              ),
-                            ),
-                            // One form group: Done and Reminder are form rows
-                            // (a check, a switch at the end), Reminder time
-                            // the time row under them, each ruled the same
-                            // way, the controls on one edge.
-                            MinimalFormSection(
-                              children: [
-                                MinimalFormRow(
-                                  label: Text(w.done),
-                                  trailing: MinimalCheckbox(
-                                    semanticLabel: w.done,
-                                    value: t.done,
-                                    onChanged: (v) =>
-                                        draft.edit(t.copyWith(done: v)),
                                   ),
-                                ),
-                                MinimalFormRow(
-                                  label: Text(w.reminder),
-                                  trailing: MinimalSwitch(
+                                  MinimalFormRow(
                                     label: Text(w.reminder),
-                                    value: t.reminder,
-                                    onChanged: (v) =>
-                                        draft.edit(t.copyWith(reminder: v)),
+                                    trailing: MinimalSwitch(
+                                      label: Text(w.reminder),
+                                      value: t.reminder,
+                                      onChanged: (v) =>
+                                          draft.edit(t.copyWith(reminder: v)),
+                                    ),
                                   ),
-                                ),
-                                if (t.reminder)
-                                  MinimalTimePicker(
-                                    labelText: w.reminderTime,
-                                    value: atMinute(t.due, t.reminderMinute),
-                                    onChanged: (v) => draft.edit(
-                                      t.copyWith(
-                                        reminderMinute: minuteOfDay(v),
+                                  if (t.reminder)
+                                    MinimalTimePicker(
+                                      labelText: w.reminderTime,
+                                      value: atMinute(t.due, t.reminderMinute),
+                                      onChanged: (v) => draft.edit(
+                                        t.copyWith(
+                                          reminderMinute: minuteOfDay(v),
+                                        ),
                                       ),
                                     ),
-                                  ),
+                                ],
+                              ),
+                              if (!draft.isNew) ...[
+                                _attachments(draft.original, phone: !wide),
+                                _facts(draft.original),
                               ],
-                            ),
-                            if (!draft.isNew) ...[
-                              _attachments(draft.original, phone: !wide),
-                              _facts(draft.original),
                             ],
-                          ],
+                          ),
                         ),
                 ),
               ),
