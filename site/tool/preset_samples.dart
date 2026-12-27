@@ -543,7 +543,7 @@ String hyperSample(String style, String palette) {
         : '$call(\n      ${given.map((line) => '$line,').join('\n      ')}\n    )';
   }
 
-  return '''import 'package:hyper_ui/hyper_ui.dart';
+  return '''import 'package:hyper_design_ui/hyper_design_ui.dart';
 ${isPreset ? "\nimport 'presets/hyper_presets.dart' as preset;\n" : ''}
 void main() => runApp(
   HyperApp(
