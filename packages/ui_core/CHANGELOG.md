@@ -9,6 +9,11 @@
   the app or behind a `Visibility`. It stayed over the app for good, and with `consumeOutsideTaps` it took every tap.
 - `RawContextMenu` and `RawPopover` (a hover card too): the arrow keys move the caret of a text field in the area of the
   menu or in the anchor, and what is round it hears them. They moved nothing, also while the menu was closed.
+- On Android, a swipe back closes an open menu, popover, select, combobox or tag input list, and the page stays. The swipe
+  starts with a press at the side of the screen, which closed the menu, and the page went after it, or the app. A menu
+  closes at the same moment as before.
+- `RawCombobox` and `RawTagInput`: Back closes what stands in the place of the list too, the words of `emptyBuilder` or
+  of a search under way. It closed the page.
 
 ## 3.17.0
 

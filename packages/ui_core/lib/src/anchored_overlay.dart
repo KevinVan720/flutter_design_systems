@@ -1822,7 +1822,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       groupId: raw.tapRegionGroupId,
       consumeOutsideTaps: _consumesTaps,
       // Under a route a widget in it pushed, a press is the route's.
-      onTapOutside: (_) {
+      onTapOutside: (event) {
+        _back.pressedBeside(event);
         if (!_heldUnder) _closeFor(RawOpenChangeReason.outsidePress);
       },
       child: surface,
