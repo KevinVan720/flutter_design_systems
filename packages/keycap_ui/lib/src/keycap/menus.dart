@@ -45,6 +45,7 @@ Widget _entryRow(
   final enabled = entry.enabled && !states.contains(WidgetState.disabled);
   return KeycapMenuRow(
     label: keycapEntryLabel(entry.label, entry.labelWidget),
+    leading: entry.leading,
     height: _rowHeight(context),
     enabled: enabled,
     chosen: entry.checked ?? false,
@@ -182,6 +183,7 @@ class KeycapMenu extends StatelessWidget {
               excludeSemantics: true,
               builder: (context, states, _) => KeycapMenuRow(
                 label: keycapEntryLabel(entry.label, entry.labelWidget),
+                leading: entry.leading,
                 height: _rowHeight(context),
                 enabled: entry.onPressed != null,
                 chosen: entry.checked ?? false,
@@ -541,6 +543,7 @@ RawCommandPalette _palette({
   },
   itemBuilder: (context, command, states) => KeycapMenuRow(
     label: keycapEntryLabel(command.label, command.labelWidget),
+    leading: command.leading,
     height: _rowHeight(context),
     enabled: command.enabled,
     highlighted: command.enabled && _lit(states),
