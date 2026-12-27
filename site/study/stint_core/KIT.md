@@ -32,6 +32,7 @@ These have an answer already. Replace one only where the look has a better idea.
 - **Who asks, who is at work.** `asks` is given who asks, the question, its facts and its body; `atWork` who is at which task, and for how long.
 - **Speech.** `says` is given the words of a message, `thinks` what an agent does for its answer: for a look whose teammates speak in balloons.
 - **Rows.** `rule`, `ends`, `over`, `rowMenu`, `swipe`.
+- **What is done.** `settled` is given each list of finished tasks, for a look that tells them apart from the ones still to do.
 - **People.** `faces`.
 - **Answers.** `run`, `answers`. Only an answer that waits for the reader takes the accent.
 - **A whole message.** `message` is given the `MessageLine` and may set it as a log, a letter or a card.

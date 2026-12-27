@@ -227,6 +227,21 @@ class StudioText {
   final Color faint, good, goodGround, bad;
 }
 
+/// The [minutes] of a total's parts in whole hours that come to the total's own
+/// whole hours: the hours left after rounding down go to the parts that lost
+/// most.
+List<int> wholeParts(List<int> minutes) {
+  final whole = [for (final part in minutes) part ~/ 60];
+  final all = (minutes.fold<int>(0, (sum, part) => sum + part) / 60).round();
+  final lost = [for (final (i, _) in minutes.indexed) i]
+    ..sort((a, b) => (minutes[b] % 60).compareTo(minutes[a] % 60));
+  final left = all - whole.fold<int>(0, (sum, part) => sum + part);
+  for (final i in lost.take(left)) {
+    whole[i]++;
+  }
+  return [for (final part in whole) part * 60];
+}
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -390,6 +405,33 @@ abstract class StudioKit {
     required List<Widget> rows,
   });
 
+  /// The head of a part of a project's facts, with an [act] at the end of its
+  /// line. The [next] part is set off from the one over it.
+  Widget factsHead(
+    BuildContext context,
+    String title, {
+    Widget? act,
+    bool next = false,
+  }) {
+    final name = Text(title, style: text(context).name);
+    return next
+        ? Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              line(context),
+              SizedBox(height: between(16)),
+              name,
+            ],
+          )
+        : Row(
+            children: [
+              Expanded(child: Semantics(header: true, child: name)),
+              ?act,
+            ],
+          );
+  }
+
   /// A line over lists: what is in them, and a button at its end.
   Widget over(Widget words, Widget act) => Row(
     spacing: along(12),
@@ -398,6 +440,10 @@ abstract class StudioKit {
       act,
     ],
   );
+
+  /// A list of what is done, for a look that tells it apart from what is still
+  /// to do.
+  Widget settled(Widget list) => list;
 
   /// A row of a list: a task, a chat, a file, a teammate.
   Widget row(
@@ -935,6 +981,10 @@ abstract class StudioKit {
 
   /// A change to a text, line by line.
   Widget change(BuildContext context, List<RawCodeLine> lines);
+
+  /// The [minutes] of a total's parts as a page lists them, in whole hours each
+  /// that come to the total's own.
+  List<int> partsOf(List<int> minutes) => wholeParts(minutes);
 
   /// Whose minutes went into something, in one bar, and what is [left] of it.
   /// The [label] is heard: over the bar the page says it in its own words.

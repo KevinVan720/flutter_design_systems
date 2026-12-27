@@ -5,6 +5,7 @@ const sharedPages = {
   'ant',
   'comic',
   'frosted',
+  'material',
   'minimal',
   'retro_desktop',
   'spectrum',
