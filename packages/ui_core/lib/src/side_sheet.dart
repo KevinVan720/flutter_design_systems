@@ -266,13 +266,25 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
       _spring.simulation(navigator!.context, to: forward ? 1 : 0);
 
   @override
+  void didComplete(T? result) {
+    _gone = true;
+    super.didComplete(result);
+  }
+
+  @override
   void dispose() {
+    if (_drag.value != null) stopGestureLater(navigator);
     _drag.dispose();
     _barrierClip.dispose();
     super.dispose();
   }
 
+  // Popped or taken away: it is on its way out, or out, and a finger still on
+  // it moves it no more.
+  bool _gone = false;
+
   void _dragStart() {
+    if (_drag.value != null || !isCurrent) return;
     // The finger takes the panel from where it is drawn, even part way
     // through opening.
     controller!.stop();
@@ -285,6 +297,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 
   // [delta]: the drag toward the edge, in sheet widths.
   void _dragUpdate(double delta) {
+    if (_drag.value == null || _gone) return;
     final c = controller!;
     c.value -= delta;
     _drag.value = 1 - c.value;
@@ -296,9 +309,16 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     // ends in a cancel: nothing moved and no user gesture was started.
     if (_drag.value == null) return;
     _drag.value = null;
-    // Thrown far enough to close, unless asked first and refused.
+    // Closed under the finger (Back, the app): the pop took the finger away.
+    if (_gone) {
+      navigator?.didStopUserGesture();
+      return;
+    }
+    // Thrown far enough to close, unless asked first and refused. Under a
+    // route that came over it meanwhile it stays: that one is on top.
     final close =
         !settle &&
+        isCurrent &&
         (fling > 1 || (fling > -1 && controller!.value < 2 / 3)) &&
         allowsClose(RawOpenChangeReason.drag);
     // It settles from where it was let go, on the spring, at the drag's

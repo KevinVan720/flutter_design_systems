@@ -1032,6 +1032,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   );
   // Where the surface landed, for the look's tail.
   final RawSurfaceRect _placed = RawSurfaceRect();
+  // What is in the surface keeps its places here, as in a route of its own.
+  final PageStorageBucket _storage = PageStorageBucket();
   // The surface's extent along its side's axis as last laid out, measured
   // in the larger room round its anchor: what its side must hold.
   double? _extent;
@@ -1097,7 +1099,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     future.whenComplete(() {
       if (!_holds.remove(hold) || !mounted || _heldUnder) return;
       // Done, with another route over the anchor's: closed, as under any.
-      if (!_routeCurrent || _focusLeftRoute) _closeCovered();
+      if (!_routeCurrent || _focusLeftRoute || _hidden) _closeCovered();
     }).ignore();
   }
 
@@ -1236,6 +1238,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   // Closing because a route covers the anchor: focus is the new route's,
   // never sent back to the anchor under it.
   bool _covered = false;
+  // The anchor is kept but not shown (a tab behind another, a Visibility that
+  // maintains its state): nothing moves there, so the surface can't play its
+  // way out and goes at once.
+  bool _hidden = false;
 
   @override
   void didChangeDependencies() {
@@ -1245,7 +1251,10 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     final current = ModalRoute.isCurrentOf(context) ?? true;
     final pushedOver = _routeCurrent && !current;
     _routeCurrent = current;
-    if (pushedOver) _closeCovered();
+    final hidden = !TickerMode.valuesOf(context).enabled;
+    final tookAway = hidden && !_hidden;
+    _hidden = hidden;
+    if (pushedOver || tookAway) _closeCovered();
   }
 
   // The scope a route puts round its page, which holds the anchor and the
@@ -1286,13 +1295,14 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   }
 
   // Left open, the surface stays drawn in its own route, under the new
-  // one, and keeps the focus. Closed once this frame is built.
+  // one, or over the tab shown now, and keeps the focus. Closed once this
+  // frame is built.
   void _closeCovered() {
     if (!_controller.isOpen) return;
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
         if (!mounted || !_controller.isOpen || _heldUnder) return;
-        if (_routeCurrent && !_focusLeftRoute) return;
+        if (_routeCurrent && !_focusLeftRoute && !_hidden) return;
         _covered = true;
         _controller.close();
       })
@@ -1430,7 +1440,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
   void _onCloseRequested(VoidCallback hideOverlay) {
     // A menu that opens asks all its group's menus to close, itself among
     // them, before it shows: that request is not a close.
-    if (!_controller.isOpen || _closing) return;
+    if (!_controller.isOpen || (_closing && !_hidden)) return;
     // Under a route a widget in it pushed, only its own close closes it: a
     // press in that route reaches the menus round it as a press outside
     // theirs, and they ask theirs to close.
@@ -1445,7 +1455,7 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     _syncStandIn();
     _restoreFocus();
     _intent?.closeNow();
-    if (!_presence.isAnimating && _presence.value <= 0) {
+    if (_hidden || (!_presence.isAnimating && _presence.value <= 0)) {
       hideOverlay();
       return;
     }
@@ -1714,7 +1724,12 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       explicitChildNodes: true,
       label: widget.semanticLabel,
       role: widget.role,
-      child: widget.overlayBuilder(context, info),
+      // Not the page's storage, which the surface sees from its anchor: in a
+      // list that remembers its place, a list in here would open at that place.
+      child: PageStorage(
+        bucket: _storage,
+        child: widget.overlayBuilder(context, info),
+      ),
     );
     surface = _InSurface(
       owner: this,
@@ -1814,7 +1829,8 @@ class _RawAnchoredOverlayState extends State<RawPopover>
       groupId: raw.tapRegionGroupId,
       consumeOutsideTaps: _consumesTaps,
       // Under a route a widget in it pushed, a press is the route's.
-      onTapOutside: (_) {
+      onTapOutside: (event) {
+        _back.pressedBeside(event);
         if (!_heldUnder) _closeFor(RawOpenChangeReason.outsidePress);
       },
       child: surface,
@@ -1870,8 +1886,19 @@ class _RawAnchoredOverlayState extends State<RawPopover>
     );
   }
 
+  // Escape on the anchor closes the open surface, whatever takes it further
+  // out; the arrows are never the surface's there.
+  static const Map<ShortcutActivator, Intent> _anchorKeys = {
+    SingleActivator(LogicalKeyboardKey.escape): DismissIntent(),
+  };
+
   @override
   Widget build(BuildContext context) {
+    // Flutter's menu anchor turns the arrows into focus moves for everything
+    // in it, its menu open or not: the caret of a field there stood still, and
+    // a list round it heard no arrow. What is in the anchor passes its keys on
+    // to what is round the anchor instead.
+    final around = Focus.maybeOf(context, scopeOk: true);
     return RawMenuAnchor(
       controller: _controller,
       consumeOutsideTaps: _consumesTaps,
@@ -1946,7 +1973,17 @@ class _RawAnchoredOverlayState extends State<RawPopover>
             ),
           );
         }
-        return anchor;
+        return Focus(
+          parentNode: around,
+          canRequestFocus: false,
+          skipTraversal: true,
+          includeSemantics: false,
+          child: Shortcuts(
+            shortcuts: _open ? _anchorKeys : const {},
+            includeSemantics: false,
+            child: anchor,
+          ),
+        );
       },
     );
   }
