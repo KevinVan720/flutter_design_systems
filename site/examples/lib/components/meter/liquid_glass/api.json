@@ -1,5 +1,8 @@
 {
   "widget": "GlassMeter",
+  "keyboardNote": {
+    "split-storage": "Here a bubble over the part gives its name and its size, in place of a line above."
+  },
   "parameters": {
     "value": "The level, from `min` to `max` (held between them).",
     "min": "The least level.",
