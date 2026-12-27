@@ -1123,7 +1123,7 @@ Widget _checkFace(
     states: states,
     style: style,
     sunken: t.chisel,
-    choose: true,
+    line: retroDesktopChoiceLine(t.colors),
     defaultRing: states.contains(WidgetState.error),
     component: t.checkboxTheme.over(
       RetroDesktopStyle(

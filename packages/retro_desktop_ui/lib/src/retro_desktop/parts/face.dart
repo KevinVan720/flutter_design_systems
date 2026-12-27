@@ -197,7 +197,7 @@ Widget retroDesktopSurface({
   RetroDesktopStyle? style,
   RetroDesktopSurfaceScale scale = RetroDesktopSurfaceScale.control,
   bool sunken = false,
-  bool choose = false,
+  Color? line,
   bool bevel = true,
   bool dashed = false,
   bool openBottom = false,
@@ -222,7 +222,7 @@ Widget retroDesktopSurface({
   scale: scale,
   padding: padding,
   sunken: sunken,
-  choose: choose,
+  line: line,
   bevel: bevel,
   dashed: dashed,
   openBottom: openBottom,
@@ -492,23 +492,35 @@ void retroDesktopPaintChiselRect(
   step(rect.deflate(outer), inner, edge.innerLight, edge.innerShade);
 }
 
+/// The line round an empty checkbox or radio in dark mode, where nothing else
+/// tells it from a page: the control line itself. A [round] one is smoothed, and
+/// at one pixel a unit half its light is lost: it is lighter by as much. Null in
+/// light mode, whose line is black.
+Color? retroDesktopChoiceLine(RetroDesktopColors c, {bool round = false}) =>
+    c.brightness == Brightness.light
+    ? null
+    : round
+    ? Color.lerp(c.control, c.text, .5)
+    : c.control;
+
 /// The two colours of each step of a Chisel bevel, outer step first:
 /// raised (light above and toward the start), sunken (a field) or pressed
-/// (inverted). In dark mode a sunken box to [choose] with, a checkbox or a radio,
-/// has the control line itself for its light step: nothing else tells the empty
-/// box from a page.
+/// (inverted). A sunken box has [line] for its light step where it is given
+/// ([retroDesktopChoiceLine]).
 ({Color outerLight, Color outerShade, Color innerLight, Color innerShade})
 retroDesktopChiselEdge(
   RetroDesktopColors c, {
   bool sunken = false,
   bool pressed = false,
-  bool choose = false,
+  Color? line,
 }) {
   // In dark mode hi sits barely above the grey, and a Chisel button read
   // as a flat slab; its light step leans halfway to the control line instead.
-  final light = c.brightness == Brightness.dark
-      ? Color.lerp(c.bevelLight, c.control, choose ? 1 : .5)!
-      : c.bevelLight;
+  final light =
+      line ??
+      (c.brightness == Brightness.dark
+          ? Color.lerp(c.bevelLight, c.control, .5)!
+          : c.bevelLight);
   return sunken
       ? (
           outerLight: c.bevelDark,
@@ -539,7 +551,7 @@ class _Face extends StatelessWidget {
     required this.scale,
     required this.padding,
     required this.sunken,
-    this.choose = false,
+    this.line,
     required this.bevel,
     required this.dashed,
     required this.openBottom,
@@ -556,6 +568,8 @@ class _Face extends StatelessWidget {
   });
   // The default ring's ink in place of the frame's (a quiet one in a window behind).
   final Color? ringColor;
+  // The line round an empty box to choose with, in place of the theme's.
+  final Color? line;
   final Gradient? gradient;
   // Platinum's bevel in a coloured face's own light and shade, so the colour
   // runs to the outline instead of stopping at a grey line inside it.
@@ -569,7 +583,7 @@ class _Face extends StatelessWidget {
   final List<BoxShadow>? shadows;
   // A row flush in a group rings its focus inside its outline: outside, the
   // ring would cross the next row and the group's edge.
-  final bool sunken, choose, bevel, dashed, openBottom, ringInside;
+  final bool sunken, bevel, dashed, openBottom, ringInside;
   final double openDepth;
   final Widget child;
   final Set<WidgetState> states;
@@ -618,7 +632,10 @@ class _Face extends StatelessWidget {
     final edge = slot((s) => s.sideColor);
     final side =
         slot((s) => s.side) ??
-        BorderSide(color: edge ?? c.control, width: theme.strokes.regular);
+        BorderSide(
+          color: edge ?? line ?? c.control,
+          width: theme.strokes.regular,
+        );
     // A coloured edge (an error, an app's own) stands in for Chisel's outer step.
     final chiselEdge = !chisel
         ? null
@@ -626,7 +643,7 @@ class _Face extends StatelessWidget {
             c,
             sunken: sunken,
             pressed: down && !sunken,
-            choose: choose,
+            line: line,
           );
     final keepSide =
         slot((s) => s.side) != null || (edge != null && edge != c.control);

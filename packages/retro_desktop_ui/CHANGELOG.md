@@ -8,8 +8,8 @@
   avatar went to a second line.
 - On the web ⌘, ⇧, ⌥ and ⌃ show from the start, in your own typeface too. They were empty boxes until the browser had
   fetched a font for them.
-- In dark mode an empty `RetroDesktopCheckbox` or radio in the chisel appearance has a clear edge. On a page it could
-  hardly be told from what it stood on.
+- In dark mode an empty radio, and in the chisel appearance an empty `RetroDesktopCheckbox`, has a clear edge. On a page
+  it could hardly be told from what it stood on.
 
 ## 5.7.0
 

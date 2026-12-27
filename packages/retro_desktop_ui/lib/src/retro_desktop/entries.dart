@@ -2738,7 +2738,10 @@ class _RadioOptionState<T> extends State<_RadioOption<T>> {
                                   ? states.difference({WidgetState.focused})
                                   : states,
                               sunken: t.chisel,
-                              choose: true,
+                              line: retroDesktopChoiceLine(
+                                t.colors,
+                                round: true,
+                              ),
                               component: t.radioTheme.over(
                                 RetroDesktopStyle(
                                   shape: WidgetStatePropertyAll(t.shapes.radio),

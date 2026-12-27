@@ -1,6 +1,6 @@
-// An empty checkbox is told from what it stands on by its edge alone: 3:1 at the
-// least, on paper, on a page and on a window's face, in light and in dark, raised
-// (Platinum) and sunken (Chisel). A radio on paper too.
+// An empty checkbox or radio is told from what it stands on by its edge alone:
+// 3:1 at the least, on paper, on a page and on a window's face, in light and in
+// dark, raised (Platinum) and sunken (Chisel).
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
@@ -24,12 +24,12 @@ void main() {
               .copyWith(appearance: appearance);
           final c = theme.colors;
           // A radio's round line is smoothed: at one pixel a unit fewer of its
-          // pixels are the line's own, and on grey none.
-          final box = part == 'checkbox', least = box ? 24 : 8;
+          // pixels are the line's own.
+          final box = part == 'checkbox', least = box ? 24 : 10;
           for (final (name, ground) in [
             ('paper', c.paper),
-            if (box) ('a page', c.platinum),
-            if (box) ("a window's face", c.platinumLight),
+            ('a page', c.platinum),
+            ("a window's face", c.platinumLight),
           ]) {
             await tester.pumpWidget(
               Directionality(
