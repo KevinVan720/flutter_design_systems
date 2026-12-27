@@ -34,6 +34,7 @@ Widget _combobox({
   FocusNode? focusNode,
   Iterable<String> options = _fruit,
   double optionsMaxHeight = 300,
+  EdgeInsetsGeometry optionsPadding = EdgeInsets.zero,
   WidgetBuilder? emptyBuilder,
   RawOptionSearch<String>? search,
   bool Function(String option)? isOptionEnabled,
@@ -49,6 +50,7 @@ Widget _combobox({
   requireSelection: requireSelection,
   onSelected: onSelected,
   optionsMaxHeight: optionsMaxHeight,
+  optionsPadding: optionsPadding,
   semanticLabel: 'Fruit',
   fieldBuilder: (context, field) => plainField(
     key: _fieldKey,
@@ -741,6 +743,60 @@ void main() {
     final item = tester.getRect(find.byKey(const ValueKey('option-Item 10')));
     expect(item.top, greaterThanOrEqualTo(list.top - 0.5));
     expect(item.bottom, lessThanOrEqualTo(list.bottom + 0.5));
+  });
+
+  testWidgets('padding round the options scrolls with them, and shows round '
+      'the one the keys are on', (tester) async {
+    final many = [for (var i = 0; i < 40; i++) 'Item $i'];
+    await tester.pumpWidget(
+      _page(
+        _combobox(
+          options: many,
+          optionsMaxHeight: 120,
+          optionsPadding: const EdgeInsets.all(4),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(_fieldKey));
+    await tester.enterText(find.byKey(_fieldKey), 'Item');
+    await tester.pumpAndSettle();
+    final list = tester.getRect(find.byType(ListView));
+    expect(list.height, 120);
+    Rect row(int i) => tester.getRect(find.byKey(ValueKey('option-Item $i')));
+    expect(row(0).topLeft, list.topLeft + const Offset(4, 4));
+    expect(row(0).right, list.right - 4);
+
+    // A ring 4 wide round the row lies in what the list shows.
+    void ringShows(int i) {
+      expect(_lit('Item $i'), isTrue);
+      final ring = row(i).inflate(4);
+      expect(
+        ring.top,
+        greaterThanOrEqualTo(list.top - 0.01),
+        reason: 'Item $i',
+      );
+      expect(
+        ring.bottom,
+        lessThanOrEqualTo(list.bottom + 0.01),
+        reason: 'Item $i',
+      );
+    }
+
+    for (var i = 1; i < 6; i++) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.pumpAndSettle();
+      ringShows(i);
+    }
+    for (var i = 4; i >= 0; i--) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+      await tester.pumpAndSettle();
+      ringShows(i);
+    }
+    // Round the start to the last, which was not built.
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowUp);
+    await tester.pumpAndSettle();
+    ringShows(39);
+    expect(row(39).bottom, list.bottom - 4);
   });
 
   testWidgets('right to left: the list sits under the field, as wide', (

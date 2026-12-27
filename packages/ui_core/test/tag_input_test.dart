@@ -21,12 +21,14 @@ class _Host extends StatefulWidget {
     this.maxTags,
     this.disabled,
     this.follows = false,
+    this.optionsPadding = EdgeInsets.zero,
   });
 
   final List<String> initial;
   final int? maxTags;
   final Set<String>? disabled;
   final bool follows;
+  final EdgeInsetsGeometry optionsPadding;
 
   @override
   State<_Host> createState() => _HostState();
@@ -69,6 +71,7 @@ class _HostState extends State<_Host> {
           ? null
           : (c) => !widget.disabled!.contains(c),
       highlightFollowsPointer: widget.follows,
+      optionsPadding: widget.optionsPadding,
       onCreate: (text) => text.toLowerCase(),
       onChanged: (next) => setState(() => values = next),
       fieldBuilder: (context, field) {
@@ -152,6 +155,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(_listed(), isEmpty);
     expect(_open, isFalse);
+  });
+
+  testWidgets('has room round its suggestions, inside what scrolls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _page(const _Host(optionsPadding: EdgeInsets.all(4))),
+    );
+    await tester.tap(find.byKey(_fieldKey));
+    await tester.pumpAndSettle();
+    final list = tester.getRect(find.byKey(_listKey));
+    expect(list.height, _colours.length * 32 + 8);
+    expect(
+      tester.getTopLeft(find.text('option Red')),
+      list.topLeft + const Offset(4, 4),
+    );
   });
 
   testWidgets('suggestions open above the whole field near the bottom, '

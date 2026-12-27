@@ -41,6 +41,7 @@ void main() {
     TextDirection direction = TextDirection.ltr,
     String? suggestion,
     VoidCallback? onEnter,
+    EdgeInsetsGeometry optionsPadding = EdgeInsets.zero,
   }) => harness(
     textDirection: direction,
     Align(
@@ -51,6 +52,7 @@ void main() {
           bindings: {const SingleActivator(LogicalKeyboardKey.enter): ?onEnter},
           child: RawMentions(
             triggers: triggers,
+            optionsPadding: optionsPadding,
             optionBuilder: (context, option, states) => SizedBox(
               height: 30,
               child: Text(
@@ -130,6 +132,30 @@ void main() {
       expect(list, findsOneWidget);
       await type(tester, 'Ask @h ');
       expect(list, findsNothing);
+    });
+
+    testWidgets('has room round its lines, inside what scrolls', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        page(
+          optionsPadding: const EdgeInsetsDirectional.fromSTEB(6, 4, 2, 4),
+          direction: TextDirection.rtl,
+        ),
+      );
+      await type(tester, '@');
+      final scrolls = tester.getRect(find.byType(ListView));
+      final first = tester.getRect(
+        find
+            .ancestor(
+              of: find.text('> Ada Lovelace'),
+              matching: find.byType(SizedBox),
+            )
+            .first,
+      );
+      expect(first.topRight, scrolls.topRight + const Offset(-6, 4));
+      expect(first.left, scrolls.left + 2);
+      expect(scrolls.height, 3 * 30 + 8);
     });
 
     testWidgets('stands above the line where there is no room below', (

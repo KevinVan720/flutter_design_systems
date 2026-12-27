@@ -215,6 +215,7 @@ class RawCombobox<T extends Object> extends StatefulWidget {
     this.focusNode,
     this.optionsViewOpenDirection = OptionsViewOpenDirection.down,
     this.optionsMaxHeight = 300,
+    this.optionsPadding = EdgeInsets.zero,
     this.semanticLabel,
     this.emptyBuilder,
     this.debounceDuration,
@@ -292,6 +293,11 @@ class RawCombobox<T extends Object> extends StatefulWidget {
 
   /// The list's greatest height; past it, it scrolls.
   final double optionsMaxHeight;
+
+  /// The room round the options inside what scrolls, for a focus ring that is
+  /// drawn outside its row: the option the keyboard is on is scrolled into view
+  /// with it. It counts in [optionsMaxHeight].
+  final EdgeInsetsGeometry optionsPadding;
 
   /// What a screen reader calls the list.
   final String? semanticLabel;
@@ -400,6 +406,13 @@ class RawCombobox<T extends Object> extends StatefulWidget {
       )
       ..add(
         DoubleProperty('optionsMaxHeight', optionsMaxHeight, defaultValue: 300),
+      )
+      ..add(
+        DiagnosticsProperty<EdgeInsetsGeometry>(
+          'optionsPadding',
+          optionsPadding,
+          defaultValue: EdgeInsets.zero,
+        ),
       )
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(ObjectFlagProperty<WidgetBuilder>.has('emptyBuilder', emptyBuilder))
@@ -735,6 +748,7 @@ class _RawComboboxState<T extends Object> extends State<RawCombobox<T>> {
       optionBuilder: widget.optionBuilder,
       surfaceBuilder: widget.surfaceBuilder,
       maxHeight: widget.optionsMaxHeight,
+      padding: widget.optionsPadding,
       semanticLabel: widget.semanticLabel,
     );
   }
