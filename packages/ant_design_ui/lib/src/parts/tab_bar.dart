@@ -168,7 +168,11 @@ class AntTabBar extends StatelessWidget {
         focusGap: -3,
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        // Larger names take the room beside them.
+        padding: EdgeInsets.symmetric(
+          horizontal: scaler.scale(8) > 8 ? 2 : 8,
+          vertical: 4,
+        ),
         child: MediaQuery(
           data: MediaQuery.of(part.context).copyWith(textScaler: scaler),
           child: Column(

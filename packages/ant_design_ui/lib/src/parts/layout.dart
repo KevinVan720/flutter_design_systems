@@ -189,6 +189,9 @@ class AntSider extends StatelessWidget {
     final fill = part.look.backgroundColor ?? (dark ? c.sider : c.container);
     final change = onCollapsed;
     final top = header, foot = footer;
+    // Drawn out, it uncovers the menu as wide as it will be: its rows need that
+    // room from the first frame on.
+    final inside = collapsed ? null : width - (dark ? 0 : 1);
     return AnimatedContainer(
       duration: rawReduceMotionOf(context) ? Duration.zero : antMid,
       curve: Curves.ease,
@@ -200,55 +203,61 @@ class AntSider extends StatelessWidget {
             : BorderDirectional(end: BorderSide(color: c.split)),
       ),
       child: ClipRect(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ?top,
-            Expanded(child: SingleChildScrollView(child: child)),
-            ?foot,
-            if (change != null)
-              RawButton(
-                onPressed: () => change(!collapsed),
-                expanded: !collapsed,
-                semanticLabel:
-                    semanticLabel ??
-                    (collapsed
-                        ? RawWidgetsLocalizations.of(context).showSidebarTooltip
-                        : RawWidgetsLocalizations.of(context)
-                              .hideSidebarTooltip),
-                mouseCursor: SystemMouseCursors.click,
-                builder: (context, states, _) {
-                  final part = AntPart(context, layers, states);
-                  final ink = dark ? const Color(0xFFFFFFFF) : c.text;
-                  final ltr = part.direction == TextDirection.ltr;
-                  return AntSurface(
-                    face: AntFace(
-                      fill: Color.alphaBlend(
-                        part.isHovered || part.isPressed
-                            ? c.fillQuaternary
-                            : c.fillQuaternary.withValues(alpha: 0),
-                        dark ? const Color(0xFF002140) : fill,
+        child: OverflowBox(
+          alignment: AlignmentDirectional.centerStart,
+          minWidth: inside,
+          maxWidth: inside,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ?top,
+              Expanded(child: SingleChildScrollView(child: child)),
+              ?foot,
+              if (change != null)
+                RawButton(
+                  onPressed: () => change(!collapsed),
+                  expanded: !collapsed,
+                  semanticLabel:
+                      semanticLabel ??
+                      (collapsed
+                          ? RawWidgetsLocalizations.of(context)
+                                .showSidebarTooltip
+                          : RawWidgetsLocalizations.of(context)
+                                .hideSidebarTooltip),
+                  mouseCursor: SystemMouseCursors.click,
+                  builder: (context, states, _) {
+                    final part = AntPart(context, layers, states);
+                    final ink = dark ? const Color(0xFFFFFFFF) : c.text;
+                    final ltr = part.direction == TextDirection.ltr;
+                    return AntSurface(
+                      face: AntFace(
+                        fill: Color.alphaBlend(
+                          part.isHovered || part.isPressed
+                              ? c.fillQuaternary
+                              : c.fillQuaternary.withValues(alpha: 0),
+                          dark ? const Color(0xFF002140) : fill,
+                        ),
+                        radius: 0,
+                        focus: part.isFocused,
+                        focusGap: -4,
                       ),
-                      radius: 0,
-                      focus: part.isFocused,
-                      focusGap: -4,
-                    ),
-                    child: SizedBox(
-                      height: 48,
-                      child: Center(
-                        child: AntIcon(
-                          collapsed == ltr
-                              ? AntIcons.rightOutlined
-                              : AntIcons.leftOutlined,
-                          size: 14,
-                          color: ink,
+                      child: SizedBox(
+                        height: 48,
+                        child: Center(
+                          child: AntIcon(
+                            collapsed == ltr
+                                ? AntIcons.rightOutlined
+                                : AntIcons.leftOutlined,
+                            size: 14,
+                            color: ink,
+                          ),
                         ),
                       ),
-                    ),
-                  );
-                },
-              ),
-          ],
+                    );
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
