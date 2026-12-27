@@ -3265,7 +3265,7 @@ class _FileRow extends StatelessWidget {
                   if (progress != null) ...[
                     const SizedBox(height: StudioSpacing.tight),
                     Semantics(
-                      value: '${(progress * 100).round()}%',
+                      value: words.formatPercent(progress),
                       child: _Bar(progress: progress),
                     ),
                   ],

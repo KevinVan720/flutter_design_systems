@@ -118,7 +118,9 @@ class _StudioProgressBarState extends State<StudioProgressBar>
     final value = widget.value;
     return Semantics(
       label: widget.semanticLabel,
-      value: value == null ? null : '${(value * 100).round()}%',
+      value: value == null
+          ? null
+          : RawWidgetsLocalizations.of(context).formatPercent(value),
       child: LimitedBox(
         maxWidth: 160,
         child: SizedBox(
@@ -259,7 +261,7 @@ class StudioLampRing extends StatelessWidget {
     final c = StudioTheme.of(context).colors;
     return Semantics(
       label: semanticLabel,
-      value: '${(lit * 100).round()}%',
+      value: RawWidgetsLocalizations.of(context).formatPercent(lit),
       child: CustomPaint(
         size: Size.square(size),
         painter: _RingPainter(
