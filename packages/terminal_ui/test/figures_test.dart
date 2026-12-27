@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: termLoadFonts,
     parts: {
+      'one-time code': () => const TermOtpField(semanticLabel: 'Code'),
       'sparkline': () =>
           const TermSparkline(values: [1, 3, 2], semanticLabel: 'Storage'),
       'bar chart': () =>

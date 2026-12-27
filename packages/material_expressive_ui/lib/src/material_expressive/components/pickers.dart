@@ -2427,10 +2427,13 @@ class _Year extends StatelessWidget {
 // ---------------------------------------------------------------------------
 // Date input.
 
-/// Keeps digits only and lays them out as MM/DD/YYYY as they are typed
-/// (Compose's `DateInputTransformation` + `DateOutputTransformation`).
+/// Keeps digits only, the reader's own ([words]) as Western ones, and lays
+/// them out as MM/DD/YYYY as they are typed (Compose's
+/// `DateInputTransformation` + `DateOutputTransformation`).
 class _DateFormatter extends TextInputFormatter {
-  const _DateFormatter();
+  const _DateFormatter(this.words);
+
+  final RawWidgetsLocalizations words;
 
   /// Digits in MMDDYYYY.
   static const int digits = 8;
@@ -2440,7 +2443,9 @@ class _DateFormatter extends TextInputFormatter {
     TextEditingValue oldValue,
     TextEditingValue newValue,
   ) {
-    final all = newValue.text.replaceAll(RegExp(r'\D'), '');
+    final all = [
+      for (final c in newValue.text.split('')) ?words.parseDecimal(c)?.toInt(),
+    ].join();
     final kept = all.length > digits ? all.substring(0, digits) : all;
     final out = StringBuffer();
     for (var i = 0; i < kept.length; i++) {
@@ -2546,7 +2551,9 @@ class _DateFieldState extends State<_DateField> {
       errorText: _error,
       enabled: widget.onChanged != null,
       keyboardType: TextInputType.datetime,
-      inputFormatters: const <TextInputFormatter>[_DateFormatter()],
+      inputFormatters: <TextInputFormatter>[
+        _DateFormatter(RawWidgetsLocalizations.of(context)),
+      ],
       onChanged: _changed,
     ),
   );

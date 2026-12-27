@@ -22,6 +22,7 @@ void main() {
     ),
     loadFonts: polariscopeLoadFonts,
     parts: {
+      'one-time code': () => const PolariscopeOtpField(semanticLabel: 'Code'),
       'line chart': () => const PolariscopeLineChart(
         series: [
           RawChartSeries(

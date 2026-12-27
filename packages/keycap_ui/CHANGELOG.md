@@ -5,17 +5,25 @@
 - `KeycapSlideToConfirm` and `KeycapHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
   its time and may fail: the part shows both.
 - `KeycapMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `KeycapThumbnail` and `showKeycapImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `KeycapThumbnail` and `showKeycapImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `KeycapBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `KeycapThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `KeycapTextField.suggestion`: how the text could go on, quieter than what is typed.
-- `KeycapDataTable.detailBuilder`: rows that open.
+- `KeycapDataTable.detailBuilder`: rows that open to show more under them.
 - `KeycapMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
+### Changed
+
+- The third series of a bar or donut chart is a paler grey: in light mode it looked like the black key beside it.
+
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.5.0
 

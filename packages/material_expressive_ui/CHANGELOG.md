@@ -5,26 +5,30 @@
 - `ExpressiveSlideToConfirm` and `ExpressiveHoldToConfirm`, for a step that should not happen by accident. `onConfirm`
   may take its time and may fail: the part shows both.
 - `ExpressiveMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `ExpressiveThumbnail` and `showExpressiveImageViewer`: a picture opens out of its small one, to turn, zoom and pull
-  away.
+- `ExpressiveThumbnail` and `showExpressiveImageViewer`: a picture opens out of its small one. Page to the next, zoom
+  in, or pull it away to close it.
 - `ExpressiveBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `ExpressiveThemeData` takes a style for each of these four: `confirmTheme`, `mentionsTheme`, `imageViewerTheme` and
+  `boardTheme`.
 - `suggestion` on `ExpressiveTextField` and `ExpressiveTextArea`: how the text could go on, quieter than what is typed.
-- `ExpressiveDataTable.detailBuilder`: rows that open.
+- `ExpressiveDataTable.detailBuilder`: rows that open to show more under them.
 - `ExpressiveMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the
   arrow keys.
 
 ### Changed
 
 - The fifth part of a donut has a colour of its own, `inverseSurface`; it had the first part's.
-- Its name in the documentation is Material 3 Expressive now. The package and its classes keep their names.
+- The documentation calls this design system Material 3 Expressive now. The package and its classes keep their names.
 
 ### Fixed
 
 - A control keeps the state of what is inside it when it gets or loses the keyboard focus.
 - A data table's words go on to the next line in large text and its numbers and headings stay whole; they were cut after
   a few letters.
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+- A date typed into a picker may be in the reader's own digits, which are written as 0 to 9. They were dropped.
 
 ## 5.4.0
 

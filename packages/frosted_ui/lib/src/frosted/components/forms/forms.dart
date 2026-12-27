@@ -736,7 +736,8 @@ enum FrostedAmountFieldSize {
 /// [centered] is a stepper's: the sign and figure together on
 /// the well's centre. [showLabel]
 /// false drops the label, keeping it as the spoken name. Takes digits and one
-/// point; the page owns the text through [value] and [onChanged], or a
+/// point, in the reader's digits and decimal sign too, which it writes as 0 to
+/// 9 and a point; the page owns the text through [value] and [onChanged], or a
 /// [controller]; with neither it is read only. A screen reader hears a text
 /// field named [labelText].
 ///
@@ -928,7 +929,26 @@ class FrostedAmountField extends StatefulWidget {
 
 class _FrostedAmountFieldState extends State<FrostedAmountField>
     with FrostedFieldOwner<FrostedAmountField> {
-  static final _allowed = FilteringTextInputFormatter.allow(RegExp('[0-9.]'));
+  // Figures and one sign for the decimals. The reader's own (٤٢٫٥, 42,5) are
+  // written as 0 to 9 and a point, which is what the page reads.
+  List<TextInputFormatter> _amount(BuildContext context) {
+    final words = RawWidgetsLocalizations.of(context);
+    final sign = words.formatDecimal(1.5).substring(1, 2);
+    return [
+      TextInputFormatter.withFunction(
+        (_, next) => next.copyWith(
+          text: next.text
+              .split('')
+              .map(
+                (c) =>
+                    c == sign ? '.' : '${words.parseDecimal(c)?.toInt() ?? c}',
+              )
+              .join(),
+        ),
+      ),
+      FilteringTextInputFormatter.allow(RegExp('[0-9.]')),
+    ];
+  }
 
   // The empty well's words, its stock nought in the reader's digits.
   String _hint(BuildContext context) => widget.hintText == '0'
@@ -1007,7 +1027,7 @@ class _FrostedAmountFieldState extends State<FrostedAmountField>
             keyboardType:
                 widget.keyboardType ??
                 const TextInputType.numberWithOptions(decimal: true),
-            inputFormatters: widget.inputFormatters ?? [_allowed],
+            inputFormatters: widget.inputFormatters ?? _amount(context),
             style: frostedFieldBaseStyle(t).merge(style),
             cursorColor: t.colorScheme.textPrimary,
             selectionColor: t.colorScheme.accent.withValues(alpha: 0.3),

@@ -2,20 +2,25 @@
 
 ### Added
 
-- `HologramSlideToConfirm` and `HologramHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `HologramSlideToConfirm` and `HologramHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `HologramMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `HologramThumbnail` and `showHologramImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `HologramThumbnail` and `showHologramImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `HologramBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `HologramThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `HologramTextField`: how the text could go on, quieter than what is typed.
-- `HologramDataTable.detailBuilder`: rows that open.
-- `HologramMeter.parts`: a meter of several parts, each in light of its own colour, picked by a pointer, a tap or the arrow
-  keys.
+- `HologramDataTable.detailBuilder`: rows that open to show more under them.
+- `HologramMeter.parts`: a meter of several parts, each in light of its own colour, picked by a pointer, a tap or the
+  arrow keys.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The chosen part of a `HologramSegmentedButton` keeps its look under the pointer.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.3.0
 

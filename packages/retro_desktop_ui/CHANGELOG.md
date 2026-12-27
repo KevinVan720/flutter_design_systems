@@ -2,20 +2,24 @@
 
 ### Added
 
-- `RetroDesktopSlideToConfirm` and `RetroDesktopHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `RetroDesktopSlideToConfirm` and `RetroDesktopHoldToConfirm`, for a step that should not happen by accident.
+  `onConfirm` may take its time and may fail: the part shows both.
 - `RetroDesktopMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `RetroDesktopThumbnail` and `showRetroDesktopImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `RetroDesktopThumbnail` and `showRetroDesktopImageViewer`: a picture opens out of its small one. Page to the next,
+  zoom in, or pull it away to close it.
 - `RetroDesktopBoard`: columns of cards that move with a mouse, a finger or the keyboard.
-- `suggestion` on `RetroDesktopTextField` and `RetroDesktopTextArea`: how the text could go on, quieter than what is typed.
-- `RetroDesktopDataTable.detailBuilder`: rows that open.
-- `RetroDesktopMeter.parts`: a meter of several parts, each in a colour and a hatch of its own, picked by a pointer, a tap or the arrow
-  keys.
+- `RetroDesktopComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
+- `suggestion` on `RetroDesktopTextField` and `RetroDesktopTextArea`: how the text could go on, quieter than what is
+  typed.
+- `RetroDesktopDataTable.detailBuilder`: rows that open to show more under them.
+- `RetroDesktopMeter.parts`: a meter of several parts, each in a colour and a hatch of its own, picked by a pointer, a
+  tap or the arrow keys.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.6.0
 

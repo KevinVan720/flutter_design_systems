@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: retroDesktopLoadFonts,
     parts: {
+      'one-time code': () => const RetroDesktopInputOtp(labelText: 'Code'),
       'linear progress indicator': () =>
           const RetroDesktopLinearProgressIndicator(
             value: .4,

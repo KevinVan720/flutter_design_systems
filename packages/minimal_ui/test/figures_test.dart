@@ -13,6 +13,7 @@ void main() {
     ),
     loadFonts: minimalLoadFonts,
     parts: {
+      'one-time code': () => const MinimalInputOtp(labelText: 'Code'),
       'avatar group': () => const MinimalAvatarGroup([
         'Ana Diaz',
         'Ben Lund',

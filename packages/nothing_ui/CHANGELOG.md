@@ -1,3 +1,21 @@
+## 0.2.0
+
+- `NothingSlideToConfirm` and `NothingHoldToConfirm`, for a step that should not happen by accident. The slide's disc
+  draws out into a pill, as a thick slider does. `onConfirm` may take its time and may fail: the part shows both.
+- `NothingMentions` round a text field: people after @, commands after /, each one piece of the text on a grey of its
+  own.
+- `NothingThumbnail` and `showNothingImageViewer`: a picture opens out of its small one, on black, with a row of all the
+  pictures at the foot. Page to the next, zoom in, or pull it away to close it. A tap hides the words.
+- `NothingBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `NothingThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
+- `suggestion` on `NothingTextField`: how the text could go on, fainter than what is typed.
+- `NothingDataTable.detailBuilder`: rows that open to show more under them.
+- `NothingMeter.parts`: a meter of several parts in greys. The one picked takes the accent.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
+
 ## 0.1.0
 
 The first release of the Nothing OS look: controls in black, white and grey, with round shapes, figures made of dots and

@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: studioLoadFonts,
     parts: {
+      'one-time code': () => const StudioCodeField(labelText: 'Code'),
       'line chart': () => const StudioLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [

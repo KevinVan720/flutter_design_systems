@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'focus_shown.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'haptics.dart';
+import 'internal/decimal.dart' show digitValue;
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 
@@ -401,7 +402,7 @@ class _RawRatingState extends State<RawRating> {
       _change(widget.itemCount.toDouble());
     } else {
       final c = event.character;
-      final digit = c == null || c.length != 1 ? null : int.tryParse(c);
+      final digit = c == null ? null : digitValue(c);
       if (digit == null || digit > widget.itemCount) {
         return KeyEventResult.ignored;
       }

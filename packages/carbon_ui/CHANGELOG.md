@@ -2,13 +2,16 @@
 
 ### Added
 
-- `CarbonSlideToConfirm` and `CarbonHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
-  take its time and may fail: the part shows both.
+- `CarbonSlideToConfirm` and `CarbonHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
+  its time and may fail: the part shows both.
 - `CarbonMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `CarbonThumbnail` and `showCarbonImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `CarbonThumbnail` and `showCarbonImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `CarbonBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `CarbonThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
 - `suggestion` on `CarbonTextField`: how the text could go on, quieter than what is typed.
-- `CarbonDataTable.detailBuilder`: rows that open.
+- `CarbonDataTable.detailBuilder`: rows that open to show more under them.
 - `CarbonMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
@@ -16,12 +19,13 @@
 
 - `CarbonDataTable` scrolls sideways later where its columns have different `flex`: only once a column of words has less
   than 160 or a column of numbers less than 88. In large text a number gets smaller before it goes on two lines.
-- Its name in the documentation is IBM Carbon now. The package and its classes keep their names.
+- The documentation calls this design system IBM Carbon now. The package and its classes keep their names.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 - The number field beside a `CarbonSlider` takes the reader's digits.
 
 ## 5.5.0

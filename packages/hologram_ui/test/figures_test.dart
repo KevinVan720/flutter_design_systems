@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: hologramLoadFonts,
     parts: {
+      'one-time code': () => const HologramOtpField(labelText: 'Code'),
       'line chart': () => const HologramLineChart(
         labels: ['Mon', 'Tue', 'Wed'],
         series: [

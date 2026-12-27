@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: sketchLoadFonts,
     parts: {
+      'one-time code': () => const SketchOtpField(semanticLabel: 'Code'),
       'line chart': () => const SketchLineChart(
         series: [
           RawChartSeries(

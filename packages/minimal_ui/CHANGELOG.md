@@ -5,11 +5,13 @@
 - `MinimalSlideToConfirm` and `MinimalHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
   take its time and may fail: the part shows both.
 - `MinimalMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `MinimalThumbnail` and `showMinimalImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `MinimalThumbnail` and `showMinimalImageViewer`: a picture opens out of its small one. Page to the next, zoom in, or
+  pull it away to close it.
 - `MinimalBoard`: columns of cards that move with a mouse, a finger or the keyboard.
+- `MinimalComponentThemes` takes a style for each of these four: `confirm`, `mentions`, `imageViewer` and `board`.
 - `suggestion` on `MinimalTextField`, `MinimalTextArea` and `MinimalComposer`: how the text could go on, quieter than
   what is typed.
-- `MinimalDataTable.detailBuilder`: rows that open.
+- `MinimalDataTable.detailBuilder`: rows that open to show more under them.
 - `MinimalMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
   keys.
 
@@ -22,8 +24,9 @@
 
 - What is inside a part keeps its state as the part is pointed at, pressed and focused.
 - A data table's words go on to the next line in large text; they were cut after a few letters.
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.4.0
 

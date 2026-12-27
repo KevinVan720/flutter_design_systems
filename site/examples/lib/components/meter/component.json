@@ -10,6 +10,7 @@
     "split-storage": { "phonePreviewHeight": 290 },
     "appliance/split-storage": { "phonePreviewHeight": 325 },
     "comic/split-storage": { "previewHeight": 305, "phonePreviewHeight": 305 },
-    "keycap/split-storage": { "phonePreviewHeight": 305 }
+    "keycap/split-storage": { "phonePreviewHeight": 305 },
+    "nothing/split-storage": { "phonePreviewHeight": 325 }
   }
 }

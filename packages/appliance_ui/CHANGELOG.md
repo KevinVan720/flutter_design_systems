@@ -2,20 +2,25 @@
 
 ### Added
 
-- `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may take
-  its time and may fail: the part shows both.
+- `ApplianceSlideToConfirm` and `ApplianceHoldToConfirm`, for a step that should not happen by accident. `onConfirm` may
+  take its time and may fail: the part shows both.
 - `ApplianceMentions` round a text field: people after @, commands after /, each one piece of the text.
-- `ApplianceThumbnail` and `showApplianceImageViewer`: a picture opens out of its small one, to turn, zoom and pull away.
+- `ApplianceThumbnail` and `showApplianceImageViewer`: a picture opens out of its small one. Page to the next, zoom in,
+  or pull it away to close it.
 - `ApplianceBoard`: columns of cards that move with a mouse, a finger or the keyboard.
-- `suggestion` on `ApplianceTextField` and `ApplianceTextFormField`: how the text could go on, quieter than what is typed.
-- `ApplianceDataTable.detailBuilder`: rows that open.
-- `ApplianceMeter.parts`: a meter of several parts, each in a colour of its own, picked by a pointer, a tap or the arrow
-  keys.
+- `ApplianceThemeData` takes a style for each of these four: `confirmStyle`, `mentionsStyle`, `imageViewerStyle` and
+  `boardStyle`.
+- `suggestion` on `ApplianceTextField` and `ApplianceTextFormField`: how the text could go on, quieter than what is
+  typed.
+- `ApplianceDataTable.detailBuilder`: rows that open to show more under them.
+- `ApplianceMeter.parts`: a meter of several parts, each in an ink or a pattern of its own, picked by a pointer, a tap
+  or the arrow keys.
 
 ### Fixed
 
-- The figures a part writes and says by itself (counts, percentages, scales, pages) stand in the reader's digits, in
-  Arabic, Persian and Bengali too; some stood in Latin ones. A count from a thousand on is grouped: 1,284.
+- The figures a part writes by itself, on screen and for a screen reader (counts, percentages, scales, page numbers),
+  are in the reader's digits in Arabic, Persian and Bengali; some were in Latin ones. A count of 1,000 or more is
+  grouped: 1,284. A one-time code can be typed in the reader's digits.
 
 ## 5.6.0
 

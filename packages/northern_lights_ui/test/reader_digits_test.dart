@@ -22,6 +22,7 @@ void main() {
       )..addFont(Future.value(ByteData.sublistView(font)))).load();
     },
     parts: {
+      'one-time code': () => const AuroraOtpField(labelText: 'Code'),
       'avatar group': () => const AuroraAvatarGroup(
         max: 3,
         children: [
@@ -33,8 +34,8 @@ void main() {
           AuroraAvatar(initials: 'FB'),
         ],
       ),
-      'line chart': () => AuroraLineChart(
-        series: const [
+      'line chart': () => const AuroraLineChart(
+        series: [
           RawChartSeries(
             label: 'Photos',
             points: [
@@ -45,10 +46,10 @@ void main() {
           ),
         ],
         semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
+        categories: ['Mon', 'Tue', 'Wed'],
       ),
-      'area chart': () => AuroraAreaChart(
-        series: const [
+      'area chart': () => const AuroraAreaChart(
+        series: [
           RawChartSeries(
             label: 'Photos',
             points: [
@@ -59,10 +60,10 @@ void main() {
           ),
         ],
         semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
+        categories: ['Mon', 'Tue', 'Wed'],
       ),
-      'bar chart': () => AuroraBarChart(
-        series: const [
+      'bar chart': () => const AuroraBarChart(
+        series: [
           RawChartSeries(
             label: 'Photos',
             points: [
@@ -73,10 +74,10 @@ void main() {
           ),
         ],
         semanticLabel: 'Storage',
-        categories: const ['Mon', 'Tue', 'Wed'],
+        categories: ['Mon', 'Tue', 'Wed'],
       ),
-      'scatter chart': () => AuroraScatterChart(
-        series: const [
+      'scatter chart': () => const AuroraScatterChart(
+        series: [
           RawChartSeries(
             label: 'Photos',
             points: [
@@ -89,8 +90,8 @@ void main() {
         semanticLabel: 'Storage',
       ),
       'counter': () => const AuroraCounter(value: 1284),
-      'donut chart': () => AuroraDonutChart(
-        slices: const [
+      'donut chart': () => const AuroraDonutChart(
+        slices: [
           RawPieSlice(label: 'Photos', value: 40),
           RawPieSlice(label: 'Music', value: 25),
         ],

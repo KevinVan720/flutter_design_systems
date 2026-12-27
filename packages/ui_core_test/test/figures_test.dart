@@ -71,6 +71,31 @@ void main() {
           ),
         );
       },
+      'a code typed in': () => RawOtpField(
+        length: 4,
+        slotBuilder: (context, slot) =>
+            SizedBox.square(dimension: 40, child: Text(slot.character)),
+      ),
+      'a number typed in': () => RawNumberField(
+        value: 12,
+        onChanged: (_) {},
+        fieldBuilder: (context, details) => SizedBox(
+          width: 100,
+          child: EditableText(
+            controller: details.controller,
+            focusNode: details.focusNode,
+            keyboardType: details.keyboardType,
+            inputFormatters: details.inputFormatters,
+            style: const TextStyle(color: Color(0xFF000000)),
+            cursorColor: const Color(0xFF000000),
+            backgroundCursorColor: const Color(0xFF808080),
+          ),
+        ),
+        buttonBuilder: (context, details) =>
+            const SizedBox.square(dimension: 40),
+        layoutBuilder: (context, field, decrement, increment) =>
+            Row(children: [decrement, field, increment]),
+      ),
       'a counter': () => RawCounter(
         value: 1284,
         transitionBuilder: (context, details, isUp, child) => child,

@@ -152,6 +152,25 @@ String formatPercent(
   return negative ? '${symbols.minusSign}$shown' : shown;
 }
 
+final RegExp _anyDigit = RegExp(r'^\p{Nd}$', unicode: true);
+
+/// The value of [character] when it is a digit of any script (٤ is 4), or
+/// null.
+int? digitValue(String character) {
+  if (!_anyDigit.hasMatch(character)) return null;
+  // A script's ten digits follow one another.
+  final rune = character.runes.single;
+  var zero = rune;
+  while (rune - zero < 9 && _anyDigit.hasMatch(String.fromCharCode(zero - 1))) {
+    zero--;
+  }
+  return rune - zero;
+}
+
+/// [text] with the digits of any script as 0 to 9.
+String asciiDigits(String text) =>
+    text.split('').map((c) => '${digitValue(c) ?? c}').join();
+
 // The value of the digit [rune], in the locale's digits or ASCII; -1 if it
 // is not a digit.
 int _digitValue(int rune, DecimalSymbols symbols) {

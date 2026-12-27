@@ -14,6 +14,7 @@ void main() {
     ),
     loadFonts: streamlineLoadFonts,
     parts: {
+      'one-time code': () => const StreamlineOtpField(semanticLabel: 'Code'),
       'line chart': () => const StreamlineLineChart(
         series: [
           RawChartSeries(

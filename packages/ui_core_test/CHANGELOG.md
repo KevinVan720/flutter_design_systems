@@ -2,19 +2,20 @@
 
 ### Added
 
-- `package:ui_core_test/figures.dart`: `testFigures` draws the parts with figures in Arabic and holds that the figures
-  they write and say by themselves stand in the reader's digits.
+- `package:ui_core_test/figures.dart`: `testFigures` draws a design system's parts in Arabic and checks that the figures
+  they write themselves are in the reader's digits, and that a number field and a one-time code can be typed in them.
 
 ### Changed
 
-- `testLargeParts` reads a slide to confirm with `DesignTapTargetCheck`, `DesignCursorCheck` and
-  `DesignDragCursorCheck`, and holds that a press on its track shows. Asks for ui_core 3.17.0.
-- `testLargeParts` reads a board in Arabic: the counts over its columns stand in the reader's digits.
+- `testLargeParts` checks more of a slide to confirm: its tap targets and mouse cursors (`DesignTapTargetCheck`,
+  `DesignCursorCheck`, `DesignDragCursorCheck`), and that a press on its track shows. It needs ui_core 3.17.0.
+- `testLargeParts` checks more of a board: the counts over its columns are in the reader's digits in Arabic, and a card
+  that scrolls out stays inside the column's round corners.
 
 ### Fixed
 
-- `DesignDragCursorCheck` drags a part that hears a drag one way alone, as a slide's knob does, that way and along its
-  track. A knob as tall as it is wide was dragged up and down.
+- `DesignDragCursorCheck` drags a part that moves one way only, such as a slide's knob, that way and along its track. It
+  dragged a knob as tall as it is wide up and down.
 
 ## 2.7.0
 
