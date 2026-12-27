@@ -226,6 +226,21 @@ class StudioText {
   final Color faint, good, goodGround, bad;
 }
 
+/// The [minutes] of a total's parts in whole hours that come to the total's own
+/// whole hours: the hours left after rounding down go to the parts that lost
+/// most.
+List<int> wholeParts(List<int> minutes) {
+  final whole = [for (final part in minutes) part ~/ 60];
+  final all = (minutes.fold<int>(0, (sum, part) => sum + part) / 60).round();
+  final lost = [for (final (i, _) in minutes.indexed) i]
+    ..sort((a, b) => (minutes[b] % 60).compareTo(minutes[a] % 60));
+  final left = all - whole.fold<int>(0, (sum, part) => sum + part);
+  for (final i in lost.take(left)) {
+    whole[i]++;
+  }
+  return [for (final part in whole) part * 60];
+}
+
 /// What Stint's pages ask of a look, in the words of the app: a page, a card, a
 /// row, a section, a question's buttons. The pages say what stands where; a look
 /// says how it looks.
@@ -889,9 +904,9 @@ abstract class StudioKit {
   /// A change to a text, line by line.
   Widget change(BuildContext context, List<RawCodeLine> lines);
 
-  /// The [minutes] of a total's parts as a page lists them, in whole hours each. A
-  /// look whose figures stand in a column rounds them so that they come to it.
-  List<int> partsOf(List<int> minutes) => minutes;
+  /// The [minutes] of a total's parts as a page lists them, in whole hours each
+  /// that come to the total's own.
+  List<int> partsOf(List<int> minutes) => wholeParts(minutes);
 
   /// Whose minutes went into something, in one bar, and what is [left] of it.
   /// The [label] is heard: over the bar the page says it in its own words.
