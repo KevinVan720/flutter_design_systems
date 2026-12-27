@@ -13,6 +13,8 @@
 - `action_sheet.dart` with `testActionSheet`: an action sheet with more actions than fit ends under a phone's status bar
   and scrolls, and its last row and its Cancel keep clear of the home bar, in text of 100 % and 200 %. `testMenuSheet`
   does the same for a select whose choices come up as a sheet.
+- `tooltip.dart` with `testTooltip`: a tooltip shows while a mouse rests on its child, with a message, with a rich
+  message and round a button of the same name, and goes when the mouse leaves.
 
 ### Changed
 

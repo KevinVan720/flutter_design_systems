@@ -15,6 +15,7 @@ import 'package:ui_core_test/page_keyboard.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/status_bar.dart';
 import 'package:ui_core_test/swipe_back.dart';
+import 'package:ui_core_test/tooltip.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -844,6 +845,62 @@ void _swipeBack() {
   );
 }
 
+/// A tooltip of the design system.
+class PlannerTooltip extends StatelessWidget {
+  /// Words over [child].
+  const PlannerTooltip({
+    super.key,
+    this.message,
+    this.richMessage,
+    required this.child,
+  });
+
+  /// The words.
+  final String? message;
+
+  /// What is shown in their place.
+  final Widget? richMessage;
+
+  /// What it is about.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => child;
+}
+
+/// An icon button of the design system.
+class PlannerIconButton extends StatelessWidget {
+  /// A button.
+  const PlannerIconButton({
+    super.key,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  /// Its name.
+  final String semanticLabel;
+
+  /// Called on a press.
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+
+/// The tooltip library's example.
+void _tooltip() {
+  testTooltip(
+    app: (home) => PlannerApp(home: home),
+    tooltip: (message, child) => PlannerTooltip(message: message, child: child),
+    richTooltip: (words, child) =>
+        PlannerTooltip(richMessage: Text(words), child: child),
+    iconButton: (name) => PlannerTooltip(
+      message: name,
+      child: PlannerIconButton(semanticLabel: name, onPressed: () {}),
+    ),
+  );
+}
+
 /// The guidelines library's example.
 Future<void> _guideline(WidgetTester tester) async {
   await expectLater(tester, meetsGuideline(checkableRoleGuideline));
@@ -888,6 +945,7 @@ void main() {
     expect(_swipeBack, isNotNull);
     expect(_actionSheet, isNotNull);
     expect(_menuSheet, isNotNull);
+    expect(_tooltip, isNotNull);
     expect(_testerChecks, isNotNull);
   });
 

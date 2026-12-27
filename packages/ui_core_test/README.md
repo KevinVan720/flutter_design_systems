@@ -127,11 +127,12 @@ from the screen's start edge takes a page back, from either side, and that a pag
 of the home bar, in text of 100 % and 200 %. `testMenuSheet` holds the same for a select whose choices come up as a
 sheet.
 
-## A design system's large parts
+`package:ui_core_test/tooltip.dart` tests a tooltip: `testTooltip` holds that it shows while a mouse rests on its child,
+with a message, with a rich message and round a button of the same name, and that it goes when the mouse leaves.
 
-`package:ui_core_test/large_parts.dart` does the same for confirming by a slide or a hold, mentions, the image viewer,
-the board, suggested text, a table's rows that open and a meter with several colours: call `testLargeParts` with the
-app and the parts there are.
+`package:ui_core_test/figures.dart` tests the figures a design system writes: `testFigures` draws the parts in Arabic and
+holds that their counts, percentages and page numbers are in the reader's digits, and that a number field and a one-time
+code can be typed in them.
 
 ## The checks
 
