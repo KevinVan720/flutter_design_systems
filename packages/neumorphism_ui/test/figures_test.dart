@@ -13,6 +13,7 @@ void main() {
     ),
     loadFonts: neumorphicLoadFonts,
     parts: {
+      'one-time code': () => const NeumorphicInputOtp(labelText: 'Code'),
       'number field': () => NeumorphicNumberField(value: 12, onChanged: (_) {}),
       'slider': () => NeumorphicSlider(
         value: .4,
